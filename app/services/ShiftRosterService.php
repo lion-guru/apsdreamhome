@@ -319,7 +319,7 @@ class ShiftRosterService
         if ($endDate) { $sql .= " AND overtime_date <= ?"; $params[] = $endDate; }
 
         $sql .= " ORDER BY overtime_date DESC";
-        return $this->fetchAll($sql, [$employeeId, $this->tenantId()]);
+        return $this->fetchAll($sql, $params);
     }
 
     /**

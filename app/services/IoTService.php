@@ -30,7 +30,7 @@ class IoTService
 
     public function getCatalogItem(int $id): ?array
     {
-        return $this->db->fetchOne("SELECT * FROM iot_device_catalog WHERE id = ?" . $this->tenantWhere() . " LIMIT 1", array_merge([$id], $this->tenantParams()));
+        return $this->db->fetchOne("SELECT * FROM iot_device_catalog WHERE id = ?" . $this->tenantWhere() . " LIMIT 1", array_merge([$id], $this->tenantParams())) ?: null;
     }
 
     public function saveCatalogItem(array $data): int
@@ -90,7 +90,7 @@ class IoTService
         return $this->db->fetchOne(
             "SELECT d.*, c.name as catalog_name FROM iot_devices d LEFT JOIN iot_device_catalog c ON c.id = d.catalog_id WHERE d.id = ?" . $this->tenantWhereForAlias('d') . " LIMIT 1",
             array_merge([$id], $this->tenantParams())
-        );
+        ) ?: null;
     }
 
     public function saveDevice(array $data): int
@@ -174,7 +174,7 @@ class IoTService
 
     public function getAutomation(int $id): ?array
     {
-        return $this->db->fetchOne("SELECT * FROM iot_automations WHERE id = ?" . $this->tenantWhere() . " LIMIT 1", array_merge([$id], $this->tenantParams()));
+        return $this->db->fetchOne("SELECT * FROM iot_automations WHERE id = ?" . $this->tenantWhere() . " LIMIT 1", array_merge([$id], $this->tenantParams())) ?: null;
     }
 
     public function saveAutomation(array $data): int

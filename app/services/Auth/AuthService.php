@@ -556,14 +556,14 @@ class AuthService
     {
         $tid = $this->getTenantId();
         $sql = "SELECT * FROM users WHERE email = ? AND status != 'deleted'" . ($tid > 1 ? " AND tenant_id = ?" : "");
-        return $this->db->fetchOne($sql, $tid > 1 ? [$email, $tid] : [$email]);
+        return $this->db->fetchOne($sql, $tid > 1 ? [$email, $tid] : [$email]) ?: null;
     }
 
     private function getUserById(int $id): ?array
     {
         $tid = $this->getTenantId();
         $sql = "SELECT * FROM users WHERE id = ? AND status != 'deleted'" . ($tid > 1 ? " AND tenant_id = ?" : "");
-        return $this->db->fetchOne($sql, $tid > 1 ? [$id, $tid] : [$id]);
+        return $this->db->fetchOne($sql, $tid > 1 ? [$id, $tid] : [$id]) ?: null;
     }
 
     private function checkRateLimit(string $email): bool

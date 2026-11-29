@@ -1,6 +1,7 @@
 <?php
 namespace App\Services\Property;
 
+use Exception; // S916: unqualified Exception in namespace resolves to App\Services\Property\Exception -> fatal without import
 use App\Traits\ServiceTenantTrait;
 
 /**

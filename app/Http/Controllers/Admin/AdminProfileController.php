@@ -105,7 +105,7 @@ class AdminProfileController extends AdminController
             ];
 
             $sql = "UPDATE users SET name = ?, email = ?, phone = ?, address = ?, updated_at = NOW() WHERE id = ?";
-            $db->update($sql, [$name, $email, $phone, $address, $userId]);
+            $db->execute($sql, [$name, $email, $phone, $address, $userId]);
 
             $_SESSION['success'] = 'Profile updated successfully.';
             header('Location: ' . BASE_URL . '/admin/profile');
@@ -184,7 +184,7 @@ class AdminProfileController extends AdminController
             }
 
             $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
-            $db->update("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?", [$hashedPassword, $userId]);
+            $db->execute("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?", [$hashedPassword, $userId]);
 
             $_SESSION['success'] = 'Password changed successfully.';
             header('Location: ' . BASE_URL . '/admin/profile/security');

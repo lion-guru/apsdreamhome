@@ -804,7 +804,7 @@ class AdminController extends BaseController
         $cacheKey = "admin_menu_perm_" . md5($role . '|' . $url);
         return \App\Core\Cache::remember($cacheKey, function () use ($role, $url) {
             try {
-                $db = $this->db ?? \App\Core\Database::getInstance()->getPdo();
+                $db = $this->db;
                 $stmt = $db->prepare(
                     "SELECT COUNT(*) FROM admin_role_menu_permissions rp
                      JOIN admin_menu_items mi ON mi.id = rp.menu_item_id

@@ -37,6 +37,7 @@
 <script>
 let recognition, callTimer, callSeconds=0, muted=false;
 const leadId = <?= $lead['id'] ?? 0 ?>;
+const CRM_CALL_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 
 function startCall() {
     document.getElementById('status-badge').className = 'badge bg-success fs-6';
@@ -54,7 +55,7 @@ function endCall() {
     document.getElementById('btn-call').disabled = false;
     document.getElementById('btn-end').disabled = true;
     document.getElementById('btn-mute').disabled = true;
-    if(callSeconds>0){fetch('<?= BASE_URL ?>/admin/crm/voice/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lead_id:leadId,transcript:'Call duration: '+callSeconds+' seconds'})});}
+    if(callSeconds>0){fetch('<?= BASE_URL ?>/admin/crm/voice/note',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRM_CALL_CSRF},body:JSON.stringify({lead_id:leadId,transcript:'Call duration: '+callSeconds+' seconds'})});}
     callSeconds=0;
 }
 
@@ -71,14 +72,14 @@ function startDictation(){
 function saveNote(){
     const text=document.getElementById('note-text').value.trim();if(!text)return;
     showLoader();
-    fetch('<?= BASE_URL ?>/admin/crm/voice/note',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lead_id:leadId,transcript:text})})
+    fetch('<?= BASE_URL ?>/admin/crm/voice/note',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRM_CALL_CSRF},body:JSON.stringify({lead_id:leadId,transcript:text})})
     .then(r=>r.json()).then(d=>{if(d.success){document.getElementById('note-text').value='';showToast('Note saved!', 'success');}}).finally(() => hideLoader());
 }
 
 function sendCommand(){
     const cmd=document.getElementById('voice-cmd').value.trim();if(!cmd)return;
     showLoader();
-    fetch('<?= BASE_URL ?>/admin/crm/voice/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:cmd})})
+    fetch('<?= BASE_URL ?>/admin/crm/voice/command',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRM_CALL_CSRF},body:JSON.stringify({command:cmd})})
     .then(r=>r.json()).then(d=>{document.getElementById('cmd-result').innerHTML='<div class="alert alert-info mb-0">'+d.message+'</div>';}).finally(() => hideLoader());
 }
 </script>

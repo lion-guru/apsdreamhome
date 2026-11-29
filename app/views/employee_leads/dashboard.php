@@ -422,9 +422,11 @@ $rankNumber = (int)($user_rank ?? (!empty($gamify['rank']) && $gamify['rank'] > 
 </div>
 
 <script>
+// S836: router gates every POST; a native fetch() must carry the session token.
+const ATT_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 async function checkIn() {
     try {
-        const res = await fetch('<?= BASE_URL ?>/employee/checkin', { method: 'POST', headers: {'Content-Type':'application/json'} });
+        const res = await fetch('<?= BASE_URL ?>/employee/checkin', { method: 'POST', headers: {'Content-Type':'application/json', 'X-CSRF-Token': ATT_CSRF} });
         const data = await res.json();
         if (data.success) { showToast('success', 'Checked in successfully!'); setTimeout(() => location.reload(), 1000); }
         else { showToast('error', data.message || 'Check-in failed'); }
@@ -433,7 +435,7 @@ async function checkIn() {
 
 async function checkOut() {
     try {
-        const res = await fetch('<?= BASE_URL ?>/employee/checkout', { method: 'POST', headers: {'Content-Type':'application/json'} });
+        const res = await fetch('<?= BASE_URL ?>/employee/checkout', { method: 'POST', headers: {'Content-Type':'application/json', 'X-CSRF-Token': ATT_CSRF} });
         const data = await res.json();
         if (data.success) { showToast('success', 'Checked out successfully!'); setTimeout(() => location.reload(), 1000); }
         else { showToast('error', data.message || 'Check-out failed'); }

@@ -791,7 +791,7 @@ class LeadService
     public function getRuleById(int $id): ?array
     {
         try {
-            return $this->db->fetch("SELECT * FROM crm_routing_rules WHERE id = ?" . $this->tenantSql(), array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : []));
+            return $this->db->fetch("SELECT * FROM crm_routing_rules WHERE id = ?" . $this->tenantSql(), array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : [])) ?: null;
         } catch (\Throwable $e) {
             error_log('Silent catch: ' . $e->getMessage());
             return null;

@@ -58,9 +58,17 @@ class AuditLogController extends AdminController
         ]);
     }
 
-    public function detail(int $id)
+    public function detail($id = null)
     {
         $this->requireAdmin();
+
+        // Wildcard /{id} can capture a literal segment (e.g. 'user' on a no-id URL).
+        $id = (int)$id;
+        if ($id <= 0) {
+            $this->setFlash('error', 'Invalid audit log.');
+            $this->redirect('/admin/audit-log');
+            return;
+        }
 
         $log = $this->db->fetchOne("SELECT * FROM audit_logs WHERE id = ?", [$id]);
 

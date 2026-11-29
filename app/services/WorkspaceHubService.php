@@ -470,7 +470,7 @@ class WorkspaceHubService
     private function getMenuItemByUrl(string $url): ?array
     {
         try {
-            return $this->db->fetchRow("SELECT * FROM admin_menu_items WHERE url = ? AND is_active = 1 LIMIT 1", [$url]);
+            return $this->db->fetchRow("SELECT * FROM admin_menu_items WHERE url = ? AND is_active = 1 LIMIT 1", [$url]) ?: null;
         } catch (\Throwable $e) {
             return null;
         }

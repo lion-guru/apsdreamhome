@@ -156,7 +156,9 @@ class AlertManagerService
             $criticalCount = 0;
             
             foreach ($criticalAlerts as $alert) {
-                if (in_array($alert['level'], [AlertEscalationService::LEVEL_CRITICAL, AlertEscalationService::LEVEL_EMERGENCY])) {
+                // alerts table stores severity (not 'level'); LEVEL_EMERGENCY never existed —
+                // the escalation service groups critical + error as its urgent set.
+                if (in_array($alert['severity'] ?? '', [AlertEscalationService::LEVEL_CRITICAL, AlertEscalationService::LEVEL_ERROR], true)) {
                     $criticalCount++;
                 }
             }

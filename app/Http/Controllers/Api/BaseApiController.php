@@ -141,7 +141,7 @@ class BaseApiController extends BaseController
 
             return null;
         } catch (\Throwable $e) {
-            logger()->error("API Key Validation Error: " . $e->getMessage());
+            \App\Core\Log\Logger::error("API Key Validation Error: " . $e->getMessage());
             return $this->jsonError('Internal server error during API key validation', 500);
         }
     }

@@ -161,7 +161,7 @@ class PlotDetailPage extends ConsumerWidget {
                     onPressed: () {
                       if (plot.isAvailable) {
                         context.push(
-                          '/booking',
+                          '/booking/${plot.id}',
                           extra: {
                             'plotId': plot.id,
                             'colonyId': plot.colonyId,

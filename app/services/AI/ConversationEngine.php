@@ -827,7 +827,7 @@ class ConversationEngine
             return $this->db->fetch(
                 "SELECT * FROM ai_chat_conversations WHERE session_id = ?{$this->tenantSql()} AND status IN ('active', 'confirm') ORDER BY id DESC LIMIT 1",
                 array_merge([$this->sessionId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
-            );
+            ) ?: null;
         } catch (\Throwable $e) {
             return null;
         }

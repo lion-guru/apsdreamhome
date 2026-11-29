@@ -9,7 +9,7 @@ echo "Dropping api_keys table...
 
 try {
     $db = Database::getInstance();
-    $db->exec("DROP TABLE IF EXISTS api_keys");
+    $db->getConnection()->exec("DROP TABLE IF EXISTS api_keys"); // S905: Database wrapper has execute(), not exec()
     echo "api_keys table dropped successfully.
 ";
 } catch (Exception $e) {

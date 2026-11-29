@@ -210,6 +210,7 @@ $_ag = $agents ?? [];
 .info-box-icon{border-radius:10px}
 </style>
 <script>
+const AA_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function runAllAgents(btn) {
     btn.disabled = true;
     var orig = btn.innerHTML;
@@ -220,7 +221,7 @@ function runAllAgents(btn) {
     notif.innerHTML = '<i class="fas fa-sync fa-spin me-2"></i> Running all 8 AI agents...';
     btn.closest('.content-header').after(notif);
 
-    fetch('<?= BASE_URL ?>/admin/agentic-ai/run-all', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    fetch('<?= BASE_URL ?>/admin/agentic-ai/run-all', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': AA_CSRF } })
         .then(function(r) { return r.json(); })
         .then(function(data) {
             notif.className = data.success ? 'alert alert-success alert-dismissible fade show mt-2' : 'alert alert-warning alert-dismissible fade show mt-2';

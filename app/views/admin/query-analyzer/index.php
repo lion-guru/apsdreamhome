@@ -387,6 +387,22 @@ function truncate(str, len = 80) {
     return str.length > len ? str.substring(0, len) + '...' : str;
 }
 
+// Kill a live DB process (endpoint: POST /api/query-analyzer/kill/{id})
+async function killProcess(processId) {
+    if (!processId || !confirm('Kill database process ' + processId + '?')) return;
+    try {
+        const d = await fetchJson('/api/query-analyzer/kill/' + encodeURIComponent(processId), { method: 'POST' });
+        if (d && d.success) {
+            alert('Process ' + processId + ' killed.');
+            refreshAll();
+        } else {
+            alert((d && d.error) ? d.error : 'Could not kill process');
+        }
+    } catch (e) {
+        alert('Could not kill process');
+    }
+}
+
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
     refreshAll();

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\AdminController;
-use App\Core\Database;
+use App\Core\Database\Database;
 use Exception;
 
 /**
@@ -14,6 +14,7 @@ use Exception;
  */
 class LegalPagesController extends AdminController
 {
+    /** @var \App\Core\Database\Database|null */
     protected $db;
 
     public function __construct()

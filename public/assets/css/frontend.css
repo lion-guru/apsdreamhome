@@ -28,7 +28,7 @@ section {
   animation: heroGradientShift 8s ease-in-out infinite alternate;
 }
 .hero.hero-with-bg {
-  background-image: url('/apsdreamhome/assets/images/hero-bg.jpg') !important;
+  background-image: url('../images/hero-bg.jpg') !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;

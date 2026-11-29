@@ -613,8 +613,19 @@ class FarmerService
                     'active_loans' => (int) $db->fetchColumn("SELECT COUNT(*) FROM farmer_loans WHERE status IN (?, ?)", ['active', 'disbursed'])
                 ];
             } catch (\Throwable $e) {
-            // Gracefully handle dropped table ref
-            error_log($e->getMessage());
+                // Gracefully handle a dropped table ref without breaking the
+                // declared `: array` contract (falling through returns null,
+                // which PHP 8 rejects as a TypeError on the error path).
+                error_log($e->getMessage());
+                return [
+                    'total_farmers' => 0,
+                    'active_farmers' => 0,
+                    'total_land_area' => 0.0,
+                    'acquired_land_area' => 0.0,
+                    'total_payments' => 0.0,
+                    'pending_support_requests' => 0,
+                    'active_loans' => 0,
+                ];
             }
         });
     }

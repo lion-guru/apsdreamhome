@@ -19,7 +19,7 @@ $company = $company ?? [];
             <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Organization Details</h5>
         </div>
         <div class="card-body aps-cp-card-body">
-            <form method="POST" action="<?= BASE_URL ?>/admin/company/settings/update">
+            <form method="POST" action="<?= BASE_URL ?>/admin/company/settings">
                                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="row g-4">
                     <div class="col-md-6">

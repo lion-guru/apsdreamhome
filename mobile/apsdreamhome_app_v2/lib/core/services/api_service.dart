@@ -111,19 +111,28 @@ class ApiService {
         throw ServerFailure('Server error: ${response.statusCode}');
       }
     } on DioException catch (e) {
+      String? serverMsg;
+      if (e.response?.data is Map) {
+        serverMsg = (e.response!.data['error'] ?? e.response!.data['message'])?.toString();
+      }
+
       if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout) {
-        throw const NetworkFailure('Connection timeout');
+        throw const NetworkFailure('Connection timeout. Please check your internet connection.');
       } else if (e.type == DioExceptionType.connectionError) {
-        throw const NetworkFailure('No internet connection');
+        throw const NetworkFailure('No internet connection or server unreachable.');
       } else if (e.response?.statusCode == 401) {
-        throw const AuthenticationFailure('Unauthorized access');
+        throw AuthenticationFailure(serverMsg ?? 'Invalid email or password');
       } else if (e.response?.statusCode == 403) {
-        throw const PermissionFailure('Access forbidden');
+        throw PermissionFailure(serverMsg ?? 'Access forbidden');
+      } else if (e.response?.statusCode == 409) {
+        throw ValidationFailure(serverMsg ?? 'Email or account already exists');
       } else if (e.response?.statusCode == 422) {
-        throw const ValidationFailure('Validation error');
+        throw ValidationFailure(serverMsg ?? 'Validation failed. Please check your details.');
+      } else if (e.response?.statusCode == 400) {
+        throw ValidationFailure(serverMsg ?? 'Invalid request. Please check your details.');
       } else if (e.response?.statusCode != null) {
-        throw ServerFailure('Server error: ${e.response?.statusCode}');
+        throw ServerFailure(serverMsg ?? 'Server error: ${e.response?.statusCode}');
       } else {
         throw UnknownFailure(e.message ?? 'Unknown error occurred');
       }

@@ -28,8 +28,8 @@ class MoneyWorkflowController extends AdminController
     {
         parent::__construct();
         try {
-            $this->db = \App\Core\Database\Database::getInstance();
-            $pdo = method_exists($this->db, 'getPdo') ? $this->db->getPdo() : $this->db;
+            $pdo = \App\Core\Database\Database::getInstance()->getPdo();
+            $this->db = $pdo;
         } catch (\Throwable $e) {
             $this->db = null;
             $pdo = null;

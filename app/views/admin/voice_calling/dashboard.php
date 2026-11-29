@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded', function() {
             this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Testing...';
             this.disabled = true;
 
-            fetch('/admin/voice-calling/test-provider', {
+            fetch('<?= BASE_URL ?>/admin/voice-calling/test-provider', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': '<?= $_SESSION['csrf_token'] ?? '' ?>' },
                 body: 'provider=' + encodeURIComponent(provider)

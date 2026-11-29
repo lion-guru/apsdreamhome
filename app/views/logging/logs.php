@@ -67,9 +67,15 @@ function applyFilter() {
     if (search) params.set('search', search);
     window.location.href = '<?= $base ?? BASE_URL ?>/logging/logs?' + params.toString();
 }
+// S831: the layout meta token never reached native fetch(); send it explicitly.
+const LG_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function clearLogs() {
-    if (!confirm('Clear all logs?')) return;
-    fetch('<?= $base ?? BASE_URL ?>/logging/clear', { method: 'POST' }).then(r => r.json()).then(d => { if (d.success) location.reload(); });
+    if (!confirm('Delete log entries older than 30 days?')) return;
+    fetch('<?= $base ?? BASE_URL ?>/logging/clean', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': LG_CSRF },
+        body: 'days=30'
+    }).then(r => r.json()).then(d => { if (d.success) location.reload(); });
 }
 function loadMore() {
     const params = new URLSearchParams(window.location.search);

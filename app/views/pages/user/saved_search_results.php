@@ -93,6 +93,8 @@ $alertsOn = (int)($search['email_alerts'] ?? 0) === 1;
 </div>
 
 <script>
+// S829: router gates POST; native fetch() must carry the session token.
+const SS_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 document.addEventListener('DOMContentLoaded', function() {
     const btn = document.querySelector('.js-toggle-alert');
     if (!btn) return;
@@ -103,7 +105,7 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             const res = await fetch('<?= BASE_URL ?>/user/saved-searches/' + id + '/alerts', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': SS_CSRF },
                 body: JSON.stringify({ email_alerts: newEnabled ? 1 : 0 })
             });
             const data = await res.json();

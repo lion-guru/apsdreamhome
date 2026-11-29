@@ -148,9 +148,9 @@ class ActionHandlers
         }
 
         // Auto-response: send welcome SMS if phone available
-        if (!empty($data['phone']) && class_exists('App\Services\SMSService')) {
+        if (!empty($data['phone']) && class_exists('App\Services\Communication\SmsService')) {
             try {
-                $sms = new \App\Services\SMSService();
+                $sms = new \App\Services\Communication\SmsService();
                 $welcomeMsg = "Namaste {$data['name']}! APS Dream Homes mein aapka swagat hai. Aapka lead #{$leadNumber} create ho gaya hai. Hamari team jald hi aapko contact karegi. Dhanyavaad!";
                 $sms->sendSMS($data['phone'], $welcomeMsg);
             } catch (\Throwable $e) {
@@ -398,9 +398,9 @@ class ActionHandlers
         }
 
         // Auto-response: send acknowledgment SMS if phone available
-        if (!empty($data['phone']) && class_exists('App\Services\SMSService')) {
+        if (!empty($data['phone']) && class_exists('App\Services\Communication\SmsService')) {
             try {
-                $sms = new \App\Services\SMSService();
+                $sms = new \App\Services\Communication\SmsService();
                 $sms->sendSMS($data['phone'], "APS Dream Homes: Aapki complaint (#{$ticketId}) register ho gayi hai. Hamari team 24 ghante mein contact karegi. Dhanyavaad!");
             } catch (\Throwable $e) {
             // Graceful

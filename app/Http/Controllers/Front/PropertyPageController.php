@@ -1048,7 +1048,7 @@ class PropertyPageController extends BaseController
     {
         try {
             $rows = $this->db->fetchAll(
-                "SELECT p.*, c.name AS colony_name, d.name AS district_name, s.name AS state_name,
+                "SELECT p.*, c.name AS colony_name, c.slug AS colony_slug, d.name AS district_name, s.name AS state_name,
                         (SELECT image_path FROM project_images WHERE project_id = p.id ORDER BY is_primary DESC, display_order ASC LIMIT 1) AS primary_image_path
                  FROM projects p
                  LEFT JOIN colonies c ON p.colony_id = c.id
@@ -1073,6 +1073,7 @@ class PropertyPageController extends BaseController
                     'developer_name' => $row['developer_name'] ?? '',
                     'address' => $row['address'] ?? '',
                     'colony_name' => $row['colony_name'] ?? '',
+                    'colony_slug' => $row['colony_slug'] ?? '',
                     'district_name' => $row['district_name'] ?? '',
                     'state_name' => $row['state_name'] ?? '',
                     'location' => trim(($row['district_name'] ?? '') . ', ' . ($row['state_name'] ?? ''), ', '),
@@ -1108,7 +1109,24 @@ class PropertyPageController extends BaseController
             'total_plots' => array_sum(array_column($projects, 'total_plots')),
         ];
 
+        $activeColonies = [];
+        try {
+            $activeColonies = $this->db->fetchAll("
+                SELECT c.id, c.name, c.slug, c.description, c.image_path, d.name AS district_name,
+                       COUNT(CASE WHEN pl.status = 'available' AND pl.is_active = 1 THEN 1 END) AS available_plots,
+                       COUNT(pl.id) AS total_plots
+                FROM colonies c
+                LEFT JOIN districts d ON c.district_id = d.id
+                LEFT JOIN plots pl ON pl.colony_id = c.id
+                WHERE c.is_active = 1
+                GROUP BY c.id, c.name, c.slug, c.description, c.image_path, d.name
+                ORDER BY available_plots DESC, c.id ASC
+            ") ?: [];
+        } catch (\Throwable $e) {
+            error_log('Projects active colonies error: ' . $e->getMessage());
+        }
         $this->render('pages/projects', [
+            'active_colonies' => $activeColonies,
             'page_title' => 'Our Projects - APS Dream Home',
             'page_description' => 'Explore our residential and commercial real estate projects.',
             'projects' => $projects,

@@ -52,7 +52,7 @@ class EmployeeController extends BaseController
             $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
             $params = [$userId];
             if ($tid > 1) $params[] = $tid;
-            $stmt = $this->db->prepare("UPDATE employee_attendance SET punch_out = NOW(), status = 'present' WHERE user_id = ? AND punch_out IS NULL{$tidSql} ORDER BY punch_in DESC LIMIT 1");
+            $stmt = $this->db->prepare("UPDATE employee_attendance SET check_out_time = NOW(), status = 'present' WHERE user_id = ? AND check_out_time IS NULL{$tidSql} ORDER BY punch_in DESC LIMIT 1");
             $stmt->execute($params);
             $this->jsonResponse(['success' => true, 'message' => 'Punched out successfully']);
         } catch (\Throwable $e) {

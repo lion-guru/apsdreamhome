@@ -213,6 +213,9 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
       row = int.tryParse(plot.plotNumber.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
     }
 
+    if (col <= 0) col = 1;
+    if (row <= 0) row = 1;
+
     return ParsedPlot(plot: plot, col: col, row: row);
   }
 

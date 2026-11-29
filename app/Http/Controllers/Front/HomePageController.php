@@ -153,7 +153,27 @@ class HomePageController extends BaseController
             }
         );
 
+        // Load all active colonies for Homepage Colony Development Showcase
+        $showcase_colonies = [];
+        try {
+            $colStmt = $this->db->prepare("
+                SELECT c.id, c.name, c.slug, c.description, c.image_path, d.name AS district_name,
+                       COUNT(CASE WHEN p.status = 'available' AND p.is_active = 1 THEN 1 END) AS available_plots,
+                       COUNT(p.id) AS total_plots
+                FROM colonies c
+                LEFT JOIN districts d ON c.district_id = d.id
+                LEFT JOIN plots p ON p.colony_id = c.id
+                WHERE c.is_active = 1
+                GROUP BY c.id, c.name, c.slug, c.description, c.image_path, d.name
+                ORDER BY available_plots DESC, c.id ASC
+            ");
+            $colStmt->execute();
+            $showcase_colonies = $colStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('Home showcase colonies error: ' . $e->getMessage());
+        }
         $this->render('pages/home', [
+            'showcase_colonies' => $showcase_colonies,
             'page_title' => 'APS Dream Home - Find Your Dream Property',
             'page_description' => 'Discover premium residential and commercial properties across India. Verified listings, transparent pricing, and expert guidance.',
             'hero_stats' => $hero_stats,

@@ -49,6 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadModel();
   setupTabSwitching();
   setupChat();
+  setupDesk();
 });
 
 // Tab switching
@@ -425,6 +426,76 @@ function showToast(message, type = 'info') {
     toast.style.animation = 'slideIn 0.3s ease-out reverse';
     setTimeout(() => toast.remove(), 300);
   }, 3000);
+}
+
+// S852 — Desk Agent panel (bounded, stoppable clicks on the APS page only)
+let deskActions = [];
+let deskSelected = new Set();
+
+function deskStatus(text, color) {
+  const el = document.getElementById('deskStatus');
+  if (el) { el.textContent = text; el.style.color = color || '#64748b'; }
+}
+
+function setupDesk() {
+  const scanBtn = document.getElementById('deskScan');
+  const runBtn = document.getElementById('deskRun');
+  const stopBtn = document.getElementById('deskStop');
+  if (!scanBtn || !runBtn || !stopBtn) return;
+
+  scanBtn.addEventListener('click', () => {
+    deskStatus('Scanning page…', '#64748b');
+    chrome.runtime.sendMessage({ action: 'deskScan' }, (res) => {
+      if (!res || !res.success) { deskStatus((res && res.error) || 'Scan fail', '#dc2626'); return; }
+      deskActions = res.actions || [];
+      deskSelected.clear();
+      renderDeskList();
+      deskStatus(`Found ${res.total || 0} click-able elements.`, '#0d9488');
+    });
+  });
+
+  runBtn.addEventListener('click', () => {
+    if (!deskSelected.size) { deskStatus('Pehle ek target chunin (checkbox dabayein).', '#dc2626'); return; }
+    const count = Math.min(50, Math.max(1, parseInt(document.getElementById('deskCount').value, 10) || 1));
+    const delayMs = Math.max(500, parseInt(document.getElementById('deskDelay').value, 10) || 500);
+    deskStatus(`Running ${count} clicks…`, '#0d9488');
+    chrome.runtime.sendMessage({
+      action: 'deskRun', ids: [...deskSelected], count, delayMs,
+    }, (res) => {
+      if (!res) { deskStatus('No response', '#dc2626'); return; }
+      if (res.error) { deskStatus(res.error, '#dc2626'); return; }
+      deskStatus(`Done — clicked ${res.clicked || 0}/${res.total || 0}, stop=${!!res.stopped}, missing=${res.missing || 0}.`, '#0d9488');
+    });
+  });
+
+  stopBtn.addEventListener('click', () => {
+    chrome.runtime.sendMessage({ action: 'deskStop' }, (res) => {
+      deskStatus(res && res.stopped ? 'Stopped.' : 'Stop signal sent.', '#dc2626');
+    });
+  });
+}
+
+function renderDeskList() {
+  const list = document.getElementById('deskList');
+  if (!list) return;
+  if (!deskActions.length) { list.innerHTML = '<div style="color:#94a3b8;">Koi button nahi mila.</div>'; return; }
+  list.innerHTML = '';
+  deskActions.forEach((a) => {
+    const row = document.createElement('label');
+    row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer;';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = deskSelected.has(a.id);
+    cb.disabled = !!a.destructive;
+    cb.addEventListener('change', () => {
+      if (cb.checked) deskSelected.add(a.id); else deskSelected.delete(a.id);
+    });
+    const txt = document.createElement('span');
+    txt.textContent = `${a.tag} "${a.text}"${a.destructive ? ' ⛔ blocked' : ''}`;
+    txt.style.cssText = 'font-size:11px;color:' + (a.destructive ? '#dc2626' : '#334155') + ';';
+    row.appendChild(cb); row.appendChild(txt);
+    list.appendChild(row);
+  });
 }
 
 // Quick actions

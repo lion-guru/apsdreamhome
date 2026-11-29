@@ -35,7 +35,6 @@ $categories = $categories ?? [];
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Name</th>
-                            <th scope="col">Code</th>
                             <th scope="col">Description</th>
                             <th scope="col">Status</th>
                             <th scope="col">Plots Count</th>
@@ -49,7 +48,6 @@ $categories = $categories ?? [];
                                 <div class="fw-medium"><?= htmlspecialchars($cat['name'] ?? '') ?></div>
                                 <small class="text-muted">ID: <?= $cat['id'] ?? '' ?></small>
                             </td>
-                            <td><code><?= htmlspecialchars($cat['code'] ?? '') ?></code></td>
                             <td><?= htmlspecialchars($cat['description'] ?? '') ?></td>
                             <td>
                                 <span class="aps-cp-badge badge bg-<?= ($cat['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>">
@@ -91,12 +89,7 @@ $categories = $categories ?? [];
                         <input aria-label="Name" type="text" class="form-control" name="name" id="category_name" required placeholder="e.g., Residential Plots">
                     </div>
                     
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Code <span class="text-danger">*</span></label>
-                        <input aria-label="Code" type="text" class="form-control" name="code" id="category_code" required placeholder="e.g., RES_PLOT">
-                        <div class="form-text">Unique code for system reference (uppercase, underscores)</div>
-                    </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label">Description</label>
                         <textarea aria-label="Description" class="form-control" name="description" id="category_description" rows="3" placeholder="Category description..."></textarea>
@@ -123,7 +116,6 @@ $categories = $categories ?? [];
 function editCategory(cat) {
     document.getElementById('category_id').value = cat.id || '';
     document.getElementById('category_name').value = cat.name || '';
-    document.getElementById('category_code').value = cat.code || '';
     document.getElementById('category_description').value = cat.description || '';
     document.getElementById('category_status').value = cat.status || 'active';
     

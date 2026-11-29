@@ -56,6 +56,17 @@ class OffboardingController extends BaseController
             return $this->jsonResponse(['success' => false, 'message' => 'Invalid template assignment'], 400);
         }
         $result = $this->offboardingService->assignTemplate($employeeId, $templateId, $assignedBy);
+        // S811: the modal submits a plain HTML form, so a JSON body would be
+        // dumped raw into the browser. Redirect form posts back to the detail
+        // page with a flash; keep the JSON contract for fetch/AJAX callers.
+        if (!$this->isAjax()) {
+            if (!empty($result['success'])) {
+                $this->setFlash('success', 'Offboarding template assigned successfully');
+            } else {
+                $this->setFlash('error', $result['message'] ?? 'Failed to assign offboarding template');
+            }
+            return $this->redirect('/admin/offboarding/' . $employeeId);
+        }
         return $this->jsonResponse($result, !empty($result['success']) ? 200 : 404);
     }
 
@@ -95,10 +106,24 @@ class OffboardingController extends BaseController
 
         $checklist = $this->offboardingService->getOffboardingChecklist($id);
 
+        // S812: the detail view's assign/status forms post employee_id; without
+        // this binding $employee = [] and every action failed validation.
+        $employee = $this->db->fetchOne(
+            "SELECT u.id, u.name, u.email, u.phone,
+                    ep.employee_code, ep.department, ep.designation
+             FROM users u
+             LEFT JOIN employee_profiles ep ON ep.user_id = u.id
+             WHERE u.id = ?",
+            [$id]
+        ) ?: ['id' => $id, 'name' => 'Unknown'];
+
         return $this->render('admin/offboarding/detail', [
             'page_title' => 'Offboarding Details',
             'offboarding' => $offboarding,
+            // S812: the view reads $progress (18 sites); same array, different key.
+            'progress' => $offboarding,
             'checklist' => $checklist,
+            'employee' => $employee,
         ]);
     }
 

@@ -250,7 +250,7 @@ class SecurityPolicyService
     private function getPolicy(int $id): ?array
     {
         $sql = "SELECT * FROM security_policies WHERE id = ?";
-        return $this->db->fetchOne($sql, [$id]);
+        return $this->db->fetchOne($sql, [$id]) ?: null;
     }
 
     private function checkPolicyCompliance(array $policy): bool

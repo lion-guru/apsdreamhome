@@ -244,6 +244,8 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 </style>
 
 <script>
+// S828: router gates POST/PUT/DELETE; native fetch() must carry the session token.
+const SS_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 document.addEventListener('DOMContentLoaded', function() {
     const baseUrl = '<?= BASE_URL ?>';
 
@@ -255,7 +257,7 @@ document.addEventListener('DOMContentLoaded', function() {
             try {
                 const res = await fetch(baseUrl + '/user/saved-searches/' + id + '/alerts', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': SS_CSRF },
                     body: JSON.stringify({ email_alerts: newEnabled ? 1 : 0 })
                 });
                 const data = await res.json();
@@ -281,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function() {
             try {
                 const res = await fetch(baseUrl + '/user/saved-searches/' + id, {
                     method: 'DELETE',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': SS_CSRF }
                 });
                 const data = await res.json();
                 if (data.success) {
@@ -306,7 +308,7 @@ document.addEventListener('DOMContentLoaded', function() {
             try {
                 const res = await fetch(baseUrl + '/user/saved-searches/' + id + '/update', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': SS_CSRF },
                     body: JSON.stringify({ name: newName })
                 });
                 const data = await res.json();

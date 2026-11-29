@@ -121,7 +121,7 @@ $orderId = 'ORD_' . strtoupper(bin2hex(random_bytes(5)));
                 handler: function (response) {
                     var form = document.createElement('form');
                     form.method = 'POST';
-                    form.action = '/checkout/verify';
+                    form.action = '<?= BASE_URL ?>/checkout/verify';
                     form.innerHTML =
                         '<input aria-label="Razorpay order id" name="razorpay_order_id" value="' + response.razorpay_order_id + '">' +
                         '<input aria-label="Razorpay payment id" name="razorpay_payment_id" value="' + response.razorpay_payment_id + '">' +
@@ -139,13 +139,13 @@ $orderId = 'ORD_' . strtoupper(bin2hex(random_bytes(5)));
                 theme: { color: '#2563eb' },
                 modal: {
                     ondismiss: function () {
-                        window.location.href = '/checkout/failed?reason=cancelled&order=' + encodeURIComponent(order.order_id);
+                        window.location.href = '<?= BASE_URL ?>/checkout/failed?reason=cancelled&order=' + encodeURIComponent(order.order_id);
                     }
                 }
             };
             var rzp = new Razorpay(options);
             rzp.on('payment.failed', function (response) {
-                window.location.href = '/checkout/failed?reason=declined&order=' + encodeURIComponent(order.order_id);
+                window.location.href = '<?= BASE_URL ?>/checkout/failed?reason=declined&order=' + encodeURIComponent(order.order_id);
             });
             rzp.open();
         })

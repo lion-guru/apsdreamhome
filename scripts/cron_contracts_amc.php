@@ -106,41 +106,43 @@ foreach ($tenantIds as $tid) {
             if ($contract['customer_phone']) {
                 try {
                     $wa = new \App\Services\Communication\WhatsAppService();
-                    $digits = preg_replace('/[^0-9]/', '', $contract['customer_phone']);
-                    if (strlen($digits) === 10) $digits = '91' . $digits;
-                    if (strlen($digits) >= 12) {
-                        $msg = "Namaste {$contract['customer_name']}, APS Dream Home: ";
-                        $msg .= "Your {$contract['type']} contract {$contract['contract_number']} ";
-                        $msg .= "expires on {$contract['end_date']} ({$daysLeft} days left). ";
-                        $msg .= "Amount: " . ($contract['currency'] === 'INR' ? '₹' : '$') . number_format((float)$contract['amount'], 2) . ". ";
-                        $msg .= "Please renew to continue services. Contact: +91 92771 21112.";
-                        $waUrl = 'https://wa.me/' . $digits . '?text=' . urlencode($msg);
-                        $wa->sendMessage($digits, $msg);
-                        $sent = true;
+                    if (!$wa->isConfigured()) {
+                        error_log("AMC WhatsApp skipped: provider not configured");
+                    } else {
+                        $digits = preg_replace('/[^0-9]/', '', $contract['customer_phone']);
+                        if (strlen($digits) === 10) $digits = '91' . $digits;
+                        if (strlen($digits) >= 12) {
+                            $msg = "Namaste {$contract['customer_name']}, APS Dream Home: ";
+                            $msg .= "Your {$contract['type']} contract {$contract['contract_number']} ";
+                            $msg .= "expires on {$contract['end_date']} ({$daysLeft} days left). ";
+                            $msg .= "Amount: " . ($contract['currency'] === 'INR' ? '₹' : '$') . number_format((float)$contract['amount'], 2) . ". ";
+                            $msg .= "Please renew to continue services. Contact: +91 92771 21112.";
+                            // S892: canonical method is sendTextMessage() (sendMessage never existed).
+                            $waResult = $wa->sendTextMessage($digits, $msg);
+                            if (!empty($waResult['success'])) $sent = true;
+                        }
                     }
                 } catch (\Throwable $e) {
                     error_log("AMC WhatsApp failed: " . $e->getMessage());
                 }
             }
 
-            // Email reminder (if configured)
+            // Email reminder (external address — canonical Communication\EmailService)
             if ($contract['customer_email']) {
                 try {
-                    $email = new \App\Services\NotificationService($db);
-                    $email->sendEmail([
-                        'to' => $contract['customer_email'],
-                        'subject' => "Contract Renewal Reminder: {$contract['contract_number']} expires in {$daysLeft} days",
-                        'template' => 'contract_renewal_reminder',
-                        'data' => [
-                            'customer_name' => $contract['customer_name'] ?? 'Customer',
-                            'contract_number' => $contract['contract_number'],
-                            'contract_type' => ucfirst($contract['type']),
-                            'end_date' => $contract['end_date'],
-                            'days_left' => $daysLeft,
-                            'amount' => ($contract['currency'] === 'INR' ? '₹' : '$') . number_format((float)$contract['amount'], 2),
-                        ],
-                    ]);
-                    $sent = true;
+                    $amountLabel = ($contract['currency'] === 'INR' ? '₹' : '$') . number_format((float)$contract['amount'], 2);
+                    $custName = htmlspecialchars($contract['customer_name'] ?? 'Customer', ENT_QUOTES, 'UTF-8');
+                    $subject = "Contract Renewal Reminder: {$contract['contract_number']} expires in {$daysLeft} days";
+                    // S892: no contract_renewal_reminder template exists anywhere; compose the body
+                    // from the live contract fields instead of a phantom template code.
+                    $bodyHtml = "<p>Namaste {$custName},</p>"
+                        . "<p>Your " . htmlspecialchars(ucfirst($contract['type']), ENT_QUOTES, 'UTF-8') . " contract "
+                        . "<strong>" . htmlspecialchars($contract['contract_number'], ENT_QUOTES, 'UTF-8') . "</strong> "
+                        . "expires on " . htmlspecialchars($contract['end_date'], ENT_QUOTES, 'UTF-8') . " ({$daysLeft} days left).</p>"
+                        . "<p>Amount: {$amountLabel}</p>"
+                        . "<p>Please renew to continue services. Contact: +91 92771 21112.</p>";
+                    $email = new \App\Services\Communication\EmailService();
+                    if ($email->send($contract['customer_email'], $subject, $bodyHtml, '', [])) $sent = true;
                 } catch (\Throwable $e) {
                     error_log("AMC Email failed: " . $e->getMessage());
                 }

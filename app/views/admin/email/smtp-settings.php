@@ -142,9 +142,12 @@ function testSmtpConnection() {
     const btn = event.target;
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Testing...';
+    // S862: this POST builds its own JSON body, so forward the rendered
+    // hidden CSRF token as a header or the router gate rejects every test.
+    const csrfToken = document.querySelector('input[name="csrf_token"]')?.value || '';
     fetch('<?= BASE_URL ?>/admin/settings/email-config/test', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': csrfToken },
         body: JSON.stringify({ test: true })
     })
     .then(r => r.json())

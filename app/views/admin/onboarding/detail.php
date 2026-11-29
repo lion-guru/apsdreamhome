@@ -25,7 +25,7 @@ $templates = $templates ?? [];
             <p class="text-muted mb-0 small"><?= htmlspecialchars($employee['employee_code'] ?? '') ?> • <?= htmlspecialchars($employee['department'] ?? 'N/A') ?> • <?= htmlspecialchars($employee['designation'] ?? 'N/A') ?></p>
         </div>
         <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary" onclick="assignTemplate(<?= $employee['id'] ?>)">
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#assignTemplateModal">
                 <i class="fas fa-plus me-1"></i> Assign Template
             </button>
             <a href="<?= BASE_URL ?>/admin/onboarding" class="btn btn-outline-secondary">

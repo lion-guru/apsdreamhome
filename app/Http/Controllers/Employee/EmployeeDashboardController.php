@@ -358,7 +358,7 @@ class EmployeeDashboardController extends BaseController
                               FROM land_acquisitions 
                               WHERE status IN ('evaluation', 'due_diligence', 'negotiation')";
         
-        $acquisitionPipeline = $this->db->fetchOne($acquisitionQuery, [$this->employeeId]);
+        $acquisitionPipeline = $this->db->fetchOne($acquisitionQuery);
         
         // Recent properties
         $recentPropertiesQuery = "SELECT id, title, location, status, price AS market_value

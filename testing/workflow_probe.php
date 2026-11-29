@@ -44,8 +44,17 @@ function req(string $method, string $url, $data = null, array $headers = []) {
     return [$code, json_decode((string)$body, true) ?: [], (string)$body];
 }
 
-// 1. Customer login
-[$code, $d] = req('POST', '/api/v2/mobile/auth/login', json_encode(['email' => 'testuser@example.com', 'password' => 'Aps@2026']), ['Content-Type: application/json']);
+// 1. Customer login. S802: the old hardcoded testuser@example.com account was
+// deleted in a prior cleanup, so every authed probe 401'd and the master suite
+// went red while the app was healthy. Resolve a real active customer from the
+// DB, with a known seeded fallback for fresh environments.
+$probeEmail = 'customer1@apsdreamhome.com';
+try {
+    $db = \App\Core\Database\Database::getInstance();
+    $row = $db->fetch("SELECT email FROM users WHERE role = 'customer' AND status = 'active' AND email LIKE '%@%' ORDER BY id LIMIT 1");
+    if (!empty($row['email'])) $probeEmail = $row['email'];
+} catch (\Throwable $e) { /* fallback to the seeded customer */ }
+[$code, $d] = req('POST', '/api/v2/mobile/auth/login', json_encode(['email' => $probeEmail, 'password' => 'Aps@2026']), ['Content-Type: application/json']);
 $token = $d['data']['token'] ?? $d['token'] ?? '';
 $token = ltrim($token, "\xEF\xBB\xBF"); // remove BOM
 check(!empty($token), 'Customer login', 'HTTP ' . $code . ' token=' . substr($token, 0, 12) . '...');

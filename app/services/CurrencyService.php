@@ -26,7 +26,7 @@ class CurrencyService
 
     public function getRate(int $id): ?array
     {
-        return $this->db->fetchOne("SELECT * FROM exchange_rates WHERE id = ?", [$id]);
+        return $this->db->fetchOne("SELECT * FROM exchange_rates WHERE id = ?", [$id]) ?: null;
     }
 
     public function addRate(array $data): int

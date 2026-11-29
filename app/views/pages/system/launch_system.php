@@ -49,7 +49,7 @@ try {
         $result = $conn->query("SELECT COUNT(*) as count FROM $table");
         if ($result) {
             $count = $result->fetch_assoc()['count'];
-            echo "Γ£à $description: $count records\n";
+            echo "✅ $description: $count records\n";
             $testResults[$table] = true;
         } else {
             echo "Γ¥î $description: FAILED\n";
@@ -66,15 +66,15 @@ try {
     if ($adminTest) {
         $adminCount = $adminTest->fetch_assoc()['count'];
         if ($adminCount > 0) {
-            echo "Γ£à Admin accounts available: $adminCount users\n";
+            echo "✅ Admin accounts available: $adminCount users\n";
             
             // Check for default admin
             $defaultAdmin = $conn->query("SELECT auser, role FROM admin WHERE auser='admin' AND status='active'");
             if ($defaultAdmin && $defaultAdmin->num_rows > 0) {
                 $admin = $defaultAdmin->fetch_assoc();
-                echo "Γ£à Default admin ready: {$admin['auser']} ({$admin['role']})\n";
+                echo "✅ Default admin ready: {$admin['auser']} ({$admin['role']})\n";
             } else {
-                echo "ΓÜá∩╕Å  Default admin not found - manual login required\n";
+                echo "⚠️  Default admin not found - manual login required\n";
             }
         } else {
             echo "Γ¥î No active admin accounts found\n";
@@ -104,15 +104,15 @@ try {
             if ($result) {
                 $row = $result->fetch_assoc();
                 $value = array_values($row)[0] ?? 0;
-                echo "Γ£à $label: Γé╣" . number_format($value, 2) . "\n";
+                echo "✅ $label: ₹" . number_format($value, 2) . "\n";
             }
         } catch (\Throwable $e) {
-            echo "ΓÜá∩╕Å  $label: Query issue - " . substr($e->getMessage(), 0, 30) . "...\n";
+            echo "⚠️  $label: Query issue - " . substr($e->getMessage(), 0, 30) . "...\n";
         }
     }
     
     // Test 4: Enterprise Features
-    echo "\n≡ƒÅó TESTING ENTERPRISE FEATURES\n";
+    echo "\n🔍 TESTING ENTERPRISE FEATURES\n";
     echo "-" . str_repeat("-", 40) . "\n";
     
     $enterpriseFeatures = [
@@ -129,7 +129,7 @@ try {
         $result = $conn->query("SELECT COUNT(*) as count FROM $table");
         if ($result) {
             $count = $result->fetch_assoc()['count'];
-            echo "Γ£à $feature: $count configurations\n";
+            echo "✅ $feature: $count configurations\n";
         } else {
             echo "Γ¥î $feature: Not available\n";
             $enterpriseStatus = false;
@@ -144,23 +144,23 @@ try {
     $sizeResult = $conn->query("SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) as size_mb FROM information_schema.tables WHERE table_schema = '" . DB_NAME . "'");
     if ($sizeResult) {
         $size = $sizeResult->fetch_assoc()['size_mb'];
-        echo "Γ£à Database size: {$size} MB\n";
+        echo "✅ Database size: {$size} MB\n";
         
         if ($size < 100) {
-            echo "Γ£à Database size optimal for performance\n";
+            echo "✅ Database size optimal for performance\n";
         } else {
-            echo "ΓÜá∩╕Å  Large database - monitor performance\n";
+            echo "⚠️  Large database - monitor performance\n";
         }
     }
     
     // Table and index count
     $tableCount = $conn->query("SHOW TABLES")->num_rows;
-    echo "Γ£à Total tables: $tableCount\n";
+    echo "✅ Total tables: $tableCount\n";
     
     $indexResult = $conn->query("SELECT COUNT(*) as count FROM information_schema.statistics WHERE table_schema = '" . DB_NAME . "'");
     if ($indexResult) {
         $indexCount = $indexResult->fetch_assoc()['count'];
-        echo "Γ£à Database indexes: $indexCount (optimized)\n";
+        echo "✅ Database indexes: $indexCount (optimized)\n";
     }
     
     // Test 6: Security Check
@@ -171,21 +171,21 @@ try {
     $logsResult = $conn->query("SELECT COUNT(*) as count FROM activity_logs_unified");
     if ($logsResult) {
         $logCount = $logsResult->fetch_assoc()['count'];
-        echo "Γ£à Activity logging: $logCount entries\n";
+        echo "✅ Activity logging: $logCount entries\n";
     }
     
     // API security
     $apiResult = $conn->query("SELECT COUNT(*) as count FROM api_keys WHERE status='active'");
     if ($apiResult) {
         $apiCount = $apiResult->fetch_assoc()['count'];
-        echo "Γ£à API security: $apiCount active keys\n";
+        echo "✅ API security: $apiCount active keys\n";
     }
     
     // Foreign key constraints
     $fkResult = $conn->query("SELECT COUNT(*) as count FROM information_schema.table_constraints WHERE constraint_type = 'FOREIGN KEY' AND table_schema = '" . DB_NAME . "'");
     if ($fkResult) {
         $fkCount = $fkResult->fetch_assoc()['count'];
-        echo "Γ£à Data integrity: $fkCount foreign key constraints\n";
+        echo "✅ Data integrity: $fkCount foreign key constraints\n";
     }
     
     // Final System Status
@@ -194,14 +194,14 @@ try {
     echo str_repeat("=", 55) . "\n";
     
     if ($allTestsPassed && $enterpriseStatus) {
-        echo "≡ƒÄë SYSTEM LAUNCH: Γ£à APPROVED!\n\n";
+        echo "🚀 SYSTEM LAUNCH: ✅ APPROVED!\n\n";
         
-        echo "Γ£à Database: Complete and optimized\n";
-        echo "Γ£à Admin System: Ready for login\n";
-        echo "Γ£à Core Features: All functional\n";
-        echo "Γ£à Enterprise Features: All active\n";
-        echo "Γ£à Security: Properly configured\n";
-        echo "Γ£à Performance: Optimized\n";
+        echo "✅ Database: Complete and optimized\n";
+        echo "✅ Admin System: Ready for login\n";
+        echo "✅ Core Features: All functional\n";
+        echo "✅ Enterprise Features: All active\n";
+        echo "✅ Security: Properly configured\n";
+        echo "✅ Performance: Optimized\n";
         
         echo "\n≡ƒÜÇ LAUNCH INSTRUCTIONS:\n";
         echo "1. Open browser and navigate to admin panel\n";
@@ -218,7 +218,7 @@ try {
         echo "\n≡ƒîƒ APS DREAM HOME IS READY FOR BUSINESS!\n";
         
     } else {
-        echo "ΓÜá∩╕Å  SYSTEM LAUNCH: ISSUES DETECTED\n\n";
+        echo "⚠️  SYSTEM LAUNCH: ISSUES DETECTED\n\n";
         
         foreach ($testResults as $test => $passed) {
             if (!$passed) {

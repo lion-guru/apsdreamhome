@@ -116,8 +116,21 @@ class PlotModel {
     if (v == null) return null;
     try { return DateTime.parse(v.toString()); } catch (_) { return null; }
   }
-  static double? _safeDouble(dynamic v) => v is num ? v.toDouble() : null;
-  static bool? _safeBool(dynamic v) => v is bool ? v : null;
+  static double? _safeDouble(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v.toDouble();
+    return double.tryParse(v.toString());
+  }
+
+  static bool? _safeBool(dynamic v) {
+    if (v == null) return null;
+    if (v is bool) return v;
+    if (v is num) return v != 0;
+    final s = v.toString().toLowerCase();
+    if (s == '1' || s == 'true') return true;
+    if (s == '0' || s == 'false') return false;
+    return null;
+  }
 
   Map<String, dynamic> toJson() {
     return {

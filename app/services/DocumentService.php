@@ -619,7 +619,7 @@ class DocumentService
                     user_id, title, document_type, document_name, file_path,
                     file_size, mime_type, status, remarks,
                     uploaded_by, tenant_id, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
             ");
             $stmt->execute([
                 $data['user_id'],
@@ -677,7 +677,7 @@ class DocumentService
                     user_id, title, document_type, document_name, file_path,
                     file_size, mime_type, status, reason,
                     uploaded_by, tenant_id, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
             ");
             $stmt->execute([
                 $data['user_id'],

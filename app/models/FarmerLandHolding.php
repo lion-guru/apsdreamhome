@@ -34,11 +34,11 @@ class FarmerLandHolding extends Model
     public function getLandHoldingsByFarmer($farmerId)
     {
         [$tSql, $tParams] = static::tenantClause();
-        $params = array_merge(['farmer_id' => $farmerId], $tParams);
+        $params = array_merge([$farmerId], $tParams);
         $sql = "SELECT fh.*, lp.purchase_date, lp.amount as purchase_price
                 FROM {$this->table()} fh
                 LEFT JOIN land_purchases lp ON fh.id = lp.land_holding_id
-                WHERE fh.farmer_id = :farmer_id{$tSql}
+                WHERE fh.farmer_id = ?{$tSql}
                 ORDER BY fh.created_at DESC";
 
         $stmt = static::getDb()->prepare($sql);
@@ -66,19 +66,20 @@ class FarmerLandHolding extends Model
     {
         $data['updated_at'] = date('Y-m-d H:i:s');
         $setParts = [];
-        $params = ['id' => $id];
+        $params = [];
 
         foreach ($data as $key => $value) {
             if ($key !== 'id' && $key !== 'created_at') {
-                $setParts[] = "{$key} = :{$key}";
-                $params[$key] = $value;
+                $setParts[] = "{$key} = ?";
+                $params[] = $value;
             }
         }
 
         if (empty($setParts)) return false;
 
         [$tSql, $tParams] = static::tenantClause();
-        $sql = "UPDATE {$this->table()} SET " . implode(', ', $setParts) . " WHERE id = :id{$tSql}";
+        $sql = "UPDATE {$this->table()} SET " . implode(', ', $setParts) . " WHERE id = ?{$tSql}";
+        $params[] = $id;
         $params = array_merge($params, $tParams);
 
         $stmt = static::getDb()->prepare($sql);
@@ -121,20 +122,21 @@ class FarmerLandHolding extends Model
     public function searchLandHoldings($searchTerm, $filters = [])
     {
         [$tSql, $tParams] = static::tenantClause();
-        $conditions = ["(fh.survey_number LIKE :search OR f.name LIKE :search OR fh.location_address LIKE :search)"];
-        $params = ['search' => "%{$searchTerm}%"];
+        $searchParam = "%{$searchTerm}%";
+        $conditions = ["(fh.khasra_number LIKE ? OR f.name LIKE ? OR fh.location LIKE ?)"];
+        $params = [$searchParam, $searchParam, $searchParam];
 
         if (!empty($filters['state_id'])) {
-            $conditions[] = "f.state_id = :state_id";
-            $params['state_id'] = $filters['state_id'];
+            $conditions[] = "f.state_id = ?";
+            $params[] = $filters['state_id'];
         }
         if (!empty($filters['district_id'])) {
-            $conditions[] = "f.district_id = :district_id";
-            $params['district_id'] = $filters['district_id'];
+            $conditions[] = "f.district_id = ?";
+            $params[] = $filters['district_id'];
         }
         if (!empty($filters['land_type'])) {
-            $conditions[] = "fh.land_type = :land_type";
-            $params['land_type'] = $filters['land_type'];
+            $conditions[] = "fh.land_type = ?";
+            $params[] = $filters['land_type'];
         }
 
         $whereClause = implode(' AND ', $conditions);

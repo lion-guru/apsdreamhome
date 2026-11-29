@@ -60,7 +60,12 @@ class StorageHealthMonitor
                 throw new Exception('Provider not configured');
             }
 
-            // Test with a simple listFiles call (lightweight)
+            // Test with a simple listFiles call (lightweight). Providers that
+            // do not implement listFiles() cannot be health-checked this way —
+            // let the surrounding catch record an honest failure.
+            if (!method_exists($provider, 'listFiles')) {
+                throw new Exception('Provider does not support listFiles() health check');
+            }
             $provider->listFiles('health-check/');
 
             $latency = (microtime(true) - $start) * 1000;

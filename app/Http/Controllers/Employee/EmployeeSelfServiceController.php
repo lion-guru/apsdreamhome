@@ -69,9 +69,14 @@ class EmployeeSelfServiceController extends BaseController
             // Try to find employee by user_id or admin_id
             $userId = $_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0;
             if ($userId) {
-                $emp = $this->db->fetchOne("SELECT id FROM employee_profiles WHERE user_id = ? LIMIT 1", [$userId]);
+                // S860: the self-service tables key on employees.id. Prefer
+                // employee_profiles.legacy_id (the same resolution used by
+                // AuthSessionTrait and the dev bypass); profile.id is a third
+                // id space (e.g. 14 vs employees.id 112) and silently returns
+                // empty leave/payslip/attendance lists when used here.
+                $emp = $this->db->fetchOne("SELECT id, legacy_id FROM employee_profiles WHERE user_id = ? LIMIT 1", [$userId]);
                 if ($emp) {
-                    $_SESSION['employee_id'] = (int)$emp['id'];
+                    $_SESSION['employee_id'] = !empty($emp['legacy_id']) ? (int)$emp['legacy_id'] : (int)$emp['id'];
                     return;
                 }
                 // Allow admin/executive testing accounts to access self-service
@@ -838,10 +843,15 @@ class EmployeeSelfServiceController extends BaseController
         ]);
     }
 
-    public function orgChartDepartment($dept)
+    public function orgChartDepartment($dept = null)
     {
         $this->requireEmployeeLogin();
 
+        // Both /org-chart/department/{dept} and /org-chart/department?dept=X are in use.
+        $dept = $dept ?: ($_GET['dept'] ?? '');
+        if ($dept === '') {
+            return $this->redirect(BASE_URL . '/employee/self-service/org-chart');
+        }
         $tree = $this->orgChartService->getDepartmentChart($dept);
 
         return $this->render('employee/self_service/org_chart_department', [
@@ -1190,7 +1200,7 @@ class EmployeeSelfServiceController extends BaseController
         }
 
         // Generate PDF using TCPDF
-        require_once __DIR__ . '/../../../vendor/tecnickcom/tcpdf/tcpdf.php';
+        require_once __DIR__ . '/../../../../vendor/tecnickcom/tcpdf/tcpdf.php';
 
         $pdf = new \TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
         $pdf->SetCreator('APS Dream Home');

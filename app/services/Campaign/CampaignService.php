@@ -1778,7 +1778,7 @@ class CampaignService
         if ($tid > 1) $params[] = $tid;
         $stmt = $this->pdo->prepare("SELECT * FROM marketing_campaign_templates WHERE id = ?{$tenantSql}");
         $stmt->execute($params);
-        return $stmt->fetch();
+        return $stmt->fetch() ?: null;
     }
 
     public function incrementTemplateUsage(int $templateId): void

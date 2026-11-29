@@ -470,7 +470,7 @@ class MobileAdminApiController extends BaseController
     private function getPlotsData($userId)
     {
         $stmt = $this->db->prepare("SELECT p.id, p.plot_number as title, p.total_price as price, p.status, p.created_at, c.name as colony_name FROM plots p LEFT JOIN colonies c ON p.colony_id = c.id ORDER BY p.created_at DESC LIMIT 50");
-        $stmt->execute([$userId]);
+        $stmt->execute([]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

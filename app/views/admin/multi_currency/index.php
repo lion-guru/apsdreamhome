@@ -176,7 +176,7 @@ function convertCurrency() {
     var from = document.getElementById('convFrom').value;
     var to = document.getElementById('convTo').value;
     if (!amount || amount <= 0) { alert('Enter valid amount'); return; }
-    fetch('/admin/multi-currency/convert', {
+    fetch('<?= BASE_URL ?>/admin/multi-currency/convert', {
         method: 'POST',
         headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest'},
         body: 'csrf_token=<?php echo urlencode($_SESSION['csrf_token'] ?? ''); ?>&amount=' + encodeURIComponent(amount) + '&from_currency=' + encodeURIComponent(from) + '&to_currency=' + encodeURIComponent(to)
@@ -212,7 +212,7 @@ document.getElementById('refreshForm').addEventListener('submit', function(e) {
 
 function deleteRate(id) {
     if (!confirm('Delete this rate pair?')) return;
-    fetch('/admin/multi-currency/delete/' + id, {
+    fetch('<?= BASE_URL ?>/admin/multi-currency/delete/' + id, {
         method: 'POST',
         headers: {'X-Requested-With': 'XMLHttpRequest'},
         body: 'csrf_token=<?php echo urlencode($_SESSION['csrf_token'] ?? ''); ?>'

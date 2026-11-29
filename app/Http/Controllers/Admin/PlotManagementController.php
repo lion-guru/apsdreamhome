@@ -51,9 +51,107 @@ class PlotManagementController extends AdminController
     public function categories()
     {
         $this->requireAdmin();
+        // S801: the view reads $categories but this action never passed it, so
+        // the page always showed "No Categories Yet" despite 5 live rows.
+        // plots has no category FK, so plots_count is honestly 0 until one exists.
+        try {
+            $cats = $this->db->fetchAll(
+                "SELECT id, category_name AS name, description, icon, sort_order, status,
+                        0 AS plots_count
+                 FROM plot_categories WHERE tenant_id = ?
+                 ORDER BY sort_order ASC, id ASC",
+                [(int)$this->tenantId()]
+            );
+        } catch (\Throwable $e) {
+            $cats = [];
+        }
         $this->render('admin/plots/categories', [
-            'page_title' => 'Plot Categories'
+            'page_title'  => 'Plot Categories',
+            'categories'  => $cats ?: [],
         ]);
+    }
+
+    /**
+     * S801: create a plot category. The old form action
+     * /admin/plots/categories/store had no route and no handler.
+     */
+    public function storeCategory()
+    {
+        $this->requireAdmin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            return $this->redirect('/admin/plots/categories');
+        }
+        $this->validateCsrfOrFail();
+        $name = trim((string)($_POST['name'] ?? ''));
+        $desc = trim((string)($_POST['description'] ?? ''));
+        $status = in_array(($_POST['status'] ?? 'active'), ['active', 'inactive'], true) ? $_POST['status'] : 'active';
+        if ($name === '' || strlen($name) > 100) {
+            $this->setFlash('error', 'Category name is required (max 100 chars)');
+            return $this->redirect('/admin/plots/categories');
+        }
+        try {
+            $this->db->execute(
+                "INSERT INTO plot_categories (tenant_id, category_name, description, icon, sort_order, status)
+                 VALUES (?, ?, ?, 'fas fa-plot', 0, ?)",
+                [(int)$this->tenantId(), $name, $desc !== '' ? $desc : null, $status]
+            );
+            $this->setFlash('success', 'Category created');
+        } catch (\Throwable $e) {
+            error_log('[PlotManagementController::storeCategory] ' . $e->getMessage());
+            $this->setFlash('error', 'Could not create category');
+        }
+        return $this->redirect('/admin/plots/categories');
+    }
+
+    /** S801: update a plot category (id comes from the edit form's hidden field). */
+    public function updateCategory()
+    {
+        $this->requireAdmin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            return $this->redirect('/admin/plots/categories');
+        }
+        $this->validateCsrfOrFail();
+        $id = (int)($_POST['id'] ?? 0);
+        $name = trim((string)($_POST['name'] ?? ''));
+        $desc = trim((string)($_POST['description'] ?? ''));
+        $status = in_array(($_POST['status'] ?? 'active'), ['active', 'inactive'], true) ? $_POST['status'] : 'active';
+        if ($id <= 0 || $name === '' || strlen($name) > 100) {
+            $this->setFlash('error', 'Invalid category');
+            return $this->redirect('/admin/plots/categories');
+        }
+        try {
+            $this->db->execute(
+                "UPDATE plot_categories SET category_name = ?, description = ?, status = ?
+                 WHERE id = ? AND tenant_id = ?",
+                [$name, $desc !== '' ? $desc : null, $status, $id, (int)$this->tenantId()]
+            );
+            $this->setFlash('success', 'Category updated');
+        } catch (\Throwable $e) {
+            error_log('[PlotManagementController::updateCategory] ' . $e->getMessage());
+            $this->setFlash('error', 'Could not update category');
+        }
+        return $this->redirect('/admin/plots/categories');
+    }
+
+    /** S801: delete a plot category. */
+    public function deleteCategory($id)
+    {
+        $this->requireAdmin();
+        $id = (int)$id;
+        if ($id <= 0) {
+            return $this->redirect('/admin/plots/categories');
+        }
+        try {
+            $this->db->execute(
+                "DELETE FROM plot_categories WHERE id = ? AND tenant_id = ?",
+                [$id, (int)$this->tenantId()]
+            );
+            $this->setFlash('success', 'Category deleted');
+        } catch (\Throwable $e) {
+            error_log('[PlotManagementController::deleteCategory] ' . $e->getMessage());
+            $this->setFlash('error', 'Could not delete category');
+        }
+        return $this->redirect('/admin/plots/categories');
     }
 
     /**

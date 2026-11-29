@@ -288,9 +288,9 @@ $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
      */
     public function saveSearchHistory($userId, $searchTerm, $filters = []) {
         try {
-            // Create search_history table if it doesn't exist
-            $this->db->exec("");
-            
+            // S852: $this->db is the Database wrapper (no exec()). The old
+            // $this->db->exec("") was both an undefined method and empty SQL;
+            // the table is created by migrations, so no CREATE is needed here.
             $stmt = $this->db->prepare("INSERT INTO search_history (user_id, search_term, filters" . implode(',', array_keys($this->tenantInsertData())) . ") VALUES (?, ?, ?" . implode(',', array_fill(0, count($this->tenantInsertData()), '?')) . ")");
             $params = [$userId, $searchTerm, json_encode($filters)];
             if (!empty($insertData = $this->tenantInsertData())) $params = array_merge($params, array_values($insertData));

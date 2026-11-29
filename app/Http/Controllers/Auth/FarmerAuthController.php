@@ -99,9 +99,9 @@ class FarmerAuthController extends BaseController
                 $this->establishSession($user, $phone, 'password');
                 
                 // Sync farmer profile if exists
-                $farmer = $db->fetchOne("SELECT * FROM farmers WHERE user_id = ? $tSql LIMIT 1", array_merge([$user['id']], $tParams));
+                $farmer = $db->fetchOne("SELECT * FROM farmers WHERE phone = ? $tSql LIMIT 1", array_merge([$phone], $tParams));
                 if ($farmer) {
-                    $db->execute("UPDATE farmers SET user_id = ? WHERE id = ?", [$user['id'], $farmer['id']]);
+                    $db->execute("UPDATE farmers SET updated_at = NOW() WHERE id = ?", [$farmer['id']]);
                 }
 
                 header('Location: ' . BASE_URL . '/farmer/dashboard');

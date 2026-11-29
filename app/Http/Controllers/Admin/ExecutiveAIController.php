@@ -23,10 +23,13 @@ class ExecutiveAIController extends AdminController
         $this->aiService = new ExecutiveAIService();
     }
 
-    public function skipCsrfProtection(): bool
-    {
-        return $_SERVER['REQUEST_METHOD'] === 'POST';
-    }
+    // S865: this controller used to override skipCsrfProtection() to true for
+    // every POST. That left /admin/ai/executive-assistant/execute (which can
+    // create leads via ExecutiveAIService) and /chat (spends AI quota) open to
+    // cross-site POSTs: the router also exempts /admin/ai/ from the global
+    // gate, so there was no CSRF check at any layer. The admin view already
+    // sends X-CSRF-Token on both fetches — inherit the trait default (false)
+    // so HasCsrfProtection enforces it in BaseController::__construct().
 
     /**
      * Executive AI Assistant Dashboard

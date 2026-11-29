@@ -1,12 +1,12 @@
 <?php
 $page_title = $page_title ?? 'Mobile App - APS Dream Home';
-$apk_url_direct = BASE_URL . '/downloads/apsdreamhome-v1.2.10-release.apk';
+$apk_url_direct = BASE_URL . '/downloads/apsdreamhome-v1.2.12-release.apk';
 $apk_url_release = BASE_URL . '/downloads/apsdreamhome-latest.apk';
 $apk_url_php = BASE_URL . '/downloads/apsdreamhome-latest.apk';
-$apk_size_debug = '88.6 MB';
-$apk_size_release = '88.6 MB';
-$app_version = '1.2.10';
-$updated_date = '2026-10-21';
+$apk_size_debug = '93.1 MB';
+$apk_size_release = '93.1 MB';
+$app_version = '1.2.12';
+$updated_date = '2026-11-28';
 
 ?>
 <div class="mobile-app-page">
@@ -294,6 +294,12 @@ $updated_date = '2026-10-21';
             </div>
             <div class="mt-3">
                 <small class="opacity-75">⚠️ Allows installation from unknown sources. Your data is secure.</small>
+            </div>
+            <div class="alert alert-warning mt-3 text-start d-flex align-items-center gap-2 py-2 px-3" style="border-radius: 12px; font-size: 0.85rem; background: rgba(255, 193, 7, 0.15); border: 1px solid rgba(255, 193, 7, 0.4); color: #fff;">
+                <i class="fas fa-info-circle text-warning fs-5"></i>
+                <div>
+                    <strong>Zaroori Note (Agar Install Na Ho):</strong> Agar aapke phone me pehle se Play Store ya purana version install hai, toh pehle use <strong>Uninstall (Delete)</strong> karein, fir ye APK download karke install karein. Android security alag-alag sources ke update ko allow nahi karta hai.
+                </div>
             </div>
         </div>
     </div>

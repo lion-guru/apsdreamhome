@@ -421,8 +421,10 @@ class ResellTransactionService
     private function notifyDealClosed(array $property, int $sellerId, int $buyerId, float $price, int $transactionId): void
     {
         try {
-            $notif = new NotificationService();
-            
+            // App\Services\NotificationService::__construct($db) requires the DB wrapper;
+            // zero-arg construction threw ArgumentCountError and silently skipped BOTH notifications.
+            $notif = new NotificationService($this->db);
+
             // Notify seller
             $notif->send($sellerId, 'email', 'Your Property is Sold!', 
                 "Congratulations! Your property '{$property['title']}' has been sold for ₹" . number_format($price) . ". Transaction ID: #{$transactionId}");
@@ -442,8 +444,8 @@ class ResellTransactionService
     private function notifyUserPropertyDealClosed(array $property, int $sellerId, int $buyerId, float $price, int $transactionId): void
     {
         try {
-            $notif = new NotificationService();
-            
+            $notif = new NotificationService($this->db);
+
             $notif->send($sellerId, 'email', 'Your Property is Sold!',
                 "Your listed property '{$property['name']}' has been sold for ₹" . number_format($price) . ". Transaction ID: #{$transactionId}");
             

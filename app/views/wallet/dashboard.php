@@ -560,6 +560,7 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="topUpWalletForm" method="POST" action="<?php echo $isAssociate ? BASE_URL . '/associate/wallet/topup' : BASE_URL . '/wallet/topup'; ?>">
+                <?= \App\Helpers\SecurityHelper::csrfField() ?>
                 <div class="modal-body p-4">
                     <div class="mb-3 text-center">
                         <small class="text-muted text-uppercase fw-bold">Select Top-Up Amount</small>

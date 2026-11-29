@@ -55,7 +55,7 @@ class AdminLogger
                 'created_at' => date('Y-m-d H:i:s')
             ];
 
-            return $db->insert(
+            return (bool) $db->execute(
                 "INSERT INTO activity_logs_unified (user_id, user_type, action, details, ip_address, user_agent, created_at) VALUES (?, 'admin', ?, ?, ?, ?, ?)",
                 [
                     $logEntry['admin_id'],
@@ -92,7 +92,7 @@ class AdminLogger
                 'created_at' => date('Y-m-d H:i:s')
             ];
 
-            return $db->insert(
+            return (bool) $db->execute(
                 "INSERT INTO admin_error_log (admin_id, error_type, context, ip_address, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                 [
                     $logEntry['admin_id'],

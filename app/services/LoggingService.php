@@ -559,9 +559,14 @@ class LoggingService
     /**
      * Get log statistics
      */
-    public function getLogStats(string $startDate = null, string $endDate = null): array
+    public function getLogStats($startDate = null, string $endDate = null): array
     {
         try {
+            if (is_numeric($startDate)) {
+                $hours = (int)$startDate;
+                $startDate = date('Y-m-d H:i:s', strtotime("-{$hours} hours"));
+            }
+
             $sql = "SELECT level, COUNT(*) as count FROM system_logs";
             $params = [];
 
@@ -587,16 +592,94 @@ class LoggingService
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
 
-            $stats = [];
-            foreach ($stmt->fetchAll() as $row) {
-                $stats[$row['level']] = (int)$row['count'];
+            $stats = [
+                'errors' => 0,
+                'warnings' => 0,
+                'info' => 0,
+                'total_today' => 0
+            ];
+            $total = 0;
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                $lvl = strtolower($row['level'] ?? '');
+                $cnt = (int)$row['count'];
+                $stats[$row['level']] = $cnt;
+                $total += $cnt;
+                if ($lvl === 'error' || $lvl === 'critical' || $lvl === 'emergency') {
+                    $stats['errors'] += $cnt;
+                } elseif ($lvl === 'warning' || $lvl === 'notice') {
+                    $stats['warnings'] += $cnt;
+                } elseif ($lvl === 'info' || $lvl === 'debug') {
+                    $stats['info'] += $cnt;
+                }
             }
+            $stats['total_today'] = $total;
 
             return $stats;
         } catch (\Throwable $e) {
             $this->error("Failed to get log stats: " . $e->getMessage());
             return [];
         }
+    }
+
+    /**
+     * Export logs to CSV
+     */
+    public function exportLogs(?string $category = null, ?string $startDate = null, ?string $endDate = null): string
+    {
+        $where = [];
+        $params = [];
+
+        if ($category) {
+            $where[] = "(action = ? OR level = ?)";
+            $params[] = $category;
+            $params[] = $category;
+        }
+
+        if ($startDate) {
+            $where[] = "created_at >= ?";
+            $params[] = $startDate;
+        }
+
+        if ($endDate) {
+            $where[] = "created_at <= ?";
+            $params[] = $endDate;
+        }
+
+        $whereClause = empty($where) ? '' : 'WHERE ' . implode(' AND ', $where);
+
+        $tid = $this->tenantId();
+        $tidClause = $tid > 1 ? ($whereClause ? ' AND tenant_id = ' . (int)$tid : ' WHERE tenant_id = ' . (int)$tid) : '';
+
+        $stmt = $this->db->prepare("SELECT * FROM system_logs $whereClause" . $tidClause . " ORDER BY created_at DESC");
+        $stmt->execute($params);
+        $logs = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $exportDir = defined('STORAGE_PATH') ? STORAGE_PATH . '/logs/' : 'logs/';
+        if (!is_dir($exportDir)) {
+            mkdir($exportDir, 0755, true);
+        }
+        $csvFile = $exportDir . 'export_' . date('Y-m-d_H-i-s') . '.csv';
+        $handle = fopen($csvFile, 'w');
+
+        // Header
+        fputcsv($handle, ['id', 'action', 'user_id', 'ip_address', 'old_values', 'new_values', 'created_at']);
+
+        // Data
+        foreach ($logs as $log) {
+            fputcsv($handle, [
+                $log['id'] ?? '',
+                $log['action'] ?? '',
+                $log['user_id'] ?? '',
+                $log['ip_address'] ?? '',
+                $log['old_values'] ?? '',
+                $log['new_values'] ?? '',
+                $log['created_at'] ?? ''
+            ]);
+        }
+
+        fclose($handle);
+
+        return $csvFile;
     }
 
     /**

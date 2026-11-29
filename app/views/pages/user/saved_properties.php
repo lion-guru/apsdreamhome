@@ -65,12 +65,14 @@ $extraHead = '<style>
 </div>
 
 <script>
+// S826: router gates every POST; a native fetch() must carry the session token.
+const MKT_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function unsaveProperty(propertyId, listingType) {
     if (!confirm('Remove this property from saved list?')) return;
     
     fetch('<?= BASE_URL ?>/marketplace/toggle-save', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': MKT_CSRF },
         body: 'property_id=' + propertyId + '&listing_type=' + listingType
     })
     .then(r => r.json())

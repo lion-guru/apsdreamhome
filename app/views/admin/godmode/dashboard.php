@@ -615,6 +615,7 @@ $tempRole = $_SESSION['god_mode_temp_role'] ?? null;
 
     <script>
         const baseUrl = '<?php echo e($base); ?>';
+        const GM_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
         let selectedUserId = null;
         
         // Show toast notification
@@ -645,7 +646,7 @@ $tempRole = $_SESSION['god_mode_temp_role'] ?? null;
             
             fetch(`${baseUrl}/admin/godmode/impersonate/${selectedUserId}`, {
                 method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': GM_CSRF }
             })
             .then(r => r.json())
             .then(data => {
@@ -667,7 +668,7 @@ $tempRole = $_SESSION['god_mode_temp_role'] ?? null;
         function stopImpersonation() {
             fetch(`${baseUrl}/admin/godmode/stop-impersonation`, {
                 method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': GM_CSRF }
             })
             .then(r => r.json())
             .then(data => {
@@ -688,7 +689,8 @@ $tempRole = $_SESSION['god_mode_temp_role'] ?? null;
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-Token': GM_CSRF
                     },
                     body: `role=${role}`
                 })
@@ -709,7 +711,7 @@ $tempRole = $_SESSION['god_mode_temp_role'] ?? null;
         function restoreRole() {
             fetch(`${baseUrl}/admin/godmode/restore-role`, {
                 method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': GM_CSRF }
             })
             .then(r => r.json())
             .then(data => {
@@ -730,7 +732,8 @@ $tempRole = $_SESSION['god_mode_temp_role'] ?? null;
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-Token': GM_CSRF
                     },
                     body: `command=${command}`
                 })

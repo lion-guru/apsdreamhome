@@ -460,7 +460,7 @@ $file = $_FILES['document_file'];
             $stmt = $this->db->prepare("
                 INSERT INTO booking_documents 
                 (booking_id, document_name, document_type, document_number, file_path, file_url, file_size, mime_type, status, physical_location, physical_rack_no, locker_shelf_id, folder_bar_code, notes, uploaded_by, tenant_id, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
             ");
             $stmt->execute([
                 $bookingId,

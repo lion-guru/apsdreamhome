@@ -29,7 +29,7 @@ use Exception;
 
 class BookingLifecycleController extends AdminController
 {
-    /** @var \PDO */
+    /** @var \PDO|null */
     protected $db;
 
     /** @var BookingLifecycleService */
@@ -39,10 +39,7 @@ class BookingLifecycleController extends AdminController
     {
         parent::__construct();
         try {
-            $this->db = \App\Core\Database\Database::getInstance();
-            if (method_exists($this->db, 'getPdo')) {
-                $this->db = $this->db->getPdo();
-            }
+            $this->db = \App\Core\Database\Database::getInstance()->getPdo();
         } catch (\Throwable $e) {
             error_log("[BookingLifecycleController] __construct() db exception: " . $e->getMessage());
 

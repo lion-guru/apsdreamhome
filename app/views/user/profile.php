@@ -84,6 +84,32 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                 </div>
 
                 <div class="col-md-4">
+                    <!-- Sponsor / Referral Attribution -->
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-user-friends me-2 text-primary"></i>Sponsor / Referrer</h5>
+                        </div>
+                        <div class="card-body aps-cp-card-body">
+                            <?php if (!empty($user['sponsor_name'])): ?>
+                                <p class="mb-1 fw-semibold"><?php echo htmlspecialchars($user['sponsor_name']); ?></p>
+                                <p class="small text-muted mb-2">Code: <code><?php echo htmlspecialchars($user['sponsor_code'] ?? ''); ?></code></p>
+                            <?php else: ?>
+                                <p class="small text-muted mb-2">No sponsor assigned yet (Company Default).</p>
+                            <?php endif; ?>
+
+                            <?php if (!empty($can_claim_sponsor)): ?>
+                                <form action="<?php echo e($base); ?>/user/claim-sponsor" method="post" class="mt-2">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                    <label class="form-label small fw-semibold" for="sponsor_code">Update Sponsor Code (One-Time)</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" id="sponsor_code" name="sponsor_code" class="form-control text-uppercase" placeholder="e.g. APS1234" required>
+                                        <button type="submit" class="btn btn-primary">Save</button>
+                                    </div>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
                     <!-- Quick Actions -->
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header bg-white">

@@ -223,7 +223,8 @@ class BackupRestoreService
             $executed = 0;
             foreach ($statements as $statement) {
                 if (!empty($statement)) {
-                    $this->database->exec($statement);
+                    // S852: $this->database is the Database wrapper (no exec()); use the raw PDO connection.
+                    $this->database->getConnection()->exec($statement);
                     $executed++;
                 }
             }

@@ -182,7 +182,7 @@ class TownshipStpService
                 FROM township_stp_logs l
                 JOIN colonies c ON l.colony_id = c.id
                 WHERE l.id = ?
-            ", [$id]);
+            ", [$id]) ?: null;
         } catch (\Throwable $e) {
             error_log("TownshipStpService::getLogById error: " . $e->getMessage());
             return null;

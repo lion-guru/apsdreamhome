@@ -72,16 +72,20 @@ $worker = new Worker(
 echo "Worker started. Listening on {$transportName}...\n";
 echo "Press Ctrl+C to stop\n\n";
 
-// Handle signals
+// Handle signals (pcntl is not available on every SAPI/platform — e.g. Windows XAMPP)
 $running = true;
-pcntl_signal(SIGTERM, function () use (&$running) {
-    echo "\nShutting down...\n";
-    $running = false;
-});
-pcntl_signal(SIGINT, function () use (&$running) {
-    echo "\nShutting down...\n";
-    $running = false;
-});
+if (function_exists('pcntl_signal')) {
+    pcntl_signal(SIGTERM, function () use (&$running) {
+        echo "\nShutting down...\n";
+        $running = false;
+    });
+    pcntl_signal(SIGINT, function () use (&$running) {
+        echo "\nShutting down...\n";
+        $running = false;
+    });
+} else {
+    echo "Note: pcntl unavailable — graceful Ctrl+C handling disabled (kill stops the worker).\n";
+}
 
 while ($running) {
     try {

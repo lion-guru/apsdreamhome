@@ -157,5 +157,35 @@ $baseUrl = defined('BASE_URL') ? BASE_URL : '';
         </div>
         <?php endforeach; ?>
     </div>
+    <?php $pg = $pagination ?? null; if (!empty($pg) && ($pg['total_pages'] ?? 1) > 1): ?>
+        <?php
+            $pgQuery = $_GET;
+            unset($pgQuery['page']);
+            $pgQs = http_build_query($pgQuery);
+            $pgPrefix = $baseUrl . '/plots/browse' . ($pgQs !== '' ? '?' . $pgQs . '&' : '?');
+            $curPg = (int)$pg['page'];
+            $totPg = (int)$pg['total_pages'];
+            $startPg = max(1, $curPg - 2);
+            $endPg = min($totPg, $curPg + 2);
+        ?>
+        <nav aria-label="Plots pagination" class="mt-4">
+            <ul class="pagination justify-content-center flex-wrap">
+                <li class="page-item <?= $curPg <= 1 ? 'disabled' : '' ?>">
+                    <a class="page-link" href="<?= $pgPrefix ?>page=<?= max(1, $curPg - 1) ?>">Previous</a>
+                </li>
+                <?php for ($i = $startPg; $i <= $endPg; $i++): ?>
+                    <li class="page-item <?= $i === $curPg ? 'active' : '' ?>">
+                        <a class="page-link" href="<?= $pgPrefix ?>page=<?= $i ?>"><?= $i ?></a>
+                    </li>
+                <?php endfor; ?>
+                <li class="page-item <?= $curPg >= $totPg ? 'disabled' : '' ?>">
+                    <a class="page-link" href="<?= $pgPrefix ?>page=<?= min($totPg, $curPg + 1) ?>">Next</a>
+                </li>
+            </ul>
+            <p class="text-center small text-muted mb-0">
+                Showing page <?= $curPg ?> of <?= $totPg ?> (<?= (int)$pg['total'] ?> plots)
+            </p>
+        </nav>
+    <?php endif; ?>
     <?php endif; ?>
 </div>

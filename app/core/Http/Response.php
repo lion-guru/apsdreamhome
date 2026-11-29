@@ -1962,10 +1962,6 @@ class Response implements \JsonSerializable
 
         if (is_int($date)) {
             $date = new \DateTime('@' . $date);
-        } elseif ($date === null) {
-            $this->lastModified = null;
-            $this->removeHeader('Last-Modified');
-            return $this;
         }
 
         if (!$date instanceof \DateTimeInterface) {

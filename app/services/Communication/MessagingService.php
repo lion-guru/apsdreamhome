@@ -35,16 +35,21 @@ class MessagingService
      */
     public function sendMessage(int $senderId, int $receiverId, array $data): array
     {
+        // S854: the live `messages` table has `content`/`metadata`/`sent_at` —
+        // `message`, `status` and `attachment_url` were phantom columns from a
+        // retired schema and made every send 1054 inside the gateway's catch.
+        $meta = $data['metadata'] ?? [];
+        if (!empty($data['attachment_url'])) $meta['attachment_url'] = $data['attachment_url'];
+        $meta['status'] = 'sent';
         $message = [
             'sender_id' => $senderId,
             'receiver_id' => $receiverId,
             'conversation_id' => $this->getOrCreateConversation($senderId, $receiverId),
-            'message' => $data['message'] ?? '',
+            'content' => $data['message'] ?? '',
             'message_type' => $data['type'] ?? 'text',
-            'attachment_url' => $data['attachment_url'] ?? null,
-            'metadata' => json_encode($data['metadata'] ?? []),
-            'status' => 'sent',
-            'created_at' => date('Y-m-d H:i:s')
+            'metadata' => json_encode($meta),
+            'sent_at' => date('Y-m-d H:i:s'),
+            'tenant_id' => $this->getTenantId(),
         ];
 
         $sql = "INSERT INTO messages (" . implode(', ', array_keys($message)) . ") 
@@ -82,17 +87,25 @@ class MessagingService
             return (int)$conversationId;
         }
 
-        // Create new conversation
+        // Create new conversation. S854: created_by is NOT NULL with no default,
+        // so the old INSERT 1364'd before any message could be stored.
+        $tid = $this->getTenantId();
         $this->db->query(
-            "INSERT INTO conversations (conversation_type, created_at) VALUES ('direct', NOW())"
+            "INSERT INTO conversations (tenant_id, conversation_type, created_by, created_by_type) VALUES (?, 'direct', ?, 'customer')",
+            [$tid, $userId1]
         );
         $conversationId = $this->db->lastInsertId();
 
-        // Add participants
-        $this->db->query(
-            "INSERT INTO conversation_participants (conversation_id, user_id, joined_at) VALUES (?, ?, NOW()), (?, ?, NOW())",
-            [$conversationId, $userId1, $conversationId, $userId2]
-        );
+        // Add participants with their REAL role (enum: customer/employee/associate/admin)
+        foreach ([$userId1, $userId2] as $participantId) {
+            $u = $this->db->query("SELECT role FROM users WHERE id = ? LIMIT 1", [$participantId])->fetch(\PDO::FETCH_ASSOC);
+            $role = strtolower((string)($u['role'] ?? 'customer'));
+            if (!in_array($role, ['customer', 'employee', 'associate', 'admin'], true)) $role = 'customer';
+            $this->db->query(
+                "INSERT INTO conversation_participants (tenant_id, conversation_id, user_id, user_type, joined_at) VALUES (?, ?, ?, ?, NOW())",
+                [$tid, $conversationId, $participantId, $role]
+            );
+        }
 
         return (int)$conversationId;
     }

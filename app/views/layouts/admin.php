@@ -979,7 +979,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (Notification.permission === 'granted') {
                         new Notification(notification.title, {
                             body: notification.body,
-                            icon: '/apsdreamhome/assets/images/logo-192.png'
+                            icon: '<?= rtrim(BASE_URL, '/') ?>/assets/images/logo-192.png'
                         });
                     }
                 }

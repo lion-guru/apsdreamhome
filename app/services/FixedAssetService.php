@@ -42,7 +42,7 @@ class FixedAssetService
                 WHERE fa.id = ?" . ($tid > 1 ? " AND fa.tenant_id = ?" : "");
         $params = [$id];
         if ($tid > 1) $params[] = $tid;
-        return $this->db->fetchOne($sql, $params);
+        return $this->db->fetchOne($sql, $params) ?: null;
     }
 
     public function create(array $data): int

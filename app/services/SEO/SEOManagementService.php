@@ -340,7 +340,7 @@ class SEOManagementService
         
         if ($redirect) {
             // Update hit count
-            $updateSql = "UPDATE url_redirects SET hit_count = hit_count + 1, last_accessed = NOW() WHERE id = ?" . $this->tenantSql();
+            $updateSql = "UPDATE url_redirects SET hit_count = hit_count + 1 WHERE id = ?" . $this->tenantSql();
             $updateStmt = $this->database->prepare($updateSql);
             $updateStmt->execute([$redirect['id']]);
         }

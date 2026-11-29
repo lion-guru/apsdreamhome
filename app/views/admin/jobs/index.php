@@ -101,6 +101,8 @@ $error = $error ?? null;
 </div>
 
 <script>
+// S835: layout meta token never reached native fetch(); send it explicitly.
+const JB_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function deleteJob(id) {
     apsConfirm('Are you sure you want to delete this job posting? All applications will also be deleted.').then(function(ok) {
         if (!ok) return;
@@ -108,7 +110,8 @@ function deleteJob(id) {
         fetch('<?php echo e($base); ?>/admin/jobs/manage/' + id + '/delete', {
             method: 'POST',
             headers: {
-                'X-Requested-With': 'XMLHttpRequest'
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': JB_CSRF
             }
         })
         .then(response => response.json())

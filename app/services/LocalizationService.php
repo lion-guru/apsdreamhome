@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Core\Database;
 use App\Core\Config;
 use Exception;
+use DateTime; // S915: unqualified DateTime in namespace resolves to App\Services\DateTime -> fatal without import
 use \App\Traits\ServiceTenantTrait;
 
 /**

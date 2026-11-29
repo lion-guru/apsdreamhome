@@ -19,13 +19,31 @@ $templates = $templates ?? [];
 </style>
 
 <div class="container-fluid py-4">
+    <?php
+    // S811: consume flash once; this page is the landing target of the
+    // assign-template form POST (see OffboardingController::assignTemplate).
+    $apsSuccess = $this->getFlash('success');
+    $apsError = $this->getFlash('error');
+    ?>
+    <?php if (!empty($apsSuccess)): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="status">
+            <i class="fas fa-check-circle me-2"></i><?= htmlspecialchars((string)$apsSuccess, ENT_QUOTES, 'UTF-8') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
+    <?php if (!empty($apsError)): ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="status">
+            <i class="fas fa-exclamation-circle me-2"></i><?= htmlspecialchars((string)$apsError, ENT_QUOTES, 'UTF-8') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h4 class="mb-1 fw-bold"><i class="fas fa-sign-out-alt me-2 text-primary"></i>Offboarding: <?= htmlspecialchars($employee['name'] ?? 'Unknown') ?></h4>
             <p class="text-muted mb-0 small"><?= htmlspecialchars($employee['employee_code'] ?? '') ?> • <?= htmlspecialchars($employee['department'] ?? 'N/A') ?> • <?= htmlspecialchars($employee['designation'] ?? 'N/A') ?></p>
         </div>
         <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary" onclick="assignTemplate(<?= $employee['id'] ?>)">
+            <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#assignTemplateModal">
                 <i class="fas fa-plus me-1"></i> Assign Template
             </button>
             <a href="<?= BASE_URL ?>/admin/offboarding" class="btn btn-outline-secondary">

@@ -88,14 +88,14 @@ $stats = $stats ?? ['total' => 0, 'active' => 0, 'inactive' => 0];
                                 <td><strong><?= htmlspecialchars($row['integration_name'] ?? '') ?></strong></td>
                                 <td><span class="badge bg-info"><?= htmlspecialchars($row['integration_type'] ?? '') ?></span></td>
                                 <td>
-                                    <span class="badge bg-<?= ($row['status'] ?? '') === 'active' ? 'success' : 'secondary' ?> integration-status-<?= $row['id'] ?>">
-                                        <?= ucfirst($row['status'] ?? 'inactive') ?>
+                                    <span class="badge bg-<?= (int)($row['is_active'] ?? 0) === 1 ? 'success' : 'secondary' ?> integration-status-<?= $row['id'] ?>">
+                                        <?= (int)($row['is_active'] ?? 0) === 1 ? 'Active' : 'Inactive' ?>
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <button class="btn btn-sm btn-<?= ($row['status'] ?? '') === 'active' ? 'warning' : 'success' ?>" onclick="toggleIntegration(<?= $row['id'] ?>)">
-                                        <i class="fas fa-<?= ($row['status'] ?? '') === 'active' ? 'pause' : 'play' ?>"></i>
-                                        <?= ($row['status'] ?? '') === 'active' ? 'Deactivate' : 'Activate' ?>
+                                    <button class="btn btn-sm btn-<?= (int)($row['is_active'] ?? 0) === 1 ? 'warning' : 'success' ?>" onclick="toggleIntegration(<?= $row['id'] ?>)">
+                                        <i class="fas fa-<?= (int)($row['is_active'] ?? 0) === 1 ? 'pause' : 'play' ?>"></i>
+                                        <?= (int)($row['is_active'] ?? 0) === 1 ? 'Deactivate' : 'Activate' ?>
                                     </button>
                                 </td>
                             </tr>
@@ -108,11 +108,13 @@ $stats = $stats ?? ['total' => 0, 'active' => 0, 'inactive' => 0];
 </div>
 
 <script>
+// S820: router gates every POST; native fetch() must carry the session token.
+const AI_MGMT_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function toggleIntegration(id) {
     apsConfirm('Toggle this integration status?').then(function(ok) {
         if (!ok) return;
     showLoader();
-    fetch('<?= BASE_URL ?>/admin/ai-management/toggle-integration/' + id, { method: 'POST' })
+    fetch('<?= BASE_URL ?>/admin/ai-management/toggle-integration/' + id, { method: 'POST', headers: { 'X-CSRF-Token': AI_MGMT_CSRF } })
         .then(r => r.json())
         .then(d => {
             if (d.success) { location.reload(); } else { showToast('Error: ' + (d.message || 'Unknown error'), 'danger'); }

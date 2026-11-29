@@ -158,7 +158,7 @@ $page_title = "Manage Images - " . ($property['title'] ?? 'Property');
 
                                     <div class="d-flex gap-1">
                                         <?php if (!$image['is_primary']): ?>
-                                            <form method="POST" action="<?php echo e($base); ?>/admin/properties/images/set-primary" class="d-inline">
+                                            <form method="POST" action="<?php echo e($base); ?>/admin/properties/images/primary" class="d-inline">
                                                                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                                 <input type="hidden" name="image_id" value="<?php echo e($image['id']); ?>">
                                                 <input type="hidden" name="property_id" value="<?php echo e($property['id']); ?>">
@@ -349,3 +349,22 @@ $page_title = "Manage Images - " . ($property['title'] ?? 'Property');
         color: #d1d5db;
     }
 </style>
+
+<script <?= isset($GLOBALS['csp_nonce']) ? 'nonce="' . htmlspecialchars($GLOBALS['csp_nonce']) . '"' : '' ?>>
+// Caption inputs call this on blur; endpoint exists at /admin/properties/images/caption.
+function updateCaption(imageId, caption) {
+    var tokenEl = document.querySelector('input[name="csrf_token"]');
+    var token = tokenEl ? tokenEl.value : '';
+    var body = new FormData();
+    body.append('image_id', imageId);
+    body.append('caption', caption || '');
+    body.append('csrf_token', token);
+    fetch('<?= BASE_URL ?>/admin/properties/images/caption', {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': token },
+        body: body
+    }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || d.success !== true) { alert((d && d.error) ? d.error : 'Could not save caption'); }
+    }).catch(function () { alert('Could not save caption'); });
+}
+</script>

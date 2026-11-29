@@ -548,7 +548,7 @@ public function viewEmployee($id)
                 $duration = 0;
                 if ($startTime && $endTime) { $duration = round((strtotime($endTime) - strtotime($startTime)) / 3600, 2); if ($duration < 0) $duration += 24; }
                 $tid = (int)$this->tenantId();
-                $this->db->execute("INSERT INTO employee_shifts (employee_id, shift_type_id, shift_date, start_time, end_time, duration_hours, status, tenant_id, created_at) VALUES (?,?,?,?,?,?,?,'scheduled',?,NOW())", [$employeeId, $shiftTypeId, $shiftDate, $startTime, $endTime, $duration, $tid]);
+                $this->db->execute("INSERT INTO employee_shifts (employee_id, shift_type_id, shift_date, start_time, end_time, duration_hours, status, tenant_id, created_at) VALUES (?,?,?,?,?,?,'scheduled',?,NOW())", [$employeeId, $shiftTypeId, $shiftDate, $startTime, $endTime, $duration, $tid]);
                 $this->setFlash('success', 'Shift assigned');
             } catch (\Throwable $e) {
                 error_log("[HRController] " . __METHOD__ . "() exception: " . $e->getMessage());
@@ -1445,13 +1445,21 @@ public function viewEmployee($id)
         $trainingService = new \App\Services\TrainingService();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $result = $trainingService->updateCourse($id, $_POST);
-            $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+            $payload = [
+                'course_title' => trim((string)($_POST['title'] ?? $_POST['course_title'] ?? '')),
+                'course_description' => trim((string)($_POST['description'] ?? $_POST['course_description'] ?? '')),
+                'course_category' => trim((string)($_POST['category'] ?? $_POST['course_category'] ?? 'sales')),
+                'course_duration_hours' => (float)($_POST['duration_hours'] ?? $_POST['course_duration_hours'] ?? 0),
+                'prerequisites' => trim((string)($_POST['prerequisites'] ?? '')),
+                'max_enrollments' => !empty($_POST['max_participants']) ? (int)$_POST['max_participants'] : null,
+            ];
+            $success = $trainingService->updateCourse((int)$id, $payload);
+            $this->setFlash($success ? 'success' : 'error', $success ? 'Course updated successfully' : 'Failed to update course');
             header('Location: ' . BASE_URL . '/admin/training/courses');
             exit;
         }
 
-        $course = $trainingService->getCourse($id);
+        $course = $trainingService->getCourse((int)$id);
         if (!$course) {
             $this->setFlash('error', 'Course not found');
             header('Location: ' . BASE_URL . '/admin/training/courses');
@@ -1471,8 +1479,8 @@ public function viewEmployee($id)
     public function trainingCourseDelete($id)
     {
         $this->requireAdmin();
-        $result = (new \App\Services\TrainingService())->deleteCourse($id);
-        $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+        $success = (new \App\Services\TrainingService())->deleteCourse((int)$id);
+        $this->setFlash($success ? 'success' : 'error', $success ? 'Course deleted successfully' : 'Failed to delete course');
         header('Location: ' . BASE_URL . '/admin/training/courses');
         exit;
     }
@@ -1507,8 +1515,15 @@ public function viewEmployee($id)
     public function trainingAssign()
     {
         $this->requireAdmin();
-        $result = (new \App\Services\TrainingService())->assignCourse($_POST);
-        $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+        $employeeId = (int)($_POST['employee_id'] ?? 0);
+        $courseId = (int)($_POST['course_id'] ?? 0);
+        if (!$employeeId || !$courseId) {
+            $this->setFlash('error', 'Employee and course are required');
+            header('Location: ' . BASE_URL . '/admin/training/assignments');
+            exit;
+        }
+        $result = (new \App\Services\TrainingService())->assignCourse($employeeId, $courseId, $_POST);
+        $this->setFlash($result > 0 ? 'success' : 'error', $result > 0 ? 'Course assigned successfully' : 'Failed to assign course');
         header('Location: ' . BASE_URL . '/admin/training/assignments');
         exit;
     }
@@ -1516,16 +1531,27 @@ public function viewEmployee($id)
     public function trainingUpdateProgress()
     {
         $this->requireAdmin();
-        $result = (new \App\Services\TrainingService())->updateAssignmentProgress((int)($_POST['assignment_id'] ?? 0), $_POST);
+        $assignmentId = (int)($_POST['assignment_id'] ?? 0);
+        $progress = (float)($_POST['progress'] ?? 0);
+        $status = $_POST['status'] ?? 'in_progress';
+        $payload = [
+            'progress' => $progress,
+            'status' => $status
+        ];
+        if ($progress >= 100 || $status === 'completed') {
+            $payload['completed_at'] = date('Y-m-d H:i:s');
+            $payload['status'] = 'completed';
+        }
+        $success = (new \App\Services\TrainingService())->updateAssignmentProgress($assignmentId, $payload);
         // S765: the assignments page calls this with fetch().json(); a 302 into
         // the HTML page made r.json() throw so the UI appeared frozen. Keep the
         // form-post path intact, answer JSON only for AJAX callers.
         if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) || stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false) {
             header('Content-Type: application/json');
-            echo json_encode($result);
+            echo json_encode(['success' => (bool)$success]);
             exit;
         }
-        $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+        $this->setFlash($success ? 'success' : 'error', $success ? 'Progress updated successfully' : 'Failed to update progress');
         header('Location: ' . BASE_URL . '/admin/training/assignments');
         exit;
     }

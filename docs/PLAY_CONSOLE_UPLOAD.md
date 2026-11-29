@@ -3,13 +3,13 @@
 Everything below is verified locally except where marked **OWNER**. Nothing here invents
 credentials, hosts, or fingerprints — fill the marked `<...>` values yourself.
 
-## Verified local state (2026-11-14)
+## Verified local state (2026-11-28)
 
 | Item | Value |
 |---|---|
-| AAB to upload | `public/downloads/apsdreamhome-v1.2.11-release.aab` (**built 2026-11-14 from the autoVerify-ready tree, 84.0 MB**, signature verified against `android/key.jks` - SHA-256 `0E:58:…:0D:BE`) |
-| Previous AAB | `public/downloads/apsdreamhome-v1.2.10-release.aab` (83.2 MB, 2026-11-10) |
-| App version | `pubspec.yaml` → `1.2.11+14` |
+| AAB to upload | `public/downloads/apsdreamhome-v1.2.12-release.aab` (**built 2026-11-28, 85.5 MB (89,675,121 bytes)**, signed with official upload key from `android/key.jks` - SHA-256 `0E:58:…:0D:BE`, Version Code 15) |
+| Previous AAB | `public/downloads/apsdreamhome-v1.2.11-release.aab` (84.0 MB, 2026-11-14) |
+| App version | `pubspec.yaml` → `1.2.12+15` |
 | Application ID (`namespace` / `applicationId`) | `com.apsdreamhomes.mobileapp` |
 | Upload-key config | `mobile/apsdreamhome_app_v2/android/key.properties` present (release signature) |
 | Upload-key SHA-256 | `0E:58:5F:24:37:07:C1:D5:23:64:77:07:C2:F5:0F:6F:BC:71:96:0D:06:61:9A:6C:39:B4:E9:8E:28:B3:0D:BE` |
@@ -23,14 +23,19 @@ credentials, hosts, or fingerprints — fill the marked `<...>` values yourself.
 ## 1. Upload the AAB (OWNER)
 
 1. Play Console → your app → **Production** (or **Internal testing** for a safe first pass).
-2. **Create new release** → upload `public/downloads/apsdreamhome-v1.2.10-release.aab`.
-3. Release notes (sample): `Internal testing build 1.2.10+13. Bug fixes and performance improvements.`
+2. **Create new release** → upload `public/downloads/apsdreamhome-v1.2.12-release.aab`.
+3. Release notes (sample):
+```
+- Rental Property Marketplace (किराया का घर): खोजें व पोस्ट करें किराये का मकान/दुकान सीधे मालिक से संपर्क और व्हाट्सएप सुविधा के साथ।
+- Associate Financial Safeguards & Offline Booking Controls: एसोसिएट ऑफलाइन बुकिंग एवं कैश कलेक्शन हेतु सुरक्षित एडमिन अप्रूवल और लिमिट।
+- बग फिक्स और परफॉरमेंस सुधार।
+```
 4. Review and roll out. If Play reports "your app bundle is not signed with the upload key that was used for the previous version", stop and compare the `key.properties` store file against the previous release — do not force-upload a differently-signed AAB.
 5. OTA/sideload APK for QA is fine as-is (`apsdreamhome-v1.2.10-release.apk`); the AAB is the Play artifact.
 
 ## 2. Version code hygiene
 
-`pubspec.yaml` is already at `1.2.10+13`. Any future change → bump to `1.2.11+14` (or higher) before building another AAB; Play rejects reused version codes. `flutter build appbundle --release` must be re-run after every change to `android/` or `pubspec.yaml`.
+`pubspec.yaml` is already at `1.2.12+15`. Any future change → bump to `1.2.13+16` (or higher) before building another AAB; Play rejects reused version codes. `flutter build appbundle --release` must be re-run after every change to `android/` or `pubspec.yaml`.
 
 ## 3. Upload key SHA-256 (OWNER)
 
@@ -67,7 +72,7 @@ That makes the copied key useless to anyone but this app. Cannot be done from he
 
 ## 5. Order of operations (do not reorder)
 
-1. Step 1 (upload 1.2.10+13) — get Play green first.
+1. Step 1 (upload 1.2.12+15) — get Play green first.
 2. Step 3 (copy the SHA-256).
 3. Step 4 (publish assetlinks + manifest patch) — only after the Play upload succeeds, because the upload key is confirmed only then.
 4. Bump version, rebuild, re-upload (autoVerify changes require a new AAB).
@@ -77,9 +82,9 @@ That makes the copied key useless to anyone but this app. Cannot be done from he
 - ✅ Upload-key SHA-256 extracted from `android/key.jks` (alias `upload`) — `0E:58:5F:24:37:07:C1:D5:23:64:77:07:C2:F5:0F:6F:BC:71:96:0D:06:61:9A:6C:39:B4:E9:8E:28:B3:0D:BE` (SHA-1 also recorded).
 - ✅ `public/.well-known/assetlinks.json` created with the upload-key fingerprint (200 OK locally at `/apsdreamhome/public/.well-known/assetlinks.json`; production serves it at `https://apsdreamhome.com/.well-known/assetlinks.json` — do NOT serve from the dev mountpoint `/apsdreamhome/.well-known/*`, that path is 403 by design (dotfile policy)).
 - ✅ `android/app/src/main/AndroidManifest.xml` — HTTPS `autoVerify="true"` intent-filter added to the launcher activity (`host=apsdreamhome.com`, root `pathPrefix="/"`).
-- ✅ `pubspec.yaml` bumped to **1.2.11+14**; **new AAB built and signature-verified** (upload key) → `public/downloads/apsdreamhome-v1.2.11-release.aab`.
+- ✅ `pubspec.yaml` bumped to **1.2.12+15**; **new AAB built and signature-verified** (upload key) → `public/downloads/apsdreamhome-v1.2.12-release.aab`.
 - ✅ Dart router unblocked (parallel actor's broken unterminated-string import + `ListingPackagesPage()` missing required `propertyId` — fixed minimally: `/listing-packages/:propertyId`; `flutter analyze` clean, build green).
-- ⏳ OWNER: deploy site (assetlinks.json live at domain root) + **upload AAB 1.2.11+14** via Play Console (steps in §1) + append Play App Signing key SHA-256 to assetlinks.json after the first upload (Play re-signs; upload key ≠ app signing key in the release channel).
+- ⏳ OWNER: deploy site (assetlinks.json live at domain root) + **upload AAB 1.2.12+15** via Play Console (steps in §1) + append Play App Signing key SHA-256 to assetlinks.json after the first upload (Play re-signs; upload key ≠ app signing key in the release channel).
 - ⏳ OWNER: Google Cloud Console → restrict the Firebase API key (Android restriction + SHA-1) and confirm the Maps `AIzaSy` meta-data (currently a placeholder; if unused, remove it).
 - ⏳ OWNER decision: `bohisawagar-banner.jpg` — no banner exists in `public/assets/images/projects/gorakhpur/bohisawagar-banner.jpg`; options are (a) drop the owner-provided JPG into that path (easiest), or (b) keep the current fallback (real Gorakhpur township photo) specified in the view — already in place, so nothing is visually broken.
 

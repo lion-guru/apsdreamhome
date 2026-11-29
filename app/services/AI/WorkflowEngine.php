@@ -194,8 +194,8 @@ class WorkflowEngine
             if (stripos($query, 'SELECT') === 0) {
                 $result = $this->db->fetchAll($query, $params);
             } else {
-                $this->db->query($query, $params);
-                $result = ['affected_rows' => $this->db->rowCount(), 'insert_id' => $this->db->lastInsertId()];
+                $stmt = $this->db->query($query, $params);
+                $result = ['affected_rows' => $stmt->rowCount(), 'insert_id' => $this->db->lastInsertId()];
             }
             
             $outputVar = $config['output_variable'] ?? 'db_result';

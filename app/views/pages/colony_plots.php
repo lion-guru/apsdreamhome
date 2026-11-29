@@ -213,7 +213,7 @@
                                 </div>
                                 <div class="col-6 plot-detail">
                                     <i class="fas fa-rupee-sign text-primary"></i> 
-                                    ₹<?= number_format(floatval($plot['price_per_sqft'] ?? 0)) ?>/sqft
+                                    ₹<?= number_format(floatval($plot['rate_per_sqft'] ?? $plot['price_per_sqft'] ?? 0)) ?>/sqft
                                 </div>
                                 <div class="col-6 plot-detail">
                                     <?php if ($plot['corner_plot'] ?? false): ?>
@@ -228,6 +228,9 @@
                                 <?php if (($plot['status'] ?? '') === 'available'): ?>
                                     <a href="<?= BASE_URL ?>/plot/<?= $plot['id'] ?>" class="btn btn-sm btn-outline-primary flex-grow-1">
                                         <i class="fas fa-info-circle"></i> <?= __('colony_view_plot') ?>
+                                    </a>
+                                    <a href="<?= BASE_URL ?>/contact?plot_id=<?= (int)$plot['id'] ?>&plot=<?= urlencode($plot['plot_number'] ?? '') ?>&colony=<?= urlencode($colony['name'] ?? '') ?>" class="btn btn-sm btn-success flex-grow-1">
+                                        <i class="fas fa-calendar-check"></i> Enquire / Book
                                     </a>
                                     <button class="btn btn-sm btn-compare" data-id="<?= $plot['id'] ?>" onclick="addToCompare(<?= $plot['id'] ?>)" title="Compare">
                                         <i class="fas fa-balance-scale"></i>

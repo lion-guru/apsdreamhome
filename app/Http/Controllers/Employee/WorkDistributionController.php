@@ -327,9 +327,81 @@ class WorkDistributionController extends BaseController
      * Get work distribution analytics
      * Table work_distribution_logs doesn't exist - returns empty with error
      */
+    /**
+     * Work-distribution analytics. The two admin desks link here as a page;
+     * /api/ and AJAX callers receive the same data as JSON (S650 dual-mode).
+     */
     public function getDistributionAnalytics($department = null, $dateRange = 7)
     {
-        return ['error' => 'Analytics not available: work_distribution_logs table does not exist'];
+        $this->requireAdmin();
+        $days = max(1, min(90, (int)($dateRange ?: 7)));
+        $dept = $department ? strtoupper(trim((string)$department)) : '';
+
+        $where = "WHERE wl.created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)";
+        $params = [$days];
+        if ($dept !== '') {
+            $where .= " AND wl.department = ?";
+            $params[] = $dept;
+        }
+        list($tenantSql, $tenantParams) = $this->tenantWhere();
+        $where .= $tenantSql ? str_replace('tenant_id', 'wl.tenant_id', $tenantSql) : '';
+        $params = array_merge($params, $tenantParams);
+
+        $totals = $this->db->fetchOne(
+            "SELECT COUNT(*) AS assignments,
+                    AVG(wl.assignment_score) AS avg_score,
+                    AVG(wl.skill_match) AS avg_skill_match
+             FROM work_distribution_logs wl {$where}",
+            $params
+        ) ?: [];
+
+        $byType = $this->db->fetchAll(
+            "SELECT wl.assignment_type AS type, COUNT(*) AS cnt
+             FROM work_distribution_logs wl {$where}
+             GROUP BY wl.assignment_type ORDER BY cnt DESC",
+            $params
+        ) ?: [];
+
+        $byDept = $this->db->fetchAll(
+            "SELECT wl.department AS department, COUNT(*) AS cnt,
+                    AVG(wl.assignment_score) AS avg_score
+             FROM work_distribution_logs wl {$where}
+             GROUP BY wl.department ORDER BY cnt DESC LIMIT 20",
+            $params
+        ) ?: [];
+
+        $recent = $this->db->fetchAll(
+            "SELECT wl.id, wl.task_id, wl.department, wl.assignment_type,
+                    wl.assignment_score, wl.assigned_to, wl.created_at
+             FROM work_distribution_logs wl {$where}
+             ORDER BY wl.id DESC LIMIT 10",
+            $params
+        ) ?: [];
+
+        $taskTotals = $this->db->fetchOne(
+            "SELECT COUNT(*) AS total_tasks,
+                    SUM(CASE WHEN status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) AS active_tasks
+             FROM tasks"
+        ) ?: [];
+
+        $data = [
+            'days' => $days,
+            'department' => $dept,
+            'total_assignments' => (int)($totals['assignments'] ?? 0),
+            'avg_score' => round((float)($totals['avg_score'] ?? 0), 2),
+            'avg_skill_match' => round((float)($totals['avg_skill_match'] ?? 0), 2),
+            'by_type' => $byType,
+            'by_department' => $byDept,
+            'recent' => $recent,
+            'total_tasks' => (int)($taskTotals['total_tasks'] ?? 0),
+            'active_tasks' => (int)($taskTotals['active_tasks'] ?? 0),
+        ];
+
+        $isApi = strpos($_SERVER['REQUEST_URI'] ?? '', '/api/') !== false;
+        if ($isApi || $this->isAjax()) {
+            return $this->jsonResponse(['success' => true, 'analytics' => $data]);
+        }
+        $this->render('admin/work_distribution/analytics', ['analytics' => $data]);
     }
 
     /**
@@ -561,7 +633,7 @@ class WorkDistributionController extends BaseController
         $this->render('admin/work_distribution/index', [
             'departments' => $departments,
             'stats' => $stats,
-        ], 'Work Distribution - APS Dream Home');
+        ]);
     }
 
     public function department($department)
@@ -595,7 +667,7 @@ class WorkDistributionController extends BaseController
             'workload' => $workload,
             'pending_tasks' => $pendingTasks,
             'skills' => [],
-        ], 'Work Distribution - ' . $code . ' - APS Dream Home');
+        ]);
     }
 
     public function workload()
@@ -613,7 +685,7 @@ class WorkDistributionController extends BaseController
         $this->render('admin/work_distribution/workload', [
             'departments' => $departments,
             'all_workload' => $allWorkload,
-        ], 'Workload Overview - APS Dream Home');
+        ]);
     }
 
     public function departmentConfig($department)
@@ -630,7 +702,7 @@ class WorkDistributionController extends BaseController
             'department' => $code,
             'config' => $config,
             'algorithms' => ['hybrid', 'least_loaded', 'skill_based', 'performance_based', 'round_robin'],
-        ], 'Work Distribution Config - ' . $code . ' - APS Dream Home');
+        ]);
     }
 
     public function updateDepartmentConfig($department)

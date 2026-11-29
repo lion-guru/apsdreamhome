@@ -64,9 +64,14 @@ class EmployeeCheckinController extends AdminController
         ]);
     }
 
-    public function review(int $checkinId)
+    public function review($checkinId = 0)
     {
         $this->requireAdmin();
+        // Route has no {param}; the desk passes checkin_id via query string.
+        $checkinId = (int)($checkinId ?: ($_GET['checkin_id'] ?? 0));
+        if ($checkinId <= 0) {
+            return $this->jsonResponse(['success' => false, 'error' => 'checkin_id is required']);
+        }
         $action = $_POST['action'] ?? '';
         $note = trim((string)($_POST['note'] ?? ''));
         if (!in_array($action, ['approve', 'reject'], true)) {
@@ -85,9 +90,14 @@ class EmployeeCheckinController extends AdminController
         return $this->jsonResponse($report);
     }
 
-    public function aiSummary(int $employeeId)
+    public function aiSummary($employeeId = 0)
     {
         $this->requireAdmin();
+        // Route has no {param}; the desk passes employee_id via query string.
+        $employeeId = (int)($employeeId ?: ($_GET['employee_id'] ?? 0));
+        if ($employeeId <= 0) {
+            return $this->jsonResponse(['success' => false, 'error' => 'employee_id is required']);
+        }
         $date = $_GET['date'] ?? date('Y-m-d');
         $result = $this->service->aiDailySummary($employeeId, $date);
         return $this->jsonResponse($result);

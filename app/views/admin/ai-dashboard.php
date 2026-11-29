@@ -195,11 +195,13 @@ $content = ob_start();
 </div>
 
 <script>
+const AI_DASH_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
+
 function retrainAI() {
     apsConfirm('Retrain all AI models? This may take a moment.').then(function(ok) {
         if (!ok) return;
         showLoader();
-        fetch('<?= BASE_URL ?>/api/ai/retrain', { method: 'POST' })
+        fetch('<?= BASE_URL ?>/api/ai/retrain', { method: 'POST', headers: { 'X-CSRF-Token': AI_DASH_CSRF } })
             .then(r => r.json())
             .then(data => {
                 hideLoader();

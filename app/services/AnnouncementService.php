@@ -107,7 +107,7 @@ class AnnouncementService
                   WHERE ar.announcement_id = ca.id AND ar.employee_id = ?
               )
         ", [
-            1, json_encode($emp['department']),
+            json_encode($emp['department']),
             json_encode($emp['role']),
             json_encode($employeeId),
             $employeeId

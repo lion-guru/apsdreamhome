@@ -31,7 +31,7 @@ class InventoryService
     public function getById(int $id): ?array
     {
         $tid = $this->tenantId();
-        return $this->db->fetchOne("SELECT * FROM material_inventory WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$id, $tid] : [$id]);
+        return $this->db->fetchOne("SELECT * FROM material_inventory WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$id, $tid] : [$id]) ?: null;
     }
 
     public function create(array $data): int

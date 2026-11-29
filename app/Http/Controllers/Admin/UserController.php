@@ -1881,7 +1881,7 @@ class UserController extends AdminController
             $tempPass = 'Temp@' . bin2hex(random_bytes(4));
             $hashed = password_hash($tempPass, PASSWORD_DEFAULT);
 
-            $this->db->execute("UPDATE users SET password = ?, password_reset_required = 1, updated_at = NOW() WHERE id = ?", [$hashed, $userId]);
+            $this->db->execute("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?", [$hashed, $userId]);
 
             // Log activity
             $adminId = $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0;

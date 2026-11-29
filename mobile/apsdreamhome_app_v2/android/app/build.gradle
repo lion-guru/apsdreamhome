@@ -79,6 +79,8 @@ android {
                 storePassword keyProps['storePassword']
                 keyAlias keyProps['keyAlias']
                 keyPassword keyProps['keyPassword']
+                v1SigningEnabled true
+                v2SigningEnabled true
             }
             // S453: key.properties holds the UPLOAD KEYSTORE and is a
             // secret, so it is not on the CI runner.  Without it the release

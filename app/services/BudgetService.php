@@ -49,7 +49,7 @@ class BudgetService
                 WHERE b.id = ?" . ($tid > 1 ? " AND b.tenant_id = ?" : "");
         $params = [$id];
         if ($tid > 1) $params[] = $tid;
-        return $this->db->fetchOne($sql, $params);
+        return $this->db->fetchOne($sql, $params) ?: null;
     }
 
     public function create(array $data): int

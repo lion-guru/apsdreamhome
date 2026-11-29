@@ -174,6 +174,18 @@ class SecurityHelper
     }
 
     /**
+     * Secure random integer in the inclusive range [min, max].
+     *
+     * @param int $min
+     * @param int $max
+     * @return int
+     */
+    public static function secureRandomInt($min, $max)
+    {
+        return \random_int($min, $max);
+    }
+
+    /**
      * Get a random key from an array using a secure random number generator.
      *
      * @param array $array

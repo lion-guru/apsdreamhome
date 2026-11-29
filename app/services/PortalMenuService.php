@@ -155,6 +155,7 @@ class PortalMenuService
             // Support
             $this->item('tickets', 'Support', 'Support Tickets', '/user/tickets', 'fas fa-life-ring', $this->countTable('support_tickets', 'user_id')),
             $this->item('referral', 'Support', 'Refer & Earn', '/user/referral', 'fas fa-user-friends'),
+            $this->item('autopilot', 'Support', 'Auto Outreach', '/user/autopilot', 'fas fa-robot'),
             $this->item('insurance', 'Support', 'Insurance', '/user/insurance', 'fas fa-shield-alt'),
             $this->item('investment', 'Support', 'Investments', '/user/investment-plans', 'fas fa-chart-line'),
 
@@ -212,6 +213,7 @@ class PortalMenuService
             $this->item('rank-eligibility', 'Network', 'Rank & Eligibility', '/associate/rank-eligibility', 'fas fa-trophy'),
             $this->item('mlm-plan', 'Network', 'Commission Plan', '/associate/mlm-plan', 'fas fa-file-invoice-dollar'),
             $this->item('referral', 'Network', 'Refer & Earn', '/associate/referral', 'fas fa-user-friends'),
+            $this->item('autopilot', 'Field Ops', 'Auto Outreach', '/user/autopilot', 'fas fa-robot'),
             $this->item('leaderboard', 'Network', 'Leaderboard', '/associate/leaderboard', 'fas fa-medal'),
             $this->item('bonanza', 'Network', 'Bonanza Races', '/associate/bonanza-races', 'fas fa-award'),
 

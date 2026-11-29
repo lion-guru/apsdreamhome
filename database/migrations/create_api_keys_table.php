@@ -31,7 +31,7 @@ try {
         INDEX idx_active (is_active)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
-    $db->exec($sql);
+    $db->getConnection()->exec($sql); // S905: Database wrapper has execute(), not exec()
     echo "✅ API Keys table created successfully\n";
 
     // Insert default placeholder API keys

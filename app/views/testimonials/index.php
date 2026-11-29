@@ -82,7 +82,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                 </div>
                                 <p class="text-muted mb-4">"<?php echo htmlspecialchars($testimonial['content'] ?? ''); ?>"</p>
                                 <div class="d-flex align-items-center">
-                                    <img src="<?= !empty($testimonial['photo']) ? htmlspecialchars($testimonial['photo'] ?? '') : (BASE_URL . '/assets/images/default-avatar.png')?>" alt="<?php echo htmlspecialchars($testimonial['name'] ?? ''); ?>" class="testimonial-img me-3">
+                                    <img src="<?= !empty($testimonial['photo']) ? htmlspecialchars($testimonial['photo'] ?? '') : (BASE_URL . '/assets/images/user/default-avatar.jpg')?>" alt="<?php echo htmlspecialchars($testimonial['name'] ?? ''); ?>" class="testimonial-img me-3">
                                     <div>
                                         <h2  class="fs-6 fw-semibold mb-0 fw-bold"><?php echo htmlspecialchars($testimonial['name'] ?? ''); ?></h2>
                                         <small class="text-muted"><?php echo htmlspecialchars($testimonial['property'] ?? ''); ?></small>

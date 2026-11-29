@@ -1,6 +1,7 @@
 <?php
 $txn = $txn ?? [];
 ?>
+<script>const IC_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;</script>
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Transaction #<?= htmlspecialchars($txn['transaction_number'] ?? '') ?></h1>
@@ -8,11 +9,11 @@ $txn = $txn ?? [];
             <a href="<?= BASE_URL ?>/admin/inter-company" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
             <?php if ($txn['status']==='draft'): ?>
                 <a href="<?= BASE_URL ?>/admin/inter-company/create?edit=<?= (int)$txn['id'] ?>" class="btn btn-outline-primary"><i class="fas fa-edit me-2"></i>Edit</a>
-                <button class="btn btn-sm btn-outline-success" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/post/<?= (int)$txn['id'] ?>',{method:'POST'}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-check me-2"></i>Post</button>
-                <button class="btn btn-sm btn-outline-danger" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/delete/<?= (int)$txn['id'] ?>',{method:'POST'}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-trash me-2"></i>Delete</button>
+                <button class="btn btn-sm btn-outline-success" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/post/<?= (int)$txn['id'] ?>',{method:'POST',headers:{'X-CSRF-Token':IC_CSRF}}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-check me-2"></i>Post</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/delete/<?= (int)$txn['id'] ?>',{method:'POST',headers:{'X-CSRF-Token':IC_CSRF}}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-trash me-2"></i>Delete</button>
             <?php elseif ($txn['status']==='posted'): ?>
-                <button class="btn btn-sm btn-outline-success" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/post/<?= (int)$txn['id'] ?>',{method:'POST'}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-check me-2"></i>Post</button>
-                <button class="btn btn-sm btn-outline-danger" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/cancel/<?= (int)$txn['id'] ?>',{method:'POST'}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-ban me-2"></i>Cancel</button>
+                <button class="btn btn-sm btn-outline-success" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/post/<?= (int)$txn['id'] ?>',{method:'POST',headers:{'X-CSRF-Token':IC_CSRF}}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-check me-2"></i>Post</button>
+                <button class="btn btn-sm btn-outline-danger" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/cancel/<?= (int)$txn['id'] ?>',{method:'POST',headers:{'X-CSRF-Token':IC_CSRF}}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-ban me-2"></i>Cancel</button>
             <?php endif; ?>
         </div>
     </div>

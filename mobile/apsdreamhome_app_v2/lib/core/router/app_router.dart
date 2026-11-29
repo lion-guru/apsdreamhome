@@ -118,6 +118,7 @@ import '../../presentation/pages/tools/property_verification_page.dart';
 import '../../presentation/pages/tools/investment_calculator_page.dart';
 import '../../presentation/pages/tools/neighborhood_page.dart';
 import '../../presentation/pages/tools/virtual_tour_page.dart';
+import '../../presentation/pages/tools/quick_send_page.dart';
 import '../../presentation/pages/tools/news_page.dart';
 import '../../presentation/pages/common/colony_health_page.dart';
 
@@ -160,6 +161,7 @@ import '../../presentation/pages/associate/my_team_page.dart';
 import '../../presentation/pages/associate/genealogy_page.dart';
 import '../../presentation/pages/associate/associate_emi_tracker_page.dart';
 import '../../presentation/pages/associate/associate_offers_page.dart';
+import '../../presentation/pages/associate/marketing_hub_page.dart';
 
 // Agent
 import '../../presentation/pages/agent/agent_dashboard_page.dart';
@@ -581,6 +583,14 @@ isDisclaimer ||
       GoRoute(
         path: '/tools-hub',
         builder: (context, state) => const ToolsHubPage(),
+      ),
+      // S846 — user-confirmed one-tap hand-off to the phone's own SMS/WA apps.
+      GoRoute(
+        path: '/quick-send',
+        builder: (context, state) => QuickSendPage(
+          initialPhone: state.uri.queryParameters['phone'],
+          initialMessage: state.uri.queryParameters['message'],
+        ),
       ),
       GoRoute(
         path: '/home-loan-eligibility',
@@ -1056,6 +1066,41 @@ isDisclaimer ||
                               curve: Curves.easeOutCubic,
                             ),
                           ),
+                      child: child,
+                    ),
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: '/booking',
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final plotId = extra?['plotId']?.toString() ?? state.uri.queryParameters['plotId'] ?? '1';
+          return CustomTransitionPage<void>(
+            child: BookingPage(
+              plotId: plotId,
+              promoCode: state.uri.queryParameters['promo'],
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return SlideTransition(
+                    position:
+                        Tween<Offset>(
+                          begin: const Offset(0, 0.08),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
+                          ),
+                        ),
+                    child: FadeTransition(
+                      opacity: CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOut,
+                      ),
                       child: child,
                     ),
                   );
@@ -1559,6 +1604,10 @@ isDisclaimer ||
       GoRoute(
         path: '/associate/offers',
         builder: (context, state) => const AssociateOffersPage(),
+      ),
+      GoRoute(
+        path: '/associate/marketing-hub',
+        builder: (context, state) => const MarketingHubPage(),
       ),
 
       // Legacy MLM routes (redirect to associate routes)

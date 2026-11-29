@@ -88,11 +88,22 @@ class BookingController extends BaseController
         ];
         $orderBy = $allowedSorts[$sort] ?? 'p.block, p.plot_number';
 
+        $perPage = 24;
+        $page = max(1, intval($_GET['page'] ?? 1));
+        $totalAvailable = $this->db->fetchRow("SELECT COUNT(*) AS cnt FROM plots p WHERE {$where}", $params);
+        $totalCount = (int)($totalAvailable['cnt'] ?? 0);
+        $totalPages = max(1, (int)ceil($totalCount / $perPage));
+        if ($page > $totalPages) {
+            $page = $totalPages;
+        }
+        $offset = ($page - 1) * $perPage;
+
         $sql = "SELECT p.*, c.name AS colony_name, c.slug AS colony_slug
                 FROM plots p
                 JOIN colonies c ON p.colony_id = c.id
                 WHERE {$where}
-                ORDER BY {$orderBy}";
+                ORDER BY {$orderBy}
+                LIMIT {$perPage} OFFSET {$offset}";
         $plots = $this->db->fetchAll($sql, $params);
 
         $colonies = $this->db->fetchAll(
@@ -101,13 +112,17 @@ class BookingController extends BaseController
              FROM colonies c WHERE c.is_active = 1 ORDER BY c.name"
         );
 
-        $totalAvailable = $this->db->fetchRow("SELECT COUNT(*) AS cnt FROM plots p WHERE {$where}", $params);
-
         $this->render('pages/booking/browse', [
             'page_title'        => 'Browse Plots - APS Dream Home',
             'meta_description'  => 'Browse available plots for sale across all APS Dream Home colonies. Filter by colony, size, and price.',
             'plots'             => $plots,
             'colonies'          => $colonies,
+            'pagination'        => [
+                'page'        => $page,
+                'per_page'    => $perPage,
+                'total'       => $totalCount,
+                'total_pages' => $totalPages,
+            ],
             'total'             => (int)($totalAvailable['cnt'] ?? 0),
             'current_colony'    => $colonyId,
             'current_min_area'  => $minArea,

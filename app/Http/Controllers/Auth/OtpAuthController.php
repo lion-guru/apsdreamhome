@@ -28,7 +28,7 @@ class OtpAuthController extends BaseController
         parent::__construct();
         $this->regService = new UserRegistrationService();
         $this->otpService = new OTPService();
-        $this->progressiveService = new ProgressiveRegistrationService($this->db ?? \App\Core\Database::getInstance()->getConnection());
+        $this->progressiveService = new ProgressiveRegistrationService($this->db);
     }
 
     // ============================================================

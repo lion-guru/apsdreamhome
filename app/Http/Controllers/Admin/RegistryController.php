@@ -305,7 +305,7 @@ class RegistryController extends AdminController
                 $this->redirect('/admin/registry');
             }
 
-            require_once __DIR__ . '/../../../vendor/tecnickcom/tcpdf/tcpdf.php';
+            require_once __DIR__ . '/../../../../vendor/tecnickcom/tcpdf/tcpdf.php';
 
             $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
 

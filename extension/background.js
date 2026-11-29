@@ -1,9 +1,13 @@
 // APS Dream Home AI Assistant - Background Service Worker
 // Handles background tasks, API communication, and extension lifecycle
 
+// S852 — Desk Agent: browser-side bounded click automation (self-contained
+// injected functions; no SMS/call/SIM access, destructive buttons blocked).
+import { scanPageActions, runPageClicks, stopPageClicks } from './desk-agent.js';
+
 // Configuration
 const API_BASE = (typeof BASE_URL !== 'undefined') ? BASE_URL : 'http://localhost/apsdreamhome';
-const EXTENSION_VERSION = '1.0.0';
+const EXTENSION_VERSION = '1.1.0';
 
 // Extension state
 let authToken = null;
@@ -327,6 +331,42 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({ success: true, ...result });
     });
     return true;
+  }
+
+  // S852 — Desk Agent: scan / run / stop clicks on the APS page in the active tab.
+  if (message.action === 'deskScan' || message.action === 'deskRun' || message.action === 'deskStop') {
+    (async () => {
+      try {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!tab || !tab.url || !/apsdreamhome|localhost|127\.0\.0\.1/i.test(tab.url)) {
+          sendResponse({ success: false, error: 'Ye sirf APS Dream Home page par chalata hai. Pehle APS page kholein.' });
+          return;
+        }
+        const tabId = tab.id;
+        if (message.action === 'deskStop') {
+          await chrome.scripting.executeScript({ target: { tabId }, func: stopPageClicks });
+          sendResponse({ success: true, stopped: true });
+          return;
+        }
+        if (message.action === 'deskScan') {
+          const res = await chrome.scripting.executeScript({ target: { tabId }, func: scanPageActions });
+          const data = (res && res[0] && res[0].result) || { total: 0, actions: [] };
+          sendResponse({ success: true, ...data });
+          return;
+        }
+        // deskRun
+        const res = await chrome.scripting.executeScript({
+          target: { tabId },
+          func: runPageClicks,
+          args: [{ ids: message.ids || [], count: message.count || 1, delayMs: message.delayMs || 500 }],
+        });
+        const data = (res && res[0] && res[0].result) || { ok: false, error: 'No result from page' };
+        sendResponse({ success: !!(data && data.ok), ...data });
+      } catch (e) {
+        sendResponse({ success: false, error: e && e.message ? e.message : String(e) });
+      }
+    })();
+    return true; // async channel
   }
   
   return true; // Keep channel open for async response

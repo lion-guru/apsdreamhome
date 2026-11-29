@@ -2,7 +2,7 @@
 
 namespace App\Messenger;
 
-use App\Core\Database\Database;
+use App\Core\Middleware\TenantContext;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackInterface;
@@ -28,7 +28,7 @@ class TenantContextMiddleware implements MiddlewareInterface
         
         // Set tenant context for this request
         try {
-            Database::getInstance()->setTenantContext($tenantId);
+            TenantContext::setById($tenantId);
         } catch (\Throwable $e) {
             // Silently ignore if tenant context setting fails
             // The default tenant will be used

@@ -22,8 +22,8 @@ class SupportTicket extends Model
     public function getTicketByNumber($ticketNumber)
     {
         [$tSql, $tParams] = static::tenantClause();
-        $sql = "SELECT * FROM " . static::$table . " WHERE ticket_number = :ticket_number{$tSql}";
-        $params = ['ticket_number' => $ticketNumber] + array_combine(range(1, count($tParams)), $tParams);
+        $sql = "SELECT * FROM " . static::$table . " WHERE ticket_number = ?{$tSql}";
+        $params = array_merge([$ticketNumber], $tParams);
         $stmt = static::getDb()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetch(PDO::FETCH_ASSOC);
@@ -32,8 +32,8 @@ class SupportTicket extends Model
     public function getTicketsByUser($userId)
     {
         [$tSql, $tParams] = static::tenantClause();
-        $sql = "SELECT * FROM " . static::$table . " WHERE user_id = :user_id{$tSql} ORDER BY created_at DESC";
-        $params = ['user_id' => $userId] + array_combine(range(1, count($tParams)), $tParams);
+        $sql = "SELECT * FROM " . static::$table . " WHERE user_id = ?{$tSql} ORDER BY created_at DESC";
+        $params = array_merge([$userId], $tParams);
         $stmt = static::getDb()->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

@@ -19,6 +19,7 @@ class PropertyWorkflowController extends BaseController
 {
     use TenantAwareTrait;
 
+    /** @var \PDO|null */
     protected $db;
     protected $agentAssignmentService;
     protected $referralService;
@@ -27,7 +28,7 @@ class PropertyWorkflowController extends BaseController
     {
         parent::__construct();
         try {
-            $this->db = Database::getInstance()->getConnection();
+            $this->db = \App\Core\Database\Database::getInstance()->getConnection();
         } catch (\Throwable $e) {
             $this->db = null;
         }
@@ -102,7 +103,7 @@ class PropertyWorkflowController extends BaseController
                 'documents_required' => $this->getRequiredDocuments($property)
             ];
 
-            $this->view('properties/show', $data);
+            $this->view('properties/property_detail', $data);
         } catch (\Exception $e) {
             $this->handleError($e);
         }

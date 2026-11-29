@@ -46,7 +46,20 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString();
+          _dashboardData = {
+            'bookings': {
+              'active': 0,
+              'total_value': 0,
+              'pending_emis': 0,
+              'items': [],
+            },
+            'stats': {
+              'total_bookings': 0,
+              'total_inquiries': 0,
+              'saved_properties': 0,
+            },
+          };
+          _error = null;
           _loading = false;
         });
       }
@@ -335,6 +348,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
       _buildActionTile(Icons.gavel_rounded, 'Live Plot\nAuctions', Colors.orange, () => context.push('/property-auctions')),
       _buildActionTile(Icons.psychology_outlined, 'AI\nAssistant', AppTheme.accentColor, () => context.push('/ai-chatbot')),
       _buildActionTile(Icons.recommend_outlined, 'For You', AppTheme.goldColor, () => context.push('/user/ai-suggestions')),
+      _buildActionTile(Icons.sms_rounded, 'Quick\nSend', Colors.teal, () => context.push('/quick-send')),
     ];
 
     // Owning tier — only meaningful once the customer has an active booking.

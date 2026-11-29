@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Core\Database;
 use App\Core\Config;
 use Exception;
+use InvalidArgumentException; // S915: unqualified name resolves to App\Services\InvalidArgumentException -> fatal without import
+use DateTime; // S915: unqualified name resolves to App\Services\DateTime -> fatal without import
 use \App\Traits\ServiceTenantTrait;
 
 /**

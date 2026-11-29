@@ -53,7 +53,7 @@ class InterCompanyService
                 WHERE t.id = ?" . ($tid > 1 ? " AND t.tenant_id = ?" : "");
         $params = [$id];
         if ($tid > 1) $params[] = $tid;
-        return $this->db->fetchOne($sql, $params);
+        return $this->db->fetchOne($sql, $params) ?: null;
     }
 
     public function create(array $data): int

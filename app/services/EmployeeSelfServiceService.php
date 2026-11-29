@@ -171,16 +171,15 @@ class EmployeeSelfServiceService
      */
     public function getForm16List(int $employeeId): array
     {
-        // Canonical id space is employees.id (callers pass users.id).
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return [];
+        // S858: form16 is keyed on employees.id (web form16 desk reads $_SESSION['employee_id']).
+        $eid = $this->resolveEmployeeId($employeeId);
         return $this->fetchAll("
             SELECT f.*,
                    CASE WHEN f.file_path IS NOT NULL THEN 1 ELSE 0 END as available
             FROM employee_form16 f
             WHERE f.employee_id=?{$this->tenantWhere()}
             ORDER BY f.financial_year DESC
-        ", array_merge([$emp['id']], $this->tVal()));
+        ", array_merge([$eid], $this->tVal()));
     }
 
     /**
@@ -188,10 +187,8 @@ class EmployeeSelfServiceService
      */
     public function generateForm16(int $employeeId, int $financialYear): array
     {
-        // Callers pass users.id; statutory + PDFs key on employees.id.
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return ['success' => false, 'message' => 'Employee record not found'];
-        $eid = (int)$emp['id'];
+        // S858: callers pass users.id; statutory + PDFs key on employees.id.
+        $eid = $this->resolveEmployeeId($employeeId);
 
         $statutory = new \App\Services\StatutoryComplianceService($this->pdo);
         $form16Data = $statutory->generateForm16($eid, $financialYear);
@@ -221,16 +218,15 @@ class EmployeeSelfServiceService
 
     public function getPayslipHistory(int $employeeId, int $limit = 24): array
     {
-        // Get employee table ID
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return [];
+        // S858: employee_payslips.employee_id FKs to employees.id, not profile.id.
+        $eid = $this->resolveEmployeeId($employeeId);
 
         return $this->fetchAll("
             SELECT * FROM employee_payslips 
             WHERE employee_id=? AND status IN ('approved','paid'){$this->tenantWhere()}
             ORDER BY period_year DESC, period_month DESC
             LIMIT ?
-        ", array_merge([$emp['id']], $this->tVal(), [$limit]));
+        ", array_merge([$eid], $this->tVal(), [$limit]));
     }
 
     public function getPayslipPdf(int $payslipId): ?string
@@ -250,8 +246,8 @@ class EmployeeSelfServiceService
     public function getLeaveBalances(int $employeeId, int $year = null): array
     {
         $year = $year ?? date('Y');
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return [];
+        // S858: leave balances carry employees.id (6 live rows for employee 112, 0 for profile 14).
+        $eid = $this->resolveEmployeeId($employeeId);
 
         return $this->fetchAll("
             SELECT lb.*, lt.name as leave_type_name, lt.code as leave_type_code, lt.color
@@ -259,13 +255,13 @@ class EmployeeSelfServiceService
             LEFT JOIN leave_types lt ON lb.leave_type_id = lt.id
             WHERE lb.employee_id=? AND lb.year=?{$this->tenantWhere()}
             ORDER BY lt.name
-        ", array_merge([$emp['id'], $year], $this->tVal()));
+        ", array_merge([$eid, $year], $this->tVal()));
     }
 
     public function applyLeave(int $employeeId, array $data): array
     {
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return ['success' => false, 'message' => 'Employee record not found'];
+        // S858: employee_leaves / employee_leave_balances use employees.id.
+        $eid = $this->resolveEmployeeId($employeeId);
 
         $startDate = $data['start_date'] ?? '';
         $endDate = $data['end_date'] ?? '';
@@ -280,7 +276,7 @@ class EmployeeSelfServiceService
         $balance = $this->fetchOne("
             SELECT remaining_days FROM employee_leave_balances 
             WHERE employee_id=? AND leave_type_id=? AND year=YEAR(?)
-        ", [$emp['id'], $leaveTypeId, $startDate]);
+        ", [$eid, $leaveTypeId, $startDate]);
 
         if ($balance && (float)$balance['remaining_days'] < $totalDays) {
             return ['success' => false, 'message' => 'Insufficient leave balance. Available: ' . $balance['remaining_days'] . ' days'];
@@ -291,15 +287,15 @@ class EmployeeSelfServiceService
             INSERT INTO employee_leaves 
             (employee_id, leave_type_id, start_date, end_date, total_days, reason, status, tenant_id, created_at)
             VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, NOW())
-        ", [$emp['id'], $leaveTypeId, $startDate, $endDate, $totalDays, $data['reason'] ?? '', $tid]);
+        ", [$eid, $leaveTypeId, $startDate, $endDate, $totalDays, $data['reason'] ?? '', $tid]);
 
         return ['success' => true, 'message' => 'Leave application submitted'];
     }
 
     public function getLeaveHistory(int $employeeId, int $limit = 50): array
     {
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return [];
+        // S858: HRController joins employee_leaves.employee_id to employees.id.
+        $eid = $this->resolveEmployeeId($employeeId);
 
         return $this->fetchAll("
             SELECT el.*, lt.name as leave_type_name, lt.color
@@ -308,7 +304,7 @@ class EmployeeSelfServiceService
             WHERE el.employee_id=?{$this->tenantWhere()}
             ORDER BY el.created_at DESC
             LIMIT ?
-        ", array_merge([$emp['id']], $this->tVal(), [$limit]));
+        ", array_merge([$eid], $this->tVal(), [$limit]));
     }
 
     /* ═════════════════════════════════════════════════════════════
@@ -317,8 +313,8 @@ class EmployeeSelfServiceService
 
     public function submitReimbursement(int $employeeId, array $data): array
     {
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return ['success' => false, 'message' => 'Employee record not found'];
+        // S858: admin reimbursement desk joins employee_id to employees.id.
+        $eid = $this->resolveEmployeeId($employeeId);
 
         $tid = $this->tenantId();
         $filePath = '';
@@ -345,7 +341,7 @@ class EmployeeSelfServiceService
             INSERT INTO employee_reimbursements 
             (employee_id, claim_type, amount, description, expense_date, receipt_path, status, tenant_id, created_at)
             VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, NOW())
-        ", [$emp['id'], $data['claim_type'] ?? 'other', (float)($data['amount'] ?? 0), 
+        ", [$eid, $data['claim_type'] ?? 'other', (float)($data['amount'] ?? 0), 
            $data['description'] ?? '', $data['expense_date'] ?? date('Y-m-d'), $filePath, $tid]);
 
         return ['success' => true, 'message' => 'Reimbursement claim submitted'];
@@ -353,15 +349,15 @@ class EmployeeSelfServiceService
 
     public function getReimbursementHistory(int $employeeId, int $limit = 50): array
     {
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return [];
+        // S858: admin reimbursement desk joins employee_id to employees.id.
+        $eid = $this->resolveEmployeeId($employeeId);
 
         return $this->fetchAll("
             SELECT * FROM employee_reimbursements 
             WHERE employee_id=?{$this->tenantWhere()}
             ORDER BY created_at DESC
             LIMIT ?
-        ", array_merge([$emp['id']], $this->tVal(), [$limit]));
+        ", array_merge([$eid], $this->tVal(), [$limit]));
     }
 
     /* ═════════════════════════════════════════════════════════════
@@ -429,10 +425,32 @@ class EmployeeSelfServiceService
        ATTENDANCE VIEW
        ═════════════════════════════════════════════════════════════ */
 
+    /**
+     * S858: canonical employees.id resolver. Callers (mobile API + controllers)
+     * pass users.id; employee_profiles.id is a THIRD id space (e.g. profile 14,
+     * legacy_id 112, employees.id 112). Tables keyed on employees.id —
+     * attendance, leave balances, leave requests, leaves, payslips, form16,
+     * reimbursements — must all resolve via legacy_id, then employees, then
+     * users.id fallback, mirroring AuthSessionTrait::establishSession().
+     */
+    private function resolveEmployeeId(int $userId): int
+    {
+        $row = $this->fetchOne(
+            "SELECT legacy_id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}",
+            array_merge([$userId], $this->tVal())
+        );
+        if (!empty($row['legacy_id'])) return (int)$row['legacy_id'];
+
+        $row = $this->fetchOne(
+            "SELECT id FROM employees WHERE user_id=?{$this->tenantWhere()}",
+            array_merge([$userId], $this->tVal())
+        );
+        return !empty($row['id']) ? (int)$row['id'] : $userId;
+    }
+
     public function getAttendance(int $employeeId, string $month = null): array
     {
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return [];
+        $eid = $this->resolveEmployeeId($employeeId);
 
         $month = $month ?? date('Y-m');
         return $this->fetchAll("
@@ -441,13 +459,12 @@ class EmployeeSelfServiceService
             FROM employee_attendance 
             WHERE employee_id=? AND DATE_FORMAT(attendance_date, '%Y-%m') = ?{$this->tenantWhere()}
             ORDER BY attendance_date DESC
-        ", array_merge([$emp['id'], $month], $this->tVal()));
+        ", array_merge([$eid, $month], $this->tVal()));
     }
 
     public function getAttendanceStats(int $employeeId, string $month = null): array
     {
-        $emp = $this->fetchOne("SELECT id FROM employee_profiles WHERE user_id=?{$this->tenantWhere()}", array_merge([$employeeId], $this->tVal()));
-        if (!$emp) return [];
+        $eid = $this->resolveEmployeeId($employeeId);
 
         $month = $month ?? date('Y-m');
         $stats = $this->fetchOne("
@@ -460,7 +477,7 @@ class EmployeeSelfServiceService
                 SUM(COALESCE(overtime_hours,0)) as total_overtime
             FROM employee_attendance 
             WHERE employee_id=? AND DATE_FORMAT(attendance_date, '%Y-%m') = ?{$this->tenantWhere()}
-        ", array_merge([$emp['id'], $month], $this->tVal()));
+        ", array_merge([$eid, $month], $this->tVal()));
 
         return $stats ?? ['present'=>0,'absent'=>0,'half_day'=>0,'late'=>0,'total_hours'=>0,'total_overtime'=>0];
     }

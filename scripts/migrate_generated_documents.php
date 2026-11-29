@@ -47,7 +47,8 @@ try {
                 $refTable = $table === 'plot_bookings' ? 'plot_bookings' : 'payments';
                 $refColumn = $table === 'plot_bookings' ? 'id' : 'id';
                 
-                $db->exec("
+                // Database wrapper has no exec() — use the real PDO connection (PdoCompat).
+                $db->getConnection()->exec("
                     ALTER TABLE generated_documents 
                     ADD CONSTRAINT fk_generated_docs_$table 
                     FOREIGN KEY ($fkColumn) REFERENCES $refTable($refColumn) ON DELETE SET NULL

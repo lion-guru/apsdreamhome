@@ -125,15 +125,16 @@ class AssociateService
             }
 
             $passwordHash = password_hash('Aps@2026', PASSWORD_DEFAULT);
-            $userId = $this->database->insert(
+            $this->database->execute(
                 "INSERT INTO users (name, email, phone, password, role, status, tenant_id, created_at) VALUES (?, ?, ?, ?, 'associate', ?, ?, NOW())",
-                array_merge([$data['name'], $data['email'], $data['phone'], $passwordHash, $data['status'] ?? 'active'], $tid > 1 ? [$tid] : [])
+                [$data['name'], $data['email'], $data['phone'], $passwordHash, $data['status'] ?? 'active', $tid]
             );
+            $userId = (int)$this->database->lastInsertId();
 
             if ($userId) {
-                $this->database->insert(
+                $this->database->execute(
                     "INSERT INTO associates (user_id, name, email, phone, level, status, agent_track, agent_type, joining_date, brokerage_rate, tenant_id, created_at) VALUES (?, ?, ?, ?, 'associate', ?, 'mlm', 'freelancer', ?, ?, ?, NOW())",
-                    array_merge([$userId, $data['name'], $data['email'], $data['phone'], $data['status'] ?? 'active', $data['joining_date'] ?? date('Y-m-d'), $data['commission_rate'] ?? 0], $tid > 1 ? [$tid] : [])
+                    [$userId, $data['name'], $data['email'], $data['phone'], $data['status'] ?? 'active', $data['joining_date'] ?? date('Y-m-d'), $data['commission_rate'] ?? 0, $tid]
                 );
             }
 

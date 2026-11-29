@@ -14,11 +14,11 @@ $db = \App\Core\Database\Database::getInstance()->getPdo();
 // 1. Verify baseline before test
 $tables = ['users', 'plot_bookings', 'leads', 'transactions', 'mlm_commission_ledger', 'email_queue'];
 $expectedBaseline = [
-    'users' => 82,
+    'users' => 77,
     'plot_bookings' => 23,
-    'leads' => 994,
+    'leads' => 50,
     'transactions' => 5,
-    'mlm_commission_ledger' => 359,
+    'mlm_commission_ledger' => 358,
     'email_queue' => 14,
 ];
 

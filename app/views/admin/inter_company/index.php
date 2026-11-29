@@ -4,6 +4,7 @@ $entities = $entities ?? [];
 $stats = $stats ?? ['total_entities'=>0,'total_transactions'=>0,'draft_transactions'=>0,'posted_transactions'=>0,'reconciled_transactions'=>0,'total_amount'=>0,'open_reconciliations'=>0];
 $filters = $filters ?? ['status'=>'','from_date'=>'','to_date'=>'','from_entity'=>0,'to_entity'=>0];
 ?>
+<script>const IC_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;</script>
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Inter-Company Transactions</h1>
@@ -59,10 +60,10 @@ $filters = $filters ?? ['status'=>'','from_date'=>'','to_date'=>'','from_entity'
                                 <a href="<?= BASE_URL ?>/admin/inter-company/<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                 <?php if ($t['status']==='draft'): ?>
                                     <a href="<?= BASE_URL ?>/admin/inter-company/create?edit=<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
-                                    <button class="btn btn-sm btn-outline-danger" onclick="if(confirm('Delete this transaction?'))fetch('<?= BASE_URL ?>/admin/inter-company/delete/<?= (int)$t['id'] ?>',{method:'POST'}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'));"><i class="fas fa-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="if(confirm('Delete this transaction?'))fetch('<?= BASE_URL ?>/admin/inter-company/delete/<?= (int)$t['id'] ?>',{method:'POST',headers:{'X-CSRF-Token':IC_CSRF}}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'));"><i class="fas fa-trash"></i></button>
                                 <?php elseif ($t['status']==='draft' || $t['status']==='posted'): ?>
-                                    <button class="btn btn-sm btn-outline-success" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/post/<?= (int)$t['id'] ?>',{method:'POST'}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-check"></i> Post</button>
-                                    <button class="btn btn-sm btn-outline-danger" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/cancel/<?= (int)$t['id'] ?>',{method:'POST'}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-ban"></i> Cancel</button>
+                                    <button class="btn btn-sm btn-outline-success" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/post/<?= (int)$t['id'] ?>',{method:'POST',headers:{'X-CSRF-Token':IC_CSRF}}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-check"></i> Post</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="fetch('<?= BASE_URL ?>/admin/inter-company/cancel/<?= (int)$t['id'] ?>',{method:'POST',headers:{'X-CSRF-Token':IC_CSRF}}).then(r=>r.json()).then(d=>d.success?location.reload():alert(d.error||'Failed'))"><i class="fas fa-ban"></i> Cancel</button>
                                 <?php endif; ?>
                             </td>
                         </tr>

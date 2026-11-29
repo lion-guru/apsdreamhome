@@ -94,10 +94,24 @@ class ColonyDashboardController extends BaseController
     }
 
     /**
+     * API write endpoints must be authenticated. The /api/colony/ prefix is
+     * CSRF-exempt (skipCsrfProtection above), and Firebase is not configured
+     * in this install — so enforce an explicit session/Bearer identity here or
+     * any anonymous caller can create a user + booking and mark a plot booked.
+     */
+    private function requireApiAuth(): void
+    {
+        if (!$this->isLoggedIn() && empty($GLOBALS['api_user_id'])) {
+            $this->jsonError('Authentication required', 401);
+        }
+    }
+
+    /**
      * API endpoint: Sync Firebase booking to MySQL (called via webhook or cron)
      */
     public function syncBookingFromFirebase()
     {
+        $this->requireApiAuth();
         header('Content-Type: application/json');
         
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

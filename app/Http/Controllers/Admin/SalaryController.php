@@ -1312,7 +1312,7 @@ class SalaryController extends AdminController
         $oldNum = is_numeric($old) ? (float)$old : null;
         $newNum = is_numeric(str_replace([','], [''], (string)$new)) ? (float)str_replace([','], [''], (string)$new) : 0;
         try {
-            $this->db->execute("INSERT INTO salary_history (employee_id, change_type, old_salary, new_salary, effective_date, reason, approved_by, tenant_id, created_at) VALUES (?,?,?,?,CURDATE(),?,?,?,?,NOW())", [$employee_id, $type, $oldNum, $newNum, "event=$field old=$old new=$new", $changed_by, (int)$this->tenantId()]);
+            $this->db->execute("INSERT INTO salary_history (employee_id, change_type, old_salary, new_salary, effective_date, reason, approved_by, tenant_id, created_at) VALUES (?,?,?,?,CURDATE(),?,?,?,NOW())", [$employee_id, $type, $oldNum, $newNum, "event=$field old=$old new=$new", $changed_by, (int)$this->tenantId()]);
         } catch (\Throwable $e) { error_log('SalaryController logHistory: ' . $e->getMessage()); }
     }
 

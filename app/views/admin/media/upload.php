@@ -21,6 +21,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <form id="uploadForm" action="<?php echo e($base); ?>/admin/media-library/upload" method="POST" enctype="multipart/form-data">
+                        <?= \App\Helpers\SecurityHelper::csrfField() ?>
                         <div class="mb-3">
                             <label for="media_file" class="form-label fw-bold">Select File</label>
                             <input aria-label="Media file" type="file" class="form-control" id="media_file" name="media_file" required

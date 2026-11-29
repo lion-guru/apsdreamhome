@@ -195,6 +195,7 @@ class ApiLeadController extends BaseController
      */
     public function update($id)
     {
+        $this->requireApiAuth();
         try {
             $lead = Lead::find($id);
 
@@ -242,6 +243,7 @@ class ApiLeadController extends BaseController
      */
     public function destroy($id)
     {
+        $this->requireApiAuth();
         try {
             $guard = \App\Services\CRMGuard::getInstance();
             if (!$guard->isCrmEnabled()) {
@@ -277,6 +279,7 @@ class ApiLeadController extends BaseController
      */
     public function addNote($id)
     {
+        $this->requireApiAuth();
         try {
             $lead = Lead::find($id);
 
@@ -328,6 +331,7 @@ class ApiLeadController extends BaseController
      */
     public function uploadFile($id)
     {
+        $this->requireApiAuth();
         try {
             $lead = Lead::find($id);
 
@@ -408,6 +412,7 @@ class ApiLeadController extends BaseController
      */
     public function updateStatus($id)
     {
+        $this->requireApiAuth();
         try {
             $lead = Lead::find($id);
 
@@ -466,6 +471,7 @@ class ApiLeadController extends BaseController
      */
     public function assign($id)
     {
+        $this->requireApiAuth();
         try {
             $lead = Lead::find($id);
 
@@ -524,6 +530,7 @@ class ApiLeadController extends BaseController
      */
     public function bulkAssign()
     {
+        $this->requireApiAuth();
         try {
             $data = json_decode(file_get_contents('php://input'), true);
 
@@ -762,6 +769,18 @@ class ApiLeadController extends BaseController
     /**
      * Check authorization for lead access
      */
+    /**
+     * API mutations must be authenticated. This controller skips CSRF because
+     * the callers are expected to authenticate (session or Bearer identity);
+     * enforce that contract here so anonymous callers cannot mutate CRM state.
+     */
+    private function requireApiAuth(): void
+    {
+        if (!$this->isLoggedIn() && empty($GLOBALS['api_user_id'])) {
+            $this->jsonError('Authentication required', 401);
+        }
+    }
+
     private function authorize($lead)
     {
         // Implement authorization logic

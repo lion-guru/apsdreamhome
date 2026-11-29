@@ -65,16 +65,23 @@
     </div>
 </div>
 <script>
+// S828: the layout meta token never reached native fetch(); send it explicitly.
+const LG_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function resolveAlert(id) {
-    fetch('<?= $base ?? BASE_URL ?>/logging/resolve-alert', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id}) })
-        .then(r => r.json()).then(d => { if (d.success) location.reload(); });
+    fetch('<?= $base ?? BASE_URL ?>/logging/dismiss-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': LG_CSRF },
+        body: 'alert_id=' + encodeURIComponent(id)
+    }).then(r => r.json()).then(d => { if (d.success) location.reload(); });
 }
 function markAllResolved() {
     if (!confirm('Mark all alerts as resolved?')) return;
-    fetch('<?= $base ?? BASE_URL ?>/logging/resolve-all-alerts', { method: 'POST' })
-        .then(r => r.json()).then(d => { if (d.success) location.reload(); });
+    fetch('<?= $base ?? BASE_URL ?>/logging/dismiss-all-alerts', {
+        method: 'POST',
+        headers: { 'X-CSRF-Token': LG_CSRF }
+    }).then(r => r.json()).then(d => { if (d.success) location.reload(); });
 }
 function viewDetails(id) {
-    window.location.href = '<?= $base ?? BASE_URL ?>/logging/details?id=' + id;
+    window.location.href = '<?= $base ?? BASE_URL ?>/logging/details/' + encodeURIComponent(id);
 }
 </script>

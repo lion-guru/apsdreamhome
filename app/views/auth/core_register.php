@@ -551,7 +551,7 @@ if (val.length === 0) {
                  return;
              }
              display.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Resolving...';
-fetch('/apsdreamhome/api/user/resolve-sponsor?code=' + encodeURIComponent(referralCode))
+fetch('<?= rtrim(BASE_URL, '/') ?>/api/user/resolve-sponsor?code=' + encodeURIComponent(referralCode))
                   .then(response => response.json())
                   .then(data => {
                       if (data.success) {

@@ -117,16 +117,30 @@ class ColonyService {
       );
 
       final data = response['data'] ?? [];
-      var plots = (data as List).map((json) {
-        return PlotModel.fromJson(json as Map<String, dynamic>);
-      }).toList();
-
-      // Apply additional filters in memory
-      if (filter != null) {
-        plots = _applyPlotFilters(plots, filter);
+      final plots = <PlotModel>[];
+      if (data is List) {
+        for (var i = 0; i < data.length; i++) {
+          try {
+            final raw = data[i];
+            if (raw is! Map) continue;
+            final item = Map<String, dynamic>.from(raw);
+            if (item['colony_id'] == null && item['colonyId'] == null) {
+              item['colony_id'] = colonyId;
+            }
+            plots.add(PlotModel.fromJson(item));
+          } catch (e, st) {
+            AppLogger.error('Error parsing plot at index $i: $e', e, st);
+          }
+        }
       }
 
-      return plots;
+      var result = plots;
+      // Apply additional filters in memory
+      if (filter != null) {
+        result = _applyPlotFilters(result, filter);
+      }
+
+      return result;
     } catch (e, stackTrace) {
       AppLogger.error('Error fetching plots for colony: $colonyId', e, stackTrace);
       return [];
@@ -138,8 +152,8 @@ class ColonyService {
     try {
       final response = await _api.get('${AppConstants.plotsEndpoint}/$plotId');
       final data = response['data'];
-      if (data != null) {
-        return PlotModel.fromJson(data as Map<String, dynamic>);
+      if (data != null && data is Map) {
+        return PlotModel.fromJson(Map<String, dynamic>.from(data));
       }
       return null;
     } catch (e, stackTrace) {
@@ -157,9 +171,23 @@ class ColonyService {
       );
 
       final data = response['data'] ?? [];
-      return (data as List).map((json) {
-        return PlotModel.fromJson(json as Map<String, dynamic>);
-      }).toList();
+      final plots = <PlotModel>[];
+      if (data is List) {
+        for (var i = 0; i < data.length; i++) {
+          try {
+            final raw = data[i];
+            if (raw is! Map) continue;
+            final item = Map<String, dynamic>.from(raw);
+            if (item['colony_id'] == null && item['colonyId'] == null) {
+              item['colony_id'] = colonyId;
+            }
+            plots.add(PlotModel.fromJson(item));
+          } catch (e, st) {
+            AppLogger.error('Error parsing available plot at index $i: $e', e, st);
+          }
+        }
+      }
+      return plots;
     } catch (e, stackTrace) {
       AppLogger.error('Error fetching available plots', e, stackTrace);
       return [];

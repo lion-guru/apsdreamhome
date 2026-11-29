@@ -125,9 +125,27 @@ class ToolController extends PageController
 
     public function calc()
     {
+        $colonies = [];
+        try {
+            $db = Database::getInstance();
+            $colonies = $db->fetchAll("
+                SELECT c.id, c.name, c.slug, d.name AS district_name,
+                       COALESCE(NULLIF(MIN(CASE WHEN p.rate_per_sqft > 0 THEN p.rate_per_sqft END), 0), 999) AS rate_per_sqft
+                FROM colonies c
+                LEFT JOIN districts d ON c.district_id = d.id
+                LEFT JOIN plots p ON p.colony_id = c.id AND p.is_active = 1
+                WHERE c.is_active = 1
+                GROUP BY c.id, c.name, c.slug, d.name
+                ORDER BY c.name ASC
+            ") ?: [];
+        } catch (\Throwable $e) {
+            error_log('ToolController::calc colonies error: ' . $e->getMessage());
+        }
+
         $data = [
-            'page_title' => 'Calculators - APS Dream Home',
-            'page_description' => 'All financial calculators',
+            'page_title' => 'Plot Price & 36-Month 0% EMI Calculator - APS Dream Home',
+            'page_description' => 'Calculate plot price, 25% booking amount, 36-month 0% EMI breakdown, and print official APS Dream Home quotations.',
+            'colonies' => $colonies,
         ];
         $this->render('pages/calc', $data);
     }

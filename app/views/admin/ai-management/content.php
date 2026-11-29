@@ -114,11 +114,13 @@ $stats = $stats ?? ['total' => 0, 'published' => 0, 'draft' => 0];
 </div>
 
 <script>
+// S820: router gates every POST; native fetch() must carry the session token.
+const AI_MGMT_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function toggleContent(id) {
     apsConfirm('Toggle publish status for this content?').then(function(ok) {
         if (!ok) return;
     showLoader();
-    fetch('<?= BASE_URL ?>/admin/ai-management/toggle-content/' + id, { method: 'POST' })
+    fetch('<?= BASE_URL ?>/admin/ai-management/toggle-content/' + id, { method: 'POST', headers: { 'X-CSRF-Token': AI_MGMT_CSRF } })
         .then(r => r.json())
         .then(d => {
             if (d.success) { location.reload(); } else { showToast('Error: ' + (d.message || 'Unknown error'), 'danger'); }

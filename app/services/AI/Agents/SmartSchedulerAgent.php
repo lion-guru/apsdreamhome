@@ -166,7 +166,7 @@ class SmartSchedulerAgent
              ORDER BY today_visits ASC, colony_visits DESC
              LIMIT 1",
             [$date, $colonyId ?? 0]
-        );
+        ) ?: null;
     }
 
     private function getAlternativeSlots(string $date, ?int $colonyId): array

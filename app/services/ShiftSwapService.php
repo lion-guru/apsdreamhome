@@ -162,7 +162,7 @@ class ShiftSwapService
             LEFT JOIN employee_profiles ep_t ON ep_t.legacy_id = ssr.target_id OR ep_t.user_id = ssr.target_id OR ep_t.id = ssr.target_id
             LEFT JOIN users u_t ON u_t.id = ep_t.user_id
             WHERE ssr.id = ? AND ssr.tenant_id = 1
-        ", [$swapId]);
+        ", [$swapId]) ?: null;
     }
 
     /**

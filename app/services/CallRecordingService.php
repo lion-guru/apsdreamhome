@@ -122,7 +122,7 @@ class CallRecordingService
             FROM call_recordings cr
             LEFT JOIN leads l ON cr.lead_id = l.id
             WHERE cr.id = ? AND cr.associate_id = ?
-        ", [$id, $associateId]);
+        ", [$id, $associateId]) ?: null;
     }
 
     /**

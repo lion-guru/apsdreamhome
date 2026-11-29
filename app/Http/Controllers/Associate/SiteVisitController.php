@@ -503,7 +503,7 @@ class SiteVisitController extends BaseController
 
             if (empty($newDate)) throw new Exception('New date is required');
 
-            $stmt = $db->prepare("UPDATE site_visits SET visit_date = ?, visit_time = ?, status = 'rescheduled', rescheduled_at = NOW() WHERE id = ? AND agent_id = ?{$tidSql}");
+            $stmt = $db->prepare("UPDATE site_visits SET visit_date = ?, visit_time = ?, status = 'rescheduled' WHERE id = ? AND agent_id = ?{$tidSql}");
             $params = array_merge([$newDate, $newTime, $id, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
             $stmt->execute($params);
 

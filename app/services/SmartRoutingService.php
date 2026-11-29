@@ -232,7 +232,7 @@ class SmartRoutingService
 
         try {
             $this->db->execute(
-                "UPDATE leads SET assigned_to = ?, assigned_at = NOW() WHERE id = ?",
+                "UPDATE leads SET assigned_to = ?, updated_at = NOW() WHERE id = ?",
                 [$associateId, $leadId]
             );
 

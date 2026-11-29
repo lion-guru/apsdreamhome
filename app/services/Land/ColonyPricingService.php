@@ -1081,7 +1081,7 @@ class ColonyPricingService
     private function tryFetch(string $sql, array $params = []): ?array
     {
         try {
-            return $this->db->fetch($sql, $params);
+            return $this->db->fetch($sql, $params) ?: null;
         } catch (\Throwable $e) {
             $this->logger->warning('tryFetch failed', [
                 'error'  => $e->getMessage(),

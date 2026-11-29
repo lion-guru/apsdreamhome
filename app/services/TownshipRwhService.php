@@ -151,7 +151,7 @@ class TownshipRwhService
                 JOIN colonies c ON l.colony_id = c.id
                 LEFT JOIN districts d ON c.district_id = d.id
                 WHERE l.id = ?
-            ", [$id]);
+            ", [$id]) ?: null;
         } catch (\Throwable $e) {
             return null;
         }

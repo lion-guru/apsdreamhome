@@ -345,7 +345,7 @@ document.querySelectorAll('.sms-template-btn').forEach(btn => {
         const leadId = this.dataset.leadId;
         const template = this.dataset.template;
         
-        fetch('/employee/manual-calling/send-sms-template', {
+        fetch('<?= BASE_URL ?>/employee/manual-calling/send-sms-template', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': '<?= $_SESSION['csrf_token'] ?? '' ?>' },
             body: 'lead_id=' + encodeURIComponent(leadId) + '&template=' + encodeURIComponent(template)
@@ -382,7 +382,7 @@ document.getElementById('submitLogCall').addEventListener('click', function() {
     const form = document.getElementById('logCallForm');
     const formData = new FormData(form);
     
-    fetch('/employee/manual-calling/log-call', {
+    fetch('<?= BASE_URL ?>/employee/manual-calling/log-call', {
         method: 'POST',
         headers: { 'X-CSRF-Token': '<?= $_SESSION['csrf_token'] ?? '' ?>' },
         body: formData

@@ -115,9 +115,18 @@ class ColonyLandCostingController extends AdminController
     }
 
     /* ── Detailed breakdown report ────────────────────────────────── */
-    public function show(int $costingId): void
+    public function show($costingId = null): void
     {
         $this->requireAdmin();
+
+        // Wildcard route /{id} can capture a literal segment (e.g. 'create').
+        // Fail clean instead of a TypeError on an int-typed parameter.
+        $costingId = (int)$costingId;
+        if ($costingId <= 0) {
+            $this->setFlash('error', 'Invalid costing record.');
+            $this->redirect('/admin/colony-costing');
+            return;
+        }
 
         try {
             $stmt = $this->db->prepare("

@@ -204,7 +204,7 @@ class LeaveEncashmentService
             LEFT JOIN employee_profiles ep ON ep.legacy_id = ler.employee_id OR ep.user_id = ler.employee_id OR ep.id = ler.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
             WHERE ler.id = ?{$this->tenantWhere()}
-        ", array_merge([$requestId], $this->tVal()));
+        ", array_merge([$requestId], $this->tVal())) ?: null;
     }
 
     /**

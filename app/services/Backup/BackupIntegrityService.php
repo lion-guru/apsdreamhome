@@ -416,12 +416,12 @@ class BackupIntegrityService
                 WHERE created_at < DATE_SUB(NOW(), INTERVAL ? DAY)
             ", [$daysToKeep]);
             
-            $this->db->query("
+            $stmt = $this->db->query("
                 DELETE FROM backup_integrity_log 
                 WHERE created_at < DATE_SUB(NOW(), INTERVAL ? DAY)
             ", [$daysToKeep]);
             
-            return $this->db->rowCount();
+            return $stmt->rowCount();
         } catch (\Throwable $e) {
             return 0;
         }

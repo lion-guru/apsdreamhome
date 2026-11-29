@@ -320,6 +320,8 @@ $ai_agents = $ai_agents ?? [];
 </style>
 
 <script>
+const AI_CALL_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
+
 async function quickCall() {
     const phone = document.getElementById('quickCallPhone').value.trim();
     if (!phone) { showToast('Enter phone number', 'warning'); return; }
@@ -334,7 +336,7 @@ async function quickCall() {
     try {
         const res = await fetch('<?= BASE_URL ?>/admin/sim-calling/api/make-call', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': AI_CALL_CSRF },
             body: JSON.stringify({
                 phone: phone,
                 agent_script: document.getElementById('quickCallScript').value,
@@ -361,7 +363,7 @@ async function hangupCall(channel) {
         try {
             await fetch('<?= BASE_URL ?>/admin/sim-calling/api/hangup', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': AI_CALL_CSRF },
                 body: JSON.stringify({ channel })
             });
             location.reload();

@@ -85,9 +85,9 @@ class TwoFactorManager
     {
         try {
             // Check token validity
-            $sql = "SELECT id, expires_at, used
+            $sql = "SELECT id, expires_at, is_used
                     FROM two_factor_tokens
-                    WHERE user_id = ? AND token = ? AND expires_at > NOW() AND used = 0";
+                    WHERE user_id = ? AND token = ? AND expires_at > NOW() AND is_used = 0";
 
             $token_data = $this->db->fetch($sql, [$user_id, $token]);
 
@@ -100,7 +100,7 @@ class TwoFactorManager
             }
 
             // Mark token as used
-            $sql = "UPDATE two_factor_tokens SET used = 1 WHERE id = ?";
+            $sql = "UPDATE two_factor_tokens SET is_used = 1 WHERE id = ?";
             $this->db->execute($sql, [$token_data['id']]);
 
             return true;
@@ -197,7 +197,7 @@ class TwoFactorManager
     {
         // Generate numeric token
         $token = \str_pad(
-            \App\Helpers\SecurityHelper::secureRandomInt(0, 10 ** $this->config['token_length'] - 1),
+            (string) \App\Helpers\SecurityHelper::secureRandomInt(0, 10 ** $this->config['token_length'] - 1),
             $this->config['token_length'],
             '0',
             \STR_PAD_LEFT
@@ -252,25 +252,19 @@ function getTwoFactorManager()
     // 2FA service was constructed. Resolve the dependencies directly.
     $db = \App\Core\Database\Database::getInstance();
 
-    $logger = null;
-    if (class_exists('App\Core\Logger')) {
-        // App\Core\Logger is a class_alias of App\Services\SystemLogger, whose
-        // API is instance-based (error()/info()/...) - there is no
-        // getInstance(). Build it directly.
-        $logger = new \App\Services\SystemLogger();
-    }
-
     $email_service = null;
     if (class_exists('App\Services\EmailService')) {
         $email_service = new \App\Services\EmailService();
     }
 
     $sms_service = null;
-    if (class_exists('App\Services\SmsService')) {
-        $sms_service = new \App\Services\SmsService();
+    if (class_exists('App\Services\Communication\SmsService')) {
+        $sms_service = new \App\Services\Communication\SmsService();
     }
 
-    return new TwoFactorManager($db, $logger, $email_service, $sms_service);
+    // 3-param constructor: (db, email_service, sms_service). The logger is
+    // unused by TwoFactorManager; passing it here shifted every dependency.
+    return new TwoFactorManager($db, $email_service, $sms_service);
 }
 
 return getTwoFactorManager();

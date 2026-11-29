@@ -256,12 +256,14 @@ $completionPct = $stats['total'] > 0 ? round(($stats['completed'] / $stats['tota
 </div>
 
 <script>
+// S833: layout meta token never reached native fetch(); send it explicitly.
+const CP_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function updateMilestone(id, status) {
   const notes = prompt('Add notes (optional):') || '';
   showLoader();
-  fetch('/admin/legal-colony-pipeline/update-milestone', {
+  fetch('<?= $base ?? BASE_URL ?>/admin/legal-colony-pipeline/update-milestone', {
     method: 'POST',
-    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': CP_CSRF},
     body: `milestone_id=${id}&status=${status}&notes=${encodeURIComponent(notes)}`
   })
   .then(r => r.json())

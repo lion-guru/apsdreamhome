@@ -168,6 +168,20 @@ class UserRegistrationService
             }
         }
 
+        // Fall back to company root user (APS0001) for non-MLM roles when no referral was supplied
+        if (!$resolvedSponsorId && !$isMlmRole) {
+            try {
+                $rootUser = $this->db->fetchOne(
+                    "SELECT id FROM users WHERE referral_code = 'APS0001' OR email = 'company@apsdreamhome.com' ORDER BY id ASC LIMIT 1"
+                );
+                if ($rootUser && !empty($rootUser['id'])) {
+                    $resolvedSponsorId = (int)$rootUser['id'];
+                }
+            } catch (\Throwable $e) {
+                error_log('UserRegistrationService: root sponsor fallback failed: ' . $e->getMessage());
+            }
+        }
+
         // Auto-approve if valid sponsor, else pending
         $hasValidSponsor = !empty($resolvedSponsorId);
         $regStatus = $hasValidSponsor ? 'approved' : 'pending';

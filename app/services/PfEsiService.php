@@ -39,7 +39,7 @@ class PfEsiService
 
     public function getById(int $id): ?array
     {
-        return $this->db->fetchOne("SELECT * FROM pf_esi_deductions WHERE id = ?", [$id]);
+        return $this->db->fetchOne("SELECT * FROM pf_esi_deductions WHERE id = ?", [$id]) ?: null;
     }
 
     public function processMonth(string $monthYear, int $userId): int

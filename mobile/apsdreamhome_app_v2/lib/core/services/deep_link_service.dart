@@ -140,6 +140,34 @@ class DeepLinkService {
         return '/my-bookings';
       case 'home':
         return '/home';
+      case 'tools':
+      case 'tools-hub':
+        return '/tools-hub';
+      case 'emi-calculator':
+        return '/emi-calculator';
+      case 'plot-converter':
+        return '/plot-converter';
+      case 'construction-cost':
+      case 'construction-cost-estimator':
+        return '/construction-cost-estimator';
+      case 'rent':
+        return '/rent';
+      case 'properties':
+        return '/properties';
+      case 'colonies':
+        return '/colonies';
+      case 'login':
+        return '/login';
+      case 'register':
+        return '/register';
+      case 'customer-dashboard':
+        return '/customer-dashboard';
+      case 'associate-dashboard':
+        return '/associate/dashboard';
+      case 'employee-dashboard':
+        return '/employee/dashboard';
+      case 'marketing-hub':
+        return '/associate/marketing-hub';
       default:
         return null;
     }

@@ -72,6 +72,8 @@
 
 <script src="<?= BASE_URL ?>/assets/js/voice-search.js"></script>
 <script>
+const VA_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
+
 document.addEventListener('DOMContentLoaded', () => {
     const chatContainer = document.getElementById('chat-container');
     const voiceInput = document.getElementById('voice-input');
@@ -141,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         fetch('/api/voice-assistant/query', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': VA_CSRF },
             body: JSON.stringify({ query: query })
         })
         .then(r => r.json())

@@ -11,7 +11,7 @@ class AjaxController extends AdminController
     public function advancedSearch()
     {
     $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/advanced_search.php';
     }
 
@@ -22,7 +22,7 @@ class AjaxController extends AdminController
     public function consolidatedDashboard()
     {
         $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/consolidated_dashboard_api.php';
     }
 
@@ -33,7 +33,7 @@ class AjaxController extends AdminController
     public function exportDashboardData()
     {
         $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/export_dashboard_data.php';
     }
 
@@ -44,7 +44,7 @@ class AjaxController extends AdminController
     public function generateFollowup()
     {
         $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/generate-followup.php';
     }
 
@@ -55,7 +55,7 @@ class AjaxController extends AdminController
     public function getChartData()
     {
         $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/get-chart-data.php';
     }
 
@@ -76,7 +76,7 @@ class AjaxController extends AdminController
     public function getLeadTimeline()
     {
         $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/get-lead-timeline.php';
     }
 
@@ -87,7 +87,7 @@ class AjaxController extends AdminController
     public function getRecentActivity()
     {
         $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/get_recent_activity.php';
     }
 
@@ -98,7 +98,7 @@ class AjaxController extends AdminController
     public function getSystemStatus()
     {
         $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/get_system_status.php';
     }
 
@@ -109,7 +109,7 @@ class AjaxController extends AdminController
     public function globalSearch()
     {
         $this->requireAdmin();
-        $db = $this->db ?? \App\Core\Database\Database::getInstance();
+        $db = $this->db;
         require APP_PATH . '/views/admin/ajax/global_search.php';
     }
 

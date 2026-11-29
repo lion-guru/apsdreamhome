@@ -22,8 +22,9 @@ class AIManagementController extends AdminController
             $integrations = $this->db->fetchAll("SELECT * FROM ai_integrations ORDER BY integration_name ASC") ?: [];
             $stats = [
                 'total' => count($integrations),
-                'active' => count(array_filter($integrations, fn($r) => ($r['status'] ?? '') === 'active')),
-                'inactive' => count(array_filter($integrations, fn($r) => ($r['status'] ?? '') === 'inactive')),
+                // S820: live column is is_active (tinyint 0/1) — there is no `status` column.
+                'active' => count(array_filter($integrations, fn($r) => (int)($r['is_active'] ?? 0) === 1)),
+                'inactive' => count(array_filter($integrations, fn($r) => (int)($r['is_active'] ?? 0) === 0)),
             ];
         } catch (\Throwable $e) {
             $integrations = [];
@@ -40,14 +41,16 @@ class AIManagementController extends AdminController
     {
         $this->requireAdmin();
         try {
-            $row = $this->db->fetch("SELECT id, status FROM ai_integrations WHERE id = ?", [(int)$id]);
+            // S820: ai_integrations has is_active (0/1), no `status` column —
+            // the old string comparison 1054'd on every toggle.
+            $row = $this->db->fetch("SELECT id, is_active FROM ai_integrations WHERE id = ?", [(int)$id]);
             if (!$row) {
                 return $this->jsonResponse(['success' => false, 'message' => 'Integration not found'], 404);
             }
-            $newStatus = ($row['status'] ?? '') === 'active' ? 'inactive' : 'active';
+            $newActive = (int)($row['is_active'] ?? 0) ? 0 : 1;
             [$tw, $tp] = $this->tenantWhere();
-            $this->db->query("UPDATE ai_integrations SET status = ? WHERE id = ?" . $tw, array_merge([$newStatus, (int)$id], $tp));
-            return $this->jsonResponse(['success' => true, 'status' => $newStatus]);
+            $this->db->query("UPDATE ai_integrations SET is_active = ? WHERE id = ?" . $tw, array_merge([$newActive, (int)$id], $tp));
+            return $this->jsonResponse(['success' => true, 'is_active' => $newActive]);
         } catch (\Throwable $e) {
             return $this->jsonResponse(['success' => false, 'message' => $e->getMessage()], 500);
         }

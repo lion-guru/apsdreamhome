@@ -299,7 +299,7 @@ document.querySelectorAll('.sms-template-btn').forEach(btn => {
         const leadId = this.dataset.leadId;
         const template = this.dataset.template;
         
-        fetch('/quick-call/send-sms', {
+        fetch('<?= BASE_URL ?>/quick-call/send-sms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': '<?= $_SESSION['csrf_token'] ?? '' ?>' },
             body: 'lead_id=' + encodeURIComponent(leadId) + '&template=' + encodeURIComponent(template)
@@ -334,7 +334,7 @@ function bulkSms() {
     formData.append('template', template);
     selected.forEach(id => formData.append('lead_ids[]', id));
     
-    fetch('/quick-call/bulk-sms', {
+    fetch('<?= BASE_URL ?>/quick-call/bulk-sms', {
         method: 'POST',
         headers: { 'X-CSRF-Token': '<?= $_SESSION['csrf_token'] ?? '' ?>' },
         body: formData
@@ -372,7 +372,7 @@ document.getElementById('submitLogCall').addEventListener('click', function() {
     const form = document.getElementById('logCallForm');
     const formData = new FormData(form);
     
-    fetch('/quick-call/log-call', {
+    fetch('<?= BASE_URL ?>/quick-call/log-call', {
         method: 'POST',
         headers: { 'X-CSRF-Token': '<?= $_SESSION['csrf_token'] ?? '' ?>' },
         body: formData

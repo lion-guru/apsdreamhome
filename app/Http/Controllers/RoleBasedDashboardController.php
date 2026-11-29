@@ -154,6 +154,7 @@ class RoleBasedDashboardController extends AdminController
     private function loadRoleStats($role, $userId)
     {
         $stats = [];
+        $db = \App\Core\Database::getInstance()->getConnection();
         $safeQuery = function($sql, $params = []) use (&$db) {
             try {
                 if (!empty($params)) {

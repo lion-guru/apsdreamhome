@@ -298,12 +298,15 @@ $buildFilterUrl = function($newParams = []) use ($curStatus, $curCategory, $curQ
 </div>
 
 <script>
+// S818: the router's global POST CSRF gate rejects these fetch() calls unless
+// they carry the session token; the meta tag is the canonical source.
+const NOTIF_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 window.adminNotif = {
     markRead: async function(id) {
         try {
             const resp = await fetch('<?= BASE_URL ?>/admin/notifications/mark-read/' + id, {
                 method: 'POST',
-                headers: { 'Accept': 'application/json' }
+                headers: { 'Accept': 'application/json', 'X-CSRF-Token': NOTIF_CSRF }
             });
             if (resp.ok) {
                 const row = document.getElementById('notif-row-' + id);
@@ -325,7 +328,7 @@ window.adminNotif = {
         try {
             const resp = await fetch('<?= BASE_URL ?>/admin/notifications/mark-all-read', {
                 method: 'POST',
-                headers: { 'Accept': 'application/json' }
+                headers: { 'Accept': 'application/json', 'X-CSRF-Token': NOTIF_CSRF }
             });
             if (resp.ok) {
                 window.location.reload();
@@ -338,7 +341,7 @@ window.adminNotif = {
         try {
             const resp = await fetch('<?= BASE_URL ?>/admin/notifications/delete/' + id, {
                 method: 'POST',
-                headers: { 'Accept': 'application/json' }
+                headers: { 'Accept': 'application/json', 'X-CSRF-Token': NOTIF_CSRF }
             });
             if (resp.ok) {
                 const row = document.getElementById('notif-row-' + id);
@@ -353,7 +356,7 @@ window.adminNotif = {
         try {
             const resp = await fetch('<?= BASE_URL ?>/admin/notifications/clear-read', {
                 method: 'POST',
-                headers: { 'Accept': 'application/json' }
+                headers: { 'Accept': 'application/json', 'X-CSRF-Token': NOTIF_CSRF }
             });
             if (resp.ok) {
                 window.location.reload();
@@ -366,7 +369,7 @@ window.adminNotif = {
         try {
             const resp = await fetch('<?= BASE_URL ?>/admin/notifications/archive-now', {
                 method: 'POST',
-                headers: { 'Accept': 'application/json' }
+                headers: { 'Accept': 'application/json', 'X-CSRF-Token': NOTIF_CSRF }
             });
             const data = await resp.json();
             if (data && data.success) {

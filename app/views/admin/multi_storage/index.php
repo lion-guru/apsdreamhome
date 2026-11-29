@@ -16,7 +16,7 @@ $driverLabels = [
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Multi-Provider Storage Management</h1>
         <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary" onclick="runHealthCheck()"><i class="fas fa-sync-alt me-2"></i>Run Health Check</button>
+            <button class="btn btn-outline-primary" onclick="checkProvider('all')"><i class="fas fa-sync-alt me-2"></i>Run Health Check</button>
         </div>
     </div>
 

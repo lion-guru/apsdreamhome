@@ -8,6 +8,19 @@ class ToolsHubPage extends StatelessWidget {
 
   static const _tools = [
     _ToolCategory(
+      'Outreach',
+      Icons.send_rounded,
+      Color(0xFF0D9488),
+      [
+        _ToolItem(
+          'Quick Send',
+          'SMS / WhatsApp from your own phone (one tap)',
+          Icons.sms_rounded,
+          '/quick-send',
+        ),
+      ],
+    ),
+    _ToolCategory(
       'Financial Calculators',
       Icons.calculate_rounded,
       Color(0xFF4CAF50),

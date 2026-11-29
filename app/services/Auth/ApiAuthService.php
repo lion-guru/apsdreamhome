@@ -174,6 +174,48 @@ class ApiAuthService
     /**
      * Logout and revoke API token
      */
+    /**
+     * Send password reset token (used by mobile forgot password flow)
+     */
+    public function sendPasswordReset(string $email): string
+    {
+        try {
+            $tid = $this->getTenantId();
+            $stmt = $this->db->prepare(
+                "SELECT id, email FROM users WHERE email = ? AND deleted_at IS NULL" . ($tid > 1 ? " AND tenant_id = ?" : "")
+            );
+            $params = [$email];
+            if ($tid > 1) $params[] = $tid;
+            $stmt->execute($params);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$user) {
+                throw new \Exception('Email not found');
+            }
+
+            $token = bin2hex(random_bytes(32));
+
+            $stmt = $this->db->prepare(
+                "UPDATE users SET reset_token = ?, reset_token_expiry = DATE_ADD(NOW(), INTERVAL 1 HOUR), updated_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "")
+            );
+            $params = [$token, $user['id']];
+            if ($tid > 1) $params[] = $tid;
+            $stmt->execute($params);
+
+            try {
+                $emailService = new \App\Services\Communication\EmailService();
+                $emailService->sendPasswordResetEmail($email, $token);
+            } catch (\Throwable $e) {
+                error_log("Failed to send password reset email: " . $e->getMessage());
+            }
+
+            return $token;
+        } catch (\Throwable $e) {
+            error_log("API sendPasswordReset Error: " . $e->getMessage());
+            throw $e;
+        }
+    }
+
     public function logout($token)
     {
         try {

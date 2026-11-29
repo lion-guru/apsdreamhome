@@ -271,7 +271,7 @@ class SalaryService
                  WHERE employee_id = ? AND is_active = TRUE 
                  ORDER BY effective_from DESC LIMIT 1",
                 [$employeeId]
-            );
+            ) ?: null;
         } catch (\Throwable $e) {
             $this->logger->error("Failed to get current salary structure", [
                 'employee_id' => $employeeId,

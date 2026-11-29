@@ -190,7 +190,7 @@
 
 <script>
 function clearSearch() {
-    window.location.href = '/farmers/search';
+    window.location.href = '<?= BASE_URL ?>/farmers/search';
 }
 </script>
 

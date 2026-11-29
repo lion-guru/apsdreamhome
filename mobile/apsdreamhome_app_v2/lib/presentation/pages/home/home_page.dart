@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -428,9 +429,124 @@ class HomePage extends ConsumerWidget {
   }
 
   void _makeQuickCall(BuildContext context) {
-    // TODO: Implement quick call functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Quick call feature coming soon!')),
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => _QuickCallSheet(onCall: (phone) async {
+        Navigator.of(ctx).pop();
+        final uri = Uri(scheme: 'tel', path: phone);
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri);
+        } else if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not open the dialer on this device.')),
+          );
+        }
+      }),
+    );
+  }
+}
+
+class _QuickCallSheet extends StatefulWidget {
+  const _QuickCallSheet({required this.onCall});
+
+  final Future<void> Function(String phone) onCall;
+
+  @override
+  State<_QuickCallSheet> createState() => _QuickCallSheetState();
+}
+
+class _QuickCallSheetState extends State<_QuickCallSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _phoneController = TextEditingController();
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) return;
+
+    setState(() => _submitting = true);
+    try {
+      await widget.onCall(_phoneController.text.trim());
+    } finally {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 20,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Quick Call',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Enter a phone number to open the dialer.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              autofocus: true,
+              decoration: const InputDecoration(
+                labelText: 'Phone Number',
+                hintText: 'Enter number with country code',
+                prefixIcon: Icon(Icons.phone_outlined),
+              ),
+              validator: (value) {
+                final phone = value?.trim() ?? '';
+                if (phone.isEmpty) {
+                  return 'Phone number is required';
+                }
+                if (!RegExp(r'^[+0-9][0-9\s-]{6,}$').hasMatch(phone)) {
+                  return 'Enter a valid phone number';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: _submitting ? null : _submit,
+              icon: _submitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.call),
+              label: Text(_submitting ? 'Opening Dialer...' : 'Open Dialer'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

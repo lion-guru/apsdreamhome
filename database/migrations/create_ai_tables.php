@@ -30,7 +30,7 @@ $sql = "CREATE TABLE IF NOT EXISTS ai_conversations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
 try {
-    $db->exec($sql);
+    $db->getConnection()->exec($sql); // S905: Database wrapper has execute(), not exec()
     echo "✅ ai_conversations table created successfully!\n";
 } catch (Exception $e) {
     echo "❌ Error: " . $e->getMessage() . "\n";
@@ -54,7 +54,7 @@ $sql2 = "CREATE TABLE IF NOT EXISTS ai_knowledge_base (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
 try {
-    $db->exec($sql2);
+    $db->getConnection()->exec($sql2); // S905: Database wrapper has execute(), not exec()
     echo "✅ ai_knowledge_base table created successfully!\n";
 } catch (Exception $e) {
     echo "❌ Error: " . $e->getMessage() . "\n";

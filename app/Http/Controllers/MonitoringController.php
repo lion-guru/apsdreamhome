@@ -392,7 +392,7 @@ class MonitoringController extends AdminController
     {
         $alerts = [];
         try {
-            if (function_exists('App\Services\Monitoring\HealthAlertService')) {
+            if (class_exists('App\Services\Monitoring\HealthAlertService')) {
                 $health = new \App\Services\Monitoring\HealthAlertService();
                 $raw = $health->getRecentAlerts(10);
                 foreach ($raw as $a) {

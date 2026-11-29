@@ -320,7 +320,7 @@ function generateAIDescription() {
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Generating...';
 
-    fetch('/apsdreamhome/ai/content/description', {
+    fetch('<?= rtrim(BASE_URL, '/') ?>/ai/content/description', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -386,7 +386,7 @@ function getAIValuation() {
         park_facing: park || '',
     });
 
-    fetch('/apsdreamhome/api/ai-valuation/calculator', {
+    fetch('<?= rtrim(BASE_URL, '/') ?>/api/ai-valuation/calculator', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: payload.toString(),

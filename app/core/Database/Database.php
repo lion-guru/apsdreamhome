@@ -7,7 +7,7 @@ use PDOException;
 
 class Database
 {
-    private static $instance = null;
+    private static ?self $instance = null;
     private static $initialized = false;
     protected $pdo;
     protected $config;
@@ -18,7 +18,7 @@ class Database
     private $slow_query_threshold = 1.0; // seconds
     private $performance_log = [];
 
-    public static function getInstance(array $config = [])
+    public static function getInstance(array $config = []): self
     {
         if (self::$instance === null) {
             self::$instance = new self($config);

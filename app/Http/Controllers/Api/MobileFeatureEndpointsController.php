@@ -2032,6 +2032,85 @@ class MobileFeatureEndpointsController extends BaseController
             'monthly_rent' => $price
         ]);
     }
+
+    /**
+     * App Version Check for In-App Updates
+     * GET /api/v1/app/version
+     * GET /api/v2/mobile/app/version
+     */
+    public function getAppVersion(): void
+    {
+        $this->jsonResponse([
+            'latest_version' => '1.2.12',
+            'latest_version_code' => 15,
+            'min_supported_version' => '1.2.0',
+            'force_update' => false,
+            'update_url' => 'https://play.google.com/store/apps/details?id=com.apsdreamhomes.mobileapp',
+            'apk_url' => 'https://apsdreamhome.com/downloads/apsdreamhome-latest.apk',
+            'release_notes' => "• किराया का घर (Rental Marketplace)\n• एसोसिएट फाइनेंशियल सुरक्षा व कैश कंट्रोल\n• WhatsApp मार्केटिंग फ्लायर व बोलकर खोजें\n• बग फिक्स और तेज परफॉरमेंस"
+        ]);
+    }
+
+    /**
+     * EMI Official Receipt Details
+     * GET /api/v2/mobile/emi/receipt
+     */
+    public function getEmiReceipt(): void
+    {
+        $installmentId = isset($_GET['installment_id']) ? (int)$_GET['installment_id'] : 0;
+        $bookingId = isset($_GET['booking_id']) ? (int)$_GET['booking_id'] : 0;
+
+        $stmt = $this->pdo->prepare("
+            SELECT i.*, b.booking_no, b.customer_id, b.total_amount, p.plot_number, c.name as colony_name,
+                   u.name as customer_name, u.phone as customer_phone
+            FROM installments i
+            JOIN bookings b ON i.booking_id = b.id
+            JOIN plots p ON b.plot_id = p.id
+            JOIN colonies c ON p.colony_id = c.id
+            JOIN users u ON b.customer_id = u.id
+            WHERE (i.id = ? OR b.id = ?)
+            ORDER BY i.id DESC LIMIT 1
+        ");
+        $stmt->execute([$installmentId, $bookingId]);
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$data) {
+            $this->jsonResponse([
+                'success' => false,
+                'message' => 'Installment record not found'
+            ], 404);
+            return;
+        }
+
+        $receiptNo = 'REC-APS-' . str_pad((string)$data['id'], 6, '0', STR_PAD_LEFT);
+        $receiptUrl = 'https://apsdreamhome.com/api/receipts/view/' . $receiptNo;
+
+        $whatsappText = urlencode("🧾 *APS Dream Home — आधिकारिक ईएमआई रसीद*\n\n"
+            . "रसीद नं: {$receiptNo}\n"
+            . "ग्राहक: {$data['customer_name']}\n"
+            . "प्लॉट: {$data['plot_number']} ({$data['colony_name']})\n"
+            . "राशि: ₹" . number_format((float)$data['amount'], 2) . "\n"
+            . "भुगतान मोड: " . strtoupper($data['payment_mode'] ?? 'ONLINE') . "\n"
+            . "दिनांक: " . date('d-M-Y', strtotime($data['payment_date'] ?? 'now')) . "\n\n"
+            . "आधिकारिक ई-रसीद डाउनलोड लिंक:\n{$receiptUrl}\n\n"
+            . "धन्यवाद,\nAPS Dream Home Team");
+
+        $this->jsonResponse([
+            'success' => true,
+            'receipt' => [
+                'receipt_no' => $receiptNo,
+                'customer_name' => $data['customer_name'],
+                'customer_phone' => $data['customer_phone'],
+                'plot_number' => $data['plot_number'],
+                'colony_name' => $data['colony_name'],
+                'amount' => (float)$data['amount'],
+                'payment_mode' => $data['payment_mode'] ?? 'ONLINE',
+                'status' => $data['status'],
+                'receipt_url' => $receiptUrl,
+                'whatsapp_share_url' => "https://wa.me/91{$data['customer_phone']}?text={$whatsappText}"
+            ]
+        ]);
+    }
 }
 
 

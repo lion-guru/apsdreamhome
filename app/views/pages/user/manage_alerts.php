@@ -161,6 +161,8 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 </div>
 
 <script>
+// S829: router gates POST; native fetch() must carry the session token.
+const MA_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 document.addEventListener('DOMContentLoaded', function() {
     const baseUrl = '<?= BASE_URL ?>';
     document.querySelectorAll('.js-toggle-alert').forEach(input => {
@@ -173,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function() {
             try {
                 const res = await fetch(baseUrl + '/user/saved-searches/' + id + '/alerts', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': MA_CSRF },
                     body: JSON.stringify({ email_alerts: enabled ? 1 : 0 })
                 });
                 const data = await res.json();

@@ -3,10 +3,10 @@
 namespace App\Services\Legal;
 
 use Endroid\QrCode\QrCode;
+use Endroid\QrCode\ErrorCorrectionLevel;
 use Endroid\QrCode\Writer\PngWriter;
+use Endroid\QrCode\Label\Label;
 use Endroid\QrCode\Label\LabelAlignment;
-use Endroid\QrCode\Label\Font\NotoSans;
-use Endroid\QrCode\Color\Color;
 use App\Core\Database\Database;
 
 class DigitalSignatureService
@@ -35,18 +35,20 @@ class DigitalSignatureService
     public function generateQrCode(string $verificationUrl, string $labelText = ''): array
     {
         try {
-            $qrCode = new QrCode($verificationUrl);
-            $qrCode->setSize(300);
-            $qrCode->setMargin(10);
-            $qrCode->setEncoding('UTF-8');
-            $qrCode->setErrorCorrectionLevel('H');
+            // Endroid QR Code v6 uses immutable constructor args — no setters, no
+            // Label::create(), and LabelAlignment constants are Center/Left/Right.
+            $qrCode = new QrCode(
+                $verificationUrl,
+                errorCorrectionLevel: ErrorCorrectionLevel::High,
+                size: 300,
+                margin: 10
+            );
 
             $writer = new PngWriter();
-            
+
             $label = null;
             if ($labelText !== '') {
-                $font = new NotoSans(14);
-                $label = \Endroid\QrCode\Label\Label::create($labelText, $font, LabelAlignment::CENTER);
+                $label = new Label($labelText, alignment: LabelAlignment::Center);
             }
 
             $result = $writer->write($qrCode, label: $label);

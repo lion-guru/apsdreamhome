@@ -23,6 +23,7 @@ class AgentDashboardController extends BaseController
 {
     use TenantAwareTrait;
 
+    /** @var \App\Core\Database\Database|null */
     protected $db;
     protected $agentType;
     protected $associateId;

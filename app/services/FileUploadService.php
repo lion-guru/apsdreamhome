@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Exception; // S915: unqualified Exception in namespace resolves to App\Services\Exception -> fatal without import
+use finfo; // S917: unqualified finfo in namespace resolves to App\Services\finfo -> fatal without import
 use \App\Traits\ServiceTenantTrait;
 
 class FileUploadService

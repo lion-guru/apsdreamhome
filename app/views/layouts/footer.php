@@ -116,7 +116,7 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
                 <h4 class="text-uppercase mb-3 fs-6"><?= __('our_services') ?></h4>
                 <ul class="list-unstyled">
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/services" class="text-light text-decoration-none"><?= __('property_sales') ?></a></li>
-                    <li class="mb-2"><a href="<?php echo BASE_URL; ?>/services" class="text-light text-decoration-none"><?= __('property_valuation') ?></a></li>
+                    <li class="mb-2"><a href="<?php echo BASE_URL; ?>/property-valuation" class="text-light text-decoration-none"><?= __('property_valuation') ?></a></li>
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/interior-design" class="text-light text-decoration-none"><?= __('interior_design') ?></a></li>
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/legal/services" class="text-light text-decoration-none"><?= __('legal_documentation') ?></a></li>
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/resell" class="text-light text-decoration-none"><?= __('resell_properties') ?></a></li>

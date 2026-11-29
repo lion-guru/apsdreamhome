@@ -128,6 +128,8 @@ $extraHead = '<style>
 </div>
 
 <script>
+// S826: router gates every POST; a native fetch() must carry the session token.
+const MKT_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function completeFollowup(followupId) {
     const outcome = prompt('Outcome (interested, not_interested, callback_later, site_visit_booked, deal_closed, wrong_number, no_response):', 'interested');
     if (!outcome) return;
@@ -136,7 +138,7 @@ function completeFollowup(followupId) {
     
     fetch('<?= BASE_URL ?>/marketplace/complete-followup', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': MKT_CSRF },
         body: 'followup_id=' + followupId + '&outcome=' + encodeURIComponent(outcome) + '&notes=' + encodeURIComponent(notes)
     })
     .then(r => r.json())

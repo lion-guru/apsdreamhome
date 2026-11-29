@@ -171,7 +171,7 @@ class HelpdeskService
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
             LEFT JOIN users u ON ht.assigned_to = u.id
             WHERE ht.id = ? AND ht.tenant_id = 1
-        ", [$ticketId]);
+        ", [$ticketId]) ?: null;
     }
 
     /**
@@ -185,7 +185,7 @@ class HelpdeskService
             LEFT JOIN employee_profiles ep ON ep.legacy_id = ht.employee_id OR ep.user_id = ht.employee_id OR ep.id = ht.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
             WHERE ht.ticket_number = ? AND ht.tenant_id = 1
-        ", [$ticketNumber]);
+        ", [$ticketNumber]) ?: null;
     }
 
     /**

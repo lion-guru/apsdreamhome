@@ -127,6 +127,16 @@ include __DIR__ . '/../layouts/base.php';
                         </div>
                     </div>
 
+                    <!-- S811: Valuation History (populated by getValuationHistory) -->
+                    <div id="valuation-history" class="mt-4" style="display:none;">
+                        <div class="card aps-cp-card">
+                            <div class="card-header aps-cp-card-header">
+                                <h5><i class="fas fa-history"></i> Valuation History</h5>
+                            </div>
+                            <div class="card-body aps-cp-card-body" id="valuation-history-list"></div>
+                        </div>
+                    </div>
+
                     <!-- Loading State -->
                     <div id="loading-state" >
                         <div class="text-center">
@@ -313,6 +323,46 @@ include __DIR__ . '/../layouts/base.php';
     function displayError(message) {
         document.getElementById('error-message').textContent = message;
         document.getElementById('error-state').style.display = 'block';
+    }
+
+    // S811: the "View History" button called this name but no definition
+    // existed — clicking it threw ReferenceError. The handler and route are
+    // live (/ai/property-valuation/history?property_id=N); wire the button.
+    function pvEsc(value) {
+        return String(value ?? '').replace(/[&<>"']/g, function (c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+
+    function getValuationHistory() {
+        const propertyId = document.getElementById('property_id').value.trim();
+        if (!propertyId) { alert('Please enter a Property ID'); return; }
+        const box = document.getElementById('valuation-history');
+        const list = document.getElementById('valuation-history-list');
+        if (!box || !list) return;
+        box.style.display = 'block';
+        list.innerHTML = '<div class="text-muted">Loading history...</div>';
+        fetch(BASE_URL + '/ai/property-valuation/history?property_id=' + encodeURIComponent(propertyId), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+            const rows = (res && res.data && res.data.history) ? res.data.history : [];
+            if (!rows.length) {
+                list.innerHTML = '<div class="text-muted">No valuations recorded for this property yet.</div>';
+                return;
+            }
+            list.innerHTML = '<table class="table table-sm table-striped mb-0"><thead><tr>'
+                + '<th>Date</th><th>Estimated Value</th><th>Method</th><th>Confidence</th></tr></thead><tbody>'
+                + rows.map(function (h) {
+                    return '<tr><td>' + pvEsc(h.created_at) + '</td><td>&#8377;'
+                        + Number(h.estimated_value || 0).toLocaleString('en-IN') + '</td><td>'
+                        + pvEsc(h.method) + '</td><td>' + Number(h.confidence_score || 0).toFixed(2) + '</td></tr>';
+                }).join('') + '</tbody></table>';
+        })
+        .catch(function () {
+            list.innerHTML = '<div class="text-danger">Could not load valuation history.</div>';
+        });
     }
 
     function getPriorityClass(priority) {

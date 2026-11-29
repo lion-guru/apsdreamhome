@@ -267,6 +267,8 @@
 </style>
 
 <script>
+const SIM_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
+
 async function makeCall() {
     const phone = document.getElementById('callPhone').value.trim();
     if (!phone) { showToast('Enter phone number', 'info'); return; }
@@ -282,7 +284,7 @@ async function makeCall() {
         showLoader();
         const res = await fetch('<?= BASE_URL ?>/admin/sim-calling/api/make-call', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SIM_CSRF },
             body: JSON.stringify({
                 phone: phone,
                 agent_script: document.getElementById('agentScript').value,
@@ -331,7 +333,7 @@ async function hangup(channel) {
         showLoader();
         await fetch('<?= BASE_URL ?>/admin/sim-calling/api/hangup', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': SIM_CSRF },
             body: JSON.stringify({ channel })
         })
         .finally(() => hideLoader());

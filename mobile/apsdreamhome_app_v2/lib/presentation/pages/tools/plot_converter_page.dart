@@ -25,6 +25,8 @@ class _PlotConverterPageState extends State<PlotConverterPage>
     'Square Yard (Gaj)',
     'Bigha',
     'Katha',
+    'Dhur',
+    'Decimal',
     'Marla',
     'Acre',
     'Hectare',
@@ -36,15 +38,21 @@ class _PlotConverterPageState extends State<PlotConverterPage>
     'Square Feet': 1.0,
     'Square Meter': 10.7639,
     'Square Yard (Gaj)': 9.0,
+    'Decimal': 435.6,
     'Acre': 43560.0,
     'Hectare': 107639.0,
   };
 
   static const Map<String, Map<String, double>> _regionBasedToSqFt = {
     'Katha': {
-      'UP': 720.0,
+      'UP': 1361.25,
       'Bihar': 1361.25,
       'Bengal': 720.0,
+    },
+    'Dhur': {
+      'UP': 68.0625,
+      'Bihar': 68.0625,
+      'Bengal': 36.0,
     },
     'Marla': {
       'UP': 272.25,
@@ -52,21 +60,22 @@ class _PlotConverterPageState extends State<PlotConverterPage>
       'Bengal': 272.25,
     },
     'Bigha': {
-      'UP': 27000.0,
-      'Bihar': 27000.0,
+      'UP': 27225.0,
+      'Bihar': 27225.0,
       'Bengal': 14400.0,
     },
   };
 
   static const List<Map<String, String>> _quickRef = [
-    {'label': '1 Bigha', 'value': '27,000 sq ft'},
-    {'label': '1 Katha (UP)', 'value': '720 sq ft'},
-    {'label': '1 Katha (Bihar)', 'value': '1,361 sq ft'},
+    {'label': '1 Bigha (UP/Bihar)', 'value': '27,225 sq ft'},
+    {'label': '1 Katha (UP/Gorakhpur)', 'value': '1,361.25 sq ft'},
+    {'label': '1 Dhur (Gorakhpur)', 'value': '68.06 sq ft'},
+    {'label': '1 Decimal', 'value': '435.6 sq ft'},
+    {'label': '1 Gaj (Sq Yard)', 'value': '9 sq ft'},
+    {'label': '1 Bigha', 'value': '20 Katha = 400 Dhur'},
+    {'label': '1 Acre', 'value': '43,560 sq ft (100 Decimals)'},
+    {'label': '1 Hectare', 'value': '1,07,639 sq ft (2.47 Acre)'},
     {'label': '1 Marla', 'value': '272.25 sq ft'},
-    {'label': '1 Acre', 'value': '43,560 sq ft'},
-    {'label': '1 Hectare', 'value': '1,07,639 sq ft'},
-    {'label': '1 Gaj', 'value': '9 sq ft'},
-    {'label': '1 Acre', 'value': '4,840 sq yard'},
   ];
 
   @override

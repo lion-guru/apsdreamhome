@@ -8,6 +8,7 @@ use Exception;
 class InvoiceController extends AdminController
 {
     use \App\Traits\TenantAwareTrait;
+    /** @var \PDO|null */
     protected $db;
     protected $service;
 
@@ -15,10 +16,7 @@ class InvoiceController extends AdminController
     {
         parent::__construct();
         try {
-            $this->db = \App\Core\Database\Database::getInstance();
-            if (method_exists($this->db, 'getPdo')) {
-                $this->db = $this->db->getPdo();
-            }
+            $this->db = \App\Core\Database\Database::getInstance()->getPdo();
         } catch (\Throwable $e) {
             $this->db = null;
         }

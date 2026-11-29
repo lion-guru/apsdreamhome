@@ -70,6 +70,9 @@ $currentFilters = $currentFilters ?? [];
     if (!form) return;
 
     const baseUrl = '<?= BASE_URL ?>';
+    // S860: the form renders a hidden csrf_token; fetch() builds its own JSON
+    // body and must forward that token explicitly or the router gate rejects it.
+    const csrfToken = form.querySelector('input[name="csrf_token"]')?.value || '';
     const modalEl = document.getElementById('saveSearchModal');
     const filtersPreview = document.getElementById('saveSearchFiltersPreview');
     const errorBox = document.getElementById('saveSearchError');
@@ -151,7 +154,7 @@ $currentFilters = $currentFilters ?? [];
         try {
             const res = await fetch(baseUrl + '/user/saved-searches', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': csrfToken },
                 body: JSON.stringify({ name, email_alerts: emailAlerts ? 1 : 0, description, filters })
             });
             const data = await res.json();

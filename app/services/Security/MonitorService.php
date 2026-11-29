@@ -5,6 +5,10 @@ namespace App\Services\Legacy;
 use App\Http\Middleware\AdminLogger;
 // NOTE (S448): without this import AdminLogger:: resolved to
 // App\Services\Legacy\AdminLogger -> class not found -> fatal.
+// NOTE (S919): catch (PDOException) without this import resolves to
+// App\Services\Legacy\PDOException (never matches a real PDO failure) -> the
+// catch silently falls through and a DB error escapes instead of being logged.
+use PDOException;
 /**
  * Advanced Security Monitoring and Threat Detection System
  * Provides comprehensive security monitoring, anomaly detection, and threat prevention

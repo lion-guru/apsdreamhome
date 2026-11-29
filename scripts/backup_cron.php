@@ -47,6 +47,13 @@ spl_autoload_register(function ($class) {
     }
 });
 
+// Load Composer's autoloader so transitive dependencies (PHPMailer used by
+// App\Services\EmailService) resolve when the failure-notification path runs.
+// Without this, notifyAdminFailure() logs "Class PHPMailer\PHPMailer\PHPMailer not found"
+// and the admin never receives the backup-failure alert (same pattern as daily_alerts_cron.php).
+$autoload = __DIR__ . '/../vendor/autoload.php';
+if (is_file($autoload)) require_once $autoload;
+
 function logMsg($msg) {
     global $logFile;
     $line = '[' . date('Y-m-d H:i:s') . '] ' . $msg . PHP_EOL;

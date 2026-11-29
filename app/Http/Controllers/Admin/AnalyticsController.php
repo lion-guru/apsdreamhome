@@ -663,7 +663,7 @@ class AnalyticsController extends AdminController
                     $sql = "SELECT u.*, COALESCE(SUM(mcl.amount), 0) as total_commission
                             FROM users u
                             LEFT JOIN mlm_commission_ledger mcl ON u.id = mcl.beneficiary_user_id AND mcl.status = 'paid'
-                            WHERE u.role = 'associate'
+                            WHERE u.role = 'associate' AND u.created_at BETWEEN ? AND ?
                             GROUP BY u.id
                             ORDER BY total_commission DESC";
                     break;

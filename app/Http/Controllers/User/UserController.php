@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Services\User\UserService;
 use App\Http\Controllers\BaseController;
+use Exception; // S915: unqualified Exception in namespace resolves to App\Http\Controllers\User\Exception -> fatal without import
 
 /**
  * User Controller - APS Dream Home

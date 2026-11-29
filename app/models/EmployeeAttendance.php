@@ -238,17 +238,23 @@ class EmployeeAttendance extends Model
     public function markAbsentForMissing(): int
     {
         $db = Database::getInstance();
-        
-        // Get all active users who haven't checked in today
-        $sql = "INSERT INTO employee_attendance (employee_id, check_in_time, status, created_at)
-                SELECT e.id, NOW(), 'absent', NOW()
-                FROM users e
-                WHERE e.status = 'active'
-                AND e.id NOT IN (
-                    SELECT employee_id FROM employee_attendance 
-                    WHERE DATE(check_in_time) = CURDATE()
+
+        // S848: three stacked faults made this writer impossible to run:
+        //  (1) attendance_date is NOT NULL with no default -> 1364;
+        //  (2) employee_attendance.employee_id FKs to employees.id, not users.id -> 1452;
+        //  (3) Database has execute(), not exec() -> "undefined method" fatal.
+        // Source from employees (canonical id space) joined to users for the active
+        // flag, supply attendance_date explicitly, and return the affected-row count.
+        $sql = "INSERT INTO employee_attendance (tenant_id, employee_id, attendance_date, check_in_time, status, created_at)
+                SELECT emp.tenant_id, emp.id, CURDATE(), NOW(), 'absent', NOW()
+                FROM employees emp
+                JOIN users u ON u.id = emp.user_id
+                WHERE u.status = 'active' AND emp.status = 'active'
+                AND emp.id NOT IN (
+                    SELECT employee_id FROM employee_attendance
+                    WHERE attendance_date = CURDATE()
                 )";
 
-        return $db->exec($sql);
+        return $db->execute($sql)->rowCount();
     }
 }

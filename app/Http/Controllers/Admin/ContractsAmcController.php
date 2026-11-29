@@ -10,6 +10,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\BaseController;
 use App\Traits\TenantAwareTrait;
+use DateTime; // S915: unqualified DateTime in namespace resolves to App\Http\Controllers\Admin\DateTime -> fatal without import
 
 class ContractsAmcController extends BaseController
 {

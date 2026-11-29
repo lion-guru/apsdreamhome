@@ -91,6 +91,8 @@ $base = $base ?? BASE_URL;
 </div>
 
 <script>
+// S838: layout meta token never reached native fetch(); send it explicitly.
+const CF_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function calculateInvestment() {
   const params = {
     property_price: parseFloat(document.getElementById('propertyPrice').value) || 0,
@@ -110,7 +112,7 @@ function calculateInvestment() {
 
   fetch('<?= $base ?>/admin/custom-features/investment-calculate', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CF_CSRF },
     body: JSON.stringify(params)
   })
     .then(r => r.json())

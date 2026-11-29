@@ -31,7 +31,7 @@ class SustainableTechService
 
     public function getCertification(int $id): ?array
     {
-        return $this->db->fetchOne("SELECT * FROM sustainability_certifications WHERE id = ?" . $this->tenantSql(), [$id]);
+        return $this->db->fetchOne("SELECT * FROM sustainability_certifications WHERE id = ?" . $this->tenantSql(), [$id]) ?: null;
     }
 
     public function saveCertification(array $data): int
@@ -75,7 +75,7 @@ class SustainableTechService
 
     public function getFeature(int $id): ?array
     {
-        return $this->db->fetchOne("SELECT * FROM green_features WHERE id = ?" . $this->tenantSql(), [$id]);
+        return $this->db->fetchOne("SELECT * FROM green_features WHERE id = ?" . $this->tenantSql(), [$id]) ?: null;
     }
 
     public function saveFeature(array $data): int
@@ -122,7 +122,7 @@ class SustainableTechService
 
     public function getAudit(int $id): ?array
     {
-        return $this->db->fetchOne("SELECT * FROM energy_audits WHERE id = ?" . $this->tenantSql(), [$id]);
+        return $this->db->fetchOne("SELECT * FROM energy_audits WHERE id = ?" . $this->tenantSql(), [$id]) ?: null;
     }
 
     public function saveAudit(array $data): int

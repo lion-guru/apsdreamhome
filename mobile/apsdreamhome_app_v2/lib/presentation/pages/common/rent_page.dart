@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/services/cache_service.dart';
+import '../../../core/services/voice_search_service.dart';
+import '../../../core/utils/navigation_helper.dart';
 
 class RentPage extends StatefulWidget {
   const RentPage({super.key});
@@ -143,8 +146,16 @@ class _RentPageState extends State<RentPage> {
   }
 
   Future<void> _fetchRentals() async {
+    // 1. Instant load from offline cache
+    final cached = await CacheService().getCachedRentals();
+    if (cached != null && cached.isNotEmpty && mounted) {
+      setState(() {
+        _rentals = List<Map<String, dynamic>>.from(cached);
+      });
+    }
+
     setState(() {
-      _isLoading = true;
+      _isLoading = _rentals.isEmpty;
     });
 
     try {
@@ -153,22 +164,30 @@ class _RentPageState extends State<RentPage> {
         final list = (res['rentals'] as List)
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
-        setState(() {
-          _rentals = list.isNotEmpty ? list : _fallbackRentals;
-          _isLoading = false;
-        });
+        final finalList = list.isNotEmpty ? list : _fallbackRentals;
+        if (mounted) {
+          setState(() {
+            _rentals = finalList;
+            _isLoading = false;
+          });
+        }
+        await CacheService().cacheRentals(finalList);
       } else {
-        setState(() {
-          _rentals = _fallbackRentals;
-          _isLoading = false;
-        });
+        if (mounted) {
+          setState(() {
+            if (_rentals.isEmpty) _rentals = _fallbackRentals;
+            _isLoading = false;
+          });
+        }
       }
     } catch (_) {
       // Offline fallback
-      setState(() {
-        _rentals = _fallbackRentals;
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          if (_rentals.isEmpty) _rentals = _fallbackRentals;
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -529,15 +548,34 @@ class _RentPageState extends State<RentPage> {
                     hintText: 'Search by colony, road, or flat name...',
                     hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
                     prefixIcon: const Icon(Icons.search, color: Color(0xFFD4AF37)),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, color: Colors.white54),
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_searchQuery.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.clear, color: Colors.white54, size: 20),
                             onPressed: () {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
                             },
-                          )
-                        : null,
+                          ),
+                        IconButton(
+                          icon: const Icon(Icons.mic, color: Color(0xFFD4AF37), size: 22),
+                          tooltip: 'बोलकर खोजें (Hindi Voice Search)',
+                          onPressed: () {
+                            VoiceSearchService().listen(
+                              context: context,
+                              onResult: (words) {
+                                setState(() {
+                                  _searchController.text = words;
+                                  _searchQuery = words.trim();
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.1),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -702,7 +740,7 @@ class _RentPageState extends State<RentPage> {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  // Location
+                                  // Location & GPS Navigation
                                   Row(
                                     children: [
                                       const Icon(Icons.location_on, size: 14, color: Color(0xFFD4AF37)),
@@ -713,6 +751,34 @@ class _RentPageState extends State<RentPage> {
                                           style: const TextStyle(fontSize: 12, color: Colors.black54),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      InkWell(
+                                        onTap: () {
+                                          final loc = (item['location'] ?? item['address'] ?? 'Gorakhpur').toString();
+                                          NavigationHelper.navigateToGorakhpurLandmark(loc);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF0D6EFD).withValues(alpha: 0.1),
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
+                                          child: const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.directions, size: 14, color: Color(0xFF0D6EFD)),
+                                              SizedBox(width: 3),
+                                              Text(
+                                                'GPS',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: Color(0xFF0D6EFD),
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ],

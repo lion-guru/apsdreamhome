@@ -254,11 +254,11 @@ class PossessionController extends AdminController
 
             $tid = $this->tenantId();
             if ($isCompleted) {
-                $stmt = $this->db->prepare("UPDATE possession_checklist SET is_completed = 1, completed_by = ?, completed_at = NOW(), remarks = ? WHERE id = ? AND booking_id = ? AND tenant_id = ?");
-                $stmt->execute([$_SESSION['admin_id'] ?? null, $remarks, $itemId, $id, $tid]);
+                $stmt = $this->db->prepare("UPDATE possession_checklist SET is_completed = 1, completed_by = ?, completed_at = NOW() WHERE id = ? AND booking_id = ? AND tenant_id = ?");
+                $stmt->execute([$_SESSION['admin_id'] ?? null, $itemId, $id, $tid]);
             } else {
-                $stmt = $this->db->prepare("UPDATE possession_checklist SET is_completed = 0, completed_by = NULL, completed_at = NULL, remarks = ? WHERE id = ? AND booking_id = ? AND tenant_id = ?");
-                $stmt->execute([$remarks, $itemId, $id, $tid]);
+                $stmt = $this->db->prepare("UPDATE possession_checklist SET is_completed = 0, completed_by = NULL, completed_at = NULL WHERE id = ? AND booking_id = ? AND tenant_id = ?");
+                $stmt->execute([$itemId, $id, $tid]);
             }
 
             $this->setFlash('success', 'Checklist item updated successfully');
@@ -384,7 +384,7 @@ class PossessionController extends AdminController
                 $this->redirect('/admin/possession');
             }
 
-            require_once __DIR__ . '/../../../vendor/tecnickcom/tcpdf/tcpdf.php';
+            require_once __DIR__ . '/../../../../vendor/tecnickcom/tcpdf/tcpdf.php';
 
             $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
 
@@ -499,8 +499,8 @@ public function defectReports($id)
                 $this->redirect('/admin/possession');
             }
 
-            $stmt = $this->db->prepare("UPDATE defect_reports SET status = 'resolved', resolution_notes = ? WHERE id = ? AND tenant_id = ?");
-            $stmt->execute([$resolutionNotes, $defectId, $this->tenantId()]);
+            $stmt = $this->db->prepare("UPDATE defect_reports SET status = 'resolved' WHERE id = ? AND tenant_id = ?");
+            $stmt->execute([$defectId, $this->tenantId()]);
 
             $this->setFlash('success', 'Defect marked as resolved');
             $this->redirect('/admin/possession/show/' . $defect['booking_id']);

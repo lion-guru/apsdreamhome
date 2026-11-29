@@ -201,7 +201,7 @@ class EmployeeAssetService
             $assignment['condition_issued'],
             $assignment['value'],
             'Transferred from employee ' . $assignment['employee_id'] . ' on ' . date('Y-m-d'),
-            $transferredBy, $newEmployeeId, 'active'
+            $transferredBy, $newEmployeeId
         ]);
 
         return ['success' => true, 'message' => 'Asset transferred successfully', 'new_assignment_id' => $this->db->lastInsertId()];
@@ -248,7 +248,7 @@ class EmployeeAssetService
             LEFT JOIN employee_profiles ep ON ep.legacy_id = eaa.employee_id OR ep.user_id = eaa.employee_id OR ep.id = eaa.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
             WHERE eaa.asset_tag = ? AND eaa.status = 'active' AND eaa.tenant_id = 1
-        ", [$tag]);
+        ", [$tag]) ?: null;
     }
 
     /**

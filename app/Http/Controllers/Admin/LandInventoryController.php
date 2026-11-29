@@ -20,6 +20,7 @@ class LandInventoryController extends AdminController
 {
     use TenantAwareTrait;
 
+    /** @var \App\Core\Database\Database|null */
     protected $db;
     private $service;
     private $uploadPath;

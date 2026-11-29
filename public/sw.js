@@ -1,4 +1,12 @@
-const CACHE_NAME = 'apsdreamhome-v6';
+const CACHE_NAME = 'apsdreamhome-v7';
+
+// S806: derive the app base from the service worker's own registration scope.
+// The old hardcoded '/apsdreamhome/' prefix worked on the XAMPP subfolder by
+// coincidence but 404'd for icons, badges, cached assets and notification
+// clicks on a root-level production domain. Scope is '/apsdreamhome/' in dev
+// and '/' in production, so both installs use one file.
+const APP_BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
+const APP_HOME = (APP_BASE || '') + '/';
 
 // Web-Push handlers. Subscriptions are stored via /api/push/subscribe;
 // delivery (VAPID sender) is pending server keys — until then pushes
@@ -13,9 +21,9 @@ self.addEventListener('push', (event) => {
     const title = data.title || 'APS Dream Home';
     const options = {
         body: data.body || '',
-        icon: '/apsdreamhome/assets/images/logo-192.png',
-        badge: '/apsdreamhome/assets/images/logo-192.png',
-        data: { url: data.url || '/apsdreamhome/' },
+        icon: APP_BASE + '/assets/images/logo-192.png',
+        badge: APP_BASE + '/assets/images/logo-192.png',
+        data: { url: data.url || APP_HOME },
         tag: data.tag || 'aps-general',
     };
     event.waitUntil(self.registration.showNotification(title, options));
@@ -23,7 +31,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const url = (event.notification.data && event.notification.data.url) || '/apsdreamhome/';
+    const url = (event.notification.data && event.notification.data.url) || APP_HOME;
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
             for (const c of clients) {
@@ -37,9 +45,9 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 const STATIC_ASSETS = [
-    '/apsdreamhome/assets/css/bootstrap.min.css',
-    '/apsdreamhome/assets/js/bootstrap.bundle.min.js',
-    '/apsdreamhome/assets/fonts/fontawesome/css/all.min.css'
+    APP_BASE + '/assets/css/bootstrap.min.css',
+    APP_BASE + '/assets/js/bootstrap.bundle.min.js',
+    APP_BASE + '/assets/fonts/fontawesome/css/all.min.css'
 ];
 
 // Install event - cache static assets
@@ -110,7 +118,7 @@ self.addEventListener('fetch', (event) => {
             }).catch(() => {
                 // Offline fallback
                 if (event.request.destination === 'document') {
-                    return caches.match('/apsdreamhome/');
+                    return caches.match(APP_HOME);
                 }
             });
         })

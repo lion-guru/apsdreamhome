@@ -248,7 +248,7 @@ function quickStatusChange(badge) {
     const currentStatus = badge.dataset.status;
     document.getElementById('statusPlotId').value = plotId;
     document.getElementById('statusForm').querySelector('select[name="status"]').value = currentStatus;
-    document.getElementById('statusForm').action = '/admin/plots/' + plotId + '/update-status';
+    document.getElementById('statusForm').action = '<?= BASE_URL ?>/admin/plots/' + plotId + '/update-status';
     new bootstrap.Modal(document.getElementById('statusModal')).show();
 }
 

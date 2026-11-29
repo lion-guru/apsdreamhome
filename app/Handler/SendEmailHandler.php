@@ -53,7 +53,7 @@ class SendEmailHandler
                 $pdo = Database::getInstance()->getConnection();
                 $stmt = $pdo->prepare("
                     INSERT INTO email_queue (tenant_id, queue_id, to_email, to_name, from_email, from_name, subject, body_html, body_text, priority, status, error_message, created_at)
-                    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, 'failed', ?, NOW())
+                    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'failed', ?, NOW())
                 ");
                 $stmt->execute([
                     'EQ-' . date('YmdHis') . '-' . mt_rand(1000, 9999),

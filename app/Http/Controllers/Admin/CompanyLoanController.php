@@ -9,6 +9,7 @@ use Exception;
 
 class CompanyLoanController extends AdminController
 {
+    /** @var \PDO|null */
     protected $db;
     protected $loanService;
     protected $docService;
@@ -18,10 +19,7 @@ class CompanyLoanController extends AdminController
     {
         parent::__construct();
         try {
-            $this->db = \App\Core\Database::getInstance();
-            if (method_exists($this->db, 'getPdo')) {
-                $this->db = $this->db->getPdo();
-            }
+            $this->db = \App\Core\Database\Database::getInstance()->getPdo();
         } catch (\Throwable $e) {
             $this->db = null;
         }

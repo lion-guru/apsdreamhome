@@ -146,7 +146,7 @@ class AlertManagerService
                 $healthIssues[] = [
                     'type' => self::TYPE_PERFORMANCE,
                     'message' => 'Memory usage high',
-                    'priority' => self::PRIORITY_MEDIUM,
+                    'priority' => self::PRIORITY_NORMAL,
                     'data' => $memoryUsage
                 ];
             }

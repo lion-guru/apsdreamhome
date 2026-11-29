@@ -19,9 +19,9 @@ class ResellPropertyService
                 FROM resell_properties r
                 LEFT JOIN users u ON r.user_id = u.id
                 LEFT JOIN districts d ON r.district_id = d.id
-                WHERE r.status IN ('active', 'approved', 'pending', 'available')" . ($tid > 1 ? " AND r.tenant_id = ?" : "");
+                WHERE r.status IN ('active', 'approved', 'available')" . ($tid > 1 ? " AND r.tenant_id = :tid" : "");
         $params = [];
-        if ($tid > 1) $params[] = $tid;
+        if ($tid > 1) $params[':tid'] = $tid;
         if (!empty($filters['property_type'])) { $sql .= " AND r.property_type = :pt"; $params[':pt'] = $filters['property_type']; }
         if (!empty($filters['min_price'])) { $sql .= " AND r.asking_price >= :mp"; $params[':mp'] = $filters['min_price']; }
         if (!empty($filters['max_price'])) { $sql .= " AND r.asking_price <= :xp"; $params[':xp'] = $filters['max_price']; }
@@ -39,12 +39,12 @@ class ResellPropertyService
     {
         $tid = $this->tenantId();
         $extraCol = $tid > 1 ? ', tenant_id' : '';
-        $extraVal = $tid > 1 ? ', ?' : '';
+        $extraVal = $tid > 1 ? ', :tid' : '';
         $required = ['user_id', 'title', 'property_type', 'asking_price', 'area_sqft'];
         foreach ($required as $f) if (empty($data[$f])) return ['error' => "Missing field: $f"];
 
         $st = $this->pdo->prepare("INSERT INTO resell_properties (user_id, title, description, property_type, asking_price, original_price, area_sqft, bedrooms, bathrooms, location, district_id, age_years, amenities, status, created_at{$extraCol})
-                                VALUES (:u, :t, :d, :pt, :p, :op, :a, :br, :ba, :loc, :di, :age, :am, 'active', NOW(){$extraVal})");
+                                VALUES (:u, :t, :d, :pt, :p, :op, :a, :br, :ba, :loc, :di, :age, :am, 'pending', NOW(){$extraVal})");
         $params = [
             ':u' => $data['user_id'], ':t' => $data['title'], ':d' => $data['description'] ?? '',
             ':pt' => $data['property_type'], ':p' => $data['asking_price'],

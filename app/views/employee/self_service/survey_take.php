@@ -49,6 +49,7 @@ $questions = $questions ?? [];
 
     <!-- Survey Form -->
     <form action="<?= BASE_URL ?>/employee/self-service/surveys/take/<?= (int)($survey['id'] ?? 0) ?>" method="POST" id="surveyForm">
+        <?= \App\Helpers\SecurityHelper::csrfField() ?>
         <input type="hidden" name="completion_time_seconds" id="completionTimeSeconds" value="0">
 
         <?php if (empty($questions)): ?>

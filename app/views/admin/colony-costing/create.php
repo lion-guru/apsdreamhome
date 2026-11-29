@@ -268,6 +268,9 @@ $val = function(string $key, $default = 0) use ($e) {
 <script>
 (function () {
     var BASE_URL = <?= json_encode((string)($base ?? '')) ?>;
+    // S862: this calculator POSTs a freshly-built JSON body, so the hidden
+    // form token never reached /admin/colony-costing/calculate (200-JSON gate).
+    var CALC_CSRF = <?= json_encode((string)($_SESSION['csrf_token'] ?? '')) ?>;
     var calcTimer = null;
 
     function getFormData() {
@@ -336,7 +339,7 @@ $val = function(string $key, $default = 0) use ($e) {
         var data = getFormData();
         fetch(BASE_URL + '/admin/colony-costing/calculate', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CALC_CSRF },
             body: JSON.stringify(data)
         })
         .then(function(r) { return r.json(); })

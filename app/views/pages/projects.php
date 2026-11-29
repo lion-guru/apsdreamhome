@@ -162,9 +162,16 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
                             <?php if ($project['completion_date']): ?>
                                 <small class="text-muted"><i class="fas fa-calendar me-1"></i><?= e($project['completion_date']) ?></small>
                             <?php endif; ?>
-                            <a href="<?= BASE_URL ?>/projects/<?= e($project['slug']) ?>" class="btn btn-sm btn-primary">
-                                View Details <i class="fas fa-arrow-right ms-1"></i>
-                            </a>
+                            <div class="d-flex gap-2 ms-auto">
+                                <?php if (!empty($project['colony_slug'])): ?>
+                                    <a href="<?= BASE_URL ?>/colony/<?= e($project['colony_slug']) ?>/plots" class="btn btn-sm btn-outline-success">
+                                        View Plots
+                                    </a>
+                                <?php endif; ?>
+                                <a href="<?= BASE_URL ?>/projects/<?= e($project['slug']) ?>" class="btn btn-sm btn-primary">
+                                    View Details <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -182,6 +189,47 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
         <?php endif; ?>
     </div>
 </section>
+
+<!-- Active Plotted Colonies -->
+<?php if (!empty($active_colonies)): ?>
+<section class="py-5 bg-light" id="active-colonies">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Our Active Plotted Colonies</h2>
+            <p class="text-muted mb-0">Explore live plot availability, dimensions, and 36-month 0% EMI options across all colonies.</p>
+        </div>
+        <div class="row g-4">
+            <?php foreach ($active_colonies as $col):
+                $colImg = $col['image_path'] ?? '';
+                if (empty($colImg)) {
+                    if (stripos($col['name'], 'Raghunath') !== false) $colImg = 'assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg';
+                    elseif (stripos($col['name'], 'Braj') !== false) $colImg = 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg';
+                    elseif (stripos($col['name'], 'Budh') !== false) $colImg = 'assets/images/projects/kushinagar/budh-bihar.jpg';
+                    else $colImg = 'assets/images/projects/gorakhpur/suryoday.jpg';
+                }
+                $colImgUrl = (strpos($colImg, 'http') === 0) ? $colImg : (BASE_URL . '/' . ltrim($colImg, '/'));
+            ?>
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden">
+                    <img src="<?= e($colImgUrl) ?>" alt="<?= e($col['name']) ?>" class="card-img-top" style="height:200px;object-fit:cover;" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/images/placeholder/property.svg'">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="fs-5 fw-bold mb-1"><?= e($col['name']) ?></h3>
+                        <p class="small text-muted mb-2"><i class="fas fa-map-marker-alt me-1 text-primary"></i><?= e($col['district_name'] ?? 'Gorakhpur') ?></p>
+                        <p class="small text-muted flex-grow-1"><?= e(mb_substr($col['description'] ?? 'Clear-title residential & commercial plots.', 0, 110)) ?></p>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <span class="badge bg-success-subtle text-success"><?= (int)($col['available_plots'] ?? 0) ?> Available Plots</span>
+                            <a href="<?= BASE_URL ?>/colony/<?= e($col['slug']) ?>/plots" class="btn btn-sm btn-primary">
+                                View Plots <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 
 <!-- CTA Section -->
 <section class="py-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);">

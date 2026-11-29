@@ -114,7 +114,7 @@ class NavigationHelper
         $uri = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
         $base = (string) parse_url(BASE_URL, PHP_URL_PATH);
         $path = str_replace($base, '', $uri);
-        $this->currentPath = ($path === '' || $path === false) ? '/' : $path;
+        $this->currentPath = ($path === '') ? '/' : $path;
         $this->isHome = ($this->currentPath === '/');
     }
 

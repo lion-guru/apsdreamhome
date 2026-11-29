@@ -119,34 +119,36 @@ $stages       = $stages ?? [];
 </div>
 
 <script>
-function autoAdvance() {
+// S833: layout meta token never reached native fetch(); send it explicitly.
+// Also use BASE_URL (the old literal '/admin/...' 404s in a subfolder install),
+// and honour the confirm result instead of firing the write regardless.
+const CP_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
+function autoAdvance(event) {
   apsConfirm('Auto-advance all colonies where requirements are met?').then(function(ok) {
-      if (!ok) return;
-  });
-  const btn = event.target.closest('button');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Processing...';
-  showLoader();
-  fetch('/admin/legal-colony-pipeline/auto-advance', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-  })
-  .then(r => r.json())
-  .then(data => {
-    if (data.success) {
-      showToast(data.summary, 'info');
-      if (data.advanced && data.advanced.length > 0) {
-        location.reload();
+    if (!ok) return;
+    const btn = event.target.closest('button');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Processing...';
+    showLoader();
+    fetch('<?= $base ?? BASE_URL ?>/admin/legal-colony-pipeline/auto-advance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': CP_CSRF },
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        showToast(data.summary, 'info');
+        if (data.advanced && data.advanced.length > 0) location.reload();
+      } else {
+        showToast('Error: ' + (data.error || 'Unknown'), 'danger');
       }
-    } else {
-      showToast('Error: ' + (data.error || 'Unknown'), 'danger');
-    }
-  })
-  .catch(err => showToast('Request failed: ' + err.message, 'danger'))
-  .finally(() => {
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-forward me-1"></i> Auto-Advance';
-    hideLoader();
+    })
+    .catch(err => showToast('Request failed: ' + err.message, 'danger'))
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-forward me-1"></i> Auto-Advance';
+      hideLoader();
+    });
   });
 }
 </script>

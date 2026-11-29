@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "APS Dream Home AI Assistant",
-  "short_name": "APS AI",
-  "version": "1.0.0",
-  "description": "APS Dream Home AI Assistant - Property queries, lead management, marketing content generation",
+  "name": "APS Dream Home AI + Desk Agent",
+  "short_name": "APS Desk",
+  "version": "1.1.0",
+  "description": "APS Dream Home AI Assistant + Desk Agent: bounded click automation on APS admin pages. No SMS/call/SIM access.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",

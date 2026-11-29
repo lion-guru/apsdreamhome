@@ -469,6 +469,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'color': AppTheme.errorColor,
       },
       {
+        'icon': Icons.campaign_rounded,
+        'label': 'Marketing Flyers',
+        'route': '/associate/marketing-hub',
+        'color': const Color(0xFF25D366),
+      },
+      {
         'icon': Icons.local_offer_outlined,
         'label': 'Offers',
         'route': '/associate/offers',
@@ -479,6 +485,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'label': 'AI Dashboard',
         'route': '/ai-agent',
         'color': const Color(0xFF9C27B0),
+      },
+      {
+        'icon': Icons.sms_outlined,
+        'label': 'Quick Send',
+        'route': '/quick-send',
+        'color': const Color(0xFF0D9488),
       },
     ];
 

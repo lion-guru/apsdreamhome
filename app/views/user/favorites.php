@@ -138,6 +138,8 @@ if (!defined('BASE_URL')) {
 </section>
 
 <script>
+// S832: router gates every POST; a native fetch() must carry the session token.
+const FAV_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 document.addEventListener('DOMContentLoaded', function() {
     // Remove favorite functionality
     document.querySelectorAll('.remove-favorite').forEach(button => {
@@ -154,6 +156,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-Token': FAV_CSRF,
                     },
                     body: 'property_id=' + propertyId
                 })

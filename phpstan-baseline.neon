@@ -1627,12 +1627,6 @@ parameters:
 			path: app/Http/Controllers/Admin/MarketingCampaignController.php
 
 		-
-			message: '#^Cannot call method rollBack\(\) on class\-string\|object\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Admin/MlmRewardsController.php
-
-		-
 			message: '#^Class App\\Services\\Accounting\\MoneyWorkflowService constructor invoked with 1 parameter, 0 required\.$#'
 			identifier: arguments.count
 			count: 1
@@ -1957,12 +1951,6 @@ parameters:
 			path: app/Http/Controllers/Admin/VisitController.php
 
 		-
-			message: '#^Cannot call method rollBack\(\) on class\-string\|object\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Admin/WithdrawalController.php
-
-		-
 			message: '#^Undefined variable\: \$referralEarningsBreakdown$#'
 			identifier: variable.undefined
 			count: 1
@@ -1977,12 +1965,6 @@ parameters:
 		-
 			message: '#^Call to method generateMLMAnalytics\(\) on an unknown class App\\Models\\MLMAdvancedAnalytics\.$#'
 			identifier: class.notFound
-			count: 1
-			path: app/Http/Controllers/Analytics/AdvancedAnalyticsController.php
-
-		-
-			message: '#^Cannot call method error\(\) on null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Http/Controllers/Analytics/AdvancedAnalyticsController.php
 
@@ -2153,12 +2135,6 @@ parameters:
 			identifier: closure.unusedUse
 			count: 1
 			path: app/Http/Controllers/Api/BankController.php
-
-		-
-			message: '#^Cannot call method error\(\) on null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Api/BaseApiController.php
 
 		-
 			message: '#^Function logger invoked with 0 parameters, 1\-2 required\.$#'
@@ -3829,18 +3805,6 @@ parameters:
 			path: app/Http/Controllers/RequestMiddlewareController.php
 
 		-
-			message: '#^Cannot call method prepare\(\) on null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/RoleBasedDashboardController.php
-
-		-
-			message: '#^Cannot call method query\(\) on null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/RoleBasedDashboardController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\Admin\\AdminController\:\:getRecentActivities\(\) invoked with 1 parameter, 0 required\.$#'
 			identifier: arguments.count
 			count: 4
@@ -4145,12 +4109,6 @@ parameters:
 			identifier: arguments.count
 			count: 1
 			path: app/MessageHandler/SendEmailHandler.php
-
-		-
-			message: '#^Cannot call method current\(\) on list\<Symfony\\Component\\Messenger\\Stamp\\StampInterface\>\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Messenger/LoggingMiddleware.php
 
 		-
 			message: '#^Class App\\Messenger\\MessageIdStamp not found\.$#'
@@ -8375,12 +8333,6 @@ parameters:
 			identifier: method.staticCall
 			count: 1
 			path: 'app/[Ss]ervices/Storage/S3Storage.php'
-
-		-
-			message: '#^Cannot call method listFiles\(\) on class\-string\|object\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: 'app/[Ss]ervices/Storage/StorageHealthMonitor.php'
 
 		-
 			message: '#^Ternary operator condition is always true\.$#'

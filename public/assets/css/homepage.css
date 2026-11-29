@@ -6,7 +6,7 @@ html, body { overflow-x: hidden; max-width: 100vw; }
 
 /* ===== HERO BACKGROUND IMAGE ===== */
 .hero.hero-with-bg {
-  background-image: url('/apsdreamhome/assets/images/hero/luxury-home-1.jpg') !important;
+  background-image: url('../images/hero/luxury-home-1.jpg') !important;
 }
 
 /* ===== HERO SECTION ===== */

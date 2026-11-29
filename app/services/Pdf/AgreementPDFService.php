@@ -110,9 +110,7 @@ class AgreementPDFService extends ServiceTenantTrait
         } else {
             try {
                 $this->db = \App\Core\Database\Database::getInstance();
-                if (method_exists($this->db, 'getPdo')) {
-                    $this->db = $this->db->getPdo();
-                }
+                $this->db = $this->db->getPdo();
             } catch (\Throwable $e) {
                 $this->db = null;
             }

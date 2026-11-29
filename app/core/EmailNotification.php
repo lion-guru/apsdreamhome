@@ -6,6 +6,7 @@ namespace App\Core;
 // App\Services\PDO / App\Core\PDO -> "Class not found" fatal.
 // The custom autoloader does not fall back to the global class.
 use PDO;
+use Exception; // S915: unqualified Exception in namespace resolves to App\Core\Exception -> fatal without import
 /**
  * Enhanced Email Notification System (PHP mail() fallback)
  * Handles sending emails using PHP's built-in mail() function

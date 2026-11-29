@@ -6,6 +6,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackInterface;
+use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
 
 class LoggingMiddleware implements MiddlewareInterface
 {
@@ -21,9 +22,17 @@ class LoggingMiddleware implements MiddlewareInterface
         $message = $envelope->getMessage();
         $class = get_class($message);
         
+        $messageId = null;
+        foreach ($envelope->all(TransportMessageIdStamp::class) as $stamp) {
+            if ($stamp instanceof TransportMessageIdStamp) {
+                $messageId = $stamp->getId();
+                break;
+            }
+        }
+
         $this->logger->debug('Messenger: Processing message', [
             'message_class' => $class,
-            'message_id' => $envelope->all(MessageIdStamp::class)?->current()?->getId(),
+            'message_id' => $messageId,
         ]);
 
         $start = microtime(true);

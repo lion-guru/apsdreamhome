@@ -404,6 +404,12 @@ class AgentDashboardPage extends ConsumerWidget {
         'route': '/agent/follow-ups',
         'color': AppTheme.errorColor,
       },
+      {
+        'icon': Icons.sms_outlined,
+        'label': 'Quick Send',
+        'route': '/quick-send',
+        'color': const Color(0xFF0D9488),
+      },
     ];
 
     final thirdActions = [

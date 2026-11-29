@@ -195,7 +195,8 @@ class QueryAnalyzerController extends BaseController
                 return $this->jsonError('Unauthorized', 401);
             }
 
-            $this->db->exec("KILL " . (int)$id);
+            // S852: $this->db is the Database wrapper (no exec()); the raw PDO connection is required.
+            $this->db->getConnection()->exec("KILL " . (int)$id);
             return $this->jsonResponse(['success' => true, 'message' => "Process $id killed"]);
         } catch (\Throwable $e) {
             error_log("QueryAnalyzer::killProcess error: " . $e->getMessage());

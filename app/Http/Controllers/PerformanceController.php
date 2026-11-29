@@ -17,7 +17,19 @@ class PerformanceController extends AdminController
     {
         parent::__construct();
         try {
-            $this->performanceService = new PerformanceService();
+            // PerformanceService::__construct(Database $db, LoggerInterface $logger, array $cacheConfig = [])
+            // requires real dependencies; calling it with zero args threw ArgumentCountError and left
+            // $performanceService null, so every /admin/system-perf/* endpoint silently returned [].
+            $logger = new class extends \Psr\Log\AbstractLogger {
+                public function log($level, $message, array $context = []): void
+                {
+                    error_log('PerformanceService[' . $level . ']: ' . $message);
+                }
+            };
+            $this->performanceService = new PerformanceService(
+                \App\Core\Database\Database::getInstance(),
+                $logger
+            );
         } catch (\Throwable $e) {
             error_log('PerformanceController: service init failed - ' . $e->getMessage());
         }
@@ -30,10 +42,15 @@ class PerformanceController extends AdminController
     {
         try {
             $stats = $this->performanceService ? $this->performanceService->getStats() : [];
+            // The view consumes $metrics (it declares `$metrics = $metrics ?? []`),
+            // but the controller only passed $stats — every card rendered 0 forever.
+            // Supply the real service metrics; untracked values stay honest zeros in the view.
+            $metrics = $this->performanceService ? $this->performanceService->getMetrics() : [];
         } catch (\Throwable $e) {
             $stats = [];
+            $metrics = [];
         }
-        return $this->render('performance/dashboard', ['stats' => $stats]);
+        return $this->render('performance/dashboard', ['stats' => $stats, 'metrics' => $metrics]);
     }
 
     public function getMetrics()

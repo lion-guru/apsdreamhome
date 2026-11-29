@@ -35,14 +35,14 @@ class LandPurchase extends Model
     public function getPurchaseById($id)
     {
         [$tSql, $tParams] = static::tenantClause();
-        $params = array_merge(['id' => $id], $tParams);
+        $params = array_merge([$id], $tParams);
         $sql = "SELECT lp.*, fh.khasra_number, fh.land_area, fh.land_area_unit, fh.location,
                        f.name as farmer_name, f.phone as farmer_phone, f.email as farmer_email, f.bank_account, f.ifsc_code,
                        f.state as state_name, f.district as district_name
                 FROM {$this->table()} lp
                 JOIN farmer_land_holdings fh ON lp.land_holding_id = fh.id
                 JOIN farmers f ON fh.farmer_id = f.id
-                WHERE lp.id = :id{$tSql}";
+                WHERE lp.id = ?{$tSql}";
 
         $stmt = static::getDb()->prepare($sql);
         $stmt->execute($params);
@@ -69,19 +69,20 @@ class LandPurchase extends Model
     {
         $data['updated_at'] = date('Y-m-d H:i:s');
         $setParts = [];
-        $params = ['id' => $id];
+        $params = [];
 
         foreach ($data as $key => $value) {
             if ($key !== 'id' && $key !== 'created_at') {
-                $setParts[] = "{$key} = :{$key}";
-                $params[$key] = $value;
+                $setParts[] = "{$key} = ?";
+                $params[] = $value;
             }
         }
 
         if (empty($setParts)) return false;
 
         [$tSql, $tParams] = static::tenantClause();
-        $sql = "UPDATE {$this->table()} SET " . implode(', ', $setParts) . " WHERE id = :id{$tSql}";
+        $sql = "UPDATE {$this->table()} SET " . implode(', ', $setParts) . " WHERE id = ?{$tSql}";
+        $params[] = $id;
         $params = array_merge($params, $tParams);
 
         $stmt = static::getDb()->prepare($sql);
@@ -91,12 +92,12 @@ class LandPurchase extends Model
     public function getPurchasesByStatus($status)
     {
         [$tSql, $tParams] = static::tenantClause();
-        $params = array_merge(['status' => $status], $tParams);
+        $params = array_merge([$status], $tParams);
         $sql = "SELECT lp.*, fh.khasra_number, fh.land_area, f.name as farmer_name
                 FROM {$this->table()} lp
                 JOIN farmer_land_holdings fh ON lp.land_holding_id = fh.id
                 JOIN farmers f ON fh.farmer_id = f.id
-                WHERE lp.status = :status{$tSql}
+                WHERE lp.status = ?{$tSql}
                 ORDER BY lp.purchase_date DESC";
 
         $stmt = static::getDb()->prepare($sql);
@@ -107,12 +108,12 @@ class LandPurchase extends Model
     public function getPurchasesByLandManager($landManagerId)
     {
         [$tSql, $tParams] = static::tenantClause();
-        $params = array_merge(['land_manager_id' => $landManagerId], $tParams);
+        $params = array_merge([$landManagerId], $tParams);
         $sql = "SELECT lp.*, fh.khasra_number, fh.land_area, f.name as farmer_name, f.phone as farmer_phone
                 FROM {$this->table()} lp
                 JOIN farmer_land_holdings fh ON lp.land_holding_id = fh.id
                 JOIN farmers f ON fh.farmer_id = f.id
-                WHERE lp.land_manager_id = :land_manager_id{$tSql}
+                WHERE lp.land_manager_id = ?{$tSql}
                 ORDER BY lp.purchase_date DESC";
 
         $stmt = static::getDb()->prepare($sql);
@@ -148,20 +149,20 @@ class LandPurchase extends Model
         $params = [$searchParam, $searchParam, $searchParam];
 
         if (!empty($filters['status'])) {
-            $conditions[] = "lp.status = :status";
-            $params['status'] = $filters['status'];
+            $conditions[] = "lp.status = ?";
+            $params[] = $filters['status'];
         }
         if (!empty($filters['state_id'])) {
-            $conditions[] = "f.state_id = :state_id";
-            $params['state_id'] = $filters['state_id'];
+            $conditions[] = "f.state_id = ?";
+            $params[] = $filters['state_id'];
         }
         if (!empty($filters['date_from'])) {
-            $conditions[] = "lp.agreement_date >= :date_from";
-            $params['date_from'] = $filters['date_from'];
+            $conditions[] = "lp.agreement_date >= ?";
+            $params[] = $filters['date_from'];
         }
         if (!empty($filters['date_to'])) {
-            $conditions[] = "lp.agreement_date <= :date_to";
-            $params['date_to'] = $filters['date_to'];
+            $conditions[] = "lp.agreement_date <= ?";
+            $params[] = $filters['date_to'];
         }
 
         $whereClause = implode(' AND ', $conditions);

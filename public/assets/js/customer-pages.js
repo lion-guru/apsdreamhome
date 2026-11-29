@@ -429,7 +429,7 @@
             inputEl.value = ifsc;
             setStatus('Looking up bank details...', 'loading');
 
-            fetch('/api/banks/ifsc/' + encodeURIComponent(ifsc), {
+            fetch((window.BASE_URL || '') + '/api/banks/ifsc/' + encodeURIComponent(ifsc), {
                 credentials: 'same-origin',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })

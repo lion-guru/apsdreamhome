@@ -714,9 +714,9 @@ class AsyncTaskService
                 $params[] = $tid;
             }
             
-            $this->database->query($sql, $params);
+            $stmt = $this->database->query($sql, $params);
             
-            $deletedCount = $this->database->rowCount();
+            $deletedCount = $stmt->rowCount();
             
             $this->logger->info('Old tasks cleaned up', [
                 'days_old' => $daysOld,

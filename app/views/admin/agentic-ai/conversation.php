@@ -75,13 +75,14 @@ $_ag = $agents ?? [];
 </div>
 
 <script>
+const AA_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function sendMsg(){
     var input=document.getElementById('msgInput');
     var msg=input.value.trim();
     if(!msg)return;
     showLoader();
     fetch('<?= BASE_URL ?>/admin/agentic-ai/api/send',{
-        method:'POST',headers:{'Content-Type':'application/json'},
+        method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':AA_CSRF},
         body:JSON.stringify({conversation_id:<?= $_conv['id'] ?? 0 ?>,message:msg})
     }).then(function(r){return r.json()}).then(function(d){
         if(d.success){input.value='';location.reload();}
@@ -91,14 +92,14 @@ function sendMsg(){
 function claimConv(){
     showLoader();
     fetch('<?= BASE_URL ?>/admin/agentic-ai/api/claim',{
-        method:'POST',headers:{'Content-Type':'application/json'},
+        method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':AA_CSRF},
         body:JSON.stringify({conversation_id:<?= $_conv['id'] ?? 0 ?>})
     }).then(function(r){return r.json()}).then(function(d){if(d.success){location.reload();}}).finally(() => hideLoader());
 }
 function resolveConv(){
     showLoader();
     fetch('<?= BASE_URL ?>/admin/agentic-ai/api/resolve',{
-        method:'POST',headers:{'Content-Type':'application/json'},
+        method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':AA_CSRF},
         body:JSON.stringify({conversation_id:<?= $_conv['id'] ?? 0 ?>})
     }).then(function(r){return r.json()}).then(function(d){if(d.success){location.reload();}}).finally(() => hideLoader());
 }

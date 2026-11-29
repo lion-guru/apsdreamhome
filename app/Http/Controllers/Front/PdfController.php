@@ -174,7 +174,7 @@ class PdfController extends BaseController
 
     protected function makeService(): PdfService
     {
-        return new PdfService($this->db ?? null);
+        return new PdfService($this->db);
     }
 
     protected function isAdmin(): bool

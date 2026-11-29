@@ -18,9 +18,7 @@ class InvoiceService
             $this->db = $pdo;
         } else {
             $this->db = Database::getInstance();
-            if (method_exists($this->db, 'getPdo')) {
-                $this->db = $this->db->getPdo();
-            }
+            $this->db = $this->db->getPdo();
         }
     }
 

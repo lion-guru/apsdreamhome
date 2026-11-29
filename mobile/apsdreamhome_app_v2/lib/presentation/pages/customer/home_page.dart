@@ -116,9 +116,11 @@ class _HomePageState extends ConsumerState<HomePage>
     final plotsAsync = ref.watch(allPlotsProvider);
     final propertiesAsync = ref.watch(propertyListingsProvider);
 
-    return Stack(
-      children: [
-        GradientBackground(
+    return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
+      body: Stack(
+        children: [
+          GradientBackground(
           child: SafeArea(
             child: RefreshIndicator(
               onRefresh: _onRefresh,
@@ -157,8 +159,9 @@ class _HomePageState extends ConsumerState<HomePage>
         // WhatsApp-style Support FAB
         const Positioned(bottom: 16, right: 8, child: SupportFAB()),
       ],
-    );
-  }
+    ),
+  );
+}
 
   // ───────────────────────────── APP BAR ─────────────────────────────
 
@@ -1254,7 +1257,7 @@ class _HomePageState extends ConsumerState<HomePage>
                 );
               }
               return SizedBox(
-                height: 210,
+                height: 226,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1267,7 +1270,7 @@ class _HomePageState extends ConsumerState<HomePage>
               );
             },
             loading: () =>
-                ShimmerSkeletons.horizontalCards(height: 210, cardWidth: 220),
+                ShimmerSkeletons.horizontalCards(height: 226, cardWidth: 220),
             error: (error, stack) => AppWidgets.errorWidget(
               message: 'Failed to load colonies',
               onRetry: () => ref.refresh(coloniesProvider),
@@ -1419,7 +1422,7 @@ class _HomePageState extends ConsumerState<HomePage>
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

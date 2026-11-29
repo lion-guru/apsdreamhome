@@ -2,6 +2,7 @@
 
 namespace App\Services\Legacy;
 
+use InvalidArgumentException; // S916: unqualified name resolves to App\Services\Legacy\InvalidArgumentException -> fatal without import
 use App\Http\Middleware\AdminLogger;
 // NOTE (S448): without this import AdminLogger:: resolved to
 // App\Services\Legacy\AdminLogger -> class not found -> fatal.

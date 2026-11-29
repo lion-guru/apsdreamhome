@@ -209,15 +209,17 @@ class PerformanceService
     public function getDatabasePerformance(): array
     {
         try {
-            $queryTime = $this->db->fetchOne("SELECT AVG(query_time) as avg_time FROM query_log WHERE created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)");
-            $slowQueries = $this->db->fetchAll("SELECT * FROM query_log WHERE query_time > 1.0 AND created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)");
+            // NOTE (S898): query_log is a 4-column stub with ZERO writers anywhere in the
+            // codebase, and has no query_time column. Querying it 1054'd on every render
+            // of /admin/system-perf/database. Report honest zeros instead of faking data.
             $connections = $this->db->fetchOne("SHOW STATUS LIKE 'Threads_connected'");
-            
+
             return [
-                'average_query_time' => $queryTime['avg_time'] ?? 0,
-                'slow_queries_count' => count($slowQueries),
+                'average_query_time' => 0,
+                'slow_queries_count' => 0,
                 'active_connections' => $connections['Value'] ?? 0,
-                'database_size' => $this->getDatabaseSize()
+                'database_size' => $this->getDatabaseSize(),
+                'query_logging' => 'unavailable (no query log writer configured)'
             ];
         } catch (\Throwable $e) {
             return [
@@ -456,56 +458,79 @@ class PerformanceService
     // Helper methods
     private function getCpuUsage(): float
     {
-        // Simulate CPU usage check
-        return rand(20, 90);
+        // NOTE (S898): rand(20,90) was presented as a CPU measurement. There is no
+        // sampled CPU collector here; zero is the honest "not measured" value.
+        return 0.0;
     }
-    
+
     private function getMemoryUsage(): float
     {
-        // Get actual memory usage
-        $memoryUsage = memory_get_usage(true);
-        return ($memoryUsage / 1024 / 1024) * 100;
+        // memory_get_usage(true) is bytes -> MB (the old *100 was a bogus multiplier).
+        return memory_get_usage(true) / 1024 / 1024;
     }
-    
+
     private function getDiskUsage(): array
     {
-        $totalSpace = disk_total_space('/');
-        $freeSpace = disk_free_space('/');
+        // '/' is a POSIX root; use the real project root so this works on Windows too.
+        $root = dirname(__DIR__, 2);
+        $totalSpace = disk_total_space($root) ?: 0;
+        $freeSpace = disk_free_space($root) ?: 0;
         $usedSpace = $totalSpace - $freeSpace;
         
         return [
             'total' => $totalSpace,
             'used' => $usedSpace,
             'free' => $freeSpace,
-            'usage_percentage' => ($usedSpace / $totalSpace) * 100
+            'usage_percentage' => $totalSpace > 0 ? ($usedSpace / $totalSpace) * 100 : 0
         ];
     }
     
+    /**
+     * NOTE (S898): no network byte/packet counter is collected by this service.
+     * The previous rand() values were fabricated numbers presented as telemetry.
+     */
     private function getNetworkIO(): array
     {
         return [
-            'bytes_sent' => rand(1000, 1000000),
-            'bytes_received' => rand(1000, 1000000),
-            'packets_sent' => rand(100, 10000),
-            'packets_received' => rand(100, 10000)
+            'bytes_sent' => 0,
+            'bytes_received' => 0,
+            'packets_sent' => 0,
+            'packets_received' => 0,
+            'available' => false
         ];
     }
     
     private function getCacheHitRate(): float
     {
+        // getStats() reports cache FILE stats (total_files/total_size/expired_files);
+        // it does not track hits/misses. Reading them raw emitted two PHP warnings on
+        // every /admin/system-perf render. Zero is the honest "not measured" value.
         $stats = $this->getStats();
-        $total = $stats['hits'] + $stats['misses'];
-        return $total > 0 ? ($stats['hits'] / $total) * 100 : 0;
+        $hits = $stats['hits'] ?? 0;
+        $misses = $stats['misses'] ?? 0;
+        $total = $hits + $misses;
+        return $total > 0 ? ($hits / $total) * 100 : 0;
     }
-    
+
+    /**
+     * NOTE (S898): there is no request-duration collector wired into this service.
+     * Returning a random number here presented fabricated data as a measurement in
+     * the admin performance desk. Zero means "not measured".
+     */
     private function getAverageResponseTime(): float
     {
-        return rand(50, 500) / 1000; // Convert to seconds
+        return 0.0;
     }
-    
+
     private function getSystemUptime(): string
     {
-        return shell_exec('uptime') ?: 'Unknown';
+        // `uptime` is a POSIX binary; on this Windows host shell_exec emitted
+        // "'uptime' is not recognized" on every render. Fail honestly instead.
+        if (PHP_OS_FAMILY === 'Windows') {
+            return 'Unknown (host uptime unavailable on Windows)';
+        }
+        $out = shell_exec('uptime 2>/dev/null');
+        return is_string($out) && trim($out) !== '' ? trim($out) : 'Unknown';
     }
     
     private function getLoadAverage(): array
@@ -516,11 +541,23 @@ class PerformanceService
     
     private function getRunningProcesses(): array
     {
-        $processes = shell_exec('ps aux | wc -l') ?: '0';
-        return [
-            'total' => (int)$processes,
-            'list' => explode("\n", trim(shell_exec('ps aux | head -10')))
-        ];
+        // NOTE (S898): `ps aux` is POSIX-only; on Windows it emitted shell errors and
+        // trim(null) deprecations on every render. Use the platform's own lister, and
+        // fail honestly when none is available.
+        if (PHP_OS_FAMILY === 'Windows') {
+            $out = shell_exec('tasklist /nh 2>NUL');
+            if (!is_string($out) || trim($out) === '') {
+                return ['total' => 0, 'list' => [], 'available' => false];
+            }
+            $lines = array_values(array_filter(array_map('trim', explode("\n", $out)), static function (string $line): bool { return $line !== ''; }));
+            return ['total' => count($lines), 'list' => array_slice($lines, 0, 10), 'available' => true];
+        }
+        $out = shell_exec('ps aux 2>/dev/null');
+        if (!is_string($out) || trim($out) === '') {
+            return ['total' => 0, 'list' => [], 'available' => false];
+        }
+        $lines = array_values(array_filter(array_map('trim', explode("\n", $out)), static function (string $line): bool { return $line !== ''; }));
+        return ['total' => count($lines), 'list' => array_slice($lines, 0, 10), 'available' => true];
     }
     
     private function getRunningServices(): array
@@ -721,9 +758,21 @@ class PerformanceService
     
     private function isServiceRunning(string $service): bool
     {
-        $command = "pgrep -f {$service} > /dev/null 2>&1";
-        $result = shell_exec($command);
-        return !empty($result);
+        // NOTE (S898): the old command redirected pgrep's stdout to /dev/null and then
+        // tested that (always-empty) stdout — it could NEVER report a running service.
+        // Keep the PID on stdout and check it; map POSIX names to Windows binaries here.
+        if (PHP_OS_FAMILY === 'Windows') {
+            $map = [
+                'apache2' => 'httpd.exe',
+                'mysql' => 'mysqld.exe',
+                'redis-server' => 'redis-server.exe',
+            ];
+            $image = $map[$service] ?? $service;
+            $out = shell_exec('tasklist /nh /fi "imagename eq ' . $image . '" 2>NUL');
+            return is_string($out) && stripos($out, $image) !== false;
+        }
+        $out = shell_exec('pgrep -f ' . escapeshellarg($service) . ' 2>/dev/null');
+        return is_string($out) && trim($out) !== '';
     }
     
     private function getCacheSize(): int

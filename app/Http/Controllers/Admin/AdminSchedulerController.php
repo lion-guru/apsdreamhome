@@ -37,9 +37,18 @@ class AdminSchedulerController extends AdminController
     /**
      * View task details and history
      */
-    public function taskDetails(int $taskId): void
+    public function taskDetails($taskId = null): void
     {
         $this->requireAdmin();
+
+        // Wildcard /{id} can capture a literal segment (e.g. 'edit' on a no-id URL).
+        $taskId = (int)$taskId;
+        if ($taskId <= 0) {
+            $_SESSION['error'] = 'Invalid task.';
+            redirect('/admin/scheduler');
+            exit;
+        }
+
         $db = \App\Core\Database\Database::getInstance();
         
         // Get task

@@ -4,6 +4,7 @@ namespace App\Services\Core;
 
 use App\Core\Database\Database;
 use App\Services\LoggingService;
+use DateTime; // S915: unqualified DateTime in namespace resolves to App\Services\Core\DateTime -> fatal without import
 use \App\Traits\ServiceTenantTrait;
 
 /**

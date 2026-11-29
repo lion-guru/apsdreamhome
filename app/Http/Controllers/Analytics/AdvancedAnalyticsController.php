@@ -253,7 +253,7 @@ class AdvancedAnalyticsController extends AdminController
 
             return $data;
         } catch (\Throwable $e) {
-            logger()->error('Financial analytics error: ' . $e->getMessage());
+            \App\Core\Log\Logger::error('Financial analytics error: ' . $e->getMessage());
             return [];
         }
     }

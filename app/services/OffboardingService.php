@@ -77,9 +77,13 @@ class OffboardingService
 
     public function assignTemplate(int $employeeId, int $templateId, int $assignedBy): array
     {
+        // S812: offboarding_template_items has NO is_active column (only the
+        // parent offboarding_templates does). The old predicate 1054'd into
+        // fetchAll's catch and made every assignment report "Template has no
+        // items" even with seeded rows. Select by template_id only.
         $templateItems = $this->fetchAll("
-            SELECT * FROM offboarding_template_items 
-            WHERE template_id = ? AND is_active = 1
+            SELECT * FROM offboarding_template_items
+            WHERE template_id = ?
             ORDER BY sort_order", [$templateId]);
         if (empty($templateItems)) return ['success' => false, 'message' => 'Template has no items'];
 
@@ -123,7 +127,10 @@ class OffboardingService
             $params[] = $data['notes'];
         }
         $params[] = $itemId;
-        $this->execute("UPDATE offboarding_checklists SET " . implode(', ', $updates) . " WHERE id = ?", array_merge($params, [$itemId]));
+        // S814: the id was appended twice ($params[] plus array_merge), so
+        // PDO got one more positional value than placeholders → HY093 and
+        // every status toggle failed. Bind it exactly once.
+        $this->execute("UPDATE offboarding_checklists SET " . implode(', ', $updates) . " WHERE id = ?", $params);
         return ['success' => true, 'message' => 'Status updated'];
     }
 

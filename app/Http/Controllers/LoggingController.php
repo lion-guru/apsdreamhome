@@ -12,8 +12,10 @@ use App\Core\Database\Database;
  */
 class LoggingController extends BaseController
 {
+    private const ACCESS_DENIED = 'Access denied';
+
+    /** @var LoggingService */
     private $loggingService;
-    private $viewRenderer;
 
     public function __construct()
     {
@@ -23,7 +25,9 @@ class LoggingController extends BaseController
 
     private function normalizeRequest($request): array
     {
-        if ($request !== null) return $request;
+        if ($request !== null) {
+            return $request;
+        }
         return ['get' => $_GET, 'post' => $_POST, 'params' => []];
     }
 
@@ -31,7 +35,7 @@ class LoggingController extends BaseController
     {
         $authService = new \App\Services\Auth\AuthenticationService();
         if (!$authService->isAuthenticated() || !$authService->hasPermission($perm)) {
-            $_SESSION['errors'] = ['Access denied'];
+            $_SESSION['errors'] = [self::ACCESS_DENIED];
             $this->redirect('/login');
             return null;
         }
@@ -44,7 +48,9 @@ class LoggingController extends BaseController
     public function showDashboard($request = null)
     {
         $authService = $this->checkAuth();
-        if (!$authService) return;
+        if (!$authService) {
+            return null;
+        }
 
         $stats = $this->loggingService->getLogStats(24);
 
@@ -67,7 +73,9 @@ class LoggingController extends BaseController
     public function showLogs($request = null)
     {
         $authService = $this->checkAuth();
-        if (!$authService) return;
+        if (!$authService) {
+            return null;
+        }
 
         $req = $this->normalizeRequest($request);
         $category = $req['get']['category'] ?? 'system';
@@ -77,9 +85,9 @@ class LoggingController extends BaseController
 
         // Get logs from database
         $logs = Database::getInstance()->fetchAll(
-            "SELECT * FROM system_logs 
-             WHERE action = ? 
-             ORDER BY created_at DESC 
+            "SELECT * FROM system_logs
+             WHERE action = ?
+             ORDER BY created_at DESC
              LIMIT ? OFFSET ?",
             [$category, $limit, $offset]
         );
@@ -113,8 +121,13 @@ class LoggingController extends BaseController
      */
     public function showSecurityAlerts($request = null)
     {
-        $authService = $this->checkAuth('view_security_alerts');
-        if (!$authService) return;
+        // S827: 'view_security_alerts' was never granted to any role (admin holds
+        // 'manage_security_alerts', which dismissAlert() already checks). Use the
+        // canonical permission so the desk is reachable at all.
+        $authService = $this->checkAuth('manage_security_alerts');
+        if (!$authService) {
+            return null;
+        }
 
         $req = $this->normalizeRequest($request);
         $page = max(1, intval($req['get']['page'] ?? 1));
@@ -123,9 +136,9 @@ class LoggingController extends BaseController
 
         // Get security alerts
         $alerts = Database::getInstance()->fetchAll(
-            "SELECT * FROM security_alerts 
-             WHERE status = 'active' 
-             ORDER BY created_at DESC 
+            "SELECT * FROM security_alerts
+             WHERE status = 'active'
+             ORDER BY created_at DESC
              LIMIT ? OFFSET ?",
             [$limit, $offset]
         );
@@ -159,7 +172,7 @@ class LoggingController extends BaseController
     {
         $authService = new \App\Services\Auth\AuthenticationService();
         if (!$authService->isAuthenticated() || !$authService->hasPermission('export_logs')) {
-            return ['success' => false, 'message' => 'Access denied'];
+            return ['success' => false, 'message' => self::ACCESS_DENIED];
         }
 
         $req = $this->normalizeRequest($request);
@@ -192,34 +205,29 @@ class LoggingController extends BaseController
     public function cleanLogs($request = null)
     {
         $authService = new \App\Services\Auth\AuthenticationService();
+        // S831: emit JSON — a bare array is a blank 200 and the view's r.json() throws.
+        $out = function (array $data): void {
+            header('Content-Type: application/json');
+            echo json_encode($data);
+            exit;
+        };
         if (!$authService->isAuthenticated() || !$authService->hasPermission('clean_logs')) {
-            return ['success' => false, 'message' => 'Access denied'];
+            $out(['success' => false, 'message' => self::ACCESS_DENIED]);
         }
 
         $req = $this->normalizeRequest($request);
         $days = intval($req['post']['days'] ?? 30);
 
         if ($days < 1 || $days > 365) {
-            return [
-                'success' => false,
-                'message' => 'Days must be between 1 and 365'
-            ];
+            $out(['success' => false, 'message' => 'Days must be between 1 and 365']);
         }
 
         try {
             $this->loggingService->cleanOldLogs($days);
 
-            $_SESSION['success'] = "Logs older than $days days cleaned successfully";
-
-            return [
-                'success' => true,
-                'message' => 'Cleanup completed'
-            ];
+            $out(['success' => true, 'message' => "Logs older than $days days cleaned"]);
         } catch (\Throwable $e) {
-            return [
-                'success' => false,
-                'message' => 'Cleanup failed: ' . $e->getMessage()
-            ];
+            $out(['success' => false, 'message' => 'Cleanup failed: ' . $e->getMessage()]);
         }
     }
 
@@ -230,7 +238,7 @@ class LoggingController extends BaseController
     {
         $authService = new \App\Services\Auth\AuthenticationService();
         if (!$authService->isAuthenticated() || !$authService->hasPermission('view_logs')) {
-            return ['success' => false, 'message' => 'Access denied'];
+            return ['success' => false, 'message' => self::ACCESS_DENIED];
         }
 
         $req = $this->normalizeRequest($request);
@@ -251,7 +259,9 @@ class LoggingController extends BaseController
     public function searchLogs($request = null)
     {
         $authService = $this->checkAuth();
-        if (!$authService) return;
+        if (!$authService) {
+            return null;
+        }
 
         $req = $this->normalizeRequest($request);
         $search = $req['get']['search'] ?? '';
@@ -263,7 +273,7 @@ class LoggingController extends BaseController
         if (empty($search)) {
             // Redirect to normal logs view
             $this->redirect('/logs?category=' . $category);
-            return;
+            return null;
         }
 
         // Search logs
@@ -272,14 +282,14 @@ class LoggingController extends BaseController
              WHERE action = ? AND (action LIKE ? OR old_values LIKE ? OR new_values LIKE ?)
              ORDER BY created_at DESC 
              LIMIT ? OFFSET ?",
-            [$category, "%$search%", "%$search%", $limit, $offset]
+            [$category, "%$search%", "%$search%", "%$search%", $limit, $offset]
         );
 
         // Get total count
         $total = Database::getInstance()->fetchOne(
             "SELECT COUNT(*) as count FROM system_logs 
              WHERE action = ? AND (action LIKE ? OR old_values LIKE ? OR new_values LIKE ?)",
-            [$category, "%$search%", "%$search%"]
+            [$category, "%$search%", "%$search%", "%$search%"]
         )['count'];
 
         $data = [
@@ -307,14 +317,16 @@ class LoggingController extends BaseController
     public function viewLogDetails($id = null)
     {
         $authService = $this->checkAuth();
-        if (!$authService) return;
+        if (!$authService) {
+            return null;
+        }
 
         $logId = $id;
 
         if (!$logId) {
             $_SESSION['errors'] = ['Log ID is required'];
             $this->redirect('/logs');
-            return;
+            return null;
         }
 
         // Get log details
@@ -326,7 +338,7 @@ class LoggingController extends BaseController
         if (!$log) {
             $_SESSION['errors'] = ['Log not found'];
             $this->redirect('/logs');
-            return;
+            return null;
         }
 
         // Decode context
@@ -352,48 +364,71 @@ class LoggingController extends BaseController
     {
         $authService = new \App\Services\Auth\AuthenticationService();
         if (!$authService->isAuthenticated() || !$authService->hasPermission('manage_security_alerts')) {
-            return ['success' => false, 'message' => 'Access denied'];
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => self::ACCESS_DENIED]);
+            exit;
         }
 
         $req = $this->normalizeRequest($request);
         $alertId = $req['post']['alert_id'] ?? null;
 
         if (!$alertId) {
-            return [
-                'success' => false,
-                'message' => 'Alert ID is required'
-            ];
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => 'Alert ID is required']);
+            exit;
         }
 
         try {
             $database = \App\Core\Database::getInstance();
             $updated = $database->update(
                 'security_alerts',
-                [
-                    'status' => 'dismissed',
-                    'dismissed_by' => $authService->getCurrentUser()['id'],
-                    'dismissed_at' => date('Y-m-d H:i:s')
-                ],
-                'id = ?',
-                [$alertId]
+                // S828: security_alerts has no dismissed_by/dismissed_at columns —
+                // the status transition is the whole contract.
+                ['status' => 'resolved'],
+                'id = :id',
+                ['id' => $alertId]
             );
 
-            if ($updated) {
-                return [
-                    'success' => true,
-                    'message' => 'Alert dismissed successfully'
-                ];
-            } else {
-                return [
-                    'success' => false,
-                    'message' => 'Failed to dismiss alert'
-                ];
-            }
+            // S828: emit JSON — a bare array is a blank 200 and the view's r.json() throws.
+            header('Content-Type: application/json');
+            echo json_encode($updated
+                ? ['success' => true, 'message' => 'Alert resolved successfully']
+                : ['success' => false, 'message' => 'Failed to resolve alert']);
+            exit;
         } catch (\Throwable $e) {
-            return [
-                'success' => false,
-                'message' => 'Error: ' . $e->getMessage()
-            ];
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+            exit;
+        }
+    }
+
+    /**
+     * S828: resolve every open security alert. The view's "Mark all resolved"
+     * button called /logging/resolve-all-alerts, which was never registered.
+     * Mirrors dismissAlert() semantics (same permission, same enum-safe status).
+     */
+    public function dismissAllAlerts($request = null)
+    {
+        $authService = new \App\Services\Auth\AuthenticationService();
+        header('Content-Type: application/json');
+        if (!$authService->isAuthenticated() || !$authService->hasPermission('manage_security_alerts')) {
+            echo json_encode(['success' => false, 'message' => self::ACCESS_DENIED]);
+            exit;
+        }
+        try {
+            $database = \App\Core\Database\Database::getInstance();
+            $user = $authService->getCurrentUser();
+            $updated = $database->update(
+                'security_alerts',
+                ['status' => 'resolved'],
+                "status <> :st AND tenant_id = :tid",
+                ['st' => 'resolved', 'tid' => $user['tenant_id'] ?? 1]
+            );
+            echo json_encode(['success' => true, 'message' => 'All alerts resolved', 'updated' => (int)$updated]);
+            exit;
+        } catch (\Throwable $e) {
+            echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+            exit;
         }
     }
 
@@ -404,7 +439,7 @@ class LoggingController extends BaseController
     {
         $authService = new \App\Services\Auth\AuthenticationService();
         if (!$authService->isAuthenticated() || !$authService->hasPermission('view_logs')) {
-            return ['success' => false, 'message' => 'Access denied'];
+            return ['success' => false, 'message' => self::ACCESS_DENIED];
         }
 
         $req = $this->normalizeRequest($request);
@@ -412,7 +447,6 @@ class LoggingController extends BaseController
         $lastId = intval($req['get']['last_id'] ?? 0);
 
         // Get recent logs
-        $database = \App\Core\Database::getInstance();
         $logs = Database::getInstance()->fetchAll(
             "SELECT * FROM system_logs 
              WHERE action = ? AND id > ? 

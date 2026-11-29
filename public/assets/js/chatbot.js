@@ -208,7 +208,7 @@ function getCsrfToken() {
             }
           } else {
             addMessage(
-              "Sorry, I'm having trouble understanding. Try calling us at <strong>+91 92771 21112</strong> or <a href='/contact'>Contact Form</a>",
+              "Sorry, I'm having trouble understanding. Try calling us at <strong>+91 92771 21112</strong> or <a href='" + (window.chatbotBaseUrl || '') + "/contact'>Contact Form</a>",
               false,
               { animate: true }
             );

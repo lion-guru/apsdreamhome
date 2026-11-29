@@ -257,6 +257,12 @@ class Router
                 '#^/admin/mlm-realestate/bookings/[^/]+/approve$#',
                 '#^/admin/property-allocations/[^/]+/cancel$#',
                 '#^/user/upgrade-to-associate$#',
+                // S804: employee attendance check-in/out are registered as GET
+                // in routes/employee.php and resolve case-insensitively to
+                // checkIn()/checkOut(), which INSERT/UPDATE employee_attendance.
+                // No CSRF, no UI caller; canonical POST twins already exist in
+                // routes/web.php. Cross-origin GET is refused (S463 contract).
+                '#^/employee/(checkin|checkout)$#',
             ];
 
             foreach ($destructiveGetPaths as $destructivePattern) {

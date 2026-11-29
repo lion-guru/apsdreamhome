@@ -100,7 +100,7 @@ class DashboardController extends BaseController
         // Fetch real user data from DB
         try {
             $db = \App\Core\Database::getInstance()->getConnection();
-            $stmt = $db->prepare("SELECT id, name, email, phone, address, created_at FROM users WHERE id = ?");
+            $stmt = $db->prepare("SELECT u.id, u.name, u.email, u.phone, u.address, u.role, u.status, u.referral_code, u.referred_by, u.created_at, u.updated_at, s.name AS sponsor_name, s.referral_code AS sponsor_code FROM users u LEFT JOIN users s ON s.id = u.referred_by WHERE u.id = ?");
             $stmt->execute([$userId]);
             $user = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$user) {
@@ -119,11 +119,92 @@ class DashboardController extends BaseController
             ];
         }
 
+        $canClaimSponsor = empty($user['referred_by']) || strtoupper((string)($user['sponsor_code'] ?? '')) === 'APS0001';
+
         $this->render('user/profile', [
             'page_title' => 'My Profile - APS Dream Home',
             'page_description' => 'Manage your account settings and preferences',
-            'user' => $user
+            'user' => $user,
+            'can_claim_sponsor' => $canClaimSponsor,
         ], 'layouts/base');
+    }
+
+    /**
+     * One-time self-service sponsor/referral binding when user has no sponsor or is under company root (APS0001).
+     */
+    public function claimSponsor()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/user/profile');
+            return;
+        }
+
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        if ($userId <= 0) {
+            $this->redirect('/login');
+            return;
+        }
+
+        $postedCsrf = (string)($_POST['csrf_token'] ?? '');
+        $sessionCsrf = (string)($_SESSION['csrf_token'] ?? '');
+        if ($sessionCsrf !== '' && ($postedCsrf === '' || !hash_equals($sessionCsrf, $postedCsrf))) {
+            $this->setFlash('error', 'Invalid security token. Please try again.');
+            $this->redirect('/user/profile');
+            return;
+        }
+
+        $code = strtoupper(trim((string)($_POST['sponsor_code'] ?? '')));
+        if ($code === '') {
+            $this->setFlash('error', 'Please enter a valid sponsor referral code.');
+            $this->redirect('/user/profile');
+            return;
+        }
+
+        try {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $curStmt = $db->prepare("SELECT u.id, u.referred_by, s.referral_code AS sponsor_code FROM users u LEFT JOIN users s ON s.id = u.referred_by WHERE u.id = ? LIMIT 1");
+            $curStmt->execute([$userId]);
+            $current = $curStmt->fetch(\PDO::FETCH_ASSOC);
+
+            if (!$current) {
+                $this->setFlash('error', 'User not found.');
+                $this->redirect('/user/profile');
+                return;
+            }
+
+            $canClaim = empty($current['referred_by']) || strtoupper((string)($current['sponsor_code'] ?? '')) === 'APS0001';
+            if (!$canClaim) {
+                $this->setFlash('error', 'Your sponsor is already locked. Please contact admin to change it.');
+                $this->redirect('/user/profile');
+                return;
+            }
+
+            $spStmt = $db->prepare("SELECT id, name, referral_code FROM users WHERE referral_code = ? AND status = 'active' LIMIT 1");
+            $spStmt->execute([$code]);
+            $sponsor = $spStmt->fetch(\PDO::FETCH_ASSOC);
+
+            if (!$sponsor || (int)$sponsor['id'] === $userId) {
+                $this->setFlash('error', 'Invalid or inactive sponsor referral code.');
+                $this->redirect('/user/profile');
+                return;
+            }
+
+            $db->prepare("UPDATE users SET referred_by = ?, updated_at = NOW() WHERE id = ?")
+               ->execute([(int)$sponsor['id'], $userId]);
+            try {
+                $db->prepare("UPDATE associate_profiles SET sponsor_id = ? WHERE user_id = ?")
+                   ->execute([(int)$sponsor['id'], $userId]);
+            } catch (\Throwable $e) {
+                // Ignore if user has no associate_profiles row
+            }
+
+            $this->setFlash('success', 'Sponsor updated to ' . $sponsor['name'] . ' (' . $sponsor['referral_code'] . ').');
+        } catch (\Throwable $e) {
+            error_log('DashboardController::claimSponsor error: ' . $e->getMessage());
+            $this->setFlash('error', 'Unable to update sponsor right now.');
+        }
+
+        $this->redirect('/user/profile');
     }
 
     /**

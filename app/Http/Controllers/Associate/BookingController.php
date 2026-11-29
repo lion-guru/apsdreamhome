@@ -285,9 +285,14 @@ class BookingController extends BaseController
 
             // Fallback to booking_payments if receipts table empty
             if (empty($receipts)) {
+                // S841: booking_payments uses payment_id/payment_amount/payment_method/
+                // payment_date — the old SELECT named non-existent columns and 1054'd.
+                // Alias to the same shape the canonical receipts query returns.
                 $receipts = $db->fetchAll("
-                    SELECT id, booking_id, amount, payment_mode, payment_date as receipt_date,
-                           status, transaction_id as receipt_number, created_at
+                    SELECT payment_id AS id, booking_id, payment_amount AS amount,
+                           payment_method AS payment_mode, payment_date AS receipt_date,
+                           'cleared' AS status, transaction_id AS receipt_number,
+                           payment_date AS created_at
                     FROM booking_payments
                     WHERE booking_id = ?" . (TenantContext::getId() > 1 ? " AND tenant_id = ?" : "") . "
                     ORDER BY payment_date DESC

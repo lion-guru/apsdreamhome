@@ -123,7 +123,7 @@ class TrainingService
         return $this->db->fetchOne(
             "SELECT * FROM training_courses WHERE id = ? AND tenant_id = ?",
             [$id, $this->tenantId()]
-        );
+        ) ?: null;
     }
 
     // ==================== COURSE ASSIGNMENTS ====================
@@ -341,21 +341,91 @@ class TrainingService
         ", [$employeeId, $this->tenantId()]) ?: [];
     }
 
-        public function assignCourse(int $employeeId, int $courseId, array $data = []): int
+    public function assignCourse(int $employeeId, int $courseId, array $data = []): int
     {
         $tid = $this->tenantId();
-        $data['tenant_id'] = $tid;
-        $data['employee_id'] = $employeeId;
-        $data['course_id'] = $courseId;
-        $data['assigned_at'] = date('Y-m-d H:i:s');
-        $data['status'] = $data['status'] ?? 'assigned';
-        return (int)$this->db->insert('course_assignments', $data);
+        $payload = [
+            'tenant_id' => $tid,
+            'employee_id' => $employeeId,
+            'course_id' => $courseId,
+            'assigned_by' => !empty($data['assigned_by']) ? (int)$data['assigned_by'] : null,
+            'due_date' => !empty($data['due_date']) ? $data['due_date'] : null,
+            'assigned_at' => date('Y-m-d H:i:s'),
+            'status' => $data['status'] ?? 'assigned',
+        ];
+        return (int)$this->db->insert('course_assignments', $payload);
     }
 
     public function updateAssignmentProgress(int $assignmentId, array $data): bool
     {
-        $this->db->update('course_assignments', $data, ['id' => $assignmentId, 'tenant_id' => $this->tenantId()]);
+        $tid = $this->tenantId();
+        $updateData = [];
+        if (isset($data['progress'])) $updateData['progress'] = (float)$data['progress'];
+        if (isset($data['status'])) $updateData['status'] = $data['status'];
+        if (isset($data['score'])) $updateData['score'] = (float)$data['score'];
+        if (isset($data['feedback'])) $updateData['feedback'] = $data['feedback'];
+        if (isset($data['rating'])) $updateData['rating'] = (int)$data['rating'];
+        if (isset($data['completed_at'])) $updateData['completed_at'] = $data['completed_at'];
+        if (empty($updateData)) {
+            $updateData = ['updated_at' => date('Y-m-d H:i:s')];
+        }
+        $this->db->update('course_assignments', $updateData, ['id' => $assignmentId, 'tenant_id' => $tid]);
         return true;
+    }
+
+    /**
+     * Issue training certificate for a completed assignment
+     */
+    public function issueCertificate(int $assignmentId, array $data = []): array
+    {
+        try {
+            $tid = $this->tenantId();
+            $assignment = $this->db->fetchOne(
+                "SELECT * FROM course_assignments WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $tid > 1 ? [$assignmentId, $tid] : [$assignmentId]
+            );
+
+            if (!$assignment) {
+                return ['success' => false, 'message' => 'Assignment not found', 'certificate_number' => ''];
+            }
+
+            $certNum = trim((string)($data['certificate_number'] ?? ''));
+            if ($certNum === '') {
+                $certNum = 'CERT-' . date('Ymd') . '-' . str_pad((string)$assignmentId, 5, '0', STR_PAD_LEFT);
+            }
+
+            // Update assignment
+            $this->db->execute(
+                "UPDATE course_assignments SET certificate_issued = 1, certificate_number = ?, certificate_issued_at = NOW(), status = 'completed', progress = 100, completed_at = COALESCE(completed_at, NOW()) WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                $tid > 1 ? [$certNum, $assignmentId, $tid] : [$certNum, $assignmentId]
+            );
+
+            // Record in training_certifications
+            try {
+                $hash = hash('sha256', $certNum . $assignment['course_id'] . $assignment['employee_id'] . time());
+                $this->db->execute(
+                    "INSERT INTO training_certifications (course_id, employee_id, certificate_number, issued_at, status, verification_hash)
+                     VALUES (?, ?, ?, NOW(), 'active', ?)
+                     ON DUPLICATE KEY UPDATE certificate_number = VALUES(certificate_number), issued_at = NOW()",
+                    [(int)$assignment['course_id'], (int)$assignment['employee_id'], $certNum, $hash]
+                );
+            } catch (\Throwable $certEx) {
+                error_log('[TrainingService::issueCertificate] Cert record: ' . $certEx->getMessage());
+            }
+
+            return [
+                'success' => true,
+                'message' => 'Certificate issued successfully',
+                'certificate_number' => $certNum
+            ];
+        } catch (\Throwable $e) {
+            error_log('[TrainingService::issueCertificate] ' . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Failed to issue certificate: ' . $e->getMessage(),
+                'certificate_number' => ''
+            ];
+        }
     }
 
     // ==================== COURSE CONTENT ====================
@@ -413,7 +483,7 @@ class TrainingService
             FROM course_assignments ca
             JOIN training_courses tc ON ca.course_id = tc.id
             WHERE ca.id = ? AND ca.tenant_id = ?
-        ", [$assignmentId, $this->tenantId()]);
+        ", [$assignmentId, $this->tenantId()]) ?: null;
     }
 
     public function getCourseEnrollments(int $courseId): array
