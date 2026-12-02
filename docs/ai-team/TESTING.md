@@ -5,11 +5,11 @@ Run in this order; stop at the first red gate and report it:
 | # | Gate | Command | Pass condition |
 |---|------|---------|----------------|
 | 1 | Syntax | `php -l` each changed PHP file | No parse errors |
-| 2 | Static analysis | project PHPStan runner | `[OK] No errors` |
+| 2 | Static analysis | `vendor\bin\phpstan.bat analyse` | `[OK] No errors` (raw format may omit the summary line — exit code is the authority) |
 | 3 | Integrity | `php scripts/verify_agents_log.php` | `AGENTS.md integrity OK` (validates the slim against the archive) |
-| 4 | Master suite | project master test runner | All suites PASS |
-| 5 | Schema drift | project schema-check runner | 0 NEW, 0 known |
-| 6 | DB zero-drift | project drift check | Core tracking tables byte-identical |
+| 4 | Master suite | `php testing/master_test_runner.php` | All suites PASS |
+| 5 | Schema drift | `php testing/scan_schema_mismatches.php` (bare = exit 1 on findings; `--report` = report-only) | `TOTAL MISMATCHES: 0` |
+| 6 | DB zero-drift | (manual — no script exists) | Before/after row counts + sums asserted per change on the core tracking tables; state the numbers in the change report |
 | 7 | Live route | HTTP probe with a fresh session | Expected byte count **and** needles present |
 
 Probe rules:

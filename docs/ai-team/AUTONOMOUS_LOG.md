@@ -13,3 +13,6 @@ Format: `timestamp | task | result | gate | files touched | note`. Full session 
 | 2026-12-02 04:50:19 | A04 | done | 4/5 ran PASS (2 skipped, 1 env-down) | 0 | allowlist respected |
 | 2026-12-02 04:55:04 | A05 | done | 4/5 ran PASS (2 skipped, 1 env-down) | 0 | allowlist respected |
 | 2026-12-02 05:02:06 | A06 | done | 4/5 ran PASS (2 skipped, 1 env-down) | 0 | allowlist respected |
+| 2026-12-02 06:05:34 | A07 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 1 | outside files noted (left untouched): ocs/ai-team/TESTING.md |
+| 2026-12-02 06:07:43 | A07 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 2 | outside files noted (left untouched): ocs/ai-team/AUTONOMOUS_LOG.md, ocs/ai-team/TESTING.md |
+| 2026-12-02 06:09:45 | A08 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 1 | outside files noted (left untouched): ocs/DEBUGGING.md |
