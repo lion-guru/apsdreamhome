@@ -1,0 +1,39 @@
+# Document status — old vs current (read this before trusting a file)
+
+The project grew for months. Old documents were not deleted — they are point-in-time records. **Never treat a historical file as current truth.** Use this map.
+
+## Canonical (current truth for daily work)
+| Topic | File |
+|---|---|
+| Working rules | `AGENTS.md`, `docs/ai-team/RULES.md` |
+| Infrastructure / no-duplicate registry | `docs/ai-team/SYSTEM_MAP.md` |
+| All-doc index | `docs/DOCS_INDEX.md` |
+| Product (short) | `docs/PRD.md` |
+| Architecture (short) | `02_ARCHITECTURE.md` |
+| API reference | `docs/API.md` (base URL + mobile JWT + webhooks) |
+| Security (current rules) | `docs/ai-team/SECURITY.md` (auto-loaded) + `AUTH_CONSOLIDATION_REFERENCE.md` |
+| Testing / debugging | `docs/ai-team/TESTING.md`, `docs/DEBUGGING.md` |
+| Legal drafts | `docs/legal/` (DRAFT until owner/legal approve) |
+| Deploy | `docs/DEPLOYMENT.md` (Appendix F = production path) |
+
+## Historical — read for context only, do NOT act on numbers/dates
+- `docs/SRS_PART01…PART09*.md` — original specification, pre-implementation.
+- `docs/DATABASE_ANALYSIS_2026-06-07.md`, `docs/ARCHITECT_REVIEW.md`, `docs/CEO_GAP_ANALYSIS.md`, `docs/QA_FINDINGS_*.md`, `docs/DEFECT_REGISTER.md` — point-in-time audits; findings may already be fixed.
+- `docs/FULLSTACK_TECHNICAL_IMPLEMENTATION_PLAN.md`, `docs/FINAL_PROJECT_REPORT.md`, `docs/PROJECT_HANDOVER.md`, `docs/WORKBOOK`-style files — plans/status snapshots.
+- `_archive/AGENTS_full_2026-12-01.md` — 683-session history; search on demand, never restore.
+
+## Conflicts / stale references (verified)
+| File | Problem | Do not |
+|---|---|---|
+| `docs/CREDENTIALS_RUNBOOK.md` | Lists `settings` rows 432 / 458 / 459; current canonical key is `settings#460` (`api_opencode_key`, now active aps key) | Use its row IDs for a live change |
+| `docs/SECURITY.md` | Header says "Last updated 2026-06-05" | Treat its controls as verified current; use `docs/ai-team/SECURITY.md` instead |
+| `docs/API_DOCUMENTATION.md`, `docs/UNIFIED_API_MASTER_DOCUMENTATION.md` | Older/partial API views alongside `docs/API.md` | Assume they contradict `docs/API.md` without checking routes |
+| `docs/legal/` drafts vs `pages` / `legal_pages` CMS rows | Drafts not approved; two CMS stores exist | Publish or overwrite live legal text |
+
+## Scripts (hundreds under `scripts/`)
+- **Safe, read-only:** `local_offload.php`, `verify_agents_log.php`, `scan_*`, `audit_*`, `health_check.php`, `*_probe.php` (verify a specific script before running).
+- **NEVER re-run without owner order:** `migrate_*.php`, `seed_*.php`, `create_*.php`, `*_cron.php` with writes, `update_all_passwords.php`, `secret_purge_rotated.php`, `backup_restore*`.
+- One-off session scripts (`scan_s*.php`, `*_s699.php`) are historical artifacts — read, don't execute.
+
+## Rule
+If a historical doc and a canonical doc disagree, **canonical wins**. If an old doc contains a useful detail, copy the detail into the canonical doc with a date note — do not resurrect the old file as the source of truth.

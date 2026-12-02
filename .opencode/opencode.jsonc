@@ -1,0 +1,47 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "docs/ai-team/RULES.md",
+    "docs/ai-team/SECURITY.md",
+    "docs/ai-team/TESTING.md"
+  ],
+  "commands": {
+    "team": {
+      "description": "Full AI-team pipeline: architect -> implement -> reviewer + security + qa -> synthesize",
+      "template": "Run the APS Dream Home AI team workflow for: $ARGUMENTS\n\nSteps:\n1. Launch the `architect` subagent first. Read its plan and adopt it; if a step is unsafe, say so before editing.\n2. Implement ONLY the agreed minimal change set yourself. No commits, no pushes, no DB writes without owner order.\n3. Launch `reviewer`, `security` and `qa` subagents in parallel, giving each the exact files changed.\n4. Synthesize their reports: fix CRITICAL/HIGH findings yourself, then rerun the affected gates. Report remaining MEDIUM/LOW items honestly.\n5. Final reply: what changed (file list), gate results with real numbers, and open owner decisions. Keep it short."
+    },
+    "team-plan": {
+      "description": "Architect plan only — no code written",
+      "agent": "architect",
+      "template": "Plan this task before any code is written: $ARGUMENTS"
+    },
+    "team-review": {
+      "description": "Read-only correctness review",
+      "agent": "reviewer",
+      "subagent": true,
+      "template": "Review these changes for correctness and regressions: $ARGUMENTS"
+    },
+    "team-security": {
+      "description": "Read-only security and honesty audit",
+      "agent": "security",
+      "subagent": true,
+      "template": "Security and honesty audit of: $ARGUMENTS"
+    },
+    "team-test": {
+      "description": "Run verification gates, report evidence",
+      "agent": "qa",
+      "subagent": true,
+      "template": "Run the verification gates for: $ARGUMENTS"
+    },
+    "local-gate": {
+      "description": "PC-only deterministic gates — compact digest, zero API tokens",
+      "template": "Run the local gates and treat their digest as the gate evidence. Do not re-run the same checks.\n\n!`php scripts/local_offload.php`\n\nUse --master / --phpstan only if the digest says they were skipped AND the task genuinely needs them. Report the digest lines verbatim, then continue with the actual work."
+    },
+    "next-task": {
+      "description": "Coordinator decides the next safe backlog task from evidence",
+      "agent": "coordinator",
+      "subagent": true,
+      "template": "Decide the next safe task from gates, backlog and the run log. Add at most two low-risk rows to docs/ai-team/BACKLOG.md and edit nothing else. If there is no genuinely useful task, say NO_NEW_TASK."
+    }
+  }
+}

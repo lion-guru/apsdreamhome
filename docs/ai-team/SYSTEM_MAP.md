@@ -1,0 +1,83 @@
+# AI Infrastructure Map — READ BEFORE ADDING ANYTHING
+
+**Rule:** before creating a new script, agent, command, rule file or config entry, read this file. If something here already does the job, **extend it** — never add a second copy. This is how we stop duplicates and conflicts as the project grows.
+
+## 1. Auth / accounts (global, shared by CLI + IDE)
+| Item | Location / command | Status |
+|---|---|---|
+| v2 credential store (SOURCE OF TRUTH) | `~/.local/share/opencode/opencode.db` | `opencode-aps` active, `opencode-techguru` inactive |
+| legacy v1 mirror | `~/.local/share/opencode/auth.json` | one `opencode` key, suffix `D9uk` |
+| account switcher | `scripts/switch_opencode_account.ps1` | 2-account round robin, keys from User env only |
+| old wrapper | `switch_opencode_key.ps1` | thin forwarder, no secrets in file |
+| quota guard | `scripts/opencode_quota_guard.ps1` | account sweep + per-model fallback |
+| `OPENCODE_API_KEY` | deliberately **ABSENT** | a stale env shadow breaks in-session switching |
+| 3rd key (`...cky`) | not imported | pending owner decision |
+
+## 2. Config
+| Item | Location | Notes |
+|---|---|---|
+| global config | `~/.config/opencode/opencode.jsonc` | compaction 25% / keep 6000 / background off; gemini + ollama providers; browse MCP |
+| project config | `.opencode/opencode.jsonc` | instructions + commands only — does not override global |
+| always-loaded rules | `docs/ai-team/{RULES,SECURITY,TESTING}.md` | keep short; every extra line costs tokens in EVERY chat |
+| instruction file | `AGENTS.md` | short rulebook, **100 KB hard cap**, never prepend session entries |
+| full history | `_archive/AGENTS_full_2026-12-01.md` | 683 sessions; search on demand, never restore into worktree |
+
+## 3. Agents (`.opencode/agents/`)
+| Agent | Model | Writes? | Use |
+|---|---|---|---|
+| `architect` | inherits session | No | plan before code |
+| `reviewer` | inherits session | No | correctness review |
+| `security` | inherits session | No | tenant / SQL / XSS / CSRF / secrets / honesty |
+| `qa` | inherits session | No | verification gates, SELECT-only |
+| `coordinator` | inherits session | only `docs/ai-team/BACKLOG.md` | decides the next safe task from evidence (`/next-task`) |
+
+## 4. Commands
+`team`, `team-plan`, `team-review`, `team-security`, `team-test` (paid model) · `local-gate` (PC / free, optional) · `next-task` (coordinator only, backlog-only).
+
+## 5. Local offload (the token saver)
+`scripts/local_offload.php` — one command, ~13 s, PC-only, zero API tokens. Prints a ~12-line digest: lint, AGENTS integrity, schema, error-log triage, git stat.
+- `--master` adds the quick master suite (~100 s); `--phpstan` adds full PHPStan.
+- **Extend this script with a new gate instead of writing another checker.**
+- Never paste raw logs into a model call when the digest answers the question.
+
+`scripts/local_llm.ps1` — direct Ollama HTTP (`qwen2.5-coder:1.5b`), zero tokens, **text-only**. There is deliberately NO OpenCode `local` agent: the local model cannot tool-call reliably through an agent and is slow. Use this helper for narrow text work only.
+
+## 7. Known findings (deep audit 2026-12-01, read-only)
+- `settings#460` (`api_opencode_key`) and `api_keys#39` (`OPENCODE_API_KEY`) previously held the old techguru key (...7FuE) in plaintext. **Resolved 2026-12-01:** both now hold the active aps key (...D9uk), so `FreeAIEngines` web-AI fallback uses the working account. Backup of the pre-change rows: `storage/app/tmp/key_swap_backup_20261201_203319.json`. Lesson: PHP `getenv()` in the tool process can differ from PowerShell User scope — pass the key explicitly from User scope when writing credentials.
+- `OPENCODE_API_KEY` User scope is **absent**; only the long-running harness process still inherits `...7FuE`. A fresh IDE process is clean; no action needed beyond the one-time IDE relaunch already advised.
+- `scripts/scan_dead_routes.php` reports 3,275 "missing" routes but that is a **false positive** — e.g. `AIEmployeeController` exists and has 4 route references; its path mapping is outdated. Do not act on that number.
+- `audit_duplicate_routes.php`: 139 identical-handler duplicates (harmless, last-registration-wins); review only if a route behaves oddly.
+- `scan_todos.php`: 2 code comments (`EmailService.php` undefined `$bodyHtml` note, `PayrollService.php` bank-file TODO) — informational.
+- Global `~/.config/opencode/opencode.jsonc` contains a plaintext Gemini `AQ...` key — known, not touched.
+
+### Gate snapshot 2026-12-02 (read-only, docs-only run)
+`php scripts/local_offload.php --master --phpstan` — digest `2026-12-01 20:40:41` (58.1 s), `GATES 6/7 ran PASS (0 skipped, 0 env-down)`:
+- **LINT: PASS** — digest `PASS (82 files)`. The earlier `scripts/agentic_loop.php:54` PowerShell `-eq` parse-error note is stale as of this run (stated from the digest alone; no independent claim that the file was edited).
+- **AGENTS: PASS** — `AGENTS.md integrity OK: 56535 bytes, 12 session headings` (HEAD 2900346 bytes / 683).
+- **PHPSTAN:** digest `FAIL | no summary line`; direct `phpstan.bat analyse --error-format=raw` exits **0** with zero errors — raw-format parser artifact, PHPStan itself clean.
+- **MASTER: PASS** — `Smoke Runner (24 Routes) PASS`, `ALL TEST SUITES PASSED (100% HEALTHY)`, 22.9 s (22911.5 ms).
+- **SCHEMA: PASS** — `scan_schema_mismatches.php`: 1135 tables / 14877 columns, `TOTAL MISMATCHES: 0`.
+- **LOG:** 24 crash-class signatures (last 3000 lines) — top `ToolController::calc` SQLSTATE 1054 `p.rate_per_sqft`; 340 expected ADMIN-GATE blocks.
+- **CONFLICT: PASS** — `agents=4 commands=6 dup_agents=0 dup_commands=0 env_shadow=SET (risk)`.
+
+## 9. Documentation added 2026-12-01 (do not duplicate)
+- Master index: `docs/DOCS_INDEX.md` (maps all 15 requested doc topics to canonical existing files).
+- Old-vs-current map: `docs/DOC_STATUS.md` (canonical vs historical docs, stale references, dangerous scripts).
+- Root entry point: `README.md`.
+- Gaps only: `docs/PRD.md`, `docs/DESIGN.md`, `docs/MCP_CONNECTION.md`, `docs/INTEGRATION.md`, `docs/DEBUGGING.md`.
+- Legal drafts: `docs/legal/` (8 drafts + index) — all marked DRAFT, owner/legal approval required.
+- Existing canonical docs (API.md, SECURITY.md, SRS_PART*.md, DEPLOYMENT.md, etc.) were NOT copied or overwritten.
+
+## 9b. Scheduler
+- Automation `aut_23318852f001OQnEqc8xDiAUmH` runs `php scripts/agentic_loop.php` every 6 hours (Asia/Kolkata). One low-risk task per run; preflight/postflight gates; allowlist + rollback. No commits, DB writes, deploys or money paths.
+- `docs/ai-team/BACKLOG.md` is the only task intake; `docs/ai-team/AUTONOMOUS_LOG.md` is the compact run log.
+- Do not create a second scheduler or a second backlog.
+
+## 10. Known traps / do not duplicate
+- Two workspaces exist (`apsdreamhome`, `appsdreamhome`); only `apsdreamhome` has `.opencode/`.
+- A parallel actor owns the `app/**` in-flight edits — never touch those files.
+- MySQL is sometimes offline: schema/master gates report `ENV`, not a code failure.
+- `beam-free` quota is exhausted; guard falls back to `deepseek-v4.1-flash-free` / `hy4-flash-free`.
+- techguru account has no free-model access; aps is the working account.
+- Local Ollama cannot tool-call and is slow — never use it for browser/tools/real coding.
+- No commits/pushes without explicit owner order.

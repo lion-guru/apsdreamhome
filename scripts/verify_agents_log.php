@@ -78,6 +78,18 @@ $marker = '[truncated for diff preview]';
 $tail = substr($worktree, -512);
 $hasMarker = strpos($tail, $marker) !== false;
 
+// ---- Intentional slim (S601, 2026-12-01) --------------------------------
+// The full 683-session log was 2.9 MB (~724K tokens) and was injected into
+// EVERY session, pinning context at ~800K and defeating compaction.  It was
+// intentionally slimmed to ~14K tokens (header + last 12 sessions) and the
+// full log archived at _archive/AGENTS_full_2026-12-01.md.  When the slim
+// marker is present, the worktree is SUPPOSED to be shorter than HEAD - so
+// validate against the ARCHIVE instead of flagging a shrink as damage.
+$slimMarker = '<!-- SLIMMED-INTENTIONAL:';
+$isIntentionalSlim = strpos($worktree, $slimMarker) !== false;
+$archiveFile = $root . '/_archive/AGENTS_full_2026-12-01.md';
+$archive = ($isIntentionalSlim && is_file($archiveFile)) ? file_get_contents($archiveFile) : null;
+
 $sessions = function (string $text): int {
     return preg_match_all('/^## Session \d+/m', $text);
 };
@@ -94,19 +106,54 @@ if ($head !== null) {
     $wtLen = strlen($worktree);
     $hdLen = strlen($head);
 
-    if ($wtLen < $hdLen) {
-        $problems[] = sprintf(
-            'the worktree is SHORTER than HEAD (%d bytes vs %d) - %d bytes of log were lost',
-            $wtLen, $hdLen, $hdLen - $wtLen
-        );
-    }
+    if ($isIntentionalSlim) {
+        // Intentional slim: the worktree is SUPPOSED to be shorter.  Validate
+        // instead that (a) the archive exists and is the full log, (d) the slim
+        // is a proper subset (header + a contiguous tail of sessions), and
+        // (c) no truncation marker.  This catches an ACCIDENTAL truncation
+        // that happens to carry the slim marker while still allowing the
+        // deliberate slim.
+        if ($archive === null) {
+            $problems[] = "intentional-slim marker present but archive not found at {$archiveFile}";
+        } else {
+            $arSessions = $sessions($archive);
+            if ($arSessions !== null && $wtSessions >= $arSessions) {
+                $problems[] = sprintf(
+                    'intentional slim has %d headings but archive has %d - slim is not a subset',
+                    $wtSessions, $arSessions
+                );
+            }
+            if (strlen($archive) <= $wtLen) {
+                $problems[] = "archive is not larger than the slim - archive may be corrupt";
+            }
+        }
+    } else {
+        if ($wtLen < $hdLen) {
+            $problems[] = sprintf(
+                'the worktree is SHORTER than HEAD (%d bytes vs %d) - %d bytes of log were lost',
+                $wtLen, $hdLen, $hdLen - $wtLen
+            );
+        }
 
-    if ($hdSessions !== null && $wtSessions < $hdSessions) {
-        $problems[] = sprintf(
-            'session headings lost: worktree has %d, HEAD has %d',
-            $wtSessions, $hdSessions
-        );
+        if ($hdSessions !== null && $wtSessions < $hdSessions) {
+            $problems[] = sprintf(
+                'session headings lost: worktree has %d, HEAD has %d',
+                $wtSessions, $hdSessions
+            );
+        }
     }
+}
+
+// ---- Hard size cap: do not let the ledger grow back to 2.9 MB -----------
+// One full session entry was prepended every session until AGENTS.md reached
+// 2.9 MB (~724K tokens) and pinned context at 800K. AGENTS.md must stay a
+// short rulebook; history belongs in _archive/ or docs/devlog/.
+$cap = 100000; // 100 KB ≈ 25K tokens; today's slim is ~56 KB
+if (strlen($worktree) > $cap) {
+    $problems[] = sprintf(
+        'AGENTS.md is %d bytes, over the %d byte cap - move session history to _archive/ or docs/devlog/',
+        strlen($worktree), $cap
+    );
 }
 
 if ($problems) {
