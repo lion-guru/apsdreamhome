@@ -14,7 +14,7 @@ use Exception;
  */
 class LegalPagesController extends AdminController
 {
-    /** @var \App\Core\Database\Database|null */
+    /** @var \App\Core\Database\Database */
     protected $db;
 
     public function __construct()

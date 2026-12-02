@@ -44,7 +44,7 @@ class LeadershipExpenseFundService
         if ($pdo === null) {
             try {
                 $db = Database::getInstance();
-                $this->db = method_exists($db, 'getPdo') ? $db->getPdo() : (method_exists($db, 'getConnection') ? $db->getConnection() : null);
+                $this->db = $db->getConnection();
             } catch (\Throwable $e) {
                 error_log('[LeadershipExpenseFundService] DB init error: ' . $e->getMessage());
                 $this->db = null;

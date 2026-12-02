@@ -530,12 +530,7 @@ class ServiceConfigService
         try {
             if (class_exists(\App\Core\Database\Database::class)) {
                 $db = \App\Core\Database\Database::getInstance();
-                if (method_exists($db, 'getConnection')) {
-                    return $db->getConnection();
-                }
-                if (method_exists($db, 'getPdo')) {
-                    return $db->getPdo();
-                }
+                return $db->getConnection();
             }
         } catch (\Throwable $e) {
         // fallback below

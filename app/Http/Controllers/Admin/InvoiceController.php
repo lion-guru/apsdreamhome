@@ -8,20 +8,16 @@ use Exception;
 class InvoiceController extends AdminController
 {
     use \App\Traits\TenantAwareTrait;
-    /** @var \PDO|null */
+    /** @var \App\Core\Database\Database */
     protected $db;
     protected $service;
 
     public function __construct()
     {
         parent::__construct();
+        $this->db = \App\Core\Database\Database::getInstance();
         try {
-            $this->db = \App\Core\Database\Database::getInstance()->getPdo();
-        } catch (\Throwable $e) {
-            $this->db = null;
-        }
-        try {
-            $this->service = new InvoiceService($this->db instanceof \PDO ? $this->db : null);
+            $this->service = new InvoiceService($this->db->getConnection());
         } catch (\Throwable $e) {
             $this->service = new InvoiceService();
         }
@@ -187,7 +183,7 @@ class InvoiceController extends AdminController
     public function update($id)
     {
         $this->requireAdmin();
-        $pdo = $this->db instanceof \PDO ? $this->db : (\App\Core\Database\Database::getInstance())->getConnection();
+        $pdo = $this->db->getConnection();
 
         $data = [
             'client_id' => $_POST['client_id'] ?? null,

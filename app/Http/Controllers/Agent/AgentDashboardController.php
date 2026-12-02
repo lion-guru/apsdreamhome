@@ -13,7 +13,7 @@ namespace App\Http\Controllers\Agent;
 
 use App\Traits\TenantAwareTrait;
 use App\Http\Controllers\BaseController;
-use App\Core\Database;
+use App\Core\Database\Database;
 use App\Core\Security;
 use App\Services\Cache\CacheService;
 use Exception;
@@ -23,7 +23,7 @@ class AgentDashboardController extends BaseController
 {
     use TenantAwareTrait;
 
-    /** @var \App\Core\Database\Database|null */
+    /** @var \App\Core\Database\Database */
     protected $db;
     protected $agentType;
     protected $associateId;

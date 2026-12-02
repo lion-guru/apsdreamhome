@@ -147,7 +147,7 @@ class LocalStorage implements StorageInterface
             return ['success' => false, 'message' => 'Source file not found: ' . $from];
         }
         $result = $this->put($to, $contents);
-        return is_array($result) ? $result : ['success' => true];
+        return $result;
     }
 
     public function move(string $from, string $to): array

@@ -9,7 +9,7 @@ class Database
 {
     private static ?self $instance = null;
     private static $initialized = false;
-    protected $pdo;
+    protected ?\PDO $pdo = null;
     protected $config;
 
     // Performance optimization features
@@ -288,7 +288,7 @@ class Database
         return new QueryBuilder($this, $table);
     }
 
-    public function getPdo()
+    public function getPdo(): ?\PDO
     {
         return $this->pdo;
     }

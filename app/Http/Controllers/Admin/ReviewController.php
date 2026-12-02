@@ -21,12 +21,6 @@ class ReviewController extends AdminController
         try { $this->audit = new AuditService($this->db); } catch (\Throwable $e) { $this->audit = null; }
     }
 
-    private function getPdo(): \PDO
-    {
-        $db = $this->db;
-        if (is_object($db) && method_exists($db, 'getPdo')) return $db->getPdo();
-        return $db;
-    }
 
     public function index()
     {

@@ -151,7 +151,7 @@ class TwilioVoiceService extends UnifiedVoiceService
 
         try {
             $db = \App\Core\Database\Database::getInstance();
-            $pdo = method_exists($db, 'getPdo') ? $db->getPdo() : null;
+$pdo = $db->getPdo();
             if (!$pdo) {
                 return;
             }
@@ -199,7 +199,7 @@ class TwilioVoiceService extends UnifiedVoiceService
 
         try {
             $db = \App\Core\Database\Database::getInstance();
-            $pdo = method_exists($db, 'getPdo') ? $db->getPdo() : null;
+$pdo = $db->getPdo();
             if (!$pdo) {
                 error_log('generateTwiMLFromScript: Database::getInstance()->getPdo() unavailable');
                 return $fallback;

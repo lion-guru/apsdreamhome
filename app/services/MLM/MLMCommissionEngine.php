@@ -50,9 +50,7 @@ class MLMCommissionEngine
         if ($pdo === null) {
             try {
                 $pdo = \App\Core\Database\Database::getInstance();
-                if (method_exists($pdo, 'getPdo')) {
-                    $pdo = $pdo->getPdo();
-                }
+                $pdo = $pdo->getPdo();
             } catch (\Throwable $e) {
                 error_log('[MLMCommissionEngine] Database init failed: ' . $e->getMessage());
                 $pdo = null;
@@ -740,9 +738,7 @@ class MLMCommissionEngine
 
         try {
             $pdo = Database::getInstance();
-            if (method_exists($pdo, 'getPdo')) {
-                $pdo = $pdo->getPdo();
-            }
+            $pdo = $pdo->getPdo();
             if (!$pdo instanceof PDO) {
                 return $fallback;
             }
@@ -780,9 +776,7 @@ class MLMCommissionEngine
         $rank = 'Ass.';
         try {
             $pdo = Database::getInstance();
-            if (method_exists($pdo, 'getPdo')) {
-                $pdo = $pdo->getPdo();
-            }
+            $pdo = $pdo->getPdo();
             if ($pdo instanceof PDO) {
                 $stmt = $pdo->prepare(
                     "SELECT level FROM associate_profiles WHERE user_id = ? AND status = 'active' LIMIT 1"

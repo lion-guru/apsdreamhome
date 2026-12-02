@@ -24,9 +24,7 @@ class CommissionReconciliationService
         if ($pdo === null) {
             try {
                 $pdo = \App\Core\Database\Database::getInstance();
-                if (method_exists($pdo, 'getPdo')) {
-                    $pdo = $pdo->getPdo();
-                }
+                $pdo = $pdo->getPdo();
             } catch (\Throwable $e) {
                 error_log('[CommissionReconciliationService] DB init failed: ' . $e->getMessage());
                 $pdo = null;

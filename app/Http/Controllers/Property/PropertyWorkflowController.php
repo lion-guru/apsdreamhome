@@ -19,7 +19,7 @@ class PropertyWorkflowController extends BaseController
 {
     use TenantAwareTrait;
 
-    /** @var \PDO|null */
+    /** @var \App\Core\Database\Database */
     protected $db;
     protected $agentAssignmentService;
     protected $referralService;
@@ -27,11 +27,7 @@ class PropertyWorkflowController extends BaseController
     public function __construct()
     {
         parent::__construct();
-        try {
-            $this->db = \App\Core\Database\Database::getInstance()->getConnection();
-        } catch (\Throwable $e) {
-            $this->db = null;
-        }
+        $this->db = \App\Core\Database\Database::getInstance()->getConnection();
         try {
             $this->agentAssignmentService = new AgentAssignmentService();
         } catch (\Throwable $e) {

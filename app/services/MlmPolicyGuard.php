@@ -59,7 +59,7 @@ class MlmPolicyGuard
         if (!$this->pdo) {
             try {
                 $db = \App\Core\Database\Database::getInstance();
-                $this->pdo = method_exists($db, 'getPdo') ? $db->getPdo() : $db;
+                $this->pdo = $db->getConnection();
             } catch (\Throwable $e) {
                 $this->pdo = null;
             }

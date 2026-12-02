@@ -31,11 +31,9 @@ class PropertyAlertController extends AdminController
 
     private function getPdo(): \PDO
     {
-        $db = $this->db;
-        if (is_object($db) && method_exists($db, 'getPdo')) {
-            return $db->getPdo();
-        }
-        return $db;
+        $pdo = $this->db->getPdo();
+        if ($pdo instanceof \PDO) return $pdo;
+        throw new \RuntimeException('No PDO connection available');
     }
 
     public function index()

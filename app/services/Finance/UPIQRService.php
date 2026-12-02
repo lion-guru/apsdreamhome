@@ -27,9 +27,7 @@ class UPIQRService
         if ($pdo === null) {
             try {
                 $pdo = \App\Core\Database\Database::getInstance();
-                if (method_exists($pdo, 'getPdo')) {
-                    $pdo = $pdo->getPdo();
-                }
+                $pdo = $pdo->getPdo();
             } catch (\Throwable $e) {
                 $pdo = null;
             }

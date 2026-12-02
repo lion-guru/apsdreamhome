@@ -458,7 +458,7 @@ class LegalAdvisorController extends BaseController
                 $templateData['title'],
                 $categoryId,
                 $templateData['content'],
-                json_encode($templateData['variables'] ?? []),
+                json_encode($templateData['variables']),
                 $this->employeeId
             ]);
 

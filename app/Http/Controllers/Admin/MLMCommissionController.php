@@ -26,7 +26,7 @@ use Exception;
 
 class MLMCommissionController extends AdminController
 {
-    /** @var \PDO|null */
+    /** @var \App\Core\Database\Database */
     protected $db;
 
     /** @var MLMCommissionEngine */
@@ -38,21 +38,17 @@ class MLMCommissionController extends AdminController
     public function __construct()
     {
         parent::__construct();
-        try {
-            $this->db = \App\Core\Database\Database::getInstance()->getPdo();
-        } catch (\Throwable $e) {
-            $this->db = null;
-        }
+        $this->db = \App\Core\Database\Database::getInstance()->getConnection();
         try {
             $this->engine = new MLMCommissionEngine(
-                $this->db instanceof \PDO ? $this->db : null
+                $this->db
             );
         } catch (\Throwable $e) {
             $this->engine = new MLMCommissionEngine();
         }
         try {
             $this->hybridEngine = new HybridCommissionEngine(
-                $this->db instanceof \PDO ? $this->db : null
+                $this->db
             );
         } catch (\Throwable $e) {
             $this->hybridEngine = null;

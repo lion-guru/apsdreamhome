@@ -437,7 +437,7 @@ class CAController extends BaseController
 
             $this->db->execute($query, [
                 $budgetData['budget_name'] ?? $budget['budget_name'],
-                $budgetData['allocated_amount'] ?? $budgetData['budget_amount'] ?? $budget['allocated_amount'],
+                $budgetData['allocated_amount'] ?? $budget['allocated_amount'],
                 $budgetId
             ]);
 

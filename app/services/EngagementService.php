@@ -23,7 +23,7 @@ class EngagementService
     public function __construct()
     {
         $db = Database::getInstance();
-        $this->conn = method_exists($db, 'getConnection') ? $db->getConnection() : $db;
+        $this->conn = $db->getConnection();
     }
 
     public function getAssociateMetrics(array $filters = [], int $limit = 50, int $offset = 0): array

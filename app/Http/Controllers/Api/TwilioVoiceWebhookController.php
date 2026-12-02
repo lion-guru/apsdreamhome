@@ -191,7 +191,7 @@ class TwilioVoiceWebhookController extends Controller
         if ($target !== null && $callSid !== '') {
             try {
                 $db = \App\Core\Database\Database::getInstance();
-                $pdo = method_exists($db, 'getPdo') ? $db->getPdo() : null;
+$pdo = $db->getPdo();
                 if ($pdo) {
                     $stmt = $pdo->prepare(
                         "UPDATE ai_calling_schedule s
@@ -240,7 +240,7 @@ class TwilioVoiceWebhookController extends Controller
         // Try to persist the recording URL to ai_call_sessions for playback.
         try {
             $db = \App\Core\Database\Database::getInstance();
-            $pdo = method_exists($db, 'getPdo') ? $db->getPdo() : null;
+$pdo = $db->getPdo();
             if ($pdo) {
                 $stmt = $pdo->prepare(
                     "UPDATE ai_call_sessions
@@ -305,9 +305,10 @@ class TwilioVoiceWebhookController extends Controller
 
         // Persist the DTMF result against the session AND close the schedule
         // row so the dialer does not re-call someone who already answered.
+        $pdo = null;
         try {
             $db = \App\Core\Database\Database::getInstance();
-            $pdo = method_exists($db, 'getPdo') ? $db->getPdo() : null;
+            $pdo = $db->getPdo();
             if ($pdo && $callSid) {
                 $sets = [
                     "call_transcript = CONCAT(COALESCE(call_transcript, ''), IFNULL(?, ''), IFNULL(CONCAT(' ', ?), ''))",
@@ -355,7 +356,7 @@ class TwilioVoiceWebhookController extends Controller
         }
         // Outcome handoff: log the call outcome on the lead's timeline and
         // ping the assigned owner so follow-up actually happens.
-        if ($outcome !== null && $callSid !== '' && isset($pdo) && $pdo) {
+        if ($outcome !== null && $callSid !== '' && $pdo) {
             try {
                 $db = \App\Core\Database\Database::getInstance();
                 $handoff = $pdo->prepare(

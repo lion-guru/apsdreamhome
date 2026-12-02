@@ -119,7 +119,7 @@ class BankImportController extends AdminController
         if ($result['success'] && $bankAccountId) {
             try {
                 $pdo = $this->db instanceof \PDO ? $this->db : \App\Core\Database\Database::getInstance();
-                if (method_exists($pdo, 'getPdo')) $pdo = $pdo->getPdo();
+                $pdo = $pdo->getPdo();
                 [$tenantSql, $tenantParams] = $this->tenantWhere();
                 $stmt = $pdo->prepare("UPDATE bank_statement_imports SET bank_account_id = ? WHERE id = ? {$tenantSql}");
                 $stmt->execute(array_merge([$bankAccountId, $result['import_id']], $tenantParams));

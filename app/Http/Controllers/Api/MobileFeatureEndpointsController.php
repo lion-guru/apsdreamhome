@@ -170,7 +170,7 @@ class MobileFeatureEndpointsController extends BaseController
             // Real paid total from the ledger, not an invented constant.
             $principalPaid = 0.0;
             foreach ($ledger as $l) {
-                $principalPaid += (float)($l['paid_amount'] ?? 0);
+                $principalPaid += (float)$l['paid_amount'];
             }
             if ($principalPaid <= 0.0) {
                 $principalPaid = $downPayment;

@@ -158,7 +158,7 @@ class AuctionController extends BaseController
         }
     }
 
-    private function pdo(): \PDO
+    private function pdo(): mixed
     {
         $db = $this->db;
         if (is_object($db) && method_exists($db, 'getPdo')) return $db->getPdo();

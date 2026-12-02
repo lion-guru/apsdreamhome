@@ -21,7 +21,7 @@ class MlmInvestmentEngine
     public function __construct()
     {
         $db = Database::getInstance();
-        $this->pdo = method_exists($db, 'getPdo') ? $db->getPdo() : (method_exists($db, 'getConnection') ? $db->getConnection() : $db);
+        $this->pdo = $db->getConnection();
     }
 
     public function processJoiningPackage(int $packageId, int $payerUserId, array $context = []): array

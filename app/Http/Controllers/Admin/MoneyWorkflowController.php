@@ -19,7 +19,7 @@ class MoneyWorkflowController extends AdminController
 {
     use \App\Traits\TenantAwareTrait;
     /** @var \PDO|null */
-    protected $db;
+    protected $pdoConn;
 
     /** @var MoneyWorkflowService|null */
     protected $service;
@@ -27,16 +27,11 @@ class MoneyWorkflowController extends AdminController
     public function __construct()
     {
         parent::__construct();
-        try {
-            $pdo = \App\Core\Database\Database::getInstance()->getPdo();
-            $this->db = $pdo;
-        } catch (\Throwable $e) {
-            $this->db = null;
-            $pdo = null;
-        }
+        $this->db = \App\Core\Database\Database::getInstance();
+        $this->pdoConn = $this->db->getConnection();
         try {
             $this->service = new MoneyWorkflowService(
-                $pdo instanceof \PDO ? $pdo : null
+                $this->pdoConn
             );
         } catch (\Throwable $e) {
             try {
@@ -185,7 +180,7 @@ class MoneyWorkflowController extends AdminController
     {
         $this->requireAdmin();
         $balance = $this->safe(fn() => $this->service->getPettyCashBalance(), 0.0);
-        $entries = $this->safe(fn() => $this->db->query(
+        $entries = $this->safe(fn() => $this->pdoConn->query(
             "SELECT * FROM petty_cash ORDER BY transaction_date DESC, id DESC LIMIT 100"
         )->fetchAll(\PDO::FETCH_ASSOC), []);
         return $this->render('admin/finance/petty-cash', [
@@ -260,7 +255,7 @@ class MoneyWorkflowController extends AdminController
         $filters['limit'] = 200;
         $cheques = $this->safe(fn() => $this->service->getChequeRegister($filters), []);
         $banks = $this->safe(fn() => $this->service->getBankAccounts(true), []);
-        $bounceLog = $this->safe(fn() => $this->db->query(
+        $bounceLog = $this->safe(fn() => $this->pdoConn->query(
             "SELECT b.*, c.cheque_number FROM cheque_bounce_log b
              LEFT JOIN cheque_register c ON b.cheque_id = c.id
              ORDER BY b.id DESC LIMIT 20"
@@ -367,7 +362,7 @@ class MoneyWorkflowController extends AdminController
             [$id]
         ), null);
         $items = $this->safe(fn() => $this->service->getReconciliationItems($id), []);
-        $cashBook = $this->safe(fn() => $this->db->query(
+        $cashBook = $this->safe(fn() => $this->pdoConn->query(
             "SELECT id, transaction_date, transaction_type, amount, voucher_number, narration
              FROM daily_cash_book ORDER BY transaction_date DESC LIMIT 100"
         )->fetchAll(\PDO::FETCH_ASSOC), []);
@@ -848,7 +843,7 @@ class MoneyWorkflowController extends AdminController
         $this->requireAdmin();
         $collectors = $this->safe(fn() => $this->service->listCollectors(), []);
         $bookings = $this->safe(function() {
-            $stmt = $this->db->prepare("SELECT id, booking_number FROM plot_bookings ORDER BY id DESC LIMIT 100");
+            $stmt = $this->pdoConn->prepare("SELECT id, booking_number FROM plot_bookings ORDER BY id DESC LIMIT 100");
             $stmt->execute();
             return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         }, []);
@@ -1000,15 +995,15 @@ class MoneyWorkflowController extends AdminController
     {
         $this->requireAdmin();
         try {
-            $totalBalance = (float)($this->db->query("SELECT COALESCE(SUM(current_balance),0) FROM bank_accounts_master WHERE active=1")->fetchColumn() ?: 0);
-            $totalIncome = (float)($this->db->query("SELECT COALESCE(SUM(amount),0) FROM income_records WHERE status='received'")->fetchColumn() ?: 0);
-            $totalExpenses = (float)($this->db->query("SELECT COALESCE(SUM(amount),0) FROM expenses")->fetchColumn() ?: 0);
+            $totalBalance = (float)($this->pdoConn->query("SELECT COALESCE(SUM(current_balance),0) FROM bank_accounts_master WHERE active=1")->fetchColumn() ?: 0);
+            $totalIncome = (float)($this->pdoConn->query("SELECT COALESCE(SUM(amount),0) FROM income_records WHERE status='received'")->fetchColumn() ?: 0);
+            $totalExpenses = (float)($this->pdoConn->query("SELECT COALESCE(SUM(amount),0) FROM expenses")->fetchColumn() ?: 0);
             $netProfit = $totalIncome - $totalExpenses;
             $margin = $totalIncome > 0 ? round(($netProfit / $totalIncome) * 100) : 0;
-            $recentIncome = $this->db->query("SELECT * FROM income_records ORDER BY created_at DESC LIMIT 5")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
-            $recentExpenses = $this->db->query("SELECT * FROM expenses ORDER BY created_at DESC LIMIT 5")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
-            $expenseByCategory = $this->db->query("SELECT category, COUNT(*) as cnt, SUM(amount) as total FROM expenses GROUP BY category ORDER BY total DESC LIMIT 5")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
-            $incomeByCategory = $this->db->query("SELECT income_category, COUNT(*) as cnt, SUM(amount) as total FROM income_records WHERE status='received' GROUP BY income_category ORDER BY total DESC LIMIT 5")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $recentIncome = $this->pdoConn->query("SELECT * FROM income_records ORDER BY created_at DESC LIMIT 5")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $recentExpenses = $this->pdoConn->query("SELECT * FROM expenses ORDER BY created_at DESC LIMIT 5")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $expenseByCategory = $this->pdoConn->query("SELECT category, COUNT(*) as cnt, SUM(amount) as total FROM expenses GROUP BY category ORDER BY total DESC LIMIT 5")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $incomeByCategory = $this->pdoConn->query("SELECT income_category, COUNT(*) as cnt, SUM(amount) as total FROM income_records WHERE status='received' GROUP BY income_category ORDER BY total DESC LIMIT 5")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {
             $totalBalance = 0;
             $totalIncome = 0;
@@ -1053,7 +1048,7 @@ class MoneyWorkflowController extends AdminController
                 $params[] = "%$search%";
             }
             $sql .= " ORDER BY i.created_at DESC LIMIT 200";
-            $stmt = $this->db->prepare($sql);
+            $stmt = $this->pdoConn->prepare($sql);
             $stmt->execute($params);
             $invoices = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
@@ -1072,14 +1067,14 @@ class MoneyWorkflowController extends AdminController
     {
         $this->requireAdmin();
         try {
-            $stmt = $this->db->prepare("SELECT * FROM invoices WHERE id = ?");
+            $stmt = $this->pdoConn->prepare("SELECT * FROM invoices WHERE id = ?");
             $stmt->execute([$id]);
             $invoice = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if ($invoice) {
                 $invoice['paid_amount'] = 0;
                 try {
-                    $payStmt = $this->db->prepare("SELECT COALESCE(SUM(amount), 0) as total FROM invoice_payments WHERE invoice_id = ?");
+                    $payStmt = $this->pdoConn->prepare("SELECT COALESCE(SUM(amount), 0) as total FROM invoice_payments WHERE invoice_id = ?");
                     $payStmt->execute([$id]);
                     $invoice['paid_amount'] = $payStmt->fetchColumn() ?: 0;
                 } catch (\Throwable $e) {
@@ -1087,12 +1082,12 @@ class MoneyWorkflowController extends AdminController
                 error_log($e->getMessage());
                 }
 
-                $itemsStmt = $this->db->prepare("SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY sort_order");
+                $itemsStmt = $this->pdoConn->prepare("SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY sort_order");
                 $itemsStmt->execute([$id]);
                 $invoice['items'] = $itemsStmt->fetchAll(\PDO::FETCH_ASSOC);
 
                 try {
-                    $paymentsStmt = $this->db->prepare("SELECT * FROM invoice_payments WHERE invoice_id = ? ORDER BY payment_date DESC");
+                    $paymentsStmt = $this->pdoConn->prepare("SELECT * FROM invoice_payments WHERE invoice_id = ? ORDER BY payment_date DESC");
                     $paymentsStmt->execute([$id]);
                     $invoice['payments'] = $paymentsStmt->fetchAll(\PDO::FETCH_ASSOC);
                 } catch (\Throwable $e) {
@@ -1119,7 +1114,7 @@ class MoneyWorkflowController extends AdminController
     {
         $this->requireAdmin();
         try {
-            $stmt = $this->db->prepare("SELECT * FROM invoices WHERE id = ?");
+            $stmt = $this->pdoConn->prepare("SELECT * FROM invoices WHERE id = ?");
             $stmt->execute([$id]);
             $invoice = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -1128,7 +1123,7 @@ class MoneyWorkflowController extends AdminController
                 return $this->redirect('/admin/finance/invoices');
             }
 
-            $itemsStmt = $this->db->prepare("SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY sort_order");
+            $itemsStmt = $this->pdoConn->prepare("SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY sort_order");
             $itemsStmt->execute([$id]);
             $items = $itemsStmt->fetchAll(\PDO::FETCH_ASSOC);
 
@@ -1150,7 +1145,7 @@ class MoneyWorkflowController extends AdminController
         $this->validateCsrfOrFail();
         try {
             [$tw, $tp] = $this->tenantWhere();
-            $stmt = $this->db->prepare("UPDATE invoices SET status = 'cancelled' WHERE id = ?" . $tw);
+            $stmt = $this->pdoConn->prepare("UPDATE invoices SET status = 'cancelled' WHERE id = ?" . $tw);
             $stmt->execute([$id, ...$tp]);
             $this->setFlash('success', 'Invoice cancelled');
         } catch (\Throwable $e) {
@@ -1243,7 +1238,7 @@ class MoneyWorkflowController extends AdminController
             $this->redirect('/admin/sales/bookings');
         }
         try {
-            $pdfService = new \App\Services\PDF\AgreementPDFService($this->db instanceof \PDO ? $this->db : null);
+            $pdfService = new \App\Services\PDF\AgreementPDFService($this->pdoConn);
             $result = $pdfService->generateBookingAgreement($bookingId);
             if (!empty($result['success']) && !empty($result['pdf_path']) && file_exists($result['pdf_path'])) {
                 $filename = $result['filename'] ?? basename($result['pdf_path']);
@@ -1271,7 +1266,7 @@ class MoneyWorkflowController extends AdminController
             $this->redirect('/admin/finance/dashboard');
         }
         try {
-            $pdfService = new \App\Services\PDF\AgreementPDFService($this->db instanceof \PDO ? $this->db : null);
+            $pdfService = new \App\Services\PDF\AgreementPDFService($this->pdoConn);
             $result = $pdfService->generateDemandLetter($installmentId);
             if (!empty($result['success']) && !empty($result['pdf_path']) && file_exists($result['pdf_path'])) {
                 $filename = $result['filename'] ?? basename($result['pdf_path']);
@@ -1299,7 +1294,7 @@ class MoneyWorkflowController extends AdminController
             $this->redirect('/admin/sales/bookings');
         }
         try {
-            $pdfService = new \App\Services\PDF\AgreementPDFService($this->db instanceof \PDO ? $this->db : null);
+            $pdfService = new \App\Services\PDF\AgreementPDFService($this->pdoConn);
             $result = $pdfService->generateAllotmentLetter($bookingId);
             if (!empty($result['success']) && !empty($result['pdf_path']) && file_exists($result['pdf_path'])) {
                 $filename = $result['filename'] ?? basename($result['pdf_path']);
@@ -1327,7 +1322,7 @@ class MoneyWorkflowController extends AdminController
             $this->redirect('/admin/finance/dashboard');
         }
         try {
-            $pdfService = new \App\Services\PDF\AgreementPDFService($this->db instanceof \PDO ? $this->db : null);
+            $pdfService = new \App\Services\PDF\AgreementPDFService($this->pdoConn);
             $result = $pdfService->generateRefundVoucher($refundId);
             if (!empty($result['success']) && !empty($result['pdf_path']) && file_exists($result['pdf_path'])) {
                 $filename = $result['filename'] ?? basename($result['pdf_path']);
@@ -1353,7 +1348,7 @@ class MoneyWorkflowController extends AdminController
     {
         $this->requireAdmin();
         try {
-            $autoPayService = new \App\Services\Payment\EMIAutoPaymentService($this->db instanceof \PDO ? $this->db : null);
+            $autoPayService = new \App\Services\Payment\EMIAutoPaymentService($this->pdoConn);
             $stats = $autoPayService->getDashboardStats();
             $mandates = $autoPayService->listMandates();
             $failedPayments = $autoPayService->getFailedPayments(50);
@@ -1381,7 +1376,7 @@ class MoneyWorkflowController extends AdminController
             return;
         }
         try {
-            $autoPayService = new \App\Services\Payment\EMIAutoPaymentService($this->db instanceof \PDO ? $this->db : null);
+            $autoPayService = new \App\Services\Payment\EMIAutoPaymentService($this->pdoConn);
             $result = $autoPayService->processDueEmiPayments();
             $this->json($result);
         } catch (\Throwable $e) {

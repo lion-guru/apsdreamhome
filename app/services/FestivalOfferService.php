@@ -43,7 +43,7 @@ class FestivalOfferService
         } else {
             try {
                 $db = Database::getInstance();
-                $this->db = method_exists($db, 'getPdo') ? $db->getPdo() : (method_exists($db, 'getConnection') ? $db->getConnection() : null);
+                $this->db = $db->getConnection();
             } catch (\Throwable $e) {
                 error_log('[FestivalOfferService] DB connection failed: ' . $e->getMessage());
                 $this->db = null;

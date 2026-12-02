@@ -29,7 +29,7 @@ use Exception;
 
 class BookingLifecycleController extends AdminController
 {
-    /** @var \PDO|null */
+    /** @var \App\Core\Database\Database */
     protected $db;
 
     /** @var BookingLifecycleService */
@@ -38,16 +38,10 @@ class BookingLifecycleController extends AdminController
     public function __construct()
     {
         parent::__construct();
-        try {
-            $this->db = \App\Core\Database\Database::getInstance()->getPdo();
-        } catch (\Throwable $e) {
-            error_log("[BookingLifecycleController] __construct() db exception: " . $e->getMessage());
-
-            $this->db = null;
-        }
+        $this->db = \App\Core\Database\Database::getInstance()->getConnection();
         try {
             $this->service = new BookingLifecycleService(
-                $this->db instanceof \PDO ? $this->db : null
+                $this->db
             );
         } catch (\Throwable $e) {
             error_log("[BookingLifecycleController] __construct() service exception: " . $e->getMessage());
@@ -835,7 +829,7 @@ class BookingLifecycleController extends AdminController
         }
         try {
             $pdfService = new \App\Services\PDF\AgreementPDFService(
-                $this->db instanceof \PDO ? $this->db : null
+                $this->db
             );
             $docs = [];
             $allot = $pdfService->generateAllotmentLetter($bookingId);

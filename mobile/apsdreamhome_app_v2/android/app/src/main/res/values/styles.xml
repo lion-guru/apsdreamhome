@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar.Fullscreen">
+    <!-- Non-fullscreen launch theme: the app must not force fullscreen/edge-to-edge
+     incompatibility on launch.  Flutter still applies the normal theme after
+     the first frame via NormalTheme. -->
+<style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@android:color/white</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">

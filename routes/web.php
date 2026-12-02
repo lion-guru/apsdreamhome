@@ -2398,6 +2398,14 @@ $router->get('/virtual-tour/{id}', 'Tech\VirtualTourController@show');
 $router->get('/schedule-meeting', 'Front\ContactController@scheduleMeeting');
 $router->post('/schedule-meeting', 'Front\ContactController@handleScheduleMeeting');
 
+// ============================================================
+// CRASH REPORTS (admin)
+// ============================================================
+$router->get('/admin/crash-reports', 'Admin\CrashReportController@index');
+$router->get('/admin/crash-reports/{id}', 'Admin\CrashReportController@show');
+$router->post('/admin/crash-reports/delete/{id}', 'Admin\CrashReportController@delete');
+$router->post('/admin/crash-reports/clear-all', 'Admin\CrashReportController@clearAll');
+
 // Include additional API routes
 if (file_exists(__DIR__ . '/api.php')) {
     require_once __DIR__ . '/api.php';

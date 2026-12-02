@@ -20,7 +20,7 @@ class LandInventoryController extends AdminController
 {
     use TenantAwareTrait;
 
-    /** @var \App\Core\Database\Database|null */
+    /** @var \App\Core\Database\Database */
     protected $db;
     private $service;
     private $uploadPath;
@@ -28,11 +28,7 @@ class LandInventoryController extends AdminController
     public function __construct()
     {
         parent::__construct();
-        try {
-            $this->db = \App\Core\Database\Database::getInstance();
-        } catch (\Throwable $e) {
-            $this->db = null;
-        }
+        $this->db = \App\Core\Database\Database::getInstance()->getConnection();
         try {
             $this->service = new LandAcquisitionService();
         } catch (\Throwable $e) {

@@ -266,7 +266,7 @@ class CommissionSimulationController extends BaseApiController
     {
         try {
             $db = \App\Core\Database\Database::getInstance();
-            $pdo = method_exists($db, 'getPdo') ? $db->getPdo() : $db;
+$pdo = $db->getPdo();
 
             $stmt = $pdo->prepare("
                 SELECT 

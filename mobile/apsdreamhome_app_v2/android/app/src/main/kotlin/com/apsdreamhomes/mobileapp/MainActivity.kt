@@ -1,6 +1,9 @@
 package com.apsdreamhomes.mobileapp
 
 import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -19,6 +22,13 @@ import io.flutter.plugin.common.MethodChannel
  *   onLink         -> event    (Dart handler fires on warm taps)
  */
 class MainActivity: FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // S453: opt into edge-to-edge insets. The launch theme is no longer
+        // fullscreen, so the app no longer claims the entire display on launch.
+        (this as ComponentActivity).enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+    }
+
     private val channelName = "apsdreamhome/deeplinks"
 
     private var channel: MethodChannel? = null

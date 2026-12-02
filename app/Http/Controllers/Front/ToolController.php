@@ -130,7 +130,7 @@ class ToolController extends PageController
             $db = Database::getInstance();
             $colonies = $db->fetchAll("
                 SELECT c.id, c.name, c.slug, d.name AS district_name,
-                       COALESCE(NULLIF(MIN(CASE WHEN p.rate_per_sqft > 0 THEN p.rate_per_sqft END), 0), 999) AS rate_per_sqft
+                       COALESCE(NULLIF(MIN(CASE WHEN p.price_per_sqft > 0 THEN p.price_per_sqft END), 0), 999) AS rate_per_sqft
                 FROM colonies c
                 LEFT JOIN districts d ON c.district_id = d.id
                 LEFT JOIN plots p ON p.colony_id = c.id AND p.is_active = 1

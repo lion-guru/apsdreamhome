@@ -17,7 +17,7 @@ class LoanController extends BaseApiController
         parent::__construct();
         try {
             $db = Database::getInstance();
-            $pdo = method_exists($db, 'getConnection') ? $db->getConnection() : $db;
+$pdo = $db->getConnection();
             $this->loanService = new CompanyLoanService($pdo);
         } catch (\Throwable $e) {
             $this->loanService = null;

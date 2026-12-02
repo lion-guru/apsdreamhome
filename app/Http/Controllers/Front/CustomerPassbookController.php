@@ -919,20 +919,20 @@ class CustomerPassbookController extends BaseController
         // Sequential normalization: a completed later stage back-fills earlier gaps.
         $maxCompleted = -1;
         foreach ($stages as $i => $s) {
-            if (($s['status'] ?? '') === 'completed') $maxCompleted = $i;
+            if ($s['status'] === 'completed') $maxCompleted = $i;
         }
         for ($i = 0; $i <= $maxCompleted; $i++) {
-            if (($stages[$i]['status'] ?? '') !== 'completed') {
+            if ($stages[$i]['status'] !== 'completed') {
                 $stages[$i]['status'] = 'completed';
             }
         }
         // First non-completed stage becomes the pulsing current stage.
         $foundCurrent = false;
         foreach ($stages as $i => $s) {
-            if (($s['status'] ?? '') !== 'completed' && !$foundCurrent) {
+            if ($s['status'] !== 'completed' && !$foundCurrent) {
                 $stages[$i]['status'] = 'in_progress';
                 $foundCurrent = true;
-            } elseif (($s['status'] ?? '') === 'in_progress' && $foundCurrent) {
+            } elseif ($s['status'] === 'in_progress' && $foundCurrent) {
                 $stages[$i]['status'] = 'pending';
             }
         }

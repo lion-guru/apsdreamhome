@@ -475,7 +475,7 @@ class HRManagerController extends BaseController
                 $employeeId,
                 $reviewData['reviewer_id'],
                 $reviewData['review_type'],
-                $reviewData['scheduled_date'] ?? date('Y-m-d'),
+                $reviewData['scheduled_date'],
                 $reviewData['next_review_date'] ?? null,
                 $reviewData['overall_rating'] ?? null
             ]);

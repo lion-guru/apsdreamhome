@@ -309,7 +309,7 @@ class ESignManager extends ServiceTenantTrait
         try {
             if (class_exists(Database::class)) {
                 $db = Database::getInstance();
-                return method_exists($db, 'getConnection') ? $db->getConnection() : null;
+return $db->getConnection();
             }
         } catch (\Throwable $e) {
         // fallback

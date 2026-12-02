@@ -128,7 +128,7 @@ class CommunicationGateway
     {
         try {
             $db = Database::getInstance();
-            return method_exists($db, 'getPdo') ? $db->getPdo() : null;
+            return $db->getPdo();
         } catch (\Throwable $e) {
             return null;
         }

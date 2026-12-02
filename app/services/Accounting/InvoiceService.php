@@ -28,13 +28,7 @@ class InvoiceService
             return $this->db;
         }
         $inst = Database::getInstance();
-        if (method_exists($inst, 'getPdo')) {
-            return $inst->getPdo();
-        }
-        if (method_exists($inst, 'getConnection')) {
-            return $inst->getConnection();
-        }
-        return $this->db;
+        return $inst->getPdo();
     }
 
     public function generateInvoiceNumber(): string

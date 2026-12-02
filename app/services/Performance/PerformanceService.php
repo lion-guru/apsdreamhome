@@ -2,7 +2,7 @@
 
 namespace App\Services\Performance;
 
-use App\Core\Database;
+use App\Core\Database\Database;
 use Psr\Log\LoggerInterface;
 
 /**

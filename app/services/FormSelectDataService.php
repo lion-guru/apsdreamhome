@@ -16,7 +16,7 @@ class FormSelectDataService
     private static function getConnection()
     {
         $db = Database::getInstance();
-        return method_exists($db, 'getConnection') ? $db->getConnection() : $db;
+        return $db->getConnection();
     }
 
     private static function tid(): int

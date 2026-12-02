@@ -1471,15 +1471,15 @@ class CrmController extends BaseController
         if ($trigger === 'status_changed' && trim($_POST['cond_new_status'] ?? '') !== '') {
             $conds['new_status'] = trim($_POST['cond_new_status']);
         }
-        $actionParams = [];
+        $actionParams = ['text' => '', 'status' => ''];
         if ($action === 'add_note') $actionParams['text'] = mb_substr(trim($_POST['param_text'] ?? ''), 0, 1000);
         if ($action === 'set_status') $actionParams['status'] = trim($_POST['param_status'] ?? '');
         if ($action === 'create_followup') {
             $actionParams['days'] = max(1, min(90, (int)($_POST['param_days'] ?? 3)));
             $actionParams['type'] = preg_replace('/[^a-z_]/', '', (string)($_POST['param_type'] ?? 'call')) ?: 'call';
         }
-        if (($action === 'add_note' && ($actionParams['text'] ?? '') === '')
-            || ($action === 'set_status' && !in_array($actionParams['status'] ?? '', ['new','contacted','qualified','site_visit','proposal','negotiation','closed_won','closed_lost','nurture'], true))) {
+        if (($action === 'add_note' && $actionParams['text'] === '')
+            || ($action === 'set_status' && !in_array($actionParams['status'], ['new','contacted','qualified','site_visit','proposal','negotiation','closed_won','closed_lost','nurture'], true))) {
             $_SESSION['error'] = 'Action needs its parameter (note text / valid status)';
             $this->redirect('/associate/workflows');
             return;

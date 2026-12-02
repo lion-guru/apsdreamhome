@@ -299,6 +299,14 @@ $router->post('/api/v2/mobile/payouts/process', 'Api\MobileUserApiController@pro
 $router->get('/api/v2/mobile/payouts/history', 'Api\MobileUserApiController@getPayoutHistory')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // ============================================================
+// CRASH REPORTING (mobile app - anonymous report allowed)
+// ============================================================
+$router->post('/api/v2/mobile/crash/report', 'Api\CrashReportController@report');
+$router->get('/api/v2/mobile/crash/reports', 'Api\CrashReportController@listReports')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/crash/stats', 'Api\CrashReportController@stats')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->delete('/api/v2/mobile/crash/reports/{id}', 'Api\CrashReportController@deleteReport')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+
+// ============================================================
 // WALLET ACTIVATION PACKAGES
 // ============================================================
 $router->get('/api/v2/mobile/wallet/activation/packages', 'Api\MobileUserApiController@walletActivationPackages')->middleware('App\Http\Middleware\ApiAuthMiddleware');

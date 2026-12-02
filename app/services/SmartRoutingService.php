@@ -40,7 +40,7 @@ class SmartRoutingService
 
         return [
             'success' => true,
-            'best_match' => $scored[0] ?? null,
+            'best_match' => $scored[0],
             'alternatives' => array_slice($scored, 1, 3),
         ];
     }

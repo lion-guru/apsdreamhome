@@ -1124,22 +1124,18 @@ class PdfService
             // Try the actual Database class directly
             if (class_exists('\App\Core\Database\Database') || @class_exists('\App\Core\Database\Database', true)) {
                 $instance = \App\Core\Database\Database::getInstance();
-                if (method_exists($instance, 'getConnection')) return $instance->getConnection();
-                if (method_exists($instance, 'getPdo')) return $instance->getPdo();
-                if (property_exists($instance, 'pdo')) return $instance->pdo;
+                return $instance->getConnection();
             }
             
             // Fallback to shim
             if (class_exists('\App\Core\Database') || @class_exists('\App\Core\Database', true)) {
                 $instance = \App\Core\Database::getInstance();
-                if (method_exists($instance, 'getConnection')) return $instance->getConnection();
-                if (method_exists($instance, 'getPdo')) return $instance->getPdo();
-                if (property_exists($instance, 'pdo')) return $instance->pdo;
+                return $instance->getConnection();
             }
             
             if (class_exists('Database') || @class_exists('Database', true)) {
                 $instance = \Database::getInstance();
-                if (method_exists($instance, 'getConnection')) return $instance->getConnection();
+                return $instance->getConnection();
             }
         } catch (\Throwable $e) {
             error_log('[PdfService] resolveDb ERROR: ' . $e->getMessage());

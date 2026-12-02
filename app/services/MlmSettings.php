@@ -51,7 +51,7 @@ class MlmSettings
     {
         try {
             $db = Database::getInstance();
-            $conn = method_exists($db, 'getConnection') ? $db->getConnection() : $db;
+$conn = $db->getConnection();
             $stmt = $conn->prepare("INSERT INTO mlm_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
             $result = $stmt->execute([$key, (string)$value, (string)$value]);
             if ($result) {
@@ -83,7 +83,7 @@ class MlmSettings
         self::$cache = [];
         try {
             $db = Database::getInstance();
-            $conn = method_exists($db, 'getConnection') ? $db->getConnection() : $db;
+$conn = $db->getConnection();
             $stmt = $conn->query("SELECT setting_key, setting_value FROM mlm_settings");
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 self::$cache[$row['setting_key']] = $row['setting_value'];

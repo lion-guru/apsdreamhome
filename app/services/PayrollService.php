@@ -17,7 +17,7 @@ class PayrollService
     public function __construct()
     {
         $db = Database::getInstance();
-        $this->conn = method_exists($db, 'getConnection') ? $db->getConnection() : $db;
+        $this->conn = $db->getConnection();
     }
 
     // ==================== PAYROLL RUNS ====================

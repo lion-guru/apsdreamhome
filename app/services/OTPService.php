@@ -213,20 +213,20 @@ class OTPService
         $subject = $this->getEmailSubject($purpose);
         $message = $this->getEmailMessage($otpCode, $purpose);
 
-        // Use PHP mail function for now (in production, use proper email service)
-        $headers = "From: noreply@apsdreamhome.com\r\n";
-        $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-
-        // For testing environment, simulate email sending
-        $sent = mail($email, $subject, $message, $headers);
-
-        if (!$sent) {
-            // Log the email for testing purposes
-            error_log("EMAIL OTP to $email: Subject: $subject, Message: $message");
-            return true; // Return true for testing environment
+        // Live delivery through the configured Gmail SMTP (PHPMailer).
+        // The old code used PHP mail() + error_log()'d the plaintext OTP and
+        // returned true unconditionally - a lie that also leaked the code.
+        try {
+            $mailer = new \App\Services\EmailService();
+            $sent = $mailer->send($email, $subject, $message);
+            if (!$sent) {
+                error_log("OTP email failed for $email: " . $mailer->getLastError());
+            }
+            return (bool)$sent;
+        } catch (\Throwable $e) {
+            error_log("OTP email error for $email: " . $e->getMessage());
+            return false;
         }
-
-        return $sent;
     }
 
     /**
