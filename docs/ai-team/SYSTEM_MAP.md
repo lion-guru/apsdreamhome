@@ -40,7 +40,16 @@
 - **Extend this script with a new gate instead of writing another checker.**
 - Never paste raw logs into a model call when the digest answers the question.
 
-`scripts/local_llm.ps1` — direct Ollama HTTP (`qwen2.5-coder:1.5b`), zero tokens, **text-only**. There is deliberately NO OpenCode `local` agent: the local model cannot tool-call reliably through an agent and is slow. Use this helper for narrow text work only.
+`scripts/token_guard.php` — run BEFORE any model call. Decides LOCAL_OK vs NEED_MODEL based on syntax, git diff, error log, docs. Zero tokens.
+
+`scripts/diff_summary.php` — local git diff summary (stat + first 60 lines). Zero tokens. Use instead of pasting raw diffs to a model.
+
+`scripts/local_llm.ps1` — direct Ollama HTTP (`qwen2.5-coder:1.5b`), zero tokens, **text-only**. Deliberately NO OpenCode `local` agent: slow and cannot tool-call. Use for narrow text work only.
+
+## 6. MCP servers (direct file access, no model needed)
+- `browse` — Chrome browser automation via MCP
+- `filesystem` — read/write project files directly; model never needs file contents pasted into chat
+
 
 ## 7. Known findings (deep audit 2026-12-01, read-only)
 - `settings#460` (`api_opencode_key`) and `api_keys#39` (`OPENCODE_API_KEY`) previously held the old techguru key (...7FuE) in plaintext. **Resolved 2026-12-01:** both now hold the active aps key (...D9uk), so `FreeAIEngines` web-AI fallback uses the working account. Backup of the pre-change rows: `storage/app/tmp/key_swap_backup_20261201_203319.json`. Lesson: PHP `getenv()` in the tool process can differ from PowerShell User scope — pass the key explicitly from User scope when writing credentials.
