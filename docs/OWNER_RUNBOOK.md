@@ -13,12 +13,13 @@
 | Syntax (`php -l`, 79 changed PHP files) | **PASS** |
 | PHPStan (whole tree) | **PASS — 0 errors** |
 | `scripts/verify_agents_log.php` | **PASS — AGENTS.md integrity OK** (slim log, archive intact) |
-| Master suite (`--quick`) | **9/12 PASS · 3 FAIL** — Business Workflow & DB Probe, Public RERA Placeholder Probe, Production Smoke Runner |
-| Root cause of all 3 failures | **MySQL is offline**: `SQLSTATE[HY000] [2002] No connection could be made`. No `mysql`/`mariadb` service is registered on this box, so every HTTP page probe returns 500. This is an environment fault, not a code regression. |
-| Schema drift / DB zero-drift / byte+needle route probes | **BLOCKED** until MySQL is restored — do not treat them as passed. |
+| Master suite (`--quick`, final run 05:46) | **12/12 PASS — 100% HEALTHY**, including Production Smoke Runner (24 Routes) |
+| Earlier transient failures | At 05:35 MySQL was offline (`SQLSTATE[HY000] [2002]`) and 3 DB-backed suites failed with HTTP 500s; the DB responded again by 05:46 and all suites passed. **No `mysql`/`mariadb` service is registered**, so it can drop again — keep the repair window open. |
+| Schema mismatch | **0 missing tables / 0 missing INSERT columns / 0 total** (`php testing/scan_schema_mismatches.php --report`: 1135 tables, 14877 columns). A separate DB zero-drift runner was not found. |
+| New crash-report routes | Committed, but the `app_crash_reports` migration has **not been executed** (no DB writes without owner order) and no byte+needle probe was run against these specific routes — probe them after the migration is applied. |
 | Public tunnel (owner-verified) | `https://unforced-willena-seclusively.ngrok-free.dev/apsdreamhome` → `http://localhost:80`; `GET /apsdreamhome/api/health` → **HTTP 200 / 255 bytes**. `scripts/start_ngrok_autostart.ps1` + `APS_ngrok_autostart` Startup shortcut restart it on login. Free-tier URL changes on every restart. |
 
-**If you read only one line:** restore local MySQL first — until then the three database-backed gates cannot be re-run and no one should call the project "fully green".
+**If you read only one line:** local gates are 7/7 green and the lane is pushed to `origin/main`; next owner step is staging deploy — and register MySQL as a service so the gates stay green after a restart.
 
 ---
 
@@ -27,7 +28,7 @@
 The repair window is still open (AGENTS.md owner actions):
 1. Add a Windows Defender exclusion for `C:\xampp\mysql\data`.
 2. Register MariaDB/MySQL as a Windows service (admin PowerShell), then start it.
-3. Re-run the gates: `php scripts/local_offload.php --phpstan --master`, then `php testing/master_test_runner.php`, then the schema and zero-drift runners.
+3. The gates are green **right now**; re-run `php scripts/local_offload.php --phpstan --master` and `php testing/scan_schema_mismatches.php --report` after any DB restart.
 4. Only after those are green should a release be cut.
 
 ---
