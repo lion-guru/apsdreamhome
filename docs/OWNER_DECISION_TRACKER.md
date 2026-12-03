@@ -1,0 +1,49 @@
+# Owner Decision Tracker
+
+Items that **only the owner can decide/approve/execute**. AI agents cannot do these.
+Update this file when you make a decision. No code changes needed to track.
+
+| # | Item | Status | What's needed | Reference |
+|---|------|--------|---------------|-----------|
+| 1 | Play Console AAB upload (`apsdreamhome-v1.2.12-release.aab`, 85.7MB) | Pending | Upload to closed testing track; wait for Google review (1-7 days) | `AGENTS.md` header |
+| 2 | HTTPS assetlinks SHA-256 | Pending | Get production upload-key SHA-256 from Play Console; upload `public/.well-known/assetlinks.json` | `AGENTS.md` header |
+| 3 | RERA colony numbers | Pending | Legal desk must deliver real NOCs; all `colonies.rera_number` are NULL placeholders | `AGENTS.md` header |
+| 4 | EMI backfill (20 bookings: 9592-9611) | Pending | Owner per-row sign-off before EMI schedule generation | `AGENTS.md` header |
+| 5 | Live AI dialing (Twilio) | Pending | Twilio credentials + `--execute` flag; currently dry-run default | `AGENTS.md` header |
+| 6 | Production deploy (`apsdreamhome.com`) | Pending | Unreachable from dev machine; deploy via `docs/DEPLOYMENT.md` Appendix F | `AGENTS.md` header |
+| 7 | Task Scheduler verification | Pending | Confirm DAILY tasks 15/16/17 fire on schedule; code is ready | `AGENTS.md` header |
+| 8 | Grievance Officer publish | Pending | Publish officer details (Abhay, +91 70074 44842, techguruabhay@gmail.com) on public site | `docs/legal/GRIEVANCE_OFFICER.md` |
+| 9 | Legal drafts approve | Pending | Review and publish DPDP/privacy/consent/cookies/terms/refund/SSL drafts | `docs/legal/` |
+
+---
+
+## How to update
+
+Change `Status` from `Pending` to `Approved`, `Done`, or `Blocked` with a date note. Example:
+
+| # | Item | Status | What's needed | Reference |
+|---|------|--------|---------------|-----------|
+| 1 | Play Console AAB upload | Done | Uploaded 2026-12-03; review in progress | Play Console |
+
+---
+
+## AI scope boundary
+
+AI agents **cannot**:
+- Upload to Play Console
+- Approve legal text or publish policy pages
+- Send live SMS/calls or deploy to production
+- Sign off on EMI backfill rows
+- Verify Windows Task Scheduler
+
+AI agents **can**:
+- Draft documents, policies, and code
+- Run verification gates (lint, PHPStan, integrity, schema)
+- Monitor error logs and document crash signatures
+- Manage the autonomous task backlog (A01-A09 done)
+
+---
+
+## Last updated
+
+2026-12-04 — created by agentic loop. All 9 items pending owner decision.

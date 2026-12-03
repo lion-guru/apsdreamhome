@@ -82,6 +82,9 @@
 - `docs/ai-team/BACKLOG.md` is the only task intake; `docs/ai-team/AUTONOMOUS_LOG.md` is the compact run log.
 - Do not create a second scheduler or a second backlog.
 
+## 9c. Owner Decision Tracker
+- `docs/OWNER_DECISION_TRACKER.md` — 9 items only the owner can decide/approve/execute (Play Console, HTTPS assetlinks, RERA, EMI backfill, live dialing, deploy, Task Scheduler, Grievance Officer, legal drafts). AI cannot do these; update status when you decide.
+
 ## 10. Known traps / do not duplicate
 - Two workspaces exist (`apsdreamhome`, `appsdreamhome`); only `apsdreamhome` has `.opencode/`.
 - A parallel actor owns the `app/**` in-flight edits — never touch those files.
