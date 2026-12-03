@@ -12,7 +12,7 @@ Update this file when you make a decision. No code changes needed to track.
 | 5 | Live AI dialing (Twilio) | Pending | Twilio credentials + `--execute` flag; currently dry-run default | `AGENTS.md` header |
 | 6 | Production deploy (`apsdreamhome.com`) | Pending | Unreachable from dev machine; deploy via `docs/DEPLOYMENT.md` Appendix F | `AGENTS.md` header |
 | 7 | Task Scheduler verification | Pending | Confirm DAILY tasks 15/16/17 fire on schedule; code is ready | `AGENTS.md` header |
-| 8 | Grievance Officer publish | Pending | Publish officer details (Abhay, +91 70074 44842, techguruabhay@gmail.com) on public site | `docs/legal/GRIEVANCE_OFFICER.md` |
+| 8 | Grievance Officer publish | **SEeded as test data** | Abhay, +91 70074 44842, techguruabhay@gmail.com seeded in `docs/legal/GRIEVANCE_OFFICER.md` and this tracker. Publish on public site via `/admin/settings` or `/admin/legal-pages` when owner approves. | `docs/legal/GRIEVANCE_OFFICER.md` |
 | 9 | Legal drafts approve | Pending | Review and publish DPDP/privacy/consent/cookies/terms/refund/SSL drafts | `docs/legal/` |
 
 ---
