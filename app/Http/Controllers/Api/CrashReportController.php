@@ -25,18 +25,35 @@ class CrashReportController extends BaseApiController
     {
         $this->handleCors();
 
-        $input = json_decode(file_get_contents('php://input'), true) ?? $_POST;
+        $rawInput = json_decode(file_get_contents('php://input'), true);
+        $input = is_array($rawInput) ? $rawInput : $_POST;
 
-        $errorMessage = trim($input['error_message'] ?? '');
-        $errorType = trim($input['error_type'] ?? 'Unknown');
+        // Clip every client string to its column width so a long runtimeType or
+        // hostname cannot turn a crash report into a 1406 data-truncation 500.
+        $field = static function ($value, int $max): string {
+            return substr(trim(is_scalar($value) ? (string)$value : ''), 0, $max);
+        };
+        $errorMessage = $field($input['error_message'] ?? '', 5000);
+        $errorType = $field($input['error_type'] ?? 'Unknown', 50);
+        $errorContext = $field($input['error_context'] ?? 'Unknown', 255);
+        $appVersion = $field($input['app_version'] ?? '', 50);
+        $platform = $field($input['platform'] ?? 'android', 50);
+        $osVersion = $field($input['os_version'] ?? '', 100);
+        $deviceModel = $field($input['device_model'] ?? '', 100);
+        $deviceId = $field($input['device_id'] ?? '', 255);
         $stackTrace = $input['stack_trace'] ?? null;
-        $errorContext = trim($input['error_context'] ?? 'Unknown');
-        $appVersion = trim($input['app_version'] ?? '');
-        $platform = trim($input['platform'] ?? 'android');
-        $osVersion = trim($input['os_version'] ?? '');
-        $deviceModel = trim($input['device_model'] ?? '');
-        $occurredAt = $input['occurred_at'] ?? null;
-        $deviceId = trim($input['device_id'] ?? '');
+        if (!is_string($stackTrace)) {
+            $stackTrace = null;
+        }
+
+        // Flutter sends ISO-8601 with a Z suffix and milliseconds. Cast it to a
+        // real MySQL DATETIME before binding - strict mode rejects the raw form.
+        $occurredAtTs = is_string($input['occurred_at'] ?? null)
+            ? strtotime($input['occurred_at'])
+            : false;
+        $occurredAtSql = $occurredAtTs !== false
+            ? date('Y-m-d H:i:s', $occurredAtTs)
+            : date('Y-m-d H:i:s');
         // Never trust a client-supplied user_id: derive identity from the auth middleware when present.
         $userId = !empty($GLOBALS['api_user_id']) ? (int)$GLOBALS['api_user_id'] : null;
         $tenantId = (int)($GLOBALS['api_user_tenant_id'] ?? \App\Core\Middleware\TenantContext::getId());
@@ -65,7 +82,7 @@ class CrashReportController extends BaseApiController
                 [
                     $tenantId, $userId, $deviceId ?: null, $appVersion ?: null, $platform, $osVersion ?: null,
                     $deviceModel ?: null, $errorType, $errorMessage, $stackTrace ?: null,
-                    $errorContext, $occurredAt ?: date('Y-m-d H:i:s')
+                    $errorContext, $occurredAtSql
                 ]
             );
             $crashId = (int)$db->lastInsertId();

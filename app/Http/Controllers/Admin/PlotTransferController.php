@@ -82,11 +82,11 @@ class PlotTransferController extends AdminController
         $db = Database::getInstance();
 
         $transfer = $db->fetchRow(
-            "SELECT t.*, p.plot_number, p.area_sqft, p.rate_per_sqft, p.total_price,
+            "SELECT t.*, p.plot_number, p.area_sqft, p.price_per_sqft AS rate_per_sqft, p.total_price,
                     c.name AS colony_name, c.id AS colony_id,
                     u.name AS current_customer_name, u.phone AS current_customer_phone, u.email AS current_customer_email,
                     u2.name AS new_customer_user_name,
-                    b.booking_number, b.total_amount, b.id AS booking_id
+                    b.booking_number, b.booking_amount AS total_amount, b.id AS booking_id
              FROM plot_transfers t
              JOIN plots p ON p.id = t.plot_id
              JOIN colonies c ON c.id = p.colony_id
@@ -174,7 +174,8 @@ class PlotTransferController extends AdminController
         $db = Database::getInstance();
 
         $transfer = $db->fetchRow(
-            "SELECT t.*, p.plot_number, p.area_sqft, p.dimensions,
+            "SELECT t.*, p.plot_number, p.area_sqft,
+                    CONCAT_WS(' x ', p.width_ft, p.length_ft) AS dimensions,
                     c.name AS colony_name, c.location AS colony_location,
                     u.name AS current_customer_name, u.phone AS current_customer_phone,
                     b.booking_number

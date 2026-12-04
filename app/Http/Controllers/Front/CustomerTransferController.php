@@ -89,7 +89,8 @@ class CustomerTransferController extends PageController
         $db = Database::getInstance();
 
         $booking = $db->fetchRow(
-            "SELECT b.*, p.plot_number, p.area_sqft, p.dimensions, c.name AS colony_name
+            "SELECT b.*, p.plot_number, p.area_sqft,
+                    CONCAT_WS(' x ', p.width_ft, p.length_ft) AS dimensions, c.name AS colony_name
              FROM plot_bookings b
              JOIN plots p ON p.id = b.plot_id
              JOIN colonies c ON c.id = p.colony_id
@@ -159,7 +160,8 @@ class CustomerTransferController extends PageController
         $db = Database::getInstance();
 
         $transfer = $db->fetchRow(
-            "SELECT t.*, p.plot_number, p.area_sqft, p.dimensions,
+            "SELECT t.*, p.plot_number, p.area_sqft,
+                    CONCAT_WS(' x ', p.width_ft, p.length_ft) AS dimensions,
                     c.name AS colony_name, c.location AS colony_location,
                     u.name AS current_customer_name, u.phone AS current_customer_phone,
                     b.booking_number
