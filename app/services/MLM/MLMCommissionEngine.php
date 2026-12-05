@@ -828,10 +828,10 @@ class MLMCommissionEngine
                 SELECT id, customer_id, sales_manager_id, associate_id, channel,
                        total_plot_value, booking_amount
                 FROM plot_bookings
-                WHERE id = ?
+                WHERE id = ? AND tenant_id = ?
                 LIMIT 1
             ");
-            $bStmt->execute([$bookingId]);
+            $bStmt->execute([$bookingId, $this->getTenantId()]);
             $booking = $bStmt->fetch(PDO::FETCH_ASSOC);
             if (!$booking) {
                 return $result;
