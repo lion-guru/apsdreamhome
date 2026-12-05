@@ -147,6 +147,7 @@ $districts = $districts ?? [];
                         <input aria-label="Longitude" name="longitude" type="number" step="0.00000001" class="form-control" value="<?php echo htmlspecialchars($colony['longitude'] ?? ''); ?>" placeholder="83.3732">
                     </div>
                 </div>
+                <?php include __DIR__ . '/../../partials/location_picker.php'; ?>
                 <div class="mb-3">
                     <label class="form-label">Google Maps Link</label>
                     <input aria-label="Map link" name="map_link" class="form-control" value="<?php echo htmlspecialchars($colony['map_link'] ?? ''); ?>" id="map_link">

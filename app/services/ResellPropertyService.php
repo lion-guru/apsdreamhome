@@ -101,16 +101,23 @@ class ResellPropertyService
         if (strlen($phone) < 10) return ['error' => 'User phone number is required to list a property'];
         $ownerRole = in_array((string)($user['role'] ?? ''), ['associate','agent'], true) ? (string)$user['role'] : 'customer';
 
+        $latitude = null; $longitude = null;
+        if (isset($data['latitude']) && $data['latitude'] !== '' && isset($data['longitude']) && $data['longitude'] !== '') {
+            if (!is_numeric($data['latitude']) || !is_numeric($data['longitude'])) return ['error' => 'Invalid latitude/longitude'];
+            $latitude = (float)$data['latitude']; $longitude = (float)$data['longitude'];
+            if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) return ['error' => 'Invalid latitude/longitude'];
+        }
+
         $age = (int)($data['age_years'] ?? 0);
         $yearBuilt = (int)($data['year_built'] ?? 0);
         if (!$yearBuilt && $age > 0) $yearBuilt = (int)date('Y') - $age;
 
         $st = $this->pdo->prepare("INSERT INTO user_properties
             (tenant_id, user_id, posted_by, posted_by_type, name, phone, email, property_type, listing_type,
-             address, location, city_name, state_id, district_id, pincode, area_sqft, bedrooms, bathrooms,
+             address, location, city_name, state_id, district_id, pincode, latitude, longitude, area_sqft, bedrooms, bathrooms,
              year_built, price, price_type, description, image, metadata, status, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                     ?, ?, ?, ?, ?, ?, 'pending', NOW(), NOW())");
         $st->execute([
             $tid > 0 ? $tid : 1,
@@ -128,6 +135,8 @@ class ResellPropertyService
             !empty($data['state_id']) ? (int)$data['state_id'] : null,
             !empty($data['district_id']) ? (int)$data['district_id'] : null,
             (string)($data['pincode'] ?? ''),
+            $latitude,
+            $longitude,
             $area,
             (int)($data['bedrooms'] ?? 0),
             (int)($data['bathrooms'] ?? 0),

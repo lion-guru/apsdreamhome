@@ -31,6 +31,7 @@
   let mapInstance = null;
   let marker = null;
   let currentModal = null;
+  let currentTargetForm = null;
   let debounceTimer = null;
 
   function init() {
@@ -125,6 +126,7 @@
     const modalEl = document.getElementById(modalId);
     const modal = new bootstrap.Modal(modalEl);
     currentModal = modal;
+    currentTargetForm = targetForm;
 
     modalEl.addEventListener('shown.bs.modal', function () {
       initMap(modalId + '_map', targetForm);
@@ -176,11 +178,18 @@
       attributionControl: true,
     }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
 
-    // Add OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    // Satellite default (site pehchanne me asaan; OSM tile server hotlink
+    // aksar 403 deta hai, CARTO street layer alternative rakha hai)
+    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri',
       maxZoom: 19,
     }).addTo(mapInstance);
+    const streetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19,
+    });
+    L.control.layers({ Satellite: satLayer, Map: streetLayer }).addTo(mapInstance);
 
     // Add click handler
     mapInstance.on('click', function (e) {
@@ -246,7 +255,8 @@
 
     navigator.geolocation.getCurrentPosition(
       function (position) {
-        const latlng = [position.coords.latitude, position.coords.longitude];
+        const ll = { lat: position.coords.latitude, lng: position.coords.longitude };
+        const latlng = [ll.lat, ll.lng];
 
         if (mapInstance) {
           mapInstance.setView(latlng, 16);
@@ -261,14 +271,10 @@
           }, 100);
         }
 
-        // Also fill form fields if we're in a modal
-        const modal = document.querySelector('.modal.show');
-        if (modal) {
-          const form = modal.querySelector('[data-target-form]')
-            ? document.getElementById(modal.querySelector('[data-target-form]').dataset.targetForm)
-            : null;
-          if (form) fillAddressFields(form, latlng);
-        }
+        // Fill form fields: modal picker ka target, ya standalone GPS button
+        // wala form (site par khade hokar mobile se pin karne ke liye).
+        const form = currentTargetForm || (trigger ? findParentForm(trigger) : null);
+        if (form) fillAddressFields(form, ll);
 
         showToast('Location acquired successfully!', 'success');
       },
@@ -340,14 +346,8 @@
       }
 
       // Also fill form if we have address data
-      const modal = document.querySelector('.modal.show');
-      if (modal) {
-        const form = modal.querySelector('[data-target-form]')
-          ? document.getElementById(modal.querySelector('[data-target-form]').dataset.targetForm)
-          : null;
-        if (form && place.address) {
-          fillAddressFromNominatim(form, place.address, latlng);
-        }
+      if (currentTargetForm && place.address) {
+        fillAddressFromNominatim(currentTargetForm, place.address, { lat: latlng[0], lng: latlng[1] });
       }
 
       showToast('Location found!', 'success');

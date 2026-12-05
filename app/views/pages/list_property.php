@@ -228,7 +228,7 @@ LPHEAD;
                                 <label for="city" class="form-label fw-bold"><?= __('list_property_label_city') ?></label>
                                 <div class="input-group">
                                     <input type="text" name="city" id="city" class="form-control" placeholder="<?= __('list_property_ph_city') ?>" aria-label="<?= __('list_property_label_city') ?>" data-autofill="city">
-                                    <button type="button" class="btn btn-outline-secondary" data-action="map-picker" title="<?= __('list_property_map_picker_title', null, 'Pick on Map') ?>">
+                                    <button type="button" class="btn btn-outline-secondary" data-action="map-picker" data-map-picker="true" title="<?= __('list_property_map_picker_title', null, 'Pick on Map') ?>">
                                         <i class="fas fa-map-marked-alt"></i>
                                     </button>
                                 </div>
@@ -243,6 +243,10 @@ LPHEAD;
                                 </div>
                             </div>
                         </div>
+
+                        <input type="hidden" name="latitude" id="latitude" value="">
+                        <input type="hidden" name="longitude" id="longitude" value="">
+                        <div class="small text-muted mb-1"><i class="fas fa-map-marker-alt me-1 text-primary"></i>Pin lagane se property ki exact location save hogi (optional) — buyer ko detail page par map dikhega. Site par khade hokar GPS button daba sakte ho.</div>
 
                         <h4 class="mb-3 mt-4"><i class="fas fa-info-circle me-2 text-primary"></i><?= __('list_property_details_heading', null, 'Property details') ?></h4>
                         <div class="row">

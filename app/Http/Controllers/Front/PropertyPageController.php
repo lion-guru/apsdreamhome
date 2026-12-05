@@ -407,6 +407,15 @@ class PropertyPageController extends BaseController
         if (!preg_match('/^[6-9]\d{9}$/', $phone)) { $fail('Please enter a valid 10-digit mobile number.'); return; }
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) { $fail('Please enter a valid email address.'); return; }
         if ($pincode !== '' && !preg_match('/^\d{6}$/', $pincode)) { $fail('Please enter a valid 6-digit pincode.'); return; }
+        // Optional map pin (picker/GPS fills hidden latitude/longitude inputs)
+        $latitude = null; $longitude = null;
+        $latRaw = trim((string)($_POST['latitude'] ?? ''));
+        $lngRaw = trim((string)($_POST['longitude'] ?? ''));
+        if ($latRaw !== '' || $lngRaw !== '') {
+            if (!is_numeric($latRaw) || !is_numeric($lngRaw)) { $fail('Location pin sahi nahi hai — map par dobara pin lagao.'); return; }
+            $latitude = (float)$latRaw; $longitude = (float)$lngRaw;
+            if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) { $fail('Location pin sahi nahi hai — map par dobara pin lagao.'); return; }
+        }
 
         try {
             if (!$this->tenantEnforce('create_property')) {
@@ -485,6 +494,8 @@ class PropertyPageController extends BaseController
                 'state_id' => $stateId,
                 'district_id' => $districtId > 0 ? $districtId : null,
                 'pincode' => $pincode !== '' ? $pincode : null,
+                'latitude' => $latitude,
+                'longitude' => $longitude,
                 'area_sqft' => $area,
                 'price' => $price,
                 'price_type' => 'lakh',

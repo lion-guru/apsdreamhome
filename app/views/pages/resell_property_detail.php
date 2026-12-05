@@ -83,6 +83,23 @@ $content = $content ?? '';
       </div>
 
       <div class="col-md-4">
+        <?php if (!empty($property['latitude']) && !empty($property['longitude'])): ?>
+        <div class="card shadow-sm mb-3">
+          <div class="card-body aps-cp-card-body">
+            <h5 class="card-title"><i class="fas fa-map-marker-alt me-2 text-primary"></i>Property Location</h5>
+            <div id="ownerPropertyMap" style="height:260px;border-radius:10px;z-index:0"></div>
+            <a href="https://maps.google.com/?q=<?= (float)$property['latitude'] ?>,<?= (float)$property['longitude'] ?>" target="_blank" rel="noopener" class="small">Google Maps par dekho ↗</a>
+          </div>
+        </div>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          if (!window.L) return;
+          var m = L.map('ownerPropertyMap').setView([<?= (float)$property['latitude'] ?>, <?= (float)$property['longitude'] ?>], 15);
+          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 19 }).addTo(m);
+          L.marker([<?= (float)$property['latitude'] ?>, <?= (float)$property['longitude'] ?>]).addTo(m);
+        });
+        </script>
+        <?php endif; ?>
         <div class="card shadow-sm mb-3">
           <div class="card-body aps-cp-card-body">
             <h5 class="card-title"><?= __('user_resell_detail_contact_owner', 'Contact Owner') ?></h5>

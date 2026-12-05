@@ -372,12 +372,18 @@
       mapInstance.remove();
     }
 
-    mapInstance = L.map('mapPicker').setView([26.8467, 80.9462], 10); // Default to Lucknow
+    mapInstance = L.map('mapPicker').setView([26.7606, 83.3732], 12); // Default to Gorakhpur
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
+    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri',
       maxZoom: 19,
     }).addTo(mapInstance);
+    const streetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19,
+    });
+    L.control.layers({ Satellite: satLayer, Map: streetLayer }).addTo(mapInstance);
 
     // Try to get current location
     if (navigator.geolocation) {
