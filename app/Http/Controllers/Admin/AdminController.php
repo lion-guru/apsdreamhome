@@ -160,6 +160,7 @@ class AdminController extends BaseController
         $this->requireAdmin();
 
         $stats = [];
+        [$tidSql, $tidParams] = $this->tenantWhere();
 
         // System Overview Stats
         try {
@@ -168,7 +169,6 @@ class AdminController extends BaseController
         } catch (\Throwable $e) { $stats['database_tables'] = 0; }
 
         try {
-            [$tidSql, $tidParams] = $this->tenantWhere();
             $totalUsers = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM users WHERE role IN ('admin','super_admin','manager','employee','telecaller','associate','agent','customer'){$tidSql}", $tidParams)['cnt'] ?? 0);
             $activeUsers = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM users WHERE role IN ('admin','super_admin','manager','employee','telecaller','associate','agent','customer') AND is_active = 1{$tidSql}", $tidParams)['cnt'] ?? 0);
             $stats['total_users'] = $totalUsers;
@@ -182,92 +182,91 @@ class AdminController extends BaseController
 
         // System Health - based on error logs in last 24h
         try {
-            $totalLogs = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM user_activity_logs_unified WHERE created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)")['cnt'] ?? 0);
-            $errorLogs = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM user_activity_logs_unified WHERE action LIKE '%error%' OR action LIKE '%fail%' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)")['cnt'] ?? 0);
+            $totalLogs = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM user_activity_logs_unified WHERE created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR){$tidSql}", $tidParams)['cnt'] ?? 0);
+            $errorLogs = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM user_activity_logs_unified WHERE (action LIKE '%error%' OR action LIKE '%fail%') AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR){$tidSql}", $tidParams)['cnt'] ?? 0);
             $stats['system_health_pct'] = $totalLogs > 0 ? max(0, 100 - round(($errorLogs / $totalLogs) * 100, 1)) : 99.9;
         } catch (\Throwable $e) {
             $stats['system_health_pct'] = 99.9;
         }
         try {
-            $stats['land_active_leads'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM land_leads WHERE status NOT IN ('rejected','dropped','registered')")['cnt'] ?? 0);
+            $stats['land_active_leads'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM land_leads WHERE status NOT IN ('rejected','dropped','registered'){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['land_active_leads'] = 0; }
 
         try {
-            $stats['land_acquisitions'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM land_acquisitions")['cnt'] ?? 0);
+            $stats['land_acquisitions'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM land_acquisitions{$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['land_acquisitions'] = 0; }
 
         // Module 2: Sales + Allotment
         try {
-            $stats['sales_active_bookings'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM plot_bookings WHERE status NOT IN ('cancelled','transferred')")['cnt'] ?? 0);
+            $stats['sales_active_bookings'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM plot_bookings WHERE status NOT IN ('cancelled','transferred'){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['sales_active_bookings'] = 0; }
 
         try {
-            $stats['sales_booking_value'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(total_plot_value),0) AS total FROM plot_bookings WHERE status NOT IN ('cancelled','transferred')")['total'] ?? 0);
+            $stats['sales_booking_value'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(total_plot_value),0) AS total FROM plot_bookings WHERE status NOT IN ('cancelled','transferred'){$tidSql}", $tidParams)['total'] ?? 0);
         } catch (\Throwable $e) { $stats['sales_booking_value'] = 0; }
 
         // Module 3: Money Workflow + Accounting
         try {
-            $stats['money_today_collections'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='receipt'")['total'] ?? 0);
+            $stats['money_today_collections'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='receipt'{$tidSql}", $tidParams)['total'] ?? 0);
         } catch (\Throwable $e) { $stats['money_today_collections'] = 0; }
 
         try {
-            $stats['money_today_payments'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='payment'")['total'] ?? 0);
+            $stats['money_today_payments'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='payment'{$tidSql}", $tidParams)['total'] ?? 0);
         } catch (\Throwable $e) { $stats['money_today_payments'] = 0; }
 
         try {
-            $stats['money_total_cash_flow'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book")['total'] ?? 0);
+            $stats['money_total_cash_flow'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book{$tidSql}", $tidParams)['total'] ?? 0);
         } catch (\Throwable $e) { $stats['money_total_cash_flow'] = 0; }
 
         try {
-            $stats['money_bounced_cheques'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM cheque_register WHERE status='bounced'")['cnt'] ?? 0);
+            $stats['money_bounced_cheques'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM cheque_register WHERE status='bounced'{$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['money_bounced_cheques'] = 0; }
 
         try {
-            $stats['money_pending_tds'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM tds_register WHERE status='pending'")['cnt'] ?? 0);
+            $stats['money_pending_tds'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM tds_register WHERE status='pending'{$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['money_pending_tds'] = 0; }
 
         // EMI Dunning (Phase 30)
         try {
-            $stats['emi_overdue_count'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY)")['cnt'] ?? 0);
+            $stats['emi_overdue_count'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['emi_overdue_count'] = 0; }
 
         try {
-            $stats['emi_overdue_amount'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY)")['total'] ?? 0);
+            $stats['emi_overdue_amount'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY){$tidSql}", $tidParams)['total'] ?? 0);
         } catch (\Throwable $e) { $stats['emi_overdue_amount'] = 0; }
 
         try {
-            $stats['emi_total_penalties'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(accrued_penalty),0) AS total FROM booking_payment_schedules WHERE accrued_penalty > 0")['total'] ?? 0);
+            $stats['emi_total_penalties'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(accrued_penalty),0) AS total FROM booking_payment_schedules WHERE accrued_penalty > 0{$tidSql}", $tidParams)['total'] ?? 0);
         } catch (\Throwable $e) { $stats['emi_total_penalties'] = 0; }
 
         try {
-            $stats['emi_defaulted_count'] = (int) ($this->db->fetch("SELECT COUNT(DISTINCT booking_id) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 90 DAY)")['cnt'] ?? 0);
+            $stats['emi_defaulted_count'] = (int) ($this->db->fetch("SELECT COUNT(DISTINCT booking_id) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 90 DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['emi_defaulted_count'] = 0; }
 
         // Module 4: MLM Network
         try {
-            $stats['mlm_commissions_paid'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM mlm_commission_ledger WHERE status='paid' AND MONTH(created_at)=MONTH(CURDATE())")['cnt'] ?? 0);
+            $stats['mlm_commissions_paid'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM mlm_commission_ledger WHERE status='paid' AND MONTH(created_at)=MONTH(CURDATE()){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['mlm_commissions_paid'] = 0; }
 
         try {
-            [$tidSql, $tidParams] = $this->tenantWhere();
             $stats['mlm_pending_payouts'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM mlm_payouts WHERE status='pending'{$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['mlm_pending_payouts'] = 0; }
 
         // Module 5: Backoffice + Daily Operations
         try {
-            $stats['backoffice_active_leads'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM lead_pipeline WHERE stage NOT IN ('closed_won','closed_lost')")['cnt'] ?? 0);
+            $stats['backoffice_active_leads'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM lead_pipeline WHERE stage NOT IN ('closed_won','closed_lost'){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['backoffice_active_leads'] = 0; }
 
         try {
-            $stats['backoffice_present_today'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM employee_attendance WHERE attendance_date=CURDATE() AND status='present'")['cnt'] ?? 0);
+            $stats['backoffice_present_today'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM employee_attendance WHERE attendance_date=CURDATE() AND status='present'{$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['backoffice_present_today'] = 0; }
 
         try {
-            $stats['backoffice_pending_leaves'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM employee_leave_requests WHERE status='pending'")['cnt'] ?? 0);
+            $stats['backoffice_pending_leaves'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM employee_leave_requests WHERE status='pending'{$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['backoffice_pending_leaves'] = 0; }
 
         try {
-            $stats['backoffice_today_operations'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM daily_operations_log WHERE log_date=CURDATE()")['cnt'] ?? 0);
+            $stats['backoffice_today_operations'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM daily_operations_log WHERE log_date=CURDATE(){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['backoffice_today_operations'] = 0; }
 
         // Recent activity feed (last 10 from daily_operations_log + daily_cash_book combined)
@@ -276,52 +275,55 @@ class AdminController extends BaseController
             $recentActivity = $this->db->fetchAll("
                 SELECT 'operation' AS source, id, log_date AS activity_date, log_type AS type, description, status
                 FROM daily_operations_log
+                WHERE 1=1{$tidSql}
                 UNION ALL
                 SELECT 'finance' AS source, id, transaction_date AS activity_date, transaction_type COLLATE utf8mb4_general_ci AS type, narration COLLATE utf8mb4_general_ci AS description, payment_mode COLLATE utf8mb4_general_ci AS status
                 FROM daily_cash_book
+                WHERE 1=1{$tidSql}
                 ORDER BY activity_date DESC
                 LIMIT 10
-            ") ?? [];
+            ", $tidParams) ?? [];
         } catch (\Throwable $e) { $recentActivity = []; }
 
-        // Cash flow chart data (last 7 days from payments ledger; falls back to 90-day view – daily_cash_book is unused by this codebase)
+        // Cash flow chart data (last 7 days from daily_cash_book; receipts vs payments)
         $cashFlowChart = [];
         try {
             $cashFlowChart = $this->db->fetchAll("
-                SELECT COALESCE(payment_date, DATE(created_at)) AS transaction_date,
-                       COALESCE(SUM(amount), 0) AS receipts,
-                       0 AS payments
-                FROM payments
-                WHERE status = 'completed'
-                  AND COALESCE(payment_date, DATE(created_at)) >= DATE_SUB(CURDATE(), INTERVAL 90 DAY)
-                GROUP BY transaction_date
+                SELECT DATE(transaction_date) AS transaction_date,
+                       COALESCE(SUM(CASE WHEN transaction_type = 'receipt' THEN amount ELSE 0 END), 0) AS receipts,
+                       COALESCE(SUM(CASE WHEN transaction_type = 'payment' THEN amount ELSE 0 END), 0) AS payments
+                FROM daily_cash_book
+                WHERE DATE(transaction_date) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+                  {$tidSql}
+                GROUP BY DATE(transaction_date)
                 ORDER BY transaction_date ASC
-            ") ?? [];
+            ", $tidParams) ?? [];
         } catch (\Throwable $e) { $cashFlowChart = []; }
 
-        // Lead pipeline chart data – the app's live pipeline lives in `leads`, not in the vestigial lead_pipeline table
+        // Lead pipeline chart data
         $leadPipelineChart = [];
         try {
             $leadPipelineChart = $this->db->fetchAll("
                 SELECT status, COUNT(*) AS cnt
                 FROM leads
                 WHERE deleted_at IS NULL
+                  {$tidSql}
                 GROUP BY status
                 ORDER BY cnt DESC
-            ") ?? [];
+            ", $tidParams) ?? [];
         } catch (\Throwable $e) { $leadPipelineChart = []; }
 
         // Department Requests stats
         try {
-            $stats['dept_pending'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM department_requests WHERE status IN ('open','in_progress')")['cnt'] ?? 0);
+            $stats['dept_pending'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM department_requests WHERE status IN ('open','in_progress'){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['dept_pending'] = 0; }
 
         try {
-            $stats['dept_high_priority'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM department_requests WHERE priority = 'high' AND status IN ('open','in_progress')")['cnt'] ?? 0);
+            $stats['dept_high_priority'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM department_requests WHERE priority = 'high' AND status IN ('open','in_progress'){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['dept_high_priority'] = 0; }
 
         try {
-            $stats['dept_overdue'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM department_requests WHERE due_date < CURDATE() AND status NOT IN ('closed','resolved','rejected')")['cnt'] ?? 0);
+            $stats['dept_overdue'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM department_requests WHERE due_date < CURDATE() AND status NOT IN ('closed','resolved','rejected'){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['dept_overdue'] = 0; }
 
         try {
@@ -330,9 +332,10 @@ class AdminController extends BaseController
                 FROM department_requests dr
                 LEFT JOIN departments d ON d.id = dr.department_id
                 WHERE dr.status NOT IN ('closed','resolved','rejected')
+                  {$tidSql}
                 GROUP BY dr.department_id
                 ORDER BY cnt DESC
-            ") ?? [];
+            ", $tidParams) ?? [];
         } catch (\Throwable $e) { $stats['dept_by_department'] = []; }
 
         return $this->render('admin/erp/overview', [

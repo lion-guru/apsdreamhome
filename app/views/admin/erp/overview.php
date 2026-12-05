@@ -5,6 +5,10 @@ $cashFlow = $cash_flow_chart ?? [];
 $pipeline = $lead_pipeline_chart ?? [];
 $updated = $updated_at ?? date('d M Y, h:i A');
 $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
+$cashReceiptsTotal = array_sum(array_column($cashFlow, 'receipts'));
+$cashPaymentsTotal = array_sum(array_column($cashFlow, 'payments'));
+$todayNet = (float)($s['money_today_collections'] ?? 0) - (float)($s['money_today_payments'] ?? 0);
+$pipelineTotal = array_sum(array_column($pipeline, 'cnt'));
 ?>
 
 <style>
@@ -13,7 +17,7 @@ $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
 .erp-modern-header .hdr-content{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
 .erp-modern-header h1{margin:0;font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:-0.3px}
 .erp-modern-header p{margin:4px 0 0;font-size:0.85rem;color:rgba(255,255,255,0.7)}
-.erp-modern-header .hdr-actions{display:flex;gap:10px}
+.erp-modern-header .hdr-actions{display:flex;gap:10px;flex-wrap:wrap}
 .erp-modern-header .hdr-actions a{padding:8px 18px;border-radius:10px;font-size:0.82rem;font-weight:600;text-decoration:none;transition:all 0.2s;border:1px solid rgba(255,255,255,0.2);color:#fff;background:rgba(255,255,255,0.1);backdrop-filter:blur(8px)}
 .erp-modern-header .hdr-actions a:hover{background:rgba(255,255,255,0.2);transform:translateY(-1px)}
 
@@ -53,6 +57,9 @@ $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
 .erp-quick-action .qa-desc{font-size:0.75rem;color:#94a3b8;margin-top:1px}
 .erp-quick-action .qa-arrow{color:#cbd5e1;font-size:0.8rem;transition:transform 0.2s}
 .erp-quick-action:hover .qa-arrow{transform:translateX(4px);color:#94a3b8}
+.erp-quick-action--alert{border-color:#fca5a5;background:#fef2f2}
+.erp-quick-action--alert .qa-title{color:#b91c1c}
+.erp-quick-action--alert .qa-arrow{color:#ef4444}
 
 .erp-activity-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #f1f5f9;transition:background 0.15s}
 .erp-activity-item:last-child{border-bottom:none}
@@ -66,6 +73,83 @@ $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
 .erp-chart-card .chart-header{padding:18px 24px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
 .erp-chart-card .chart-header h2{margin:0;font-weight:700;color:#1e293b;font-size:0.95rem}
 .erp-chart-card .chart-body{padding:20px 24px;height:280px;position:relative}
+
+.erp-kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.erp-module-card{height:100%;display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.erp-module-card .mc-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.erp-module-card .mc-label{margin-bottom:0}
+.erp-module-card .mc-stats{margin-top:auto}
+.erp-module-card .mc-val{font-size:clamp(1.12rem,1.5vw,1.55rem);overflow-wrap:anywhere}
+.erp-module-card .mc-open{margin-top:14px;padding-top:12px;border-top:1px solid #f1f5f9;font-size:0.75rem;font-weight:700;color:#64748b;display:flex;justify-content:space-between;align-items:center}
+.erp-module-card:hover .mc-open{color:#0f172a}
+.erp-module-card .mc-open i{transition:transform 0.2s}
+.erp-module-card:hover .mc-open i{transform:translateX(3px)}
+
+.erp-ops-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.erp-ops-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;transition:all 0.2s}
+a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,0.06);border-color:#99f6e4}
+.erp-ops-item .ops-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#f0fdfa;color:#0d9488;flex-shrink:0}
+.erp-ops-item .ops-val{font-weight:800;color:#1e293b;line-height:1.1}
+.erp-ops-item .ops-lbl{font-size:0.72rem;color:#94a3b8}
+
+.erp-tools{margin-bottom:24px}
+.erp-section-title{font-size:0.95rem;font-weight:700;color:#1e293b;margin:0 0 12px}
+.erp-tools-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.erp-tool{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;text-decoration:none;color:#1e293b;transition:all 0.2s}
+.erp-tool:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.07);border-color:#99f6e4;color:#1e293b}
+.erp-tool i{font-size:1.25rem;color:#0d9488}
+.erp-tool strong{font-size:0.85rem}
+.erp-tool span{font-size:0.72rem;color:#94a3b8;line-height:1.35}
+
+.erp-alert-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.erp-alert-card{margin-bottom:0;background:#fff;border:1px solid #e2e8f0}
+.erp-alert-card--danger{background:#fef2f2;border-color:#fecaca}
+.erp-alert-card--danger .alert-icon{background:#fee2e2;color:#dc2626}
+.erp-alert-card--warning{background:#fffbeb;border-color:#fde68a}
+.erp-alert-card--warning .alert-icon{background:#fef3c7;color:#d97706}
+.erp-alert-card .alert-val{font-size:clamp(1.05rem,1.4vw,1.4rem);overflow-wrap:anywhere}
+
+.erp-two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;align-items:start}
+.erp-panel{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04);padding:22px}
+.erp-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.erp-panel-head h2{margin:0}
+.erp-quick-list{display:grid;gap:12px}
+.erp-activity-item .ai-badge{background:#dbeafe;color:#1d4ed8}
+.erp-activity-item .ai-badge--fin{background:#ccfbf1;color:#0f766e}
+.erp-activity-item .ai-status{font-size:0.65rem;font-weight:700;background:#f1f5f9;color:#475569;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.erp-empty{text-align:center;color:#94a3b8;padding:28px 12px}
+
+.erp-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+.erp-chart-card{height:100%}
+.chart-summary{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.chart-summary .chip{background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:4px 10px;font-size:0.7rem;font-weight:700;color:#475569}
+.chart-link{font-size:0.78rem;font-weight:700;color:#0d9488;text-decoration:none;white-space:nowrap}
+.chart-link:hover{color:#0f766e;text-decoration:underline}
+
+.erp-system-alerts{display:grid;gap:10px;margin-bottom:24px}
+.erp-system-alert{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;border:1px solid;font-size:0.85rem}
+.erp-system-alert--warning{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.erp-system-alert--info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.erp-system-alert--error{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.erp-system-alert a{font-weight:700;color:inherit;white-space:nowrap}
+
+@media(max-width:1199px){
+.erp-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.erp-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.erp-alert-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:991px){
+.erp-two-col,.erp-chart-grid{grid-template-columns:1fr}
+}
+@media(max-width:767px){
+.erp-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.erp-ops-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+.erp-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:575px){
+.erp-kpi-grid,.erp-ops-strip,.erp-alert-row,.erp-tools-grid{grid-template-columns:1fr}
+.erp-modern-header{padding:22px 20px}
+}
 
 @media(max-width:991px){
 .erp-modern-header .hdr-content{flex-direction:column;align-items:flex-start}
@@ -85,111 +169,178 @@ $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
             <a href="<?= BASE_URL ?>/admin/sales/dashboard"><i class="fas fa-chart-line me-1"></i> Sales</a>
             <a href="<?= BASE_URL ?>/admin/finance/dashboard"><i class="fas fa-wallet me-1"></i> Finance</a>
             <a href="<?= BASE_URL ?>/admin/mlm/commissions"><i class="fas fa-sitemap me-1"></i> MLM</a>
+            <a href="<?= BASE_URL ?>/admin/erp/collection-sheet"><i class="fas fa-file-invoice me-1"></i> Collection Sheet</a>
+            <a href="<?= BASE_URL ?>/admin/erp"><i class="fas fa-sync-alt me-1"></i> Refresh</a>
         </div>
     </div>
 </div>
 
 <!-- Module KPI Cards -->
-<div >
-    <div class="erp-module-card mc-land scroll-reveal">
-        <div >
+<div class="erp-kpi-grid">
+    <a href="<?= BASE_URL ?>/admin/erp/inventory" class="erp-module-card mc-land scroll-reveal">
+        <div class="mc-top">
             <div class="mc-icon icon-land"><i class="fas fa-map-marked-alt"></i></div>
             <div class="mc-label">Module 1: Land</div>
         </div>
         <div class="mc-stats">
             <div><div class="mc-val"><?= (int)($s['land_active_leads'] ?? 0) ?></div><div class="mc-lbl">Active Leads</div></div>
-            <div ><div class="mc-val"><?= (int)($s['land_acquisitions'] ?? 0) ?></div><div class="mc-lbl">Acquisitions</div></div>
+            <div><div class="mc-val"><?= (int)($s['land_acquisitions'] ?? 0) ?></div><div class="mc-lbl">Acquisitions</div></div>
         </div>
-    </div>
+        <div class="mc-open"><span>Open inventory</span><i class="fas fa-arrow-right"></i></div>
+    </a>
 
-    <div class="erp-module-card mc-sales scroll-reveal">
-        <div >
+    <a href="<?= BASE_URL ?>/admin/sales/bookings" class="erp-module-card mc-sales scroll-reveal">
+        <div class="mc-top">
             <div class="mc-icon icon-sales"><i class="fas fa-chart-line"></i></div>
             <div class="mc-label">Module 2: Sales</div>
         </div>
         <div class="mc-stats">
             <div><div class="mc-val"><?= (int)($s['sales_active_bookings'] ?? 0) ?></div><div class="mc-lbl">Active Bookings</div></div>
-            <div ><div class="mc-val"><?= $fmt($s['sales_booking_value'] ?? 0) ?></div><div class="mc-lbl">Total Value</div></div>
+            <div><div class="mc-val"><?= $fmt($s['sales_booking_value'] ?? 0) ?></div><div class="mc-lbl">Total Value</div></div>
         </div>
-    </div>
+        <div class="mc-open"><span>Open bookings</span><i class="fas fa-arrow-right"></i></div>
+    </a>
 
-    <div class="erp-module-card mc-money scroll-reveal">
-        <div >
+    <a href="<?= BASE_URL ?>/admin/finance/cash-book" class="erp-module-card mc-money scroll-reveal">
+        <div class="mc-top">
             <div class="mc-icon icon-money"><i class="fas fa-hand-holding-usd"></i></div>
             <div class="mc-label">Module 3: Money</div>
         </div>
         <div class="mc-stats">
             <div><div class="mc-val"><?= $fmt($s['money_today_collections'] ?? 0) ?></div><div class="mc-lbl">Today In</div></div>
-            <div ><div class="mc-val"><?= $fmt($s['money_today_payments'] ?? 0) ?></div><div class="mc-lbl">Today Out</div></div>
+            <div><div class="mc-val"><?= $fmt($s['money_today_payments'] ?? 0) ?></div><div class="mc-lbl">Today Out</div></div>
         </div>
-    </div>
+        <div class="mc-open"><span>Net today: <?= $fmt($todayNet) ?></span><i class="fas fa-arrow-right"></i></div>
+    </a>
 
-    <div class="erp-module-card mc-mlm scroll-reveal">
-        <div >
+    <a href="<?= BASE_URL ?>/admin/mlm/commissions" class="erp-module-card mc-mlm scroll-reveal">
+        <div class="mc-top">
             <div class="mc-icon icon-mlm"><i class="fas fa-sitemap"></i></div>
             <div class="mc-label">Module 4: MLM</div>
         </div>
         <div class="mc-stats">
             <div><div class="mc-val"><?= (int)($s['mlm_commissions_paid'] ?? 0) ?></div><div class="mc-lbl">Paid (MTD)</div></div>
-            <div ><div class="mc-val"><?= (int)($s['mlm_pending_payouts'] ?? 0) ?></div><div class="mc-lbl">Pending</div></div>
+            <div><div class="mc-val"><?= (int)($s['mlm_pending_payouts'] ?? 0) ?></div><div class="mc-lbl">Pending</div></div>
         </div>
-    </div>
+        <div class="mc-open"><span>Open commissions</span><i class="fas fa-arrow-right"></i></div>
+    </a>
 
-    <div class="erp-module-card mc-backoffice scroll-reveal">
-        <div >
+    <a href="<?= BASE_URL ?>/admin/backoffice" class="erp-module-card mc-backoffice scroll-reveal">
+        <div class="mc-top">
             <div class="mc-icon icon-backoffice"><i class="fas fa-building"></i></div>
             <div class="mc-label">Module 5: Backoffice</div>
         </div>
         <div class="mc-stats">
             <div><div class="mc-val"><?= (int)($s['backoffice_active_leads'] ?? 0) ?></div><div class="mc-lbl">Active Leads</div></div>
-            <div ><div class="mc-val"><?= (int)($s['backoffice_present_today'] ?? 0) ?></div><div class="mc-lbl">Present Today</div></div>
+            <div><div class="mc-val"><?= (int)($s['backoffice_present_today'] ?? 0) ?></div><div class="mc-lbl">Present Today</div></div>
         </div>
+        <div class="mc-open"><span>Open backoffice</span><i class="fas fa-arrow-right"></i></div>
+    </a>
+</div>
+
+<!-- Operations strip -->
+<div class="erp-ops-strip">
+    <div class="erp-ops-item">
+        <div class="ops-icon"><i class="fas fa-heartbeat"></i></div>
+        <div>
+            <div class="ops-val"><?= number_format((float)($s['system_health_pct'] ?? 99.9), 1) ?>%</div>
+            <div class="ops-lbl">System health (24h)</div>
+        </div>
+    </div>
+    <a class="erp-ops-item" href="<?= BASE_URL ?>/admin/users">
+        <div class="ops-icon"><i class="fas fa-users"></i></div>
+        <div>
+            <div class="ops-val"><?= (int)($s['active_users'] ?? 0) ?> / <?= (int)($s['total_users'] ?? 0) ?></div>
+            <div class="ops-lbl">Active users</div>
+        </div>
+    </a>
+    <a class="erp-ops-item" href="<?= BASE_URL ?>/admin/backoffice/leaves">
+        <div class="ops-icon"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <div class="ops-val"><?= (int)($s['backoffice_pending_leaves'] ?? 0) ?></div>
+            <div class="ops-lbl">Pending leaves</div>
+        </div>
+    </a>
+    <a class="erp-ops-item" href="<?= BASE_URL ?>/admin/department-requests">
+        <div class="ops-icon"><i class="fas fa-tasks"></i></div>
+        <div>
+            <div class="ops-val"><?= (int)($s['dept_pending'] ?? 0) ?></div>
+            <div class="ops-lbl">Open dept. requests</div>
+        </div>
+    </a>
+</div>
+
+<!-- ERP Tools -->
+<div class="erp-tools">
+    <h2 class="erp-section-title"><i class="fas fa-toolbox me-2"></i>ERP Tools</h2>
+    <div class="erp-tools-grid">
+        <a class="erp-tool" href="<?= BASE_URL ?>/admin/erp/inventory">
+            <i class="fas fa-boxes"></i><strong>Inventory</strong><span>Plots &amp; availability</span>
+        </a>
+        <a class="erp-tool" href="<?= BASE_URL ?>/admin/erp/plot-profit">
+            <i class="fas fa-chart-line"></i><strong>Plot Profit</strong><span>Per-plot profit view</span>
+        </a>
+        <a class="erp-tool" href="<?= BASE_URL ?>/admin/erp/land-mapping">
+            <i class="fas fa-map-marked-alt"></i><strong>Land Mapping</strong><span>Acquisitions &amp; survey</span>
+        </a>
+        <a class="erp-tool" href="<?= BASE_URL ?>/admin/erp/colony-pnl">
+            <i class="fas fa-balance-scale"></i><strong>Colony P&amp;L</strong><span>Colony income &amp; cost</span>
+        </a>
+        <a class="erp-tool" href="<?= BASE_URL ?>/admin/erp/collection-sheet">
+            <i class="fas fa-file-invoice-dollar"></i><strong>Collection Sheet</strong><span>EMI collection list</span>
+        </a>
+        <a class="erp-tool" href="<?= BASE_URL ?>/admin/erp/defaulters">
+            <i class="fas fa-user-clock"></i><strong>EMI Defaulters</strong><span>Overdue follow-ups</span>
+        </a>
     </div>
 </div>
 
 <!-- EMI Dunning Alerts -->
 <?php if (($s['emi_overdue_count'] ?? 0) > 0): ?>
-<div >
-    <div class="erp-alert-card">
+<div class="erp-alert-row">
+    <div class="erp-alert-card erp-alert-card--danger">
         <div class="alert-icon"><i class="fas fa-exclamation-circle"></i></div>
         <div class="alert-content">
             <div class="alert-val"><?= (int)($s['emi_overdue_count'] ?? 0) ?></div>
             <div class="alert-lbl">Overdue Installments</div>
         </div>
-        <a href="<?= BASE_URL ?>/admin/finance/penalties" class="alert-link">View <i class="fas fa-arrow-right ms-1"></i></a>
+        <a href="<?= BASE_URL ?>/admin/erp/collection-sheet" class="alert-link">Collection sheet <i class="fas fa-arrow-right ms-1"></i></a>
     </div>
-    <div class="erp-alert-card">
+    <div class="erp-alert-card erp-alert-card--danger">
         <div class="alert-icon"><i class="fas fa-rupee-sign"></i></div>
         <div class="alert-content">
             <div class="alert-val"><?= $fmt($s['emi_overdue_amount'] ?? 0) ?></div>
             <div class="alert-lbl">Overdue Amount</div>
         </div>
+        <a href="<?= BASE_URL ?>/admin/erp/collection-sheet" class="alert-link">View <i class="fas fa-arrow-right ms-1"></i></a>
     </div>
-    <div class="erp-alert-card">
+    <div class="erp-alert-card erp-alert-card--warning">
         <div class="alert-icon"><i class="fas fa-gavel"></i></div>
         <div class="alert-content">
             <div class="alert-val"><?= $fmt($s['emi_total_penalties'] ?? 0) ?></div>
             <div class="alert-lbl">Penalties Accrued</div>
         </div>
+        <a href="<?= BASE_URL ?>/admin/finance/penalties" class="alert-link">Penalties <i class="fas fa-arrow-right ms-1"></i></a>
     </div>
-    <div class="erp-alert-card">
+    <div class="erp-alert-card erp-alert-card--danger">
         <div class="alert-icon"><i class="fas fa-user-slash"></i></div>
         <div class="alert-content">
             <div class="alert-val"><?= (int)($s['emi_defaulted_count'] ?? 0) ?></div>
             <div class="alert-lbl">Defaulted Bookings</div>
         </div>
+        <a href="<?= BASE_URL ?>/admin/erp/defaulters" class="alert-link">Defaulters <i class="fas fa-arrow-right ms-1"></i></a>
     </div>
 </div>
 <?php endif; ?>
 
 <!-- Quick Actions + Activity -->
-<div >
+<div class="erp-two-col">
     <!-- Quick Actions -->
-    <div >
-        <div >
+    <div class="erp-panel">
+        <div class="erp-panel-head">
             <h2 class="fs-5"><i class="fas fa-bolt me-2"></i>Quick Actions</h2>
         </div>
-        <div >
+        <div class="erp-quick-list">
             <a href="<?= BASE_URL ?>/admin/land-inventory/leads" class="erp-quick-action">
                 <div class="qa-icon"><i class="fas fa-map-marked-alt"></i></div>
                 <div class="qa-text"><div class="qa-title">Land Inventory</div><div class="qa-desc">Leads, acquisitions & mapping</div></div>
@@ -200,7 +351,7 @@ $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
                 <div class="qa-text"><div class="qa-title">Sales Bookings</div><div class="qa-desc">Bookings, EMI & commissions</div></div>
                 <i class="fas fa-chevron-right qa-arrow"></i>
             </a>
-            <a href="<?= BASE_URL ?>/admin/finance/penalties" class="erp-quick-action" <?php if (($s['emi_overdue_count'] ?? 0) > 0) echo 'class=""'; ?>>
+            <a href="<?= BASE_URL ?>/admin/finance/penalties" class="erp-quick-action<?= (($s['emi_overdue_count'] ?? 0) > 0) ? ' erp-quick-action--alert' : '' ?>">
                 <div class="qa-icon"><i class="fas fa-exclamation-triangle"></i></div>
                 <div class="qa-text"><div class="qa-title">EMI Dunning</div><div class="qa-desc"><?= ($s['emi_overdue_count'] ?? 0) ?> overdue installments</div></div>
                 <i class="fas fa-chevron-right qa-arrow"></i>
@@ -224,16 +375,16 @@ $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
     </div>
 
     <!-- Recent Activity -->
-    <div >
-        <div >
+    <div class="erp-panel">
+        <div class="erp-panel-head">
             <h2 class="fs-5"><i class="fas fa-clock me-2"></i>Recent Activity</h2>
-            <span >Last 10 entries</span>
+            <span class="text-muted small">Last 10 entries</span>
         </div>
-        <div >
+        <div>
             <?php if (empty($recent)): ?>
-                <div >
+                <div class="erp-empty">
                     <i class="fas fa-inbox fa-2x mb-2"></i>
-                    <p >No recent activity found.</p>
+                    <p class="mb-0">No recent activity found.</p>
                 </div>
             <?php else: ?>
                 <?php foreach ($recent as $item): ?>
@@ -245,14 +396,14 @@ $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
                         $st = htmlspecialchars($item['status'] ?? '');
                     ?>
                     <div class="erp-activity-item">
-                        <span class="ai-badge"><?= $src === 'finance' ? 'FIN' : 'OPS' ?></span>
-                        <div >
+                        <span class="ai-badge<?= $src === 'finance' ? ' ai-badge--fin' : '' ?>"><?= $src === 'finance' ? 'FIN' : 'OPS' ?></span>
+                        <div class="flex-grow-1" style="min-width:0">
                             <div class="ai-type"><?= $type ?></div>
                             <div class="ai-desc"><?= $desc ?></div>
                         </div>
                         <div class="ai-date"><?= $date ?></div>
                         <?php if ($st): ?>
-                            <span ><?= $st ?></span>
+                            <span class="ai-status"><?= $st ?></span>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
@@ -262,16 +413,25 @@ $fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
 </div>
 
 <!-- Charts -->
-<div >
+<div class="erp-chart-grid">
     <div class="erp-chart-card">
         <div class="chart-header">
             <h2 class="fs-5"><i class="fas fa-chart-bar me-2"></i>Cash Flow (Last 7 Days)</h2>
+            <div class="chart-summary">
+                <span class="chip">In <?= $fmt($cashReceiptsTotal) ?></span>
+                <span class="chip">Out <?= $fmt($cashPaymentsTotal) ?></span>
+                <a class="chart-link" href="<?= BASE_URL ?>/admin/finance/cash-book">Cash book <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
         </div>
         <div class="chart-body"><canvas id="cashFlowChart"></canvas></div>
     </div>
     <div class="erp-chart-card">
         <div class="chart-header">
             <h2 class="fs-5"><i class="fas fa-chart-pie me-2"></i>Lead Pipeline</h2>
+            <div class="chart-summary">
+                <span class="chip">Total <?= (int)$pipelineTotal ?> leads</span>
+                <a class="chart-link" href="<?= BASE_URL ?>/admin/leads">Open leads <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
         </div>
         <div class="chart-body"><canvas id="leadPipelineChart"></canvas></div>
     </div>
@@ -288,11 +448,11 @@ if (($s['dept_high_priority'] ?? 0) > 0) $alerts[] = ['warning', '<strong>High-P
 if (($s['dept_overdue'] ?? 0) > 0) $alerts[] = ['error', '<strong>Overdue Requests:</strong> ' . (int)$s['dept_overdue'] . ' department requests are overdue.', BASE_URL . '/admin/department-requests'];
 ?>
 <?php if (!empty($alerts)): ?>
-<div >
+<div class="erp-system-alerts">
     <?php foreach ($alerts as [$type, $msg, $url]): ?>
-        <div >
-            <span ><?= $msg ?></span>
-            <a href="<?= $url ?>" class="ms-2 text-decoration-underline" >View <i class="fas fa-arrow-right ms-1"></i></a>
+        <div class="erp-system-alert erp-system-alert--<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>">
+            <span><?= $msg ?></span>
+            <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-underline">View <i class="fas fa-arrow-right ms-1"></i></a>
         </div>
     <?php endforeach; ?>
 </div>
@@ -336,11 +496,11 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     } else {
-        document.getElementById('leadPipelineChart').parentElement.innerHTML = '<div ><i class="fas fa-chart-pie me-2"></i>No pipeline data available</div>';
+        document.getElementById('leadPipelineChart').parentElement.innerHTML = '<div class="erp-empty"><i class="fas fa-chart-pie me-2"></i>No pipeline data available</div>';
     }
     var cashDataLen = <?= count($cashFlow) ?>;
     if (cashDataLen === 0) {
-        document.getElementById('cashFlowChart').parentElement.innerHTML = '<div ><i class="fas fa-chart-line me-2"></i>No recent cash activity</div>';
+        document.getElementById('cashFlowChart').parentElement.innerHTML = '<div class="erp-empty"><i class="fas fa-chart-line me-2"></i>No recent cash activity</div>';
     }
 });
 </script>
