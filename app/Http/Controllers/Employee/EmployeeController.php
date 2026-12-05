@@ -287,6 +287,7 @@ class EmployeeController extends BaseController
                 'employee/it_dashboard'                => '/employee/it-dashboard',
                 'employee/ops_dashboard'               => '/employee/ops-dashboard',
                 'employee/sales_dashboard'             => '/employee/sales-dashboard',
+                'employee/construction_dashboard'      => '/employee/construction-dashboard',
             ];
 
             return $viewRoutes[$mapping['dashboard_view']] ?? null;

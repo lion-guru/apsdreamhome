@@ -101,6 +101,9 @@ class RBACManager
     const ROLE_PREMIUM_CUSTOMER = 'premium_customer';
     const ROLE_VERIFIED_CUSTOMER = 'verified_customer';
     const ROLE_GUEST_CUSTOMER = 'guest_customer';
+    const ROLE_FARMER = 'farmer';
+    const ROLE_BUILDER = 'builder';
+    const ROLE_INVESTOR = 'investor';
 
     // ============================================
     // LEAD LEVEL
@@ -319,12 +322,15 @@ class RBACManager
         'senior_agent' => ['name' => 'Senior Agent', 'level' => 10, 'category' => 'Agent'],
         'agent' => ['name' => 'Agent', 'level' => 10, 'category' => 'Agent'],
         'franchise_owner' => ['name' => 'Franchise Owner', 'level' => 9, 'category' => 'Franchise'],
+        'builder' => ['name' => 'Builder', 'level' => 10, 'category' => 'Agent'],
 
         // Customer Level
         'customer' => ['name' => 'Customer', 'level' => 11, 'category' => 'Customer'],
         'premium_customer' => ['name' => 'Premium Customer', 'level' => 11, 'category' => 'Customer'],
         'verified_customer' => ['name' => 'Verified Customer', 'level' => 11, 'category' => 'Customer'],
         'guest_customer' => ['name' => 'Guest Customer', 'level' => 11, 'category' => 'Customer'],
+        'farmer' => ['name' => 'Farmer', 'level' => 11, 'category' => 'Customer'],
+        'investor' => ['name' => 'Investor', 'level' => 11, 'category' => 'Customer'],
 
         // Lead Level
         'hot_lead' => ['name' => 'Hot Lead', 'level' => 12, 'category' => 'Lead'],

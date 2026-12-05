@@ -1507,6 +1507,7 @@ $router->get('/employee/finance-dashboard', 'Employee\\EmployeeDashboardControll
 $router->get('/employee/it-dashboard', 'Employee\\EmployeeDashboardController@itDashboard');
 $router->get('/employee/ops-dashboard', 'Employee\\EmployeeDashboardController@opsDashboard');
 $router->get('/employee/sales-dashboard', 'Employee\\EmployeeDashboardController@salesDashboard');
+$router->get('/employee/construction-dashboard', 'Employee\\EmployeeDashboardController@constructionDashboard');
 $router->post('/employee/dashboard/update-task-status', 'Employee\\EmployeeDashboardController@updateTaskStatus');
 
 

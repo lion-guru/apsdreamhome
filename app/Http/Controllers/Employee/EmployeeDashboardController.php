@@ -788,4 +788,21 @@ class EmployeeDashboardController extends BaseController
         } catch (\Throwable $e) { error_log('Sales dashboard error: ' . $e->getMessage()); $totalSales = $activeDeals = $pendingFollowups = $conversionRate = 0; $deals = $salesByColony = []; }
         $this->render('employee/sales_dashboard', compact('totalSales', 'activeDeals', 'pendingFollowups', 'conversionRate', 'deals', 'salesByColony'));
     }
+
+    /**
+     * Construction Dashboard
+     */
+    public function constructionDashboard()
+    {
+        if (!$this->employeeId) { $this->redirect('/employee/login'); return; }
+        try {
+            $activeProjects  = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM projects WHERE status = 'active'")['c'] ?? 0);
+            $totalProjects   = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM projects")['c'] ?? 0);
+            $pendingApprovals = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM daily_operations_log WHERE status = 'pending'")['c'] ?? 0);
+            $siteVisitsToday = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM visits WHERE DATE(visit_date) = CURDATE()")['c'] ?? 0);
+            $recentProjects  = $this->db->fetchAll("SELECT name, status, created_at FROM projects ORDER BY created_at DESC LIMIT 5");
+            $projectStatus   = $this->db->fetchAll("SELECT name as label, status, COUNT(*) as count FROM projects GROUP BY status LIMIT 5");
+        } catch (\Throwable $e) { error_log('Construction dashboard error: ' . $e->getMessage()); $activeProjects = $totalProjects = $pendingApprovals = $siteVisitsToday = 0; $recentProjects = $projectStatus = []; }
+        $this->render('employee/construction_dashboard', compact('activeProjects', 'totalProjects', 'pendingApprovals', 'siteVisitsToday', 'recentProjects', 'projectStatus'));
+    }
 }

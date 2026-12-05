@@ -109,7 +109,7 @@ $router->get('/employee/reports', 'Employee\\EmployeeController@reporting');
 $router->get('/employee/deals', 'Employee\\EmployeeController@salesDashboard');
 $router->get('/employee/employees', 'Employee\\HRManagerController@dashboard');
 $router->get('/employee/infrastructure', 'Employee\\EmployeeController@opsDashboard');
-$router->get('/employee/construction-dashboard', 'Employee\\CAController@dashboard');
+$router->get('/employee/construction-dashboard', 'Employee\\EmployeeDashboardController@constructionDashboard');
 $router->get('/employee/projects', 'Employee\\LandManagerController@dashboard');
 $router->get('/employee/quality', 'Employee\\EmployeeSelfServiceController@index');
 $router->get('/employee/campaigns', 'Employee\\EmployeeController@marketingDashboard');

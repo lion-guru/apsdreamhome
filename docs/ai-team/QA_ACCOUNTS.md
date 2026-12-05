@@ -39,7 +39,9 @@ The `?test_login=` bypass is dev-only: disabled when `APP_ENV=production`
 One account per login-capable RBAC role that had none (42 roles) plus the three
 customer tiers (premium/verified/guest_customer, after appending them to the
 `users.role` ENUM), the super_admin QA account (id 129272), and land_manager
-(id 129309, `land_manager` appended to the ENUM the same day).
+(id 129309, `land_manager` appended to the ENUM the same day), plus
+farmer/builder/investor (ids 129328–129330; RBAC constants + metadata added
+2026-12-05 — farmer portal dispatch was already live in AuthSessionTrait).
 Emails: `<role with dots>@apsdreamhome.com`
 (e.g. `sales.manager@apsdreamhome.com`). Passwords use the same standard QA
 password as the seeded accounts (see the PASSWORD CHECK section of
