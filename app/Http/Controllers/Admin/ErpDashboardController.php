@@ -405,7 +405,7 @@ class ErpDashboardController extends AdminController
         try {
             [$sSql, $sParams] = $this->tCond('s');
             $rows = $this->db->fetchAll("
-                SELECT s.installment_no, s.due_date, s.amount, s.paid_amount, s.status,
+                SELECT s.id AS schedule_id, s.installment_no, s.due_date, s.amount, s.paid_amount, s.status,
                         b.booking_number, p.plot_number, c.name AS colony_name,
                         COALESCE(u1.name, u2.name, 'Customer') AS customer_name,
                         COALESCE(u1.phone, u2.phone, '') AS customer_phone
@@ -445,6 +445,7 @@ class ErpDashboardController extends AdminController
     public function sendEmiReminder()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $input = method_exists($this, 'getPostInput') ? $this->getPostInput() : $_POST;
         $scheduleId = (int)($input['schedule_id'] ?? 0);
         if ($scheduleId <= 0) {

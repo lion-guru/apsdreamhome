@@ -160,7 +160,27 @@ class AdminController extends BaseController
         $this->requireAdmin();
 
         $stats = [];
-        [$tidSql, $tidParams] = $this->tenantWhere();
+        // Superadmin tenant preview: ?tenant=N (own tenant 1 session only)
+        $actualTenantId = $this->tenantId();
+        $previewTenantId = 0;
+        if ($actualTenantId === 1 && isset($_GET['tenant'])) {
+            $pt = (int)$_GET['tenant'];
+            if ($pt > 1) $previewTenantId = $pt;
+        }
+        [$tidSql, $tidParams] = $previewTenantId > 0
+            ? [' AND tenant_id = ?', [$previewTenantId]]
+            : $this->tenantWhere();
+        $effectiveTenantId = $previewTenantId > 0 ? $previewTenantId : $actualTenantId;
+        $tenantOptions = [];
+        if ($actualTenantId === 1) {
+            try {
+                $tenantOptions = $this->db->fetchAll("SELECT id, name FROM tenants WHERE id > 1 ORDER BY name") ?: [];
+            } catch (\Throwable $e) { $tenantOptions = []; }
+        }
+        // Cash-flow range whitelist (7/30/90 days)
+        $cashRangeDays = (int)($_GET['range'] ?? 7);
+        if (!in_array($cashRangeDays, [7, 30, 90], true)) $cashRangeDays = 7;
+        $cashIntervalDays = $cashRangeDays - 1;
 
         // System Overview Stats
         try {
@@ -285,7 +305,7 @@ class AdminController extends BaseController
             ", $tidParams) ?? [];
         } catch (\Throwable $e) { $recentActivity = []; }
 
-        // Cash flow chart data (last 7 days from daily_cash_book; receipts vs payments)
+        // Cash flow chart data (last N days from daily_cash_book; receipts vs payments)
         $cashFlowChart = [];
         try {
             $cashFlowChart = $this->db->fetchAll("
@@ -293,7 +313,7 @@ class AdminController extends BaseController
                        COALESCE(SUM(CASE WHEN transaction_type = 'receipt' THEN amount ELSE 0 END), 0) AS receipts,
                        COALESCE(SUM(CASE WHEN transaction_type = 'payment' THEN amount ELSE 0 END), 0) AS payments
                 FROM daily_cash_book
-                WHERE DATE(transaction_date) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+                WHERE DATE(transaction_date) >= DATE_SUB(CURDATE(), INTERVAL {$cashIntervalDays} DAY)
                   {$tidSql}
                 GROUP BY DATE(transaction_date)
                 ORDER BY transaction_date ASC
@@ -312,6 +332,58 @@ class AdminController extends BaseController
                 ORDER BY cnt DESC
             ", $tidParams) ?? [];
         } catch (\Throwable $e) { $leadPipelineChart = []; }
+
+        // Colony summary (available plots, bookings, value, collected)
+        $colonySummary = [];
+        try {
+            $cParams = [];
+            $pSql = ''; $bSql = ''; $rSql = ''; $cSql = '';
+            if ($tidParams) {
+                $pSql = ' AND p.tenant_id = ?'; $cParams[] = $tidParams[0];
+                $bSql = ' AND pb.tenant_id = ?'; $cParams[] = $tidParams[0];
+                $rSql = ' AND r.tenant_id = ?'; $cParams[] = $tidParams[0];
+                $cSql = ' AND c.tenant_id = ?'; $cParams[] = $tidParams[0];
+            }
+            $colonySummary = $this->db->fetchAll("
+                SELECT c.id, c.name, c.location,
+                       COALESCE(pa.total_plots, 0) AS total_plots,
+                       COALESCE(pa.available_plots, 0) AS available_plots,
+                       COALESCE(bk.bookings, 0) AS bookings,
+                       COALESCE(bk.booking_value, 0) AS booking_value,
+                       COALESCE(rc.collected, 0) AS collected
+                FROM colonies c
+                LEFT JOIN (
+                    SELECT colony_id, COUNT(*) AS total_plots,
+                           SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) AS available_plots
+                    FROM plots p
+                    WHERE p.colony_id IS NOT NULL{$pSql}
+                    GROUP BY colony_id
+                ) pa ON pa.colony_id = c.id
+                LEFT JOIN (
+                    SELECT colony_id, COUNT(*) AS bookings,
+                           COALESCE(SUM(total_plot_value), 0) AS booking_value
+                    FROM plot_bookings pb
+                    WHERE pb.colony_id IS NOT NULL
+                      AND pb.status NOT IN ('cancelled','transferred'){$bSql}
+                    GROUP BY colony_id
+                ) bk ON bk.colony_id = c.id
+                LEFT JOIN (
+                    SELECT COALESCE(b2.colony_id, pb2.colony_id, p2.colony_id) AS cid,
+                           COALESCE(SUM(r.amount), 0) AS collected
+                    FROM booking_payment_receipts r
+                    LEFT JOIN bookings b2 ON b2.id = r.booking_id
+                    LEFT JOIN plot_bookings pb2 ON pb2.id = r.booking_id
+                    LEFT JOIN plots p2 ON (p2.id = b2.plot_id OR p2.id = pb2.plot_id)
+                    WHERE r.status = 'cleared'{$rSql}
+                    GROUP BY cid
+                ) rc ON rc.cid = c.id
+                WHERE 1 = 1{$cSql}
+                ORDER BY c.name
+            ", $cParams) ?: [];
+        } catch (\Throwable $e) {
+            error_log('AdminController::erpOverview colony summary: ' . $e->getMessage());
+            $colonySummary = [];
+        }
 
         // Department Requests stats
         try {
@@ -346,7 +418,11 @@ class AdminController extends BaseController
             'lead_pipeline_chart' => $leadPipelineChart,
             'department_requests' => $stats['dept_by_department'],
             'updated_at' => date('d M Y, h:i A'),
-            'tenant_id' => $this->tenantId(),
+            'tenant_id' => (int)$effectiveTenantId,
+            'tenant_preview' => (int)$previewTenantId,
+            'tenants' => $tenantOptions,
+            'cash_range_days' => (int)$cashRangeDays,
+            'colony_summary' => $colonySummary,
         ]);
     }
 

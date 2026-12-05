@@ -8,6 +8,7 @@ $summary = $summary ?? ['due' => 0, 'collected' => 0, 'outstanding' => 0, 'count
 $base = defined('BASE_URL') ? BASE_URL : '';
 ?>
 <div class="container-fluid py-4">
+    <input type="hidden" id="erpCsrfToken" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h4 class="mb-0"><i class="fas fa-file-invoice-dollar me-2"></i>Monthly Collection Sheet</h4>
         <div class="d-flex gap-2 align-items-center">
@@ -51,7 +52,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead class="table-light">
-                            <tr><th scope="col">#</th><th scope="col">Booking</th><th scope="col">Plot</th><th scope="col">Customer</th><th scope="col">Due Date</th><th scope="col" class="text-end">Due</th><th scope="col" class="text-end">Paid</th><th scope="col" class="text-end">Outstanding</th><th scope="col">Status</th></tr>
+                            <tr><th scope="col">#</th><th scope="col">Booking</th><th scope="col">Plot</th><th scope="col">Customer</th><th scope="col">Due Date</th><th scope="col" class="text-end">Due</th><th scope="col" class="text-end">Paid</th><th scope="col" class="text-end">Outstanding</th><th scope="col">Status</th><th scope="col">Action</th></tr>
                         </thead>
                         <tbody>
                             <?php foreach ($rows as $r):
@@ -66,6 +67,11 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                 <td class="text-end text-success">Rs.<?= number_format((float)($r['paid_amount'] ?? 0)) ?></td>
                                 <td class="text-end <?= $out > 0 ? 'text-danger fw-bold' : '' ?>">Rs.<?= number_format($out) ?></td>
                                 <td><span class="badge bg-<?= ($r['status'] ?? '') === 'paid' ? 'success' : 'warning' ?>"><?= htmlspecialchars($r['status'] ?? '') ?></span></td>
+                                <td>
+                                    <?php if ($out > 0 && (($r['status'] ?? '') !== 'paid')): ?>
+                                    <button type="button" class="btn btn-sm btn-outline-success erp-remind-btn" data-schedule-id="<?= (int)($r['schedule_id'] ?? 0) ?>"><i class="fas fa-paper-plane me-1"></i>WhatsApp</button>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -75,3 +81,37 @@ $base = defined('BASE_URL') ? BASE_URL : '';
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var csrf = document.getElementById('erpCsrfToken');
+    document.querySelectorAll('.erp-remind-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var sid = btn.getAttribute('data-schedule-id');
+            if (!sid || sid === '0') return;
+            if (!window.confirm('Send WhatsApp EMI reminder to this customer?')) return;
+            btn.disabled = true;
+            var fd = new FormData();
+            fd.append('schedule_id', sid);
+            if (csrf) fd.append('csrf_token', csrf.value);
+            fetch('<?= BASE_URL ?>/admin/erp/send-emi-reminder', { method: 'POST', body: fd, credentials: 'same-origin' })
+                .then(function(r) { return r.json(); })
+                .then(function(res) {
+                    if (res && res.success && res.whatsapp_url) {
+                        var a = document.createElement('a');
+                        a.href = res.whatsapp_url;
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        a.className = 'btn btn-sm btn-success';
+                        a.title = res.api_status || '';
+                        a.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Open chat';
+                        btn.replaceWith(a);
+                    } else {
+                        btn.disabled = false;
+                        window.alert('Reminder failed: ' + ((res && res.error) ? res.error : 'unknown error'));
+                    }
+                })
+                .catch(function() { btn.disabled = false; window.alert('Reminder request failed. Please try again.'); });
+        });
+    });
+});
+</script>
