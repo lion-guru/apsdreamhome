@@ -4,7 +4,23 @@ $recent = $recent_activity ?? [];
 $cashFlow = $cash_flow_chart ?? [];
 $pipeline = $lead_pipeline_chart ?? [];
 $updated = $updated_at ?? date('d M Y, h:i A');
-$fmt = fn($v) => '₹' . number_format((float)$v, 0, '.', ',');
+$fmt = function ($v) {
+    $n = (int) round((float)$v);
+    $neg = $n < 0;
+    $s = (string) abs($n);
+    if (strlen($s) <= 3) {
+        $g = $s;
+    } else {
+        $last3 = substr($s, -3);
+        $rest = substr($s, 0, -3);
+        $parts = [];
+        while (strlen($rest) > 2) { array_unshift($parts, substr($rest, -2)); $rest = substr($rest, 0, -2); }
+        if ($rest !== '') array_unshift($parts, $rest);
+        $g = implode(',', $parts) . ',' . $last3;
+    }
+    return ($neg ? '-' : '') . '₹' . $g;
+};
+$tenantId = (int)($tenant_id ?? 1);
 $cashReceiptsTotal = array_sum(array_column($cashFlow, 'receipts'));
 $cashPaymentsTotal = array_sum(array_column($cashFlow, 'payments'));
 $todayNet = (float)($s['money_today_collections'] ?? 0) - (float)($s['money_today_payments'] ?? 0);
@@ -18,8 +34,8 @@ $pipelineTotal = array_sum(array_column($pipeline, 'cnt'));
 .erp-modern-header h1{margin:0;font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:-0.3px}
 .erp-modern-header p{margin:4px 0 0;font-size:0.85rem;color:rgba(255,255,255,0.7)}
 .erp-modern-header .hdr-actions{display:flex;gap:10px;flex-wrap:wrap}
-.erp-modern-header .hdr-actions a{padding:8px 18px;border-radius:10px;font-size:0.82rem;font-weight:600;text-decoration:none;transition:all 0.2s;border:1px solid rgba(255,255,255,0.2);color:#fff;background:rgba(255,255,255,0.1);backdrop-filter:blur(8px)}
-.erp-modern-header .hdr-actions a:hover{background:rgba(255,255,255,0.2);transform:translateY(-1px)}
+.erp-modern-header .hdr-actions a,.erp-modern-header .hdr-actions button,.erp-modern-header .hdr-actions label{padding:8px 18px;border-radius:10px;font-size:0.82rem;font-weight:600;text-decoration:none;transition:all 0.2s;border:1px solid rgba(255,255,255,0.2);color:#fff;background:rgba(255,255,255,0.1);backdrop-filter:blur(8px)}
+.erp-modern-header .hdr-actions a:hover,.erp-modern-header .hdr-actions button:hover,.erp-modern-header .hdr-actions label:hover{background:rgba(255,255,255,0.2);transform:translateY(-1px)}
 
 .erp-module-card{background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 2px 12px rgba(0,0,0,0.04);border:none;position:relative;overflow:hidden;transition:all 0.3s ease}
 .erp-module-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,0.08)}
@@ -133,6 +149,22 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
 .erp-system-alert--error{background:#fef2f2;border-color:#fecaca;color:#991b1b}
 .erp-system-alert a{font-weight:700;color:inherit;white-space:nowrap}
 
+.erp-module-card .mc-val--alert{color:#dc2626}
+.erp-tenant-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:999px;padding:2px 10px;font-size:0.7rem;font-weight:700;margin-left:8px;vertical-align:middle}
+.erp-nav-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.erp-nav-chips a{font-size:0.72rem;font-weight:600;color:rgba(255,255,255,0.85);text-decoration:none;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);border-radius:999px;padding:4px 12px;transition:all 0.2s}
+.erp-nav-chips a:hover{background:rgba(255,255,255,0.14);color:#fff}
+.erp-alerts-ok{display:flex;align-items:center;gap:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:14px;padding:16px 20px;margin-bottom:24px;font-weight:600;font-size:0.88rem}
+.erp-alerts-ok a{margin-left:auto;color:#047857;font-weight:700;white-space:nowrap}
+.erp-auto-chip{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.erp-auto-chip input{accent-color:#14b8a6}
+.erp-module-card:focus-visible,.erp-tool:focus-visible,.erp-quick-action:focus-visible,.erp-ops-item:focus-visible,.erp-modern-header .hdr-actions a:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
+#erp-modules,#erp-tools,#erp-alerts,#erp-activity,#erp-charts{scroll-margin-top:16px}
+@media print{
+.erp-modern-header .hdr-actions,.erp-nav-chips,.erp-quick-action .qa-arrow{display:none!important}
+.erp-module-card,.erp-panel,.erp-chart-card,.erp-ops-item,.erp-tool{box-shadow:none!important}
+}
+
 @media(max-width:1199px){
 .erp-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .erp-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -162,8 +194,15 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
 <div class="erp-modern-header">
     <div class="hdr-content">
         <div>
-            <h1><i class="fas fa-cogs me-2"></i>ERP Overview</h1>
+            <h1><i class="fas fa-cogs me-2"></i>ERP Overview<?php if ($tenantId > 1): ?><span class="erp-tenant-chip"><i class="fas fa-shield-alt"></i> Tenant #<?= (int)$tenantId ?> view</span><?php endif; ?></h1>
             <p>Last updated: <?= htmlspecialchars($updated ?? '') ?></p>
+            <nav class="erp-nav-chips" aria-label="Page sections">
+                <a href="#erp-modules">Modules</a>
+                <a href="#erp-tools">ERP Tools</a>
+                <a href="#erp-alerts">Alerts</a>
+                <a href="#erp-activity">Activity</a>
+                <a href="#erp-charts">Charts</a>
+            </nav>
         </div>
         <div class="hdr-actions">
             <a href="<?= BASE_URL ?>/admin/sales/dashboard"><i class="fas fa-chart-line me-1"></i> Sales</a>
@@ -171,12 +210,14 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
             <a href="<?= BASE_URL ?>/admin/mlm/commissions"><i class="fas fa-sitemap me-1"></i> MLM</a>
             <a href="<?= BASE_URL ?>/admin/erp/collection-sheet"><i class="fas fa-file-invoice me-1"></i> Collection Sheet</a>
             <a href="<?= BASE_URL ?>/admin/erp"><i class="fas fa-sync-alt me-1"></i> Refresh</a>
+            <button type="button" onclick="window.print()"><i class="fas fa-print me-1"></i> Print</button>
+            <label class="erp-auto-chip" title="Reload this page every 60 seconds"><input type="checkbox" id="erpAutoRefresh"> Auto-refresh <span id="erpAutoCountdown"></span></label>
         </div>
     </div>
 </div>
 
 <!-- Module KPI Cards -->
-<div class="erp-kpi-grid">
+<div class="erp-kpi-grid" id="erp-modules">
     <a href="<?= BASE_URL ?>/admin/erp/inventory" class="erp-module-card mc-land scroll-reveal">
         <div class="mc-top">
             <div class="mc-icon icon-land"><i class="fas fa-map-marked-alt"></i></div>
@@ -220,7 +261,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
         </div>
         <div class="mc-stats">
             <div><div class="mc-val"><?= (int)($s['mlm_commissions_paid'] ?? 0) ?></div><div class="mc-lbl">Paid (MTD)</div></div>
-            <div><div class="mc-val"><?= (int)($s['mlm_pending_payouts'] ?? 0) ?></div><div class="mc-lbl">Pending</div></div>
+            <div><div class="mc-val<?= (($s['mlm_pending_payouts'] ?? 0) > 0) ? ' mc-val--alert' : '' ?>"><?= (int)($s['mlm_pending_payouts'] ?? 0) ?></div><div class="mc-lbl">Pending</div></div>
         </div>
         <div class="mc-open"><span>Open commissions</span><i class="fas fa-arrow-right"></i></div>
     </a>
@@ -271,7 +312,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
 </div>
 
 <!-- ERP Tools -->
-<div class="erp-tools">
+<div class="erp-tools" id="erp-tools">
     <h2 class="erp-section-title"><i class="fas fa-toolbox me-2"></i>ERP Tools</h2>
     <div class="erp-tools-grid">
         <a class="erp-tool" href="<?= BASE_URL ?>/admin/erp/inventory">
@@ -297,7 +338,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
 
 <!-- EMI Dunning Alerts -->
 <?php if (($s['emi_overdue_count'] ?? 0) > 0): ?>
-<div class="erp-alert-row">
+<div class="erp-alert-row" id="erp-alerts">
     <div class="erp-alert-card erp-alert-card--danger">
         <div class="alert-icon"><i class="fas fa-exclamation-circle"></i></div>
         <div class="alert-content">
@@ -330,6 +371,12 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
         </div>
         <a href="<?= BASE_URL ?>/admin/erp/defaulters" class="alert-link">Defaulters <i class="fas fa-arrow-right ms-1"></i></a>
     </div>
+</div>
+<?php else: ?>
+<div class="erp-alerts-ok" id="erp-alerts">
+    <i class="fas fa-check-circle"></i>
+    <span>No overdue installments — EMI book is clean.</span>
+    <a href="<?= BASE_URL ?>/admin/erp/collection-sheet">Collection sheet <i class="fas fa-arrow-right ms-1"></i></a>
 </div>
 <?php endif; ?>
 
@@ -375,7 +422,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
     </div>
 
     <!-- Recent Activity -->
-    <div class="erp-panel">
+    <div class="erp-panel" id="erp-activity">
         <div class="erp-panel-head">
             <h2 class="fs-5"><i class="fas fa-clock me-2"></i>Recent Activity</h2>
             <span class="text-muted small">Last 10 entries</span>
@@ -392,6 +439,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
                         $src = $item['source'] ?? 'operation';
                         $type = ucfirst(htmlspecialchars($item['type'] ?? '-'));
                         $desc = htmlspecialchars($item['description'] ?? '-');
+                        $descTitle = htmlspecialchars($item['description'] ?? '-', ENT_QUOTES, 'UTF-8');
                         $date = htmlspecialchars($item['activity_date'] ?? '');
                         $st = htmlspecialchars($item['status'] ?? '');
                     ?>
@@ -399,7 +447,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
                         <span class="ai-badge<?= $src === 'finance' ? ' ai-badge--fin' : '' ?>"><?= $src === 'finance' ? 'FIN' : 'OPS' ?></span>
                         <div class="flex-grow-1" style="min-width:0">
                             <div class="ai-type"><?= $type ?></div>
-                            <div class="ai-desc"><?= $desc ?></div>
+                            <div class="ai-desc" title="<?= $descTitle ?>"><?= $desc ?></div>
                         </div>
                         <div class="ai-date"><?= $date ?></div>
                         <?php if ($st): ?>
@@ -413,7 +461,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
 </div>
 
 <!-- Charts -->
-<div class="erp-chart-grid">
+<div class="erp-chart-grid" id="erp-charts">
     <div class="erp-chart-card">
         <div class="chart-header">
             <h2 class="fs-5"><i class="fas fa-chart-bar me-2"></i>Cash Flow (Last 7 Days)</h2>
@@ -478,7 +526,7 @@ document.addEventListener('DOMContentLoaded', function() {
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 16, font: { size: 12 } } } },
-                scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: function(v) { return '₹' + v.toLocaleString(); }, font: { size: 11 } } }, x: { grid: { display: false }, ticks: { font: { size: 11 } } } }
+                scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: function(v) { return '₹' + v.toLocaleString('en-IN'); }, font: { size: 11 } } }, x: { grid: { display: false }, ticks: { font: { size: 11 } } } }
             }
         });
     }
@@ -486,6 +534,26 @@ document.addEventListener('DOMContentLoaded', function() {
     var pipeLabels = pipeData.map(function(r) { return r.status || 'Unknown'; });
     var pipeValues = pipeData.map(function(r) { return parseInt(r.cnt || 0); });
     var pipeColors = ['#3b82f6','#10b981','#f59e0b','#ef4444','#14b8a6','#06b6d4','#ec4899','#84cc16'];
+    var erpCenterText = {
+        id: 'erpCenterText',
+        afterDraw: function(chart) {
+            var area = chart.chartArea;
+            if (!area) return;
+            var ctx = chart.ctx;
+            var total = pipeValues.reduce(function(a, b) { return a + b; }, 0);
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '800 22px sans-serif';
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText(total, (area.left + area.right) / 2, (area.top + area.bottom) / 2 - 8);
+            ctx.font = '600 11px sans-serif';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('total leads', (area.left + area.right) / 2, (area.top + area.bottom) / 2 + 14);
+            ctx.restore();
+        }
+    };
+    if (typeof Chart !== 'undefined' && Chart.register) { Chart.register(erpCenterText); }
     if (pipeLabels.length > 0) {
         new Chart(document.getElementById('leadPipelineChart'), {
             type: 'doughnut',
@@ -501,6 +569,33 @@ document.addEventListener('DOMContentLoaded', function() {
     var cashDataLen = <?= count($cashFlow) ?>;
     if (cashDataLen === 0) {
         document.getElementById('cashFlowChart').parentElement.innerHTML = '<div class="erp-empty"><i class="fas fa-chart-line me-2"></i>No recent cash activity</div>';
+    }
+    // Auto-refresh (opt-in, remembers choice; default off)
+    var autoToggle = document.getElementById('erpAutoRefresh');
+    var autoCountdown = document.getElementById('erpAutoCountdown');
+    var autoTimer = null;
+    var autoLeft = 60;
+    function autoRender() { if (autoCountdown) autoCountdown.textContent = '(' + autoLeft + 's)'; }
+    function autoStart() {
+        if (autoTimer) return;
+        autoLeft = 60;
+        autoRender();
+        autoTimer = setInterval(function() {
+            autoLeft--;
+            if (autoLeft <= 0) { window.location.reload(); return; }
+            autoRender();
+        }, 1000);
+    }
+    function autoStop() {
+        if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+        if (autoCountdown) autoCountdown.textContent = '';
+    }
+    if (autoToggle) {
+        try { if (window.localStorage.getItem('erpAutoRefresh') === '1') { autoToggle.checked = true; autoStart(); } } catch (e) {}
+        autoToggle.addEventListener('change', function() {
+            try { window.localStorage.setItem('erpAutoRefresh', autoToggle.checked ? '1' : '0'); } catch (e) {}
+            if (autoToggle.checked) { autoStart(); } else { autoStop(); }
+        });
     }
 });
 </script>

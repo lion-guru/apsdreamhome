@@ -346,6 +346,7 @@ class AdminController extends BaseController
             'lead_pipeline_chart' => $leadPipelineChart,
             'department_requests' => $stats['dept_by_department'],
             'updated_at' => date('d M Y, h:i A'),
+            'tenant_id' => $this->tenantId(),
         ]);
     }
 
