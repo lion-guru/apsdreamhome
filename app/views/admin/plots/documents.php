@@ -113,8 +113,15 @@ $plotId = $plot['id'] ?? 0;
                                 <td><span class="badge bg-<?= $badge ?>"><?= htmlspecialchars(ucfirst($d['status'] ?? 'pending')) ?></span></td>
                                 <td><?= htmlspecialchars($d['created_at'] ?? '-') ?></td>
                                 <td>
-                                    <?php if (!empty($d['file_path']) || !empty($d['file_url'])): ?>
-                                        <a href="<?= htmlspecialchars($d['file_url'] ?: ($base . '/' . ltrim($d['file_path'], '/')) ) ?>" target="_blank" rel="noopener"><i class="fas fa-file-download"></i> View</a>
+                                    <?php
+                                    $docRoot = defined('APS_ROOT') ? APS_ROOT : dirname(__DIR__, 4);
+                                    $localFile = !empty($d['file_path']) ? $docRoot . '/' . ltrim((string)$d['file_path'], '/') : '';
+                                    $hasFile = !empty($d['file_url']) || ($localFile !== '' && is_file($localFile));
+                                    ?>
+                                    <?php if ($hasFile): ?>
+                                        <a href="<?= htmlspecialchars($d['file_url'] ?: ($base . '/' . ltrim((string)$d['file_path'], '/'))) ?>" target="_blank" rel="noopener"><i class="fas fa-file-download"></i> View</a>
+                                    <?php elseif (!empty($d['file_path'])): ?>
+                                        <span class="badge bg-secondary" title="Record exists but file is missing on disk">File pending</span>
                                     <?php else: ?><span class="text-muted">—</span><?php endif; ?>
                                 </td>
                             </tr>

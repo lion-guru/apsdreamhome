@@ -917,7 +917,6 @@ $router->get('/user/bookings',           'Front\\UserController@myBookings');
 $router->get('/user/emi-tracker',        'Front\\UserController@emiTracker');
 $router->get('/user/payment-history',    'Front\\UserController@paymentHistory');
 $router->get('/user/site-visits',        'Front\\UserController@mySiteVisits');
-$router->get('/user/passbook',           'App\\Http\\Controllers\\Front\\CustomerPassbookController@passbook');
 $router->post('/user/tickets',           'Front\\UserController@createTicket');
 
 // Customer Portal Redirects (/customer/* -> /user/* canonical)
@@ -1539,8 +1538,6 @@ $router->post('/employee/self-service/form16', 'Employee\\EmployeeSelfServiceCon
 $router->get('/employee/self-service/form16/download/{financial_year}', 'Employee\\EmployeeSelfServiceController@downloadForm16');
 
 // Payslips
-$router->get('/employee/self-service/payslips', 'Employee\\EmployeeSelfServiceController@payslips');
-$router->get('/employee/self-service/payslip/download/{id}', 'Employee\\EmployeeSelfServiceController@downloadPayslip');
 
 // Leave Management
 $router->get('/employee/self-service/leave', 'Employee\EmployeeSelfServiceController@leave');
@@ -2037,29 +2034,18 @@ $router->post('/admin/whatsapp/flows/delete/{id}', 'App\\Http\\Controllers\\Admi
 $router->get('/admin/whatsapp/logs', 'App\\Http\\Controllers\\Admin\\WhatsAppFlowController@logs');
 
 // Admin Civil Infrastructure Work Orders & Contractor RA Billing Desk
-$router->get('/admin/work-orders', 'App\\Http\\Controllers\\Admin\\WorkOrderController@index');
-$router->post('/admin/work-orders/store', 'App\\Http\\Controllers\\Admin\\WorkOrderController@store');
-$router->get('/admin/work-orders/{id}', 'App\\Http\\Controllers\\Admin\\WorkOrderController@show');
 $router->post('/admin/work-orders/{id}/bills/store', 'App\\Http\\Controllers\\Admin\\WorkOrderController@billStore');
 $router->post('/admin/work-orders/{id}/bills/{bill_id}/approve', 'App\\Http\\Controllers\\Admin\\WorkOrderController@billApprove');
 $router->post('/admin/work-orders/{id}/bills/{bill_id}/disburse', 'App\\Http\\Controllers\\Admin\\WorkOrderController@billDisburse');
-$router->get('/admin/work-orders/{id}/print', 'App\\Http\\Controllers\\Admin\\WorkOrderController@printOrder');
 
 // Admin SRO Deed Registry Execution Desk
-$router->get('/admin/registry-appointments', 'App\\Http\\Controllers\\Admin\\RegistryAppointmentController@index');
-$router->get('/admin/registry-appointments/{id}', 'App\\Http\\Controllers\\Admin\\RegistryAppointmentController@show');
 $router->post('/admin/registry-appointments/{id}/confirm', 'App\\Http\\Controllers\\Admin\\RegistryAppointmentController@confirmSlot');
 $router->post('/admin/registry-appointments/{id}/complete', 'App\\Http\\Controllers\\Admin\\RegistryAppointmentController@complete');
 $router->get('/admin/registry-appointments/{id}/slip', 'App\\Http\\Controllers\\Admin\\RegistryAppointmentController@slipPrint');
 
 // Admin Plot Demarcation & Boundary Pillars Desk
-$router->get('/admin/plots/demarcation', 'App\\Http\\Controllers\\Admin\\PlotDemarcationController@index');
-$router->post('/admin/plots/demarcation/store', 'App\\Http\\Controllers\\Admin\\PlotDemarcationController@store');
-$router->post('/admin/plots/demarcation/{id}/verify', 'App\\Http\\Controllers\\Admin\\PlotDemarcationController@verify');
-$router->get('/admin/plots/demarcation/{id}/print', 'App\\Http\\Controllers\\Admin\\PlotDemarcationController@printCertificate');
 
 // Admin PM Surya Ghar Green Solar Township Desk
-$router->get('/admin/green-energy/solar', 'App\\Http\\Controllers\\Admin\\SolarDeskController@index');
 $router->post('/admin/green-energy/solar/{id}/update', 'App\\Http\\Controllers\\Admin\\SolarDeskController@update');
 
 // Admin Agreements
@@ -2923,7 +2909,6 @@ $router->post('/admin/team/update/{id}', 'App\\Http\\Controllers\\Admin\\TeamCon
 $router->post('/admin/team/destroy/{id}', 'App\\Http\\Controllers\\Admin\\TeamController@destroy');
 
 // Admin Expenses
-$router->get('/admin/expenses', 'App\\Http\\Controllers\\Admin\\ExpensesController@index');
 $router->get('/admin/expenses/create', 'App\\Http\\Controllers\\Admin\\ExpensesController@create');
 // S801: the create form posts here; handler already exists and reads the same fields.
 $router->post('/admin/expenses/store', 'App\\Http\\Controllers\\Admin\\ExpensesController@store');
@@ -2957,9 +2942,6 @@ $router->post('/admin/performance/{id}/progress', 'App\\Http\\Controllers\\Admin
 $router->get('/admin/performance/stats', 'App\\Http\\Controllers\\Admin\\PerformanceController@stats');
 
 // Payroll Management
-$router->get('/admin/payroll', 'App\\Http\\Controllers\\Admin\\PayrollController@index');
-$router->get('/admin/payroll/create', 'App\\Http\\Controllers\\Admin\\PayrollController@create');
-$router->post('/admin/payroll/store', 'App\\Http\\Controllers\\Admin\\PayrollController@store');
 $router->get('/admin/payroll/{id}', 'App\\Http\\Controllers\\Admin\\PayrollController@show');
 $router->post('/admin/payroll/{id}/calculate', 'App\\Http\\Controllers\\Admin\\PayrollController@calculate');
 $router->post('/admin/payroll/{id}/approve', 'App\\Http\\Controllers\\Admin\\PayrollController@approve');
@@ -3386,8 +3368,6 @@ $router->get('/associate/bonanza-races',
 'App\\Http\\Controllers\\Associate\\BonanzaController@races');
 $router->get('/admin/colonies/{id}/media-hub',
 'App\\Http\\Controllers\\Admin\\ColonyMediaController@index');
-$router->get('/admin/maintenance-dues',
-'App\\Http\\Controllers\\Admin\\MaintenanceDuesController@index');
 $router->post('/admin/maintenance-dues/generate-batch',
 'App\\Http\\Controllers\\Admin\\MaintenanceDuesController@generateBatch');
 $router->post('/admin/maintenance-dues/collect/{id}',
@@ -3694,7 +3674,6 @@ $router->get('/admin/coding-challenges', 'App\\Http\\Controllers\\Admin\\CodingC
 $router->get('/admin/coding-challenges/create', 'App\\Http\\Controllers\\Admin\\CodingChallengeController@create');
 $router->post('/admin/coding-challenges/store', 'App\\Http\\Controllers\\Admin\\CodingChallengeController@store');
 $router->get('/admin/coding-challenges/edit/{id}', 'App\\Http\\Controllers\\Admin\\CodingChallengeController@edit');
-$router->post('/admin/coding-challenges/update/{id}', 'App\\Http\\Controllers\\Admin\\CodingChallengeController@update');
 $router->post('/admin/coding-challenges/delete/{id}', 'App\\Http\\Controllers\\Admin\\CodingChallengeController@destroy');
 
 // ============================================================
@@ -4052,7 +4031,6 @@ $router->get('/admin/documents/upload', 'App\\Http\\Controllers\\Admin\\Document
 $router->post('/admin/documents/store', 'App\\Http\\Controllers\\Admin\\DocumentController@store');
 $router->get('/admin/documents/show/{id}', 'App\\Http\\Controllers\\Admin\\DocumentController@show');
 $router->post('/admin/documents/delete/{id}', 'App\\Http\\Controllers\\Admin\\DocumentController@delete');
-$router->get('/admin/documents/download/{id}', 'App\\Http\\Controllers\\Admin\\DocumentController@download');
 $router->get('/admin/documents/categories', 'App\\Http\\Controllers\\Admin\\DocumentController@categories');
 $router->post('/admin/documents/categories/store', 'App\\Http\\Controllers\\Admin\\DocumentController@storeCategory');
 $router->post('/admin/documents/categories/update/{id}', 'App\\Http\\Controllers\\Admin\\DocumentController@updateCategory');
@@ -6347,8 +6325,6 @@ $router->get('/api/push/vapid-key',     'Api\\PushNotificationController@vapidPu
 $router->get('/admin/service-configs',                  'Admin\\ServiceConfigController@index');
 $router->post('/admin/service-configs/update',          'Admin\\ServiceConfigController@update');
 $router->get('/admin/service-configs/history',                'Admin\\ServiceConfigController@history');
-$router->post('/admin/service-configs/test/{service}',  'Admin\\ServiceConfigController@testConnection');
-$router->post('/admin/service-configs/reset/{service}', 'Admin\\ServiceConfigController@resetService');
 
 // ============================================================
 // DEAD LETTER QUEUE UI (messenger failed messages monitor)
