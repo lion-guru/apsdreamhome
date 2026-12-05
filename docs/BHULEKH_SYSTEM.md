@@ -26,12 +26,16 @@ sab dashboard se manage ho.
   record par save karega (status parsed, verified nahi). Portal slow/down ho to khatauni/naksha
   ki **PDF/photo bhi chalti hai** — wo evidence-only judti hai (status nahi badalta); naam/area
   desk Edit se bharna hoga. (Live status 2026-12-05: upbhulekh.gov.in homepage 200 lekin tehsil
-  API automation par flaky; ekhasra.up.gov.in 200; sahi BhuNaksha URL **upbhunaksha.gov.in/home**
+  API automation par flaky (2026-12-05 ko 4 baar "Failed to fetch Tehsils" — portal side issue
+  lagta hai, retries ke baad bhi); ekhasra.up.gov.in 200; sahi BhuNaksha URL **upbhunaksha.gov.in/home**
   hai — homepage 200/0.8s aata hai lekin browser me `ERR_CERT_DATE_INVALID` deta hai (cert date
   problem) aur page seedha map viewer hai jisme sirf "Plot No.*" search box dikhta hai, koi
-  district/tehsil dropdown nahi. Isliye geographic (naksha) neighbours ka automation abhi
-  phase-2 hai: pehle plot-search ka district-context flow live browser me dekhna hoga.
-  Fetcher context me cert-ignore sirf inhi govt portal pages ke liye lagaya gaya hai.)
+  district/tehsil dropdown nahi. Live plot-search probe (1208) par popup aaya
+  "ROR information not available" aur map blank raha — bina sahi context/login ke adjacent
+  number nahi nikalte. Isliye geographic (naksha) neighbours ka automation abhi phase-2 hai:
+  pehle plot-search ka district-context/login flow live browser me dekhna hoga; tab tak naksha
+  screenshot/PDF manual evidence upload hi rasta hai. Fetcher context me cert-ignore sirf inhi
+  govt portal pages ke liye lagaya gaya hai.)
 
 ## Imandari rules (system me built-in)
 
@@ -84,7 +88,7 @@ tab tak manual HTML upload wala rasta pakka kaam karta hai.
 
 ## Production deploy notes
 
-1. Migrations run karo: `create_bhulekh_system_20261205`, `seed_bhulekh_menu_20261205`, phir
+1. Migrations run karo: `create_bhulekh_system_20261205`, `add_bhulekh_parcel_index_20261205`, `seed_bhulekh_menu_20261205`, phir
    `php scripts/bhulekh_worker.php --seed` (candidates; bina iske desk khaali dikhega).
 2. Auto-fetch ke liye machine par Node ≥18 + Playwright + headed display (ya VNC) chahiye.
    Bina Node ke bhi manual-upload path production par chalega.
