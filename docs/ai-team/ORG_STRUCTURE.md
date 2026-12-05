@@ -20,7 +20,7 @@ departments' pages. See `QA_ACCOUNTS.md` for account ids.
 | 3 | Billing & Accounts (BILL) | finance_head (shared with FIN) | finance_manager, accountant (billing/collections ops) | Admin |
 | 4 | Real Estate Sales (SALES) | sales_director | sales_manager, sales_team_lead, telecalling_lead, telecaller, telecalling_executive | Admin + Employee |
 | 5 | Marketing & Branding (MKTG) | cmo, marketing_director | marketing_manager, content_writer, graphic_designer | Admin + Employee |
-| 6 | Land & Acquisition (LAND) | department_manager (assigned) — **gap: no dedicated land RBAC role** | land designations via employee portal (`employee_land_manager/executive`) | Employee |
+| 6 | Land & Acquisition (LAND) | land_manager | land designations via employee portal (`employee_land_manager/executive`) | Admin + Employee |
 | 7 | Construction & Projects (CONST) | construction_director | project_manager; site engineers/supervisors via designations (`employee_site_engineer`) | Admin + Employee |
 | 8 | Legal & Documentation (LEGAL) | legal_head | legal_advisor; legal executives/compliance via designations (`employee_legal_*`) | Admin + Employee |
 | 9 | Human Resources (HR) | chro, hr_director, hr_head | hr_manager; HR executives/recruiter/payroll via designations (`employee_hr_*`) | Admin + Employee |
@@ -52,9 +52,9 @@ departments' pages. See `QA_ACCOUNTS.md` for account ids.
 
 ## Known gaps / notes
 
-- LAND has no RBAC head role; Land Director/Manager exist only as employee
-  designations (`employee_land_manager`). Add a `land_manager` RBAC role only
-  if Land gets its own admin surface.
+- LAND head: `land_manager` RBAC role added 2026-12-05 (QA account id 129309
+  holds the seat, also `departments.head_user_id` for LAND); employee-portal
+  land designations are unchanged.
 - `departments.head_user_id` assigned 2026-12-05 to each department's QA head
   account (see QA_ACCOUNTS.md); replace with the real person's user id as
   people join.

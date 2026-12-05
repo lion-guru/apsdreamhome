@@ -49,6 +49,7 @@ class RBACManager
     const ROLE_PROPERTY_MANAGER = 'property_manager';
     const ROLE_IT_MANAGER = 'it_manager';
     const ROLE_OPERATIONS_MANAGER = 'operations_manager';
+    const ROLE_LAND_MANAGER = 'land_manager';
 
     // ============================================
     // TEAM LEAD LEVEL
@@ -284,6 +285,7 @@ class RBACManager
         'property_manager' => ['name' => 'Property Manager', 'level' => 5, 'category' => 'Departmental'],
         'it_manager' => ['name' => 'IT Manager', 'level' => 5, 'category' => 'Departmental'],
         'operations_manager' => ['name' => 'Operations Manager', 'level' => 5, 'category' => 'Departmental'],
+        'land_manager' => ['name' => 'Land Manager', 'level' => 5, 'category' => 'Departmental'],
 
         // Team Lead Level
         'team_lead' => ['name' => 'Team Lead', 'level' => 6, 'category' => 'Team Lead'],

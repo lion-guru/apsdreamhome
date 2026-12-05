@@ -34,11 +34,12 @@ The `?test_login=` bypass is dev-only: disabled when `APP_ENV=production`
   rotate or deactivate before any production deploy.
 - ids 121723–121727: CEO/CTO/CFO/COO/Director User (@apsdreamhome.com)
 
-## QA role accounts created 2026-12-05 (ids 129197–129272)
+## QA role accounts created 2026-12-05 (ids 129197–129309)
 
 One account per login-capable RBAC role that had none (42 roles) plus the three
 customer tiers (premium/verified/guest_customer, after appending them to the
-`users.role` ENUM) and the super_admin QA account (id 129272).
+`users.role` ENUM), the super_admin QA account (id 129272), and land_manager
+(id 129309, `land_manager` appended to the ENUM the same day).
 Emails: `<role with dots>@apsdreamhome.com`
 (e.g. `sales.manager@apsdreamhome.com`). Passwords use the same standard QA
 password as the seeded accounts (see the PASSWORD CHECK section of
