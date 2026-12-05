@@ -17,18 +17,20 @@ class ErpDashboardController extends AdminController
 
     public function inventory()
     {
-        // ── Inventory cache (5 min TTL) ──
+        $this->requireAdmin();
+        // ── Inventory cache (5 min TTL, tenant-scoped key) ──
         $colonyId = (int)($_GET['colony'] ?? 0);
-        $cacheKey = 'erp_inventory' . ($colonyId > 0 ? '_c' . $colonyId : '');
+        $cacheKey = 'erp_inventory_t' . (int)$this->tenantId() . ($colonyId > 0 ? '_c' . $colonyId : '');
         $cached = $this->cacheService->get($cacheKey);
         if ($cached !== false && $cached !== null) {
             $this->render('admin/erp/inventory', $cached);
             return;
         }
 
-        $whereSql = '';
-        $queryParams = [];
-        if ($colonyId > 0) { $whereSql = ' WHERE p.colony_id = ?'; $queryParams = [$colonyId]; }
+        [$tSql, $tParams] = $this->tCond('p');
+        $whereSql = ' WHERE 1=1' . $tSql;
+        $queryParams = $tParams;
+        if ($colonyId > 0) { $whereSql .= ' AND p.colony_id = ?'; $queryParams[] = $colonyId; }
         $plots = $this->db->fetchAll("
             SELECT p.id, p.plot_number, p.area_sqft, p.total_price, p.status, p.block, p.sector,
                    c.name as colony_name,
@@ -66,16 +68,22 @@ class ErpDashboardController extends AdminController
 
     public function plotProfit()
     {
+        $this->requireAdmin();
+        [$tSql, $tParams] = $this->tCond('p');
+        // Costs are allocated per plot (holding total / plots in holding,
+        // colony dev total / plots in colony) so report totals sum to the
+        // real ledger amounts instead of repeating full colony costs on
+        // every plot row (previous JOIN also duplicated plots per purchase).
         $plots = $this->db->fetchAll("
             SELECT p.id, p.plot_number, p.area_sqft, p.total_price as sale_price, p.status,
                    c.name as colony_name,
-                   COALESCE(lp.amount, 0) as land_cost,
-                   COALESCE((SELECT SUM(amount) FROM colony_development_costs WHERE colony_id = p.colony_id), 0) as dev_cost
+                   COALESCE((SELECT SUM(lp.amount) FROM land_purchases lp WHERE lp.land_holding_id = p.land_holding_id) / NULLIF((SELECT COUNT(*) FROM plots p3 WHERE p3.land_holding_id = p.land_holding_id), 0), 0) as land_cost,
+                   COALESCE((SELECT SUM(d.amount) FROM colony_development_costs d WHERE d.colony_id = p.colony_id) / NULLIF((SELECT COUNT(*) FROM plots p2 WHERE p2.colony_id = p.colony_id), 0), 0) as dev_cost
             FROM plots p
             LEFT JOIN colonies c ON p.colony_id = c.id
-            LEFT JOIN land_purchases lp ON lp.land_holding_id = p.land_holding_id
+            WHERE 1=1{$tSql}
             ORDER BY c.name, p.plot_number
-        ");
+        ", $tParams);
 
         $totals = ['land_cost' => 0, 'dev_cost' => 0, 'sale_price' => 0, 'profit' => 0];
         foreach ($plots as &$p) {
@@ -100,6 +108,9 @@ class ErpDashboardController extends AdminController
 
     public function landMapping()
     {
+        $this->requireAdmin();
+        [$fSql, $fParams] = $this->tCond('f');
+        [$hSql, $hParams] = $this->tCond('flh');
         $data = $this->db->fetchAll("
             SELECT f.name as farmer_name, f.phone as farmer_phone,
                    flh.khasra_number, flh.land_area, flh.land_area_unit,
@@ -113,8 +124,9 @@ class ErpDashboardController extends AdminController
             LEFT JOIN land_purchases lp ON lp.land_holding_id = flh.id
             LEFT JOIN plots p ON p.land_holding_id = flh.id
             LEFT JOIN colonies c ON p.colony_id = c.id
+            WHERE 1=1{$fSql}{$hSql}
             ORDER BY f.name, flh.khasra_number
-        ");
+        ", array_merge($fParams, $hParams));
 
         $this->render('admin/erp/land_mapping', [
             'page_title' => 'Farmer → Land → Plot Mapping',
