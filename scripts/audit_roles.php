@@ -86,5 +86,21 @@ foreach ($rows as $r) {
     echo "  {$r['name']} | {$r['url']} | count={$r['c']} | ids={$r['ids']}\n";
 }
 
+echo "\n=== PRIVILEGED ACCOUNTS ON QA PASSWORD (rotate before production) ===\n";
+// All seeded/QA accounts share the standard QA password so every role can
+// be login-tested locally. That same sameness is a production risk: anyone
+// who knows the convention can sign in as admin/ceo/cfo. This section is a
+// WARNING inventory (does not affect the exit code) - rotate or deactivate
+// every account listed here before any production deploy.
+$rows = $db->fetchAll("SELECT id, name, email, role, password, two_factor_enabled FROM users WHERE status = 'active' AND role IN ('super_admin','admin','ceo','cfo','coo','cto','cmo','chro','director','finance_director','hr_director','operations_director','legal_head','finance_head','hr_head','operations_head','finance_manager','manager') ORDER BY role, id");
+$risky = 0;
+foreach ($rows as $r) {
+    if (password_verify('Aps@2026', (string)$r['password'])) {
+        $risky++;
+        echo "  QA_PASSWORD id={$r['id']} {$r['name']} <{$r['email']}> role={$r['role']} 2fa=" . ((int)($r['two_factor_enabled'] ?? 0)) . "\n";
+    }
+}
+echo "  privileged_active_on_qa_password=$risky (rotate/disable before production deploy)\n";
+
 echo "\nSENSITIVE-URL VIOLATIONS: $violations\n";
 exit($violations > 0 ? 1 : 0);?>

@@ -26,6 +26,12 @@ The `?test_login=` bypass is dev-only: disabled when `APP_ENV=production`
 
 - id 1 Admin User (admin), id 2 Agent One (associate), id 3 Customer One,
   id 4 Manager One, id 68 Employee (employee@apsdreamhome.com)
+- Other seeded privileged accounts on the QA password (found by the
+  `audit_roles.php` PRIVILEGED QA PASSWORD section): id 43 Admin User
+  (admin@apsdreamhomes.com), id 128491 APS Dream Home (company@apsdreamhome.com),
+  id 5 Test Admin (apdreamhomes44@gmail.com), id 7 John Doe (manager).
+  All 22 privileged accounts currently share the QA password with 2FA off —
+  rotate or deactivate before any production deploy.
 - ids 121723–121727: CEO/CTO/CFO/COO/Director User (@apsdreamhome.com)
 
 ## QA role accounts created 2026-12-05 (ids 129197–129272)
