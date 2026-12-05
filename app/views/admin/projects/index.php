@@ -1,5 +1,5 @@
 <?php
-$page_title = $page_title ?? 'Projects & Townships';
+$page_title = $page_title ?? 'Project Launch & Progress';
 $projects   = $projects ?? [];
 $stats = $stats ?? ['total' => 0, 'under_construction' => 0, 'completed' => 0, 'planning' => 0, 'on_hold' => 0, 'total_plots' => 0, 'available_plots' => 0, 'sold_plots' => 0];
 ?>
@@ -7,7 +7,8 @@ $stats = $stats ?? ['total' => 0, 'under_construction' => 0, 'completed' => 0, '
 <!-- Page Header -->
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
-        <h1 class="h3 mb-1 fw-bold"><i class="fas fa-building text-primary me-2"></i>Projects & Townships</h1>
+        <h1 class="h3 mb-1 fw-bold"><i class="fas fa-building text-primary me-2"></i>Project Launch & Progress</h1>
+        <p class="text-muted mb-0 small">A project is launched against an existing colony to track budget, launch dates and construction progress. Create the colony first (Colonies, Land &amp; Planning) — township daily maintenance lives under Township Maintenance &amp; Daily Ops.</p>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0 small">
                 <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/erp">Dashboard</a></li>

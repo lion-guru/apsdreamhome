@@ -39,7 +39,7 @@ class ProjectsAdminController extends AdminController
             $stats['sold_plots']      += (int)($p['sold_plots'] ?? 0);
         }
 
-        $this->data['page_title'] = 'Projects & Townships';
+        $this->data['page_title'] = 'Project Launch & Progress';
         $this->data['projects']   = $projects;
         $this->data['stats']      = $stats;
 

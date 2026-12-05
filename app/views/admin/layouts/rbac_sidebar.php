@@ -98,10 +98,15 @@ $hubDefinitions = [
         'icon' => 'fas fa-tachometer-alt',
         'sections' => ['main', 'dashboards'],
     ],
-    'inventory' => [
-        'label' => '1. Inventory & Projects',
-        'icon' => 'fas fa-building',
-        'sections' => ['projects', 'colonies', 'plots', 'land', 'township_ops', 'properties', 'valuations', 'sites', 'cms'],
+    'inventory' => [
+        'label' => '1. Inventory & Projects',
+        'icon' => 'fas fa-building',
+        // Workflow order (2026-12-05 fix): colony/land/planning is the master
+        // record, a project is launched against an existing colony afterwards,
+        // and township maintenance starts once residents move in. Projects was
+        // listed first although it is only a launch wrapper (2 rows vs 8
+        // colonies / 766 plots) — that ordering caused the confusion.
+        'sections' => ['colonies', 'plots', 'land', 'projects', 'township_ops', 'properties', 'valuations', 'sites', 'cms'],
     ],
     'sales' => [
         'label' => '2. Sales & CRM Pipeline',
@@ -146,11 +151,16 @@ $sectionNames = [
     'main'        => '📊 Main Dashboard',
     'dashboards'  => '📈 Role Dashboards',
     'crm'         => '👥 CRM & Leads',
-    'projects'    => '🏗️ Projects & Townships',
-    'colonies'    => '🏘️ Colonies & Planning',
+    // Section distinction (do not rename back to overlapping words):
+    // - colonies: master record + land + planning pipeline (layout/RERA/plots)
+    // - projects: optional launch wrapper on an existing colony (budget/dates/progress)
+    // - township_ops: daily maintenance of a lived-in colony (no townships table;
+    //   every log row points at a colonies.id via colony_id)
+    'projects'    => '🏗️ Project Launch & Progress',
+    'colonies'    => '🏘️ Colonies, Land & Planning',
     'plots'       => '📐 Plots & Inventory',
     'land'        => '🏞️ Land Bank & Acquisitions',
-    'township_ops'=> '🏙️ Township & Utilities',
+    'township_ops'=> '🏙️ Township Maintenance & Daily Ops',
     'properties'  => '🏠 Properties & Resale',
     'valuations'  => '📊 Property Valuations',
     'mlm'         => '📜 MLM Network',
@@ -210,7 +220,15 @@ $sectionNames = [
     'hr'          => '👨‍💼 HR',
 ];
 
-// Hub sort order
+// One-line purpose hints for the three commonly-confused inventory sections
+// (rendered under the section header so the difference is visible collapsed).
+$sectionHints = [
+    'colonies'    => 'Land → colony → layout/RERA → plots',
+    'projects'    => 'Launch, budget & progress — colony first',
+    'township_ops'=> 'After residents move in: water, power, security…',
+];
+
+// Hub sort order
 $hubOrder = ['overview', 'inventory', 'sales', 'mlm', 'finance', 'control', 'operations'];
 
 // Flatten the menu tree: getMenuItems() nests children inside parents for
@@ -469,8 +487,8 @@ $hubbedItems = $sortedHubbed;
                                 $secId = 'sec-' . preg_replace('/[^a-z0-9]/', '', $hub . '-' . $section);
                                 $sectionHasActiveFlag = !empty($sectionHasActive[$hub][$section]);
                                 ?>
-                                <div role="button" tabindex="0" class="sidebar-sec" onclick="toggleSidebarSection('<?php echo e($secId); ?>')">
-                                    <span><?php echo $sectionNames[$section] ?? ucfirst($section); ?></span>
+                                <div role="button" tabindex="0" class="sidebar-sec" onclick="toggleSidebarSection('<?php echo e($secId); ?>')">
+                                    <span><?php echo $sectionNames[$section] ?? ucfirst($section); ?><?php if (!empty($sectionHints[$section])): ?><small class="d-block fw-normal" style="text-transform:none;letter-spacing:0;color:rgba(255,255,255,.45);font-size:.62rem;margin-top:2px;"><?php echo htmlspecialchars($sectionHints[$section]); ?></small><?php endif; ?></span>
                                     <i class="fas fa-chevron-down sidebar-sec-arrow <?php echo $sectionHasActiveFlag ? '' : 'collapsed'; ?>" id="arrow-<?php echo e($secId); ?>"></i>
                                 </div>
                                 <ul class="sidebar-menu" id="<?php echo e($secId); ?>" >
