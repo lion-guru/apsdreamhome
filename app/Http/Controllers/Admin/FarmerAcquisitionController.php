@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\FarmerAcquisitionService;
+use App\Services\Land\BhulekhFetchService;
 use App\Core\Database\Database;
 use PDO;
 
@@ -333,8 +334,12 @@ class FarmerAcquisitionController extends AdminController
             $this->redirect($back);
         }
         $pdo = Database::getInstance()->getConnection();
-        $st = $pdo->prepare("UPDATE land_parcels SET owner_name = ?, owner_phone = ? WHERE id = ? AND tenant_id = 1");
-        $st->execute([$name, ($phone !== '' ? $phone : null), $pid]);
+        $tid = 1;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+        }
+        $st = $pdo->prepare("UPDATE land_parcels SET owner_name = ?, owner_phone = ? WHERE id = ? AND tenant_id = ?");
+        $st->execute([$name, ($phone !== '' ? $phone : null), $pid, $tid]);
         $_SESSION['flash_success'] = $st->rowCount()
             ? "Kisan naam update ho gaya (parcel #$pid)."
             : 'Koi badlav nahi (parcel mila nahi?).';
@@ -375,6 +380,297 @@ class FarmerAcquisitionController extends AdminController
         $st = $pdo->prepare("UPDATE plots SET land_parcel_id = ?, gata_number = ? WHERE id = ?");
         $st->execute([$parcelId, $parcel['khasra_no'], $plotId]);
         $_SESSION['flash_success'] = 'Plot ' . $plot['plot_number'] . ' ab ' . $parcel['khasra_no'] . ' se linked.';
+        $this->redirect($back);
+    }
+
+    // ============================================================
+    // BHULEKH FETCH DESK (owner order 2026-12-05)
+    // Cache/fetch-job management. Candidate rows are sequence neighbours
+    // ONLY — never verified data. Promotion to land_parcels never moves
+    // money (land_deals) and never auto-verifies.
+    // ============================================================
+
+    private function bhulekhService(): BhulekhFetchService
+    {
+        $pdo = Database::getInstance()->getPdo();
+        if ($pdo === null) {
+            throw new \RuntimeException('Database connection unavailable.');
+        }
+        return new BhulekhFetchService($pdo);
+    }
+
+    private function bhulekhBack(int $colonyId): string
+    {
+        return '/admin/bhulekh?colony_id=' . $colonyId;
+    }
+
+    private function bhulekhUserId(): ?int
+    {
+        $id = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0);
+        return $id > 0 ? $id : null;
+    }
+
+    private function bhulekhTenantId(): int
+    {
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            return (int)\App\Core\Middleware\TenantContext::getId();
+        }
+        return 1;
+    }
+
+    public function bhulekhDesk()
+    {
+        $this->requireAdmin();
+        $svc = $this->bhulekhService();
+
+        $pdo = Database::getInstance()->getConnection();
+        $st = $pdo->prepare("SELECT id, name, is_active FROM colonies WHERE tenant_id = ? ORDER BY name ASC");
+        $st->execute([$this->bhulekhTenantId()]);
+        $cols = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $colonyId = !empty($_GET['colony_id']) ? (int)$_GET['colony_id'] : 6;
+        $ownedIds = array_map(static fn($c) => (int)$c['id'], $cols);
+        if (!in_array($colonyId, $ownedIds, true)) {
+            $colonyId = $ownedIds[0] ?? 6;
+        }
+
+        $this->render('admin/land_acquisition/bhulekh_desk', [
+            'page_title' => 'Bhulekh Fetch Desk',
+            'colonies' => $cols,
+            'colony_id' => $colonyId,
+            'defaults' => $svc->defaultsForColony($colonyId),
+            'records' => $svc->listRecords($colonyId, 250),
+            'jobs' => $svc->listJobs(25),
+            'stats' => $svc->stats(),
+        ]);
+    }
+
+    public function bhulekhSeed()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $colonyId = (int)($_POST['colony_id'] ?? 6);
+        $radiusRaw = trim((string)($_POST['radius'] ?? ''));
+        $radius = $radiusRaw === '' ? null : max(1, min(25, (int)$radiusRaw));
+        try {
+            $r = $this->bhulekhService()->seedCandidates($colonyId, $radius);
+            $_SESSION['flash_success'] = 'Candidates save: ' . $r['created'] . ' naye, ' . $r['existing']
+                . ' pehle se the (' . $r['village'] . ', gata ' . implode(',', $r['centres']) . ' ke aas-paas ±' . $r['radius']
+                . '), ' . $r['linked'] . ' existing parcel cache se linked. Ye UNVERIFIED hain — fetch karke verify karo.';
+        } catch (\RuntimeException $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+        } catch (\Throwable $e) {
+            error_log('bhulekhSeed: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'Candidate seed fail — details server log me hain.';
+        }
+        $this->redirect($this->bhulekhBack($colonyId));
+    }
+
+    public function bhulekhQueue()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $colonyId = (int)($_POST['colony_id'] ?? 6);
+        $svc = $this->bhulekhService();
+        $def = $svc->defaultsForColony($colonyId);
+        $gata = trim((string)($_POST['gata_number'] ?? ''));
+        if ($gata === '') {
+            $_SESSION['flash_error'] = 'Gata number required hai.';
+            $this->redirect($this->bhulekhBack($colonyId));
+        }
+        $district = trim((string)($_POST['district'] ?? '')) ?: $def['district'];
+        $tehsil = trim((string)($_POST['tehsil'] ?? '')) ?: $def['tehsil'];
+        $village = trim((string)($_POST['village'] ?? '')) ?: $def['village'];
+        $fasli = trim((string)($_POST['fasli_year'] ?? ''));
+        try {
+            $jobId = $svc->createFetchJob($colonyId, $gata, $district, $tehsil, $village, $fasli, $this->bhulekhUserId());
+            $_SESSION['flash_success'] = 'Fetch job #' . $jobId . ' queued (Gata ' . BhulekhFetchService::normalizeGata($gata)
+                . ', ' . $village . '). Asli fetch worker se chalega: php scripts/bhulekh_worker.php --job=' . $jobId
+                . ' --live — captcha operator dega, agent khud solve nahi karega.';
+        } catch (\RuntimeException $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+        } catch (\Throwable $e) {
+            error_log('bhulekhQueue: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'Job queue fail — details server log me hain.';
+        }
+        $this->redirect($this->bhulekhBack($colonyId));
+    }
+
+    public function bhulekhUpdate()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $recordId = (int)($_POST['record_id'] ?? 0);
+        $colonyId = (int)($_POST['colony_id'] ?? 6);
+        if ($recordId <= 0) {
+            $_SESSION['flash_error'] = 'Record id missing.';
+            $this->redirect($this->bhulekhBack($colonyId));
+        }
+        $fields = [];
+        foreach (['district', 'tehsil', 'village', 'gata_number', 'fasli_year', 'khata_number',
+            'khatauni_no', 'lagan', 'mutation_status', 'notes', 'total_area_acres', 'total_area_sqft'] as $k) {
+            if (array_key_exists($k, $_POST)) {
+                $fields[$k] = trim((string)$_POST[$k]);
+            }
+        }
+        // Owners: one per line "Name | Father | Hissa". The textarea is
+        // always submitted (prefilled), so an empty parse means the admin
+        // deliberately cleared owners. updateRecord() is the single write
+        // path (it handles source/status transitions itself).
+        if (array_key_exists('owners_text', $_POST)) {
+            $ownersText = trim((string)$_POST['owners_text']);
+            $owners = [];
+            foreach (preg_split('/\r\n|\r|\n/', $ownersText) ?: [] as $line) {
+                $parts = array_map('trim', explode('|', $line));
+                if (($parts[0] ?? '') === '') {
+                    continue;
+                }
+                $owners[] = [
+                    'name' => $parts[0],
+                    'father' => $parts[1] ?? '',
+                    'share' => $parts[2] ?? '',
+                ];
+            }
+            $fields['owners_json'] = json_encode($owners, JSON_UNESCAPED_UNICODE);
+        }
+        try {
+            $this->bhulekhService()->updateRecord($recordId, $fields);
+            $_SESSION['flash_success'] = 'Bhulekh record #' . $recordId . ' update ho gaya (verified tha to wapas parsed ho gaya hai — dobara Verify karo).';
+        } catch (\Throwable $e) {
+            error_log('bhulekhUpdate: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'Update save nahi hua — ' . $e->getMessage();
+        }
+        $this->redirect($this->bhulekhBack($colonyId));
+    }
+
+    public function bhulekhVerify()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $recordId = (int)($_POST['record_id'] ?? 0);
+        $colonyId = (int)($_POST['colony_id'] ?? 6);
+        try {
+            $this->bhulekhService()->verifyRecord($recordId, $this->bhulekhUserId());
+            $_SESSION['flash_success'] = 'Record #' . $recordId . ' Bhulekh-verified mark ho gaya.';
+        } catch (\Throwable $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+        }
+        $this->redirect($this->bhulekhBack($colonyId));
+    }
+
+    public function bhulekhLink()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $recordId = (int)($_POST['record_id'] ?? 0);
+        $colonyId = (int)($_POST['colony_id'] ?? 0);
+        $acres = (float)($_POST['acquired_acres'] ?? 0);
+        $sqftRaw = trim((string)($_POST['acquired_sqft'] ?? ''));
+        $sqft = $sqftRaw === '' ? null : (float)$sqftRaw;
+        $shareRaw = trim((string)($_POST['share_pct'] ?? ''));
+        $share = $shareRaw === '' ? null : (float)$shareRaw;
+        if ($recordId <= 0 || $colonyId <= 0) {
+            $_SESSION['flash_error'] = 'Record + colony dono chuno.';
+            $this->redirect($this->bhulekhBack($colonyId > 0 ? $colonyId : 6));
+        }
+        if ($acres <= 0 && ($sqft === null || $sqft <= 0)) {
+            $_SESSION['flash_error'] = 'Acquired area (acre ya sqft) me se kuch to likho — partial hissa bhi yahi se judta hai.';
+            $this->redirect($this->bhulekhBack($colonyId));
+        }
+        try {
+            $pid = $this->bhulekhService()->linkParcel($recordId, $colonyId, $acres, $sqft, $share);
+            $_SESSION['flash_success'] = 'Parcel #' . $pid . ' colony se linked (acquired hissa save). Ab Plot–Gata–Kisan desk me dikhega.';
+        } catch (\RuntimeException $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+        } catch (\Throwable $e) {
+            error_log('bhulekhLink: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'Link fail — details server log me hain.';
+        }
+        $this->redirect($this->bhulekhBack($colonyId));
+    }
+
+    public function bhulekhUpload()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $colonyId = (int)($_POST['colony_id'] ?? 6);
+        $back = $this->bhulekhBack($colonyId);
+        $svc = $this->bhulekhService();
+        $file = $_FILES['file'] ?? null;
+        if (!is_array($file) || (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $_SESSION['flash_error'] = 'Pehle khatauni file (HTML ya JSON) choose karo.';
+            $this->redirect($back);
+        }
+        if ((int)($file['size'] ?? 0) > 5 * 1024 * 1024) {
+            $_SESSION['flash_error'] = 'File 5 MB se badi hai.';
+            $this->redirect($back);
+        }
+        $ext = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+        if (!in_array($ext, ['html', 'htm', 'json'], true)) {
+            $_SESSION['flash_error'] = 'Sirf .html / .htm / .json khatauni file chalegi.';
+            $this->redirect($back);
+        }
+        $mime = (string)(mime_content_type((string)$file['tmp_name']) ?: '');
+        $mimeOk = ($ext === 'json')
+            ? in_array($mime, ['application/json', 'text/plain'], true)
+            : in_array($mime, ['text/html', 'application/xhtml+xml'], true);
+        if (!$mimeOk) {
+            $_SESSION['flash_error'] = 'File type is extension se match nahi karti (' . $mime . ').';
+            $this->redirect($back);
+        }
+
+        $relDir = 'storage/app/bhulekh/uploads';
+        $absDir = dirname(__DIR__, 4) . '/' . $relDir;
+        if (!is_dir($absDir)) {
+            mkdir($absDir, 0775, true);
+        }
+        if (!file_exists($absDir . '/.htaccess')) {
+            file_put_contents($absDir . '/.htaccess', "Require all denied\n");
+        }
+        if (!file_exists($absDir . '/index.html')) {
+            file_put_contents($absDir . '/index.html', '');
+        }
+        $storedName = date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $dest = $absDir . '/' . $storedName;
+        if (!move_uploaded_file((string)$file['tmp_name'], $dest)) {
+            $_SESSION['flash_error'] = 'Upload save nahi hua.';
+            $this->redirect($back);
+        }
+        $relPath = $relDir . '/' . $storedName;
+
+        try {
+            $recordId = (int)($_POST['record_id'] ?? 0);
+            if ($recordId <= 0) {
+                $def = $svc->defaultsForColony($colonyId);
+                $rec = $svc->upsertCandidate([
+                    'district' => trim((string)($_POST['district'] ?? '')) ?: $def['district'],
+                    'tehsil' => trim((string)($_POST['tehsil'] ?? '')) ?: $def['tehsil'],
+                    'village' => trim((string)($_POST['village'] ?? '')) ?: $def['village'],
+                    'gata' => trim((string)($_POST['gata_number'] ?? '')),
+                    'colony_id' => $colonyId, 'relation_type' => 'seed_gata', 'related_gata' => null,
+                ]);
+                $recordId = (int)$rec['id'];
+            }
+            if ($ext === 'json') {
+                $decoded = json_decode((string)file_get_contents($dest), true);
+                if (!is_array($decoded)) {
+                    throw new \RuntimeException('JSON file padh nahi paya.');
+                }
+                $parsed = isset($decoded['parsed']) && is_array($decoded['parsed']) ? $decoded['parsed'] : $decoded;
+                $parsed['raw'] = $decoded;
+            } else {
+                $parsed = $svc->parseManualHtml($dest);
+            }
+            $svc->ingestParsed($recordId, $parsed, $relPath, 'manual_upload');
+            $_SESSION['flash_success'] = 'Khatauni file record #' . $recordId . ' par save ho gayi (status: parsed, verified nahi). Desk me naam/area check karke Verify karo.';
+        } catch (\RuntimeException $e) {
+            @unlink($dest);
+            $_SESSION['flash_error'] = $e->getMessage();
+        } catch (\Throwable $e) {
+            @unlink($dest);
+            error_log('bhulekhUpload: ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'Upload ingest fail — details server log me hain.';
+        }
         $this->redirect($back);
     }
 }

@@ -15,3 +15,16 @@
 $router->get('/admin/land-plot-link', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@plotGataLink');
 $router->post('/admin/land-plot-link/owner', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@updateParcelOwner');
 $router->post('/admin/land-plot-link/link-plot', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@linkPlotParcel');
+
+// ============================================================
+// BHULEKH FETCH DESK (2026-12-05) — gata cache + fetch queue on the
+// same FarmerAcquisition desk lane. Candidates = sequence neighbours,
+// NOT mapped neighbours; nothing here is verified until operator checks.
+// ============================================================
+$router->get('/admin/bhulekh', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhDesk');
+$router->post('/admin/bhulekh/seed', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhSeed');
+$router->post('/admin/bhulekh/queue', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhQueue');
+$router->post('/admin/bhulekh/update', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhUpdate');
+$router->post('/admin/bhulekh/verify', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhVerify');
+$router->post('/admin/bhulekh/link', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhLink');
+$router->post('/admin/bhulekh/upload', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhUpload');

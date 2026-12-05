@@ -1,0 +1,11 @@
+{
+  "_comment": "UP Bhulekh (Angular SPA) live-inspect findings 2026-12-05: Home -> button 'खतौनी (अधिकार अभिलेख) की नक़ल देखें' -> #/selection stage cards ('जनपद चुनें' / 'तहसील चुनें') with 'Search District...'/'Search Tehsil...' boxes + clickable cards (NO <select> elements). District Gorakhpur pick verified live. Tehsil dropdown name is NOT 'Sadar' (empty filter result); worker tries Sadar -> Gorakhpur Sadar -> Gorakhpur. Portal tehsil API intermittently errors 'Failed to fetch Tehsils' — worker retries 3x and dismisses SweetAlert; manual HTML upload path is the fallback. Selectors below override generic matching when filled from inspect screenshots/HTML in storage/app/bhulekh/inspect/.",
+  "district": null,
+  "tehsil": null,
+  "village": null,
+  "fasli": null,
+  "gata": null,
+  "captcha": null,
+  "searchButton": null,
+  "resultTable": null
+}
