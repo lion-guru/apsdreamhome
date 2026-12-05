@@ -12,6 +12,8 @@
  *                                                            Do this first live run so selectors can be tuned.
  *   php scripts/bhulekh_worker.php --seed [--colony=6]       Seed sequence-neighbour candidates (idempotent).
  *   php scripts/bhulekh_worker.php --ingest=path.json        Ingest a manually saved khatauni JSON result.
+ *   php scripts/bhulekh_worker.php --watch [--max=10]        Agent mode: process queued jobs one by one
+ *                                                            (stops when the operator captcha is needed).
  *
  * JSON ingest shape: {"record_id":12, "parsed":{"khata_number":"..","total_area_acres":0.5,
  *   "owners":[{"name":"..","father":"..","share":"1/2"}]}}  (or the fields at top level)
@@ -218,6 +220,44 @@ if ($jobOpt !== null && $jobOpt !== true) {
     $failRecord($job, $msg);
     fwrite(STDERR, "JOB {$jobId} FAILED — {$msg}\n");
     exit(1);
+}
+
+// ---------- Watch: agent keeps working through the queue ----------
+if ($has('watch')) {
+    $maxOpt = $opt('max');
+    $max = ($maxOpt !== null && $maxOpt !== true) ? max(1, (int)$maxOpt) : 10;
+    $sleepOpt = $opt('sleep');
+    $sleepSec = ($sleepOpt !== null && $sleepOpt !== true) ? max(0, (int)$sleepOpt) : 20;
+    $tenantArg = ($tenantOpt !== null && $tenantOpt !== true) ? ' --tenant=' . (int)$tenantOpt : '';
+    for ($i = 1; $i <= $max; $i++) {
+        $next = null;
+        foreach ($svc->listJobs(50) as $j) {
+            if (($j['status'] ?? '') === 'queued') {
+                $next = $j;
+                break;
+            }
+        }
+        if ($next === null) {
+            echo "Watch: koi queued job nahi hai — ruk raha hoon. (Manual upload desk se kabhi bhi ho sakta hai.)\n";
+            exit(0);
+        }
+        echo "Watch {$i}/{$max}: job #{$next['id']} Gata {$next['gata_number']} ({$next['village']}) fetch kar raha hoon...\n";
+        $cmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__)
+            . ' --job=' . (int)$next['id'] . ' --live' . $tenantArg . ' 2>&1';
+        $subLines = [];
+        $subCode = 0;
+        exec($cmd, $subLines, $subCode);
+        echo implode("\n", $subLines) . "\n";
+        if ($subCode === 2) {
+            echo "Watch: captcha operator ka wait hai — yahan ruk raha hoon. Captcha dekar naya job queue karo ya --force se dobara chalao.\n";
+            exit(2);
+        }
+        if ($i < $max) {
+            sleep($sleepSec);
+        }
+    }
+    echo "Watch: max {$max} jobs process ho gaye.\n";
+    exit(0);
 }
 
 // ---------- Default: dry-run list ----------

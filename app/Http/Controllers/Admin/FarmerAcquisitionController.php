@@ -442,6 +442,7 @@ class FarmerAcquisitionController extends AdminController
             'records' => $svc->listRecords($colonyId, 250),
             'jobs' => $svc->listJobs(25),
             'stats' => $svc->stats(),
+            'suggestions' => $svc->suggestions($colonyId),
         ]);
     }
 

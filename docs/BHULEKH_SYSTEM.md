@@ -42,6 +42,12 @@ sab dashboard se manage ho.
 - Captcha **operator** deta hai (headed browser). Agent captcha solve/type nahi karta.
 - Fetch/upload se pehle koi row "verified" nahi banti. Money paths (`land_deals` etc.) untouched.
 
+**Both systems stay active together:** auto-fetch agent jab portal respond kare, manual upload
+jab portal slow/down ho. Desk ke upar **System Suggestions** panel (stored rows se derived,
+koi invented fact nahi) batata hai: pehle kaun se known gate fetch karne hain, kaun se parsed
+records verify baki hain, kaun se fetch fail hue (manual upload karo), kitne jobs queue me
+hain, aur kin fetched records ka hissa parcel se judna baki hai.
+
 ## Worker
 
 ```
@@ -50,6 +56,7 @@ php scripts/bhulekh_worker.php --seed [--colony=6]        # candidates dobara se
 php scripts/bhulekh_worker.php --inspect                  # portal headful inspect -> storage/app/bhulekh/inspect/
 php scripts/bhulekh_worker.php --job=<id> --live          # ek job fetch (captcha operator dega)
 php scripts/bhulekh_worker.php --ingest=path.json         # manually saved JSON ingest
+php scripts/bhulekh_worker.php --watch [--max=10] [--sleep=20]  # agent mode: queued jobs ek-ek karke fetch (captcha par ruk jata hai)
 ```
 
 Node fetcher: `scripts/bhulekh_fetch.mjs` (Playwright, system Chrome channel; selectors config

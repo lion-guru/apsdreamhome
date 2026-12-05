@@ -797,6 +797,104 @@ class BhulekhFetchService
         return is_array($rows) ? $rows : [];
     }
 
+    /**
+     * Rule-based suggestions for the desk (derived only from stored rows —
+     * no invented facts). Both systems stay active: the auto-fetch agent
+     * works when the portal responds, manual upload when it does not.
+     *
+     * @return array<int,array{level:string,title:string,detail:string}>
+     */
+    public function suggestions(int $colonyId): array
+    {
+        if (!$this->colonyOwned($colonyId)) {
+            return [];
+        }
+        $tid = $this->tenantId();
+        $out = [];
+
+        $countBy = function (string $where) use ($tid, $colonyId): int {
+            $st = $this->pdo->prepare("SELECT COUNT(*) FROM bhulekh_records WHERE tenant_id = ? AND colony_id = ? " . $where);
+            $st->execute([$tid, $colonyId]);
+            return (int)$st->fetchColumn();
+        };
+
+        $total = $countBy('');
+        if ($total === 0) {
+            $out[] = [
+                'level' => 'high',
+                'title' => 'Is colony ka ek bhi gata save nahi hai',
+                'detail' => 'Pehle ek gata fetch queue karo ya khatauni upload karo — phir aas-paas ke candidates auto-seed honge.',
+            ];
+            return $out;
+        }
+
+        $st = $this->pdo->prepare(
+            "SELECT gata_number, fetch_status FROM bhulekh_records
+             WHERE tenant_id = ? AND colony_id = ? AND relation_type = 'parcel_existing'
+             AND fetch_status NOT IN ('parsed', 'verified')
+             ORDER BY CAST(gata_number AS UNSIGNED) ASC LIMIT 6"
+        );
+        $st->execute([$tid, $colonyId]);
+        $pendingCentres = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        if ($pendingCentres !== []) {
+            $gatas = implode(', ', array_map(static fn($r) => (string)$r['gata_number'], $pendingCentres));
+            $out[] = [
+                'level' => 'high',
+                'title' => 'Pehle in known gate ka data lao (' . $countBy("AND relation_type = 'parcel_existing' AND fetch_status NOT IN ('parsed','verified')") . ' bache hain)',
+                'detail' => 'Gata ' . $gatas . ' — in par plots pehle se kate hain. Fetch queue karo ya khatauni upload karo, phir naam/area check karke parcel judao.',
+            ];
+        }
+
+        $parsedCount = $countBy("AND fetch_status = 'parsed'");
+        if ($parsedCount > 0) {
+            $out[] = [
+                'level' => 'medium',
+                'title' => $parsedCount . ' record parsed hai — verify baki hai',
+                'detail' => 'Khatauni check karke har parsed record ko Verify karo, tabhi wo verified badge payega.',
+            ];
+        }
+
+        $failedCount = $countBy("AND fetch_status = 'failed'");
+        if ($failedCount > 0) {
+            $out[] = [
+                'level' => 'medium',
+                'title' => $failedCount . ' record fetch fail hua tha (portal slow/down)',
+                'detail' => 'Portal chale to dobara fetch queue karo — ya turant khatauni PDF/HTML upload kar do. Dono system saath chalenge.',
+            ];
+        }
+
+        $st = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM bhulekh_fetch_jobs WHERE tenant_id = ? AND colony_id = ? AND status = 'queued'"
+        );
+        $st->execute([$tid, $colonyId]);
+        $queuedJobs = (int)$st->fetchColumn();
+        if ($queuedJobs > 0) {
+            $out[] = [
+                'level' => 'medium',
+                'title' => $queuedJobs . ' fetch job(s) queue me hain',
+                'detail' => 'Worker chalao: php scripts/bhulekh_worker.php --watch (queued jobs ek-ek karke fetch karega, captcha operator dega).',
+            ];
+        }
+
+        $st = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM bhulekh_records r
+             WHERE r.tenant_id = ? AND r.colony_id = ? AND r.fetch_status IN ('parsed', 'verified')
+             AND r.total_area_acres IS NOT NULL
+             AND NOT EXISTS (SELECT 1 FROM land_parcels p WHERE p.bhulekh_record_id = r.id AND p.tenant_id = ?)"
+        );
+        $st->execute([$tid, $colonyId, $tid]);
+        $unlinked = (int)$st->fetchColumn();
+        if ($unlinked > 0) {
+            $out[] = [
+                'level' => 'low',
+                'title' => $unlinked . ' fetched record ka hissa abhi parcel se nahi juda',
+                'detail' => 'Jitna hissa khareeda hai (acre/sqft/share) wo Edit/Judao se bhar do — kisan aksar pura gata nahi bechta.',
+            ];
+        }
+
+        return $out;
+    }
+
     /** @return array<string,int> */
     public function stats(): array
     {

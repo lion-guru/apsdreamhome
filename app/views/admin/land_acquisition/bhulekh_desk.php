@@ -11,6 +11,7 @@ $defaults = $defaults ?? ['district' => 'Gorakhpur', 'tehsil' => '', 'village' =
 $records = $records ?? [];
 $jobs = $jobs ?? [];
 $stats = $stats ?? [];
+$suggestions = $suggestions ?? [];
 $csrf = $_SESSION['csrf_token'] ?? '';
 $flashSuccess = method_exists($this, 'getFlash') ? $this->getFlash('flash_success') : ($_SESSION['flash_success'] ?? null);
 $flashError = method_exists($this, 'getFlash') ? $this->getFlash('flash_error') : ($_SESSION['flash_error'] ?? null);
@@ -75,6 +76,20 @@ $ownersOf = static function ($json): array {
             </div>
         <?php endforeach; ?>
     </div>
+
+    <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+        <h6 class="fw-bold"><i class="fas fa-robot text-primary me-1"></i>System Suggestions <span class="text-muted small fw-normal">— dono system saath chal rahe hain: auto-fetch agent (portal chale to) + manual upload (portal slow/down ho to)</span></h6>
+        <?php if ($suggestions === []): ?>
+            <p class="small text-success mb-0"><i class="fas fa-check-circle me-1"></i>Abhi koi suggestion nahi — records verified/complete lag rahe hain.</p>
+        <?php else: ?>
+            <ul class="list-unstyled mb-0">
+            <?php foreach ($suggestions as $sg): ?>
+                <li class="small mb-1"><span class="badge bg-<?= htmlspecialchars(($sg['level'] ?? '') === 'high' ? 'danger' : (($sg['level'] ?? '') === 'medium' ? 'warning' : 'secondary')) ?>"><?= htmlspecialchars(strtoupper((string)($sg['level'] ?? ''))) ?></span>
+                <strong><?= htmlspecialchars((string)$sg['title']) ?></strong> — <span class="text-muted"><?= htmlspecialchars((string)$sg['detail']) ?></span></li>
+            <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </div></div>
 
     <div class="row g-3 mb-4">
         <div class="col-lg-4">
