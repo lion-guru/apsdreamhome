@@ -18,13 +18,17 @@ class ErpDashboardController extends AdminController
     public function inventory()
     {
         // ── Inventory cache (5 min TTL) ──
-        $cacheKey = 'erp_inventory';
+        $colonyId = (int)($_GET['colony'] ?? 0);
+        $cacheKey = 'erp_inventory' . ($colonyId > 0 ? '_c' . $colonyId : '');
         $cached = $this->cacheService->get($cacheKey);
         if ($cached !== false && $cached !== null) {
             $this->render('admin/erp/inventory', $cached);
             return;
         }
 
+        $whereSql = '';
+        $queryParams = [];
+        if ($colonyId > 0) { $whereSql = ' WHERE p.colony_id = ?'; $queryParams = [$colonyId]; }
         $plots = $this->db->fetchAll("
             SELECT p.id, p.plot_number, p.area_sqft, p.total_price, p.status, p.block, p.sector,
                    c.name as colony_name,
@@ -36,8 +40,9 @@ class ErpDashboardController extends AdminController
             LEFT JOIN colonies c ON p.colony_id = c.id
             LEFT JOIN bookings b ON b.property_id = p.id
             LEFT JOIN users u ON b.customer_id = u.id
+            {$whereSql}
             ORDER BY FIELD(p.status,'available','booked','sold','hold','reserved','under_construction'), ISNULL(b.id), c.name, p.plot_number
-        ");
+        ", $queryParams);
 
         $stats = ['available' => 0, 'reserved' => 0, 'booked' => 0, 'sold' => 0, 'hold' => 0, 'under_construction' => 0];
         foreach ($plots as $p) {
@@ -143,6 +148,8 @@ class ErpDashboardController extends AdminController
         $this->requireAdmin();
         try {
             [$cSql, $cParams] = $this->tCond('c');
+            $colonyFilter = (int)($_GET['colony'] ?? 0);
+            if ($colonyFilter > 0) { $cSql .= ' AND c.id = ?'; $cParams[] = $colonyFilter; }
             $colonies = $this->db->fetchAll("
                 SELECT c.id, c.name, c.location, c.total_area_sqft,
                        c.estimated_land_cost, c.land_cost

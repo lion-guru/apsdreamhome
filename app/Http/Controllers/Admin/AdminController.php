@@ -152,6 +152,19 @@ class AdminController extends BaseController
     }
 
     /**
+     * Read a plain (non-secret) ERP setting from service_configs (group 'erp').
+     */
+    private function erpConfigValue(string $key, string $default = ''): string
+    {
+        try {
+            $v = $this->db->fetch("SELECT config_value FROM service_configs WHERE group_name = 'erp' AND config_key = ? LIMIT 1", [$key])['config_value'] ?? null;
+            return ($v === null || $v === '') ? $default : (string)$v;
+        } catch (\Throwable $e) {
+            return $default;
+        }
+    }
+
+    /**
      * ERP tenant scope — honours superadmin ?tenant=N preview (tenant-1 sessions only).
      * Returns [sqlFragment, params, previewTenantId, actualTenantId].
      */
@@ -240,6 +253,11 @@ class AdminController extends BaseController
         $stats = [];
         [$tidSql, $tidParams, $previewTenantId, $actualTenantId] = $this->erpScope();
         $effectiveTenantId = $previewTenantId > 0 ? $previewTenantId : $actualTenantId;
+        // ERP settings (service_configs group 'erp'): EMI grace days (0–30, default 5), monthly collection target (Rs, default 0 = unset)
+        $emiGraceDays = (int)$this->erpConfigValue('emi_grace_days', '5');
+        if ($emiGraceDays < 0 || $emiGraceDays > 30) $emiGraceDays = 5;
+        $monthlyTarget = (float)$this->erpConfigValue('monthly_collection_target', '0');
+        if ($monthlyTarget < 0) $monthlyTarget = 0;
         $tenantOptions = [];
         if ($actualTenantId === 1) {
             try {
@@ -317,11 +335,11 @@ class AdminController extends BaseController
 
         // EMI Dunning (Phase 30)
         try {
-            $stats['emi_overdue_count'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
+            $stats['emi_overdue_count'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL {$emiGraceDays} DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['emi_overdue_count'] = 0; }
 
         try {
-            $stats['emi_overdue_amount'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY){$tidSql}", $tidParams)['total'] ?? 0);
+            $stats['emi_overdue_amount'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL {$emiGraceDays} DAY){$tidSql}", $tidParams)['total'] ?? 0);
         } catch (\Throwable $e) { $stats['emi_overdue_amount'] = 0; }
 
         try {
@@ -454,6 +472,62 @@ class AdminController extends BaseController
             $stats['emi_age_90_plus'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE {$agingWhere} AND due_date < DATE_SUB(CURDATE(), INTERVAL 90 DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['emi_age_1_30'] = 0; $stats['emi_age_31_60'] = 0; $stats['emi_age_61_90'] = 0; $stats['emi_age_90_plus'] = 0; }
 
+        // Monthly collection target progress
+        try {
+            $stats['collections_mtd'] = (float)($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book WHERE transaction_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01') AND transaction_type='receipt'{$tidSql}", $tidParams)['total'] ?? 0);
+        } catch (\Throwable $e) { $stats['collections_mtd'] = 0; }
+        $stats['monthly_target'] = $monthlyTarget;
+        $stats['target_pct'] = $monthlyTarget > 0 ? min(100, round($stats['collections_mtd'] / $monthlyTarget * 100, 1)) : 0;
+
+        // Today's collections by payment mode (Cash/Bank/UPI...)
+        $collectionsByMode = [];
+        try {
+            $collectionsByMode = $this->db->fetchAll("SELECT payment_mode, COALESCE(SUM(amount),0) AS amt FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='receipt'{$tidSql} GROUP BY payment_mode ORDER BY amt DESC", $tidParams) ?: [];
+        } catch (\Throwable $e) { $collectionsByMode = []; }
+
+        // 7-day sparklines — computed live from source tables (no snapshot table needed)
+        $sparkFill = function (array $rows): array {
+            $byDay = [];
+            foreach ($rows as $r) {
+                $byDay[(string)($r['d'] ?? '')] = (float)($r['c'] ?? 0);
+            }
+            $out = [];
+            for ($i = 6; $i >= 0; $i--) {
+                $out[] = $byDay[date('Y-m-d', strtotime("-{$i} days"))] ?? 0;
+            }
+            return $out;
+        };
+        $sparkBookings = [];
+        try {
+            $sparkBookings = $sparkFill($this->db->fetchAll("SELECT DATE(created_at) AS d, COUNT(*) AS c FROM plot_bookings WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND status NOT IN ('cancelled','transferred'){$tidSql} GROUP BY DATE(created_at)", $tidParams) ?: []);
+        } catch (\Throwable $e) { $sparkBookings = []; }
+        $sparkLeads = [];
+        try {
+            $sparkLeads = $sparkFill($this->db->fetchAll("SELECT DATE(created_at) AS d, COUNT(*) AS c FROM leads WHERE deleted_at IS NULL AND created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY){$tidSql} GROUP BY DATE(created_at)", $tidParams) ?: []);
+        } catch (\Throwable $e) { $sparkLeads = []; }
+        $sparkMoney = [];
+        try {
+            $sparkMoney = $sparkFill($this->db->fetchAll("SELECT DATE(transaction_date) AS d, COALESCE(SUM(amount),0) AS c FROM daily_cash_book WHERE transaction_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND transaction_type='receipt'{$tidSql} GROUP BY DATE(transaction_date)", $tidParams) ?: []);
+        } catch (\Throwable $e) { $sparkMoney = []; }
+
+        // Sales leaderboard (MTD bookings by associate/creator)
+        $leaderboard = [];
+        try {
+            $pbTid = $tidParams ? ' AND pb.tenant_id = ?' : '';
+            $leaderboard = $this->db->fetchAll("
+                SELECT COALESCE(NULLIF(u.name, ''), 'Unassigned / Direct') AS person,
+                       COUNT(*) AS bookings,
+                       COALESCE(SUM(pb.total_plot_value), 0) AS value
+                FROM plot_bookings pb
+                LEFT JOIN users u ON u.id = COALESCE(pb.associate_id, pb.created_by)
+                WHERE pb.status NOT IN ('cancelled','transferred')
+                  AND YEAR(pb.created_at) = YEAR(CURDATE()) AND MONTH(pb.created_at) = MONTH(CURDATE()){$pbTid}
+                GROUP BY person
+                ORDER BY bookings DESC, value DESC
+                LIMIT 5
+            ", $tidParams) ?: [];
+        } catch (\Throwable $e) { $leaderboard = []; }
+
         return $this->render('admin/erp/overview', [
             'page_title' => 'ERP Overview — APS Dream Home',
             'stats' => $stats,
@@ -467,6 +541,11 @@ class AdminController extends BaseController
             'tenants' => $tenantOptions,
             'cash_range_days' => (int)$cashRangeDays,
             'colony_summary' => $colonySummary,
+            'collections_by_mode' => $collectionsByMode,
+            'spark_bookings' => $sparkBookings,
+            'spark_leads' => $sparkLeads,
+            'spark_money' => $sparkMoney,
+            'leaderboard' => $leaderboard,
         ]);
     }
 
@@ -548,6 +627,8 @@ class AdminController extends BaseController
     {
         $this->requireAdmin();
         [$tidSql, $tidParams] = $this->erpScope();
+        $emiGraceDays = (int)$this->erpConfigValue('emi_grace_days', '5');
+        if ($emiGraceDays < 0 || $emiGraceDays > 30) $emiGraceDays = 5;
         $get = function (string $sql) use ($tidParams) {
             try {
                 $r = $this->db->fetch($sql, $tidParams);
@@ -561,8 +642,8 @@ class AdminController extends BaseController
             ['Booking value (Rs)', (float)($get("SELECT COALESCE(SUM(total_plot_value),0) AS v FROM plot_bookings WHERE status NOT IN ('cancelled','transferred'){$tidSql}")['v'] ?? 0)],
             ['Today collections (Rs)', (float)($get("SELECT COALESCE(SUM(amount),0) AS v FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='receipt'{$tidSql}")['v'] ?? 0)],
             ['Today payments (Rs)', (float)($get("SELECT COALESCE(SUM(amount),0) AS v FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='payment'{$tidSql}")['v'] ?? 0)],
-            ['Overdue installments', (int)($get("SELECT COUNT(*) AS v FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY){$tidSql}")['v'] ?? 0)],
-            ['Overdue amount (Rs)', (float)($get("SELECT COALESCE(SUM(amount),0) AS v FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY){$tidSql}")['v'] ?? 0)],
+            ['Overdue installments', (int)($get("SELECT COUNT(*) AS v FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL {$emiGraceDays} DAY){$tidSql}")['v'] ?? 0)],
+            ['Overdue amount (Rs)', (float)($get("SELECT COALESCE(SUM(amount),0) AS v FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL {$emiGraceDays} DAY){$tidSql}")['v'] ?? 0)],
             ['Pending MLM payouts', (int)($get("SELECT COUNT(*) AS v FROM mlm_payouts WHERE status='pending'{$tidSql}")['v'] ?? 0)],
             ['Pending leaves', (int)($get("SELECT COUNT(*) AS v FROM employee_leave_requests WHERE status='pending'{$tidSql}")['v'] ?? 0)],
             ['Open dept requests', (int)($get("SELECT COUNT(*) AS v FROM department_requests WHERE status IN ('open','in_progress'){$tidSql}")['v'] ?? 0)],

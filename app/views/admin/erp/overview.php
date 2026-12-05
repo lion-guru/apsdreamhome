@@ -22,6 +22,15 @@ $fmt = function ($v) {
 };
 $tenantId = (int)($tenant_id ?? 1);
 $colonies = $colony_summary ?? [];
+$byMode = $collections_by_mode ?? [];
+$leaderboardData = $leaderboard ?? [];
+$sparkBookingsData = $spark_bookings ?? [];
+$sparkLeadsData = $spark_leads ?? [];
+$sparkMoneyData = $spark_money ?? [];
+$pipelineByStatus = [];
+foreach ($pipeline as $pl) { $pipelineByStatus[(string)($pl['status'] ?? '')] = (int)($pl['cnt'] ?? 0); }
+$funnelStages = ['new' => 'New', 'contacted' => 'Contacted', 'qualified' => 'Qualified', 'negotiation' => 'Negotiation', 'booked' => 'Booked', 'closed_won' => 'Won'];
+$funnelBase = $pipelineByStatus['new'] ?? array_sum($pipelineByStatus);
 $cashRangeDays = (int)($cash_range_days ?? 7);
 $tenantPreview = (int)($tenant_preview ?? 0);
 $erpRangeUrl = function ($d) use ($tenantPreview) {
@@ -212,6 +221,27 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
 .erp-onboard-step span{font-size:0.78rem;color:#64748b}
 @media(max-width:767px){.erp-onboard-steps{grid-template-columns:1fr}}
 .erp-colony-chart{height:230px;margin-top:18px;position:relative}
+.erp-module-card .mc-split{margin-top:8px;font-size:0.7rem;color:#64748b;font-weight:600}
+.erp-spark{height:30px;margin-top:10px;position:relative}
+.erp-target{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 18px;margin-bottom:24px}
+.erp-target-head{display:flex;justify-content:space-between;gap:12px;font-size:0.82rem;font-weight:700;color:#334155;margin-bottom:8px;flex-wrap:wrap}
+.erp-board-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:0.88rem}
+.erp-board-row:last-child{border-bottom:none}
+.erp-board-rank{width:26px;height:26px;border-radius:50%;background:#f0fdfa;color:#0f766e;font-weight:800;font-size:0.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.erp-board-name{flex:1;font-weight:600;color:#1e293b}
+.erp-board-meta{color:#64748b;font-size:0.8rem;white-space:nowrap}
+.erp-funnel{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 18px;border-top:1px solid #f1f5f9}
+.erp-funnel-step{display:flex;flex-direction:column;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 14px;min-width:84px}
+.erp-funnel-label{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#94a3b8}
+.erp-funnel-val{font-size:0.85rem;font-weight:800;color:#1e293b}
+html.dark-mode .erp-module-card,html.dark-mode .erp-panel,html.dark-mode .erp-chart-card,html.dark-mode .erp-ops-item,html.dark-mode .erp-tool,html.dark-mode .erp-quick-action,html.dark-mode .erp-alert-card,html.dark-mode .erp-target{background:#1e293b;color:#e2e8f0;border-color:#334155}
+html.dark-mode .erp-module-card .mc-val,html.dark-mode .erp-panel-head h2,html.dark-mode .erp-chart-card .chart-header h2,html.dark-mode .erp-quick-action .qa-title,html.dark-mode .erp-onboard-step strong,html.dark-mode .erp-board-name,html.dark-mode .erp-funnel-val,html.dark-mode .erp-target-head{color:#f1f5f9}
+html.dark-mode .erp-chart-card .chart-header,html.dark-mode .erp-module-card .mc-open,html.dark-mode .erp-funnel{border-color:#334155}
+html.dark-mode .erp-activity-item:hover{background:#0f172a}
+html.dark-mode .erp-search-results{background:#1e293b}
+html.dark-mode .erp-search-item{color:#e2e8f0;border-bottom-color:#334155}
+html.dark-mode .erp-colonies .table{color:#e2e8f0}
+html.dark-mode .erp-board-row{border-bottom-color:#334155}
 #erp-modules,#erp-tools,#erp-colonies,#erp-alerts,#erp-activity,#erp-charts{scroll-margin-top:16px}
 @media print{
 .erp-modern-header .hdr-actions,.erp-nav-chips,.erp-quick-action .qa-arrow{display:none!important}
@@ -301,6 +331,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
             <div><div class="mc-val" data-stat="land_acquisitions"><?= (int)($s['land_acquisitions'] ?? 0) ?></div><div class="mc-lbl">Acquisitions</div></div>
         </div>
         <div class="mc-open"><span><?= (int)($s['leads_today'] ?? 0) ?> new leads today <?= $deltaHtml($s['leads_today'] ?? 0, $s['leads_yesterday'] ?? 0) ?></span><i class="fas fa-arrow-right"></i></div>
+        <div class="erp-spark"><canvas id="sparkLeads"></canvas></div>
     </a>
 
     <a href="<?= BASE_URL ?>/admin/sales/bookings" class="erp-module-card mc-sales scroll-reveal">
@@ -313,6 +344,7 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
             <div><div class="mc-val" data-stat="sales_booking_value"><?= $fmt($s['sales_booking_value'] ?? 0) ?></div><div class="mc-lbl">Total Value</div></div>
         </div>
         <div class="mc-open"><span><?= (int)($s['bookings_mtd'] ?? 0) ?> bookings this month <?= $deltaHtml($s['bookings_mtd'] ?? 0, $s['bookings_last_mtd'] ?? 0) ?></span><i class="fas fa-arrow-right"></i></div>
+        <div class="erp-spark"><canvas id="sparkBookings"></canvas></div>
     </a>
 
     <a href="<?= BASE_URL ?>/admin/finance/cash-book" class="erp-module-card mc-money scroll-reveal">
@@ -325,6 +357,14 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
             <div><div class="mc-val" data-stat="money_today_payments"><?= $fmt($s['money_today_payments'] ?? 0) ?></div><div class="mc-lbl">Today Out</div></div>
         </div>
         <div class="mc-open"><span data-stat="today_net">Net today: <?= $fmt($todayNet) ?></span><i class="fas fa-arrow-right"></i></div>
+        <div class="mc-split">
+            <?php if (!empty($byMode)): ?>
+                <?php foreach ($byMode as $bm): ?><?= htmlspecialchars($bm['payment_mode'] ?: 'Other') ?> <?= $fmt($bm['amt'] ?? 0) ?> · <?php endforeach; ?>
+            <?php else: ?>
+                No collections today yet
+            <?php endif; ?>
+        </div>
+        <div class="erp-spark"><canvas id="sparkMoney"></canvas></div>
     </a>
 
     <a href="<?= BASE_URL ?>/admin/mlm/commissions" class="erp-module-card mc-mlm scroll-reveal">
@@ -383,6 +423,18 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
         </div>
     </a>
 </div>
+
+<?php if (($s['monthly_target'] ?? 0) > 0): ?>
+<div class="erp-target">
+    <div class="erp-target-head">
+        <span><i class="fas fa-bullseye me-1"></i>Monthly collection target</span>
+        <span><?= $fmt($s['collections_mtd'] ?? 0) ?> / <?= $fmt($s['monthly_target']) ?> (<?= rtrim(rtrim(number_format((float)($s['target_pct'] ?? 0), 1), '0'), '.') ?>%)</span>
+    </div>
+    <div class="progress" style="height:10px">
+        <div class="progress-bar bg-success" role="progressbar" style="width: <?= (float)($s['target_pct'] ?? 0) ?>%" aria-valuenow="<?= (float)($s['target_pct'] ?? 0) ?>" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+</div>
+<?php endif; ?>
 
 <?php if (empty($colonies) && (int)($s['sales_active_bookings'] ?? 0) === 0): ?>
 <!-- New tenant onboarding -->
@@ -455,9 +507,9 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
             <tbody>
                 <?php foreach ($colonies as $col): ?>
                 <tr>
-                    <td class="fw-semibold"><?= htmlspecialchars($col['name'] ?? ('Colony #' . (int)($col['id'] ?? 0))) ?></td>
+                    <td class="fw-semibold"><a href="<?= BASE_URL ?>/admin/erp/colony-pnl?colony=<?= (int)($col['id'] ?? 0) ?>"><?= htmlspecialchars($col['name'] ?? ('Colony #' . (int)($col['id'] ?? 0))) ?></a></td>
                     <td><?= htmlspecialchars($col['location'] ?? '-') ?></td>
-                    <td class="text-end"><?= (int)($col['available_plots'] ?? 0) ?></td>
+                    <td class="text-end"><a href="<?= BASE_URL ?>/admin/erp/inventory?colony=<?= (int)($col['id'] ?? 0) ?>"><?= (int)($col['available_plots'] ?? 0) ?></a></td>
                     <td class="text-end"><?= (int)($col['total_plots'] ?? 0) ?></td>
                     <td class="text-end"><?= (int)($col['bookings'] ?? 0) ?></td>
                     <td class="text-end"><?= $fmt($col['booking_value'] ?? 0) ?></td>
@@ -470,6 +522,25 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
     <div class="erp-colony-chart"><canvas id="colonyChart" aria-label="Available and booked plots per colony"></canvas></div>
     <?php else: ?>
     <div class="erp-empty"><i class="fas fa-map-marked-alt fa-2x mb-2"></i><p class="mb-0">No colonies found for this tenant.</p></div>
+    <?php endif; ?>
+</div>
+
+<!-- Sales Leaderboard -->
+<div class="erp-panel" style="margin-bottom:24px">
+    <div class="erp-panel-head">
+        <h2 class="fs-5"><i class="fas fa-trophy me-2"></i>Sales Leaderboard (This Month)</h2>
+        <a class="chart-link" href="<?= BASE_URL ?>/admin/sales/bookings">Bookings <i class="fas fa-arrow-right ms-1"></i></a>
+    </div>
+    <?php if (!empty($leaderboardData)): ?>
+        <?php $boardRank = 0; foreach ($leaderboardData as $lb): $boardRank++; ?>
+        <div class="erp-board-row">
+            <span class="erp-board-rank"><?= $boardRank ?></span>
+            <span class="erp-board-name"><?= htmlspecialchars($lb['person'] ?? 'Unknown') ?></span>
+            <span class="erp-board-meta"><?= (int)($lb['bookings'] ?? 0) ?> bookings · <?= $fmt($lb['value'] ?? 0) ?></span>
+        </div>
+        <?php endforeach; ?>
+    <?php else: ?>
+    <div class="erp-empty"><i class="fas fa-trophy fa-2x mb-2"></i><p class="mb-0">No bookings this month yet.</p></div>
     <?php endif; ?>
 </div>
 
@@ -648,6 +719,14 @@ a.erp-ops-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0
             <?php endforeach; ?>
             </tbody>
         </table>
+        <div class="erp-funnel">
+            <?php foreach ($funnelStages as $fCode => $fLabel): if (!isset($pipelineByStatus[$fCode])) continue; $fPct = $funnelBase > 0 ? round($pipelineByStatus[$fCode] / $funnelBase * 100, 1) : 0; ?>
+            <div class="erp-funnel-step">
+                <span class="erp-funnel-label"><?= htmlspecialchars($fLabel) ?></span>
+                <span class="erp-funnel-val"><?= (int)$pipelineByStatus[$fCode] ?> (<?= rtrim(rtrim(number_format($fPct, 1), '0'), '.') ?>%)</span>
+            </div>
+            <?php endforeach; ?>
+        </div>
     </div>
 </div>
 
@@ -732,6 +811,18 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
         document.getElementById('leadPipelineChart').parentElement.innerHTML = '<div class="erp-empty"><i class="fas fa-chart-pie me-2"></i>No pipeline data available</div>';
     }
+    function erpSpark(id, data, color) {
+        var el = document.getElementById(id);
+        if (!el || !data || !data.length) return;
+        new Chart(el, {
+            type: 'line',
+            data: { labels: data.map(function(_, i) { return i; }), datasets: [{ data: data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, tension: 0.35, fill: false }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } } }
+        });
+    }
+    erpSpark('sparkLeads', <?= json_encode($sparkLeadsData) ?>, '#10b981');
+    erpSpark('sparkBookings', <?= json_encode($sparkBookingsData) ?>, '#3b82f6');
+    erpSpark('sparkMoney', <?= json_encode($sparkMoneyData) ?>, '#14b8a6');
     var colonyEl = document.getElementById('colonyChart');
     if (colonyEl) {
         var colonyData = <?= json_encode($colonies, JSON_HEX_TAG) ?>;

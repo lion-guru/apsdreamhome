@@ -127,6 +127,7 @@ if ($statusOnly || $dryRun) {
         echo "   17. AI Employee Worker (dry-run unless --live)" . PHP_EOL;
         echo "   18. PHP Error Probe (nightly php_error.log signature summary)" . PHP_EOL;
         echo "   19. Daily Metrics Refresh (Analytics v2 fact table)" . PHP_EOL;
+        echo "   20. ERP Daily Digest (yesterday summary; dry-run unless --live)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -693,6 +694,31 @@ try {
         } catch (\Throwable $e) {
             echo '  [FAIL] ' . $e->getMessage() . PHP_EOL;
             $errors[] = 'daily_metrics: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
+
+        // ERP DAILY DIGEST (yesterday summary per tenant; dry-run unless
+        // --live, and even --live is a no-op until erp.digest_email is set).
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  ERP Daily Digest (dry-run unless --live)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $digestLive = in_array('--live', $argv, true);
+            $digestCmd = 'php ' . escapeshellarg($root . '/scripts/cron_erp_digest.php')
+                       . ($digestLive ? '' : ' --dry-run')
+                       . ' 2>&1';
+            $digestOut = [];
+            $digestRc = 0;
+            exec($digestCmd, $digestOut, $digestRc);
+            $log['erp_digest'] = ['status' => $digestLive ? 'live' : 'dry-run', 'return_code' => $digestRc];
+            echo ($digestLive ? "  [OK] ERP digest executed (live)" : "  [INFO] ERP digest ran as dry-run (pass --live to enable)") . PHP_EOL;
+            foreach (array_slice($digestOut, 0, 14) as $line) {
+                echo '  | ' . $line . PHP_EOL;
+            }
+        } catch (\Throwable $e) {
+            echo '  [FAIL] ' . $e->getMessage() . PHP_EOL;
+            $errors[] = 'erp_digest: ' . $e->getMessage();
         }
         echo PHP_EOL;
     }

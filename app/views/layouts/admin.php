@@ -321,7 +321,15 @@ $GLOBALS['_html_doc_started'] = true;
         $erpAlertsCount = \App\Core\Cache::remember('admin_notify_erp_alerts_' . $erpNotifyTid, function () use ($erpNotifyTid) {
             $db = \App\Core\Database::getInstance()->getConnection();
             $tSql = $erpNotifyTid > 1 ? ' AND tenant_id = ' . (int)$erpNotifyTid : '';
-            $emi = (int)$db->query("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY)" . $tSql)->fetchColumn();
+            $grace = 5;
+            try {
+                $gvRaw = $db->query("SELECT config_value FROM service_configs WHERE group_name='erp' AND config_key='emi_grace_days' LIMIT 1")->fetchColumn();
+                if ($gvRaw !== false && $gvRaw !== null && $gvRaw !== '') {
+                    $gv = (int)$gvRaw;
+                    if ($gv >= 0 && $gv <= 30) $grace = $gv;
+                }
+            } catch (\Throwable $e) {}
+            $emi = (int)$db->query("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL {$grace} DAY)" . $tSql)->fetchColumn();
             $chq = (int)$db->query("SELECT COUNT(*) AS cnt FROM cheque_register WHERE status='bounced'" . $tSql)->fetchColumn();
             return $emi + $chq;
         }, 120);
