@@ -158,6 +158,27 @@ class BookingLifecycleService
                 }
             }
 
+            // ── Plot validity + double-allotment guard (row-locked, like swap) ──
+            $this->db->beginTransaction();
+            $tidGuard = $this->tid();
+            $plotStmt = $this->db->prepare("SELECT id, status FROM plots WHERE id = ?" . ($tidGuard ? " AND tenant_id = ?" : "") . " LIMIT 1 FOR UPDATE");
+            $plotStmt->execute($tidGuard ? [$plotId, $tidGuard] : [$plotId]);
+            $plotRow = $plotStmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$plotRow) {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Plot not found'];
+            }
+            if (($plotRow['status'] ?? '') !== 'available') {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Plot is not available (current status: ' . ($plotRow['status'] ?? '') . ')'];
+            }
+            $dupStmt = $this->db->prepare("SELECT COUNT(*) FROM plot_bookings WHERE plot_id = ? AND status NOT IN ('cancelled','rejected')");
+            $dupStmt->execute([$plotId]);
+            if ((int)$dupStmt->fetchColumn() > 0) {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Plot already has an active booking'];
+            }
+
             $channel        = (string)($data['channel'] ?? 'direct');
             if (!in_array($channel, ['direct','associate','agent','walk_in'], true)) {
                 $channel = 'direct';
@@ -212,6 +233,18 @@ class BookingLifecycleService
             $stmt = $this->db->prepare("INSERT INTO plot_bookings ($cols) VALUES ($vals)");
             $stmt->execute($params);
             $bookingId = (int)$this->db->lastInsertId();
+
+            // Sync plot status so it leaves the available pool immediately
+            // (cancelBooking releases it back to 'available').
+            try {
+                $syncSql = "UPDATE plots SET status = 'booked', customer_id = ?, updated_at = NOW() WHERE id = ?";
+                $syncParams = [$customerId, $plotId];
+                if ($tidSync = $this->tid()) { $syncSql .= " AND tenant_id = ?"; $syncParams[] = $tidSync; }
+                $this->db->prepare($syncSql)->execute($syncParams);
+            } catch (\Throwable $e) {
+                error_log('[BookingLifecycleService::createBooking] plot status sync failed: ' . $e->getMessage());
+            }
+            $this->db->commit();
 
             // Interlink promotional offer redemption counter
             if ($promotionalOfferId) {
@@ -353,6 +386,9 @@ class BookingLifecycleService
                 'commission_amount' => $commissionAmt,
             ];
         } catch (\Throwable $e) {
+            if ($this->db && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             error_log('[BookingLifecycleService::createBooking] ' . $e->getMessage());
             return ['success' => false, 'error' => $e->getMessage()];
         }
@@ -947,6 +983,10 @@ class BookingLifecycleService
                 return ['success' => false, 'error' => 'Booking not found'];
             }
 
+            if (in_array((string)($booking['status'] ?? ''), ['cancelled', 'rejected'], true)) {
+                return ['success' => false, 'error' => 'Booking is already ' . $booking['status']];
+            }
+
             if ($cancellationCharge <= 0) {
                 // Auto-calculate based on RERA rules
                 $bookingDate = new \DateTime($booking['booking_date'] ?? $booking['created_at'] ?? 'now');
@@ -1069,6 +1109,9 @@ class BookingLifecycleService
             }
             if ($newCustomerId <= 0) {
                 return ['success' => false, 'error' => 'new_customer_id is required'];
+            }
+            if (in_array((string)($booking['status'] ?? ''), ['cancelled', 'transferred', 'completed', 'registration_done', 'rejected'], true)) {
+                return ['success' => false, 'error' => 'Only active bookings can be transferred (status: ' . $booking['status'] . ')'];
             }
             $prevStatus = (string)$booking['status'];
             $this->db->beginTransaction();
