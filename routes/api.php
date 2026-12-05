@@ -95,9 +95,6 @@ $router->get('/api/ai/chat/current-provider', 'Api\AIChatbotController@currentPr
 $router->post('/api/ai/chat/clear', 'Api\AIChatbotController@clearHistory')
     ->middleware(applyRateLimit('api.default'))
     ->middleware('App\Http\Middleware\ApiAuthMiddleware');
-$router->get('/api/ai/chat/history', 'Api\AIChatbotController@history')
-    ->middleware(applyRateLimit('api.default'))
-    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/ai/chat/export', 'Api\AIChatbotController@exportConversation')
     ->middleware(applyRateLimit('api.default'))
     ->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -1127,7 +1124,6 @@ $router->get("$crmPrefix/analytics/agents", 'Api\CRMController@agentPerformance'
 
 // Employee routes (existing at /api/mobile/v2/employee/*)
 $router->get('/api/v2/mobile/employee/dashboard', 'Api\MobileAdminApiController@employeeDashboard')->middleware('App\Http\Middleware\ApiAuthMiddleware');
-$router->get('/api/v2/mobile/employee/tasks', 'Api\MobileAdminApiController@employeeTasks')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/employee/attendance', 'Api\MobileAdminApiController@employeeAttendance')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/admin/menu', 'Api\MobileAdminApiController@menu')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 

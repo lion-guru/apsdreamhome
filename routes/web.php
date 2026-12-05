@@ -1519,12 +1519,10 @@ if (file_exists(__DIR__ . '/../app/Http/Controllers/Employee/EmployeeSelfService
 }
 
 // Self-Service Dashboard
-$router->get('/employee/self-service', 'Employee\\EmployeeSelfServiceController@dashboard');
 $router->get('/employee/self-service/dashboard', 'Employee\\EmployeeSelfServiceController@dashboard');
 
 // Tax Regime
 $router->get('/employee/self-service/tax-regime', 'Employee\\EmployeeSelfServiceController@taxRegime');
-$router->post('/employee/self-service/tax-regime', 'Employee\\EmployeeSelfServiceController@taxRegime');
 
 // Tax Calculator
 $router->get('/employee/self-service/tax-calculator', 'Employee\EmployeeSelfServiceController@taxCalculator');
@@ -1565,23 +1563,19 @@ $router->get('/employee/self-service/attendance', 'Employee\\EmployeeSelfService
 // Salary Advances & Loans
 $router->get('/employee/self-service/advances', 'Employee\\EmployeeSelfServiceController@advances');
 $router->get('/employee/self-service/advances/apply', 'Employee\\EmployeeSelfServiceController@advanceApply');
-$router->post('/employee/self-service/advances/apply', 'Employee\\EmployeeSelfServiceController@advanceApply');
 $router->get('/employee/self-service/advances/{id}', 'Employee\\EmployeeSelfServiceController@advanceDetail');
 
 // Leave Encashment
 $router->get('/employee/self-service/encashment', 'Employee\\EmployeeSelfServiceController@encashment');
 $router->get('/employee/self-service/encashment/apply', 'Employee\\EmployeeSelfServiceController@encashmentApply');
-$router->post('/employee/self-service/encashment/apply', 'Employee\\EmployeeSelfServiceController@encashmentApply');
 
 // Overtime Management
 $router->get('/employee/self-service/overtime', 'Employee\\EmployeeSelfServiceController@overtime');
 $router->get('/employee/self-service/overtime/apply', 'Employee\\EmployeeSelfServiceController@overtimeApply');
-$router->post('/employee/self-service/overtime/apply', 'Employee\\EmployeeSelfServiceController@overtimeApply');
 $router->get('/employee/self-service/overtime/{id}', 'Employee\\EmployeeSelfServiceController@overtimeDetail');
 
 // Asset Assignment View
 $router->get('/employee/self-service/assets', 'Employee\\EmployeeSelfServiceController@assets');
-$router->post('/employee/self-service/assets/report-issue', 'Employee\\EmployeeSelfServiceController@assetReportIssue');
 
 // Announcements / Notices
 $router->get('/employee/self-service/announcements', 'Employee\\EmployeeSelfServiceController@announcements');
@@ -1590,15 +1584,10 @@ $router->post('/employee/self-service/announcements/{id}/read', 'Employee\\Emplo
 // Shift Swap Requests
 $router->get('/employee/self-service/shift-swaps', 'Employee\\EmployeeSelfServiceController@shiftSwaps');
 $router->get('/employee/self-service/shift-swaps/request', 'Employee\\EmployeeSelfServiceController@shiftSwapRequest');
-$router->post('/employee/self-service/shift-swaps/request', 'Employee\\EmployeeSelfServiceController@shiftSwapRequest');
 $router->get('/employee/self-service/shift-swaps/{id}/respond', 'Employee\\EmployeeSelfServiceController@shiftSwapRespond');
-$router->post('/employee/self-service/shift-swaps/{id}/respond', 'Employee\\EmployeeSelfServiceController@shiftSwapRespond');
 
 // Helpdesk / Tickets
 $router->get('/employee/self-service/helpdesk', 'Employee\\EmployeeSelfServiceController@helpdesk');
-$router->get('/employee/self-service/helpdesk/create', 'Employee\\EmployeeSelfServiceController@ticketCreate');
-$router->post('/employee/self-service/helpdesk/create', 'Employee\\EmployeeSelfServiceController@ticketCreate');
-$router->get('/employee/self-service/helpdesk/{id}', 'Employee\\EmployeeSelfServiceController@ticketDetail');
 
 
 
@@ -6893,7 +6882,6 @@ $router->post('/admin/grievances/{id}/comment', 'App\\Http\\Controllers\\Admin\\
 // Employee Self-Service Grievances
 $router->get('/employee/self-service/grievances', 'Employee\\EmployeeSelfServiceController@grievances');
 $router->get('/employee/self-service/grievances/create', 'Employee\\EmployeeSelfServiceController@grievanceCreate');
-$router->post('/employee/self-service/grievances/create', 'Employee\\EmployeeSelfServiceController@grievanceCreate');
 $router->get('/employee/self-service/grievances/{id}', 'Employee\\EmployeeSelfServiceController@grievanceDetail');
 $router->post('/employee/self-service/grievances/{id}/comment', 'Employee\\EmployeeSelfServiceController@grievanceComment');
 $router->get('/employee/self-service/grievances/{id}/close', 'Employee\\EmployeeSelfServiceController@grievanceClose');

@@ -54,9 +54,6 @@ $router->get('/employee/self-service/tax-calculator', 'Employee\\EmployeeSelfSer
 $router->get('/employee/self-service/tax-regime', 'Employee\\EmployeeSelfServiceController@taxRegime');
 $router->post('/employee/self-service/tax-regime', 'Employee\\EmployeeSelfServiceController@taxRegimeStore');
 $router->get('/employee/self-service/certifications', 'Employee\\EmployeeSelfServiceController@certifications');
-$router->get('/employee/self-service/encashment', 'Employee\\EmployeeSelfServiceController@encashment');
-$router->get('/employee/self-service/encashment/apply', 'Employee\\EmployeeSelfServiceController@encashmentApply');
-$router->post('/employee/self-service/encashment/apply', 'Employee\\EmployeeSelfServiceController@encashmentStore');
 $router->get('/employee/self-service/leave-calendar', 'Employee\\EmployeeSelfServiceController@leaveCalendar');
 
 // Employee Telecalling
@@ -102,7 +99,6 @@ $router->get('/employee/land-dashboard', 'Employee\\LandManagerController@dashbo
 $router->get('/employee/sales-dashboard', 'Employee\\EmployeeController@salesDashboard');
 $router->get('/employee/marketing-dashboard', 'Employee\\EmployeeController@marketingDashboard');
 $router->get('/employee/reporting', 'Employee\\EmployeeController@reporting');
-$router->get('/employee/self-service', 'Employee\\EmployeeSelfServiceController@index');
 
 // Repointed menu items (S343/S347)
 $router->get('/employee/reports', 'Employee\\EmployeeController@reporting');

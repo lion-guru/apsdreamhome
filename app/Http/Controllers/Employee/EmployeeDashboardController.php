@@ -697,23 +697,6 @@ class EmployeeDashboardController extends BaseController
        ================================================================ */
 
     /**
-     * Marketing Dashboard
-     */
-    public function marketingDashboard()
-    {
-        if (!$this->employeeId) { $this->redirect('/employee/login'); return; }
-        try {
-            $activeCampaigns = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM campaigns WHERE status = 'active'")['c'] ?? 0);
-            $totalLeads      = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM leads")['c'] ?? 0);
-            $blogPosts       = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM blog_posts WHERE status = 'published'")['c'] ?? 0);
-            $socialShares    = 0;
-            $campaigns       = $this->db->fetchAll("SELECT name, type, status FROM campaigns ORDER BY created_at DESC LIMIT 5");
-            $leadSources     = $this->db->fetchAll("SELECT source, COUNT(*) as count FROM leads GROUP BY source ORDER BY count DESC LIMIT 5");
-        } catch (\Throwable $e) { error_log('Marketing dashboard error: ' . $e->getMessage()); $activeCampaigns = $totalLeads = $blogPosts = $socialShares = 0; $campaigns = $leadSources = []; }
-        $this->render('employee/marketing_dashboard', compact('activeCampaigns', 'totalLeads', 'blogPosts', 'socialShares', 'campaigns', 'leadSources'));
-    }
-
-    /**
      * Finance Dashboard
      */
     public function financeDashboard()
@@ -751,42 +734,6 @@ class EmployeeDashboardController extends BaseController
             ];
         } catch (\Throwable $e) { error_log('IT dashboard error: ' . $e->getMessage()); $systemUptime = '99.9%'; $openTickets = $securityAlerts = 0; $dbSize = '0 MB'; $deployments = $systemHealth = []; }
         $this->render('employee/it_dashboard', compact('systemUptime', 'openTickets', 'securityAlerts', 'dbSize', 'deployments', 'systemHealth'));
-    }
-
-    /**
-     * Operations Dashboard
-     */
-    public function opsDashboard()
-    {
-        if (!$this->employeeId) { $this->redirect('/employee/login'); return; }
-        try {
-            $activeProjects  = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM projects WHERE status = 'active'")['c'] ?? 0);
-            $pendingApprovals = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM daily_operations_log WHERE status = 'pending'")['c'] ?? 0);
-            $activeVendors   = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM vendors WHERE status = 'active'")['c'] ?? 0);
-            $siteVisitsToday = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM visits WHERE DATE(visit_date) = CURDATE()")['c'] ?? 0);
-            $pendingOperations = $this->db->fetchAll("SELECT log_type AS title, description, assigned_to, DATE(created_at) as due_date, priority FROM daily_operations_log WHERE status = 'pending' ORDER BY created_at ASC LIMIT 5");
-            $projectStatus = $this->db->fetchAll("SELECT name as label, status, COUNT(*) as count FROM projects GROUP BY status LIMIT 5");
-        } catch (\Throwable $e) { error_log('Ops dashboard error: ' . $e->getMessage()); $activeProjects = $pendingApprovals = $activeVendors = $siteVisitsToday = 0; $pendingOperations = $projectStatus = []; }
-        $this->render('employee/ops_dashboard', compact('activeProjects', 'pendingApprovals', 'activeVendors', 'siteVisitsToday', 'pendingOperations', 'projectStatus'));
-    }
-
-    /**
-     * Sales Dashboard
-     */
-    public function salesDashboard()
-    {
-        if (!$this->employeeId) { $this->redirect('/employee/login'); return; }
-        try {
-            $totalSales = (float)($this->db->fetchOne("SELECT COALESCE(SUM(deal_value),0) as t FROM deals WHERE status = 'won' AND YEAR(created_at) = YEAR(CURDATE())")['t'] ?? 0);
-            $activeDeals = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM deals WHERE status NOT IN ('won','lost')")['c'] ?? 0);
-            $pendingFollowups = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM deals WHERE expected_close_date <= DATE_ADD(CURDATE(), INTERVAL 7 DAY) AND status NOT IN ('won','lost')")['c'] ?? 0);
-            $totalLeads = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM leads")['c'] ?? 0);
-            $closedDeals = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM deals WHERE status = 'won'")['c'] ?? 0);
-            $conversionRate = $totalLeads > 0 ? round(($closedDeals / $totalLeads) * 100, 1) : 0;
-            $deals = $this->db->fetchAll("SELECT d.*, l.name as customer_name, NULL as property_name FROM deals d LEFT JOIN leads l ON d.lead_id = l.id WHERE COALESCE(d.status,'') NOT IN ('won','lost') ORDER BY d.deal_value DESC LIMIT 5");
-            $salesByColony = $this->db->fetchAll("SELECT c.name as colony, COALESCE(SUM(pb.agreement_value),0) as total FROM plot_bookings pb LEFT JOIN colonies c ON pb.colony_id = c.id WHERE pb.status = 'confirmed' GROUP BY c.id, c.name ORDER BY total DESC LIMIT 5");
-        } catch (\Throwable $e) { error_log('Sales dashboard error: ' . $e->getMessage()); $totalSales = $activeDeals = $pendingFollowups = $conversionRate = 0; $deals = $salesByColony = []; }
-        $this->render('employee/sales_dashboard', compact('totalSales', 'activeDeals', 'pendingFollowups', 'conversionRate', 'deals', 'salesByColony'));
     }
 
     /**

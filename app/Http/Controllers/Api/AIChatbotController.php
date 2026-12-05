@@ -183,14 +183,6 @@ class AIChatbotController extends BaseController
      * Get conversation history
      * GET /api/ai/chat/history
      */
-    public function history(): void
-    {
-        $this->requireAuth(['customer', 'associate', 'agent', 'employee', 'admin', 'super_admin']);
-        
-        $chatbotService = new \App\Services\AIChatbotService();
-        $this->jsonSuccess(['history' => $chatbotService->getHistory()]);
-    }
-
     /**
      * Test provider connection
      * POST /api/ai/chat/test-provider
