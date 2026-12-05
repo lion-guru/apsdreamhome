@@ -1040,7 +1040,7 @@ class NotificationService
         try {
             $payment = $this->db->fetchOne("SELECT id, booking_id, amount, payment_method, transaction_id, created_at FROM payments WHERE id = ?", [$paymentId]);
             if (!$payment) {
-                $payment = $this->db->fetchOne("SELECT id, booking_id, amount, payment_method, transaction_id, created_at FROM booking_payment_receipts WHERE id = ?", [$paymentId]);
+                $payment = $this->db->fetchOne("SELECT id, booking_id, amount, payment_mode AS payment_method, transaction_ref AS transaction_id, created_at FROM booking_payment_receipts WHERE id = ?", [$paymentId]);
             }
             if (!$payment) return;
 
@@ -1258,25 +1258,10 @@ class NotificationService
     public function notifyApprovalResolved(int $approvalId, bool $approved): void
     {
         try {
-            $approval = $this->db->fetchOne("SELECT id, type, requested_by, entity_id, entity_type FROM approvals WHERE id = ?", [$approvalId]);
-            if (!$approval) {
-                $approval = $this->db->fetchOne("SELECT id, approval_type AS type, requester_id AS requested_by, entity_id, entity_type FROM approval_requests WHERE id = ?", [$approvalId]);
-            }
-
-            $userId = $approval['requested_by'] ?? null;
-            $type = $approval['type'] ?? 'request';
+            // approvals + approval_requests are shell tables (id/tenant_id/timestamps only) —
+            // requester/type cannot be resolved; only the generic admin notification fires.
+            $type = 'request';
             $status = $approved ? 'Approved' : 'Rejected';
-
-            $title = "Approval {$status}";
-            $message = "Your {$type} request (ID: {$approvalId}) has been {$status}.";
-            $data = ['event_type' => 'approval_resolved', 'approval_id' => $approvalId, 'approval_type' => $type, 'approved' => $approved, 'status' => strtolower($status), 'action_url' => '/user/approvals', 'priority' => 'high'];
-
-            if ($userId) {
-                $this->send((int)$userId, 'email', $title, $message, $data);
-                $this->send((int)$userId, 'sms', $title, $message, $data);
-                $this->send((int)$userId, 'push', $title, $message, $data);
-                $this->send((int)$userId, 'whatsapp', $title, $message, $data);
-            }
 
             $this->notify('approval_resolved', "Approval #{$approvalId} ({$type}) {$status}", null, '/admin/approvals', "Approval {$status}");
         } catch (\Throwable $e) {

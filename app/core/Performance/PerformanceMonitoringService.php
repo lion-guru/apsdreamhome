@@ -336,11 +336,11 @@ class PerformanceMonitoringService
         $sql = "SELECT AVG(metric_value) as avg_value, 
                        MIN(metric_value) as min_value,
                        MAX(metric_value) as max_value,
-                       DATE_FORMAT(created_at, '%H:00') as hour
+                       DATE_FORMAT(timestamp, '%H:00') as hour
                 FROM performance_metrics 
-                WHERE metric_type = 'memory' AND metric_name = 'usage'
-                AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
-                GROUP BY DATE_FORMAT(created_at, '%H:00')
+                WHERE metric_unit = 'memory' AND metric_name = 'usage'
+                AND timestamp >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+                GROUP BY DATE_FORMAT(timestamp, '%H:00')
                 ORDER BY hour";
 
         $trends['memory'] = $this->database->fetchAll($sql);
@@ -349,11 +349,11 @@ class PerformanceMonitoringService
         $sql = "SELECT AVG(metric_value) as avg_value, 
                        MIN(metric_value) as min_value,
                        MAX(metric_value) as max_value,
-                       DATE_FORMAT(created_at, '%H:00') as hour
+                       DATE_FORMAT(timestamp, '%H:00') as hour
                 FROM performance_metrics 
-                WHERE metric_type = 'cpu'
-                AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
-                GROUP BY DATE_FORMAT(created_at, '%H:00')
+                WHERE metric_unit = 'cpu'
+                AND timestamp >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+                GROUP BY DATE_FORMAT(timestamp, '%H:00')
                 ORDER BY hour";
 
         $trends['cpu'] = $this->database->fetchAll($sql);

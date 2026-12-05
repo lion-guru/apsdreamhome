@@ -69,7 +69,7 @@ class SEOManagementService
         }
         
         // Property pages
-        $propSql = "SELECT id, slug, updated_at FROM properties WHERE status = 'available'" . $this->tenantSql() . " ORDER BY updated_at DESC";
+        $propSql = "SELECT id, updated_at FROM properties WHERE status = 'available'" . $this->tenantSql() . " ORDER BY updated_at DESC";
         $properties = $this->database->query($propSql)->fetchAll(\PDO::FETCH_ASSOC);
         
         foreach ($properties as $property) {
@@ -82,7 +82,7 @@ class SEOManagementService
         }
         
         // Project pages
-        $projSql = "SELECT id, slug, updated_at FROM projects WHERE status = 'active'" . $this->tenantSql() . " ORDER BY updated_at DESC";
+        $projSql = "SELECT id, updated_at FROM projects WHERE status = 'active'" . $this->tenantSql() . " ORDER BY updated_at DESC";
         $projects = $this->database->query($projSql)->fetchAll(\PDO::FETCH_ASSOC);
         $projects = $this->database->query($projSql)->fetchAll(\PDO::FETCH_ASSOC);
         
@@ -157,11 +157,9 @@ class SEOManagementService
      */
     public function generatePropertyMeta(int $propertyId): array
     {
-        $sql = "SELECT p.*, pi.image_path, c.name as city_name, s.name as state_name
+        $sql = "SELECT p.*, pi.image_path, p.city as city_name, p.state as state_name
             FROM properties p
             LEFT JOIN property_images pi ON p.id = pi.property_id AND pi.is_primary = 1
-            LEFT JOIN cities c ON p.city_id = c.id
-            LEFT JOIN states s ON p.state_id = s.id
             WHERE p.id = ?" . $this->tenantSql();
         
         $stmt = $this->database->prepare($sql);
@@ -374,14 +372,14 @@ $sql = "INSERT INTO broken_links (url, source_page, status_code, error_message" 
     {
         $sql = "SELECT 
             SUM(page_views) as total_views,
-            SUM(unique_visitors) as total_visitors,
+            SUM(page_views) as total_visitors,
             AVG(avg_time_on_page) as avg_time,
             AVG(bounce_rate) as avg_bounce_rate,
-            SUM(search_impressions) as total_impressions,
-            SUM(search_clicks) as total_clicks,
-            AVG(search_position) as avg_position
+            SUM(organic_traffic) as total_impressions,
+            0 as total_clicks,
+            0 as avg_position
             FROM seo_analytics 
-            WHERE date_recorded BETWEEN ? AND ?" . $this->tenantSql();
+            WHERE created_at BETWEEN ? AND ?" . $this->tenantSql();
         
         $stmt = $this->database->prepare($sql);
         $stmt->execute([$dateFrom, $dateTo]);

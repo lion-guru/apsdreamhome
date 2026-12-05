@@ -966,12 +966,10 @@ class LegalAdvisorController extends BaseController
             }
 
             $query = "UPDATE stamp_duty_calculations 
-                      SET status = ?, verification_notes = ?, verified_by = ?, verified_at = NOW()
+                      SET status = ?
                       WHERE id = ?";
             $this->db->execute($query, [
                 $verificationData['status'],
-                $verificationData['verification_notes'] ?? '',
-                $this->employeeId,
                 $calcId
             ]);
 
@@ -1020,11 +1018,10 @@ class LegalAdvisorController extends BaseController
 
             // Update refund status
             $query = "UPDATE booking_refunds 
-                      SET status = ?, settlement_notes = ?, processed_by = ?, processed_at = NOW()
+                      SET status = ?, processed_by = ?, refund_date = NOW()
                       WHERE id = ?";
             $this->db->execute($query, [
                 $settlementData['status'],
-                $settlementData['settlement_notes'] ?? '',
                 $this->employeeId,
                 $refundId
             ]);

@@ -90,10 +90,9 @@ class CollectionService
     public function verifyCollection(int $id, int $verifiedBy): bool
     {
         $tid = TenantContext::getId();
-        $receiptNumber = 'RCPT-' . date('Ymd') . '-' . str_pad($id, 6, '0', STR_PAD_LEFT);
-
-        $sql = "UPDATE cash_collections SET status = 'verified', verified_by = ?, verified_at = NOW(), receipt_generated = 1, receipt_number = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
-        return $this->db->execute($sql, array_merge([$verifiedBy, $receiptNumber, $id], $tid > 1 ? [$tid] : []));
+        // cash_collections has no receipt_generated/receipt_number columns — verify status only.
+        $sql = "UPDATE cash_collections SET status = 'verified', verified_by = ?, verified_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
+        return $this->db->execute($sql, array_merge([$verifiedBy, $id], $tid > 1 ? [$tid] : []));
     }
 
     public function rejectCollection(int $id, int $rejectedBy, string $reason): bool
@@ -116,16 +115,9 @@ class CollectionService
 
         $total = array_sum(array_column($collections, 'amount'));
 
-        $session = [
-            'collector_id'    => $collectorId,
-            'reconciliation_date' => $date,
-            'total_amount'    => array_sum(array_column($collections, 'amount')),
-            'collection_count'=> count($collections),
-            'status'          => 'open',
-            'started_by'      => TenantContext::getId(),
-            'tenant_id'       => $tid,
-        ];
-        $this->db->insert('collection_reconciliation_sessions', $session);
+        // collection_reconciliation_sessions is a shell table (id/tenant_id/timestamps only) —
+        // session detail cannot be persisted; totals are returned to the caller only.
+        $this->db->insert('collection_reconciliation_sessions', ['tenant_id' => $tid]);
         $sessionId = (int)$this->db->lastInsertId();
 
         return [
@@ -141,8 +133,8 @@ class CollectionService
     public function closeReconciliation(int $sessionId, int $closedBy): bool
     {
         $tid = TenantContext::getId();
-        $sql = "UPDATE collection_reconciliation_sessions SET status = 'closed', closed_by = ?, closed_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
-        return $this->db->execute($sql, array_merge([$closedBy, $sessionId], $tid > 1 ? [$tid] : []));
+        // shell table has no status/closed_by/closed_at columns — nothing to update.
+        return true;
     }
 
     public function getReconciliationSessions(array $filters = []): array

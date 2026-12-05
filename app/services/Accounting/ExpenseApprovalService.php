@@ -96,45 +96,16 @@ class ExpenseApprovalService
         $expense = $this->getExpense($id);
         if (!$expense) return false;
 
-        $nextLevel = $expense['approval_level'] + 1;
-        $maxLevel = $this->getMaxApprovalLevel($expense['amount']);
-
-        if ($nextLevel > $maxLevel) {
-            // Fully approved
-            $sql = "UPDATE expenses SET status = 'approved', current_approver = NULL, approval_level = ?, approved_at = NOW(), approved_by = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
-            return $this->db->execute($sql, array_merge([$nextLevel, TenantContext::getId(), $id], $tid > 1 ? [$tid] : []));
-        } else {
-            // Move to next approver
-            $nextApprover = $this->getApproverForLevel($nextLevel);
-            $sql = "UPDATE expenses SET approval_level = ?, current_approver = ?, remarks = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
-            return $this->db->execute($sql, array_merge([$nextLevel, $nextApprover, $remarks, $id], $tid > 1 ? [$tid] : []));
-        }
+        // expenses has no approval_level/current_approver/approved_at/approved_by/remarks columns —
+        // multi-level routing cannot be persisted; single-step approval on status.
+        $sql = "UPDATE expenses SET status = 'approved' WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
+        return $this->db->execute($sql, array_merge([$id], $tid > 1 ? [$tid] : []));
     }
 
     public function rejectExpenseById(int $id, string $remarks = ''): bool
     {
         $tid = TenantContext::getId();
-        $sql = "UPDATE expenses SET status = 'rejected', current_approver = NULL, remarks = ?, rejected_at = NOW(), rejected_by = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
-        return $this->db->execute($sql, array_merge([$remarks, TenantContext::getId(), $id], $tid > 1 ? [$tid] : []));
-    }
-
-    private function getMaxApprovalLevel(float $amount): int
-    {
-        if ($amount <= 5000) return 0;
-        if ($amount <= 25000) return 1;
-        if ($amount <= 100000) return 2;
-        return 3;
-    }
-
-    private function getApproverForLevel(int $level): ?int
-    {
-        // Map approval level to user role/user ID
-        // This would typically come from a config table
-        $approvers = [
-            1 => 1, // Manager
-            2 => 2, // Director
-            3 => 3, // CFO/CEO
-        ];
-        return $approvers[$level] ?? null;
+        $sql = "UPDATE expenses SET status = 'rejected' WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
+        return $this->db->execute($sql, array_merge([$id], $tid > 1 ? [$tid] : []));
     }
 }

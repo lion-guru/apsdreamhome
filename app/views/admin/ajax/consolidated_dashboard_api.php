@@ -513,7 +513,7 @@ function exportStats($db, $format)
     $stats = [];
 
     // Get all statistics
-    $row = $db->fetch("SELECT COUNT(*) as total FROM user u LEFT JOIN users a ON u.uid = a.user_id WHERE COALESCE(a.status, 'active') = 'active'");
+    $row = $db->fetch("SELECT COUNT(*) as total FROM users WHERE status = 'active'");
     $stats['users'] = $row['total'] ?? 0;
 
     $row = $db->fetch("SELECT COUNT(*) as total FROM properties WHERE status = 'active'");
@@ -547,7 +547,7 @@ function exportStats($db, $format)
  */
 function exportUsers($db, $format)
 {
-    $users = $db->fetchAll("SELECT u.uid as id, u.uname as name, u.uemail as email, u.job_role as role, COALESCE(a.status, 'active') as status, u.join_date as created_at FROM user u LEFT JOIN users a ON u.uid = a.user_id ORDER BY u.join_date DESC");
+    $users = $db->fetchAll("SELECT u.id as id, u.name as name, u.email as email, u.role as role, u.status as status, u.created_at as created_at FROM users u ORDER BY u.created_at DESC");
 
     if ($format === 'csv') {
         header('Content-Type: text/csv');
@@ -595,7 +595,7 @@ function exportProperties($db, $format)
  */
 function exportBookings($db, $format)
 {
-    $bookings = $db->fetchAll("SELECT b.*, u.uname as customer_name, p.title as property_title FROM bookings b LEFT JOIN user u ON b.user_id = u.uid LEFT JOIN properties p ON b.property_id = p.id ORDER BY b.created_at DESC");
+    $bookings = $db->fetchAll("SELECT b.*, u.name as customer_name, p.title as property_title FROM bookings b LEFT JOIN users u ON b.customer_id = u.id LEFT JOIN properties p ON b.property_id = p.id ORDER BY b.created_at DESC");
 
     if ($format === 'csv') {
         header('Content-Type: text/csv');
