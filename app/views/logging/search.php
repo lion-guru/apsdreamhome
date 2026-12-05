@@ -1,7 +1,7 @@
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><?= htmlspecialchars($pageTitle ?? 'Search Logs') ?></h1>
-        <a href="<?= $base ?? BASE_URL ?>/logging/dashboard" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+        <a href="<?= $base ?? BASE_URL ?>/logging" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
     </div>
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body aps-cp-card-body">

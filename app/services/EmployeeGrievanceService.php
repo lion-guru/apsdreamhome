@@ -96,13 +96,13 @@ class EmployeeGrievanceService
             LEFT JOIN employee_profiles ep ON ep.legacy_id = eg.employee_id OR ep.user_id = eg.employee_id OR ep.id = eg.employee_id
             LEFT JOIN users u ON u.id = ep.user_id
             LEFT JOIN users a ON eg.assigned_to = a.id
-            WHERE eg.id = ? AND eg.tenant_id = 1", [$grievanceId]);
+            WHERE eg.id = ? AND eg.tenant_id = ?", [$grievanceId, $this->tenantId()]);
     }
 
     public function getEmployeeGrievances(int $employeeId, string $status = null): array
     {
-        $query = "SELECT * FROM employee_grievances WHERE tenant_id = 1 AND employee_id = ?";
-        $params = [$employeeId];
+        $query = "SELECT * FROM employee_grievances WHERE tenant_id = ? AND employee_id = ?";
+        $params = [$this->tenantId(), $employeeId];
         if ($status) {
             $query .= " AND status = ?";
             $params[] = $status;
@@ -120,8 +120,8 @@ class EmployeeGrievanceService
             LEFT JOIN employee_profiles ep ON ep.legacy_id = eg.employee_id OR ep.user_id = eg.employee_id OR ep.id = eg.employee_id
             LEFT JOIN users u ON u.id = ep.user_id
             LEFT JOIN users a ON eg.assigned_to = a.id
-            WHERE eg.tenant_id = 1";
-        $params = [];
+            WHERE eg.tenant_id = ?";
+        $params = [$this->tenantId()];
 
         if (!empty($filters['status']) && $filters['status'] !== 'all') {
             $query .= " AND eg.status = ?";
@@ -162,8 +162,9 @@ class EmployeeGrievanceService
         }
 
         $params[] = $grievanceId;
+        $params[] = $this->tenantId();
         $this->execute(
-            "UPDATE employee_grievances SET " . implode(', ', $updates) . " WHERE id = ? AND tenant_id = 1",
+            "UPDATE employee_grievances SET " . implode(', ', $updates) . " WHERE id = ? AND tenant_id = ?",
             $params
         );
 
@@ -176,8 +177,8 @@ class EmployeeGrievanceService
         if (!$assignee) return ['success' => false, 'message' => 'Assignee not found or inactive'];
 
         $this->execute(
-            "UPDATE employee_grievances SET assigned_to = ?, assigned_at = NOW() WHERE id = ? AND tenant_id = 1",
-            [$assigneeId, $grievanceId]
+            "UPDATE employee_grievances SET assigned_to = ?, assigned_at = NOW() WHERE id = ? AND tenant_id = ?",
+            [$assigneeId, $grievanceId, $this->tenantId()]
         );
 
         try {
@@ -231,33 +232,33 @@ class EmployeeGrievanceService
             SELECT gc.*, u.name as author_name, u.role as author_role
             FROM grievance_comments gc
             LEFT JOIN users u ON gc.employee_id = u.id
-            WHERE gc.tenant_id = 1 AND gc.grievance_id = ?
-            ORDER BY gc.created_at ASC", [$grievanceId]);
+            WHERE gc.tenant_id = ? AND gc.grievance_id = ?
+            ORDER BY gc.created_at ASC", [$this->tenantId(), $grievanceId]);
     }
 
     public function getStatistics(): array
     {
-        $total = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_grievances WHERE tenant_id = 1")['cnt'] ?? 0;
-        $open = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_grievances WHERE tenant_id = 1 AND status = 'open'")['cnt'] ?? 0;
-        $inProgress = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_grievances WHERE tenant_id = 1 AND status IN ('under_review','investigation','mediation')")['cnt'] ?? 0;
-        $resolved = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_grievances WHERE tenant_id = 1 AND status IN ('resolved','closed')")['cnt'] ?? 0;
+        $total = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_grievances WHERE tenant_id = ?", [$this->tenantId()])['cnt'] ?? 0;
+        $open = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_grievances WHERE tenant_id = ? AND status = 'open'", [$this->tenantId()])['cnt'] ?? 0;
+        $inProgress = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_grievances WHERE tenant_id = ? AND status IN ('under_review','investigation','mediation')", [$this->tenantId()])['cnt'] ?? 0;
+        $resolved = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_grievances WHERE tenant_id = ? AND status IN ('resolved','closed')", [$this->tenantId()])['cnt'] ?? 0;
 
         $byCategory = $this->fetchAll("
             SELECT category, COUNT(*) as cnt
             FROM employee_grievances
-            WHERE tenant_id = 1
-            GROUP BY category");
+            WHERE tenant_id = ?
+            GROUP BY category", [$this->tenantId()]);
 
         $byPriority = $this->fetchAll("
             SELECT priority, COUNT(*) as cnt
             FROM employee_grievances
-            WHERE tenant_id = 1
-            GROUP BY priority");
+            WHERE tenant_id = ?
+            GROUP BY priority", [$this->tenantId()]);
 
         $avgResolution = $this->fetchOne("
             SELECT AVG(TIMESTAMPDIFF(HOUR, created_at, resolved_at)) as avg_hours
             FROM employee_grievances
-            WHERE tenant_id = 1 AND status IN ('resolved','closed') AND resolved_at IS NOT NULL");
+            WHERE tenant_id = ? AND status IN ('resolved','closed') AND resolved_at IS NOT NULL", [$this->tenantId()]);
 
         return [
             'total' => $total,
@@ -277,10 +278,10 @@ class EmployeeGrievanceService
             FROM employee_grievances eg
             LEFT JOIN employee_profiles ep ON ep.legacy_id = eg.employee_id OR ep.user_id = eg.employee_id OR ep.id = eg.employee_id
             LEFT JOIN users u ON u.id = ep.user_id
-            WHERE eg.tenant_id = 1
+            WHERE eg.tenant_id = ?
               AND eg.status IN ('open','under_review','investigation','mediation')
               AND eg.sla_breached = 0
-              AND TIMESTAMPDIFF(HOUR, eg.created_at, NOW()) > eg.sla_hours");
+              AND TIMESTAMPDIFF(HOUR, eg.created_at, NOW()) > eg.sla_hours", [$this->tenantId()]);
     }
 
     public function checkAndMarkSLABreaches(): int

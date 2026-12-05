@@ -24,14 +24,14 @@ class WorkDistributionService
     public function getConfig($department)
     {
         $config = $this->db->fetchOne(
-            "SELECT * FROM work_distribution_config WHERE tenant_id = 1 AND department = ?",
-            [$department]
+            "SELECT * FROM work_distribution_config WHERE tenant_id = ? AND department = ?",
+            [$this->tenantId(), $department]
         );
         
         if (!$config) {
             $this->db->execute(
-                "INSERT IGNORE INTO work_distribution_config (tenant_id, department) VALUES (1, ?)",
-                [$department]
+                "INSERT IGNORE INTO work_distribution_config (tenant_id, department) VALUES (?, ?)",
+                [$this->tenantId(), $department]
             );
             $config = [
                 'department' => $department,
@@ -75,8 +75,9 @@ class WorkDistributionService
         }
         
         $params[] = $department;
+        $params = array_merge([$this->tenantId()], $params);
         $this->db->execute(
-            "UPDATE work_distribution_config SET " . implode(', ', $updates) . ", updated_at = NOW() WHERE tenant_id = 1 AND department = ?",
+            "UPDATE work_distribution_config SET " . implode(', ', $updates) . ", updated_at = NOW() WHERE tenant_id = ? AND department = ?",
             $params
         );
         
@@ -447,8 +448,8 @@ class WorkDistributionService
                   FROM work_distribution_logs wdl
                   JOIN users u1 ON u1.id = wdl.assigned_by
                   JOIN users u2 ON u2.id = wdl.assigned_to
-                  WHERE wdl.tenant_id = 1";
-        $params = [];
+                  WHERE wdl.tenant_id = ?";
+        $params = [$this->tenantId()];
         
         if ($department) {
             $query .= " AND wdl.department = ?";
@@ -471,8 +472,8 @@ class WorkDistributionService
                     AVG(workload_after) as avg_workload_after,
                     AVG(skill_match) as avg_skill_match
                   FROM work_distribution_logs
-                  WHERE tenant_id = 1 AND created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)";
-        $params = [$days];
+                  WHERE tenant_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)";
+        $params = [$this->tenantId(), $days];
         
         if ($department) {
             $query .= " AND department = ?";
@@ -486,6 +487,10 @@ class WorkDistributionService
 
     private function tenantId()
     {
-        return $_SESSION['tenant_id'] ?? 1;
+        try {
+            return \App\Core\Middleware\TenantContext::getId();
+        } catch (\Throwable $e) {
+            return $_SESSION['tenant_id'] ?? 1;
+        }
     }
 }

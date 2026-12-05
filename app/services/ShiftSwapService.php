@@ -142,9 +142,9 @@ class ShiftSwapService
             LEFT JOIN employee_profiles ep_t ON ep_t.legacy_id = ssr.target_id OR ep_t.user_id = ssr.target_id OR ep_t.id = ssr.target_id
             LEFT JOIN users u_t ON u_t.id = ep_t.user_id
             WHERE (ssr.requester_id = ? OR ssr.target_id = ?)
-              AND ssr.tenant_id = 1
+              AND ssr.tenant_id = ?
             ORDER BY ssr.requested_at DESC
-        ", array_merge([$employeeId, $employeeId, $employeeId], $this->tVal()));
+        ", [$employeeId, $employeeId, $employeeId, $this->tenantId()]);
     }
 
     /**
@@ -161,8 +161,8 @@ class ShiftSwapService
             LEFT JOIN users u_r ON u_r.id = ep_r.user_id
             LEFT JOIN employee_profiles ep_t ON ep_t.legacy_id = ssr.target_id OR ep_t.user_id = ssr.target_id OR ep_t.id = ssr.target_id
             LEFT JOIN users u_t ON u_t.id = ep_t.user_id
-            WHERE ssr.id = ? AND ssr.tenant_id = 1
-        ", [$swapId]) ?: null;
+            WHERE ssr.id = ? AND ssr.tenant_id = ?
+        ", [$swapId, $this->tenantId()]) ?: null;
     }
 
     /**
@@ -234,9 +234,9 @@ class ShiftSwapService
             FROM shift_swap_requests ssr
             LEFT JOIN employee_profiles ep_r ON ep_r.legacy_id = ssr.requester_id OR ep_r.user_id = ssr.requester_id OR ep_r.id = ssr.requester_id
             LEFT JOIN users u_r ON u_r.id = ep_r.user_id
-            WHERE ssr.target_id = ? AND ssr.status = 'pending' AND ssr.tenant_id = 1
+            WHERE ssr.target_id = ? AND ssr.status = 'pending' AND ssr.tenant_id = ?
             ORDER BY ssr.requested_at ASC
-        ", [$employeeId]);
+        ", [$employeeId, $this->tenantId()]);
     }
 
     /**
@@ -253,9 +253,9 @@ class ShiftSwapService
             LEFT JOIN users u_r ON u_r.id = ep_r.user_id
             LEFT JOIN employee_profiles ep_t ON ep_t.legacy_id = ssr.target_id OR ep_t.user_id = ssr.target_id OR ep_t.id = ssr.target_id
             LEFT JOIN users u_t ON u_t.id = ep_t.user_id
-            WHERE ssr.status = 'pending' AND ssr.tenant_id = 1
+            WHERE ssr.status = 'pending' AND ssr.tenant_id = ?
             ORDER BY ssr.requested_at ASC
-        ");
+        ", [$this->tenantId()]);
     }
 
     /**
@@ -272,8 +272,8 @@ class ShiftSwapService
             LEFT JOIN users u_r ON u_r.id = ep_r.user_id
             LEFT JOIN employee_profiles ep_t ON ep_t.legacy_id = ssr.target_id OR ep_t.user_id = ssr.target_id OR ep_t.id = ssr.target_id
             LEFT JOIN users u_t ON u_t.id = ep_t.user_id
-            WHERE ssr.tenant_id = 1
+            WHERE ssr.tenant_id = ?
             ORDER BY ssr.requested_at DESC
-        ");
+        ", [$this->tenantId()]);
     }
 }

@@ -135,10 +135,36 @@ class MLMSettingsController extends AdminController
             $progress = $this->rankService->getProgress($a['id']);
             $progressData[] = $progress ?? [];
         }
+                // Gamification widget payload from the top associate's real rank data.
+        $gamify = [];
+        if (!empty($users) && !empty($progressData[0])) {
+            $top = $users[0];
+            $p = $progressData[0];
+            $pcts = [];
+            foreach (['team_size_progress', 'direct_progress', 'sales_progress'] as $k) {
+                if (!empty($p[$k]['percent'])) $pcts[] = (float)$p[$k]['percent'];
+            }
+            $level = strtolower((string)($top['current_level'] ?? 'associate'));
+            $color = str_contains($level, 'gold') ? 'orange' : (str_contains($level, 'silver') ? 'secondary' : (str_contains($level, 'bronze') ? 'warning' : 'primary'));
+            $team = !empty($p['team_size_progress']) ? $p['team_size_progress'] : [];
+            $gamify = [
+                'title' => 'Top Associate - Rank Progress',
+                'icon' => 'fa-trophy',
+                'level' => ucfirst((string)($top['current_level'] ?? 'Associate')),
+                'level_color' => $color,
+                'metric' => htmlspecialchars((string)$top['name']) . ' | Lifetime sales Rs ' . number_format((float)($top['lifetime_sales'] ?? 0)) . ' | Team ' . (int)($team['current'] ?? $top['total_team_size'] ?? 0),
+                'progress_pct' => $pcts ? max($pcts) : 0,
+                'next_label' => (string)($p['next_level'] ?? 'Next rank'),
+                'next_target' => !empty($team['required']) ? ((int)($team['current'] ?? 0) . '/' . (int)$team['required'] . ' team') : '',
+                'cta_url' => BASE_URL . '/admin/mlm/ranks',
+                'cta_text' => 'View Ranks',
+            ];
+        }
         $this->render('admin/mlm-settings/associate_progress', [
             'page_title' => 'Associate Rank Progress - Admin',
             'users' => $users,
             'progress_data' => $progressData,
+            'gamify' => $gamify,
         ]);
     }
 }

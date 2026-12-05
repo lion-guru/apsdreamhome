@@ -111,11 +111,11 @@ $chainOrder = ['groq', 'openrouter', 'gemini'];
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Gemini Model</label>
                                 <select aria-label="Gemini model" class="form-select" name="gemini_model">
-                                    <?php foreach (['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'] as $m): ?>
+                                    <?php foreach (['gemini-2.5-flash', 'gemini-3.5-flash-lite'] as $m): ?>
                                         <option value="<?= $m ?>" <?= ($cfg['gemini_model'] ?? '') === $m ? 'selected' : '' ?>><?= $m ?></option>
                                     <?php endforeach; ?>
                                 </select>
-                                <div class="form-text">Deprecated 1.x/2.0 refs were migrated to 2.5-flash project-wide.</div>
+                                <div class="form-text">Google retired 2.5-flash-lite / 2.0-flash (HTTP 404). Use 2.5-flash or 3.5-flash-lite — both verified live.</div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Ollama Endpoint / Model</label>

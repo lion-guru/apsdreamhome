@@ -170,9 +170,12 @@ class LoggingController extends BaseController
      */
     public function exportLogs($request = null)
     {
+        // A bare array return is a blank 200 — the router discards return values.
+        header('Content-Type: application/json');
         $authService = new \App\Services\Auth\AuthenticationService();
         if (!$authService->isAuthenticated() || !$authService->hasPermission('export_logs')) {
-            return ['success' => false, 'message' => self::ACCESS_DENIED];
+            echo json_encode(['success' => false, 'message' => self::ACCESS_DENIED]);
+            return;
         }
 
         $req = $this->normalizeRequest($request);
@@ -185,17 +188,17 @@ class LoggingController extends BaseController
 
             $_SESSION['success'] = 'Logs exported successfully';
 
-            return [
+            echo json_encode([
                 'success' => true,
                 'message' => 'Export completed',
                 'file' => basename($csvFile),
                 'path' => $csvFile
-            ];
+            ]);
         } catch (\Throwable $e) {
-            return [
+            echo json_encode([
                 'success' => false,
                 'message' => 'Export failed: ' . $e->getMessage()
-            ];
+            ]);
         }
     }
 
@@ -236,21 +239,25 @@ class LoggingController extends BaseController
      */
     public function getLogStats($request = null)
     {
+        // A bare array return is a blank 200 — the router discards return values.
+        header('Content-Type: application/json');
         $authService = new \App\Services\Auth\AuthenticationService();
         if (!$authService->isAuthenticated() || !$authService->hasPermission('view_logs')) {
-            return ['success' => false, 'message' => self::ACCESS_DENIED];
+            echo json_encode(['success' => false, 'message' => self::ACCESS_DENIED]);
+            return;
         }
 
         $req = $this->normalizeRequest($request);
         $hours = intval($req['get']['hours'] ?? 24);
 
         if ($hours < 1 || $hours > 168) {
-            return ['success' => false, 'message' => 'Hours must be between 1 and 168'];
+            echo json_encode(['success' => false, 'message' => 'Hours must be between 1 and 168']);
+            return;
         }
 
         $stats = $this->loggingService->getLogStats($hours);
 
-        return ['success' => true, 'data' => $stats];
+        echo json_encode(['success' => true, 'data' => $stats]);
     }
 
     /**
@@ -272,7 +279,7 @@ class LoggingController extends BaseController
 
         if (empty($search)) {
             // Redirect to normal logs view
-            $this->redirect('/logs?category=' . $category);
+            $this->redirect('/logging/logs?category=' . $category);
             return null;
         }
 
@@ -325,7 +332,7 @@ class LoggingController extends BaseController
 
         if (!$logId) {
             $_SESSION['errors'] = ['Log ID is required'];
-            $this->redirect('/logs');
+            $this->redirect('/logging/logs');
             return null;
         }
 
@@ -337,12 +344,14 @@ class LoggingController extends BaseController
 
         if (!$log) {
             $_SESSION['errors'] = ['Log not found'];
-            $this->redirect('/logs');
+            $this->redirect('/logging/logs');
             return null;
         }
 
-        // Decode context
-        $log['context'] = json_decode($log['context'], true) ?: [];
+        // system_logs has no `context` column: logToDatabase() writes the payload
+        // into `new_values` (and `old_values` for older rows), so decode those.
+        $log['context'] = json_decode($log['new_values'] ?? '', true)
+            ?: (json_decode($log['old_values'] ?? '', true) ?: []);
 
         $data = [
             'title' => 'Log Details - APS Dream Home',
@@ -437,9 +446,12 @@ class LoggingController extends BaseController
      */
     public function getLogStream($request = null)
     {
+        // A bare array return is a blank 200 — the router discards return values.
+        header('Content-Type: application/json');
         $authService = new \App\Services\Auth\AuthenticationService();
         if (!$authService->isAuthenticated() || !$authService->hasPermission('view_logs')) {
-            return ['success' => false, 'message' => self::ACCESS_DENIED];
+            echo json_encode(['success' => false, 'message' => self::ACCESS_DENIED]);
+            return;
         }
 
         $req = $this->normalizeRequest($request);
@@ -455,10 +467,10 @@ class LoggingController extends BaseController
             [$category, $lastId]
         );
 
-        return [
+        echo json_encode([
             'success' => true,
             'data' => $logs,
             'last_id' => $lastId
-        ];
+        ]);
     }
 }

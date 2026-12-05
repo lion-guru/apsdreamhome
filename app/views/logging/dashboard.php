@@ -59,7 +59,7 @@
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Recent Logs</h5>
-            <a href="<?= $base ?? BASE_URL ?>/logging/viewer" class="btn btn-sm btn-outline-primary">View All</a>
+            <a href="<?= $base ?? BASE_URL ?>/logging/logs" class="btn btn-sm btn-outline-primary">View All</a>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">

@@ -1214,6 +1214,306 @@ class PlotManagementController extends AdminController
         $this->render('admin/plots/show');
     }
 
+    /**
+     * EMI schedule for a plot — read-only view of installments for the plot's bookings.
+     * GET only; never mutates. Tenant-scoped.
+     */
+    public function emiSchedule($id = null)
+    {
+        if (!$id) {
+            $this->redirect('/admin/plots');
+            return;
+        }
+        $plotId = (int)$id;
+        $tid = (int)$this->tenantId();
+
+        // Plot (tenant-scoped)
+        $plotSql = "SELECT p.*, c.name AS colony_name
+                    FROM plots p
+                    LEFT JOIN colonies c ON p.colony_id = c.id
+                    WHERE p.id = ?";
+        $plotParams = [$plotId];
+        if ($tid > 1) {
+            $plotSql .= " AND p.tenant_id = ?";
+            $plotParams[] = $tid;
+        }
+        $stmt = $this->db->prepare($plotSql);
+        $stmt->execute($plotParams);
+        $plot = $stmt->fetch() ?: [];
+
+        if (empty($plot)) {
+            http_response_code(404);
+            echo 'Plot not found.';
+            exit;
+        }
+
+        // Canonical bookings live in plot_bookings (emi_schedule.booking_id FKs here).
+        $bkSql = "SELECT pb.*, COALESCE(pb.customer_name, u.name) AS customer_name,
+                         pb.total_plot_value AS total_amount, pb.channel AS booking_type
+                  FROM plot_bookings pb
+                  LEFT JOIN users u ON pb.customer_id = u.id
+                  WHERE pb.plot_id = ?";
+        $bkParams = [$plotId];
+        if ($tid > 1) {
+            $bkSql .= " AND pb.tenant_id = ?";
+            $bkParams[] = $tid;
+        }
+        $bkSql .= " ORDER BY pb.created_at DESC";
+        $stmt = $this->db->prepare($bkSql);
+        $stmt->execute($bkParams);
+        $bookings = $stmt->fetchAll() ?: [];
+
+        $schedules = [];
+        $plans = [];
+        if (!empty($bookings)) {
+            $bookingIds = array_values(array_filter(array_column($bookings, 'id')));
+            if (!empty($bookingIds)) {
+                $ph = implode(',', array_fill(0, count($bookingIds), '?'));
+                // Canonical schedule table (same one EMIAutomationService drives).
+                // installment_no is aliased to emi_number for the shared view.
+                $schSql = "SELECT s.*, s.installment_no AS emi_number,
+                                  (COALESCE(s.late_fee,0) + COALESCE(s.accrued_penalty,0)) AS late_fee
+                           FROM booking_payment_schedules s WHERE s.booking_id IN ($ph)";
+                $schParams = $bookingIds;
+                if ($tid > 1) {
+                    $schSql .= " AND s.tenant_id = ?";
+                    $schParams[] = $tid;
+                }
+                $schSql .= " ORDER BY s.due_date ASC, s.installment_no ASC";
+                try {
+                    $stmt = $this->db->prepare($schSql);
+                    $stmt->execute($schParams);
+                    $schedules = $stmt->fetchAll() ?: [];
+                } catch (\Throwable $e) {
+                    error_log('PlotManagementController@emiSchedule canonical: ' . $e->getMessage());
+                    $schedules = [];
+                }
+                // Fallback to legacy emi_schedule where canonical has no rows yet.
+                if (empty($schedules)) {
+                    $legSql = "SELECT s.* FROM emi_schedule s WHERE s.booking_id IN ($ph)";
+                    $legParams = $bookingIds;
+                    if ($tid > 1) { $legSql .= " AND s.tenant_id = ?"; $legParams[] = $tid; }
+                    $legSql .= " ORDER BY s.due_date ASC, s.emi_number ASC";
+                    $stmt = $this->db->prepare($legSql);
+                    $stmt->execute($legParams);
+                    $schedules = $stmt->fetchAll() ?: [];
+                }
+
+                // Plans for the customers who booked this plot (tenant-scoped)
+                $customerIds = array_values(array_unique(array_filter(array_column($bookings, 'customer_id'))));
+                if (!empty($customerIds)) {
+                    $cph = implode(',', array_fill(0, count($customerIds), '?'));
+                    $planSql = "SELECT e.*, u.name AS customer_name
+                                FROM emi_plans e
+                                LEFT JOIN users u ON e.customer_id = u.id
+                                WHERE e.customer_id IN ($cph)";
+                    $planParams = $customerIds;
+                    if ($tid > 1) {
+                        $planSql .= " AND e.tenant_id = ?";
+                        $planParams[] = $tid;
+                    }
+                    $stmt = $this->db->prepare($planSql);
+                    $stmt->execute($planParams);
+                    $plans = $stmt->fetchAll() ?: [];
+                }
+            }
+        }
+
+        $this->data['page_title'] = 'EMI Schedule - Plot ' . ($plot['plot_number'] ?? ('#' . $plotId));
+        $this->data['plot'] = $plot;
+        $this->data['bookings'] = $bookings;
+        $this->data['schedules'] = $schedules;
+        $this->data['plans'] = $plans;
+        $this->render('admin/plots/emi_schedule');
+    }
+
+    /**
+     * Record a payment against one installment of this plot's booking.
+     * POST + global CSRF gate. Writes a receipt and updates the canonical schedule.
+     */
+    public function recordEmiPayment($id = null)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo 'Invalid request method';
+            exit;
+        }
+        $plotId = (int)$id;
+        $tid = (int)$this->tenantId();
+        $installmentId = (int)($_POST['installment_id'] ?? 0);
+        $amount = (float)($_POST['amount'] ?? 0);
+        $mode = preg_replace('/[^a-z_]/i', '', (string)($_POST['payment_mode'] ?? 'neft'));
+        $ref = trim((string)($_POST['transaction_ref'] ?? ''));
+
+        if ($plotId <= 0 || $installmentId <= 0 || $amount <= 0) {
+            $this->setFlash('error', 'Invalid payment details.');
+            return $this->redirect('admin/plots/' . $plotId . '/emi-schedule');
+        }
+        if (!in_array(strtolower($mode), ['neft', 'upi', 'cheque', 'cash', 'card', 'online'], true)) {
+            $mode = 'neft';
+        }
+
+        // Installment must belong to a booking of THIS plot (tenant-scoped).
+        $sql = "SELECT s.*, pb.id AS pb_id, p.plot_number
+                FROM booking_payment_schedules s
+                JOIN plot_bookings pb ON s.booking_id = pb.id
+                JOIN plots p ON p.id = pb.plot_id
+                WHERE s.id = ? AND pb.plot_id = ?";
+        $params = [$installmentId, $plotId];
+        if ($tid > 1) { $sql .= " AND s.tenant_id = ? AND pb.tenant_id = ?"; $params[] = $tid; $params[] = $tid; }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        $inst = $stmt->fetch();
+
+        if (!$inst) {
+            $this->setFlash('error', 'Installment not found for this plot.');
+            return $this->redirect('admin/plots/' . $plotId . '/emi-schedule');
+        }
+
+        try {
+            $this->db->beginTransaction();
+            $receiptNo = 'APS-EMI-' . date('Ymd') . '-' . str_pad((string)$installmentId, 5, '0', STR_PAD_LEFT);
+            $this->db->execute(
+                "INSERT INTO booking_payment_receipts
+                 (tenant_id, booking_id, installment_id, receipt_number, receipt_date, amount, payment_mode, transaction_ref, collected_by, status, notes, created_at)
+                 VALUES (?, ?, ?, ?, CURDATE(), ?, ?, ?, ?, 'cleared', ?, NOW())",
+                [$tid, $inst['booking_id'], $installmentId, $receiptNo, $amount, $mode, $ref !== '' ? $ref : null,
+                 $this->getUserId(), 'Recorded from plot EMI schedule']
+            );
+            $this->db->execute(
+                "UPDATE booking_payment_schedules
+                 SET paid_amount = COALESCE(paid_amount,0) + ?,
+                     paid_date = CURDATE(),
+                     status = CASE WHEN COALESCE(paid_amount,0) + ? >= amount THEN 'paid' ELSE 'partial' END,
+                     updated_at = NOW()
+                 WHERE id = ?",
+                [$amount, $amount, $installmentId]
+            );
+            $this->db->commit();
+            $this->setFlash('success', 'EMI payment recorded: ₹' . number_format($amount) . ' (' . strtoupper($mode) . ').');
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            error_log('PlotManagementController@recordEmiPayment: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not record payment: ' . $e->getMessage());
+        }
+        return $this->redirect('admin/plots/' . $plotId . '/emi-schedule');
+    }
+
+    /**
+     * Document / registry status for a plot — read-only.
+     * Pulls booking documents, registry/eSign status and any generated docs.
+     * GET only; never mutates. Tenant-scoped.
+     */
+    public function documents($id = null)
+    {
+        if (!$id) {
+            $this->redirect('/admin/plots');
+            return;
+        }
+        $plotId = (int)$id;
+        $tid = (int)$this->tenantId();
+
+        // Plot (tenant-scoped)
+        $plotSql = "SELECT p.*, c.name AS colony_name
+                    FROM plots p
+                    LEFT JOIN colonies c ON p.colony_id = c.id
+                    WHERE p.id = ?";
+        $plotParams = [$plotId];
+        if ($tid > 1) {
+            $plotSql .= " AND p.tenant_id = ?";
+            $plotParams[] = $tid;
+        }
+        $stmt = $this->db->prepare($plotSql);
+        $stmt->execute($plotParams);
+        $plot = $stmt->fetch() ?: [];
+
+        if (empty($plot)) {
+            http_response_code(404);
+            echo 'Plot not found.';
+            exit;
+        }
+
+        // Canonical bookings = plot_bookings (docs/emi FK here). Registry fields live in the
+        // legacy `bookings` sidecar — merge the latest one per plot by plot_id.
+        $bkSql = "SELECT pb.*, COALESCE(pb.customer_name, u.name) AS customer_name
+                  FROM plot_bookings pb
+                  LEFT JOIN users u ON pb.customer_id = u.id
+                  WHERE pb.plot_id = ?";
+        $bkParams = [$plotId];
+        if ($tid > 1) {
+            $bkSql .= " AND pb.tenant_id = ?";
+            $bkParams[] = $tid;
+        }
+        $bkSql .= " ORDER BY pb.created_at DESC";
+        $stmt = $this->db->prepare($bkSql);
+        $stmt->execute($bkParams);
+        $bookings = $stmt->fetchAll() ?: [];
+
+        if (!empty($bookings)) {
+            $regSql = "SELECT registry_status, registry_date, registry_number,
+                              mutation_status, mutation_date, mutation_number,
+                              possession_status, possession_date
+                       FROM bookings WHERE plot_id = ?";
+            $regParams = [$plotId];
+            if ($tid > 1) { $regSql .= " AND tenant_id = ?"; $regParams[] = $tid; }
+            $regSql .= " ORDER BY created_at DESC LIMIT 1";
+            $rstmt = $this->db->prepare($regSql);
+            $rstmt->execute($regParams);
+            $reg = $rstmt->fetch() ?: [];
+            foreach ($bookings as &$b) {
+                foreach ($reg as $k => $v) { $b[$k] = $v; }
+            }
+            unset($b);
+        }
+
+        $documents = [];
+        $generated = [];
+        if (!empty($bookings)) {
+            $bookingIds = array_values(array_filter(array_column($bookings, 'id')));
+            if (!empty($bookingIds)) {
+                $ph = implode(',', array_fill(0, count($bookingIds), '?'));
+                $docSql = "SELECT d.*, pb.booking_number
+                           FROM booking_documents d
+                           LEFT JOIN plot_bookings pb ON d.booking_id = pb.id
+                           WHERE d.booking_id IN ($ph)";
+                $docParams = $bookingIds;
+                if ($tid > 1) {
+                    $docSql .= " AND d.tenant_id = ?";
+                    $docParams[] = $tid;
+                }
+                $docSql .= " ORDER BY d.created_at DESC";
+                $stmt = $this->db->prepare($docSql);
+                $stmt->execute($docParams);
+                $documents = $stmt->fetchAll() ?: [];
+
+                // Generated docs attached to these bookings (tenant-scoped)
+                $genSql = "SELECT g.* FROM generated_documents g
+                           WHERE g.entity_type = 'booking' AND g.entity_id IN ($ph)";
+                $genParams = $bookingIds;
+                if ($tid > 1) {
+                    $genSql .= " AND g.tenant_id = ?";
+                    $genParams[] = $tid;
+                }
+                $genSql .= " ORDER BY g.generated_at DESC";
+                try {
+                    $stmt = $this->db->prepare($genSql);
+                    $stmt->execute($genParams);
+                    $generated = $stmt->fetchAll() ?: [];
+                } catch (\Throwable $e) {
+                    error_log('PlotManagementController@documents generated docs: ' . $e->getMessage());
+                    $generated = [];
+                }
+            }
+        }
+
+        $this->data['page_title'] = 'Documents - Plot ' . ($plot['plot_number'] ?? ('#' . $plotId));
+        $this->data['plot'] = $plot;
+        $this->data['bookings'] = $bookings;
+        $this->data['documents'] = $documents;
+        $this->data['generated'] = $generated;
+        $this->render('admin/plots/documents');
+    }
+
     public function edit($id = null)
     {
         if (!$id) { $this->redirect('/admin/plots'); return; }

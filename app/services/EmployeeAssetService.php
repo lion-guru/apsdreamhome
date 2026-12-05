@@ -217,9 +217,9 @@ class EmployeeAssetService
             FROM employee_asset_assignments eaa
             LEFT JOIN employee_profiles ep ON ep.legacy_id = eaa.employee_id OR ep.user_id = eaa.employee_id OR ep.id = eaa.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
-            WHERE eaa.status = 'active' AND eaa.tenant_id = 1
+            WHERE eaa.status = 'active' AND eaa.tenant_id = ?
             ORDER BY eaa.assigned_date DESC
-        ");
+        ", [$this->tenantId()]);
     }
 
     /**
@@ -232,9 +232,9 @@ class EmployeeAssetService
             FROM employee_asset_assignments eaa
             LEFT JOIN employee_profiles ep ON ep.legacy_id = eaa.employee_id OR ep.user_id = eaa.employee_id OR ep.id = eaa.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
-            WHERE eaa.asset_type = ? AND eaa.status = 'active' AND eaa.tenant_id = 1
+            WHERE eaa.asset_type = ? AND eaa.status = 'active' AND eaa.tenant_id = ?
             ORDER BY eaa.assigned_date DESC
-        ", [$type]);
+        ", [$type, $this->tenantId()]);
     }
 
     /**
@@ -247,8 +247,8 @@ class EmployeeAssetService
             FROM employee_asset_assignments eaa
             LEFT JOIN employee_profiles ep ON ep.legacy_id = eaa.employee_id OR ep.user_id = eaa.employee_id OR ep.id = eaa.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
-            WHERE eaa.asset_tag = ? AND eaa.status = 'active' AND eaa.tenant_id = 1
-        ", [$tag]) ?: null;
+            WHERE eaa.asset_tag = ? AND eaa.status = 'active' AND eaa.tenant_id = ?
+        ", [$tag, $this->tenantId()]) ?: null;
     }
 
     /**
@@ -305,9 +305,9 @@ class EmployeeAssetService
             FROM employee_asset_assignments eaa
             LEFT JOIN employee_profiles ep ON ep.legacy_id = eaa.employee_id OR ep.user_id = eaa.employee_id OR ep.id = eaa.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
-            WHERE eaa.tenant_id = 1
+            WHERE eaa.tenant_id = ?
         ";
-        $params = [1];
+        $params = [$this->tenantId()];
 
         if (!empty($filters['status'])) {
             $query .= " AND eaa.status = ?";
@@ -335,18 +335,18 @@ class EmployeeAssetService
      */
     public function getAssetStatistics(): array
     {
-        $total = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = 1")['cnt'] ?? 0;
-        $active = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = 1 AND status = 'active'")['cnt'] ?? 0;
-        $returned = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = 1 AND status = 'returned'")['cnt'] ?? 0;
-        $lost = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = 1 AND status = 'lost'")['cnt'] ?? 0;
-        $damaged = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = 1 AND status = 'damaged'")['cnt'] ?? 0;
+        $total = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = ?", [$this->tenantId()])['cnt'] ?? 0;
+        $active = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = ? AND status = 'active'", [$this->tenantId()])['cnt'] ?? 0;
+        $returned = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = ? AND status = 'returned'", [$this->tenantId()])['cnt'] ?? 0;
+        $lost = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = ? AND status = 'lost'", [$this->tenantId()])['cnt'] ?? 0;
+        $damaged = $this->fetchOne("SELECT COUNT(*) as cnt FROM employee_asset_assignments WHERE tenant_id = ? AND status = 'damaged'", [$this->tenantId()])['cnt'] ?? 0;
 
         $byType = $this->fetchAll("
             SELECT asset_type, COUNT(*) as cnt, SUM(value) as total_value
             FROM employee_asset_assignments
-            WHERE tenant_id = 1 AND status = 'active'
+            WHERE tenant_id = ? AND status = 'active'
             GROUP BY asset_type
-        ");
+        ", [$this->tenantId()]);
 
         return [
             'total' => $total,

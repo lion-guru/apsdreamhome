@@ -33,8 +33,7 @@ function aboutContent($sc, $key, $fallbackKey = '') {
                 </h1>
                 
                 <p class="lead mb-5 hero-subtitle">
-                    APS Dream Homes Private Limited is a trusted name in real estate across Eastern Uttar Pradesh, 
-                    transforming land into thriving communities since 2022.
+                    APS Dream Homes Private Limited develops residential land and plotted communities across Eastern Uttar Pradesh.
                 </p>
                 
                 <div class="d-flex flex-wrap gap-3">
@@ -429,7 +428,7 @@ function aboutContent($sc, $key, $fallbackKey = '') {
                 </div>
                 <div class="story-detail">
                     <h3 class="fs-6"><i class="fas fa-star me-2"></i> Rating</h3>
-                    <p>Trusted by 80+ Families across Gorakhpur &bull; 4+ Years in Business Since 2022</p>
+                    <p>Residential plot development and community planning across Eastern Uttar Pradesh</p>
                 </div>
             </div>
         </div>

@@ -89,7 +89,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         _buildStatsGrid(),
         const SizedBox(height: 8),
         _buildQuickActionsGrid(context),
-        AppWidgets.sectionHeader(title: 'Pending Approvals', onSeeAll: () {}),
+        AppWidgets.sectionHeader(title: 'Pending Approvals', onSeeAll: () => context.push('/admin/bookings')),
         _buildPendingApprovals(context),
         AppWidgets.sectionHeader(title: 'Recent Activity', onSeeAll: () {}),
         _buildRecentActivity(),

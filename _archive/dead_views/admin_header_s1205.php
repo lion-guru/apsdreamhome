@@ -178,6 +178,7 @@ try {
         <ul class="sidebar-menu">
             <li class="sidebar-item"><a href="<?php echo BASE_URL; ?>/admin/gallery" class="sidebar-link <?php echo strpos($current_uri, '/admin/gallery') !== false ? 'active' : ''; ?>"><i class="fas fa-images"></i> Gallery</a></li>
             <li class="sidebar-item"><a href="<?php echo BASE_URL; ?>/admin/legal-pages" class="sidebar-link <?php echo strpos($current_uri, '/admin/legal-pages') !== false ? 'active' : ''; ?>"><i class="fas fa-file-alt"></i> Legal Pages</a></li>
+            <li class="sidebar-item"><a href="<?php echo BASE_URL; ?>/admin/legal-approval" class="sidebar-link <?php echo strpos($current_uri, '/admin/legal-approval') !== false ? 'active' : ''; ?>"><i class="fas fa-gavel"></i> Legal Approval</a></li>
         </ul>
         <div class="sidebar-section">Team</div>
         <ul class="sidebar-menu">
@@ -244,7 +245,7 @@ try {
                 o?.classList.remove('show');
             }
         });
-        setTimeout(() => { document.querySelectorAll('.alert').forEach(a => { try { new bootstrap.Alert(a).close(); } catch (e) { console.error("Error:", e); } }); }, 5000);
+        setTimeout(() => { document.querySelectorAll('.alert-dismissible').forEach(a => { try { new bootstrap.Alert(a).close(); } catch (e) { console.error("Error:", e); } }); }, 5000);
     </script>
 </body>
 </html>

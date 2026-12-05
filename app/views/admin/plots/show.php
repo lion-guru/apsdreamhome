@@ -97,8 +97,8 @@ $documents = $documents ?? [];
                                     <i class="fas fa-user-tie me-1"></i> Associate
                                 </a>
                             <?php endif; ?>
-                            <a href="<?= BASE_URL ?>/admin/bookings/<?= $currentBooking['id'] ?>/receipt" class="btn btn-sm btn-outline-secondary" title="Print Receipt / Passbook" target="_blank">
-                                <i class="fas fa-print me-1"></i> Receipt
+                            <a href="<?= BASE_URL ?>/admin/bookings/<?= $currentBooking['id'] ?>#payment-receipts" class="btn btn-sm btn-outline-secondary" title="Payment receipts on booking detail">
+                                <i class="fas fa-print me-1"></i> Receipts
                             </a>
                         <?php else: ?>
                             <span class="text-muted small">No active booking for this plot</span>

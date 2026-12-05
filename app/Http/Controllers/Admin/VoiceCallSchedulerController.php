@@ -95,8 +95,9 @@ class VoiceCallSchedulerController extends AdminController
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $where = 'WHERE 1=1';
-        $params = [];
+        $tid = (int)$this->tenantId();
+        $where = 'WHERE s.tenant_id = ?';
+        $params = [$tid];
 
         if (!empty($_GET['status'])) {
             $where .= ' AND s.status = ?';
@@ -132,11 +133,11 @@ class VoiceCallSchedulerController extends AdminController
                         sc.script_name as agent_name
                  FROM ai_calling_schedule s
                  LEFT JOIN leads l ON l.id = s.lead_id
-                 LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                 LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                  $where
                  ORDER BY s.scheduled_date DESC, s.scheduled_time DESC
                  LIMIT $perPage OFFSET $offset",
-                 $params            );
+                 array_merge([$this->tenantId()], $params)            );
         } catch (\Throwable $e) {
             $total = 0;
             $allCalls = [];
@@ -167,9 +168,9 @@ class VoiceCallSchedulerController extends AdminController
                     sc.script_name as agent_name, sc.script_code as agent_identifier
              FROM ai_calling_schedule s
              LEFT JOIN leads l ON l.id = s.lead_id
-             LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
-             WHERE s.id = ?",
-            [$id]
+             LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
+             WHERE s.id = ? AND s.tenant_id = ?",
+            [$this->tenantId(), $id, $this->tenantId()]
         );
 
         if (!$call) {

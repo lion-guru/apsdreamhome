@@ -3,6 +3,9 @@ $users = $users ?? [];
 $progress_data = $progress_data ?? [];
 ?>
 <div class="container-fluid px-4">
+    <?php if (!empty($gamify)): ?>
+        <?php include __DIR__ . '/../../components/gamification_widget.php'; ?>
+    <?php endif; ?>
     <h4 class="mb-4"><i class="fas fa-chart-line text-primary me-2"></i>Associate Rank Progress</h4>
 
     <div class="table-responsive">

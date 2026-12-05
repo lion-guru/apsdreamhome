@@ -45,7 +45,7 @@ class AccountingDashboardService
         $outstandingReceivables = (float)($receivables['total'] ?? 0);
 
         // Outstanding payables
-        $payables = $this->db->fetchOne("SELECT COALESCE(SUM(amount), 0) AS total FROM vendor_payments WHERE status = 'pending'" . $where, $params);
+        $payables = $this->db->fetchOne("SELECT COALESCE(SUM(net_payable), 0) AS total FROM vendor_payments WHERE status = 'pending'" . $where, $params);
         $outstandingPayables = (float)($payables['total'] ?? 0);
 
         // Pending expenses
@@ -99,7 +99,7 @@ class AccountingDashboardService
 
         // Projected outflows
         $outflows = $this->db->fetchAll("
-            SELECT 'Vendors' as type, SUM(amount) as amount FROM vendor_payments
+            SELECT 'Vendors' as type, SUM(net_payable) as amount FROM vendor_payments
             WHERE due_date BETWEEN CURDATE() AND ? AND status = 'pending'" . ($tid > 1 ? " AND tenant_id = ?" : "") .
             " UNION ALL
             SELECT 'Expenses' as type, SUM(amount) as amount FROM expenses

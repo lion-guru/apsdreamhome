@@ -32,8 +32,8 @@ class VoiceCallingController extends AdminController
         ];
 
         try {
-            $stats['total_scripts'] = (int)($this->db->fetch("SELECT COUNT(*) as c FROM ai_call_scripts WHERE tenant_id = 1")['c'] ?? 0);
-            $stats['active_scripts'] = (int)($this->db->fetch("SELECT COUNT(*) as c FROM ai_call_scripts WHERE tenant_id = 1 AND is_active = 1")['c'] ?? 0);
+            $stats['total_scripts'] = (int)($this->db->fetch("SELECT COUNT(*) as c FROM ai_call_scripts WHERE tenant_id = ?", [$this->tenantId()])['c'] ?? 0);
+            $stats['active_scripts'] = (int)($this->db->fetch("SELECT COUNT(*) as c FROM ai_call_scripts WHERE tenant_id = ? AND is_active = 1", [$this->tenantId()])['c'] ?? 0);
             $stats['today_calls'] = $this->db->fetch("SELECT COUNT(*) as c FROM ai_call_sessions WHERE DATE(created_at) = CURDATE()")['c'] ?? 0;
             $stats['today_connected'] = $this->db->fetch("SELECT COUNT(*) as c FROM ai_call_sessions WHERE DATE(created_at) = CURDATE() AND status = 'completed'")['c'] ?? 0;
             $stats['today_interested'] = $this->db->fetch("SELECT COUNT(*) as c FROM ai_call_sessions WHERE DATE(created_at) = CURDATE() AND (customer_response = 'interested' OR interest_level IN ('hot','warm'))")['c'] ?? 0;
@@ -69,10 +69,10 @@ class VoiceCallingController extends AdminController
                        sc.script_name as agent_display_name
                 FROM ai_call_sessions s
                 LEFT JOIN leads l ON l.id = s.lead_id
-                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                 ORDER BY s.created_at DESC
                 LIMIT 10
-            ");
+            ", [$this->tenantId()]);
         } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
 
         $this->data = [

@@ -106,12 +106,12 @@ class VoiceAnalyticsController extends AdminController
                     SUM(CASE WHEN e.auto_created_lead_id IS NOT NULL THEN 1 ELSE 0 END) as leads_created,
                     AVG(s.duration_seconds) as avg_duration
                 FROM ai_call_sessions s
-                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                 LEFT JOIN ai_call_extracted_leads e ON e.call_session_id = s.id
                 WHERE $agentWhere
                 GROUP BY sc.id, s.script_template
                 ORDER BY total_calls DESC
-            ");
+            ", [$this->tenantId()]);
         } catch (\Throwable $e) {
             error_log('[' . __CLASS__ . '] getAgentPerformance: ' . $e->getMessage());
             return [];
@@ -198,10 +198,10 @@ class VoiceAnalyticsController extends AdminController
                     AVG(s.duration_seconds) as avg_duration,
                     SUM(CASE WHEN s.customer_response = 'interested' OR s.interest_level IN ('hot','warm') THEN 1 ELSE 0 END) as interested
                 FROM ai_call_sessions s
-                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                 WHERE $agentWhere
                 GROUP BY sc.id, s.script_template
-            ");
+            ", [$this->tenantId()]);
         } catch (\Throwable $e) {
             error_log('[' . __CLASS__ . '] getProviderComparison: ' . $e->getMessage());
             return [];

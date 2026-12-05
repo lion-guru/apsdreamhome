@@ -537,10 +537,24 @@ class LoggingService
         try {
             $sql = "SELECT * FROM system_logs";
             $params = [];
+            $conditions = [];
+
+            // Same convention as exportLogs(): tenant 1 is the platform view.
+            $tid = $this->tenantId();
+            if ($tid > 1) {
+                $conditions[] = "tenant_id = ?";
+                $params[] = $tid;
+            }
 
             if ($level) {
-                $sql .= " WHERE level = ?";
+                // system_logs has no `level` column — logToDatabase() stores the
+                // level string in `action` (see logToDatabase() below).
+                $conditions[] = "action = ?";
                 $params[] = $level;
+            }
+
+            if ($conditions) {
+                $sql .= " WHERE " . implode(" AND ", $conditions);
             }
 
             $sql .= " ORDER BY created_at DESC LIMIT ?";
@@ -567,27 +581,34 @@ class LoggingService
                 $startDate = date('Y-m-d H:i:s', strtotime("-{$hours} hours"));
             }
 
-            $sql = "SELECT level, COUNT(*) as count FROM system_logs";
+            // system_logs has no `level` column — the level is stored in `action`
+            // by logToDatabase(). Alias it so the response shape stays the same.
+            $sql = "SELECT action AS level, COUNT(*) as count FROM system_logs";
             $params = [];
+            $conditions = [];
 
-            if ($startDate || $endDate) {
-                $sql .= " WHERE";
-                $conditions = [];
-
-                if ($startDate) {
-                    $conditions[] = " created_at >= ?";
-                    $params[] = $startDate;
-                }
-
-                if ($endDate) {
-                    $conditions[] = " created_at <= ?";
-                    $params[] = $endDate;
-                }
-
-                $sql .= " " . implode(" AND", $conditions);
+            // Same convention as exportLogs(): tenant 1 is the platform view.
+            $tid = $this->tenantId();
+            if ($tid > 1) {
+                $conditions[] = "tenant_id = ?";
+                $params[] = $tid;
             }
 
-            $sql .= " GROUP BY level ORDER BY count DESC";
+            if ($startDate) {
+                $conditions[] = "created_at >= ?";
+                $params[] = $startDate;
+            }
+
+            if ($endDate) {
+                $conditions[] = "created_at <= ?";
+                $params[] = $endDate;
+            }
+
+            if ($conditions) {
+                $sql .= " WHERE " . implode(" AND ", $conditions);
+            }
+
+            $sql .= " GROUP BY action ORDER BY count DESC";
 
             $stmt = $this->db->prepare($sql);
             $stmt->execute($params);
@@ -630,8 +651,8 @@ class LoggingService
         $params = [];
 
         if ($category) {
-            $where[] = "(action = ? OR level = ?)";
-            $params[] = $category;
+            // system_logs has no `level` column; the category/level lives in `action`.
+            $where[] = "action = ?";
             $params[] = $category;
         }
 

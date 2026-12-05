@@ -23,6 +23,33 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             </div>
         </div>
         
+        <!-- Company EMI Policy (read-only, from service_configs) -->
+        <?php $pol = $emi_policy ?? []; if (!empty($pol)): ?>
+        <div class="card border-0 shadow-sm mb-4" data-static-info>
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-file-contract text-teal me-2"></i> Company EMI Policy</h5>
+                <span class="badge bg-light text-dark">v<?= htmlspecialchars($pol['policy_version'] ?? '-') ?> · effective <?= htmlspecialchars($pol['effective_from'] ?: 'pending') ?></span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-2"><small class="text-muted d-block">Min down payment</small><strong><?= (float)($pol['min_down_payment_pct'] ?? 0) ?>%</strong></div>
+                    <div class="col-md-2"><small class="text-muted d-block">Max tenure</small><strong><?= (int)($pol['max_tenure_months'] ?? 0) ?> mo</strong></div>
+                    <div class="col-md-2"><small class="text-muted d-block">Default rate</small><strong><?= (float)($pol['default_interest_rate'] ?? 0) ?>% p.a.</strong></div>
+                    <div class="col-md-2"><small class="text-muted d-block">Grace period</small><strong><?= (int)($pol['grace_period_days'] ?? 0) ?> days</strong></div>
+                    <div class="col-md-2"><small class="text-muted d-block">Penalty</small><strong><?= (float)($pol['penalty_rate_pa'] ?? 0) ?>% p.a.</strong></div>
+                    <div class="col-md-2"><small class="text-muted d-block">Interest-free</small><strong><?= (int)($pol['interest_free_months'] ?? 0) ?> mo</strong></div>
+                </div>
+                <hr class="my-3">
+                <div class="row g-3">
+                    <div class="col-md-3"><small class="text-muted d-block">Foreclosure fee</small><strong><?= (float)($pol['foreclosure_fee_pct'] ?? 0) ?>%</strong></div>
+                    <div class="col-md-3"><small class="text-muted d-block">Prepayment discount</small><strong><?= (float)($pol['prepayment_discount_pct'] ?? 0) ?>%</strong></div>
+                    <div class="col-md-3"><small class="text-muted d-block">Calc method</small><strong><?= htmlspecialchars($pol['calculation_method'] ?? '-') ?></strong></div>
+                    <div class="col-md-3"><small class="text-muted d-block">Terms reference</small><strong><?= htmlspecialchars($pol['terms_reference'] ?: 'Not supplied — owner/legal desk') ?></strong></div>
+                </div>
+                <p class="text-muted small mb-0 mt-3"><i class="fas fa-info-circle me-1"></i> Policy values are stored config, not verified legal terms. Confirm with the owner/legal desk before quoting to customers.</p>
+            </div>
+        </div>
+        <?php endif; ?>
         <!-- Search & Filter -->
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body aps-cp-card-body">

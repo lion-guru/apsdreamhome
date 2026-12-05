@@ -378,10 +378,11 @@ class Router
         // Step 10: Execute handler
         if (is_callable($handler)) {
             if (!empty($params)) {
-                call_user_func_array($handler, $params);
+                $result = call_user_func_array($handler, $params);
             } else {
-                call_user_func($handler);
+                $result = call_user_func($handler);
             }
+            $this->emitReturnedResponse($result);
         } elseif (is_string($handler)) {
             if (strpos($handler, '@') !== false) {
                 list($controller, $handlerMethod) = explode('@', $handler);
@@ -443,10 +444,11 @@ class Router
                         $controllerInstance = new $controllerClass();
 
                         if (!empty($params)) {
-                            call_user_func_array([$controllerInstance, $handlerMethod], $params);
+                            $result = call_user_func_array([$controllerInstance, $handlerMethod], $params);
                         } else {
-                            $controllerInstance->$handlerMethod();
+                            $result = $controllerInstance->$handlerMethod();
                         }
+                        $this->emitReturnedResponse($result);
                     } catch (\Throwable $e) {
                         error_log("Controller error: " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine());
                         $this->show500($e->getMessage() . "\n" . $e->getTraceAsString());
@@ -461,6 +463,38 @@ class Router
             } else {
                 call_user_func($handler);
             }
+        }
+    }
+
+    /**
+     * Emit a handler's returned value when the handler produced no output.
+     *
+     * Many controllers still `return` an array (e.g. ['success' => true, ...])
+     * instead of echoing it. The router used to discard that value, so those
+     * routes answered HTTP 200 with a 0-byte body (45 endpoints: employee
+     * desks, marketing automation, careers, async tasks, ...). Emitting JSON
+     * here fixes the whole family without touching every controller, and stays
+     * inert for handlers that already rendered or echoed their response.
+     */
+    private function emitReturnedResponse($result): void
+    {
+        if ($result === null || headers_sent()) {
+            return;
+        }
+
+        $buffered = ob_get_length();
+        if ($buffered !== false && $buffered > 0) {
+            return; // handler already produced output
+        }
+
+        if (is_array($result) || is_object($result)) {
+            header('Content-Type: application/json');
+            echo json_encode(
+                $result,
+                JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+        } elseif (is_string($result) && $result !== '') {
+            echo $result;
         }
     }
 

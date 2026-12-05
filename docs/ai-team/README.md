@@ -11,6 +11,7 @@ A small "software company" inside OpenCode. Every agent has a narrow job and a f
 | `security` | subagent | No | Tenant isolation, SQL/XSS/CSRF, auth, secrets, money, honest claims. |
 | `qa` | subagent | No | Run the gates, report evidence. SELECT-only, no commits. |
 | `coordinator` | subagent | Only `docs/ai-team/BACKLOG.md` | Decide the next safe task from gates, backlog and run log; at most two low-risk rows. |
+| `legal` | subagent | No | Review legal documents and track gaps; read-only — never approves or publishes legal text. |
 
 The main (`build`) agent still does the implementation. These agents advise and verify — none commit or write the DB; only the coordinator appends to the backlog. That division is deliberate: the implementer cannot mark its own homework.
 

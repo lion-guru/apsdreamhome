@@ -40,8 +40,8 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
       final api = ref.read(apiServiceProvider);
 
       final results = await Future.wait([
-        api.get('mlm/earnings'),
-        api.get('mlm/earnings/summary'),
+        api.get('mlm/payouts'),
+        api.get('mlm/summary'),
       ]);
 
       final earningsRes = results[0];

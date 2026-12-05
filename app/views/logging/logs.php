@@ -3,7 +3,7 @@
         <h1 class="h3 mb-0"><?= htmlspecialchars($pageTitle ?? 'System Logs') ?></h1>
         <div>
             <button class="btn btn-outline-danger btn-sm" onclick="clearLogs()"><i class="fas fa-trash me-1"></i>Clear</button>
-            <a href="<?= $base ?? BASE_URL ?>/logging/dashboard" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+            <a href="<?= $base ?? BASE_URL ?>/logging" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
         </div>
     </div>
     <div class="card border-0 shadow-sm">

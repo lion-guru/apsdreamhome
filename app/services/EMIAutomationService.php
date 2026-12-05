@@ -80,6 +80,20 @@ class EMIAutomationService
     /**
      * Mark overdue installments: pending → overdue when past due_date.
      */
+    /**
+     * Company EMI policy from service_configs (group emi_policy).
+     */
+    private function policy(): array
+    {
+        $rows = $this->db->fetchAll("SELECT config_key, config_value FROM service_configs WHERE group_name = 'emi_policy' AND tenant_id = 1");
+        $cfg = [];
+        foreach ($rows as $r) $cfg[$r['config_key']] = $r['config_value'];
+        return [
+            'grace' => max(0, (int)($cfg['grace_period_days'] ?? 5)),
+            'penalty_pa' => max(0, (float)($cfg['penalty_rate_pa'] ?? 18)),
+            'free_months' => max(0, (int)($cfg['interest_free_months'] ?? 36)),
+        ];
+    }
     public function updateInstallmentStatus(): bool
     {
         try {
@@ -88,7 +102,7 @@ class EMIAutomationService
                     WHERE status = 'pending'
                       AND due_date < CURDATE()"
                   . $this->tenantSql();
-            $this->db->exec($sql);
+            $this->db->execute($sql);
             return true;
         } catch (\Throwable $e) {
             error_log("updateInstallmentStatus: " . $e->getMessage());
@@ -109,7 +123,7 @@ class EMIAutomationService
                      FROM booking_payment_schedules bps
                      LEFT JOIN plot_bookings pb ON pb.id = bps.booking_id
                      WHERE bps.status IN ('overdue','pending')
-                       AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY)
+                       AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL " . $this->policy()['grace'] . " DAY)
                        AND bps.due_date >= DATE_SUB(CURDATE(), INTERVAL 365 DAY)" . $this->tenantSql();
              $rows = $this->db->query($sql)->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
@@ -146,7 +160,7 @@ class EMIAutomationService
                 if ($bookingDate) {
                     $bDate = new \DateTime($bookingDate);
                     $dDate = new \DateTime($row['due_date']);
-                    $threeYearsLimit = (clone $bDate)->modify('+3 years');
+                    $threeYearsLimit = (clone $bDate)->modify('+' . $this->policy()['free_months'] . ' months');
                     if ($dDate <= $threeYearsLimit) {
                         $isInterestFree = true;
                     }
@@ -164,7 +178,7 @@ class EMIAutomationService
                 if ($isInterestFree) {
                     $penalty = 0.0;
                 } else {
-                    $penalty = round((float)$row['amount'] * 0.18 * $days / 365, 2);
+                    $penalty = round((float)$row['amount'] * ($this->policy()['penalty_pa'] / 100) * $days / 365, 2);
                 }
 
                 $currentAccrued = (float)($row['accrued_penalty'] ?? 0);
@@ -301,7 +315,7 @@ class EMIAutomationService
                  JOIN colonies c ON c.id = p.colony_id
                  JOIN users u ON u.id = pb.customer_id
                  WHERE bps.status IN ('overdue','pending')
-                   AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY)" . $this->tenantSql() . "
+                   AND bps.due_date < DATE_SUB(CURDATE(), INTERVAL " . $this->policy()['grace'] . " DAY)" . $this->tenantSql() . "
                  ORDER BY bps.due_date ASC"
             )->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 

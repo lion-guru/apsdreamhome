@@ -2128,6 +2128,9 @@ $router->get('/admin/plots/import/ai-layout', 'App\\Http\\Controllers\\Admin\\Pl
 $router->post('/admin/plots/import/ai-layout/extract', 'App\\Http\\Controllers\\Admin\\PlotAILayoutController@extract');
 $router->post('/admin/plots/import/ai-layout/commit', 'App\\Http\\Controllers\\Admin\\PlotAILayoutController@commit');
 $router->get('/admin/plots/{id}', 'App\\Http\\Controllers\\Admin\\PlotManagementController@show');
+$router->get('/admin/plots/{id}/emi-schedule', 'App\\Http\\Controllers\\Admin\\PlotManagementController@emiSchedule');
+$router->post('/admin/plots/{id}/emi-payment', 'App\\Http\\Controllers\\Admin\\PlotManagementController@recordEmiPayment');
+$router->get('/admin/plots/{id}/documents', 'App\\Http\\Controllers\\Admin\\PlotManagementController@documents');
 $router->get('/admin/plots/{id}/edit', 'App\\Http\\Controllers\\Admin\\PlotManagementController@edit');
 $router->post('/admin/plots/{id}/update', 'App\\Http\\Controllers\\Admin\\PlotManagementController@update');
 $router->post('/admin/plots/{id}/destroy', 'App\\Http\\Controllers\\Admin\\PlotManagementController@destroy');
@@ -2290,6 +2293,16 @@ $router->get('/admin/legal-pages', 'App\\Http\\Controllers\\Admin\\LegalPagesCon
 $router->post('/admin/legal-pages/update-terms', 'App\\Http\\Controllers\\Admin\\LegalPagesController@updateTerms');
 $router->post('/admin/legal-pages/update-privacy', 'App\\Http\\Controllers\\Admin\\LegalPagesController@updatePrivacy');
 $router->post('/admin/legal-pages/update-page/{id}', 'App\\Http\\Controllers\\Admin\\LegalPagesController@updatePage');
+
+// Legal Approval — human-only draft -> pending -> published workflow (no AI approval).
+$router->get('/admin/legal-approval', 'App\\Http\\Controllers\\Admin\\LegalApprovalController@index');
+$router->post('/admin/legal-approval/draft', 'App\\Http\\Controllers\\Admin\\LegalApprovalController@createDraft');
+$router->post('/admin/legal-approval/grievance-officer', 'App\\Http\\Controllers\\Admin\\LegalApprovalController@saveOfficer');
+$router->post('/admin/legal-approval/{id}/submit', 'App\\Http\\Controllers\\Admin\\LegalApprovalController@submit');
+$router->post('/admin/legal-approval/{id}/return', 'App\\Http\\Controllers\\Admin\\LegalApprovalController@returnToDraft');
+$router->post('/admin/legal-approval/{id}/delete', 'App\\Http\\Controllers\\Admin\\LegalApprovalController@deleteDraft');
+$router->post('/admin/legal-approval/{id}/publish', 'App\\Http\\Controllers\\Admin\\LegalApprovalController@publish');
+
 $router->get('/admin/layout-manager', 'App\\Http\\Controllers\\Admin\\LayoutController@layoutManager');
 $router->post('/admin/layout-manager', 'App\\Http\\Controllers\\Admin\\LayoutController@updateLayoutSettings');
 $router->get('/admin/ai-settings', 'App\\Http\\Controllers\\Admin\\AISettingsController@index');
@@ -6798,6 +6811,50 @@ $router->get('/admin/commercial-leases/invoices/{id}/print', 'App\\Http\\Control
 // ============================================================
 // SESSION 211: FARMER LAND ACQUISITION & TOWNSHIP GRIEVANCES
 // ============================================================
+// Dead feature pages revived: controllers + views existed, routes were missing.
+// CSRF is enforced globally in routes/router.php for all POST/PUT/DELETE (except its excludedPaths).
+$router->get('/admin/calendar-sync', 'App\\Http\\Controllers\\Admin\\CalendarSyncController@index');
+$router->get('/admin/calendar-sync/list-events', 'App\\Http\\Controllers\\Admin\\CalendarSyncController@listEvents');
+$router->get('/admin/calendar-sync/connect', 'App\\Http\\Controllers\\Admin\\CalendarSyncController@connect');
+$router->get('/admin/calendar-sync/callback', 'App\\Http\\Controllers\\Admin\\CalendarSyncController@callback');
+$router->post('/admin/calendar-sync/disconnect', 'App\\Http\\Controllers\\Admin\\CalendarSyncController@disconnect');
+$router->post('/admin/calendar-sync/sync', 'App\\Http\\Controllers\\Admin\\CalendarSyncController@sync');
+$router->get('/admin/multi-storage', 'App\\Http\\Controllers\\Admin\\MultiStorageController@index');
+$router->get('/admin/multi-storage/configure/{provider}', 'App\\Http\\Controllers\\Admin\\MultiStorageController@configure');
+$router->post('/admin/multi-storage/health-check', 'App\\Http\\Controllers\\Admin\\MultiStorageController@healthCheck');
+$router->post('/admin/multi-storage/failover', 'App\\Http\\Controllers\\Admin\\MultiStorageController@forceFailover');
+$router->get('/admin/cloud-storage', 'App\\Http\\Controllers\\Admin\\CloudStorageController@index');
+$router->get('/admin/cloud-storage/download', 'App\\Http\\Controllers\\Admin\\CloudStorageController@download');
+$router->post('/admin/cloud-storage/upload', 'App\\Http\\Controllers\\Admin\\CloudStorageController@upload');
+$router->post('/admin/cloud-storage/delete', 'App\\Http\\Controllers\\Admin\\CloudStorageController@delete');
+$router->get('/admin/storage-lifecycle', 'App\\Http\\Controllers\\Admin\\StorageLifecycleController@index');
+$router->post('/admin/storage-lifecycle/store', 'App\\Http\\Controllers\\Admin\\StorageLifecycleController@store');
+$router->post('/admin/storage-lifecycle/toggle/{id}', 'App\\Http\\Controllers\\Admin\\StorageLifecycleController@toggle');
+$router->post('/admin/storage-lifecycle/delete/{id}', 'App\\Http\\Controllers\\Admin\\StorageLifecycleController@delete');
+$router->post('/admin/storage-lifecycle/run', 'App\\Http\\Controllers\\Admin\\StorageLifecycleController@run');
+$router->get('/admin/storage-analytics', 'App\\Http\\Controllers\\Admin\\StorageAnalyticsController@index');
+$router->get('/admin/storage-analytics/presigned', 'App\\Http\\Controllers\\Admin\\StorageAnalyticsController@presigned');
+$router->get('/admin/storage-analytics/cost', 'App\\Http\\Controllers\\Admin\\StorageAnalyticsController@costCalculator');
+$router->post('/admin/storage-analytics/backup-verify', 'App\\Http\\Controllers\\Admin\\StorageAnalyticsController@backupVerify');
+
+// Views used underscore variants while routes used hyphen — wire the exact link targets too.
+$router->post('/admin/ai_settings/test_provider', 'App\\Http\\Controllers\\Admin\\AISettingsController@testProvider');
+$router->post('/admin/rag/set-model', 'App\\Http\\Controllers\\Admin\\RAGAdminController@setModel');
+$router->post('/admin/rag/test-provider', 'App\\Http\\Controllers\\Admin\\RAGAdminController@testProvider');
+$router->post('/admin/rag/reembed', 'App\\Http\\Controllers\\Admin\\RAGAdminController@reembed');
+$router->post('/admin/service-configs/test/{service}', 'App\\Http\\Controllers\\Admin\\ServiceConfigController@testConnection');
+$router->post('/admin/service-configs/reset/{service}', 'App\\Http\\Controllers\\Admin\\ServiceConfigController@resetService');
+$router->post('/admin/coding-challenges/update/{id}', 'App\\Http\\Controllers\\Admin\\CodingChallengeController@update');
+$router->get('/admin/documents/download/{id}', 'App\\Http\\Controllers\\Admin\\DocumentController@download');
+$router->get('/admin/legal-colony-pipeline/milestones', 'App\\Http\\Controllers\\Admin\\LegalColonyPipelineController@milestonesList');
+$router->get('/admin/sales/token-booking/create/{plotId}', 'App\\Http\\Controllers\\Admin\\TokenBookingController@create');
+$router->get('/admin/property-tax/record-payment/{taxMasterId}', 'App\\Http\\Controllers\\Admin\\PropertyTaxController@recordPayment');
+
+// Plot–Gata–Kisan desk (methods + view existed; routes were missing — all links 404'd)
+$router->get('/admin/land-plot-link', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@plotGataLink');
+$router->post('/admin/land-plot-link/owner', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@updateParcelOwner');
+$router->post('/admin/land-plot-link/link-plot', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@linkPlotParcel');
+
 $router->get('/admin/farmer-acquisitions', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@index');
 $router->post('/admin/farmer-acquisitions', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@store');
 $router->get('/admin/farmer-acquisitions/{id}', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@show');

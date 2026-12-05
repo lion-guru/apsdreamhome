@@ -14,11 +14,15 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `project implementation.md` | [`FULLSTACK_TECHNICAL_IMPLEMENTATION_PLAN.md`](FULLSTACK_TECHNICAL_IMPLEMENTATION_PLAN.md), [`FINAL_PROJECT_REPORT.md`](FINAL_PROJECT_REPORT.md) | Exists |
 | `setup.md` | [`PRODUCTION_SETUP_GUIDE.md`](PRODUCTION_SETUP_GUIDE.md), [`SOFTWARE_DEVELOPMENT_PREREQUISITES_GUIDE.md`](SOFTWARE_DEVELOPMENT_PREREQUISITES_GUIDE.md) | Exists |
 | `feature development.md` | [`FEATURES_IMPLEMENTED_SUMMARY.md`](FEATURES_IMPLEMENTED_SUMMARY.md), [`NEXT_GEN_EXTRA_INNOVATION_FEATURES.md`](NEXT_GEN_EXTRA_INNOVATION_FEATURES.md) | Exists |
-| `authentication & security.md` | [`SECURITY.md`](SECURITY.md), [`AUTH_CONSOLIDATION_REFERENCE.md`](AUTH_CONSOLIDATION_REFERENCE.md), [`RBAC_SYSTEM_ANALYSIS.md`](RBAC_SYSTEM_ANALYSIS.md) | Exists |
+| `authentication & security.md` | [`ai-team/SECURITY.md`](ai-team/SECURITY.md) (canonical — auto-loaded rules), [`AUTH_CONSOLIDATION_REFERENCE.md`](AUTH_CONSOLIDATION_REFERENCE.md), [`RBAC_SYSTEM_ANALYSIS.md`](RBAC_SYSTEM_ANALYSIS.md), [`SECURITY.md`](SECURITY.md) (historical — "Last updated 2026-06-05"; see [`DOC_STATUS.md`](DOC_STATUS.md) → Conflicts / stale references) | Exists |
 | `mcp connection.md` | [`MCP_CONNECTION.md`](MCP_CONNECTION.md) | **NEW** |
 | `integration.md` | [`INTEGRATION.md`](INTEGRATION.md) | **NEW** |
 | `testing & QA.md` | [`SRS_PART07_TESTING.md`](SRS_PART07_TESTING.md), [`TESTING_REPORT.md`](TESTING_REPORT.md), [`QA_FINDINGS_WEB.md`](QA_FINDINGS_WEB.md), [`QA_FINDINGS_API.md`](QA_FINDINGS_API.md) | Exists |
 | `debugging.md` | [`DEBUGGING.md`](DEBUGGING.md), [`DEFECT_REGISTER.md`](DEFECT_REGISTER.md) | **NEW** runbook + existing register |
+| AI-team task intake | [`ai-team/BACKLOG.md`](ai-team/BACKLOG.md) | Exists — the only task intake queue (`status: ready`, low risk, hard file allowlist) |
+| AI-team run log | [`ai-team/AUTONOMOUS_LOG.md`](ai-team/AUTONOMOUS_LOG.md) | Exists — compact one-line-per-run autonomous log (no session dumps) |
+| AI-team rules & gates | [`ai-team/RULES.md`](ai-team/RULES.md), [`ai-team/TESTING.md`](ai-team/TESTING.md) | Exists — auto-loaded rules and the ordered verification gates |
+| Owner-only decisions | [`OWNER_DECISION_TRACKER.md`](OWNER_DECISION_TRACKER.md) | Exists — decisions/approvals only the owner can make or execute |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 

@@ -30,6 +30,7 @@
 | `security` | inherits session | No | tenant / SQL / XSS / CSRF / secrets / honesty |
 | `qa` | inherits session | No | verification gates, SELECT-only |
 | `coordinator` | inherits session | only `docs/ai-team/BACKLOG.md` | decides the next safe task from evidence (`/next-task`) |
+| `legal` | inherits session | No | read-only legal document review / gap tracking; never approves or publishes legal text |
 
 ## 4. Commands
 `team`, `team-plan`, `team-review`, `team-security`, `team-test` (paid model) · `local-gate` (PC / free, optional) · `next-task` (coordinator only, backlog-only).

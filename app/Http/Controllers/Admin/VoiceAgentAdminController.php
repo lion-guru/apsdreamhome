@@ -66,10 +66,10 @@ class VoiceAgentAdminController extends AdminController
                        sc.script_name as script_name
                 FROM ai_call_sessions s
                 LEFT JOIN leads l ON l.id = s.lead_id
-                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                 ORDER BY s.created_at DESC
                 LIMIT 10
-            ");
+            ", [$this->tenantId()]);
         } catch (\Throwable $e) {
             error_log('VoiceAgentAdminController::dashboard recentCalls: ' . $e->getMessage());
             $recentCalls = [];
@@ -161,11 +161,11 @@ class VoiceAgentAdminController extends AdminController
                        sc.script_name as script_name
                 FROM ai_call_sessions s
                 LEFT JOIN leads l ON l.id = s.lead_id
-                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                 WHERE 1=1 $where
                 ORDER BY s.created_at DESC
                 LIMIT $perPage OFFSET $offset
-            ", $params);
+            ", array_merge([$this->tenantId()], $params));
         } catch (\Throwable $e) {
             error_log('VoiceAgentAdminController::history: ' . $e->getMessage());
             $total = 0;
@@ -175,7 +175,7 @@ class VoiceAgentAdminController extends AdminController
         $totalPages = max(1, (int)ceil($total / $perPage));
 
         try {
-            $scriptsList = $this->db->fetchAll("SELECT script_code, script_name FROM ai_call_scripts WHERE tenant_id = 1 AND is_active = 1 ORDER BY script_name");
+            $scriptsList = $this->db->fetchAll("SELECT script_code, script_name FROM ai_call_scripts WHERE tenant_id = ? AND is_active = 1 ORDER BY script_name", [$this->tenantId()]);
         } catch (\Throwable $e) {
             $scriptsList = [];
         }
@@ -210,16 +210,16 @@ class VoiceAgentAdminController extends AdminController
                        sc.script_name as script_name
                 FROM ai_calling_schedule s
                 LEFT JOIN leads l ON l.id = s.lead_id
-                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                 ORDER BY s.scheduled_date ASC, s.scheduled_time ASC
                 LIMIT 50
-            ");
+            ", [$this->tenantId()]);
         } catch (\Throwable $e) {
             $today = 0; $pending = 0; $completed = 0; $failed = 0; $scheduleItems = [];
         }
 
         try {
-            $scriptsList = $this->db->fetchAll("SELECT script_code, script_name FROM ai_call_scripts WHERE tenant_id = 1 AND is_active = 1 ORDER BY script_name");
+            $scriptsList = $this->db->fetchAll("SELECT script_code, script_name FROM ai_call_scripts WHERE tenant_id = ? AND is_active = 1 ORDER BY script_name", [$this->tenantId()]);
         } catch (\Throwable $e) {
             $scriptsList = [];
         }
@@ -574,7 +574,7 @@ class VoiceAgentAdminController extends AdminController
         $this->requireAdmin();
 
         try {
-            $scripts = $this->db->fetchAll("SELECT script_code, script_name FROM ai_call_scripts WHERE tenant_id = 1 AND is_active = 1 ORDER BY script_code");
+            $scripts = $this->db->fetchAll("SELECT script_code, script_name FROM ai_call_scripts WHERE tenant_id = ? AND is_active = 1 ORDER BY script_code", [$this->tenantId()]);
             $pendingLeads = $this->db->fetchAll("SELECT l.id, l.name, l.phone, l.property_interest FROM leads l LEFT JOIN ai_calling_schedule s ON s.lead_id = l.id AND s.status = 'pending' WHERE l.status IN ('new','contacted','nurture') AND s.id IS NULL LIMIT 50");
         } catch (\Throwable $e) {
             $scripts = []; $pendingLeads = [];

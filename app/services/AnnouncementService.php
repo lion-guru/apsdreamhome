@@ -38,7 +38,7 @@ class AnnouncementService
             SELECT ca.*, 
                    (SELECT 1 FROM announcement_reads ar WHERE ar.announcement_id = ca.id AND ar.employee_id = ?) as `read`
             FROM company_announcements ca
-            WHERE ca.tenant_id = 1
+            WHERE ca.tenant_id = ?
               AND ca.status = 'published'
               AND ca.start_date <= CURDATE()
               AND (ca.end_date IS NULL OR ca.end_date >= CURDATE())
@@ -53,6 +53,7 @@ class AnnouncementService
 
         return $this->db->fetchAll($query, [
             $employeeId,
+            $this->tenantId(),
             json_encode($emp['department']),
             json_encode($emp['role']),
             json_encode($employeeId)
@@ -92,7 +93,7 @@ class AnnouncementService
         $result = $this->db->fetchOne("
             SELECT COUNT(*) as cnt
             FROM company_announcements ca
-            WHERE ca.tenant_id = 1
+            WHERE ca.tenant_id = ?
               AND ca.status = 'published'
               AND ca.start_date <= CURDATE()
               AND (ca.end_date IS NULL OR ca.end_date >= CURDATE())
@@ -107,6 +108,7 @@ class AnnouncementService
                   WHERE ar.announcement_id = ca.id AND ar.employee_id = ?
               )
         ", [
+            $this->tenantId(),
             json_encode($emp['department']),
             json_encode($emp['role']),
             json_encode($employeeId),
@@ -155,9 +157,9 @@ class AnnouncementService
             SELECT ca.*, u.name as created_by_name
             FROM company_announcements ca
             LEFT JOIN users u ON ca.created_by = u.id
-            WHERE ca.tenant_id = 1
+            WHERE ca.tenant_id = ?
             ORDER BY ca.is_pinned DESC, ca.created_at DESC
-        ");
+        ", [$this->tenantId()]);
     }
 
     /**

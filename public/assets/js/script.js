@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Auto-hide alerts after 5 seconds
-    const alerts = document.querySelectorAll('.alert');
+    const alerts = document.querySelectorAll('.alert-dismissible');
     alerts.forEach(alert => {
         setTimeout(() => {
             const bsAlert = new bootstrap.Alert(alert);

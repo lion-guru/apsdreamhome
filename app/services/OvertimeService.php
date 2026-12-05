@@ -223,8 +223,8 @@ class OvertimeService
     {
         $result = $this->db->fetchOne("
             SELECT 1 FROM holiday_calendar
-            WHERE date = ? AND is_active = 1 AND tenant_id = 1
-        ", [$date]);
+            WHERE date = ? AND is_active = 1 AND tenant_id = ?
+        ", [$date, $this->tenantId()]);
         return (bool)$result;
     }
 
@@ -250,9 +250,9 @@ class OvertimeService
             FROM overtime_requests orr
             LEFT JOIN employee_profiles ep ON ep.legacy_id = orr.employee_id OR ep.user_id = orr.employee_id OR ep.id = orr.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
-            WHERE orr.status = 'pending' AND orr.tenant_id = 1
+            WHERE orr.status = 'pending' AND orr.tenant_id = ?
         ";
-        $params = [1];
+        $params = [$this->tenantId()];
 
         if ($department) {
             $query .= " AND ep.department = ?";
@@ -348,10 +348,10 @@ class OvertimeService
             FROM overtime_requests orr
             LEFT JOIN employee_profiles ep ON ep.legacy_id = orr.employee_id OR ep.user_id = orr.employee_id OR ep.id = orr.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
-            WHERE ep.department = ? AND orr.overtime_date BETWEEN ? AND ? AND orr.tenant_id = 1
+            WHERE ep.department = ? AND orr.overtime_date BETWEEN ? AND ? AND orr.tenant_id = ?
             GROUP BY ep.id, u_emp.name, ep.employee_code
             ORDER BY u_emp.name
-        ", [$department, $start, $end]);
+        ", [$department, $start, $end, $this->tenantId()]);
     }
 
     /**

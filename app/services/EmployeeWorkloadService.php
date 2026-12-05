@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Core\Database\Database;
+use App\Core\Middleware\TenantContext;
 
 class EmployeeWorkloadService
 {
@@ -13,18 +14,27 @@ class EmployeeWorkloadService
         $this->db = Database::getInstance();
     }
 
+    private function tenantId(): int
+    {
+        try {
+            return TenantContext::getId();
+        } catch (\Throwable) {
+            return 1;
+        }
+    }
+
     public function getWorkloadConfig($employeeId)
     {
         $config = $this->db->fetchOne(
-            "SELECT * FROM employee_workload WHERE tenant_id = 1 AND employee_id = ?",
-            [$employeeId]
+            "SELECT * FROM employee_workload WHERE tenant_id = ? AND employee_id = ?",
+            [$this->tenantId(), $employeeId]
         );
         
         if (!$config) {
             // Initialize default
             $this->db->execute(
-                "INSERT IGNORE INTO employee_workload (tenant_id, employee_id) VALUES (1, ?)",
-                [$employeeId]
+                "INSERT IGNORE INTO employee_workload (tenant_id, employee_id) VALUES (?, ?)",
+                [$this->tenantId(), $employeeId]
             );
             $config = [
                 'employee_id' => $employeeId,
@@ -64,8 +74,9 @@ class EmployeeWorkloadService
         }
         
         $params[] = $employeeId;
+        $params[] = $this->tenantId();
         $this->db->execute(
-            "UPDATE employee_workload SET " . implode(', ', $updates) . ", updated_at = NOW() WHERE employee_id = ? AND tenant_id = 1",
+            "UPDATE employee_workload SET " . implode(', ', $updates) . ", updated_at = NOW() WHERE employee_id = ? AND tenant_id = ?",
             $params
         );
         
@@ -134,11 +145,11 @@ class EmployeeWorkloadService
                     COALESCE(ew.max_concurrent_tasks, 10) as max_tasks
              FROM users e
              LEFT JOIN employee_profiles ep ON ep.legacy_id = e.id OR ep.user_id = e.id OR ep.id = e.id
-             LEFT JOIN employee_workload ew ON ew.employee_id = e.id AND ew.tenant_id = 1
+             LEFT JOIN employee_workload ew ON ew.employee_id = e.id AND ew.tenant_id = ?
              WHERE e.status = 'active'
              AND ep.status = 'active'
              AND ((SELECT COUNT(*) FROM tasks WHERE assigned_to = e.id AND status IN ('pending', 'in_progress') AND due_date >= CURDATE()) / COALESCE(ew.max_concurrent_tasks, 10)) * 100 > ?",
-            [$threshold]
+            [$this->tenantId(), $threshold]
         );
     }
 
@@ -150,11 +161,11 @@ class EmployeeWorkloadService
                     COALESCE(ew.max_concurrent_tasks, 10) as max_tasks
              FROM users e
              LEFT JOIN employee_profiles ep ON ep.legacy_id = e.id OR ep.user_id = e.id OR ep.id = e.id
-             LEFT JOIN employee_workload ew ON ew.employee_id = e.id AND ew.tenant_id = 1
+             LEFT JOIN employee_workload ew ON ew.employee_id = e.id AND ew.tenant_id = ?
              WHERE e.status = 'active'
              AND ep.status = 'active'
              AND ((SELECT COUNT(*) FROM tasks WHERE assigned_to = e.id AND status IN ('pending', 'in_progress') AND due_date >= CURDATE()) / COALESCE(ew.max_concurrent_tasks, 10)) * 100 < ?",
-            [$threshold]
+            [$this->tenantId(), $threshold]
         );
     }
 

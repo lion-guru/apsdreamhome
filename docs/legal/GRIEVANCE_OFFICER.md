@@ -24,9 +24,10 @@
 ## What exists in the app today
 - `employee_grievances`, `township_resident_grievances`, `grievance_comments` — internal complaint workflows.
 - Mobile API `MobileUserApiController` has grievance endpoints for **employees only**.
-- There is **no public Grievance Officer page and no admin field for these contact details yet**.
+- There is **no public Grievance Officer page**. An admin draft field now exists at `/admin/legal-approval`; it does **not** publish anything to the website.
+- The admin form is prefilled only with the owner-supplied values below. Unconfirmed fields are blank on purpose.
 
 ## Who can change it
-See [`APPROVAL_WORKFLOW.md`](APPROVAL_WORKFLOW.md). Terms/Privacy can be edited today at `/admin/legal-pages`; a dedicated Grievance Officer field is a small admin change awaiting owner order — until then this file is the source of the draft values.
+See [`APPROVAL_WORKFLOW.md`](APPROVAL_WORKFLOW.md). Terms/Privacy can be edited at `/admin/legal-pages`; the dedicated Grievance Officer draft field is at `/admin/legal-approval`. This file remains the source of the owner-supplied draft values; unresolved placeholders must be filled by the owner + legal desk before any publication.
 
 No agent invents or changes these details without the owner.

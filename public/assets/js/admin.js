@@ -23,7 +23,7 @@
   };
 
   setTimeout(function () {
-    document.querySelectorAll('.alert').forEach(function (alert) {
+    document.querySelectorAll('.alert-dismissible').forEach(function (alert) {
       try {
         var bsAlert = new bootstrap.Alert(alert);
         bsAlert.close();

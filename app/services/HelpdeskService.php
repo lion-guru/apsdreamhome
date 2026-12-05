@@ -170,8 +170,8 @@ class HelpdeskService
             LEFT JOIN employee_profiles ep ON ep.legacy_id = ht.employee_id OR ep.user_id = ht.employee_id OR ep.id = ht.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
             LEFT JOIN users u ON ht.assigned_to = u.id
-            WHERE ht.id = ? AND ht.tenant_id = 1
-        ", [$ticketId]) ?: null;
+            WHERE ht.id = ? AND ht.tenant_id = ?
+        ", [$ticketId, $this->tenantId()]) ?: null;
     }
 
     /**
@@ -184,8 +184,8 @@ class HelpdeskService
             FROM helpdesk_tickets ht
             LEFT JOIN employee_profiles ep ON ep.legacy_id = ht.employee_id OR ep.user_id = ht.employee_id OR ep.id = ht.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
-            WHERE ht.ticket_number = ? AND ht.tenant_id = 1
-        ", [$ticketNumber]) ?: null;
+            WHERE ht.ticket_number = ? AND ht.tenant_id = ?
+        ", [$ticketNumber, $this->tenantId()]) ?: null;
     }
 
     /**
@@ -197,9 +197,9 @@ class HelpdeskService
             SELECT htc.*, u.name as author_name, u.role as author_role
             FROM helpdesk_ticket_comments htc
             LEFT JOIN users u ON htc.employee_id = u.id
-            WHERE htc.ticket_id = ? AND htc.tenant_id = 1
+            WHERE htc.ticket_id = ? AND htc.tenant_id = ?
             ORDER BY htc.created_at ASC
-        ", [$ticketId]);
+        ", [$ticketId, $this->tenantId()]);
     }
 
     /**
@@ -285,8 +285,8 @@ class HelpdeskService
         if (!$assignee) return ['success' => false, 'message' => 'Assignee not found or inactive'];
 
         $this->execute(
-            "UPDATE helpdesk_tickets SET assigned_to = ?, assigned_at = NOW() WHERE id = ? AND tenant_id = 1",
-            [$assigneeId, $ticketId]
+            "UPDATE helpdesk_tickets SET assigned_to = ?, assigned_at = NOW() WHERE id = ? AND tenant_id = ?",
+            [$assigneeId, $ticketId, $this->tenantId()]
         );
 
         // Add comment
@@ -310,9 +310,9 @@ class HelpdeskService
             LEFT JOIN employee_profiles ep ON ep.legacy_id = ht.employee_id OR ep.user_id = ht.employee_id OR ep.id = ht.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
             LEFT JOIN users u ON ht.assigned_to = u.id
-            WHERE ht.tenant_id = 1
+            WHERE ht.tenant_id = ?
         ";
-        $params = [1];
+        $params = [$this->tenantId()];
 
         if (!empty($filters['status'])) {
             $query .= " AND ht.status = ?";
@@ -352,30 +352,30 @@ class HelpdeskService
      */
     public function getStatistics(): array
     {
-        $total = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM helpdesk_tickets WHERE tenant_id = 1")['cnt'] ?? 0;
-        $open = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM helpdesk_tickets WHERE tenant_id = 1 AND status = 'open'")['cnt'] ?? 0;
-        $inProgress = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM helpdesk_tickets WHERE tenant_id = 1 AND status = 'in_progress'")['cnt'] ?? 0;
-        $resolved = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM helpdesk_tickets WHERE tenant_id = 1 AND status IN ('resolved','closed')")['cnt'] ?? 0;
+        $total = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM helpdesk_tickets WHERE tenant_id = ?", [$this->tenantId()])['cnt'] ?? 0;
+        $open = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM helpdesk_tickets WHERE tenant_id = ? AND status = 'open'", [$this->tenantId()])['cnt'] ?? 0;
+        $inProgress = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM helpdesk_tickets WHERE tenant_id = ? AND status = 'in_progress'", [$this->tenantId()])['cnt'] ?? 0;
+        $resolved = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM helpdesk_tickets WHERE tenant_id = ? AND status IN ('resolved','closed')", [$this->tenantId()])['cnt'] ?? 0;
 
         $byCategory = $this->db->fetchAll("
             SELECT category, COUNT(*) as cnt
             FROM helpdesk_tickets
-            WHERE tenant_id = 1
+            WHERE tenant_id = ?
             GROUP BY category
-        ");
+        ", [$this->tenantId()]);
 
         $byPriority = $this->fetchAll("
             SELECT priority, COUNT(*) as cnt
             FROM helpdesk_tickets
-            WHERE tenant_id = 1
+            WHERE tenant_id = ?
             GROUP BY priority
-        ");
+        ", [$this->tenantId()]);
 
         $avgResolution = $this->fetchOne("
             SELECT AVG(TIMESTAMPDIFF(HOUR, created_at, resolved_at)) as avg_hours
             FROM helpdesk_tickets
-            WHERE tenant_id = 1 AND status IN ('resolved','closed') AND resolved_at IS NOT NULL
-        ");
+            WHERE tenant_id = ? AND status IN ('resolved','closed') AND resolved_at IS NOT NULL
+        ", [$this->tenantId()]);
 
         return [
             'total' => $total,
@@ -398,11 +398,11 @@ class HelpdeskService
             FROM helpdesk_tickets ht
             LEFT JOIN employee_profiles ep ON ep.legacy_id = ht.employee_id OR ep.user_id = ht.employee_id OR ep.id = ht.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
-            WHERE ht.tenant_id = 1
+            WHERE ht.tenant_id = ?
               AND ht.status IN ('open','in_progress')
               AND ht.sla_breached = 0
               AND TIMESTAMPDIFF(HOUR, ht.created_at, NOW()) > ht.sla_hours
-        ");
+        ", [$this->tenantId()]);
     }
 
     /**

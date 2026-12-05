@@ -229,9 +229,9 @@ class VoiceAgentController extends \App\Http\Controllers\BaseController
                         sc.script_name as agent_name, sc.script_code as agent_type_name
                  FROM ai_call_sessions s
                  LEFT JOIN leads l ON s.lead_id = l.id
-                 LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                 LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                  WHERE s.id = ? OR s.session_id = ?",
-                [$id, $id]
+                [$this->tenantId(), $id, $id]
             );
 
             if (!$session) {
@@ -336,9 +336,9 @@ class VoiceAgentController extends \App\Http\Controllers\BaseController
                            sc.script_name as agent_name, sc.script_code as agent_type
                     FROM ai_calling_schedule s
                     LEFT JOIN leads l ON s.lead_id = l.id
-                    LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                    LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                     WHERE (s.scheduled_date = ? OR ? IS NULL)";
-            $params = [$date, $date];
+            $params = [$this->tenantId(), $date, $date];
 
             if ($agentType) {
                 $sql .= " AND s.agent_type = ?";
@@ -581,11 +581,11 @@ class VoiceAgentController extends \App\Http\Controllers\BaseController
                         sc.script_name as agent_name
                  FROM ai_call_sessions s
                  LEFT JOIN leads l ON s.lead_id = l.id
-                 LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = 1
+                 LEFT JOIN ai_call_scripts sc ON sc.script_code = s.script_template AND sc.tenant_id = ?
                  {$where}
                  ORDER BY s.started_at DESC
                  LIMIT ? OFFSET ?",
-                array_merge($params, [$limit, $offset])
+                array_merge([$this->tenantId()], $params, [$limit, $offset])
             );
 
             foreach ($calls as &$call) {

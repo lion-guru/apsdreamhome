@@ -9,6 +9,8 @@ DRAFT workflow for owner + CSUIT/admin staff. No agent approves or publishes leg
 | Edit Privacy Policy | `POST /admin/legal-pages/update-privacy` → `LegalPagesController@updatePrivacy` | Admin |
 | Edit any published page | `POST /admin/legal-pages/update-page/{id}` → `LegalPagesController@updatePage` | Admin |
 | Site settings (contact etc.) | `/admin/settings` GET/POST → `SiteSettingsController@index/update` | Admin |
+| Legal approval queue | `/admin/legal-approval` (draft → pending → published; human-only, CSRF POST) | Admin |
+| Grievance Officer details | `/admin/legal-approval` (admin draft; NOT published to any public page) | Admin |
 | Legal document review | `/employee/legal-dashboard`, `POST /employee/legal/review-document` | Legal advisor / employee |
 | Version history | `page_versions`, `legal_document_versions` tables | Automatic on save |
 | Associate consent | `/associate/legal-consent/accept` | Associate |
@@ -22,9 +24,15 @@ DRAFT workflow for owner + CSUIT/admin staff. No agent approves or publishes leg
 6. **Log** — add one line to `docs/legal/README.md` with date, approver and page IDs.
 
 ## Not available yet
-- No dedicated admin field for Grievance Officer name/email/phone (owner order needed for a small admin change).
-- No approval-button workflow (draft → pending → published) in the UI; approval today is a human decision recorded in docs.
+- No public Grievance Officer page — the admin field at `/admin/legal-approval` is a draft only; nothing there reaches the website.
 - No automatic DPDP compliance checker.
+- No AI approval: the workflow UI is a human tool, never an autonomous publisher.
+
+## Workflow UI notes (`/admin/legal-approval`)
+- Queue state and officer details live in `service_configs` (`group_name = legal_approval`) — no migration, no new tables.
+- A draft never touches `pages`. Only the explicit **Approve & publish** POST writes live content, snapshots the old page into `page_versions`, and marks the item published — atomically.
+- Publishing is refused when owner placeholders (`[OWNER TO CONFIRM]`, `[...]`, `[N]`, etc.) remain in the text.
+- Officer fields the owner never supplied stay blank by design; no designation/address/hours/SLA is invented.
 
 ## Rule
 An AI agent may **draft** and **verify**, never **approve** or **publish**. Money, legal text and live policy pages are owner-gated.

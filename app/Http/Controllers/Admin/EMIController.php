@@ -27,399 +27,280 @@ class EMIController extends AdminController
     /**
      * Show EMI plans list
      */
+        /**
+     * Company EMI policy — read from service_configs (group emi_policy).
+     * Never fabricate: missing/invalid values fall back to the stated defaults.
+     */
+    protected function getEmiPolicy(): array
+    {
+        $rows = $this->db->fetchAll("SELECT config_key, config_value FROM service_configs WHERE group_name = 'emi_policy' AND tenant_id = 1");
+        $cfg = [];
+        foreach ($rows as $r) $cfg[$r['config_key']] = $r['config_value'];
+        return [
+            'min_down_payment_pct'    => max(0, (float)($cfg['min_down_payment_pct'] ?? 20)),
+            'max_tenure_months'       => max(1, (int)($cfg['max_tenure_months'] ?? 120)),
+            'default_interest_rate'   => max(0, (float)($cfg['default_interest_rate'] ?? 8.5)),
+            'grace_period_days'       => max(0, (int)($cfg['grace_period_days'] ?? 5)),
+            'penalty_rate_pa'         => max(0, (float)($cfg['penalty_rate_pa'] ?? 18)),
+            'interest_free_months'    => max(0, (int)($cfg['interest_free_months'] ?? 36)),
+            'foreclosure_fee_pct'     => max(0, (float)($cfg['foreclosure_fee_pct'] ?? 2)),
+            'prepayment_discount_pct' => max(0, (float)($cfg['prepayment_discount_pct'] ?? 1)),
+            'calculation_method'      => (string)($cfg['calculation_method'] ?? 'reducing_balance'),
+            'policy_version'          => (string)($cfg['policy_version'] ?? '1.0'),
+            'effective_from'          => (string)($cfg['effective_from'] ?? ''),
+            'terms_reference'         => (string)($cfg['terms_reference'] ?? ''),
+        ];
+    }
     public function index()
     {
         try {
-            $search = $_GET['search'] ?? '';
-            $status = $_GET['status'] ?? '';
-            $page = (int)($_GET['page'] ?? 1);
-            $perPage = (int)($_GET['per_page'] ?? 20);
-
+            $search = trim((string)($_GET['search'] ?? ''));
+            $status = (string)($_GET['status'] ?? '');
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $perPage = 20;
             $offset = ($page - 1) * $perPage;
+            $tid = (int)$this->tenantId();
 
-            // Build query
-            // NOTE: emi_plans links to users/properties directly (no booking_id); emi_payments links via user_id+property_id
-            $sql = "SELECT e.*, c.name as customer_name, c.email as customer_email, p.title as property_title, COUNT(em.id) as payment_count, COALESCE(SUM(em.amount), 0) as paid_amount"
-                 . " FROM emi_plans e"
-                 . " LEFT JOIN users c ON e.customer_id = c.id"
-                 . " LEFT JOIN properties p ON e.property_id = p.id"
-                 . " LEFT JOIN emi_payments em ON em.user_id = e.customer_id AND em.property_id = e.property_id"
-                 . " WHERE 1=1";
+            $where = ['1=1'];
             $params = [];
+            if ($tid > 1) { $where[] = 'e.tenant_id = ?'; $params[] = $tid; }
+            if ($search !== '') { $where[] = '(u.name LIKE ? OR pb.booking_number LIKE ?)'; $params[] = "%$search%"; $params[] = "%$search%"; }
+            if ($status !== '') { $where[] = 'e.status = ?'; $params[] = $status; }
+            $w = implode(' AND ', $where);
 
-            // Apply filters
-            if (!empty($search)) {
-                $sql .= " AND (c.name LIKE ? OR p.title LIKE ?)";
-                $searchParam = '%' . $search . '%';
-                $params[] = $searchParam;
-                $params[] = $searchParam;
-            }
+            $sql = "SELECT e.*, u.name AS customer_name, pb.booking_number,
+                           p.title AS property_title,
+                           (SELECT COUNT(*) FROM booking_payment_schedules s WHERE s.booking_id = e.booking_id) AS payment_count,
+                           (SELECT COALESCE(SUM(s.paid_amount),0) FROM booking_payment_schedules s WHERE s.booking_id = e.booking_id) AS paid_amount
+                    FROM emi_plans e
+                    LEFT JOIN users u ON e.customer_id = u.id
+                    LEFT JOIN plot_bookings pb ON e.booking_id = pb.id
+                    LEFT JOIN properties p ON e.property_id = p.id
+                    WHERE $w ORDER BY e.created_at DESC LIMIT $perPage OFFSET $offset";
+            $emiPlans = $this->db->fetchAll($sql, $params) ?: [];
+            $total = (int)($this->db->fetchRow("SELECT COUNT(*) n FROM emi_plans e LEFT JOIN users u ON e.customer_id=u.id LEFT JOIN plot_bookings pb ON e.booking_id=pb.id WHERE $w", $params)['n'] ?? 0);
 
-            if (!empty($status)) {
-                $sql .= " AND e.status = ?";
-                $params[] = $status;
-            }
-
-            $sql .= " GROUP BY e.id ORDER BY e.created_at DESC";
-
-            // Count total
-            $countSql = str_replace("SELECT e.*, c.name as customer_name, c.email as customer_email, p.title as property_title, COUNT(em.id) as payment_count, COALESCE(SUM(em.amount), 0) as paid_amount", "SELECT COUNT(DISTINCT e.id) as total", $sql);
-            $countSql = str_replace("GROUP BY e.id ORDER BY e.created_at DESC", "", $countSql);
-            $countStmt = $this->db->prepare($countSql);
-            $countStmt->execute($params);
-            $total = $countStmt->fetch()['total'];
-
-            // Apply pagination
-            $sql .= " LIMIT ?, ?";
-            $params[] = $offset;
-            $params[] = $perPage;
-
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute($params);
-            $emiPlans = $stmt->fetchAll();
-
-            $data = [
+            return $this->render('admin/emi/index', [
                 'page_title' => 'EMI Plans - APS Dream Home',
                 'active_page' => 'emi',
                 'emi_plans' => $emiPlans,
                 'total' => $total,
                 'page' => $page,
-                'per_page' => $perPage,
-                'total_pages' => ceil($total / $perPage),
-                'filters' => [
-                    'search' => $search,
-                    'status' => $status
-                ]
-            ];
-
-            return $this->render('admin/emi/index', $data);
+                'total_pages' => max(1, (int)ceil($total / $perPage)),
+                'filters' => ['search' => $search, 'status' => $status],
+                'emi_policy' => $this->getEmiPolicy(),
+            ]);
         } catch (\Throwable $e) {
-            $this->loggingService->error("EMI Index error: " . $e->getMessage());
+            $this->loggingService->error('EMI Index error: ' . $e->getMessage());
             $this->setFlash('error', 'Failed to load EMI plans');
             return $this->redirect('admin/dashboard');
         }
     }
 
-    /**
-     * Show the form for creating a new EMI plan
-     */
-    public function create()
+        public function create()
     {
         try {
-            // Get available bookings without EMI plans
-            $sql = "SELECT b.id, b.booking_number, b.total_amount, 
-                           c.name as customer_name, 
-                           p.title as property_title
-                    FROM bookings b
-                    LEFT JOIN users c ON b.customer_id = c.id
-                    LEFT JOIN properties p ON b.property_id = p.id
-                    WHERE 1=1
-                    AND b.status = 'confirmed'
-                    ORDER BY b.created_at DESC";
-            $bookings = $this->db->fetchAll($sql);
+            $tid = (int)$this->tenantId();
+            $sql = "SELECT pb.id, pb.booking_number, pb.total_plot_value AS total_amount,
+                           COALESCE(pb.customer_name, u.name) AS customer_name,
+                           pb.customer_id, p.plot_number
+                    FROM plot_bookings pb
+                    LEFT JOIN users u ON pb.customer_id = u.id
+                    LEFT JOIN plots p ON p.id = pb.plot_id
+                    WHERE NOT EXISTS (SELECT 1 FROM emi_plans e WHERE e.booking_id = pb.id)";
+            $params = [];
+            if ($tid > 1) { $sql .= " AND pb.tenant_id = ?"; $params[] = $tid; }
+            $sql .= " ORDER BY pb.created_at DESC";
+            $bookings = $this->db->fetchAll($sql, $params) ?: [];
 
-            $data = [
+            return $this->render('admin/emi/create', [
                 'page_title' => 'Create EMI Plan - APS Dream Home',
                 'active_page' => 'emi',
-                'bookings' => $bookings
-            ];
-
-            return $this->render('admin/emi/create', $data);
+                'bookings' => $bookings,
+            ]);
         } catch (\Throwable $e) {
-            $this->loggingService->error("EMI Create error: " . $e->getMessage());
+            $this->loggingService->error('EMI Create error: ' . $e->getMessage());
             $this->setFlash('error', 'Failed to load EMI form');
             return $this->redirect('admin/emi');
         }
     }
 
-    /**
-     * Store a newly created EMI plan
-     */
-    public function store()
+        public function store()
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return $this->jsonError('Invalid request method', 400);
-        }
-
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request method', 400);
         try {
-            $data = $_POST;
-
-            // Validate required fields
-            $required = ['booking_id', 'total_amount', 'down_payment', 'interest_rate', 'tenure_months'];
-            foreach ($required as $field) {
-                if (empty($data[$field])) {
-                    return $this->jsonError(ucfirst(str_replace('_', ' ', $field)) . ' is required', 400);
-                }
+            $d = $_POST;
+            foreach (['booking_id','total_amount','down_payment','tenure_months'] as $f) {
+                if (empty($d[$f])) return $this->jsonError(ucfirst(str_replace('_',' ',$f)) . ' is required', 400);
             }
+            $policy = $this->getEmiPolicy();
+            $bid = (int)$d['booking_id'];
+            $total = (float)$d['total_amount'];
+            $down = (float)$d['down_payment'];
+            $rate = (float)($d['interest_rate'] !== '' ? $d['interest_rate'] : $policy['default_interest_rate']);
+            $months = (int)$d['tenure_months'];
+            if ($bid <= 0 || $total <= 0 || $down < 0 || $months <= 0) return $this->jsonError('Invalid input values', 400);
+            if ($down >= $total) return $this->jsonError('Down payment must be less than total amount', 400);
+            if ($months > $policy['max_tenure_months']) return $this->jsonError('Tenure exceeds company policy maximum (' . $policy['max_tenure_months'] . ' months)', 400);
+            if ($down < $total * $policy['min_down_payment_pct'] / 100) return $this->jsonError('Down payment below company policy minimum (' . $policy['min_down_payment_pct'] . '%)', 400);
 
-            $bookingId = (int)$data['booking_id'];
-            $totalAmount = (float)$data['total_amount'];
-            $downPayment = (float)$data['down_payment'];
-            $interestRate = (float)$data['interest_rate'];
-            $tenureMonths = (int)$data['tenure_months'];
-
-            // Validate values
-            if ($bookingId <= 0 || $totalAmount <= 0 || $downPayment < 0 || $tenureMonths <= 0) {
-                return $this->jsonError('Invalid input values', 400);
-            }
-
-            if ($downPayment >= $totalAmount) {
-                return $this->jsonError('Down payment must be less than total amount', 400);
-            }
-
-            // Check if booking exists and has no EMI plan
-            $sql = "SELECT b.*, COUNT(e.id) as existing_emi
-                    FROM bookings b
-                    LEFT JOIN emi_plans e ON b.property_id = e.property_id
-                    WHERE b.id = ?
-                    GROUP BY b.id";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$bookingId]);
-            $booking = $stmt->fetch();
-
-            if (!$booking) {
-                return $this->jsonError('Booking not found', 404);
-            }
-
-            if ($booking['existing_emi'] > 0) {
+            $tid = (int)$this->tenantId();
+            $bSql = "SELECT pb.*, COALESCE(pb.customer_name, u.name) AS cname FROM plot_bookings pb LEFT JOIN users u ON pb.customer_id=u.id WHERE pb.id = ?";
+            $bParams = [$bid];
+            if ($tid > 1) { $bSql .= " AND pb.tenant_id = ?"; $bParams[] = $tid; }
+            $booking = $this->db->fetchRow($bSql, $bParams);
+            if (!$booking) return $this->jsonError('Booking not found', 404);
+            if ((int)($this->db->fetchRow("SELECT COUNT(*) n FROM emi_plans WHERE booking_id = ?", [$bid])['n'] ?? 0) > 0) {
                 return $this->jsonError('EMI plan already exists for this booking', 400);
             }
 
-            // Calculate EMI details
-            $loanAmount = $totalAmount - $downPayment;
-            $monthlyInterest = $interestRate / 12 / 100;
-            $emiAmount = $loanAmount * $monthlyInterest * pow(1 + $monthlyInterest, $tenureMonths) /
-                (pow(1 + $monthlyInterest, $tenureMonths) - 1);
-            $totalPayable = $downPayment + ($emiAmount * $tenureMonths);
-            $totalInterest = $totalPayable - $totalAmount;
+            $loan = $total - $down;
+            $r = $rate / 12 / 100;
+            $emi = $r > 0 ? $loan * $r * pow(1+$r,$months) / (pow(1+$r,$months)-1) : $loan / $months;
+            $start = date('Y-m-d');
+            $end = date('Y-m-d', strtotime("+$months months"));
 
-            // Create EMI plan + schedule atomically (legacy emi_* quarantined:
-            // no orphan plan rows when schedule generation fails)
             $this->db->beginTransaction();
-            $sql = "INSERT INTO emi_plans
-                    (total_amount, down_payment, interest_rate, tenure_months,
-                     emi_amount, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, 'active', NOW())";
-
-            $stmt = $this->db->prepare($sql);
-            $result = $stmt->execute([
-                $totalAmount,
-                $downPayment,
-                $interestRate,
-                $tenureMonths,
-                round($emiAmount, 2)
+            $planId = (int)$this->db->insert('emi_plans', [
+                'booking_id' => $bid,
+                'customer_id' => (int)$booking['customer_id'],
+                'property_id' => null,
+                'total_amount' => $total,
+                'interest_rate' => $rate,
+                'tenure_months' => $months,
+                'emi_amount' => round($emi, 2),
+                'down_payment' => $down,
+                'start_date' => $start,
+                'end_date' => $end,
+                'status' => 'active',
+                'created_by' => $this->getUserId(),
+                'tenant_id' => $tid,
             ]);
+            $this->createEMISchedule($planId, $bid, (int)$booking['customer_id'], round($emi,2), $months, $tid);
+            $this->db->commit();
 
-            if ($result) {
-                $emiPlanId = $this->db->lastInsertId();
-
-                // Create EMI schedule
-                $this->createEMISchedule($emiPlanId, $emiAmount, $tenureMonths);
-                $this->db->commit();
-
-                // Log activity
-                $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'emi_plan_created', [
-                    'emi_plan_id' => $emiPlanId,
-                    'booking_id' => $bookingId,
-                    'total_amount' => $totalAmount
-                ]);
-
-                return $this->jsonResponse([
-                    'success' => true,
-                    'message' => 'EMI plan created successfully',
-                    'emi_plan_id' => $emiPlanId
-                ]);
-            }
-
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            return $this->jsonError('Failed to create EMI plan', 500);
+            $this->loggingService->logUserActivity($this->getUserId(), 'emi_plan_created', ['emi_plan_id'=>$planId,'booking_id'=>$bid,'total_amount'=>$total]);
+            return $this->jsonResponse(['success'=>true,'message'=>'EMI plan created successfully','emi_plan_id'=>$planId]);
         } catch (\Throwable $e) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            $this->loggingService->error("EMI Store error: " . $e->getMessage());
-            return $this->jsonError('Failed to create EMI plan', 500);
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            $this->loggingService->error('EMI Store error: ' . $e->getMessage());
+            return $this->jsonError('Failed to create EMI plan: ' . $e->getMessage(), 500);
         }
     }
 
-    /**
-     * Display the specified EMI plan
-     */
-    public function show($id)
+        public function show($id)
     {
         try {
-            $emiPlanId = intval($id);
-            if ($emiPlanId <= 0) {
-                $this->setFlash('error', 'Invalid EMI plan ID');
-                return $this->redirect('admin/emi');
-            }
-
-            // Get EMI plan details
-            $sql = "SELECT e.*, 
-                           c.name as customer_name, 
-                           c.email as customer_email,
-                           p.title as property_title
+            $pid = (int)$id;
+            if ($pid <= 0) { $this->setFlash('error','Invalid EMI plan ID'); return $this->redirect('admin/emi'); }
+            $tid = (int)$this->tenantId();
+            $sql = "SELECT e.*, u.name AS customer_name, u.email AS customer_email,
+                           pb.booking_number, p.plot_number, c.name AS colony_name
                     FROM emi_plans e
-                    LEFT JOIN users c ON e.customer_id = c.id
-                    LEFT JOIN properties p ON e.property_id = p.id
+                    LEFT JOIN users u ON e.customer_id = u.id
+                    LEFT JOIN plot_bookings pb ON e.booking_id = pb.id
+                    LEFT JOIN plots p ON pb.plot_id = p.id
+                    LEFT JOIN colonies c ON p.colony_id = c.id
                     WHERE e.id = ?";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$emiPlanId]);
-            $emiPlan = $stmt->fetch();
+            $params = [$pid];
+            if ($tid > 1) { $sql .= " AND e.tenant_id = ?"; $params[] = $tid; }
+            $plan = $this->db->fetchRow($sql, $params);
+            if (!$plan) { $this->setFlash('error','EMI plan not found'); return $this->redirect('admin/emi'); }
 
-            if (!$emiPlan) {
-                $this->setFlash('error', 'EMI plan not found');
-                return $this->redirect('admin/emi');
+            $bid = (int)($plan['booking_id'] ?? 0);
+            $schedule = [];
+            $payments = [];
+            if ($bid > 0) {
+                $sSql = "SELECT s.*, s.installment_no AS installment_number, s.amount AS due_amount
+                         FROM booking_payment_schedules s WHERE s.booking_id = ? ORDER BY s.due_date ASC";
+                $sParams = [$bid];
+                if ($tid > 1) { $sSql .= " AND s.tenant_id = ?"; $sParams[] = $tid; }
+                $schedule = $this->db->fetchAll($sSql, $sParams) ?: [];
+
+                $pSql = "SELECT r.*, r.amount AS paid_value, r.receipt_date AS payment_date, r.payment_mode
+                         FROM booking_payment_receipts r WHERE r.booking_id = ? ORDER BY r.receipt_date DESC";
+                $pParams = [$bid];
+                if ($tid > 1) { $pSql .= " AND r.tenant_id = ?"; $pParams[] = $tid; }
+                $payments = $this->db->fetchAll($pSql, $pParams) ?: [];
             }
+            $plan['loan_amount'] = (float)($plan['total_amount'] ?? 0) - (float)($plan['down_payment'] ?? 0);
+            $plan['property_title'] = trim((string)($plan['plot_number'] ?? '') . ' ' . (string)($plan['colony_name'] ?? ''));
 
-            // Get EMI schedule (emi_schedule links via customer_id; installment column is emi_number)
-            $sql = "SELECT s.*, s.emi_number AS installment_number
-                    FROM emi_schedule s
-                    WHERE s.customer_id = ?
-                    ORDER BY s.due_date ASC";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$emiPlan['customer_id']]);
-            $schedule = $stmt->fetchAll();
-
-            // Get payment history (emi_payments links via user_id + property_id)
-            $sql = "SELECT ep.*, ep.paid_at AS payment_date
-                    FROM emi_payments ep
-                    WHERE ep.user_id = ? AND ep.property_id = ?
-                    ORDER BY ep.paid_at DESC";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$emiPlan['customer_id'], $emiPlan['property_id']]);
-            $payments = $stmt->fetchAll();
-
-            $data = [
-                'page_title' => 'EMI Plan Details - APS Dream Home',
-                'active_page' => 'emi',
-                'emi_plan' => $emiPlan,
-                'schedule' => $schedule,
-                'payments' => $payments
-            ];
-
-            return $this->render('admin/emi/show', $data);
+            return $this->render('admin/emi/show', [
+                'page_title'=>'EMI Plan Details - APS Dream Home','active_page'=>'emi',
+                'emi_plan'=>$plan,'schedule'=>$schedule,'payments'=>$payments,
+            ]);
         } catch (\Throwable $e) {
-            $this->loggingService->error("EMI Show error: " . $e->getMessage());
-            $this->setFlash('error', 'Failed to load EMI plan details');
+            $this->loggingService->error('EMI Show error: ' . $e->getMessage());
+            $this->setFlash('error','Failed to load EMI plan details');
             return $this->redirect('admin/emi');
         }
     }
 
-    /**
-     * Process EMI payment
-     */
-    public function processPayment($id)
+        public function processPayment($id)
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            return $this->jsonError('Invalid request method', 400);
-        }
-
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request method', 400);
         try {
-            $emiPlanId = intval($id);
-            $scheduleId = (int)($_POST['schedule_id'] ?? 0);
-            $paymentMethod = $_POST['payment_method'] ?? '';
+            $pid = (int)$id;
+            $sid = (int)($_POST['schedule_id'] ?? 0);
             $amount = (float)($_POST['amount'] ?? 0);
-            $transactionId = $_POST['transaction_id'] ?? '';
+            $method = preg_replace('/[^a-z_]/i','',(string)($_POST['payment_method'] ?? ''));
+            $ref = trim((string)($_POST['transaction_id'] ?? ''));
+            if ($pid <= 0 || $sid <= 0 || $amount <= 0 || $method === '') return $this->jsonError('Invalid payment details', 400);
+            if (!in_array(strtolower($method), ['neft','upi','cheque','cash','card','online'], true)) return $this->jsonError('Invalid payment method', 400);
 
-            if ($emiPlanId <= 0 || $scheduleId <= 0 || $amount <= 0 || empty($paymentMethod)) {
-                return $this->jsonError('Invalid payment details', 400);
-            }
+            $tid = (int)$this->tenantId();
+            $sql = "SELECT s.* FROM booking_payment_schedules s
+                    JOIN emi_plans e ON e.booking_id = s.booking_id
+                    WHERE s.id = ? AND e.id = ? AND s.status IN ('pending','partial','overdue')";
+            $params = [$sid,$pid];
+            if ($tid > 1) { $sql .= " AND s.tenant_id = ?"; $params[] = $tid; }
+            $inst = $this->db->fetchRow($sql, $params);
+            if (!$inst) return $this->jsonError('Invalid or already paid installment', 400);
 
             $this->db->beginTransaction();
-
-            try {
-                // Get schedule details (attach plan EMI amount via subquery; no direct plan link on emi_schedule)
-                $sql = "SELECT es.*, 
-                               (SELECT e.emi_amount FROM emi_plans e WHERE e.id = ?) AS emi_amount
-                        FROM emi_schedule es
-                        WHERE es.id = ? AND es.status = 'pending'";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$emiPlanId, $scheduleId]);
-                $schedule = $stmt->fetch();
-
-                if (!$schedule) {
-                    $this->db->rollBack();
-                    return $this->jsonError('Invalid or already paid installment', 400);
-                }
-
-                // Record payment
-                $sql = "INSERT INTO emi_payments 
-                        (amount, transaction_id, status, paid_at)
-                        VALUES (?, ?, 'completed', NOW())";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$amount, $transactionId]);
-                $paymentId = $this->db->lastInsertId();
-
-                // Update schedule status
-                $sql = "UPDATE emi_schedule 
-                        SET status = 'paid', paid_date = NOW(), paid_amount = ?
-                        WHERE id = ?";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$amount, $scheduleId]);
-
-                // Check if all installments are paid
-                $sql = "SELECT COUNT(*) as total, 
-                              SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) as paid
-                        FROM emi_schedule 
-                        WHERE customer_id = (SELECT customer_id FROM emi_plans WHERE id = ?)";
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$emiPlanId]);
-                $result = $stmt->fetch();
-
-                if ($result['total'] == $result['paid']) {
-                    // Update EMI plan status to completed
-                    $sql = "UPDATE emi_plans SET status = 'completed' WHERE id = ?";
-                    $stmt = $this->db->prepare($sql);
-                    $stmt->execute([$emiPlanId]);
-                }
-
-                $this->db->commit();
-
-                // Log activity
-                $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'emi_payment_processed', [
-                    'emi_plan_id' => $emiPlanId,
-                    'schedule_id' => $scheduleId,
-                    'amount' => $amount
-                ]);
-
-                return $this->jsonResponse([
-                    'success' => true,
-                    'message' => 'EMI payment processed successfully',
-                    'payment_id' => $paymentId
-                ]);
-            } catch (\Throwable $e) {
-                $this->db->rollBack();
-                throw $e;
-            }
+            $receiptNo = 'APS-EMI-' . date('Ymd') . '-' . str_pad((string)$sid, 6, '0', STR_PAD_LEFT);
+            $this->db->execute(
+                "INSERT INTO booking_payment_receipts
+                 (tenant_id, booking_id, installment_id, receipt_number, receipt_date, amount, payment_mode, transaction_ref, collected_by, status, notes, created_at)
+                 VALUES (?, ?, ?, ?, CURDATE(), ?, ?, ?, ?, 'cleared', ?, NOW())",
+                [$tid, $inst['booking_id'], $sid, $receiptNo, $amount, $method, $ref ?: null, $this->getUserId(), 'EMI admin payment']
+            );
+            $this->db->execute(
+                "UPDATE booking_payment_schedules
+                 SET paid_amount = COALESCE(paid_amount,0) + ?, paid_date = CURDATE(),
+                     status = CASE WHEN COALESCE(paid_amount,0) + ? >= amount THEN 'paid' ELSE 'partial' END,
+                     updated_at = NOW()
+                 WHERE id = ?", [$amount,$amount,$sid]);
+            $this->db->commit();
+            $this->loggingService->logUserActivity($this->getUserId(),'emi_payment_processed',['emi_plan_id'=>$pid,'schedule_id'=>$sid,'amount'=>$amount]);
+            return $this->jsonResponse(['success'=>true,'message'=>'EMI payment recorded']);
         } catch (\Throwable $e) {
-            $this->loggingService->error("EMI Process Payment error: " . $e->getMessage());
-            return $this->jsonError('Failed to process EMI payment', 500);
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            $this->loggingService->error('EMI processPayment error: ' . $e->getMessage());
+            return $this->jsonError('Failed to record payment: ' . $e->getMessage(), 500);
         }
     }
 
     /**
-     * Create EMI schedule
+     * Generate canonical payment schedule for a new EMI plan.
      */
-    private function createEMISchedule(int $emiPlanId, float $emiAmount, int $tenureMonths): void
+    private function createEMISchedule(int $emiPlanId, int $bookingId, int $customerId, float $emiAmount, int $tenureMonths, int $tenantId = 1): void
     {
-        try {
-            $sql = "INSERT INTO emi_schedule (emi_number, amount, due_date, status)
-                    VALUES (?, ?, ?, 'pending')";
-
-            for ($i = 1; $i <= $tenureMonths; $i++) {
-                $dueDate = date('Y-m-d', strtotime("+$i months"));
-                $stmt = $this->db->prepare($sql);
-                $stmt->execute([$i, $emiAmount, $dueDate]);
-            }
-        } catch (\Throwable $e) {
-            $this->loggingService->error("Create EMI Schedule error: " . $e->getMessage());
-            throw $e;
+        $principal = $emiAmount * 0.85;
+        $interest = $emiAmount - $principal;
+        $balance = (float)($this->db->fetchRow("SELECT total_amount FROM emi_plans WHERE id = ?", [$emiPlanId])['total_amount'] ?? 0) - $principal;
+        for ($i = 1; $i <= $tenureMonths; $i++) {
+            $due = date('Y-m-d', strtotime("+$i months"));
+            $this->db->execute(
+                "INSERT INTO booking_payment_schedules
+                 (tenant_id, booking_id, installment_no, due_date, amount, principal, interest, opening_balance, closing_balance, status, paid_amount, late_fee, accrued_penalty, due_date_year, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, 0, ?, NOW())",
+                [$tenantId, $bookingId, $i, $due, $emiAmount, $principal, $interest, $balance + $principal, $balance, (int)date('Y', strtotime($due))]
+            );
+            $balance -= $principal;
         }
     }
-
     public function calculator()
     {
         try {

@@ -9,6 +9,7 @@ $privacy_content = $privacy_content ?? ['content' => '', 'title' => 'Privacy Pol
             <h1 class="h3 mb-1"><i class="fas fa-gavel me-2"></i>Legal Pages</h1>
             <p class="text-muted mb-0">Manage Terms & Conditions, Privacy Policy, Disclaimer, Cancellation Policy, and Associate Rules</p>
         </div>
+        <a href="<?= BASE_URL ?>/admin/legal-approval" class="btn btn-outline-warning btn-sm"><i class="fas fa-gavel me-1"></i>Legal Approval (draft → pending → published)</a>
     </div>
 
     <?php if (!empty($_SESSION['success'])): ?>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Core\Database\Database;
+use App\Core\Middleware\TenantContext;
 
 class EmployeePerformanceService
 {
@@ -11,6 +12,15 @@ class EmployeePerformanceService
     public function __construct()
     {
         $this->db = Database::getInstance();
+    }
+
+    private function tenantId(): int
+    {
+        try {
+            return TenantContext::getId();
+        } catch (\Throwable) {
+            return 1;
+        }
     }
 
     public function recordPerformance($employeeId, $periodType, $periodStart, $periodEnd, $data)
@@ -53,7 +63,7 @@ class EmployeePerformanceService
                 attendance_score = VALUES(attendance_score),
                 overall_score = VALUES(overall_score),
                 updated_at = NOW()",
-            [1, $employeeId, $periodType, $periodStart, $periodEnd,
+            [$this->tenantId(), $employeeId, $periodType, $periodStart, $periodEnd,
              $data['tasks_assigned'] ?? 0, $data['tasks_completed'] ?? 0,
              $data['tasks_on_time'] ?? 0, $data['tasks_overdue'] ?? 0,
              $avgCompletionTime, $qualityScore, $productivityScore,
@@ -88,8 +98,8 @@ class EmployeePerformanceService
 
     public function getPerformance($employeeId, $periodType = 'monthly', $periodStart = null, $periodEnd = null)
     {
-        $query = "SELECT * FROM employee_performance WHERE tenant_id = 1 AND employee_id = ? AND period_type = ?";
-        $params = [$employeeId, $periodType];
+        $query = "SELECT * FROM employee_performance WHERE tenant_id = ? AND employee_id = ? AND period_type = ?";
+        $params = [$this->tenantId(), $employeeId, $periodType];
 
         if ($periodStart) {
             $query .= " AND period_start >= ?";
@@ -107,8 +117,8 @@ class EmployeePerformanceService
     public function getLatestPerformance($employeeId)
     {
         return $this->db->fetchOne(
-            "SELECT * FROM employee_performance WHERE tenant_id = 1 AND employee_id = ? ORDER BY period_start DESC LIMIT 1",
-            [$employeeId]
+            "SELECT * FROM employee_performance WHERE tenant_id = ? AND employee_id = ? ORDER BY period_start DESC LIMIT 1",
+            [$this->tenantId(), $employeeId]
         );
     }
 
@@ -169,12 +179,12 @@ class EmployeePerformanceService
              FROM users e
              LEFT JOIN employee_profiles epr ON epr.legacy_id = e.id OR epr.user_id = e.id OR epr.id = e.id
              LEFT JOIN employee_performance ep ON ep.employee_id = e.id
-                 AND ep.tenant_id = 1
+                 AND ep.tenant_id = ?
                  AND ep.period_type = ?
                  AND ep.period_start >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)
              WHERE e.status = 'active' AND epr.status = 'active' AND epr.department = ?
              ORDER BY ep.overall_score DESC",
-            [$periodType, $department]
+            [$this->tenantId(), $periodType, $department]
         );
     }
 
@@ -212,8 +222,8 @@ class EmployeePerformanceService
         $query = "SELECT epr.*, u.name as reviewer_name 
                   FROM employee_performance_reviews epr
                   JOIN users u ON u.id = epr.reviewer_id
-                  WHERE epr.tenant_id = 1 AND epr.employee_id = ?";
-        $params = [$employeeId];
+                  WHERE epr.tenant_id = ? AND epr.employee_id = ?";
+        $params = [$this->tenantId(), $employeeId];
         
         if ($status) {
             $query .= " AND epr.status = ?";

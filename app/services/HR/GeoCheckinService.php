@@ -3,6 +3,7 @@
 namespace App\Services\HR;
 
 use App\Core\Database\Database;
+use App\Core\Middleware\TenantContext;
 use App\Services\AI\FreeAIEngines;
 
 /**
@@ -28,6 +29,15 @@ class GeoCheckinService
     public function __construct()
     {
         $this->db = Database::getInstance();
+    }
+
+    private function tenantId(): int
+    {
+        try {
+            return TenantContext::getId();
+        } catch (\Throwable) {
+            return 1;
+        }
     }
 
     // ── Identity ──────────────────────────────────────────────────────
@@ -60,8 +70,9 @@ class GeoCheckinService
         $rows = $this->db->fetchAll(
             "SELECT id, name, zone_type, latitude, longitude, radius_m, selfie_required, is_active, employee_id
              FROM employee_work_zones
-             WHERE tenant_id = 1
-             ORDER BY FIELD(zone_type, 'office','site','client_site'), name, id"
+             WHERE tenant_id = ?
+             ORDER BY FIELD(zone_type, 'office','site','client_site'), name, id",
+            [$this->tenantId()]
         );
         return array_map(static function ($r) {
             return [
@@ -90,8 +101,8 @@ class GeoCheckinService
 
         $this->db->query(
             "INSERT INTO employee_work_zones (tenant_id, name, zone_type, latitude, longitude, radius_m, selfie_required, is_active)
-             VALUES (1, ?, ?, ?, ?, ?, ?, 1)",
-            [$v['name'], $v['type'], $v['latitude'], $v['longitude'], $v['radius_m'], $v['selfie_required'] ? 1 : 0]
+             VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
+            [$this->tenantId(), $v['name'], $v['type'], $v['latitude'], $v['longitude'], $v['radius_m'], $v['selfie_required'] ? 1 : 0]
         );
 
         return ['success' => true, 'id' => (int) $this->db->lastInsertId(), 'error' => null];
@@ -111,7 +122,7 @@ class GeoCheckinService
             return ['success' => false, 'error' => $v['error']];
         }
 
-        $existing = $this->db->fetchOne('SELECT id FROM employee_work_zones WHERE tenant_id = 1 AND id = ?', [$id]);
+        $existing = $this->db->fetchOne('SELECT id FROM employee_work_zones WHERE tenant_id = ? AND id = ?', [$this->tenantId(), $id]);
         if (!$existing) {
             return ['success' => false, 'error' => 'Zone not found'];
         }
@@ -119,8 +130,8 @@ class GeoCheckinService
         $this->db->query(
             "UPDATE employee_work_zones
              SET name = ?, zone_type = ?, latitude = ?, longitude = ?, radius_m = ?, selfie_required = ?
-             WHERE tenant_id = 1 AND id = ?",
-            [$v['name'], $v['type'], $v['latitude'], $v['longitude'], $v['radius_m'], $v['selfie_required'] ? 1 : 0, $id]
+             WHERE tenant_id = ? AND id = ?",
+            [$this->tenantId(), $v['name'], $v['type'], $v['latitude'], $v['longitude'], $v['radius_m'], $v['selfie_required'] ? 1 : 0, $id]
         );
 
         return ['success' => true, 'error' => null];
@@ -132,11 +143,11 @@ class GeoCheckinService
         if ($id <= 0) {
             return ['success' => false, 'error' => 'Invalid zone id'];
         }
-        $existing = $this->db->fetchOne('SELECT id FROM employee_work_zones WHERE tenant_id = 1 AND id = ?', [$id]);
+        $existing = $this->db->fetchOne('SELECT id FROM employee_work_zones WHERE tenant_id = ? AND id = ?', [$this->tenantId(), $id]);
         if (!$existing) {
             return ['success' => false, 'error' => 'Zone not found'];
         }
-        $this->db->query('UPDATE employee_work_zones SET is_active = ? WHERE tenant_id = 1 AND id = ?', [$active ? 1 : 0, $id]);
+        $this->db->query('UPDATE employee_work_zones SET is_active = ? WHERE tenant_id = ? AND id = ?', [$active ? 1 : 0, $this->tenantId(), $id]);
         return ['success' => true, 'error' => null];
     }
 
@@ -193,9 +204,9 @@ class GeoCheckinService
         $rows = $this->db->fetchAll(
             "SELECT id, name, zone_type, latitude, longitude, radius_m, selfie_required, is_active
              FROM employee_work_zones
-             WHERE tenant_id = 1 AND is_active = 1 AND (employee_id IS NULL OR employee_id = ?)
+             WHERE tenant_id = ? AND is_active = 1 AND (employee_id IS NULL OR employee_id = ?)
              ORDER BY FIELD(zone_type, 'office','site','client_site'), name",
-            [$employeeId]
+            [$this->tenantId(), $employeeId]
         );
         return array_map(static function ($r) {
             return [
@@ -279,8 +290,8 @@ class GeoCheckinService
 
             // Replace today's check-in if re-checking (punch-out absent allowed)
             $existing = $this->db->fetchOne(
-                'SELECT id FROM employee_checkins WHERE tenant_id = 1 AND employee_id = ? AND work_date = ?',
-                [$employeeId, $workDate]
+                'SELECT id FROM employee_checkins WHERE tenant_id = ? AND employee_id = ? AND work_date = ?',
+                [$this->tenantId(), $employeeId, $workDate]
             );
 
             if ($existing) {
@@ -299,8 +310,8 @@ class GeoCheckinService
                         (tenant_id, employee_id, work_date, check_in_at, check_in_lat, check_in_lng,
                          check_in_accuracy_m, check_in_altitude_m, check_in_speed_kmh, is_mock_gps,
                          inside_zone, zone_name, distance_from_zone_m, status, selfie_path)
-                     VALUES (1, ?, ?, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    [$employeeId, $workDate, $lat, $lng, $accuracy, $altitude, $speed, $mock,
+                     VALUES (?, ?, ?, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$this->tenantId(), $employeeId, $workDate, $lat, $lng, $accuracy, $altitude, $speed, $mock,
                      $inside ? 1 : 0, $zoneName, $bestDist, $status, $selfiePath]
                 );
                 $checkinId = (int) $this->db->lastInsertId();
@@ -333,8 +344,8 @@ class GeoCheckinService
             $employeeId = $this->resolveEmployeeId($userId);
             $workDate = date('Y-m-d');
             $row = $this->db->fetchOne(
-                'SELECT id FROM employee_checkins WHERE tenant_id = 1 AND employee_id = ? AND work_date = ?',
-                [$employeeId, $workDate]
+                'SELECT id FROM employee_checkins WHERE tenant_id = ? AND employee_id = ? AND work_date = ?',
+                [$this->tenantId(), $employeeId, $workDate]
             );
             if (!$row) {
                 return ['success' => false, 'error' => 'No active check-in today — check in first'];
@@ -371,8 +382,8 @@ class GeoCheckinService
             $workDate = date('Y-m-d');
 
             $active = $this->db->fetchOne(
-                'SELECT id FROM employee_checkins WHERE tenant_id = 1 AND employee_id = ? AND work_date = ? AND check_out_at IS NULL',
-                [$employeeId, $workDate]
+                'SELECT id FROM employee_checkins WHERE tenant_id = ? AND employee_id = ? AND work_date = ? AND check_out_at IS NULL',
+                [$this->tenantId(), $employeeId, $workDate]
             );
             if (!$active) {
                 return ['success' => false, 'error' => 'Not checked in — cannot record field position'];
@@ -386,8 +397,8 @@ class GeoCheckinService
 
             $this->db->execute(
                 'INSERT INTO employee_pings (tenant_id, employee_id, work_date, ping_at, latitude, longitude, accuracy_m, speed_kmh, is_mock_gps, source)
-                 VALUES (1, ?, ?, NOW(), ?, ?, ?, ?, ?, ?)',
-                [$employeeId, $workDate, $lat, $lng, $acc, $speed, $mock, (($pos['source'] ?? 'field') ?: 'field')]
+                 VALUES (?, ?, ?, NOW(), ?, ?, ?, ?, ?, ?)',
+                [$this->tenantId(), $employeeId, $workDate, $lat, $lng, $acc, $speed, $mock, (($pos['source'] ?? 'field') ?: 'field')]
             );
 
             return ['success' => true];
@@ -403,13 +414,13 @@ class GeoCheckinService
         $date = $date ?: date('Y-m-d');
         try {
             $checkin = $this->db->fetchOne(
-                'SELECT * FROM employee_checkins WHERE tenant_id = 1 AND employee_id = ? AND work_date = ?',
-                [$employeeId, $date]
+                'SELECT * FROM employee_checkins WHERE tenant_id = ? AND employee_id = ? AND work_date = ?',
+                [$this->tenantId(), $employeeId, $date]
             );
             $pings = $this->db->fetchAll(
                 'SELECT ping_at, latitude, longitude, accuracy_m, speed_kmh, is_mock_gps FROM employee_pings
-                 WHERE tenant_id = 1 AND employee_id = ? AND work_date = ? ORDER BY ping_at ASC',
-                [$employeeId, $date]
+                 WHERE tenant_id = ? AND employee_id = ? AND work_date = ? ORDER BY ping_at ASC',
+                [$this->tenantId(), $employeeId, $date]
             );
 
             // Distance covered (field pings only)
@@ -459,10 +470,10 @@ class GeoCheckinService
                         c.work_date, c.check_in_at, c.check_out_at, c.status, c.zone_name, c.distance_from_zone_m,
                         c.is_mock_gps, c.check_in_accuracy_m, c.selfie_path, c.work_log
                  FROM employees ep
-                 LEFT JOIN employee_checkins c ON c.employee_id = ep.id AND c.work_date = ? AND c.tenant_id = 1
+                 LEFT JOIN employee_checkins c ON c.employee_id = ep.id AND c.work_date = ? AND c.tenant_id = ?
                  WHERE ep.status = 'active'
                  ORDER BY FIELD(c.status, 'mock_gps','out_of_zone','review_required','valid'), ep.name",
-                [$date]
+                [$date, $this->tenantId()]
             );
             return ['success' => true, 'date' => $date, 'rows' => $rows];
         } catch (\Throwable $e) {
@@ -476,8 +487,8 @@ class GeoCheckinService
         try {
             $newStatus = $action === 'approve' ? 'approved' : 'rejected';
             $this->db->execute(
-                'UPDATE employee_checkins SET status = ?, reviewed_by = ?, reviewed_at = NOW(), review_note = ? WHERE id = ? AND tenant_id = 1',
-                [$newStatus, $reviewerId, $note, $checkinId]
+                'UPDATE employee_checkins SET status = ?, reviewed_by = ?, reviewed_at = NOW(), review_note = ? WHERE id = ? AND tenant_id = ?',
+                [$newStatus, $reviewerId, $note, $checkinId, $this->tenantId()]
             );
             return ['success' => true, 'status' => $newStatus];
         } catch (\Throwable $e) {
