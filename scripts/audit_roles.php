@@ -52,4 +52,39 @@ $rows = $db->fetchAll("SELECT id, name, email, role, password FROM users WHERE s
 foreach($rows as $r) {
     $verify = password_verify('Aps@2026', $r['password']);
     echo $r['role'] . ' | ' . $r['email'] . ' | Aps@206: ' . ($verify ? 'YES' : 'NO') . "\n";
-}?>
+}
+
+echo "\n=== SENSITIVE MENU PERMISSIONS (can_view audit) ===\n";
+// Allowlist per sensitive URL. super_admin/admin always pass the route
+// guard (AdminController::requireAdmin), so their grants govern MENU
+// VISIBILITY for admin; for every other role the grant is also the
+// route guard (checkMenuPermission). A violation = a role that can
+// both see and open a page it should not.
+$sensitive = [
+    '/admin/ceo-dashboard'   => ['super_admin', 'admin', 'ceo'],
+    '/admin/cfo-dashboard'   => ['super_admin', 'admin', 'cfo'],
+    '/admin/finance'         => ['super_admin', 'admin', 'cfo', 'finance_director', 'finance_manager', 'manager'],
+    '/admin/sales-dashboard' => ['super_admin', 'admin', 'ceo', 'sales_director', 'sales_manager', 'manager'],
+    '/admin/api-keys'        => ['super_admin', 'admin'],
+];
+$violations = 0;
+foreach ($sensitive as $url => $allowed) {
+    $rows = $db->fetchAll("SELECT DISTINCT rp.role FROM admin_role_menu_permissions rp JOIN admin_menu_items mi ON mi.id = rp.menu_item_id WHERE mi.url = ? AND rp.can_view = 1 ORDER BY rp.role", [$url]);
+    $roles = array_column($rows, 'role');
+    $bad = array_values(array_diff($roles, $allowed));
+    $missing = array_values(array_diff($allowed, $roles));
+    $violations += count($bad);
+    echo $url . " granted=[" . implode(',', $roles) . "] violations=[" . implode(',', $bad) . "] missing_allowed=[" . implode(',', $missing) . "]\n";
+}
+
+echo "\n=== DUPLICATE MENU ITEMS (same name+url, active) ===\n";
+$rows = $db->fetchAll("SELECT name, url, COUNT(*) AS c, GROUP_CONCAT(id ORDER BY id) AS ids FROM admin_menu_items WHERE is_active = 1 GROUP BY name, url HAVING c > 1 ORDER BY c DESC, url");
+if (!$rows) {
+    echo "  (none)\n";
+}
+foreach ($rows as $r) {
+    echo "  {$r['name']} | {$r['url']} | count={$r['c']} | ids={$r['ids']}\n";
+}
+
+echo "\nSENSITIVE-URL VIOLATIONS: $violations\n";
+exit($violations > 0 ? 1 : 0);?>
