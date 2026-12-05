@@ -654,12 +654,12 @@ class EMI extends Model
 
         try {
             $sql = "SELECT 
-                        DATE_FORMAT(attempted_at, '%Y-%m') as month,
+                        DATE_FORMAT(created_at, '%Y-%m') as month,
                         COUNT(*) as total_attempts,
                         SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as successful_attempts,
                         SUM(CASE WHEN status = 'completed' THEN foreclosure_amount ELSE 0 END) as total_foreclosure_amount
                     FROM foreclosure_logs 
-                    WHERE attempted_at >= DATE_SUB(CURDATE(), INTERVAL ? MONTH)
+                    WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? MONTH)
                     GROUP BY month
                     ORDER BY month DESC";
 
@@ -696,33 +696,33 @@ class EMI extends Model
 
         try {
             $sql = "SELECT 
-                        fl.emi_plan_id,
+                        fl.booking_id,
                         u.name as customer_name,
                         p.title as property_title,
                         fl.status as foreclosure_status,
                         fl.foreclosure_amount,
-                        fl.original_amount,
-                        fl.penalty_amount,
-                        fl.waiver_amount,
-                        fl.notes,
-                        fl.attempted_at,
-                        ad.auser as admin_name
+                        NULL AS original_amount,
+                        NULL AS penalty_amount,
+                        fl.discount_applied AS waiver_amount,
+                        NULL AS notes,
+                        fl.created_at AS attempted_at,
+                        NULL AS admin_name
                     FROM foreclosure_logs fl
-                    JOIN emi_plans ep ON fl.emi_plan_id = ep.id
+                    LEFT JOIN bookings b ON b.id = fl.booking_id
+                    LEFT JOIN emi_plans ep ON ep.booking_id = b.id
                     LEFT JOIN users u ON u.id = ep.customer_id
-                    LEFT JOIN properties p ON ep.property_id = p.id
-                    LEFT JOIN admin ad ON fl.attempted_by = ad.id
+                    LEFT JOIN properties p ON p.id = ep.property_id
                     WHERE 1=1";
 
             $params = [];
 
             if (!empty($filters['start_date'])) {
-                $sql .= " AND fl.attempted_at >= ?";
+                $sql .= " AND fl.created_at >= ?";
                 $params[] = $filters['start_date'];
             }
 
             if (!empty($filters['end_date'])) {
-                $sql .= " AND fl.attempted_at <= ?";
+                $sql .= " AND fl.created_at <= ?";
                 $params[] = $filters['end_date'];
             }
 
@@ -731,7 +731,7 @@ class EMI extends Model
                 $params[] = $filters['customer_id'];
             }
 
-            $sql .= " ORDER BY fl.attempted_at DESC LIMIT 500";
+            $sql .= " ORDER BY fl.created_at DESC LIMIT 500";
 
             $stmt = $db->prepare($sql);
             $stmt->execute($params);

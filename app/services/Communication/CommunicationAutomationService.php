@@ -693,10 +693,9 @@ class CommunicationAutomationService
         try {
             // Get active subscribers
             $subscribers = $this->db->fetchAll(
-                "SELECT id, email, name, preferences, frequency 
-                 FROM newsletter_subscribers 
-                 WHERE status = 'active' 
-                 AND (last_sent_at IS NULL OR last_sent_at < DATE_SUB(NOW(), INTERVAL frequency DAY))"
+                "SELECT id, email, name
+                 FROM newsletter_subscribers
+                 WHERE is_active = 1"
             );
 
             $results['subscribers'] = count($subscribers);
@@ -714,9 +713,7 @@ class CommunicationAutomationService
                 
                 if ($result['success']) {
                     $results['sent']++;
-                    $this->db->update('newsletter_subscribers', [
-                        'last_sent_at' => date('Y-m-d H:i:s')
-                    ], 'id = ?', [$subscriber['id']]);
+                    // newsletter_subscribers has no last_sent_at column — no per-send tracking update possible.
                 } else {
                     $results['failed']++;
                 }

@@ -318,8 +318,8 @@ class PropertyAllocationController extends AdminController
                 'confirmed_allocations' => $conn->query("SELECT COUNT(*) FROM property_allocations WHERE status = 'confirmed'")->fetchColumn(),
                 'pending_allocations' => $conn->query("SELECT COUNT(*) FROM property_allocations WHERE status = 'pending'")->fetchColumn(),
                 'cancelled_allocations' => $conn->query("SELECT COUNT(*) FROM property_allocations WHERE status = 'cancelled'")->fetchColumn(),
-                'total_booking_amount' => $conn->query("SELECT COALESCE(SUM(booking_amount), 0) FROM property_allocations")->fetchColumn(),
-                'confirmed_amount' => $conn->query("SELECT COALESCE(SUM(booking_amount), 0) FROM property_allocations WHERE status = 'confirmed'")->fetchColumn(),
+                'total_booking_amount' => $conn->query("SELECT COALESCE(SUM(total_amount), 0) FROM bookings")->fetchColumn(),
+                'confirmed_amount' => $conn->query("SELECT COALESCE(SUM(total_amount), 0) FROM bookings WHERE status = 'confirmed'")->fetchColumn(),
                 'available_properties' => $conn->query("SELECT COUNT(*) FROM properties WHERE status = 'available'")->fetchColumn(),
                 'booked_properties' => $conn->query("SELECT COUNT(*) FROM properties WHERE status = 'booked'")->fetchColumn(),
                 'sold_properties' => $conn->query("SELECT COUNT(*) FROM properties WHERE status = 'sold'")->fetchColumn()

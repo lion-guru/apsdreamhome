@@ -533,10 +533,11 @@ class AnalyticsController extends AdminController
     private function getPaymentAnalytics(): array
     {
         try {
+            // booking_payments has payment_amount/payment_date (no amount/status/created_at columns)
             $sql = "SELECT payment_method, COUNT(*) as transaction_count,
-                           COALESCE(SUM(amount), 0) as total_amount
+                           COALESCE(SUM(payment_amount), 0) as total_amount
                     FROM booking_payments
-                    WHERE status = 'completed' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                    WHERE payment_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
                     GROUP BY payment_method
                     ORDER BY total_amount DESC";
             return $this->db->fetchAll($sql) ?: [];

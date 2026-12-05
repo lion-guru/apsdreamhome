@@ -33,18 +33,17 @@ class BuyerController extends BaseController
 
         try {
             $interests = $db->fetchAll(
-                "SELECT * FROM buyer_interests WHERE user_id = ? ORDER BY created_at DESC",
+                "SELECT * FROM buyer_interests WHERE email = (SELECT email FROM users WHERE id = ?) ORDER BY created_at DESC",
                 [$userId]
             );
         } catch (\Throwable $e) { error_log('BuyerController dashboard: ' . $e->getMessage()); }
 
         try {
             $matched = $db->fetchAll(
-                "SELECT bi.*, up.name, up.address, up.price, up.image, up.property_type
+                "SELECT bi.*
                  FROM buyer_interests bi
-                 LEFT JOIN user_properties up ON bi.matched_property_id = up.id
-                 WHERE bi.user_id = ? AND bi.status = 'matched'
-                 ORDER BY bi.updated_at DESC",
+                 WHERE bi.email = (SELECT email FROM users WHERE id = ?) AND bi.status = 'matched'
+                 ORDER BY bi.created_at DESC",
                 [$userId]
             );
         } catch (\Throwable $e) { error_log('BuyerController matched: ' . $e->getMessage()); }
@@ -85,18 +84,17 @@ class BuyerController extends BaseController
 
         try {
             $db = Database::getInstance();
+            $userRow = $db->fetchAll("SELECT name, email, phone FROM users WHERE id = ? LIMIT 1", [$userId])[0] ?? [];
             $db->insert('buyer_interests', [
-                'user_id'            => $userId,
+                'buyer_name'         => $userRow['name'] ?? '',
+                'phone'              => $userRow['phone'] ?? '',
+                'email'              => $userRow['email'] ?? '',
                 'property_type'      => $propertyType,
                 'budget_min'         => $budgetMin,
                 'budget_max'         => $budgetMax,
                 'preferred_location' => $location,
-                'preferred_area'     => $area,
-                'area_min'           => $areaMin,
-                'area_max'           => $areaMax,
-                'bedrooms_needed'    => $bedrooms,
-                'requirements'       => $requirements,
                 'status'             => 'active',
+                'tenant_id'          => \App\Core\Middleware\TenantContext::getId(),
                 'created_at'         => date('Y-m-d H:i:s'),
             ]);
 
@@ -123,7 +121,7 @@ class BuyerController extends BaseController
             $pdo = $db->getConnection();
 
             // Get active unmatched interests
-            $interests = $pdo->prepare("SELECT * FROM buyer_interests WHERE user_id = ? AND status = 'active' ORDER BY created_at DESC LIMIT 5");
+            $interests = $pdo->prepare("SELECT * FROM buyer_interests WHERE email = (SELECT email FROM users WHERE id = ?) AND status = 'active' ORDER BY created_at DESC LIMIT 5");
             $interests->execute([$userId]);
             $interests = $interests->fetchAll(\PDO::FETCH_ASSOC);
 
@@ -143,18 +141,16 @@ class BuyerController extends BaseController
                     $where .= " AND up.address LIKE ?";
                     $params[] = "%{$interest['preferred_location']}%";
                 }
-                if ($interest['area_min'] > 0) {
-                    $where .= " AND up.area_sqft >= ?";
-                    $params[] = $interest['area_min'];
-                }
+                // buyer_interests has no area_min/area_max columns — area filtering unavailable
 
                 $match = $pdo->prepare("SELECT up.id FROM user_properties up $where LIMIT 1");
                 $match->execute($params);
                 $matched = $match->fetch(\PDO::FETCH_ASSOC);
 
                 if ($matched) {
-                    $pdo->prepare("UPDATE buyer_interests SET status = 'matched', matched_property_id = ?, updated_at = NOW() WHERE id = ?")
-                        ->execute([$matched['id'], $interest['id']]);
+                    // buyer_interests has no matched_property_id/updated_at columns — status only (match link not persisted)
+                    $pdo->prepare("UPDATE buyer_interests SET status = 'matched' WHERE id = ?")
+                        ->execute([$interest['id']]);
                 }
             }
         } catch (\Throwable $e) {

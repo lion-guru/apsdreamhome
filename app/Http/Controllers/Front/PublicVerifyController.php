@@ -207,13 +207,14 @@ case 'transfer':
                 ];
             case 'registry_deed':
                 $r = $db->fetchOne(
-                    "SELECT rd.cert_no, rd.created_at, rd.verdict,
+                    "SELECT rd.document_number AS cert_no, rd.created_at, rd.status AS verdict,
                             u.name AS customer_name, p.plot_number, c.name AS colony_name
                          FROM registry_documents rd
-                         LEFT JOIN plots p ON p.id = rd.plot_id
-                         LEFT JOIN colonies c ON c.id = rd.colony_id
-                         LEFT JOIN users u ON u.id = rd.customer_id
-                         WHERE rd.cert_no = ? LIMIT 1",
+                         LEFT JOIN bookings b ON b.id = rd.booking_id
+                         LEFT JOIN plots p ON p.id = b.plot_id
+                         LEFT JOIN colonies c ON c.id = p.colony_id
+                         LEFT JOIN users u ON u.id = b.customer_id
+                         WHERE rd.document_number = ? LIMIT 1",
                     [$ref]
                 );
                 if (!$r) return null;
@@ -226,34 +227,17 @@ case 'transfer':
                     'amount' => (string)($r['verdict'] ?? 'Verified Registry Deed'),
                 ];
             case 'cancellation_deed':
-                $r = $db->fetchOne(
-                    "SELECT cd.cert_no, cd.created_at, cd.verdict,
-                            u.name AS customer_name, p.plot_number, c.name AS colony_name
-                         FROM cancellation_documents cd
-                         LEFT JOIN plots p ON p.id = cd.plot_id
-                         LEFT JOIN colonies c ON c.id = cd.colony_id
-                         LEFT JOIN users u ON u.id = cd.customer_id
-                         WHERE cd.cert_no = ? LIMIT 1",
-                    [$ref]
-                );
-                if (!$r) return null;
-                return [
-                    'label' => 'Cancellation Deed',
-                    'ref' => $r['cert_no'],
-                    'date' => $r['created_at'],
-                    'who' => self::maskName($r['customer_name'] ?? ''),
-                    'plot' => trim(($r['plot_number'] ?? '') . ', ' . ($r['colony_name'] ?? ''), ', '),
-                    'amount' => (string)($r['verdict'] ?? 'Cancellation Deed Verified'),
-                ];
+                // cancellation_documents table does not exist in schema
+                return null;
             case 'possession_certificate':
                 $r = $db->fetchOne(
-                    "SELECT pc.cert_no, pc.created_at, pc.verdict,
+                    "SELECT pc.certificate_no AS cert_no, pc.created_at, pc.handover_status AS verdict,
                             u.name AS customer_name, p.plot_number, c.name AS colony_name
                          FROM possession_certificates pc
                          LEFT JOIN plots p ON p.id = pc.plot_id
-                         LEFT JOIN colonies c ON c.id = pc.colony_id
+                         LEFT JOIN colonies c ON c.id = p.colony_id
                          LEFT JOIN users u ON u.id = pc.customer_id
-                         WHERE pc.cert_no = ? LIMIT 1",
+                         WHERE pc.certificate_no = ? LIMIT 1",
                     [$ref]
                 );
                 if (!$r) return null;

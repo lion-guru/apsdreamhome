@@ -160,7 +160,7 @@ class PlotManagementController extends AdminController
     public function create()
     {
         try {
-            $sites = $this->db->fetchAll("SELECT id, name, state_name, district_name, name as colony_name FROM colonies ORDER BY name");
+            $sites = $this->db->fetchAll("SELECT c.id, c.name, c.state AS state_name, d.name AS district_name, c.name AS colony_name FROM colonies c LEFT JOIN districts d ON d.id = c.district_id ORDER BY c.name");
         } catch (\Throwable $e) {
             $sites = [];
         }

@@ -318,7 +318,7 @@ class AiController extends AdminController
             $data = [];
 
             if ($this->tableExists('ai_prediction_accuracy')) {
-                $stmt = $this->db->query("SELECT AVG(accuracy_percentage) as avg_accuracy FROM ai_prediction_accuracy WHERE prediction_type = 'sales' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
+                $stmt = $this->db->query("SELECT AVG(accuracy) as avg_accuracy FROM ai_prediction_accuracy WHERE prediction_type = 'sales' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
                 $result = $stmt->fetch(\PDO::FETCH_ASSOC);
                 $data['prediction_accuracy'] = round((float)($result['avg_accuracy'] ?? 0), 2);
             } else {
@@ -326,10 +326,13 @@ class AiController extends AdminController
             }
 
             if ($this->tableExists('ai_lead_scores')) {
-                $stmt = $this->db->query("SELECT COUNT(CASE WHEN converted = 1 THEN 1 END) as converted, COUNT(*) as total FROM ai_lead_scores WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
+                $stmt = $this->db->query("SELECT COUNT(*) as total FROM ai_lead_scores WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
+                // ai_lead_scores has no outcome column; conversions are counted on leads.is_converted
+                $convertedStmt = $this->db->query("SELECT COUNT(*) as converted FROM leads WHERE is_converted = 1 AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
+                $convertedRow = $convertedStmt->fetch(\PDO::FETCH_ASSOC);
                 $result = $stmt->fetch(\PDO::FETCH_ASSOC);
                 $total = (int)($result['total'] ?? 0);
-                $converted = (int)($result['converted'] ?? 0);
+                $converted = (int)($convertedRow['converted'] ?? 0);
                 $data['conversion_rate'] = $total > 0 ? round(($converted / $total) * 100, 2) : 0;
             } else {
                 $data['conversion_rate'] = 0;
@@ -447,7 +450,7 @@ class AiController extends AdminController
                 $stats['daily_conversations'] = (int)($result['total'] ?? 0);
             }
             if ($this->tableExists('ai_chatbot_feedback')) {
-                $sql = "SELECT AVG(satisfaction_score) as avg_satisfaction FROM ai_chatbot_feedback WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)";
+                $sql = "SELECT AVG(rating) as avg_satisfaction FROM ai_chatbot_feedback WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)";
                 $stmt = $this->db->query($sql);
                 $result = $stmt->fetch(\PDO::FETCH_ASSOC);
                 $stats['avg_satisfaction'] = round((float)($result['avg_satisfaction'] ?? 0), 2);

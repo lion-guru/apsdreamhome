@@ -162,16 +162,16 @@ class PossessionController extends AdminController
             $checklist = $checklist->fetchAll(\PDO::FETCH_ASSOC);
 
             try {
-                $defects = $this->db->prepare("SELECT d.*, u.name as reported_by_name, ru.name as resolved_by_name
+                // defect_reports has property_id (no booking_id/resolved_by columns)
+                $defects = $this->db->prepare("SELECT d.*, u.name as reported_by_name, NULL AS resolved_by_name
                     FROM defect_reports d
                     LEFT JOIN users u ON d.reported_by = u.id
-                    LEFT JOIN users ru ON d.resolved_by = ru.id
-                    WHERE d.booking_id = ? ORDER BY d.created_at DESC");
+                    WHERE d.property_id = ? ORDER BY d.created_at DESC");
             } catch (\Throwable $e) {
             // Gracefully handle dropped table ref
             error_log($e->getMessage());
             }
-            $defects->execute([$id]);
+            $defects->execute([$booking['property_id'] ?? 0]);
             $defects = $defects->fetchAll(\PDO::FETCH_ASSOC);
 
             $pendingHandovers = $this->db->query("SELECT COUNT(*) as c FROM bookings WHERE registry_status IN ('registered','completed') AND possession_status IN ('ready','scheduled')")->fetch(\PDO::FETCH_ASSOC)['c'] ?? 0;

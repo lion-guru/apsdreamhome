@@ -1050,9 +1050,9 @@ class RoleBasedDashboardController extends AdminController
     private function getTargetAchievementData()
     {
         try {
-            $target = (float)($this->db->fetch("SELECT COALESCE(SUM(target_amount),0) c FROM sales_targets WHERE MONTH(target_date)=MONTH(NOW()) AND YEAR(target_date)=YEAR(NOW())")['c'] ?? 0);
+            $target = 0.0; // sales_targets has no amount/target_date columns (shell table) — no target configured
             $actual = (float)($this->db->fetch("SELECT COALESCE(SUM(amount),0) c FROM payment_transactions WHERE MONTH(created_at)=MONTH(NOW()) AND YEAR(created_at)=YEAR(NOW())")['c'] ?? 0);
-            return ['target' => $target, 'actual' => $actual, 'percentage' => $target > 0 ? round(($actual / $target) * 100) : 0];
+            return ['target' => $target, 'actual' => $actual, 'percentage' => 0];
         } catch (\Throwable $e) { return ['target' => 0, 'actual' => 0, 'percentage' => 0]; }
     }
     private function getSalesPerformanceData()
@@ -1097,7 +1097,7 @@ class RoleBasedDashboardController extends AdminController
     private function getPropertyViewsData()
     {
         try {
-            $rows = $this->db->fetchAll("SELECT DATE(created_at) as day, COUNT(*) as cnt FROM property_views WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) GROUP BY day ORDER BY day ASC");
+            $rows = $this->db->fetchAll("SELECT DATE(viewed_at) as day, COUNT(*) as cnt FROM property_views WHERE viewed_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) GROUP BY day ORDER BY day ASC");
             return ['labels' => array_map(fn($d) => date('d M', strtotime($d['day'])), $rows), 'data' => array_column($rows, 'cnt')];
         } catch (\Throwable $e) { return ['labels' => [], 'data' => []]; }
     }

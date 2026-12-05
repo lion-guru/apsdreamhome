@@ -504,10 +504,10 @@ class PerformanceMonitoringService
         $summary = [];
 
         // Average metrics
-        $sql = "SELECT metric_type, metric_name, AVG(metric_value) as avg_value, MAX(metric_value) as max_value
+        $sql = "SELECT metric_unit AS metric_type, metric_name, AVG(metric_value) as avg_value, MAX(metric_value) as max_value
                 FROM performance_metrics 
-                WHERE created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
-                GROUP BY metric_type, metric_name";
+                WHERE timestamp >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+                GROUP BY metric_unit, metric_name";
 
         $results = $this->database->fetchAll($sql);
 

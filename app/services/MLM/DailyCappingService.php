@@ -58,23 +58,9 @@ class DailyCappingService
     
     private function logFlushOut(int $userId, float $amount, string $reason): void
     {
-        try {
-            $insertData = $this->tenantInsertData();
-            $cols = "user_id, amount, retention_reason, notes, created_at";
-            $vals = "?, ?, 'daily_cap_flush', ?, NOW()";
-            $params = [$userId, $amount, $reason];
-            if (!empty($insertData)) {
-                $cols .= ", " . implode(', ', array_keys($insertData));
-                $vals .= ", " . implode(', ', array_fill(0, count($insertData), '?'));
-                $params = array_merge($params, array_values($insertData));
-            }
-            $stmt = $this->db->prepare("INSERT INTO retained_earnings ({$cols}) VALUES ({$vals})");
-            $stmt->execute($params);
-            
-            error_log("DailyCapping: Flushed ₹$amount from user #$userId. Reason: $reason");
-        } catch (\Throwable $e) {
-            error_log("DailyCapping: Failed to log flush_out: " . $e->getMessage());
-        }
+        // retained_earnings is a fiscal-year rollup table (no user_id/amount/retention_reason/notes
+        // columns) — per-user flush events cannot be persisted there. Log only (honest no-op).
+        error_log("DailyCapping: Flushed ₹$amount from user #$userId. Reason: $reason (not persisted: retained_earnings schema mismatch)");
     }
     
     /**
@@ -94,14 +80,8 @@ class DailyCappingService
         $stmt->execute([$userId]);
         $usedToday = (float)$stmt->fetch(\PDO::FETCH_ASSOC)['used_today'];
         
-        try {
-            $stmt = $this->db->prepare("SELECT COALESCE(SUM(amount), 0) as flushed_today FROM retained_earnings WHERE user_id = ? AND retention_reason = 'daily_cap_flush' AND DATE(created_at) = CURDATE()" . $this->tenantSql());
-        } catch (\Throwable $e) {
-        // Gracefully handle dropped table ref
-        error_log($e->getMessage());
-        }
-        $stmt->execute([$userId]);
-        $flushedToday = (float)$stmt->fetch(\PDO::FETCH_ASSOC)['flushed_today'];
+        // retained_earnings has no user_id/amount/retention_reason columns — flushed_today unavailable.
+        $flushedToday = 0.0;
         
         return [
             'package' => $user['package_name'] ?? 'None',

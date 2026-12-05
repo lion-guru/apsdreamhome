@@ -344,7 +344,7 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
             // EMI Status — overdue payments
             try {
                 $emi = $this->db->fetchOne(
-                    "SELECT COALESCE(SUM(installment_amount), 0) as pending_amount,
+                    "SELECT COALESCE(SUM(amount), 0) as pending_amount,
                             SUM(CASE WHEN due_date < CURDATE() THEN 1 ELSE 0 END) as overdue_count
                      FROM booking_payment_schedules WHERE status IN ('pending', 'overdue')"
                 );

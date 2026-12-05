@@ -33,7 +33,7 @@ class MLMRealEstateController extends \App\Http\Controllers\Admin\AdminControlle
             
             $recentBookings = $db->query("SELECT b.*, u.name as agent_name FROM bookings b LEFT JOIN users u ON u.id = b.associate_id ORDER BY b.created_at DESC LIMIT 10")->fetchAll(\PDO::FETCH_ASSOC);
             
-            $dailyCapData = $db->query("SELECT COALESCE(SUM(amount),0) as flushed FROM retained_earnings WHERE DATE(created_at) = CURDATE() AND retention_reason = 'daily_cap_flush'")->fetch();
+            $dailyCapData = ['flushed' => 0]; // retained_earnings has no amount/retention_reason columns
             
         } catch (\Throwable $e) {
             $stats = ['total_networkers'=>0,'total_consultants'=>0,'total_plots'=>0,'available_plots'=>0,'pending_rera'=>0,'active_salaries'=>0,'total_bookings'=>0];
@@ -45,7 +45,7 @@ class MLMRealEstateController extends \App\Http\Controllers\Admin\AdminControlle
             'page_title' => 'MLM & Real Estate Enterprise Dashboard',
             'stats' => $stats,
             'recent_bookings' => $recentBookings,
-            'daily_cap_flushed' => $dailyCapData['flushed'] ?? 0,
+            'daily_cap_flushed' => $dailyCapData['flushed'],
         ]);
     }
     

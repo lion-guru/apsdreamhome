@@ -168,7 +168,7 @@ class ProjectController extends AdminController
             $stats['total_area'] = (float)($result['total'] ?? 0);
 
             // Total budget
-            $sql = "SELECT COALESCE(SUM(estimated_budget), 0) as total FROM projects";
+            $sql = "SELECT COALESCE(SUM(project_budget), 0) as total FROM projects";
             $result = $this->db->fetchOne($sql);
             $stats['total_budget'] = (float)($result['total'] ?? 0);
 

@@ -1093,11 +1093,12 @@ class Customer extends Model
     {
         try {
             $sql = "
-                SELECT ech.*, p.title as property_title, p.price as property_price, p.city, p.state
-                FROM emi_calculator_history ech
-                LEFT JOIN properties p ON ech.property_id = p.id
-                WHERE ech.customer_id = :customer_id
-                ORDER BY ech.created_at DESC
+                SELECT ec.*, ec.user_id AS customer_id, ec.principal_amount AS loan_amount, ec.tenure_years AS loan_tenure, ec.emi_amount AS monthly_emi,
+                       p.title as property_title, p.price as property_price, p.city, p.state
+                FROM emi_calculations ec
+                LEFT JOIN properties p ON ec.property_id = p.id
+                WHERE ec.user_id = :customer_id
+                ORDER BY ec.created_at DESC
                 LIMIT :limit
             ";
         } catch (\Throwable $e) {
@@ -1119,9 +1120,9 @@ class Customer extends Model
     {
         try {
             $sql = "
-                INSERT INTO emi_calculator_history (
-                    customer_id, property_id, loan_amount, interest_rate, loan_tenure,
-                    monthly_emi, total_interest, total_payment, created_at
+                INSERT INTO emi_calculations (
+                    user_id, property_id, principal_amount, interest_rate, tenure_years,
+                    emi_amount, total_interest, total_payment, created_at
                 ) VALUES (
                     :customer_id, :property_id, :loan_amount, :interest_rate, :loan_tenure,
                     :monthly_emi, :total_interest, :total_payment, NOW()
@@ -1472,10 +1473,9 @@ class Customer extends Model
     {
         $sql = "
             SELECT ai.*, u.name as sponsor_name, u.email as sponsor_email,
-                   a.associate_code as sponsor_code
+                   NULL as sponsor_code
             FROM associate_invitations ai
-            JOIN users a ON ai.sponsor_id = a.id
-            JOIN users u ON a.user_id = u.id
+            JOIN users u ON ai.sponsor_id = u.id
             WHERE ai.customer_id = :customer_id AND ai.status = 'pending'
             AND ai.expires_at > NOW()
             ORDER BY ai.sent_at DESC
@@ -1572,9 +1572,10 @@ class Customer extends Model
                             ELSE 'pending'
                         END as computed_status
                  FROM emi_installments ei
-                 JOIN bookings b ON ei.booking_id = b.id
-                 WHERE ei.booking_id = :booking_id
-                 ORDER BY ei.emi_number ASC
+                 JOIN emi_plans ep ON ei.emi_plan_id = ep.id
+                 JOIN bookings b ON ep.booking_id = b.id
+                 WHERE ep.booking_id = :booking_id
+                 ORDER BY ei.installment_number ASC
             ";
             $emiStmt = $this->db->prepare($emiSql);
             $emiStmt->execute(['booking_id' => $bookingId]);

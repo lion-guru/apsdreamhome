@@ -90,7 +90,7 @@ class SalesManagerDashboardController extends AdminController
     private function getRecentLeads(): array
     {
         try {
-            $stmt = $this->db->prepare("SELECT id, name, email, phone, source, status, score, created_at FROM leads ORDER BY created_at DESC LIMIT 10");
+            $stmt = $this->db->prepare("SELECT id, name, email, phone, source, status, lead_score AS score, created_at FROM leads ORDER BY created_at DESC LIMIT 10");
             $stmt->execute();
             return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {

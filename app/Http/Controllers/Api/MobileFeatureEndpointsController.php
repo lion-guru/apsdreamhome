@@ -2061,9 +2061,9 @@ class MobileFeatureEndpointsController extends BaseController
         $bookingId = isset($_GET['booking_id']) ? (int)$_GET['booking_id'] : 0;
 
         $stmt = $this->pdo->prepare("
-            SELECT i.*, b.booking_no, b.customer_id, b.total_amount, p.plot_number, c.name as colony_name,
+            SELECT i.*, b.booking_number AS booking_no, b.customer_id, b.total_amount, p.plot_number, c.name as colony_name,
                    u.name as customer_name, u.phone as customer_phone
-            FROM installments i
+            FROM booking_payment_schedules i
             JOIN bookings b ON i.booking_id = b.id
             JOIN plots p ON b.plot_id = p.id
             JOIN colonies c ON p.colony_id = c.id

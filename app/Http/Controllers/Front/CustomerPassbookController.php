@@ -1110,7 +1110,7 @@ class CustomerPassbookController extends BaseController
             JOIN plot_bookings b ON bp.booking_id = b.id
             LEFT JOIN plots p ON b.plot_id = p.id
             LEFT JOIN colonies c ON p.colony_id = c.id
-            WHERE bp.id = ? AND bp.customer_id = ? AND bp.tenant_id = ?
+            WHERE bp.payment_id = ? AND b.customer_id = ? AND bp.tenant_id = ?
         ", [$id, (int)$_SESSION['user_id'], (int)$this->tenantId()]);
 
         if (!$payment) {
@@ -1121,7 +1121,7 @@ class CustomerPassbookController extends BaseController
 
         // Generate PDF receipt
         $receiptData = [
-            'receipt_number' => 'REC-' . str_pad($payment['id'], 6, '0', STR_PAD_LEFT) . '-' . date('Ym'),
+            'receipt_number' => 'REC-' . str_pad((string)($payment['payment_id'] ?? ''), 6, '0', STR_PAD_LEFT) . '-' . date('Ym'),
             'date' => date('d M Y', strtotime($payment['payment_date'])),
             'booking_number' => $payment['booking_number'],
             'plot_number' => $payment['plot_number'],

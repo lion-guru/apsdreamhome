@@ -45,7 +45,7 @@ class SendNotificationHandler
             
             // Check if user has push subscription
             $stmt = $pdo->prepare("
-                SELECT endpoint, p256dh, auth FROM push_subscriptions 
+                SELECT endpoint, p256dh_key, auth_key FROM push_subscriptions 
                 WHERE user_id = ? AND is_active = 1 LIMIT 1
             ");
             $stmt->execute([$message->userId]);

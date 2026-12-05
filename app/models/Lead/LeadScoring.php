@@ -29,8 +29,8 @@ class LeadScoring extends Model
         if (!$forceRecalculate && $existingScore && !$this->shouldRecalculate($existingScore)) {
             return [
                 'success' => true,
-                'score' => $existingScore['current_score'],
-                'grade' => $existingScore['grade'],
+                'score' => $existingScore['score'] ?? 0,
+                'grade' => $this->calculateGrade((int)($existingScore['score'] ?? 0)),
                 'message' => 'Using cached score'
             ];
         }
@@ -43,13 +43,9 @@ class LeadScoring extends Model
         // Update or create score record
         $scoreData = [
             'lead_id' => $leadId,
-            'current_score' => $totalScore,
-            'score_breakdown' => json_encode($scoreBreakdown),
-            'grade' => $grade,
-            'last_calculated' => date('Y-m-d H:i:s'),
-            'next_calculation' => date('Y-m-d H:i:s', strtotime('+1 day')),
-            'calculation_count' => ($existingScore['calculation_count'] ?? 0) + 1,
-            'updated_at' => date('Y-m-d H:i:s')
+            'score' => $totalScore,
+            'score_details' => json_encode($scoreBreakdown),
+            'calculated_at' => date('Y-m-d H:i:s'),
         ];
 
         if ($existingScore) {
@@ -59,7 +55,7 @@ class LeadScoring extends Model
         }
 
         // Log scoring history
-        $this->logScoringHistory($leadId, 'scored', $totalScore - ($existingScore['current_score'] ?? 0), $existingScore['current_score'] ?? 0, $totalScore);
+        $this->logScoringHistory($leadId, 'scored', $totalScore - ($existingScore['score'] ?? 0), $existingScore['score'] ?? 0, $totalScore);
 
         // Check thresholds and trigger actions
         $this->checkThresholdsAndTriggerActions($leadId, $totalScore, $grade);
@@ -390,16 +386,16 @@ class LeadScoring extends Model
         $query = "SELECT ls.*, l.name as lead_name, l.email, l.phone
                   FROM lead_scores ls
                   LEFT JOIN leads l ON ls.lead_id = l.id
-                  WHERE ls.current_score >= ?";
+                  WHERE ls.score >= ?";
 
         $params = [$minScore];
 
         if ($maxScore !== null) {
-            $query .= " AND ls.current_score <= ?";
+            $query .= " AND ls.score <= ?";
             $params[] = $maxScore;
         }
 
-        $query .= " ORDER BY ls.current_score DESC LIMIT ?";
+        $query .= " ORDER BY ls.score DESC LIMIT ?";
         $params[] = $limit;
 
         return $this->query($query, $params)->fetchAll();
@@ -415,13 +411,13 @@ class LeadScoring extends Model
         $analytics = $this->query(
             "SELECT
                 COUNT(DISTINCT lead_id) as total_leads_scored,
-                AVG(current_score) as avg_score,
-                COUNT(CASE WHEN grade = 'A+' THEN 1 END) as hot_leads,
-                COUNT(CASE WHEN grade = 'A' THEN 1 END) as warm_leads,
-                COUNT(CASE WHEN grade IN ('B+', 'B') THEN 1 END) as moderate_leads,
-                COUNT(CASE WHEN grade IN ('C+', 'C', 'D', 'F') THEN 1 END) as cold_leads
+                AVG(score) as avg_score,
+                COUNT(CASE WHEN score >= 80 THEN 1 END) as hot_leads,
+                COUNT(CASE WHEN score >= 60 AND score < 80 THEN 1 END) as warm_leads,
+                COUNT(CASE WHEN score >= 40 AND score < 60 THEN 1 END) as moderate_leads,
+                COUNT(CASE WHEN score < 40 THEN 1 END) as cold_leads
              FROM lead_scores
-             WHERE last_calculated >= ?",
+             WHERE calculated_at >= ?",
             [$startDate]
         )->fetch();
 

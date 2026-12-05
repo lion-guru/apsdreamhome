@@ -171,10 +171,11 @@ class MLController extends BaseController
             $activity = $this->db->fetch(
                 "SELECT 
                     COUNT(*) as total_views,
-                    COUNT(DISTINCT property_id) as unique_properties,
-                    AVG(price) as avg_viewed_price
-                 FROM property_views 
-                 WHERE user_id = ? AND viewed_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
+                    COUNT(DISTINCT pv.property_id) as unique_properties,
+                    AVG(p.price) as avg_viewed_price
+                 FROM property_views pv
+                 LEFT JOIN properties p ON p.id = pv.property_id
+                 WHERE pv.customer_id = ? AND pv.viewed_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
                 [$userId]
             );
 

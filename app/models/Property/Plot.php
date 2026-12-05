@@ -22,9 +22,9 @@ class Plot extends Model
         'price_per_sqft', 'total_price', 'negotiated_price',
         'booking_amount', 'total_paid', 'customer_id', 'booking_date',
         'sale_date', 'possession_date', 'facing', 'corner_plot',
-        'park_facing', 'road_width_ft', 'lat', 'lng',
-        'image', 'documents', 'status', 'payment_status',
-        'is_featured', 'is_active', 'created_by', 'updated_by',
+        'park_facing', 'road_width_ft', 'latitude', 'longitude',
+        'image_path', 'documents_path', 'status', 'payment_status',
+        'is_featured', 'is_active',
     ];
 
     /**
@@ -35,9 +35,8 @@ class Plot extends Model
     {
         $db = Database::getInstance();
         return $db->fetchAll(
-            "SELECT p.*, u.name as creator_name
+            "SELECT p.*, NULL AS creator_name
              FROM plots as p
-             LEFT JOIN users as u ON p.created_by = u.id
              ORDER BY p.created_at DESC"
         );
     }
@@ -50,7 +49,7 @@ class Plot extends Model
     {
         $db = Database::getInstance();
         return $db->fetchAll(
-            "SELECT p.*, c.colony_name, c.location as colony_location
+            "SELECT p.*, c.name AS colony_name, c.location as colony_location
              FROM plots as p
              LEFT JOIN colonies as c ON p.colony_id = c.id
              WHERE p.customer_id = ?
@@ -82,7 +81,7 @@ class Plot extends Model
     public function getAvailablePlots($colonyId = null)
     {
         $db = Database::getInstance();
-        $sql = "SELECT p.*, c.colony_name, c.location as colony_location
+        $sql = "SELECT p.*, c.name AS colony_name, c.location as colony_location
                 FROM plots as p
                 LEFT JOIN colonies as c ON p.colony_id = c.id
                 WHERE p.status = 'available'";

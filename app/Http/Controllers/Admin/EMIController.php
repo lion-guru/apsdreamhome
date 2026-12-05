@@ -376,7 +376,7 @@ class EMIController extends AdminController
             $stats['completed_plans'] = (int)($result['total'] ?? 0);
 
             // Total EMI amount
-            $sql = "SELECT COALESCE(SUM(total_payable), 0) as total FROM emi_plans";
+            $sql = "SELECT COALESCE(SUM(total_amount), 0) as total FROM emi_plans";
             $result = $this->db->fetchOne($sql);
             $stats['total_amount'] = (float)($result['total'] ?? 0);
 

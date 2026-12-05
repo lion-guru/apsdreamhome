@@ -225,7 +225,7 @@ class AdminReportsController extends AdminController
     private function getRevenue($startDate, $endDate = null)
     {
         try {
-            $sql = "SELECT COALESCE(SUM(amount), 0) as revenue FROM sales WHERE DATE(created_at) >= ?";
+            $sql = "SELECT COALESCE(SUM(sale_amount), 0) as revenue FROM sales WHERE DATE(created_at) >= ?";
             $params = [$startDate];
             
             if ($endDate) {

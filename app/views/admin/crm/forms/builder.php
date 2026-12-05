@@ -208,7 +208,7 @@ $settings = json_decode($form['settings'] ?? '{}', true) ?? [];
                                 <?php
                                 try {
                                     $db = \App\Core\Database\Database::getInstance()->getConnection();
-                                    $campaigns = $db->query("SELECT id, name FROM campaigns WHERE status = 'active' ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                                    $campaigns = $db->query("SELECT campaign_id AS id, name FROM campaigns WHERE status = 'active' ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
                                     foreach ($campaigns as $c): ?>
                                         <option value="<?= $c['id'] ?>" <?= ($settings['drip_campaign'] ?? '') == $c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['name'] ?? '') ?></option>
                                     <?php endforeach;

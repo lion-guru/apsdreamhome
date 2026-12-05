@@ -614,18 +614,18 @@ class PayoutController extends AdminController
             $analytics = [];
 
             // Payout trends (last 30 days)
-            $sql = "SELECT DATE(processed_date) as date, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
+            $sql = "SELECT DATE(payout_date) as date, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
                     FROM commission_payouts
-                    WHERE status = 'processed' AND processed_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-                    GROUP BY DATE(processed_date)
+                    WHERE payout_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                    GROUP BY DATE(payout_date)
                     ORDER BY date DESC";
             $analytics['trends'] = $this->db->fetchAll($sql) ?: [];
 
             // Payout methods distribution
-            $sql = "SELECT payout_method, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
+            $sql = "SELECT status, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
                     FROM commission_payouts
-                    WHERE status = 'processed' AND processed_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-                    GROUP BY payout_method
+                    WHERE payout_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                    GROUP BY status
                     ORDER BY total DESC";
             $analytics['methods'] = $this->db->fetchAll($sql) ?: [];
 
