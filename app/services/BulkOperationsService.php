@@ -12,8 +12,7 @@ class BulkOperationsService
     private $allowedTables = [
         'leads' => ['name', 'email', 'phone', 'source', 'city', 'state', 'pincode', 'message'],
         'user_properties' => ['name', 'phone', 'email', 'property_type', 'listing_type', 'address', 'area_sqft', 'price', 'description'],
-        'plots' => ['colony_id', 'plot_number', 'type', 'area_sqft', 'price', 'status'],
-        'customers' => ['name', 'email', 'phone', 'address', 'city', 'state', 'pincode'],
+        'plots' => ['colony_id', 'plot_number', 'plot_type', 'area_sqft', 'total_price', 'status'],
         'newsletter_subscribers' => ['email', 'name', 'is_active'],
     ];
 
@@ -41,7 +40,6 @@ class BulkOperationsService
             'leads' => ['John Doe', 'john@example.com', '9876543210', 'website', 'Mumbai', 'Maharashtra', '400001', 'Interested in 2BHK'],
             'user_properties' => ['Amit Kumar', '9876543210', 'amit@example.com', 'plot', 'sale', 'Plot 123, Gorakhpur', '1200', '2500000', 'Corner plot with road access'],
             'plots' => ['1', 'A-101', 'residential', '1200', '2500000', 'available'],
-            'customers' => ['Priya Singh', 'priya@example.com', '9876543211', '123 Main St', 'Delhi', 'Delhi', '110001'],
             'newsletter_subscribers' => ['subscriber@example.com', 'Subscriber Name', '1'],
         ];
         $row = $samples[$table] ?? array_fill(0, count($cols), 'value');

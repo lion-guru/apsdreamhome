@@ -208,8 +208,8 @@ class PlotAILayoutController extends AdminController
         try {
             foreach ($toInsert as [$number, $p]) {
                 $existing = $this->db->fetchOne(
-                    'SELECT id FROM plots WHERE tenant_id = 1 AND colony_id = ? AND plot_number = ?',
-                    [$colonyId, $number]
+                    'SELECT id FROM plots WHERE tenant_id = ? AND colony_id = ? AND plot_number = ?',
+                    [(int)\App\Core\Middleware\TenantContext::getId(), $colonyId, $number]
                 );
                 if ($existing) {
                     $skipped++;
@@ -220,8 +220,9 @@ class PlotAILayoutController extends AdminController
 
                 $this->db->query(
                     'INSERT INTO plots (tenant_id, colony_id, plot_number, block, area_sqft, width_ft, length_ft, facing, status, price_per_sqft, plc_amount, final_price_per_sqft, plot_type, created_at, updated_at)
-                     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, NOW(), NOW())',
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, NOW(), NOW())',
                     [
+                        (int)\App\Core\Middleware\TenantContext::getId(),
                         $colonyId,
                         $number,
                         $p['block'] ?? null,

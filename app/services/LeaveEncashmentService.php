@@ -307,9 +307,9 @@ class LeaveEncashmentService
             LEFT JOIN employee_profiles ep ON ep.legacy_id = ler.employee_id OR ep.user_id = ler.employee_id OR ep.id = ler.employee_id
             LEFT JOIN users u_emp ON u_emp.id = ep.user_id
             JOIN leave_types lt ON ler.leave_type_id = lt.id
-            WHERE ler.status = 'pending' AND ler.tenant_id = 1
+            WHERE ler.status = 'pending'{$this->tenantWhereForAlias('ler')}
             ORDER BY ler.requested_at ASC
-        ");
+        ", $this->tVal());
     }
 
     /**

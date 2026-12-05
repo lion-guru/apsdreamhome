@@ -36,19 +36,18 @@ class GstService
             'invoice_date'        => $data['invoice_date'] ?? date('Y-m-d'),
             'party_name'          => $data['party_name'] ?? null,
             'party_gstin'         => strtoupper($data['party_gstin'] ?? ''),
-            'gstin_verified'      => 0,
-            'taxable_amount'      => $taxableAmount,
+            'transaction_date'    => $data['transaction_date'] ?? $data['invoice_date'] ?? date('Y-m-d'),
+            'taxable_value'       => $taxableAmount,
             'gst_rate'            => $gstRate,
-            'cgst'                => $type === 'output' ? round($gstAmount / 2, 2) : 0,
-            'sgst'                => $type === 'output' ? round($gstAmount / 2, 2) : 0,
-            'igst'                => $type === 'output' ? 0 : $gstAmount,
-            'total_gst'           => $gstAmount,
+            'cgst_amount'         => $type === 'output' ? round($gstAmount / 2, 2) : 0,
+            'sgst_amount'         => $type === 'output' ? round($gstAmount / 2, 2) : 0,
+            'igst_amount'         => $type === 'output' ? 0 : $gstAmount,
+            'total_tax'           => $gstAmount,
             'hsn_sac_code'        => $data['hsn_sac_code'] ?? null,
             'place_of_supply'     => $data['place_of_supply'] ?? null,
             'reverse_charge'      => !empty($data['reverse_charge']) ? 1 : 0,
             'itc_eligible'        => $type === 'input' ? 1 : 0,
             'itc_claimed'         => 0,
-            'itc_claim_date'      => null,
             'financial_year'      => $data['financial_year'] ?? $this->getCurrentFinancialYear(),
             'quarter'             => $data['quarter'] ?? $this->getCurrentQuarter(),
             'tenant_id'           => TenantContext::getId(),
@@ -105,17 +104,17 @@ class GstService
         if ($tid > 1) $params[] = $tid;
 
         $output = $this->db->fetchOne("
-            SELECT COALESCE(SUM(taxable_amount), 0) AS taxable, COALESCE(SUM(total_gst), 0) AS gst
+            SELECT COALESCE(SUM(taxable_value), 0) AS taxable, COALESCE(SUM(total_tax), 0) AS gst
             FROM gst_transactions WHERE transaction_type = 'output' $where
         ", $params);
 
         $input = $this->db->fetchOne("
-            SELECT COALESCE(SUM(taxable_amount), 0) AS taxable, COALESCE(SUM(total_gst), 0) AS gst
+            SELECT COALESCE(SUM(taxable_value), 0) AS taxable, COALESCE(SUM(total_tax), 0) AS gst
             FROM gst_transactions WHERE transaction_type = 'input' $where
         ", $params);
 
         $itcClaimed = $this->db->fetchOne("
-            SELECT COALESCE(SUM(total_gst), 0) AS gst FROM gst_transactions
+            SELECT COALESCE(SUM(total_tax), 0) AS gst FROM gst_transactions
             WHERE transaction_type = 'input' AND itc_claimed = 1 $where
         ", $params);
 
@@ -132,8 +131,8 @@ class GstService
     public function markItcClaimed(int $id, string $claimDate): bool
     {
         $tid = TenantContext::getId();
-        $sql = "UPDATE gst_transactions SET itc_claimed = 1, itc_claim_date = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
-        return $this->db->execute($sql, array_merge([$claimDate, $id], $tid > 1 ? [$tid] : []));
+        $sql = "UPDATE gst_transactions SET itc_claimed = 1 WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
+        return $this->db->execute($sql, array_merge([$id], $tid > 1 ? [$tid] : []));
     }
 
     public function verifyGstin(string $gstin): array

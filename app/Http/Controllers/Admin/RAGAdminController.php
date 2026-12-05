@@ -32,9 +32,10 @@ class RAGAdminController extends \App\Http\Controllers\Admin\AdminController
                         COUNT(kc.id) AS chunk_count
                  FROM ai_knowledge_base kb
                  LEFT JOIN ai_knowledge_chunks kc ON kc.knowledge_base_id = kb.id
-                 WHERE kb.tenant_id = 1
+                 WHERE kb.tenant_id = ?
                  GROUP BY kb.id, kb.title, kb.tags, kb.source, kb.is_active
-                 ORDER BY kb.id DESC"
+                 ORDER BY kb.id DESC",
+                [\App\Core\Middleware\TenantContext::getId()]
             ) ?: [];
         } catch (\Throwable $e) {
             error_log('RAG admin list failed: ' . $e->getMessage());

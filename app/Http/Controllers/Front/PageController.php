@@ -1046,8 +1046,9 @@ private function getPlans()
         try {
             $colonies = $db->fetchAll(
                 "SELECT name, slug, location, image_path, starting_price FROM colonies
-                 WHERE is_active = 1 AND tenant_id = 1
-                 ORDER BY name"
+                 WHERE is_active = 1 AND tenant_id = ?
+                 ORDER BY name",
+                [\App\Core\Middleware\TenantContext::getId()]
             ) ?: [];
         } catch (\Throwable $e) {
             error_log('[PageController::astrology] ' . $e->getMessage());

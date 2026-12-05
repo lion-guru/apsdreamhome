@@ -1715,6 +1715,7 @@ class MobilePropertyApiController extends BaseController
         // user_properties verified listing.
         $listingType = (string)($input['listing_type'] ?? 'company') === 'user' ? 'user' : 'company';
         $listingId = (int)($input['listing_id'] ?? $propertyId);
+        $tid = (int)$this->tenantId();
 
         if ($listingType === 'user') {
             if (!$listingId || !$name || !$phone) {
@@ -1733,8 +1734,8 @@ class MobilePropertyApiController extends BaseController
             }
             $apiUserId2 = (int)($GLOBALS['api_user_id'] ?? 0) ?: null;
             $this->db->query(
-                "INSERT INTO property_inquiries (property_id, name, phone, message, tenant_id, listing_type, listing_id, user_id) VALUES (NULL, ?, ?, ?, 1, 'user', ?, ?)",
-                [$name, $phone, $message, $listingId, $apiUserId2]
+                "INSERT INTO property_inquiries (property_id, name, phone, message, tenant_id, listing_type, listing_id, user_id) VALUES (NULL, ?, ?, ?, ?, 'user', ?, ?)",
+                [$name, $phone, $message, $tid, $listingId, $apiUserId2]
             );
             $inquiryId = $this->db->query("SELECT LAST_INSERT_ID() as id")->fetch()['id'];
             // Notify the seller (best effort)
@@ -1769,8 +1770,8 @@ class MobilePropertyApiController extends BaseController
         $property = $this->db->query(
             "SELECT p.*, u.name as owner_name, u.id as owner_id FROM properties p 
              LEFT JOIN users u ON p.created_by = u.id 
-             WHERE p.id = ? AND p.tenant_id = 1",
-            [$propertyId]
+             WHERE p.id = ? AND p.tenant_id = ?",
+            [$propertyId, $tid]
         )->fetch();
 
         if (!$property) {
@@ -1780,8 +1781,8 @@ class MobilePropertyApiController extends BaseController
         }
 
         $this->db->query(
-            "INSERT INTO property_inquiries (property_id, name, phone, message, tenant_id, listing_type, listing_id, user_id) VALUES (?, ?, ?, ?, 1, 'company', ?, ?)",
-            [$propertyId, $name, $phone, $message, $propertyId, (int)($GLOBALS['api_user_id'] ?? 0)]
+            "INSERT INTO property_inquiries (property_id, name, phone, message, tenant_id, listing_type, listing_id, user_id) VALUES (?, ?, ?, ?, ?, 'company', ?, ?)",
+            [$propertyId, $name, $phone, $message, $tid, $propertyId, (int)($GLOBALS['api_user_id'] ?? 0)]
         );
 
         $inquiryId = $this->db->query("SELECT LAST_INSERT_ID() as id")->fetch()['id'];

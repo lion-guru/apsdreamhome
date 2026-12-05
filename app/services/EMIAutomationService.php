@@ -85,7 +85,7 @@ class EMIAutomationService
      */
     private function policy(): array
     {
-        $rows = $this->db->fetchAll("SELECT config_key, config_value FROM service_configs WHERE group_name = 'emi_policy' AND tenant_id = 1");
+        $rows = $this->db->fetchAll("SELECT config_key, config_value FROM service_configs WHERE group_name = 'emi_policy' AND tenant_id = ?", [$this->tenantId()]);
         $cfg = [];
         foreach ($rows as $r) $cfg[$r['config_key']] = $r['config_value'];
         return [

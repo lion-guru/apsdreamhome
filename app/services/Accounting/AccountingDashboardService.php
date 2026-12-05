@@ -68,7 +68,7 @@ class AccountingDashboardService
         $tdsPending = $this->db->fetchOne("SELECT COALESCE(SUM(tds_amount), 0) AS total FROM tds_register WHERE status = 'pending'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$tid] : []);
         $tdsPendingAmt = (float)($tdsPending['total'] ?? 0);
 
-        $gstPending = $this->db->fetchOne("SELECT COALESCE(SUM(total_gst), 0) AS total FROM gst_transactions WHERE transaction_type = 'input' AND itc_claimed = 0" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$tid] : []);
+        $gstPending = $this->db->fetchOne("SELECT COALESCE(SUM(total_tax), 0) AS total FROM gst_transactions WHERE transaction_type = 'input' AND itc_claimed = 0" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$tid] : []);
         $gstPendingAmt = (float)($gstPending['total'] ?? 0);
 
         return [

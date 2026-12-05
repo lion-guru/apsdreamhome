@@ -512,7 +512,7 @@ class ComplianceService
                     $kycPending = (int)$this->db->fetchColumn("SELECT COUNT(*) FROM {$table} WHERE status = 'pending'" . $this->tenantSql());
                 } elseif ($table === 'kyc_verification_logs') {
                     $kycTotal = max($kycTotal, (int)$this->db->fetchColumn("SELECT COUNT(*) FROM {$table}" . $this->tenantSql()));
-                    $kycVerified = max($kycVerified, (int)$this->db->fetchColumn("SELECT COUNT(*) FROM {$table} WHERE status = 'verified'" . $this->tenantSql()));
+                    $kycVerified = max($kycVerified, (int)$this->db->fetchColumn("SELECT COUNT(*) FROM {$table} WHERE success = 1" . $this->tenantSql()));
                 }
             } catch (\Throwable $e) { error_log($e->getMessage()); }
         }

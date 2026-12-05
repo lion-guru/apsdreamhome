@@ -1565,7 +1565,7 @@ class EmployeeController extends BaseController
         $activeCampaigns = array_values(array_filter($campaigns, fn($c) => in_array((string)($c['status'] ?? ''), ['active', 'running', 'scheduled'], true)));
 
         $blogPosts = $this->safeFetchAll(
-            "SELECT id, title, slug, status, published_at, created_at FROM blog_posts WHERE tenant_id = ? ORDER BY id DESC LIMIT 20",
+            "SELECT id, title, slug, status, created_at FROM blog_posts WHERE tenant_id = ? ORDER BY id DESC LIMIT 20",
             [$tid]
         );
 

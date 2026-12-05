@@ -50,14 +50,14 @@
                     <tr><td colspan="8" class="text-center text-muted py-4"><?= __('tds_no_entries') ?> <?= htmlspecialchars($fy ?? '') ?></td></tr>
                 <?php else: foreach ($entries as $t): ?>
                     <tr>
-                        <td><?= htmlspecialchars($t['tds_date'] ?? '-') ?></td>
-                        <td><code><?= htmlspecialchars($t['section_code'] ?? '-') ?></code></td>
+                        <td><?= htmlspecialchars($t['transaction_date'] ?? '-') ?></td>
+                        <td><code><?= htmlspecialchars($t['tds_section'] ?? '-') ?></code></td>
                         <td><?= htmlspecialchars($t['deductee_name'] ?? '-') ?></td>
                         <td><code><?= htmlspecialchars($t['deductee_pan'] ?? '-') ?></code></td>
                         <td><span class="badge bg-info"><?= htmlspecialchars($t['quarter'] ?? '-') ?></span></td>
                         <td class="text-end">₹<?= number_format((float)($t['gross_amount'] ?? 0), 2) ?></td>
                         <td class="text-end fw-bold text-danger">₹<?= number_format((float)($t['tds_amount'] ?? 0), 2) ?></td>
-                        <td><span class="badge bg-<?= ($t['deposit_status'] ?? '') === 'deposited' ? 'success' : 'warning' ?>"><?= htmlspecialchars(__($t['deposit_status'] ?? 'pending')) ?></span></td>
+                        <td><span class="badge bg-<?= ($t['status'] ?? '') === 'deposited' ? 'success' : 'warning' ?>"><?= htmlspecialchars(__($t['status'] ?? 'pending')) ?></span></td>
                     </tr>
                 <?php endforeach; endif; ?>
                 </tbody>
