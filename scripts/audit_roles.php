@@ -86,6 +86,20 @@ foreach ($rows as $r) {
     echo "  {$r['name']} | {$r['url']} | count={$r['c']} | ids={$r['ids']}\n";
 }
 
+echo "\n=== EMPLOYEE DESIGNATION DASHBOARD VIEWS ===\n";
+// Every dashboard_view in the designation map must resolve to a real view
+// file, otherwise resolveDashboardRoute() silently falls back to the
+// generic dashboard and the designation never reaches its specialist home.
+$viewRows = $db->fetchAll("SELECT dashboard_view, COUNT(*) AS c FROM employee_designation_roles GROUP BY dashboard_view ORDER BY dashboard_view");
+foreach ($viewRows as $r) {
+    $path = dirname(__DIR__) . '/app/views/' . $r['dashboard_view'] . '.php';
+    if (!is_file($path)) {
+        $violations++;
+        echo "  MISSING_VIEW {$r['dashboard_view']} (mappings={$r['c']})\n";
+    }
+}
+echo "  checked=" . count($viewRows) . " distinct dashboard_views\n";
+
 echo "\n=== PRIVILEGED ACCOUNTS ON QA PASSWORD (rotate before production) ===\n";
 // All seeded/QA accounts share the standard QA password so every role can
 // be login-tested locally. That same sameness is a production risk: anyone
