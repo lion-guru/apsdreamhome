@@ -9,7 +9,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Services\AI\RAGService;
 use App\Services\ExecutiveAIService;
 

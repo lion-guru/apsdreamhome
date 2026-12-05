@@ -2,7 +2,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\GstComplianceService;
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Traits\TenantAwareTrait;
 
 class GstComplianceController extends AdminController

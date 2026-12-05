@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Services\PayrollService;
 
 class PayrollController extends AdminController
@@ -153,14 +153,16 @@ class PayrollController extends AdminController
         $this->requireAdmin();
         $id = (int)$id;
 
+        $tid = (int)\App\Core\Middleware\TenantContext::getId();
+        $tSql = $tid > 1 ? ' AND pi.tenant_id = ?' : '';
         $item = $this->db->fetchOne(
             "SELECT pi.*, e.name AS employee_name, e.employee_code, e.designation, e.department,
                     u.email AS employee_email, u.phone AS employee_phone
              FROM payroll_items pi
              LEFT JOIN employees e ON e.id = pi.employee_id
              LEFT JOIN users u ON u.id = e.user_id
-             WHERE pi.id = ? LIMIT 1",
-            [$id]
+             WHERE pi.id = ?{$tSql} LIMIT 1",
+            $tid > 1 ? [$id, $tid] : [$id]
         );
 
         if (!$item) {
@@ -186,12 +188,14 @@ class PayrollController extends AdminController
         $this->requireAdmin();
         $id = (int)$id;
 
+        $tid = (int)\App\Core\Middleware\TenantContext::getId();
+        $tSql = $tid > 1 ? ' AND pi.tenant_id = ?' : '';
         $item = $this->db->fetchOne(
             "SELECT pi.*, e.name AS employee_name, e.employee_code, e.designation, e.department
              FROM payroll_items pi
              LEFT JOIN employees e ON e.id = pi.employee_id
-             WHERE pi.id = ? LIMIT 1",
-            [$id]
+             WHERE pi.id = ?{$tSql} LIMIT 1",
+            $tid > 1 ? [$id, $tid] : [$id]
         );
 
         if (!$item) {

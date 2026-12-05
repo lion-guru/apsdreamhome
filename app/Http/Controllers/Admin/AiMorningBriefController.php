@@ -9,7 +9,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Services\AI\DemandForecastService;
 use App\Services\AI\LeadChurnPredictionService;
 use App\Services\AI\SmartLeadAssignmentService;
