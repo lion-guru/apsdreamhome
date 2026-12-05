@@ -540,6 +540,7 @@ class WorkDistributionController extends BaseController
      */
     private const DEPT_DISPLAY = [
         'SALES' => 'Sales', 'FIN' => 'Finance', 'CS' => 'Customer Service',
+        'BILL' => 'Billing & Accounts',
         'OPS' => 'Operations', 'LEGAL' => 'Legal', 'HR' => 'HR',
         'MKTG' => 'Marketing', 'IT' => 'IT', 'EXEC' => 'Executive',
         'CONST' => 'Construction', 'LAND' => 'Land Acquisition',

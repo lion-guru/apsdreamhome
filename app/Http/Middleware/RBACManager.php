@@ -29,6 +29,13 @@ class RBACManager
     const ROLE_SALES_DIRECTOR = 'sales_director';
     const ROLE_MARKETING_DIRECTOR = 'marketing_director';
     const ROLE_CONSTRUCTION_DIRECTOR = 'construction_director';
+    const ROLE_FINANCE_DIRECTOR = 'finance_director';
+    const ROLE_HR_DIRECTOR = 'hr_director';
+    const ROLE_OPERATIONS_DIRECTOR = 'operations_director';
+    const ROLE_LEGAL_HEAD = 'legal_head';
+    const ROLE_FINANCE_HEAD = 'finance_head';
+    const ROLE_HR_HEAD = 'hr_head';
+    const ROLE_OPERATIONS_HEAD = 'operations_head';
 
     // ============================================
     // DEPARTMENTAL LEVEL
@@ -89,6 +96,7 @@ class RBACManager
     // ============================================
     // CUSTOMER LEVEL
     // ============================================
+    const ROLE_CUSTOMER = 'customer';
     const ROLE_PREMIUM_CUSTOMER = 'premium_customer';
     const ROLE_VERIFIED_CUSTOMER = 'verified_customer';
     const ROLE_GUEST_CUSTOMER = 'guest_customer';
@@ -258,6 +266,13 @@ class RBACManager
         'sales_director' => ['name' => 'Sales Director', 'level' => 4, 'category' => 'Management'],
         'marketing_director' => ['name' => 'Marketing Director', 'level' => 4, 'category' => 'Management'],
         'construction_director' => ['name' => 'Construction Director', 'level' => 4, 'category' => 'Management'],
+        'finance_director' => ['name' => 'Finance Director', 'level' => 4, 'category' => 'Management'],
+        'hr_director' => ['name' => 'HR Director', 'level' => 4, 'category' => 'Management'],
+        'operations_director' => ['name' => 'Operations Director', 'level' => 4, 'category' => 'Management'],
+        'legal_head' => ['name' => 'Legal Head', 'level' => 4, 'category' => 'Management'],
+        'finance_head' => ['name' => 'Finance Head', 'level' => 4, 'category' => 'Management'],
+        'hr_head' => ['name' => 'HR Head', 'level' => 4, 'category' => 'Management'],
+        'operations_head' => ['name' => 'Operations Head', 'level' => 4, 'category' => 'Management'],
 
         // Departmental Level
         'department_manager' => ['name' => 'Department Manager', 'level' => 5, 'category' => 'Departmental'],
@@ -304,6 +319,7 @@ class RBACManager
         'franchise_owner' => ['name' => 'Franchise Owner', 'level' => 9, 'category' => 'Franchise'],
 
         // Customer Level
+        'customer' => ['name' => 'Customer', 'level' => 11, 'category' => 'Customer'],
         'premium_customer' => ['name' => 'Premium Customer', 'level' => 11, 'category' => 'Customer'],
         'verified_customer' => ['name' => 'Verified Customer', 'level' => 11, 'category' => 'Customer'],
         'guest_customer' => ['name' => 'Guest Customer', 'level' => 11, 'category' => 'Customer'],
