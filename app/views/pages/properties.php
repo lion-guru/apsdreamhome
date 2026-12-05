@@ -68,6 +68,15 @@ $meta_keywords = 'real estate, properties, plots, flats, villas, farmhouses, ' .
 ]));
 ?>
 
+<?php if (!empty($verified_user_count)): ?>
+<div class="container pt-4">
+    <div class="alert alert-success d-flex justify-content-between align-items-center flex-wrap gap-2 mb-0">
+        <span><i class="fas fa-shield-alt me-2"></i><strong><?= (int)$verified_user_count ?> verified owner properties</strong> posted by owners, associates &amp; agents are listed separately after verification.</span>
+        <a href="<?= $baseUrlPrefix ?>/resell" class="btn btn-sm btn-success">View Verified Resale Properties</a>
+    </div>
+</div>
+<?php endif; ?>
+
 <style nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
 .props-filter-glass{background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.6);border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,0.08);margin-top:-25px;position:relative;z-index:10;padding:0;overflow:hidden}
 .props-filter-glass .filter-header{background:linear-gradient(135deg,#f8fafc,#f1f5f9);padding:16px 24px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background 0.2s}

@@ -194,6 +194,12 @@ LPHEAD;
                                 <div class="aps-cp-type-option-label"><?= __('list_property_type_farmhouse') ?></div>
                                 <div class="aps-cp-type-option-desc"><?= __('list_property_type_farmhouse_desc', null, 'Farm / farmhouse') ?></div>
                             </label>
+                            <label class="aps-cp-type-option">
+                                <input aria-label="Property type" type="radio" name="property_type" value="agriculture">
+                                <i class="fas fa-seedling aps-cp-type-option-icon"></i>
+                                <div class="aps-cp-type-option-label"><?= __('list_property_type_agriculture', null, 'Agricultural Land') ?></div>
+                                <div class="aps-cp-type-option-desc"><?= __('list_property_type_agriculture_desc', null, 'Khet / farm land') ?></div>
+                            </label>
                         </div>
                     </div>
 

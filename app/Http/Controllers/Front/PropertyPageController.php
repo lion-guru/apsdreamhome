@@ -60,11 +60,21 @@ class PropertyPageController extends BaseController
             error_log("Properties page error: " . $e->getMessage());
         }
 
+        // Verified owner/associate/agent listings live on the unified /resell page
+        // (user_properties; resell merged in 2026-12-05) — surface their count here.
+        $verifiedUserCount = 0;
+        try {
+            $tid = (int)TenantContext::getId();
+            $row = $this->db->fetchOne("SELECT COUNT(*) AS c FROM user_properties WHERE tenant_id = ? AND status IN ('verified','approved')", [$tid > 0 ? $tid : 1]);
+            $verifiedUserCount = (int)($row['c'] ?? 0);
+        } catch (\Throwable $e) { /* banner is optional */ }
+
         $this->render('pages/properties', [
             'page_title' => 'Properties - APS Dream Home',
             'page_description' => 'Browse our premium properties for sale.',
             'properties' => $featured_properties,
             'total' => count($featured_properties),
+            'verified_user_count' => $verifiedUserCount,
         ]);
     }
 
@@ -382,6 +392,11 @@ class PropertyPageController extends BaseController
 
         // ---- Validation ----
         if (!in_array($listingType, ['sell', 'rent', 'lease'], true)) $listingType = 'sell';
+        // Khet/agricultural land: the user_properties enum has no 'agriculture'
+        // value, so store it as 'land' with an agricultural subtype in metadata
+        // (public listing/detail render the subtype label from there).
+        $listingSubtype = '';
+        if ($propertyType === 'agriculture') { $propertyType = 'land'; $listingSubtype = 'agricultural_land'; }
         $allowedTypes = ['plot', 'house', 'flat', 'shop', 'farmhouse', 'land', 'apartment', 'villa'];
         if (!in_array($propertyType, $allowedTypes, true)) { $fail('Please select a valid property type.'); return; }
         if ($stateId <= 0) { $fail('Please select your state.'); return; }
@@ -420,13 +435,15 @@ class PropertyPageController extends BaseController
                 }
             } catch (\Throwable $e) { /* non-fatal */ }
 
-            // ---- Photo upload (single image) ----
+            // ---- Photo upload ----
+            // The form sends property_images[]; this used to check the
+            // never-sent property_image field, so no photo ever saved.
             $imagePath = null;
-            if (!empty($_FILES['property_image']['tmp_name']) && (int)($_FILES['property_image']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
-                $imagePath = null;
-            $imagePaths = $this->saveListingImages($_FILES['property_images'] ?? []);
-            // First image as main image
-            $imagePath = $imagePaths[0] ?? null;
+            $imagePaths = [];
+            if (!empty($_FILES['property_images']['tmp_name'])) {
+                $imagePaths = $this->saveListingImages($_FILES['property_images']);
+                // First image as main image
+                $imagePath = $imagePaths[0] ?? null;
             }
 
             // ---- Location names for human-readable address ----
@@ -473,7 +490,7 @@ class PropertyPageController extends BaseController
                 'price_type' => 'lakh',
                 'description' => $desc,
                 'image' => $imagePath,
-                'metadata' => json_encode(['image_alt_text' => $imageAlt, 'source' => 'list_property_page']),
+                'metadata' => json_encode(['image_alt_text' => $imageAlt, 'source' => 'list_property_page', 'subtype' => $listingSubtype]),
                 'status' => 'pending',
                 'tenant_id' => $tenantId,
             ];

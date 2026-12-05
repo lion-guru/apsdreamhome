@@ -816,10 +816,25 @@ public function becomeAssociate()
         $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
         try {
             $id = (int)$id;
-            $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ? AND status = 'active' LIMIT 1");
-            $stmt->execute([$id]);
+            // MERGED 2026-12-05: user_properties is the single owner-listing table
+            // (resell_properties merged into it). Its lifecycle statuses are
+            // pending/verified/approved/rejected/sold — the old status='active'
+            // check matched NO row, so every approved listing redirected away.
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ? AND status IN ('verified','approved') AND tenant_id = ? LIMIT 1");
+            $stmt->execute([$id, $tid > 0 ? $tid : 1]);
             $property = $stmt->fetch(\PDO::FETCH_ASSOC);
-            if (!$property) { header('Location: ' . $base . '/properties'); exit; }
+            if (!$property) { header('Location: ' . $base . '/resell'); exit; }
+            // Map user_properties fields onto the detail view's resell names.
+            $property['title'] = $property['name'] ?? '';
+            $property['asking_price'] = $property['price'] ?? 0;
+            $property['owner_name'] = $property['name'] ?? '';
+            $property['owner_phone'] = $property['phone'] ?? '';
+            $property['owner_email'] = $property['email'] ?? '';
+            $meta = json_decode((string)($property['metadata'] ?? ''), true);
+            if (is_array($meta) && (($meta['subtype'] ?? '') === 'agricultural_land')) {
+                $property['property_type'] = 'Agricultural Land';
+            }
             $this->render('pages/resell_property_detail', ['property' => $property]);
         } catch (\Throwable $e) {
             error_log('PageController userPropertyDetail: ' . $e->getMessage());

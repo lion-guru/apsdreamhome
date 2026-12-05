@@ -9,6 +9,10 @@
         </ol>
     </nav>
 
+    <?php if (($_GET['error'] ?? '') === 'reject_reason_required'): ?>
+        <div class="alert alert-danger">Rejection reason is required — it is shown to the property owner so they know what to fix.</div>
+    <?php endif; ?>
+
     <div class="row">
         <div class="col-lg-8">
             <div class="card mb-4">
@@ -120,6 +124,10 @@
                                             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="id" value="<?php echo e($property['id']); ?>">
                             <input type="hidden" name="action" value="reject">
+                            <div class="mb-3">
+                                <label class="form-label">Rejection Reason *</label>
+                                <textarea aria-label="Rejection reason" name="admin_notes" class="form-control" rows="3" required placeholder="e.g. Photos unclear / price mismatch / documents missing…"></textarea>
+                            </div>
                             <button type="submit" class="btn btn-outline-danger w-100">
                                 <i class="fas fa-times me-1"></i> Reject Property
                             </button>

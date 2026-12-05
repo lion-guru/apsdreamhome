@@ -9,6 +9,7 @@ class UserPropertyController extends AdminController
 {
     public function index()
     {
+        $this->requireAdmin();
         $page = (int)($_GET['page'] ?? 1);
         $status = $_GET['status'] ?? '';
         $type = $_GET['type'] ?? '';
@@ -18,6 +19,9 @@ class UserPropertyController extends AdminController
 
         $where = "WHERE 1=1";
         $params = [];
+        // Tenant scope (aliased: joined states/districts/cities also carry tenant_id)
+        $tid = (int)$this->tenantId();
+        if ($tid > 1) { $where .= " AND up.tenant_id = ?"; $params[] = $tid; }
 
         if ($status) {
             $where .= " AND up.status = ?";
@@ -79,6 +83,7 @@ class UserPropertyController extends AdminController
 
     public function verify($id)
     {
+        $this->requireAdmin();
         $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ?");
         $stmt->execute([$id]);
         $property = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -102,10 +107,19 @@ class UserPropertyController extends AdminController
             redirect('/admin/user-properties');
             exit;
         }
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
 
         $id = (int)($_POST['id'] ?? 0);
         $action = $_POST['action'] ?? '';
         $adminNotes = trim($_POST['admin_notes'] ?? '');
+
+        // Rejection must carry a reason: it is stored in admin_notes and is
+        // what tells the owner what to fix before re-submitting.
+        if ($action === 'reject' && $adminNotes === '') {
+            redirect('/admin/user-properties/verify/' . $id . '?error=reject_reason_required');
+            exit;
+        }
 
         if (!$id || !in_array($action, ['approve', 'reject', 'verify', 'mark_sold'])) {
             redirect('/admin/user-properties?error=invalid');
@@ -220,6 +234,8 @@ class UserPropertyController extends AdminController
             redirect('/admin/user-properties');
             exit;
         }
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
 
         $ids = $_POST['ids'] ?? [];
         $bulkAction = $_POST['bulk_action'] ?? '';
@@ -301,8 +317,13 @@ class UserPropertyController extends AdminController
 
     private function getPropertyStatusCounts()
     {
-        $sql = "SELECT status, COUNT(*) as count FROM user_properties GROUP BY status";
-        $stmt = $this->db->query($sql);
+        $tid = (int)$this->tenantId();
+        if ($tid > 1) {
+            $stmt = $this->db->prepare("SELECT status, COUNT(*) as count FROM user_properties WHERE tenant_id = ? GROUP BY status");
+            $stmt->execute([$tid]);
+        } else {
+            $stmt = $this->db->query("SELECT status, COUNT(*) as count FROM user_properties GROUP BY status");
+        }
         $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         
         $counts = [

@@ -69,8 +69,10 @@ $router->get('/news', 'Front\\PageController@news');
 $router->get('/blog', 'App\\Http\\Controllers\\Front\\BlogController@index');
 $router->get('/blog/{slug}', 'App\\Http\\Controllers\\Front\\BlogController@show');
 $router->get('/gallery', 'Front\\PageController@gallery');
-$router->get('/resell', 'Front\\ServiceController@resell');
-// /resell is also defined at line 3183 (Front\ResellPropertyController@index) - the LATER route wins
+$router->get('/resell', 'Front\\ResellPropertyController@index');
+// MERGED 2026-12-05: /resell is the unified verified owner-listing page
+// (user_properties; the old ServiceController@resell page and the empty
+// resell_properties table are retired — see ResellPropertyController).
 // /careers is also defined at line 3065 (Career\CareerController@index) - the LATER route wins
 $router->get('/coming-soon', 'Front\\PageController@comingSoon');
 $router->get('/become-associate', 'Front\\AssociateController@becomeAssociate');
