@@ -1501,12 +1501,12 @@ $router->get('/employee/telecalling/script/{id}', 'Employee\\TelecallingControll
 $router->get('/employee/telecalling/followups', 'Employee\\TelecallingController@todayFollowupsJson');
 $router->post('/employee/telecalling/complete-followup', 'Employee\\TelecallingController@completeFollowUp');
 
-$router->get('/employee/dashboard-overview', 'Employee\\EmployeeDashboardController@dashboard');
-$router->get('/employee/marketing-dashboard', 'Employee\\EmployeeDashboardController@marketingDashboard');
+$router->get('/employee/dashboard-overview', 'Employee\\EmployeeController@dashboardOverview');
+$router->get('/employee/marketing-dashboard', 'Employee\\EmployeeController@marketingDashboard');
 $router->get('/employee/finance-dashboard', 'Employee\\EmployeeDashboardController@financeDashboard');
 $router->get('/employee/it-dashboard', 'Employee\\EmployeeDashboardController@itDashboard');
-$router->get('/employee/ops-dashboard', 'Employee\\EmployeeDashboardController@opsDashboard');
-$router->get('/employee/sales-dashboard', 'Employee\\EmployeeDashboardController@salesDashboard');
+$router->get('/employee/ops-dashboard', 'Employee\\EmployeeController@opsDashboard');
+$router->get('/employee/sales-dashboard', 'Employee\\EmployeeController@salesDashboard');
 $router->get('/employee/construction-dashboard', 'Employee\\EmployeeDashboardController@constructionDashboard');
 $router->post('/employee/dashboard/update-task-status', 'Employee\\EmployeeDashboardController@updateTaskStatus');
 

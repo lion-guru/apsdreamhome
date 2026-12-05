@@ -70,3 +70,15 @@ All are `status='inactive', is_active=0`. Bookings/referrals stay intact.
   role must exist in `users.role` ENUM).
 - `scripts/audit_roles.php` — sensitive-menu permission audit + duplicate
   menu-item report; exits 1 on allowlist violations.
+
+## Before production deploy (checklist)
+
+- [ ] Rotate passwords of all 22 privileged accounts listed by the
+  `audit_roles.php` PRIVILEGED QA PASSWORD section, or deactivate the QA
+  accounts that are not needed live. All currently share the QA password
+  with 2FA off.
+- [ ] Enable 2FA for super_admin/admin accounts.
+- [ ] Confirm `APP_ENV=production` (test_login bypass disabled; Production
+  Checklist `test_login_disabled` item green).
+- [ ] Replace each QA seat account with the real person's account
+  (deactivate the QA account when the person joins — see seat rule above).
