@@ -340,30 +340,6 @@ class EmployeeSelfServiceController extends BaseController
     }
 
     /**
-     * Report asset issue (lost/damaged)
-     */
-    public function assetReportIssue()
-    {
-        $this->requireEmployeeLogin();
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect(BASE_URL . '/employee/self-service/assets');
-            exit;
-        }
-
-        $result = $this->assetService->reportIssue(
-            (int)($_POST['assignment_id'] ?? 0),
-            $_SESSION['employee_id'],
-            $_POST['issue_type'] ?? '',
-            $_POST['notes'] ?? ''
-        );
-
-        $_SESSION[$result['success'] ? 'success' : 'error'] = $result['message'];
-        $this->redirect(BASE_URL . '/employee/self-service/assets');
-        exit;
-    }
-
-    /**
      * Announcements Dashboard
      */
     public function announcements()
@@ -506,89 +482,6 @@ class EmployeeSelfServiceController extends BaseController
         return $this->render('employee/self_service/helpdesk', [
             'page_title' => 'Helpdesk & Support',
             'tickets' => $tickets
-        ]);
-    }
-
-    /**
-     * Create new ticket
-     */
-    public function ticketCreate()
-    {
-        $this->requireEmployeeLogin();
-
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $result = $this->helpdeskService->createTicket($_SESSION['employee_id'], $_POST);
-            $_SESSION[$result['success'] ? 'success' : 'error'] = $result['message'];
-            $this->redirect(BASE_URL . '/employee/self-service/helpdesk');
-            exit;
-        }
-
-        return $this->render('employee/self_service/ticket_create', [
-            'page_title' => 'Create Support Ticket',
-            'categories' => ['it', 'hr', 'finance', 'facilities', 'security', 'other']
-        ]);
-    }
-
-    /**
-     * Ticket detail
-     */
-    public function ticketDetail($id)
-    {
-        $this->requireEmployeeLogin();
-        $employeeId = $_SESSION['employee_id'];
-
-        $ticket = $this->helpdeskService->getTicket($id);
-        if (!$ticket || $ticket['employee_id'] != $employeeId) {
-            $_SESSION['error'] = 'Ticket not found';
-            $this->redirect(BASE_URL . '/employee/self-service/helpdesk');
-            exit;
-        }
-
-        $comments = $this->helpdeskService->getTicketComments($id);
-
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $action = $_POST['ticket_action'] ?? 'reply';
-
-            if ($action === 'close' || $action === 'reopen') {
-                // S765: these buttons previously pointed at web routes that never
-                // existed (only the mobile Bearer API had close/reopen). Handle them
-                // here on the detail endpoint itself, tenant-scoped.
-                try {
-                    $db = \App\Core\Database\Database::getInstance();
-                    $tid = (int)$this->tenantId();
-                    if ($action === 'close') {
-                        $stmt = $db->prepare(
-                            "UPDATE helpdesk_tickets SET status='closed', resolved_at=NOW(), resolved_by=? WHERE id=? AND tenant_id=?"
-                        );
-                        $stmt->execute([$employeeId, $id, $tid]);
-                        $_SESSION['success'] = 'Ticket closed.';
-                    } else {
-                        $stmt = $db->prepare(
-                            "UPDATE helpdesk_tickets SET status='reopened', resolved_at=NULL, resolved_by=NULL WHERE id=? AND tenant_id=?"
-                        );
-                        $stmt->execute([$id, $tid]);
-                        $_SESSION['success'] = 'Ticket reopened.';
-                    }
-                } catch (\Throwable $e) {
-                    error_log('Helpdesk ' . $action . ' failed: ' . $e->getMessage());
-                    $_SESSION['error'] = 'Could not update the ticket. Please try again.';
-                }
-                $this->redirect(BASE_URL . "/employee/self-service/helpdesk/$id");
-                exit;
-            }
-
-            $result = $this->helpdeskService->addComment($id, $employeeId, $_POST);
-            $_SESSION[$result['success'] ? 'success' : 'error'] = $result['message'];
-            $this->redirect(BASE_URL . "/employee/self-service/helpdesk/$id");
-            exit;
-        }
-
-        return $this->render('employee/self_service/ticket_detail', [
-            'page_title' => 'Ticket #' . $ticket['ticket_number'],
-            'ticket' => $ticket,
-            'comments' => $comments,
-            // The view reads $replies; the service/controller call it comments.
-            'replies' => $comments
         ]);
     }
 
@@ -1852,7 +1745,7 @@ class EmployeeSelfServiceController extends BaseController
         exit;
     }
 
-    /** GET /employee/self-service/helpdesk/{id} */
+    /** GET|POST /employee/self-service/helpdesk/{id} */
     public function helpdeskDetail($id)
     {
         $this->requireEmployeeLogin();
@@ -1867,10 +1760,48 @@ class EmployeeSelfServiceController extends BaseController
 
         $comments = $this->helpdeskService->getTicketComments((int)$id);
 
+        if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+            $action = $_POST['ticket_action'] ?? 'reply';
+
+            if ($action === 'close' || $action === 'reopen') {
+                // Ported from the former ticketDetail() (S765): handle
+                // close/reopen here on the detail endpoint, tenant-scoped.
+                try {
+                    $db = \App\Core\Database\Database::getInstance();
+                    $tid = (int)$this->tenantId();
+                    if ($action === 'close') {
+                        $stmt = $db->prepare(
+                            "UPDATE helpdesk_tickets SET status='closed', resolved_at=NOW(), resolved_by=? WHERE id=? AND tenant_id=?"
+                        );
+                        $stmt->execute([$employeeId, (int)$id, $tid]);
+                        $_SESSION['success'] = 'Ticket closed.';
+                    } else {
+                        $stmt = $db->prepare(
+                            "UPDATE helpdesk_tickets SET status='reopened', resolved_at=NULL, resolved_by=NULL WHERE id=? AND tenant_id=?"
+                        );
+                        $stmt->execute([(int)$id, $tid]);
+                        $_SESSION['success'] = 'Ticket reopened.';
+                    }
+                } catch (\Throwable $e) {
+                    error_log('Helpdesk ' . $action . ' failed: ' . $e->getMessage());
+                    $_SESSION['error'] = 'Could not update the ticket. Please try again.';
+                }
+                $this->redirect(BASE_URL . "/employee/self-service/helpdesk/$id");
+                exit;
+            }
+
+            $result = $this->helpdeskService->addComment((int)$id, $employeeId, $_POST);
+            $_SESSION[$result['success'] ? 'success' : 'error'] = $result['message'];
+            $this->redirect(BASE_URL . "/employee/self-service/helpdesk/$id");
+            exit;
+        }
+
         return $this->render('employee/self_service/ticket_detail', [
             'page_title' => 'Ticket: ' . ($ticket['ticket_number'] ?? ''),
             'ticket' => $ticket,
             'comments' => $comments,
+            // The view reads $replies; the service/controller call it comments.
+            'replies' => $comments,
         ]);
     }
 

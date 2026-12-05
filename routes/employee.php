@@ -43,6 +43,7 @@ $router->get('/employee/self-service/helpdesk', 'Employee\\EmployeeSelfServiceCo
 $router->get('/employee/self-service/helpdesk/create', 'Employee\\EmployeeSelfServiceController@helpdeskCreate');
 $router->post('/employee/self-service/helpdesk/create', 'Employee\\EmployeeSelfServiceController@helpdeskStore');
 $router->get('/employee/self-service/helpdesk/{id}', 'Employee\\EmployeeSelfServiceController@helpdeskDetail');
+$router->post('/employee/self-service/helpdesk/{id}', 'Employee\\EmployeeSelfServiceController@helpdeskDetail');
 $router->get('/employee/self-service/grievances', 'Employee\\EmployeeSelfServiceController@grievances');
 $router->get('/employee/self-service/grievances/create', 'Employee\\EmployeeSelfServiceController@grievanceCreate');
 $router->post('/employee/self-service/grievances/create', 'Employee\\EmployeeSelfServiceController@grievanceStore');
