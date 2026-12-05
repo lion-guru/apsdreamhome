@@ -152,6 +152,84 @@ class AdminController extends BaseController
     }
 
     /**
+     * ERP tenant scope — honours superadmin ?tenant=N preview (tenant-1 sessions only).
+     * Returns [sqlFragment, params, previewTenantId, actualTenantId].
+     */
+    private function erpScope(): array
+    {
+        $actualTenantId = $this->tenantId();
+        $previewTenantId = 0;
+        if ($actualTenantId === 1 && isset($_GET['tenant'])) {
+            $pt = (int)$_GET['tenant'];
+            if ($pt > 1) $previewTenantId = $pt;
+        }
+        [$sql, $params] = $previewTenantId > 0
+            ? [' AND tenant_id = ?', [$previewTenantId]]
+            : $this->tenantWhere();
+        return [$sql, $params, $previewTenantId, $actualTenantId];
+    }
+
+    /**
+     * Colony summary rows (available plots, bookings, value, collected), tenant-scoped, cached 60s.
+     */
+    private function erpColonySummary(array $tidParams): array
+    {
+        try {
+            $cParams = [];
+            $pSql = ''; $bSql = ''; $rSql = ''; $cSql = '';
+            if ($tidParams) {
+                $pSql = ' AND p.tenant_id = ?'; $cParams[] = $tidParams[0];
+                $bSql = ' AND pb.tenant_id = ?'; $cParams[] = $tidParams[0];
+                $rSql = ' AND r.tenant_id = ?'; $cParams[] = $tidParams[0];
+                $cSql = ' AND c.tenant_id = ?'; $cParams[] = $tidParams[0];
+            }
+            $colonyQuery = "
+                SELECT c.id, c.name, c.location,
+                       COALESCE(pa.total_plots, 0) AS total_plots,
+                       COALESCE(pa.available_plots, 0) AS available_plots,
+                       COALESCE(bk.bookings, 0) AS bookings,
+                       COALESCE(bk.booking_value, 0) AS booking_value,
+                       COALESCE(rc.collected, 0) AS collected
+                FROM colonies c
+                LEFT JOIN (
+                    SELECT colony_id, COUNT(*) AS total_plots,
+                           SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) AS available_plots
+                    FROM plots p
+                    WHERE p.colony_id IS NOT NULL{$pSql}
+                    GROUP BY colony_id
+                ) pa ON pa.colony_id = c.id
+                LEFT JOIN (
+                    SELECT colony_id, COUNT(*) AS bookings,
+                           COALESCE(SUM(total_plot_value), 0) AS booking_value
+                    FROM plot_bookings pb
+                    WHERE pb.colony_id IS NOT NULL
+                      AND pb.status NOT IN ('cancelled','transferred'){$bSql}
+                    GROUP BY colony_id
+                ) bk ON bk.colony_id = c.id
+                LEFT JOIN (
+                    SELECT COALESCE(b2.colony_id, pb2.colony_id, p2.colony_id) AS cid,
+                           COALESCE(SUM(r.amount), 0) AS collected
+                    FROM booking_payment_receipts r
+                    LEFT JOIN bookings b2 ON b2.id = r.booking_id
+                    LEFT JOIN plot_bookings pb2 ON pb2.id = r.booking_id
+                    LEFT JOIN plots p2 ON (p2.id = b2.plot_id OR p2.id = pb2.plot_id)
+                    WHERE r.status = 'cleared'{$rSql}
+                    GROUP BY cid
+                ) rc ON rc.cid = c.id
+                WHERE 1 = 1{$cSql}
+                ORDER BY c.name
+            ";
+            $cacheKey = 'erp_colonies_' . (int)($tidParams[0] ?? 1);
+            return \App\Core\Cache::remember($cacheKey, function () use ($colonyQuery, $cParams) {
+                return $this->db->fetchAll($colonyQuery, $cParams) ?: [];
+            }, 60);
+        } catch (\Throwable $e) {
+            error_log('AdminController::erpColonySummary: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
      * Unified ERP Overview Dashboard
      * Shows ALL 5 modules on one page: Land, Sales, Money, MLM, Backoffice
      */
@@ -160,16 +238,7 @@ class AdminController extends BaseController
         $this->requireAdmin();
 
         $stats = [];
-        // Superadmin tenant preview: ?tenant=N (own tenant 1 session only)
-        $actualTenantId = $this->tenantId();
-        $previewTenantId = 0;
-        if ($actualTenantId === 1 && isset($_GET['tenant'])) {
-            $pt = (int)$_GET['tenant'];
-            if ($pt > 1) $previewTenantId = $pt;
-        }
-        [$tidSql, $tidParams] = $previewTenantId > 0
-            ? [' AND tenant_id = ?', [$previewTenantId]]
-            : $this->tenantWhere();
+        [$tidSql, $tidParams, $previewTenantId, $actualTenantId] = $this->erpScope();
         $effectiveTenantId = $previewTenantId > 0 ? $previewTenantId : $actualTenantId;
         $tenantOptions = [];
         if ($actualTenantId === 1) {
@@ -333,57 +402,8 @@ class AdminController extends BaseController
             ", $tidParams) ?? [];
         } catch (\Throwable $e) { $leadPipelineChart = []; }
 
-        // Colony summary (available plots, bookings, value, collected)
-        $colonySummary = [];
-        try {
-            $cParams = [];
-            $pSql = ''; $bSql = ''; $rSql = ''; $cSql = '';
-            if ($tidParams) {
-                $pSql = ' AND p.tenant_id = ?'; $cParams[] = $tidParams[0];
-                $bSql = ' AND pb.tenant_id = ?'; $cParams[] = $tidParams[0];
-                $rSql = ' AND r.tenant_id = ?'; $cParams[] = $tidParams[0];
-                $cSql = ' AND c.tenant_id = ?'; $cParams[] = $tidParams[0];
-            }
-            $colonySummary = $this->db->fetchAll("
-                SELECT c.id, c.name, c.location,
-                       COALESCE(pa.total_plots, 0) AS total_plots,
-                       COALESCE(pa.available_plots, 0) AS available_plots,
-                       COALESCE(bk.bookings, 0) AS bookings,
-                       COALESCE(bk.booking_value, 0) AS booking_value,
-                       COALESCE(rc.collected, 0) AS collected
-                FROM colonies c
-                LEFT JOIN (
-                    SELECT colony_id, COUNT(*) AS total_plots,
-                           SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) AS available_plots
-                    FROM plots p
-                    WHERE p.colony_id IS NOT NULL{$pSql}
-                    GROUP BY colony_id
-                ) pa ON pa.colony_id = c.id
-                LEFT JOIN (
-                    SELECT colony_id, COUNT(*) AS bookings,
-                           COALESCE(SUM(total_plot_value), 0) AS booking_value
-                    FROM plot_bookings pb
-                    WHERE pb.colony_id IS NOT NULL
-                      AND pb.status NOT IN ('cancelled','transferred'){$bSql}
-                    GROUP BY colony_id
-                ) bk ON bk.colony_id = c.id
-                LEFT JOIN (
-                    SELECT COALESCE(b2.colony_id, pb2.colony_id, p2.colony_id) AS cid,
-                           COALESCE(SUM(r.amount), 0) AS collected
-                    FROM booking_payment_receipts r
-                    LEFT JOIN bookings b2 ON b2.id = r.booking_id
-                    LEFT JOIN plot_bookings pb2 ON pb2.id = r.booking_id
-                    LEFT JOIN plots p2 ON (p2.id = b2.plot_id OR p2.id = pb2.plot_id)
-                    WHERE r.status = 'cleared'{$rSql}
-                    GROUP BY cid
-                ) rc ON rc.cid = c.id
-                WHERE 1 = 1{$cSql}
-                ORDER BY c.name
-            ", $cParams) ?: [];
-        } catch (\Throwable $e) {
-            error_log('AdminController::erpOverview colony summary: ' . $e->getMessage());
-            $colonySummary = [];
-        }
+        // Colony summary (available plots, bookings, value, collected) — cached 60s
+        $colonySummary = $this->erpColonySummary($tidParams);
 
         // Department Requests stats
         try {
@@ -410,6 +430,30 @@ class AdminController extends BaseController
             ", $tidParams) ?? [];
         } catch (\Throwable $e) { $stats['dept_by_department'] = []; }
 
+        // Trend deltas (today vs yesterday; MTD vs last MTD)
+        try {
+            $stats['collections_yesterday'] = (float)($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book WHERE transaction_date = DATE_SUB(CURDATE(), INTERVAL 1 DAY) AND transaction_type='receipt'{$tidSql}", $tidParams)['total'] ?? 0);
+        } catch (\Throwable $e) { $stats['collections_yesterday'] = 0; }
+
+        try {
+            $stats['bookings_mtd'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM plot_bookings WHERE status NOT IN ('cancelled','transferred') AND YEAR(created_at) = YEAR(CURDATE()) AND MONTH(created_at) = MONTH(CURDATE()){$tidSql}", $tidParams)['cnt'] ?? 0);
+            $stats['bookings_last_mtd'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM plot_bookings WHERE status NOT IN ('cancelled','transferred') AND YEAR(created_at) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND MONTH(created_at) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)){$tidSql}", $tidParams)['cnt'] ?? 0);
+        } catch (\Throwable $e) { $stats['bookings_mtd'] = 0; $stats['bookings_last_mtd'] = 0; }
+
+        try {
+            $stats['leads_today'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM leads WHERE deleted_at IS NULL AND DATE(created_at) = CURDATE(){$tidSql}", $tidParams)['cnt'] ?? 0);
+            $stats['leads_yesterday'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM leads WHERE deleted_at IS NULL AND DATE(created_at) = DATE_SUB(CURDATE(), INTERVAL 1 DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
+        } catch (\Throwable $e) { $stats['leads_today'] = 0; $stats['leads_yesterday'] = 0; }
+
+        // EMI aging buckets (overdue/pending schedules)
+        try {
+            $agingWhere = "status IN ('overdue','pending')";
+            $stats['emi_age_1_30'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE {$agingWhere} AND due_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) AND due_date < CURDATE(){$tidSql}", $tidParams)['cnt'] ?? 0);
+            $stats['emi_age_31_60'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE {$agingWhere} AND due_date >= DATE_SUB(CURDATE(), INTERVAL 60 DAY) AND due_date < DATE_SUB(CURDATE(), INTERVAL 30 DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
+            $stats['emi_age_61_90'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE {$agingWhere} AND due_date >= DATE_SUB(CURDATE(), INTERVAL 90 DAY) AND due_date < DATE_SUB(CURDATE(), INTERVAL 60 DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
+            $stats['emi_age_90_plus'] = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE {$agingWhere} AND due_date < DATE_SUB(CURDATE(), INTERVAL 90 DAY){$tidSql}", $tidParams)['cnt'] ?? 0);
+        } catch (\Throwable $e) { $stats['emi_age_1_30'] = 0; $stats['emi_age_31_60'] = 0; $stats['emi_age_61_90'] = 0; $stats['emi_age_90_plus'] = 0; }
+
         return $this->render('admin/erp/overview', [
             'page_title' => 'ERP Overview — APS Dream Home',
             'stats' => $stats,
@@ -424,6 +468,128 @@ class AdminController extends BaseController
             'cash_range_days' => (int)$cashRangeDays,
             'colony_summary' => $colonySummary,
         ]);
+    }
+
+    /**
+     * ERP record search JSON: GET /admin/api/erp-search?q=xx[&tenant=N]
+     * Leads (name/phone), plots (number), bookings (number) — tenant-scoped, max 5 each.
+     */
+    public function erpSearch()
+    {
+        $this->requireAdmin();
+        header('Content-Type: application/json');
+        $q = trim((string)($_GET['q'] ?? ''));
+        $out = ['success' => true, 'leads' => [], 'plots' => [], 'bookings' => []];
+        if (mb_strlen($q) < 2) {
+            echo json_encode($out);
+            return;
+        }
+        [$tidSql, $tidParams] = $this->erpScope();
+        $base = defined('BASE_URL') ? BASE_URL : '';
+        $like = '%' . $q . '%';
+
+        try {
+            $rows = $this->db->fetchAll("
+                SELECT id, name, phone, status FROM leads
+                WHERE deleted_at IS NULL AND (name LIKE ? OR phone LIKE ?){$tidSql}
+                ORDER BY id DESC LIMIT 5
+            ", array_merge([$like, $like], $tidParams)) ?: [];
+            foreach ($rows as $r) {
+                $out['leads'][] = [
+                    'label' => (string)($r['name'] ?? ('Lead #' . (int)($r['id'] ?? 0))),
+                    'sub' => trim((string)($r['phone'] ?? '') . ' · ' . (string)($r['status'] ?? ''), ' ·'),
+                    'url' => $base . '/admin/leads/' . (int)($r['id'] ?? 0),
+                ];
+            }
+        } catch (\Throwable $e) { error_log('erpSearch leads: ' . $e->getMessage()); }
+
+        try {
+            $pTid = $tidParams ? ' AND p.tenant_id = ?' : '';
+            $rows = $this->db->fetchAll("
+                SELECT p.id, p.plot_number, c.name AS colony_name
+                FROM plots p
+                LEFT JOIN colonies c ON c.id = p.colony_id
+                WHERE p.plot_number LIKE ?{$pTid}
+                ORDER BY p.id DESC LIMIT 5
+            ", array_merge([$like], $tidParams)) ?: [];
+            foreach ($rows as $r) {
+                $out['plots'][] = [
+                    'label' => 'Plot ' . (string)($r['plot_number'] ?? ('#' . (int)($r['id'] ?? 0))),
+                    'sub' => (string)($r['colony_name'] ?? ''),
+                    'url' => $base . '/admin/erp/inventory',
+                ];
+            }
+        } catch (\Throwable $e) { error_log('erpSearch plots: ' . $e->getMessage()); }
+
+        try {
+            $bTid = $tidParams ? ' AND b.tenant_id = ?' : '';
+            $rows = $this->db->fetchAll("
+                SELECT b.id, b.booking_number
+                FROM bookings b
+                WHERE b.booking_number LIKE ?{$bTid}
+                ORDER BY b.id DESC LIMIT 5
+            ", array_merge([$like], $tidParams)) ?: [];
+            foreach ($rows as $r) {
+                $out['bookings'][] = [
+                    'label' => (string)($r['booking_number'] ?? ('Booking #' . (int)($r['id'] ?? 0))),
+                    'sub' => 'Booking #' . (int)($r['id'] ?? 0),
+                    'url' => $base . '/admin/sales/bookings',
+                ];
+            }
+        } catch (\Throwable $e) { error_log('erpSearch bookings: ' . $e->getMessage()); }
+
+        echo json_encode($out);
+    }
+
+    /**
+     * ERP overview CSV export: GET /admin/erp/export.csv[?tenant=N]
+     */
+    public function erpExportCsv()
+    {
+        $this->requireAdmin();
+        [$tidSql, $tidParams] = $this->erpScope();
+        $get = function (string $sql) use ($tidParams) {
+            try {
+                $r = $this->db->fetch($sql, $tidParams);
+                return $r ?: [];
+            } catch (\Throwable $e) {
+                return [];
+            }
+        };
+        $kpis = [
+            ['Active bookings', (int)($get("SELECT COUNT(*) AS v FROM plot_bookings WHERE status NOT IN ('cancelled','transferred'){$tidSql}")['v'] ?? 0)],
+            ['Booking value (Rs)', (float)($get("SELECT COALESCE(SUM(total_plot_value),0) AS v FROM plot_bookings WHERE status NOT IN ('cancelled','transferred'){$tidSql}")['v'] ?? 0)],
+            ['Today collections (Rs)', (float)($get("SELECT COALESCE(SUM(amount),0) AS v FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='receipt'{$tidSql}")['v'] ?? 0)],
+            ['Today payments (Rs)', (float)($get("SELECT COALESCE(SUM(amount),0) AS v FROM daily_cash_book WHERE transaction_date = CURDATE() AND transaction_type='payment'{$tidSql}")['v'] ?? 0)],
+            ['Overdue installments', (int)($get("SELECT COUNT(*) AS v FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY){$tidSql}")['v'] ?? 0)],
+            ['Overdue amount (Rs)', (float)($get("SELECT COALESCE(SUM(amount),0) AS v FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY){$tidSql}")['v'] ?? 0)],
+            ['Pending MLM payouts', (int)($get("SELECT COUNT(*) AS v FROM mlm_payouts WHERE status='pending'{$tidSql}")['v'] ?? 0)],
+            ['Pending leaves', (int)($get("SELECT COUNT(*) AS v FROM employee_leave_requests WHERE status='pending'{$tidSql}")['v'] ?? 0)],
+            ['Open dept requests', (int)($get("SELECT COUNT(*) AS v FROM department_requests WHERE status IN ('open','in_progress'){$tidSql}")['v'] ?? 0)],
+        ];
+        $colonies = $this->erpColonySummary($tidParams);
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="erp-overview-' . date('Y-m-d') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fputs($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['ERP Overview Export', date('d M Y, h:i A')]);
+        fputcsv($out, []);
+        fputcsv($out, ['Metric', 'Value']);
+        foreach ($kpis as [$label, $value]) {
+            fputcsv($out, [$label, $value]);
+        }
+        fputcsv($out, []);
+        fputcsv($out, ['Colony', 'Location', 'Available Plots', 'Total Plots', 'Bookings', 'Booking Value (Rs)', 'Collected (Rs)']);
+        foreach ($colonies as $c) {
+            fputcsv($out, [
+                $c['name'] ?? '', $c['location'] ?? '',
+                (int)($c['available_plots'] ?? 0), (int)($c['total_plots'] ?? 0),
+                (int)($c['bookings'] ?? 0), (float)($c['booking_value'] ?? 0), (float)($c['collected'] ?? 0),
+            ]);
+        }
+        fclose($out);
+        exit;
     }
 
     /**

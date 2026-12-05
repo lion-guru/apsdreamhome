@@ -298,7 +298,8 @@ $GLOBALS['_html_doc_started'] = true;
     // Live notification/message counts from DB (cached 120s to avoid N+1 on every page load)
     $newLeadsCount = 0;
     $pendingTicketsCount = 0;
-    $newInquiriesCount = 0;
+    $newInquiriesCount = 0;
+    $erpAlertsCount = 0;
     try {
         $newLeadsCount = \App\Core\Cache::remember('admin_notify_leads_today', function () {
             $db = \App\Core\Database::getInstance()->getConnection();
@@ -310,10 +311,19 @@ $GLOBALS['_html_doc_started'] = true;
             $stmt = $db->query("SELECT COUNT(*) as cnt FROM support_tickets WHERE status = 'open'");
             return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
         }, 120);
-        $newInquiriesCount = \App\Core\Cache::remember('admin_notify_inquiries_pending', function () {
-            $db = \App\Core\Database::getInstance()->getConnection();
-            $stmt = $db->query("SELECT COUNT(*) as cnt FROM inquiries WHERE is_read = 0 OR status IN ('new', 'pending')");
-            return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
+        $newInquiriesCount = \App\Core\Cache::remember('admin_notify_inquiries_pending', function () {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $stmt = $db->query("SELECT COUNT(*) as cnt FROM inquiries WHERE is_read = 0 OR status IN ('new', 'pending')");
+            return (int)($stmt->fetch(\PDO::FETCH_ASSOC)['cnt'] ?? 0);
+        }, 120);
+        $erpNotifyTid = 1;
+        try { $erpNotifyTid = (int)\App\Core\Middleware\TenantContext::getId(); } catch (\Throwable $e) {}
+        $erpAlertsCount = \App\Core\Cache::remember('admin_notify_erp_alerts_' . $erpNotifyTid, function () use ($erpNotifyTid) {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $tSql = $erpNotifyTid > 1 ? ' AND tenant_id = ' . (int)$erpNotifyTid : '';
+            $emi = (int)$db->query("SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status IN ('overdue','pending') AND due_date < DATE_SUB(CURDATE(), INTERVAL 5 DAY)" . $tSql)->fetchColumn();
+            $chq = (int)$db->query("SELECT COUNT(*) AS cnt FROM cheque_register WHERE status='bounced'" . $tSql)->fetchColumn();
+            return $emi + $chq;
         }, 120);
     } catch (\Throwable $e) { /* silent */
     }
@@ -340,11 +350,14 @@ $GLOBALS['_html_doc_started'] = true;
                 <button class="dark-mode-toggle me-2" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
                     <i class="fas fa-moon" id="darkModeIcon"></i>
                 </button>
-                <!-- Notifications (Leads) — replaced by notification-system.js -->
-                <button class="nav-icon notification-bell-btn" id="notification-bell-placeholder" onclick="toggleNotifications()" title="Notifications">
-                    <i class="fas fa-bell"></i>
-                    <span class="badge"><?php echo e($newLeadsCount); ?></span>
-                </button>
+                <!-- Notifications (Leads) — replaced by notification-system.js -->
+                <button class="nav-icon notification-bell-btn" id="notification-bell-placeholder" onclick="toggleNotifications()" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge"><?php echo e($newLeadsCount); ?></span>
+                </button>
+                <?php if (!empty($erpAlertsCount)): ?>
+                <a class="nav-icon" href="<?php echo e($base); ?>/admin/erp#erp-alerts" title="ERP alerts: <?= (int)$erpAlertsCount ?> (overdue EMI + bounced cheques)"><i class="fas fa-exclamation-triangle"></i><span class="badge bg-danger"><?= (int)$erpAlertsCount ?></span></a>
+                <?php endif; ?>
 
                 <!-- Messages / Inquiries -->
                 <button class="nav-icon" onclick="toggleMessages()" title="New Inquiries Today">

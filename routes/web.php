@@ -2899,6 +2899,8 @@ $router->get('/admin/erp/collection-sheet',
 $router->get('/admin/erp/collection-sheet.csv', 
 'App\\Http\\Controllers\\Admin\\ErpDashboardController@exportCollectionCsv');
 $router->post('/admin/erp/send-emi-reminder', 'App\\Http\\Controllers\\Admin\\ErpDashboardController@sendEmiReminder');
+$router->get('/admin/api/erp-search', 'App\\Http\\Controllers\\Admin\\AdminController@erpSearch');
+$router->get('/admin/erp/export.csv', 'App\\Http\\Controllers\\Admin\\AdminController@erpExportCsv');
 
 // Admin Team Management
 $router->get('/admin/team', 'App\\Http\\Controllers\\Admin\\TeamController@index');
