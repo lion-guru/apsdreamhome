@@ -134,25 +134,30 @@ class PropertyService
     }
     
     public function getResellProperties($filters = []) {
-        $sql = "SELECT * FROM resell_properties WHERE status = 'active'" . ($this->tid() > 1 ? " AND tenant_id = :tenant_id" : "");
+        // Unified 2026-12-05: owner listings live in user_properties
+        // (verified/approved). Aliases keep the old resell output shape
+        // (title / asking_price) for existing callers.
+        $sql = "SELECT up.*, up.name AS title, up.price AS asking_price, up.price AS original_price
+                FROM user_properties up
+                WHERE up.status IN ('verified','approved')" . ($this->tid() > 1 ? " AND up.tenant_id = :tenant_id" : "");
         $params = $this->tid() > 1 ? [':tenant_id' => $this->tid()] : [];
         
         if (!empty($filters['property_type'])) {
-            $sql .= " AND property_type = :property_type";
+            $sql .= " AND up.property_type = :property_type";
             $params[':property_type'] = $filters['property_type'];
         }
-        
+
         if (!empty($filters['min_price'])) {
-            $sql .= " AND asking_price >= :min_price";
+            $sql .= " AND up.price >= :min_price";
             $params[':min_price'] = $filters['min_price'];
         }
-        
+
         if (!empty($filters['max_price'])) {
-            $sql .= " AND asking_price <= :max_price";
+            $sql .= " AND up.price <= :max_price";
             $params[':max_price'] = $filters['max_price'];
         }
-        
-        $sql .= " ORDER BY created_at DESC";
+
+        $sql .= " ORDER BY up.created_at DESC";
         
         try {
             $stmt = $this->db->prepare($sql);

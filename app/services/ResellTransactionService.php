@@ -58,7 +58,15 @@ class ResellTransactionService
         $tenantWhere = $tid > 1 ? " AND tenant_id = ?" : "";
         $tenantParams = $tid > 1 ? [$tid] : [];
 
-        // Get property details
+        // Unified 2026-12-05: owner listings (incl. API-created) live in
+        // user_properties — delegate to the canonical close flow for them.
+        $chk = $this->pdo->prepare("SELECT id FROM user_properties WHERE id = ?{$tenantWhere} LIMIT 1");
+        $chk->execute(array_merge([(int)($data['property_id'] ?? 0)], $tenantParams));
+        if ($chk->fetch()) {
+            return $this->closeUserPropertyDeal($data);
+        }
+
+        // Get property details (legacy resell_properties path)
         $propStmt = $this->pdo->prepare("SELECT * FROM resell_properties WHERE id = ?{$tenantWhere}");
         $propStmt->execute(array_merge([$data['property_id']], $tenantParams));
         $property = $propStmt->fetch(\PDO::FETCH_ASSOC);
