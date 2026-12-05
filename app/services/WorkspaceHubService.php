@@ -405,7 +405,7 @@ class WorkspaceHubService
         // Fallback dashboards by role category
         $category = RBACManager::getRoleCategory($role);
         return match ($category) {
-            'Executive' => '/admin/dashboard/ceo',
+            'Executive' => '/admin/ceo-dashboard',
             'Management', 'Departmental' => '/admin/erp',
             'Team Lead' => '/admin/backoffice',
             'Senior Staff', 'Staff' => '/employee/dashboard',

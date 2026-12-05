@@ -88,7 +88,7 @@ class PenaltyService
         $today = date('Y-m-d');
 
         $stmt = $this->db->fetchAll("
-            SELECT pa.*, bps.amount, pb.booking_number, pb.customer_id
+            SELECT pa.*, bps.amount, bps.accrued_penalty, pb.booking_number, pb.customer_id
             FROM penalty_audit pa
             JOIN booking_payment_schedules bps ON bps.id = pa.installment_id
             JOIN plot_bookings pb ON pb.id = bps.booking_id
@@ -96,15 +96,39 @@ class PenaltyService
             $tid > 1 ? [$tid] : []
         );
 
-        $totalAccrued = array_sum(array_column($stmt, 'total_accrued'));
-        $totalPaid = array_sum(array_column($stmt, 'paid_penalty'));
+        // penalty_audit has no paid_penalty/accrued_penalty columns (the
+        // old reads of those keys silently summed to 0). Gross accrued =
+        // SUM(pa.total_accrued); still outstanding = SUM(bps.accrued_penalty),
+        // the operative balance penalty payments decrement. Paid = difference.
+        $grossAccrued = array_sum(array_column($stmt, 'total_accrued'));
+        $outstanding = array_sum(array_column($stmt, 'accrued_penalty'));
+
+        // penalty_audit gets one row per installment per day, so unique
+        // installments are needed for counts/amounts (bps.amount is the
+        // installment principal, repeated on every daily audit row).
+        $uniqueByInstallment = [];
+        foreach ($stmt as $row) {
+            $iid = $row['installment_id'] ?? null;
+            if ($iid !== null && !isset($uniqueByInstallment[$iid])) {
+                $uniqueByInstallment[$iid] = $row;
+            }
+        }
+        $uniqueRows = array_values($uniqueByInstallment);
 
         return [
-            'total_overdue_installments' => count($stmt),
-            'total_accrued_penalty'      => round(array_sum(array_column($stmt, 'accrued_penalty')), 2),
-            'total_paid_penalty'         => round($totalPaid, 2),
-            'outstanding_penalty'        => round($totalAccrued - $totalPaid, 2),
+            'total_overdue_installments' => count($uniqueRows),
+            'total_accrued_penalty'      => round($grossAccrued, 2),
+            'total_paid_penalty'         => round(max(0.0, $grossAccrued - $outstanding), 2),
+            'outstanding_penalty'        => round($outstanding, 2),
             'details'                    => $stmt,
+            // Aliases for admin/finance/penalty-summary.php, which reads
+            // these key names — the mismatch meant every stat card on
+            // that page silently rendered 0.
+            'total_overdue_count'        => count($uniqueRows),
+            'total_overdue_amount'       => round(array_sum(array_column($uniqueRows, 'amount')), 2),
+            'total_accrued_penalties'    => round($grossAccrued, 2),
+            'worst_overdue_days'         => $stmt !== [] ? (int)max(array_column($stmt, 'days_overdue')) : 0,
+            'overdue_installments'       => $stmt,
         ];
     }
 

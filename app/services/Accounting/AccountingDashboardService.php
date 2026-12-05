@@ -52,8 +52,12 @@ class AccountingDashboardService
         $expenses = $this->db->fetchOne("SELECT COALESCE(SUM(amount), 0) AS total FROM expenses WHERE status IN ('submitted', 'pending')" . $where, $params);
         $pendingExpenses = (float)($expenses['total'] ?? 0);
 
-        // Overdue penalties
-        $penalties = $this->db->fetchOne("SELECT COALESCE(SUM(accrued_penalty - paid_penalty), 0) AS total FROM penalty_audit WHERE status IN ('accrued', 'partial')" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$tid] : []);
+        // Overdue penalties — operative outstanding balance lives on
+        // booking_payment_schedules.accrued_penalty (penalty payments
+        // decrement it via PenaltyService::recordPenaltyPayment).
+        // penalty_audit.total_accrued is gross ever-accrued and is never
+        // decremented, so summing it would overstate what is still owed.
+        $penalties = $this->db->fetchOne("SELECT COALESCE(SUM(accrued_penalty), 0) AS total FROM booking_payment_schedules WHERE status IN ('pending', 'partial') AND due_date < CURDATE()" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$tid] : []);
         $overduePenalties = (float)($penalties['total'] ?? 0);
 
         // Pending collections
@@ -61,7 +65,7 @@ class AccountingDashboardService
         $pendingCollections = (float)($collections['total'] ?? 0);
 
         // TDS/GST pending
-        $tdsPending = $this->db->fetchOne("SELECT COALESCE(SUM(tds_amount), 0) AS total FROM tds_register WHERE deposit_status = 'pending'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$tid] : []);
+        $tdsPending = $this->db->fetchOne("SELECT COALESCE(SUM(tds_amount), 0) AS total FROM tds_register WHERE status = 'pending'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$tid] : []);
         $tdsPendingAmt = (float)($tdsPending['total'] ?? 0);
 
         $gstPending = $this->db->fetchOne("SELECT COALESCE(SUM(total_gst), 0) AS total FROM gst_transactions WHERE transaction_type = 'input' AND itc_claimed = 0" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$tid] : []);

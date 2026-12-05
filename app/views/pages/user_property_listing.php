@@ -63,17 +63,20 @@ $typeLabels = ['plot' => 'Plot', 'house' => 'House', 'flat' => 'Flat', 'apartmen
                     : ($typeLabels[$p['property_type'] ?? ''] ?? ucfirst((string)($p['property_type'] ?? 'Property')));
                 $loc = trim(implode(', ', array_filter([$p['city_name'] ?? '', $p['district_name'] ?? '', $p['state_name'] ?? ''])));
                 if ($loc === '') $loc = (string)($p['location'] ?? ($p['address'] ?? ''));
+                // user_properties.name is the poster's personal name, not a
+                // property title — the card headline comes from type + location.
+                $cardTitle = ($typeLabel !== '' ? $typeLabel : 'Property') . ($loc !== '' ? ' in ' . $loc : '');
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="card h-100 shadow-sm">
-                        <img src="<?= htmlspecialchars($imgSrc) ?>" class="card-img-top" alt="<?= htmlspecialchars($p['name'] ?? 'Property') ?>" style="height:200px;object-fit:cover" loading="lazy">
+                        <img src="<?= htmlspecialchars($imgSrc) ?>" class="card-img-top" alt="<?= htmlspecialchars($cardTitle) ?>" style="height:200px;object-fit:cover" loading="lazy">
                         <div class="card-body">
                             <div class="d-flex gap-2 mb-2">
                                 <span class="badge bg-info"><?= htmlspecialchars($typeLabel) ?></span>
                                 <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Verified</span>
                                 <span class="badge bg-secondary"><?= htmlspecialchars(ucfirst((string)($p['listing_type'] ?? 'sell'))) ?></span>
                             </div>
-                            <h5 class="card-title"><?= htmlspecialchars($p['name'] ?? 'Property') ?></h5>
+                            <h5 class="card-title"><?= htmlspecialchars($cardTitle) ?></h5>
                             <p class="text-muted small mb-2"><i class="fas fa-map-marker-alt me-1"></i><?= htmlspecialchars($loc) ?></p>
                             <p class="mb-1"><strong class="text-primary fs-5">₹<?= number_format((float)($p['price'] ?? 0)) ?></strong> <span class="text-muted small"><?= htmlspecialchars($p['price_type'] ?? '') ?></span></p>
                             <?php if (!empty($p['area_sqft'])): ?><p class="text-muted small mb-3"><i class="fas fa-ruler-combined me-1"></i><?= number_format((float)$p['area_sqft']) ?> sqft</p><?php endif; ?>

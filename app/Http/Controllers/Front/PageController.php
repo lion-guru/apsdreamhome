@@ -826,13 +826,20 @@ public function becomeAssociate()
             $property = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$property) { header('Location: ' . $base . '/resell'); exit; }
             // Map user_properties fields onto the detail view's resell names.
-            $property['title'] = $property['name'] ?? '';
+            // user_properties.name is the POSTER's personal name (the
+            // list-property form asks for "your name"), not a property
+            // title — build the title from type + location and keep the
+            // poster name only as owner_name.
+            $meta = json_decode((string)($property['metadata'] ?? ''), true);
+            $isAgriLand = is_array($meta) && (($meta['subtype'] ?? '') === 'agricultural_land');
+            $typeLabel = $isAgriLand ? 'Agricultural Land' : ucfirst((string)($property['property_type'] ?? ''));
+            $locLabel = trim((string)($property['location'] ?? ($property['city_name'] ?? '')));
+            $property['title'] = ($typeLabel !== '' ? $typeLabel : 'Property') . ($locLabel !== '' ? ' in ' . $locLabel : '');
             $property['asking_price'] = $property['price'] ?? 0;
             $property['owner_name'] = $property['name'] ?? '';
             $property['owner_phone'] = $property['phone'] ?? '';
             $property['owner_email'] = $property['email'] ?? '';
-            $meta = json_decode((string)($property['metadata'] ?? ''), true);
-            if (is_array($meta) && (($meta['subtype'] ?? '') === 'agricultural_land')) {
+            if ($isAgriLand) {
                 $property['property_type'] = 'Agricultural Land';
             }
             $this->render('pages/resell_property_detail', ['property' => $property]);

@@ -104,23 +104,23 @@ class RoleBasedDashboardController extends AdminController
 
         // Roles with dedicated dashboard views — redirect to their specific route
         $roleDashboardMap = [
-            'ceo' => '/admin/dashboard/ceo',
-            'cfo' => '/admin/dashboard/cfo',
+            'ceo' => '/admin/ceo-dashboard',
+            'cfo' => '/admin/cfo-dashboard',
             'cto' => '/admin/dashboard/cto',
             'coo' => '/admin/dashboard/coo',
             'cmo' => '/admin/dashboard/cmo',
             'chro' => '/admin/dashboard/chro',
-            'sales_director' => '/admin/dashboard/sales',
+            'sales_director' => '/admin/sales-dashboard',
             'marketing_director' => '/admin/dashboard/marketing',
             'construction_director' => '/admin/dashboard/operations',
-            'finance_director' => '/admin/dashboard/finance',
+            'finance_director' => '/admin/finance',
             'hr_director' => '/admin/dashboard/hr',
-            'department_manager' => '/admin/dashboard/sales',
+            'department_manager' => '/admin/sales-dashboard',
             'project_manager' => '/admin/dashboard/operations',
-            'sales_manager' => '/admin/dashboard/sales',
+            'sales_manager' => '/admin/sales-dashboard',
             'hr_manager' => '/admin/dashboard/hr',
             'marketing_manager' => '/admin/dashboard/marketing',
-            'finance_manager' => '/admin/dashboard/finance',
+            'finance_manager' => '/admin/finance',
             'property_manager' => '/admin/dashboard/operations',
             'it_manager' => '/admin/dashboard/it',
             'operations_manager' => '/admin/dashboard/operations',
@@ -337,11 +337,18 @@ class RoleBasedDashboardController extends AdminController
     }
     public function ceo()
     {
-        $this->getRoleDashboard('ceo');
+        // MERGED: canonical CEO dashboard is Admin\CEODashboardController
+        // (/admin/ceo-dashboard, view admin/dashboards/ceo). The generic
+        // dashboard/ceo_dashboard view was never built — redirect there.
+        header('Location: ' . BASE_URL . '/admin/ceo-dashboard');
+        exit;
     }
     public function cfo()
     {
-        $this->getRoleDashboard('cfo');
+        // MERGED: canonical CFO dashboard is Admin\CFODashboardController
+        // (/admin/cfo-dashboard, view admin/dashboards/cfo).
+        header('Location: ' . BASE_URL . '/admin/cfo-dashboard');
+        exit;
     }
     public function cm()
     {
@@ -465,7 +472,11 @@ class RoleBasedDashboardController extends AdminController
     }
     public function finance()
     {
-        $this->getRoleDashboard('finance');
+        // MERGED: canonical finance dashboard is MoneyWorkflowController
+        // (/admin/finance). The generic dashboard/finance_dashboard view
+        // was never built — redirect there.
+        header('Location: ' . BASE_URL . '/admin/finance');
+        exit;
     }
 
     public function hr()
@@ -491,7 +502,12 @@ class RoleBasedDashboardController extends AdminController
 
     public function sales()
     {
-        $this->getRoleDashboard('sales');
+        // MERGED: canonical sales dashboard is
+        // Admin\SalesManagerDashboardController (/admin/sales-dashboard,
+        // view admin/sales_dashboard/index). The generic
+        // dashboard/sales_dashboard view was never built — redirect there.
+        header('Location: ' . BASE_URL . '/admin/sales-dashboard');
+        exit;
     }
 
     public function superadmin()
