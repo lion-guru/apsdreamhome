@@ -222,9 +222,9 @@ class EmployeeService
                        u.phone as user_phone, u.created_at as user_created
                 FROM employees e
                 LEFT JOIN users u ON u.id = e.user_id
-                WHERE e.id = ? OR e.user_id = ?
+                WHERE (e.id = ? OR e.user_id = ?) AND e.tenant_id = ?
                 LIMIT 1
-            ", [$employeeId, $employeeId]);
+            ", [$employeeId, $employeeId, $this->tenantId()]);
             if ($legacy) {
                 return $legacy;
             }
@@ -236,8 +236,8 @@ class EmployeeService
         $user = $this->fetchOne("
             SELECT u.id AS id, u.name AS user_name, u.email AS user_email, u.phone AS user_phone,
                    u.created_at AS user_created, u.role, u.status
-            FROM users u WHERE u.id = ? LIMIT 1
-        ", [$employeeId]);
+            FROM users u WHERE u.id = ? AND u.tenant_id = ? LIMIT 1
+        ", [$employeeId, $this->tenantId()]);
         if ($user) {
             return $user;
         }

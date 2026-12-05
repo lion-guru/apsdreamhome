@@ -72,12 +72,18 @@ class InventoryService
             if (array_key_exists($f, $data)) $updateData[$f] = $data[$f];
         }
         if (empty($updateData)) return false;
-        return $this->db->update('material_inventory', $updateData, 'id = ?', [$id]);
+        $tid = $this->tenantId();
+        $where = 'id = ?' . ($tid > 1 ? ' AND tenant_id = ?' : '');
+        $params = $tid > 1 ? [$id, $tid] : [$id];
+        return $this->db->update('material_inventory', $updateData, $where, $params);
     }
 
     public function delete(int $id): bool
     {
-        return $this->db->delete('material_inventory', 'id = ?', [$id]);
+        $tid = $this->tenantId();
+        $where = 'id = ?' . ($tid > 1 ? ' AND tenant_id = ?' : '');
+        $params = $tid > 1 ? [$id, $tid] : [$id];
+        return $this->db->delete('material_inventory', $where, $params);
     }
 
     public function stockIn(int $id, array $data): bool
