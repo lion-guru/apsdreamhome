@@ -537,6 +537,24 @@ class BhulekhFetchService
         $st->execute($params);
     }
 
+    /**
+     * Attach an evidence file (khatauni scan / naksha photo-PDF) without
+     * parsing it: portal-independent path for slow/down Bhulekh/BhuNaksha.
+     * Only evidence_path changes — status/source/data stay untouched, so
+     * an evidence-only file can never masquerade as parsed data.
+     */
+    public function attachEvidence(int $recordId, string $relPath): void
+    {
+        $rec = $this->getRecord($recordId);
+        if ($rec === null) {
+            throw new RuntimeException('Bhulekh record not found.');
+        }
+        $st = $this->pdo->prepare(
+            "UPDATE bhulekh_records SET evidence_path = ? WHERE id = ? AND tenant_id = ?"
+        );
+        $st->execute([$relPath, $recordId, $this->tenantId()]);
+    }
+
     /** Whitelisted manual edit from the desk (admin correction path). */
     public function updateRecord(int $recordId, array $fields): void
     {

@@ -23,7 +23,15 @@ sab dashboard se manage ho.
   **Parcel se judao** (colony + acquired acre/sqft/share%) forms hain.
 - **Verify** — khatauni check karke verified mark karo. Us se pehle data fetched/edited hona chahiye.
 - **Manual upload** — Bhulekh se khatauni HTML/JSON download karke daal do; system parse karke
-  record par save karega (status parsed, verified nahi).
+  record par save karega (status parsed, verified nahi). Portal slow/down ho to khatauni/naksha
+  ki **PDF/photo bhi chalti hai** — wo evidence-only judti hai (status nahi badalta); naam/area
+  desk Edit se bharna hoga. (Live status 2026-12-05: upbhulekh.gov.in homepage 200 lekin tehsil
+  API automation par flaky; ekhasra.up.gov.in 200; sahi BhuNaksha URL **upbhunaksha.gov.in/home**
+  hai — homepage 200/0.8s aata hai lekin browser me `ERR_CERT_DATE_INVALID` deta hai (cert date
+  problem) aur page seedha map viewer hai jisme sirf "Plot No.*" search box dikhta hai, koi
+  district/tehsil dropdown nahi. Isliye geographic (naksha) neighbours ka automation abhi
+  phase-2 hai: pehle plot-search ka district-context flow live browser me dekhna hoga.
+  Fetcher context me cert-ignore sirf inhi govt portal pages ke liye lagaya gaya hai.)
 
 ## Imandari rules (system me built-in)
 

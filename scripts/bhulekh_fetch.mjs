@@ -252,7 +252,11 @@ try {
     log(`[bhulekh] chrome channel fail (${e1.message?.split('\n')[0]}), bundled chromium try karta hoon...`);
     browser = await chromium.launch({ headless: false });
   }
-  const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  // Govt portals in this system have cert/date issues (BhuNaksha gave
+  // ERR_CERT_DATE_INVALID). ignoreHTTPSErrors is scoped to this fetcher
+  // context only — public-record pages, no credentials are submitted.
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, ignoreHTTPSErrors: true });
+  const page = await ctx.newPage();
   log(`[bhulekh] opening ${portalUrl}`);
   await page.goto(portalUrl, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForTimeout(3000);

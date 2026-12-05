@@ -108,13 +108,13 @@ $ownersOf = static function ($json): array {
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm h-100"><div class="card-body">
                 <h6 class="fw-bold">3) Khatauni file upload (manual tareeka)</h6>
-                <p class="small text-muted">Bhulekh se khatauni khud download karke HTML/JSON yahan daal do &mdash; system padh kar record me save karega (status: parsed, verified nahi).</p>
+                <p class="small text-muted">Bhulekh se khatauni HTML/JSON daal do &mdash; system padh kar save karega (status: parsed). Portal slow/down ho to khatauni/naksha ki <strong>PDF ya photo</strong> daal do &mdash; wo evidence ke roop me jud jayegi, naam/area Edit se bharna hoga.</p>
                 <form method="POST" enctype="multipart/form-data" action="<?= htmlspecialchars(BASE_URL) ?>/admin/bhulekh/upload" class="row g-2">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="colony_id" value="<?= $colony_id ?>">
                     <div class="col-6"><label class="small">Gata number *</label><input required type="text" name="gata_number" class="form-control form-control-sm" placeholder="1208"></div>
                     <div class="col-6"><label class="small">Gaon</label><input type="text" name="village" class="form-control form-control-sm" value="<?= htmlspecialchars($defaults['village'] ?? '') ?>"></div>
-                    <div class="col-12"><input required type="file" name="file" accept=".html,.htm,.json" class="form-control form-control-sm"></div>
+                    <div class="col-12"><input required type="file" name="file" accept=".html,.htm,.json,.pdf,.png,.jpg,.jpeg" class="form-control form-control-sm"></div>
                     <div class="col-12"><button class="btn btn-outline-primary btn-sm w-100" type="submit"><i class="fas fa-upload me-1"></i>Upload karke save karo</button></div>
                 </form>
             </div></div>

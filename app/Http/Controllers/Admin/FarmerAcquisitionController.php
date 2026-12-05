@@ -606,13 +606,20 @@ class FarmerAcquisitionController extends AdminController
             $this->redirect($back);
         }
         $ext = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
-        if (!in_array($ext, ['html', 'htm', 'json'], true)) {
-            $_SESSION['flash_error'] = 'Sirf .html / .htm / .json khatauni file chalegi.';
+        if (!in_array($ext, ['html', 'htm', 'json', 'pdf', 'png', 'jpg', 'jpeg'], true)) {
+            $_SESSION['flash_error'] = 'Sirf .html / .json (parse) ya .pdf/.png/.jpg (evidence) file chalegi.';
             $this->redirect($back);
         }
         $mime = (string)(mime_content_type((string)$file['tmp_name']) ?: '');
-        $mimeOk = ($ext === 'json')
-            ? in_array($mime, ['application/json', 'text/plain'], true)
+        $allowedMimes = [
+            'json' => ['application/json', 'text/plain'],
+            'pdf' => ['application/pdf'],
+            'png' => ['image/png'],
+            'jpg' => ['image/jpeg'],
+            'jpeg' => ['image/jpeg'],
+        ];
+        $mimeOk = isset($allowedMimes[$ext])
+            ? in_array($mime, $allowedMimes[$ext], true)
             : in_array($mime, ['text/html', 'application/xhtml+xml'], true);
         if (!$mimeOk) {
             $_SESSION['flash_error'] = 'File type is extension se match nahi karti (' . $mime . ').';
@@ -651,18 +658,26 @@ class FarmerAcquisitionController extends AdminController
                 ]);
                 $recordId = (int)$rec['id'];
             }
-            if ($ext === 'json') {
-                $decoded = json_decode((string)file_get_contents($dest), true);
-                if (!is_array($decoded)) {
-                    throw new \RuntimeException('JSON file padh nahi paya.');
-                }
-                $parsed = isset($decoded['parsed']) && is_array($decoded['parsed']) ? $decoded['parsed'] : $decoded;
-                $parsed['raw'] = $decoded;
+            if (in_array($ext, ['pdf', 'png', 'jpg', 'jpeg'], true)) {
+                // Portal-independent path for slow Bhulekh/BhuNaksha: the file
+                // is stored as evidence only — no data is invented from it,
+                // status/source stay as-is until the admin fills the desk.
+                $svc->attachEvidence($recordId, $relPath);
+                $_SESSION['flash_success'] = 'Evidence file record #' . $recordId . ' par jud gayi (status nahi badla). Kisan naam/area desk me Edit se bharo, phir Verify karo.';
             } else {
-                $parsed = $svc->parseManualHtml($dest);
+                if ($ext === 'json') {
+                    $decoded = json_decode((string)file_get_contents($dest), true);
+                    if (!is_array($decoded)) {
+                        throw new \RuntimeException('JSON file padh nahi paya.');
+                    }
+                    $parsed = isset($decoded['parsed']) && is_array($decoded['parsed']) ? $decoded['parsed'] : $decoded;
+                    $parsed['raw'] = $decoded;
+                } else {
+                    $parsed = $svc->parseManualHtml($dest);
+                }
+                $svc->ingestParsed($recordId, $parsed, $relPath, 'manual_upload');
+                $_SESSION['flash_success'] = 'Khatauni file record #' . $recordId . ' par save ho gayi (status: parsed, verified nahi). Desk me naam/area check karke Verify karo.';
             }
-            $svc->ingestParsed($recordId, $parsed, $relPath, 'manual_upload');
-            $_SESSION['flash_success'] = 'Khatauni file record #' . $recordId . ' par save ho gayi (status: parsed, verified nahi). Desk me naam/area check karke Verify karo.';
         } catch (\RuntimeException $e) {
             @unlink($dest);
             $_SESSION['flash_error'] = $e->getMessage();
