@@ -7,7 +7,7 @@ $goals = $goals ?? [];
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><i class="fas fa-bullseye me-2 text-primary"></i>Engagement Goals</h1>
         <a href="<?= $base ?>/admin/engagement" class="btn btn-outline-secondary me-2"><i class="fas fa-arrow-left me-1"></i>Back</a>
-        <a href="<?= $base ?>/admin/engagement/create-goal" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New Goal</a>
+        <a href="<?= $base ?>/admin/engagement/goals/create" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New Goal</a>
     </div>
     <div class="card shadow">
         <div class="card-header py-3"><h6 class="m-0 fw-bold text-primary">Goals List</h6></div>
@@ -44,8 +44,8 @@ $goals = $goals ?? [];
                                     <span class="badge bg-<?= $s === 'active' ? 'success' : ($s === 'completed' ? 'primary' : ($s === 'cancelled' ? 'danger' : 'secondary')) ?>"><?= ucfirst($s) ?: 'Unknown' ?></span>
                                 </td>
                                 <td>
-                                    <a href="<?= $base ?>/admin/engagement/goals/<?= $g['id'] ?? 0 ?>" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
-                                    <a href="<?= $base ?>/admin/engagement/goals/<?= $g['id'] ?? 0 ?>/edit" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+                                    <span class="btn btn-sm btn-info disabled" title="Goal detail is not available yet"><i class="fas fa-eye"></i></span>
+                                    <span class="btn btn-sm btn-primary disabled" title="Goal editing is not available yet"><i class="fas fa-edit"></i></span>
                                 </td>
                             </tr>
                             <?php endforeach; ?>

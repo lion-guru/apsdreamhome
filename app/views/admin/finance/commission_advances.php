@@ -19,7 +19,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
             <small class="text-muted">Oversee advance requests, approve disbursement, and monitor automatic commission payout recovery.</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= BASE_URL ?>/admin/finance/payouts" class="btn btn-outline-secondary btn-sm">
+            <a href="<?= BASE_URL ?>/admin/payouts/list" class="btn btn-outline-secondary btn-sm">
                 <i class="fas fa-wallet me-1"></i>Associate Payouts
             </a>
             <a href="<?= BASE_URL ?>/admin/finance/cash-drawer" class="btn btn-outline-primary btn-sm">

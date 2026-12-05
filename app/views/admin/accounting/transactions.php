@@ -11,10 +11,10 @@
                 </ul>
             </div>
             <div class="col-auto">
-                <a href="<?= BASE_URL ?>/admin/accounting/income/add" class="btn btn-success btn-sm me-2">
+                <a href="<?= BASE_URL ?>/admin/accounting/income" class="btn btn-success btn-sm me-2">
                     <i class="fas fa-plus me-1"></i> <?= h($mlSupport->translate('Add Income')) ?>
                 </a>
-                <a href="<?= BASE_URL ?>/admin/accounting/expense/add" class="btn btn-danger btn-sm">
+                <a href="<?= BASE_URL ?>/admin/accounting/expenses" class="btn btn-danger btn-sm">
                     <i class="fas fa-minus me-1"></i> <?= h($mlSupport->translate('Add Expense')) ?>
                 </a>
             </div>

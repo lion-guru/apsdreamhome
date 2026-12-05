@@ -82,8 +82,8 @@ $categories = $categories ?? [];
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm">
-                                    <a href="<?= BASE_URL ?>/admin/document-vault/categories/edit/<?= $cat['id'] ?>" class="btn btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>
-                                    <a href="<?= BASE_URL ?>/admin/document-vault/categories/delete/<?= $cat['id'] ?>" class="btn btn-outline-danger" onclick="return confirm('Delete this category?')"><i class="fas fa-trash"></i></a>
+                                    <span class="btn btn-outline-secondary disabled" title="Category editing is not available yet"><i class="fas fa-edit"></i></span>
+                                    <span class="btn btn-outline-danger disabled" title="Category deletion is not available yet"><i class="fas fa-trash"></i></span>
                                 </div>
                             </td>
                         </tr>

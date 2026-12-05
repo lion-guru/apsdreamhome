@@ -67,7 +67,7 @@ ob_start();
                             <td><span class="badge bg-<?= $c['status'] === 'sent' ? 'success' : ($c['status'] === 'generated' ? 'info' : 'secondary') ?>"><?= ucfirst($c['status']) ?></span></td>
                             <td class="small"><?= $c['issued_date'] ? date('d M Y', strtotime($c['issued_date'])) : '-' ?></td>
                             <td class="text-nowrap">
-                                <a href="<?= BASE_URL ?>/admin/efiling/tds/certificates/<?= $c['id'] ?>" class="btn btn-sm btn-outline-secondary">View</a>
+                                <span class="btn btn-sm btn-outline-secondary disabled" title="Certificate detail is not available yet">View</span>
                                 <a href="<?= BASE_URL ?>/admin/efiling/tds/certificate/<?= $c['id'] ?>/download" class="btn btn-sm btn-success" title="Download Form 16A"><i class="fas fa-download me-1"></i>Form 16A</a>
                             </td>
                         </tr>

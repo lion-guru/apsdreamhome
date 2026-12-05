@@ -201,11 +201,11 @@ $stats = $stats ?? [];
                     <div class="row text-center">
                         <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/associate/calculations" class="btn btn-outline-primary btn-sm w-100">Associate Calculations</a></div>
                         <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/bonuses" class="btn btn-outline-warning btn-sm w-100">Bonuses</a></div>
-                        <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/commission-calculations" class="btn btn-outline-info btn-sm w-100">Resell Calculations</a></div>
+                        <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/associate-commission-calculations" class="btn btn-outline-info btn-sm w-100">Resell Calculations</a></div>
                         <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/mlm/levels" class="btn btn-outline-success btn-sm w-100">MLM Levels</a></div>
                         <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/mlm/records" class="btn btn-outline-secondary btn-sm w-100">MLM Records</a></div>
                         <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/mlm/analytics" class="btn btn-outline-dark btn-sm w-100">MLM Analytics</a></div>
-                        <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/mlm/ledger-legacy" class="btn btn-outline-danger btn-sm w-100">Legacy Ledger</a></div>
+                        <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/mlm/ledger/legacy" class="btn btn-outline-danger btn-sm w-100">Legacy Ledger</a></div>
                         <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/revenue/daily" class="btn btn-outline-primary btn-sm w-100">Revenue Daily</a></div>
                         <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/telecaller/rules" class="btn btn-outline-purple btn-sm w-100">TC Rules</a></div>
                         <div class="col-6 col-md-2 mb-2"><a href="<?= BASE_URL ?>/admin/commission/telecaller/commissions" class="btn btn-outline-purple btn-sm w-100">TC Commissions</a></div>

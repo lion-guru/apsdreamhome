@@ -6,7 +6,7 @@ $builders = $builders ?? [];
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="mb-0"><i class="fas fa-building me-2"></i><?= htmlspecialchars($page_heading ?? '') ?></h2>
-        <a href="<?= BASE_URL ?>/admin/builders/create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Add Builder</a>
+        <span class="btn btn-primary disabled" title="Builder creation is not available yet"><i class="fas fa-plus me-2"></i>Add Builder</span>
     </div>
 
     <div class="card border-0 shadow-sm">
@@ -47,8 +47,8 @@ $builders = $builders ?? [];
                                 </td>
                                 <td><?= date('d M Y', strtotime($b['created_at'] ?? 'now')) ?></td>
                                 <td>
-                                    <a href="<?= BASE_URL ?>/admin/builders/<?= $b['id'] ?>" class="btn btn-sm btn-outline-primary">View</a>
-                                    <a href="<?= BASE_URL ?>/admin/builders/<?= $b['id'] ?>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <span class="btn btn-sm btn-outline-primary disabled" title="Builder detail is not available yet">View</span>
+                                    <span class="btn btn-sm btn-outline-secondary disabled" title="Builder editing is not available yet">Edit</span>
                                 </td>
                             </tr>
                             <?php endforeach; ?>

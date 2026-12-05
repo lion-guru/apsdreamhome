@@ -20,7 +20,7 @@ $filters = $filters ?? [];
             <h4 class="mb-1 fw-bold"><i class="fas fa-clipboard-list me-2 text-primary"></i>Document Requests</h4>
             <p class="text-muted mb-0 small">Manage document requests from employees</p>
         </div>
-        <a href="<?= BASE_URL ?>/admin/document-vault/requests/create" class="btn btn-primary">
+        <a href="<?= BASE_URL ?>/admin/document-vault/requests" class="btn btn-primary">
             <i class="fas fa-plus me-1"></i> Create Request
         </a>
     </div>
@@ -77,7 +77,7 @@ $filters = $filters ?? [];
                 <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
                 <h5 class="text-muted">No Document Requests</h5>
                 <p class="text-muted small mb-3">Create a request to request documents from employees</p>
-                <a href="<?= BASE_URL ?>/admin/document-vault/requests/create" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Create Request</a>
+                <a href="<?= BASE_URL ?>/admin/document-vault/requests" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Create Request</a>
             </div>
             <?php else: ?>
             <div class="table-responsive">
@@ -136,12 +136,12 @@ $filters = $filters ?? [];
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm">
-                                    <a href="<?= BASE_URL ?>/admin/document-vault/requests/<?= $req['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                                    <span class="btn btn-outline-primary disabled" title="Request detail is not available yet"><i class="fas fa-eye"></i></span>
                                     <?php if ($req['status'] === 'pending'): ?>
-                                        <a href="<?= BASE_URL ?>/admin/document-vault/requests/<?= $req['id'] ?>/verify" class="btn btn-outline-success" onclick="return confirm('Verify this request?')"><i class="fas fa-check"></i></a>
+                                        <form method="post" action="<?= BASE_URL ?>/admin/document-vault/requests/<?= $req['id'] ?>/verify" class="d-inline" onsubmit="return confirm('Verify this request?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-outline-success" title="Verify"><i class="fas fa-check"></i></button></form>
                                     <?php endif; ?>
                                     <?php if ($req['status'] === 'pending'): ?>
-                                        <a href="<?= BASE_URL ?>/admin/document-vault/requests/<?= $req['id'] ?>/cancel" class="btn btn-outline-danger" onclick="return confirm('Cancel this request?')"><i class="fas fa-times"></i></a>
+                                        <span class="btn btn-outline-danger disabled" title="Request cancellation is not available yet"><i class="fas fa-times"></i></span>
                                     <?php endif; ?>
                                 </div>
                             </td>

@@ -35,8 +35,8 @@
                                 </td>
                                 <td><?= htmlspecialchars($u['last_activity'] ?? $u['last_login'] ?? 'N/A') ?></td>
                                 <td>
-                                    <a href="<?= BASE_URL ?>/admin/crm/users/<?= $u['id'] ?? 0 ?>" class="btn btn-sm btn-outline-info" title="View"><i class="fas fa-eye"></i></a>
-                                    <a href="<?= BASE_URL ?>/admin/crm/users/edit/<?= $u['id'] ?? 0 ?>" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
+                                    <a href="<?= BASE_URL ?>/admin/users/<?= $u['id'] ?? 0 ?>" class="btn btn-sm btn-outline-info" title="View"><i class="fas fa-eye"></i></a>
+                                    <a href="<?= BASE_URL ?>/admin/users/<?= $u['id'] ?? 0 ?>/edit" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
