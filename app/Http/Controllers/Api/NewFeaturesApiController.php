@@ -111,6 +111,8 @@ class NewFeaturesApiController extends BaseController
     {
         $userId = $this->requireAuth();
         $data = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+        // Listing owner is always the authenticated user (never client-sent).
+        $data['user_id'] = $userId;
         $stringFields = ['title', 'description', 'location', 'amenities', 'property_type', 'facing', 'possession_status'];
         foreach ($stringFields as $field) {
             if (!empty($data[$field])) {

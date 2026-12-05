@@ -983,10 +983,10 @@ class PropertyPageController extends BaseController
 
     public function resellProperties()
     {
-        $this->render('pages/resell_properties_public', [
-            'page_title' => 'Resell Properties - APS Dream Home',
-            'page_description' => 'Browse resell properties.',
-        ]);
+        // Unified 2026-12-05: verified owner listings live at /resell
+        // (user_properties). This legacy renderer pointed at the empty
+        // resell_properties table via the old public view.
+        return $this->redirect('/resell');
     }
 
     public function featuredProperties()
