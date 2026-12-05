@@ -189,7 +189,7 @@ class SalaryController extends AdminController
 
             // Fallback defaults for settings if not in DB
             $tid = (int)$this->tenantId();
-            $bonusPerLead = (float)($this->db->fetch("SELECT setting_value FROM settings WHERE setting_key='crm_conversion_bonus' AND tenant_id=?", [$tid])['setting_value'] ?? 500);
+            $bonusPerLead = (float)($this->db->fetch("SELECT `value` FROM settings WHERE `key`='crm_conversion_bonus'")['value'] ?? 500);
 
             // 1. Calculate CRM Conversion Bonus
             $crmBonus = 0;
@@ -574,7 +574,7 @@ class SalaryController extends AdminController
         
         $tid = (int)$this->tenantId();
         // Fallback defaults for settings if not in DB
-        $bonusPerLead = (float)($this->db->fetch("SELECT setting_value FROM settings WHERE setting_key='crm_conversion_bonus' AND tenant_id=?", [$tid])['setting_value'] ?? 500);
+        $bonusPerLead = (float)($this->db->fetch("SELECT `value` FROM settings WHERE `key`='crm_conversion_bonus'")['value'] ?? 500);
         
         $totalDaysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
         

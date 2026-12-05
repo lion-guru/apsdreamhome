@@ -43,7 +43,7 @@ class AccountingController extends AdminController
             $todayIncome = $stmt->fetch()['total'] ?? 0;
 
             // Today's expenses
-            $sql = "SELECT COALESCE(SUM(amount), 0) as total FROM expense_records WHERE DATE(expense_date) = ?";
+            $sql = "SELECT COALESCE(SUM(amount), 0) as total FROM expense_records WHERE DATE(created_at) = ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$today]);
             $todayExpenses = $stmt->fetch()['total'] ?? 0;
@@ -55,7 +55,7 @@ class AccountingController extends AdminController
             $thisMonthIncome = $stmt->fetch()['total'] ?? 0;
 
             // This month expenses
-            $sql = "SELECT COALESCE(SUM(amount), 0) as total FROM expense_records WHERE expense_date >= ?";
+            $sql = "SELECT COALESCE(SUM(amount), 0) as total FROM expense_records WHERE created_at >= ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$thisMonth]);
             $thisMonthExpenses = $stmt->fetch()['total'] ?? 0;
@@ -76,7 +76,7 @@ class AccountingController extends AdminController
             $sql = "(SELECT id, 'income' as type, amount, description, income_date as transaction_date, created_at 
                      FROM income_records ORDER BY created_at DESC LIMIT 5)
                     UNION ALL
-                    (SELECT id, 'expense' as type, amount, description, expense_date as transaction_date, created_at 
+                    (SELECT id, 'expense' as type, amount, description, created_at as transaction_date, created_at 
                      FROM expense_records ORDER BY created_at DESC LIMIT 5)
                     ORDER BY created_at DESC LIMIT 10";
             $stmt = $this->db->prepare($sql);
@@ -205,7 +205,7 @@ class AccountingController extends AdminController
                 $params[] = $category;
             }
 
-            $sql .= " ORDER BY expense_date DESC";
+            $sql .= " ORDER BY created_at DESC";
 
             // Count total
             $countSql = str_replace("SELECT *", "SELECT COUNT(*) as total", $sql);
@@ -347,15 +347,14 @@ class AccountingController extends AdminController
 
             // Insert expense record
             $sql = "INSERT INTO expense_records 
-                    (amount, description, category, expense_date, created_at)
-                    VALUES (?, ?, ?, ?, NOW())";
+                    (amount, description, category, created_at)
+                    VALUES (?, ?, ?, NOW())";
 
             $stmt = $this->db->prepare($sql);
             $result = $stmt->execute([
                 $amount,
                 CoreFunctionsServiceCustom::validateInput($data['description'], 'string'),
-                CoreFunctionsServiceCustom::validateInput($data['category'], 'string'),
-                $data['expense_date']
+                CoreFunctionsServiceCustom::validateInput($data['category'], 'string')
             ]);
 
             if ($result) {
@@ -411,13 +410,13 @@ class AccountingController extends AdminController
             $stmt->execute([$thisMonth]);
             $stats['this_month_income'] = (float)($stmt->fetch()['total'] ?? 0);
 
-            $sql = "SELECT COALESCE(SUM(amount), 0) as total FROM expense_records WHERE expense_date >= ?";
+            $sql = "SELECT COALESCE(SUM(amount), 0) as total FROM expense_records WHERE created_at >= ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$thisMonth]);
             $stats['this_month_expenses'] = (float)($stmt->fetch()['total'] ?? 0);
 
             // Income by category
-            $sql = "SELECT category, COALESCE(SUM(amount), 0) as total FROM income_records GROUP BY category";
+            $sql = "SELECT income_category AS category, COALESCE(SUM(amount), 0) as total FROM income_records GROUP BY income_category";
             $stmt = $this->db->query($sql);
             $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
             $stats['income_by_category'] = $result ?: [];
@@ -463,7 +462,7 @@ class AccountingController extends AdminController
             }
 
             if ($type === 'all' || $type === 'expenses') {
-                $sql = "SELECT * FROM expense_records WHERE expense_date BETWEEN ? AND ? ORDER BY expense_date DESC";
+                $sql = "SELECT * FROM expense_records WHERE created_at BETWEEN ? AND ? ORDER BY created_at DESC";
                 $stmt = $this->db->prepare($sql);
                 $stmt->execute([$startDate, $endDate]);
                 $data['expenses'] = $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -487,7 +486,7 @@ class AccountingController extends AdminController
                             'Income',
                             $record['amount'],
                             $record['description'],
-                            $record['category'],
+                            $record['income_category'] ?? $record['category'] ?? '',
                             $record['income_date'],
                             $record['created_at']
                         ]);
@@ -502,7 +501,7 @@ class AccountingController extends AdminController
                             $record['amount'],
                             $record['description'],
                             $record['category'],
-                            $record['expense_date'],
+                            $record['created_at'],
                             $record['created_at']
                         ]);
                     }

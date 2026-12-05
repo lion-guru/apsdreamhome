@@ -236,10 +236,10 @@ class PaymentController extends AdminController
                 try {
                     // Create payment history record (best-effort; never fail the payment)
                     $sql = "INSERT INTO payment_history 
-                            (payment_id, action, amount, method, transaction_id, notes, created_by, created_at)
-                            VALUES (?, 'processed', ?, ?, ?, ?, ?, NOW())";
+                            (user_id, payment_type, amount, payment_method, transaction_id, status, tenant_id, created_at)
+                            VALUES (?, 'processed', ?, ?, ?, 'completed', ?, NOW())";
                     $stmt = $this->db->prepare($sql);
-                    $stmt->execute([$paymentId, $amount, $method, $transactionId, $notes, $_SESSION['user_id'] ?? 0]);
+                    $stmt->execute([$_SESSION['user_id'] ?? 0, $amount, $method, $transactionId, \App\Core\Middleware\TenantContext::getId()]);
                 } catch (\Throwable $e) {
                     // Gracefully handle dropped table ref
                     error_log($e->getMessage());
@@ -319,10 +319,10 @@ class PaymentController extends AdminController
                 try {
                     // Create payment history record (best-effort; never fail the refund)
                     $sql = "INSERT INTO payment_history 
-                            (payment_id, action, amount, method, notes, created_by, created_at)
-                            VALUES (?, 'refunded', ?, ?, ?, ?, NOW())";
+                            (user_id, payment_type, amount, payment_method, transaction_id, status, tenant_id, created_at)
+                            VALUES (?, 'refunded', ?, ?, ?, 'refunded', ?, NOW())";
                     $stmt = $this->db->prepare($sql);
-                    $stmt->execute([$paymentId, $refundAmount, $payment['payment_method'], $reason, $_SESSION['user_id'] ?? 0]);
+                    $stmt->execute([$_SESSION['user_id'] ?? 0, $refundAmount, $payment['payment_method'], $payment['transaction_id'] ?? null, \App\Core\Middleware\TenantContext::getId()]);
                 } catch (\Throwable $e) {
                     // Gracefully handle dropped table ref
                     error_log($e->getMessage());

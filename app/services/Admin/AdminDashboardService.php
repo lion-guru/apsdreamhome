@@ -484,7 +484,7 @@ class AdminDashboardService
             // Recent errors check
             try {
                 $result = $this->database->selectOne(
-                    "SELECT COUNT(*) as count FROM error_logs 
+                    "SELECT COUNT(*) as count FROM admin_error_log 
                      WHERE created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR)"
                 );
                 $recentErrors = $result['count'] ?? 0;

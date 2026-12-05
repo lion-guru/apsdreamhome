@@ -11,8 +11,8 @@ class CRMBulkController extends AdminController
         $this->requireAdmin();
         try {
             $db = Database::getInstance()->getConnection();
-            $emailTemplates = $db->query("SELECT id, name, subject FROM email_templates ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
-            $smsTemplates = $db->query("SELECT id, name FROM sms_templates ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $emailTemplates = $db->query("SELECT id, template_name AS name, subject FROM email_templates ORDER BY template_name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $smsTemplates = $db->query("SELECT id, template_name AS name FROM sms_templates ORDER BY template_name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
             $segments = $db->query("SELECT id, name FROM crm_segments ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
             $recentCampaigns = $db->query("SELECT * FROM campaigns WHERE campaign_type IN ('email','sms') ORDER BY created_at DESC LIMIT 10")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) {

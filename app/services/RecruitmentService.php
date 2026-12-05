@@ -276,7 +276,7 @@ class RecruitmentService
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($values);
 
-        $this->conn->execute("UPDATE job_applications SET current_stage = 'interview_scheduled', last_stage_change_at = NOW() WHERE id = ? AND tenant_id = ?", [$applicationId, $this->tenantId()]);
+        // NOTE: job_applications has no stage columns (S451) — stage lives on interview_schedules/offer_letters.
 
         return ['success' => true, 'id' => (int)$this->conn->lastInsertId(), 'message' => 'Interview scheduled'];
     }
@@ -292,10 +292,7 @@ class RecruitmentService
         $stmt->execute($params);
 
         $schedule = $this->conn->fetch("SELECT application_id FROM interview_schedules WHERE id = ? AND tenant_id = ?", [$scheduleId, $this->tenantId()]);
-        if ($schedule && isset($data['recommendation'])) {
-            $newStage = in_array($data['recommendation'], ['strong_hire', 'hire']) ? 'offer_extended' : 'rejected';
-            $this->conn->execute("UPDATE job_applications SET current_stage = ?, last_stage_change_at = NOW() WHERE id = ? AND tenant_id = ?", [$newStage, $schedule['application_id'], $this->tenantId()]);
-        }
+        // (job_applications stage columns do not exist — see S451 note in getStats)
 
         return ['success' => $stmt->rowCount() > 0, 'message' => 'Feedback submitted'];
     }
@@ -335,8 +332,6 @@ class RecruitmentService
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($values);
 
-        $this->conn->execute("UPDATE job_applications SET current_stage = 'offer_extended', last_stage_change_at = NOW() WHERE id = ? AND tenant_id = ?", [$data['application_id'], $this->tenantId()]);
-
         return ['success' => true, 'id' => (int)$this->conn->lastInsertId(), 'offer_number' => $offerNumber, 'message' => 'Offer created'];
     }
 
@@ -350,9 +345,7 @@ class RecruitmentService
     {
         $this->conn->execute("UPDATE offer_letters SET status = 'accepted', responded_at = NOW() WHERE id = ? AND tenant_id = ?", [$id, $this->tenantId()]);
         $offer = $this->conn->fetch("SELECT application_id FROM offer_letters WHERE id = ? AND tenant_id = ?", [$id, $this->tenantId()]);
-        if ($offer) {
-            $this->conn->execute("UPDATE job_applications SET current_stage = 'offer_accepted', last_stage_change_at = NOW(), status = 'hired' WHERE id = ? AND tenant_id = ?", [$offer['application_id'], $this->tenantId()]);
-        }
+        // (job_applications stage/status columns do not exist — see S451 note in getStats)
         return ['success' => true, 'message' => 'Offer accepted'];
     }
 

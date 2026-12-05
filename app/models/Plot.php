@@ -67,7 +67,7 @@ class Plot extends Model
     {
         $db = \App\Core\Database::getInstance();
         return $db->fetch(
-            "SELECT p.*, c.colony_name, c.colony_code 
+            "SELECT p.*, c.name AS colony_name 
              FROM plots p 
              LEFT JOIN colonies c ON p.colony_id = c.id 
              WHERE p.id = ?",

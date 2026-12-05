@@ -111,7 +111,7 @@ class DocumentController extends AdminController
         $this->requireAdmin();
         try {
             $db = $this->getDb();
-            $stmt = $db->prepare("SELECT file_path FROM documents WHERE id = ?");
+            $stmt = $db->prepare("SELECT url AS file_path FROM documents WHERE id = ?");
             $stmt->execute([$id]);
             $doc = $stmt->fetch(\PDO::FETCH_ASSOC);
             if ($doc && !empty($doc['file_path']) && file_exists($doc['file_path'])) {
@@ -132,7 +132,7 @@ class DocumentController extends AdminController
         $this->requireAdmin();
         try {
             $db = $this->getDb();
-            $stmt = $db->prepare("SELECT file_path, title FROM documents WHERE id = ?");
+            $stmt = $db->prepare("SELECT url AS file_path FROM documents WHERE id = ?");
             $stmt->execute([$id]);
             $doc = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -433,7 +433,7 @@ class DocumentController extends AdminController
             $stmt = $db->prepare($sql);
             $stmt->execute($params);
             $reviews = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-            $docs = $db->query("SELECT id, title FROM documents ORDER BY title")->fetchAll(\PDO::FETCH_ASSOC);
+            $docs = $db->query("SELECT id, COALESCE(NULLIF(document_number,''), url) AS title FROM documents ORDER BY id")->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $reviews = [];
             $docs = [];

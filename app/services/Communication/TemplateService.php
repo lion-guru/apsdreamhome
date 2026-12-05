@@ -34,9 +34,9 @@ class EmailTemplateManager {
         try {
             // Fetch template from database using modern PDO-based API
             $template = $this->db->fetchOne("
-                SELECT id, name, subject, body, variables
+                SELECT id, template_name AS name, subject, COALESCE(NULLIF(html_content,''), body_html) AS body, variables
                 FROM email_templates
-                WHERE name = ? AND active = 1" . $this->tenantSql(),
+                WHERE template_name = ? AND is_active = 1" . $this->tenantSql(),
             [$template_name]);
 
             if (!$template) {
@@ -79,7 +79,7 @@ class EmailTemplateManager {
             $variables_json = json_encode($variables);
 
             /* Build INSERT with optional tenant_id */
-            $columns = "name, subject, body, variables, active";
+            $columns = "template_name, subject, html_content, variables, is_active";
             $values = "?, ?, ?, ?, 1";
             $params = [$name, $subject, $body, $variables_json, $subject, $body, $variables_json];
             if ($tid > 1) {
@@ -94,7 +94,7 @@ class EmailTemplateManager {
                 VALUES ($values)
                 ON DUPLICATE KEY UPDATE
                 subject = VALUES(subject),
-                body = VALUES(body),
+                html_content = VALUES(html_content),
                 variables = VALUES(variables),
                 updated_at = NOW()
             ";
@@ -201,11 +201,11 @@ class EmailTemplateManager {
      */
     public function listTemplates($active_only = true) {
         try {
-            $query = "SELECT id, name, subject, active FROM email_templates";
+            $query = "SELECT id, template_name AS name, subject, is_active AS active FROM email_templates";
             $params = [];
             $tidClause = $this->tenantSql();
             if ($active_only) {
-                $query .= " WHERE active = 1" . $tidClause;
+                $query .= " WHERE is_active = 1" . $tidClause;
             } else {
                 $query .= $tidClause;
                 if ($tidClause) {

@@ -404,7 +404,7 @@ function globalSearch($db, $currentRole)
     }
 
     // Search in bookings
-    $rows = $db->fetchAll("SELECT id, customer_name, property_title, total_amount, status FROM bookings WHERE customer_name LIKE :search OR property_title LIKE :search OR status LIKE :search LIMIT 5", ['search' => $searchTerm]);
+    $rows = $db->fetchAll("SELECT b.id, u.name AS customer_name, p.title AS property_title, b.total_amount, b.status FROM bookings b LEFT JOIN users u ON b.customer_id = u.id LEFT JOIN properties p ON b.property_id = p.id WHERE u.name LIKE :search OR p.title LIKE :search OR b.booking_number LIKE :search OR b.status LIKE :search LIMIT 5", ['search' => $searchTerm]);
 
     foreach ($rows as $row) {
         $results[] = [

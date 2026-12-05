@@ -23,7 +23,9 @@ class AIChatbotController extends AdminController
         $this->requireAdmin();
         $this->data['page_title'] = 'Chatbot Settings';
         try {
-            $this->data['config'] = $this->db->fetch("SELECT * FROM ai_chatbot_config LIMIT 1");
+            $rows = $this->db->fetchAll("SELECT config_key, config_value FROM ai_chatbot_config") ?: [];
+            $this->data['config'] = [];
+            foreach ($rows as $row) { $this->data['config'][$row['config_key']] = $row['config_value']; }
         } catch (\Throwable $e) {
             $this->data['config'] = [];
         }
@@ -39,12 +41,19 @@ class AIChatbotController extends AdminController
         $language = $_POST['language'] ?? 'en';
         $isActive = isset($_POST['is_active']) ? 1 : 0;
         try {
-            $existing = $this->db->fetch("SELECT id FROM ai_chatbot_config LIMIT 1");
-            if ($existing) {
-                [$tw, $tp] = $this->tenantWhere();
-                $this->db->query("UPDATE ai_chatbot_config SET bot_name=?, welcome_message=?, fallback_message=?, language=?, is_active=? WHERE id=?" . $tw, array_merge([$botName, $welcomeMsg, $fallbackMsg, $language, $isActive, $existing['id']], $tp));
-            } else {
-                $this->db->insert('ai_chatbot_config', ['bot_name' => $botName, 'welcome_message' => $welcomeMsg, 'fallback_message' => $fallbackMsg, 'language' => $language, 'is_active' => $isActive, 'provider' => 'internal']);
+            // ai_chatbot_config is a key-value table (config_key/config_value, unique config_key)
+            $kv = [
+                'bot_name' => $botName,
+                'welcome_message' => $welcomeMsg,
+                'fallback_message' => $fallbackMsg,
+                'language' => $language,
+                'is_active' => (string) $isActive,
+            ];
+            foreach ($kv as $k => $v) {
+                $this->db->query(
+                    "INSERT INTO ai_chatbot_config (config_key, config_value, config_type, tenant_id) VALUES (?, ?, 'string', ?) ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)",
+                    [$k, $v, $this->tenantId()]
+                );
             }
             $this->setFlash('success', 'Chatbot settings saved');
         } catch (\Throwable $e) {

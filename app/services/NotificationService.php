@@ -1073,9 +1073,9 @@ class NotificationService
     public function notifyEmiDue(int $emiId): void
     {
         try {
-            $emi = $this->db->fetchOne("SELECT id, booking_id, installment_number, due_date, amount, pending_amount FROM booking_payment_schedules WHERE id = ?", [$emiId]);
+            $emi = $this->db->fetchOne("SELECT id, booking_id, installment_no AS installment_number, due_date, amount, (amount - paid_amount) AS pending_amount FROM booking_payment_schedules WHERE id = ?", [$emiId]);
             if (!$emi) {
-                $emi = $this->db->fetchOne("SELECT id, booking_id, emi_number AS installment_number, due_date, emi_amount AS amount, emi_amount AS pending_amount FROM emi_schedule WHERE id = ?", [$emiId]);
+                $emi = $this->db->fetchOne("SELECT id, booking_id, emi_number AS installment_number, due_date, amount, (amount - paid_amount) AS pending_amount FROM emi_schedule WHERE id = ?", [$emiId]);
             }
             if (!$emi) return;
 
@@ -1105,9 +1105,9 @@ class NotificationService
     public function notifyEmiOverdue(int $emiId): void
     {
         try {
-            $emi = $this->db->fetchOne("SELECT id, booking_id, installment_number, due_date, amount, pending_amount FROM booking_payment_schedules WHERE id = ?", [$emiId]);
+            $emi = $this->db->fetchOne("SELECT id, booking_id, installment_no AS installment_number, due_date, amount, (amount - paid_amount) AS pending_amount FROM booking_payment_schedules WHERE id = ?", [$emiId]);
             if (!$emi) {
-                $emi = $this->db->fetchOne("SELECT id, booking_id, emi_number AS installment_number, due_date, emi_amount AS amount, emi_amount AS pending_amount FROM emi_schedule WHERE id = ?", [$emiId]);
+                $emi = $this->db->fetchOne("SELECT id, booking_id, emi_number AS installment_number, due_date, amount, (amount - paid_amount) AS pending_amount FROM emi_schedule WHERE id = ?", [$emiId]);
             }
             if (!$emi) return;
 

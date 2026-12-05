@@ -262,7 +262,7 @@ class ReferralService
     {
         $stmt = $this->conn->prepare("
             SELECT
-                u.id, u.name, u.email, u.type,
+                u.id, u.name, u.email, u.user_type AS type,
                 mp.referral_code, mp.current_level, mp.total_team_size,
                 mp.direct_referrals, mp.total_commission, mp.plan_mode,
                 mp.lifetime_sales,
@@ -415,7 +415,7 @@ class ReferralService
     {
         $stmt = $this->conn->prepare("
             SELECT 
-                u.id, u.name, u.email, u.type,
+                u.id, u.name, u.email, u.user_type AS type,
                 mp.referral_code, mp.direct_referrals,
                 mp.total_commission
             FROM mlm_profiles mp
@@ -438,7 +438,7 @@ class ReferralService
     {
         $stmt = $this->conn->prepare("
             SELECT 
-                u.id, u.name, u.email, u.type,
+                u.id, u.name, u.email, u.user_type AS type,
                 mp.referral_code, mp.current_level
             FROM mlm_profiles mp
             JOIN users u ON mp.user_id = u.id

@@ -93,7 +93,7 @@ class AccountingDashboardService
 
         // Projected inflows
         $inflows = $this->db->fetchAll("
-            SELECT 'EMI' as type, SUM(amount_due) as amount FROM booking_payment_schedules
+            SELECT 'EMI' as type, SUM(amount) as amount FROM booking_payment_schedules
             WHERE due_date BETWEEN CURDATE() AND ? AND status IN ('pending', 'partial')" . ($tid > 1 ? " AND tenant_id = ?" : "") .
             " UNION ALL
             SELECT 'Collections' as type, SUM(amount) as amount FROM cash_collections

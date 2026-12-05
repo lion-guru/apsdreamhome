@@ -48,10 +48,10 @@ try {
     $data['properties'] = $db->fetchAll("SELECT title, location, price, status, created_at FROM properties ORDER BY created_at DESC LIMIT 100");
 
     // Bookings data
-    $data['bookings'] = $db->fetchAll("SELECT customer_name, property_title, total_amount, status, created_at FROM bookings ORDER BY created_at DESC LIMIT 100");
+    $data['bookings'] = $db->fetchAll("SELECT u.name AS customer_name, p.title AS property_title, b.total_amount, b.status, b.created_at FROM bookings b LEFT JOIN users u ON b.customer_id = u.id LEFT JOIN properties p ON b.property_id = p.id ORDER BY b.created_at DESC LIMIT 100");
 
     // Projects data
-    $data['projects'] = $db->fetchAll("SELECT project_name, location, status, created_at FROM projects ORDER BY created_at DESC LIMIT 100");
+    $data['projects'] = $db->fetchAll("SELECT name AS project_name, address AS location, status, created_at FROM projects ORDER BY created_at DESC LIMIT 100");
 
     if ($format === 'csv') {
         exportAsCSV($data);

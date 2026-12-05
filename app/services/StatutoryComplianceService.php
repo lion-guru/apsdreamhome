@@ -317,8 +317,8 @@ class StatutoryComplianceService
 
     private function getSetting(string $key): ?string
     {
-        $row = $this->fetchOne("SELECT setting_value FROM settings WHERE setting_key=? AND tenant_id=?", [$key, $this->tenantId()]);
-        return $row['setting_value'] ?? null;
+        $row = $this->fetchOne("SELECT `value` FROM settings WHERE `key`=?", [$key]);
+        return $row['value'] ?? null;
     }
 
     private function fetchOne(string $sql, array $params = []): ?array

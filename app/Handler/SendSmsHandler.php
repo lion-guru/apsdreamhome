@@ -37,10 +37,10 @@ class SendSmsHandler
             try {
                 $pdo = Database::getInstance()->getConnection();
                 $stmt = $pdo->prepare("
-                    INSERT INTO sms_queue (tenant_id, recipient, message, status, provider, error_message, created_at)
-                    VALUES (1, ?, ?, 'failed', 'msg91', ?, NOW())
+                    INSERT INTO sms_queue (tenant_id, recipient, message, status, provider, created_at)
+                    VALUES (1, ?, ?, 'failed', 'msg91', NOW())
                 ");
-                $stmt->execute([$message->to, $message->message, $e->getMessage()]);
+                $stmt->execute([$message->to, $message->message]);
             } catch (\Throwable $e2) {
                 error_log("Failed to log SMS error: " . $e2->getMessage());
             }

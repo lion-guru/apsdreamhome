@@ -63,7 +63,7 @@ try {
     }
 
     // Search in projects
-    $projectRows = $db->fetchAll("SELECT id, project_name, location, status FROM projects WHERE project_name LIKE :search OR location LIKE :search LIMIT 5", ['search' => $searchTerm]);
+    $projectRows = $db->fetchAll("SELECT id, name AS project_name, address AS location, status FROM projects WHERE name LIKE :search OR address LIKE :search LIMIT 5", ['search' => $searchTerm]);
 
     foreach ($projectRows as $row) {
         $results[] = [
@@ -75,7 +75,7 @@ try {
     }
 
     // Search in bookings
-    $bookingRows = $db->fetchAll("SELECT id, customer_name, property_title, total_amount, status FROM bookings WHERE customer_name LIKE :search OR property_title LIKE :search LIMIT 5", ['search' => $searchTerm]);
+    $bookingRows = $db->fetchAll("SELECT b.id, u.name AS customer_name, p.title AS property_title, b.total_amount, b.status FROM bookings b LEFT JOIN users u ON b.customer_id = u.id LEFT JOIN properties p ON b.property_id = p.id WHERE u.name LIKE :search OR p.title LIKE :search LIMIT 5", ['search' => $searchTerm]);
 
     foreach ($bookingRows as $row) {
         $results[] = [

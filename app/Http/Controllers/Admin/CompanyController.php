@@ -67,12 +67,12 @@ class CompanyController extends AdminController
         $users = [];
         try {
             $users = $this->db->fetchAll("
-                SELECT ce.*, u.name as user_name, u.email as user_email, u.phone as user_phone
-                FROM company_employees ce
-                JOIN users u ON u.id = ce.user_id
-                WHERE ce.company_id = (SELECT id FROM company_settings LIMIT 1)
-                ORDER BY ce.join_date DESC
-            ") ?: [];
+                SELECT e.*, e.joining_date AS join_date, u.name as user_name, u.email as user_email, u.phone as user_phone
+                FROM employees e
+                JOIN users u ON u.id = e.user_id
+                WHERE e.tenant_id = ?
+                ORDER BY e.joining_date DESC
+            ", [$this->tenantId()]) ?: [];
         } catch (\Throwable $e) {
         // Gracefully handle dropped table ref
         error_log($e->getMessage());

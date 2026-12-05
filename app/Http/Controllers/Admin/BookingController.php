@@ -641,9 +641,9 @@ $file = $_FILES['document_file'];
                 return $this->jsonErrorLocal('Invalid property ID', 400);
             }
 
-            $sql = "SELECT visit_date FROM visit_availability WHERE property_id = ? AND visit_date >= CURDATE()";
-            $stmt = $this->db->prepare("SELECT visit_date FROM visit_availability WHERE property_id = ? AND visit_date >= CURDATE()");
-            $stmt->execute([$propertyId]);
+            // visit_availability is agent-scoped (available_date; no property_id/visit_date columns)
+            $stmt = $this->db->prepare("SELECT available_date AS visit_date FROM visit_availability WHERE available_date >= CURDATE() AND is_booked = 0 GROUP BY available_date ORDER BY available_date");
+            $stmt->execute();
             $result = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
             $availableDates = \array_column($result, 'visit_date');
