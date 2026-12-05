@@ -12,7 +12,7 @@
     <!-- Filters -->
     <div class="card shadow-sm mb-4">
         <div class="card-body aps-cp-card-body">
-            <form method="GET" action="<?= BASE_URL ?>/admin/finance/invoices" class="row g-3">
+            <form method="GET" action="<?= BASE_URL ?>/admin/invoices" class="row g-3">
     <?php echo CSRFProtection::csrfField(); ?>
                 <div class="col-md-4">
                     <input aria-label="Search" type="text" name="search" class="form-control" placeholder="Search by number or client..." value="<?= htmlspecialchars($search ?? '') ?>">
@@ -76,10 +76,10 @@
                                         <span class="badge bg-<?= $badgeClass ?>"><?= strtoupper($inv['status']) ?></span>
                                     </td>
                                     <td class="text-center">
-                                        <a href="<?= BASE_URL ?>/admin/finance/invoices/view/<?= $inv['id'] ?>" class="btn btn-sm btn-outline-primary" title="View">
+                                        <a href="<?= BASE_URL ?>/admin/invoices/view/<?= $inv['id'] ?>" class="btn btn-sm btn-outline-primary" title="View">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="<?= BASE_URL ?>/admin/finance/invoices/download/<?= $inv['id'] ?>" class="btn btn-sm btn-outline-success" title="Download">
+                                        <a href="<?= BASE_URL ?>/admin/invoices/download/<?= $inv['id'] ?>" class="btn btn-sm btn-outline-success" title="Download">
                                             <i class="fas fa-download"></i>
                                         </a>
                                     </td>

@@ -11,7 +11,7 @@
                 </ul>
             </div>
             <div class="col-auto">
-                <a href="<?= BASE_URL ?>/admin/accounting/add_expenses" class="btn btn-danger btn-sm"><i class="fas fa-plus me-1"></i>Add Expense</a>
+                <a href="<?= BASE_URL ?>/admin/accounting/expenses" class="btn btn-danger btn-sm"><i class="fas fa-plus me-1"></i>Add Expense</a>
             </div>
         </div>
     </div>

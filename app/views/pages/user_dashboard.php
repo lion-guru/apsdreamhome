@@ -240,7 +240,7 @@ $dashBookingCount = count($dashBookings);
                                 <td><?= date('M d, Y', strtotime($b['created_at'] ?? $b['booking_date'] ?? 'now')) ?></td>
                                 <td class="text-end">
                                     <?php if ($bStatus === 'pending' && $tokenRequired > $tokenPaid): ?>
-                                        <a href="<?= BASE_URL ?>/booking/<?= (int)$b['id'] ?>/pay" class="aps-cp-icon-btn" title="<?= __('dash_btn_pay_token', null, 'Pay Token') ?>" >
+                                        <a href="<?= BASE_URL ?>/user/bookings/<?= (int)$b['id'] ?>/pay-token" class="aps-cp-icon-btn" title="<?= __('dash_btn_pay_token', null, 'Pay Token') ?>" >
                                             <i class="fas fa-credit-card me-1"></i><?= __('dash_btn_pay_token', null, 'Pay Token') ?>
                                         </a>
                                     <?php endif; ?>
@@ -340,9 +340,9 @@ $dashBookingCount = count($dashBookings);
                                 <td class="text-end text-danger">₹<?= number_format((float)($inst['accrued_penalty'] ?? 0)) ?></td>
                                 <td><span class="badge bg-danger"><?= (int)($inst['days_overdue'] ?? 0) ?>d</span></td>
                                 <td>
-                                    <a href="<?= BASE_URL ?>/user/installments/<?= (int)($inst['id'] ?? 0) ?>/pay" class="btn btn-sm btn-success">
+                                    <span class="btn btn-sm btn-success disabled" title="Online installment payment is not available yet">
                                         <i class="fas fa-credit-card me-1"></i>Pay
-                                    </a>
+                                    </span>
                                 </td>
                             </tr>
                             <?php endforeach; ?>

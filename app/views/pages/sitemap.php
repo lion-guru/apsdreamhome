@@ -66,7 +66,6 @@
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/legal" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_legal_services') ?></a></li>
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/bank" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_bank_details') ?></a></li>
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/calc" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_emi_calculator') ?></a></li>
-                            <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/commission-calculator" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_commission_calculator') ?></a></li>
                         </ul>
                     </div>
                 </div>
@@ -84,7 +83,6 @@
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/register" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('nav_register') ?></a></li>
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/dashboard" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_user_dashboard') ?></a></li>
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/careers" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('nav_careers') ?></a></li>
-                            <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/mlm-opportunity" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_mlm_opportunity') ?></a></li>
                         </ul>
                     </div>
                 </div>
@@ -101,8 +99,7 @@
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/news" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_latest_news') ?></a></li>
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/gallery" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_project_gallery') ?></a></li>
                             <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/faq" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_help_faq') ?></a></li>
-                            <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/budhacity" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_budha_city') ?></a></li>
-                            <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/lucknow-project" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_lucknow_project') ?></a></li>
+                            <li class="list-group-item border-0"><a href="<?= BASE_URL ?>/projects/budha-city" class="text-decoration-none text-dark d-block py-1 hover-premium"><i class="fas fa-chevron-right small me-2 text-premium"></i> <?= __('sitemap_budha_city') ?></a></li>
                         </ul>
                     </div>
                 </div>

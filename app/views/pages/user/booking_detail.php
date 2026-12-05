@@ -290,9 +290,9 @@ $payPct = $totalVal > 0 ? round(($total_paid / $totalVal) * 100) : 0;
                         </td>
                         <td class="text-end">
                             <?php if (in_array($pStatus, ['pending', 'overdue', 'partial'], true)): ?>
-                                <a href="<?= BASE_URL ?>/user/installments/<?= (int)$p['id'] ?>/pay" class="btn btn-sm btn-success me-1" title="<?= __('user_booking_detail_pay_now', 'Pay Now') ?>">
+                                <span class="btn btn-sm btn-success me-1 disabled" title="<?= __('user_booking_detail_pay_now', 'Pay Now') ?>">
                                     <i class="fas fa-credit-card me-1"></i><?= __('user_booking_detail_pay', 'Pay') ?>
-                                </a>
+                                </span>
                                 <a href="<?= BASE_URL ?>/user/installments/<?= (int)$p['id'] ?>/demand-letter" class="aps-cp-icon-btn" title="<?= __('user_booking_detail_view_demand_letter', 'View Demand Letter') ?>" target="_blank">
                                     <i class="fas fa-file-pdf text-danger"></i>
                                 </a>
