@@ -958,8 +958,9 @@ class LeadController extends AdminController
         echo json_encode($result);
     }
 
-    public function uploadDocument($id) { $this->setFlash('info', 'Document upload feature available'); return $this->redirect("/admin/leads/$id"); }
+    public function uploadDocument($id) { $this->requireAdmin(); $this->setFlash('info', 'Document upload feature available'); return $this->redirect("/admin/leads/$id"); }
     public function deleteDocument($id) {
+        $this->requireAdmin();
         try {
             $docId = (int)($_POST['doc_id'] ?? ($_POST['document_id'] ?? 0));
             if ($docId <= 0) {
