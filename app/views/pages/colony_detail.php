@@ -315,6 +315,9 @@ if (preg_match('~!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)~i', $colony['map_link'
     $__mapSrc = 'https://maps.google.com/maps?q=' . urlencode($__mm[1] . ',' . $__mm[2]) . '&z=16&output=embed';
 } elseif (preg_match('~/place/[^/]+/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)~i', $colony['map_link'] ?? '', $__mm)) {
     $__mapSrc = 'https://maps.google.com/maps?q=' . urlencode($__mm[1] . ',' . $__mm[2]) . '&z=16&output=embed';
+} elseif (preg_match('~/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)~i', $colony['map_link'] ?? '', $__mm)) {
+    // View-center URL (google.com/maps/@lat,lng,<zoom>) — owner-pinned site point.
+    $__mapSrc = 'https://maps.google.com/maps?q=' . urlencode($__mm[1] . ',' . $__mm[2]) . '&z=16&output=embed';
 } elseif (preg_match('~maps\.google\.com/?\?q=([^&]+)~i', $colony['map_link'] ?? '', $__mm)) {
     $__mapSrc = 'https://maps.google.com/maps?q=' . urlencode($__mm[1]) . '&z=14&output=embed';
 } elseif (preg_match('~maps\.google\.com/maps\?q=~i', $colony['map_link'] ?? '') && stripos($colony['map_link'], 'output=embed') === false) {
@@ -327,6 +330,9 @@ if (preg_match('~!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)~i', $colony['map_link'
         <div class="rounded-4 overflow-hidden shadow">
             <iframe src="<?= $__mapSrc ?>" width="100%" height="400" allowfullscreen loading="lazy" title="Colony location map"></iframe>
         </div>
+        <?php if (!empty($colony['address'])): ?>
+            <p class="text-center text-muted mt-3 mb-0"><i class="fas fa-map-marker-alt me-1"></i><?= htmlspecialchars($colony['address']) ?></p>
+        <?php endif; ?>
     </div>
 </section>
 <?php endif; ?>
