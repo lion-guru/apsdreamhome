@@ -309,7 +309,13 @@ $apsYoutubeUrl = aps_youtube_embed((string)($colony['youtube_video_url'] ?? ''))
 // Normalize map_link for iframe embedding: Google refuses to frame maps.google.com/?q=... (X-Frame-Options).
 // Convert to the embeddable /maps?q=...&output=embed format; non-Google or already-embed URLs pass through.
 $__mapSrc = htmlspecialchars($colony['map_link'] ?? '');
-if (preg_match('~maps\.google\.com/?\?q=([^&]+)~i', $colony['map_link'] ?? '', $__mm)) {
+if (preg_match('~!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)~i', $colony['map_link'] ?? '', $__mm)) {
+    // Full Google Place URL (.../place/Name/@lat,lng/data=!...!3d<lat>!4d<lng>...):
+    // embed by the place's exact pin coordinates.
+    $__mapSrc = 'https://maps.google.com/maps?q=' . urlencode($__mm[1] . ',' . $__mm[2]) . '&z=16&output=embed';
+} elseif (preg_match('~/place/[^/]+/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)~i', $colony['map_link'] ?? '', $__mm)) {
+    $__mapSrc = 'https://maps.google.com/maps?q=' . urlencode($__mm[1] . ',' . $__mm[2]) . '&z=16&output=embed';
+} elseif (preg_match('~maps\.google\.com/?\?q=([^&]+)~i', $colony['map_link'] ?? '', $__mm)) {
     $__mapSrc = 'https://maps.google.com/maps?q=' . urlencode($__mm[1]) . '&z=14&output=embed';
 } elseif (preg_match('~maps\.google\.com/maps\?q=~i', $colony['map_link'] ?? '') && stripos($colony['map_link'], 'output=embed') === false) {
     $__mapSrc = htmlspecialchars($colony['map_link']) . '&output=embed';
