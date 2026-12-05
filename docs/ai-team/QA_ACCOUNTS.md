@@ -28,13 +28,15 @@ The `?test_login=` bypass is dev-only: disabled when `APP_ENV=production`
   id 4 Manager One, id 68 Employee (employee@apsdreamhome.com)
 - ids 121723–121727: CEO/CTO/CFO/COO/Director User (@apsdreamhome.com)
 
-## QA role accounts created 2026-12-05 (ids 129197–129248)
+## QA role accounts created 2026-12-05 (ids 129197–129272)
 
 One account per login-capable RBAC role that had none (42 roles) plus the three
 customer tiers (premium/verified/guest_customer, after appending them to the
-`users.role` ENUM). Emails: `<role with dots>@apsdreamhome.com`
-(e.g. `sales.manager@apsdreamhome.com`). Passwords are random-generated —
-reset via forgot-password before any real use.
+`users.role` ENUM) and the super_admin QA account (id 129272).
+Emails: `<role with dots>@apsdreamhome.com`
+(e.g. `sales.manager@apsdreamhome.com`). Passwords use the same standard QA
+password as the seeded accounts (see the PASSWORD CHECK section of
+`scripts/audit_roles.php`) — local/dev testing only, never production.
 
 Rule: when a real person joins a role, deactivate that role's QA account and
 create the person's own account. Never run two live accounts for one seat.

@@ -55,8 +55,9 @@ departments' pages. See `QA_ACCOUNTS.md` for account ids.
 - LAND has no RBAC head role; Land Director/Manager exist only as employee
   designations (`employee_land_manager`). Add a `land_manager` RBAC role only
   if Land gets its own admin surface.
-- `departments.head_user_id` is NULL for all rows — assign real heads as
-  people join; QA accounts (129197–129272) hold the seats meanwhile.
+- `departments.head_user_id` assigned 2026-12-05 to each department's QA head
+  account (see QA_ACCOUNTS.md); replace with the real person's user id as
+  people join.
 - Employee `department` strings are free text ("Finance", "Sales", …) and do
   not exactly match `departments.name` ("Investment & Finance"); the
   designation map table is the joining source of truth.
