@@ -41,6 +41,25 @@ class HRManagerController extends BaseController
             header('Location: ' . BASE_URL . '/employee/login');
             exit;
         }
+
+        // HR-only surface: any employee can sign in, but HR dashboards and
+        // payroll processing require an HR designation (admins keep access,
+        // consistent with AdminController::requireAdmin always passing them).
+        $role = $_SESSION['role'] ?? $_SESSION['admin_role'] ?? '';
+        if (!in_array($role, ['super_admin', 'admin'], true)) {
+            $emp = $this->db->fetchOne(
+                "SELECT designation, department FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
+                [$this->employeeId, $this->employeeId]
+            );
+            $isHR = $emp && (
+                ($emp['department'] ?? '') === 'HR'
+                || in_array($emp['designation'] ?? '', ['HR Manager', 'HR Director', 'HR Head', 'HR Executive', 'Senior HR Executive', 'HR Assistant', 'Recruiter', 'Payroll Executive'], true)
+            );
+            if (!$isHR) {
+                header('Location: ' . BASE_URL . '/employee/dashboard');
+                exit;
+            }
+        }
     }
 
     /**
