@@ -111,19 +111,19 @@ class RoleBasedDashboardController extends AdminController
             'cmo' => '/admin/dashboard/cmo',
             'chro' => '/admin/dashboard/chro',
             'sales_director' => '/admin/sales-dashboard',
-            'marketing_director' => '/admin/dashboard/marketing',
-            'construction_director' => '/admin/dashboard/operations',
+            'marketing_director' => '/admin/erp',
+            'construction_director' => '/admin/erp',
             'finance_director' => '/admin/finance',
             'hr_director' => '/admin/dashboard/hr',
             'department_manager' => '/admin/sales-dashboard',
-            'project_manager' => '/admin/dashboard/operations',
+            'project_manager' => '/admin/erp',
             'sales_manager' => '/admin/sales-dashboard',
             'hr_manager' => '/admin/dashboard/hr',
-            'marketing_manager' => '/admin/dashboard/marketing',
+            'marketing_manager' => '/admin/erp',
             'finance_manager' => '/admin/finance',
-            'property_manager' => '/admin/dashboard/operations',
-            'it_manager' => '/admin/dashboard/it',
-            'operations_manager' => '/admin/dashboard/operations',
+            'property_manager' => '/admin/erp',
+            'it_manager' => '/admin/erp',
+            'operations_manager' => '/admin/erp',
         ];
 
         if (isset($roleDashboardMap[$role])) {
@@ -329,11 +329,18 @@ class RoleBasedDashboardController extends AdminController
     // Role-specific dashboard methods
     public function agent()
     {
-        $this->getRoleDashboard('agent');
+        // MERGED: canonical agent dashboard is Admin\AgentDashboardController
+        // (/admin/agent-dashboard, view admin/dashboards/agent). The generic
+        // dashboard/agent_dashboard view was never built — redirect there.
+        header('Location: ' . BASE_URL . '/admin/agent-dashboard');
+        exit;
     }
     public function builder()
     {
-        $this->getRoleDashboard('builder');
+        // MERGED: canonical builder dashboard is Admin\BuilderDashboardController
+        // (/admin/builder-dashboard, view admin/dashboards/builder).
+        header('Location: ' . BASE_URL . '/admin/builder-dashboard');
+        exit;
     }
     public function ceo()
     {
@@ -468,7 +475,11 @@ class RoleBasedDashboardController extends AdminController
 
     public function director()
     {
-        $this->getRoleDashboard('director');
+        // MERGED: no dedicated director dashboard exists (generic
+        // dashboard/director_dashboard view was never built) — directors
+        // land on the consolidated ERP Overview, same as admin roles.
+        header('Location: ' . BASE_URL . '/admin/erp');
+        exit;
     }
     public function finance()
     {
@@ -487,17 +498,26 @@ class RoleBasedDashboardController extends AdminController
 
     public function it()
     {
-        $this->getRoleDashboard('it');
+        // MERGED: no dedicated IT dashboard exists (generic
+        // dashboard/it_dashboard view was never built) — ERP Overview.
+        header('Location: ' . BASE_URL . '/admin/erp');
+        exit;
     }
 
     public function marketing()
     {
-        $this->getRoleDashboard('marketing');
+        // MERGED: no dedicated marketing dashboard exists (generic
+        // dashboard/marketing_dashboard view was never built) — ERP Overview.
+        header('Location: ' . BASE_URL . '/admin/erp');
+        exit;
     }
 
     public function operations()
     {
-        $this->getRoleDashboard('operations');
+        // MERGED: no dedicated operations dashboard exists (generic
+        // dashboard/operations_dashboard view was never built) — ERP Overview.
+        header('Location: ' . BASE_URL . '/admin/erp');
+        exit;
     }
 
     public function sales()
@@ -512,7 +532,11 @@ class RoleBasedDashboardController extends AdminController
 
     public function superadmin()
     {
-        $this->getRoleDashboard('superadmin');
+        // MERGED: super admins land on the consolidated ERP Overview
+        // (same target index() uses); dashboard/superadmin_dashboard
+        // view was never built.
+        header('Location: ' . BASE_URL . '/admin/erp');
+        exit;
     }
 
     /**
