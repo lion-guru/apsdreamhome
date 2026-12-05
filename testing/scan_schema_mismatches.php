@@ -20,7 +20,9 @@
  *   1. a TABLE that the code names in FROM / JOIN / INTO / UPDATE but the
  *      schema does not have;
  *   2. a COLUMN listed in an `INSERT INTO t (c1, c2, ...)` that t does
- *      not have (the highest-confidence column signal there is).
+ *      not have (the highest-confidence column signal there is);
+ *   3. an RBAC login role (RBACManager ROLE_* constants) that has no
+ *      value in the users.role ENUM - accounts for it cannot be created.
  *
  * Usage:
  *   php testing/scan_schema_mismatches.php            # report + exit 1 on findings
@@ -95,6 +97,35 @@ foreach ($stmt as $row) {
 
 echo "schema: " . count($tables) . " tables, "
     . array_sum(array_map('count', $columns)) . " columns\n";
+
+// ---------------------------------------------------------------- RBAC guard
+// Every login-capable RBAC role constant must exist in the users.role
+// ENUM, otherwise no account can ever be created for that role
+// (silent schema drift: premium/verified/guest_customer were dispatched
+// on by AuthSessionTrait but missing from the ENUM, so enrolment
+// truncated at INSERT). Lead-stage pseudo-roles are not user accounts
+// and are excluded. This guard is never baseline-suppressed: a missing
+// ENUM value is always a NEW mismatch.
+$guardMissing = [];
+$rbacFile = $root . '/app/Http/Middleware/RBACManager.php';
+if (is_file($rbacFile) && isset($tables['users'])) {
+    $rbacSrc = file_get_contents($rbacFile);
+    if ($rbacSrc !== false && preg_match_all("/const\\s+ROLE_\\w+\\s*=\\s*'([^']+)'/", $rbacSrc, $rm)) {
+        $rbacRoles = array_unique(array_map('strtolower', $rm[1]));
+        $notAccountRoles = ['hot_lead' => true, 'warm_lead' => true, 'cold_lead' => true, 'guest' => true];
+        $enumStmt = $pdo->query("SHOW COLUMNS FROM users LIKE 'role'");
+        $enumRow = $enumStmt ? $enumStmt->fetch() : false;
+        if ($enumRow && preg_match_all("/'([^']+)'/", $enumRow['Type'], $em)) {
+            $enumValues = array_map('strtolower', $em[1]);
+            foreach ($rbacRoles as $r) {
+                if (!isset($notAccountRoles[$r]) && !in_array($r, $enumValues, true)) {
+                    $guardMissing[] = $r;
+                }
+            }
+            sort($guardMissing);
+        }
+    }
+}
 
 // ---------------------------------------------------------------- the code
 $appDir = $root . '/app';
@@ -282,6 +313,15 @@ foreach ($missingCols as $c => $sites) {
     }
 }
 
+echo "\n=== RBAC roles MISSING from users.role ENUM: " . count($guardMissing) . " ===\n";
+if (!$guardMissing) {
+    echo "  (none - every login role can be stored)\n";
+} else {
+    foreach ($guardMissing as $r) {
+        echo "  $r  (RBACManager ROLE constant with no users.role ENUM value - accounts for this role cannot be created)\n";
+    }
+}
+
 if ($writeBaseline && $writeBaselineFile !== null) {
     $out = [];
     $out[] = "# APS Dream Home - known schema mismatches (the RATCHET baseline)";
@@ -329,8 +369,9 @@ foreach ($missingCols as $c => $sites) {
     }
 }
 
-$total = count($missingTables) + count($missingCols);
-$new   = count($newTables) + count($newCols);
+$guardCount = count($guardMissing);
+$total = count($missingTables) + count($missingCols) + $guardCount;
+$new   = count($newTables) + count($newCols) + $guardCount;
 
 echo "\nTOTAL MISMATCHES: $total";
 if ($baselineFile !== null) {
