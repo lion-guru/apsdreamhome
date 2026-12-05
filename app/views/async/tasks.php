@@ -7,7 +7,7 @@ $filters = $filters ?? [];
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="mb-0"><i class="fas fa-list me-2"></i><?= htmlspecialchars($page_heading ?? '') ?></h2>
-        <a href="<?= BASE_URL ?>/async/create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Create Task</a>
+        <a href="<?= BASE_URL ?>/admin/async/create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Create Task</a>
     </div>
 
     <div class="card shadow mb-4">
@@ -51,7 +51,7 @@ $filters = $filters ?? [];
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary w-100 me-2"><i class="fas fa-filter me-2"></i>Filter</button>
-                    <a href="<?= BASE_URL ?>/async/tasks" class="btn btn-outline-secondary w-100">Clear</a>
+                    <a href="<?= BASE_URL ?>/admin/async/tasks" class="btn btn-outline-secondary w-100">Clear</a>
                 </div>
             </form>
         </div>
@@ -105,7 +105,7 @@ $filters = $filters ?? [];
                                 <td><?= (int)($task['retry_count'] ?? 0) ?>/<?= (int)($task['max_retries'] ?? 3) ?></td>
                                 <td><?= date('d M Y H:i', strtotime($task['created_at'] ?? 'now')) ?></td>
                                 <td>
-                                    <a href="<?= BASE_URL ?>/async/task/<?= $task['id'] ?>" class="btn btn-sm btn-outline-primary">View</a>
+                                    <a href="<?= BASE_URL ?>/admin/async/tasks" class="btn btn-sm btn-outline-primary">View</a>
                                 </td>
                             </tr>
                             <?php endforeach; ?>

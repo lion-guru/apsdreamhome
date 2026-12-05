@@ -14,7 +14,7 @@ $errors = $errors ?? [];
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="mb-0"><i class="fas fa-plus-circle me-2"></i><?= htmlspecialchars($page_heading ?? '') ?></h2>
-        <a href="<?= BASE_URL ?>/async/tasks" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Tasks</a>
+        <a href="<?= BASE_URL ?>/admin/async/tasks" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back to Tasks</a>
     </div>
 
     <?php if (!empty($errors)): ?>
@@ -32,7 +32,7 @@ $errors = $errors ?? [];
             <h6 class="m-0 font-weight-bold text-primary">Task Configuration</h6>
         </div>
         <div class="card-body">
-            <form method="POST" action="<?= BASE_URL ?>/async/task/create" id="taskForm">
+            <form method="POST" action="<?= BASE_URL ?>/admin/async/create" id="taskForm">
                 <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
 
                 <div class="row mb-3">
@@ -218,7 +218,7 @@ $errors = $errors ?? [];
 
                 <hr class="my-4">
                 <div class="d-flex justify-content-end gap-2">
-                    <a href="<?= BASE_URL ?>/async/tasks" class="btn btn-outline-secondary">Cancel</a>
+                    <a href="<?= BASE_URL ?>/admin/async/tasks" class="btn btn-outline-secondary">Cancel</a>
                     <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Create Task</button>
                 </div>
             </form>

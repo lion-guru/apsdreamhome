@@ -145,11 +145,11 @@ $error = $error ?? null;
                                 <td><?= date('d M Y H:i', strtotime($u['created_at'] ?? 'now')) ?></td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <a href="<?= BASE_URL ?>/admin/voice-uploads/show/<?= (int)$u['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                                        <a href="<?= BASE_URL ?>/admin/voice-uploads/<?= (int)$u['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                         <?php if ($u['status'] === 'pending'): ?>
-                                            <a href="<?= BASE_URL ?>/admin/voice-uploads/process/<?= (int)$u['id'] ?>" class="btn btn-outline-success" title="Mark Processed" onclick="return confirm('Mark this upload as processed?')"><i class="fas fa-check"></i></a>
+                                            <form method="post" action="<?= BASE_URL ?>/admin/voice-uploads/<?= (int)$u['id'] ?>/process" class="d-inline" onsubmit="return confirm('Mark this upload as processed?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-outline-success" title="Mark Processed"><i class="fas fa-check"></i></button></form>
                                         <?php endif; ?>
-                                        <a href="<?= BASE_URL ?>/admin/voice-uploads/delete/<?= (int)$u['id'] ?>" class="btn btn-outline-danger" title="Delete" onclick="return confirm('Delete this voice upload?')"><i class="fas fa-trash"></i></a>
+                                        <form method="post" action="<?= BASE_URL ?>/admin/voice-uploads/<?= (int)$u['id'] ?>/delete" class="d-inline" onsubmit="return confirm('Delete this voice upload?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button></form>
                                     </div>
                                 </td>
                             </tr>

@@ -14,12 +14,12 @@ $total_pages = $total_pages ?? 1;
         </div>
         <div class="col-auto">
             <div class="btn-group" role="group">
-                <a href="<?= BASE_URL ?>/admin/ai/document-extraction" class="btn btn-outline-primary">
+                <a href="<?= BASE_URL ?>/admin/tools/document-extraction" class="btn btn-outline-primary">
                     <i class="fas fa-upload me-1"></i>New Extraction
                 </a>
-                <a href="<?= BASE_URL ?>/admin/ai/templates" class="btn btn-outline-secondary">
+                <span class="btn btn-outline-secondary disabled" title="Extraction templates are not available yet">
                     <i class="fas fa-list me-1"></i>Templates
-                </a>
+                </span>
             </div>
         </div>
     </div>
@@ -209,9 +209,9 @@ $total_pages = $total_pages ?? 1;
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <a href="<?= BASE_URL ?>/admin/ai/document-extraction/<?= $job['id'] ?>" class="btn btn-outline-primary" title="Review">
+                                        <span class="btn btn-outline-primary disabled" title="Job review is not available yet">
                                             <i class="fas fa-eye"></i>
-                                        </a>
+                                        </span>
                                         <?php if (($job['status'] ?? '') === 'completed'): ?>
                                             <button type="button" class="btn btn-outline-success" onclick="reviewJob(<?= $job['id'] ?>, 'approve')" title="Approve">
                                                 <i class="fas fa-check"></i>

@@ -14,7 +14,7 @@ $page_description = 'Manage marketing strategies and campaigns';
             <h1 class="h3 mb-0"><i class="fas fa-bullhorn me-2"></i>Marketing Strategies</h1>
             <p class="text-muted mb-0">Manage marketing strategies and campaigns</p>
         </div>
-        <a href="<?= BASE_URL ?>/admin/marketing/strategies/create" class="btn btn-primary">
+        <a href="<?= BASE_URL ?>/admin/marketing/manage/strategies/create" class="btn btn-primary">
             <i class="fas fa-plus me-1"></i>New Strategy
         </a>
     </div>
@@ -81,7 +81,7 @@ $page_description = 'Manage marketing strategies and campaigns';
                 <i class="fas fa-bullhorn fa-4x text-muted mb-3"></i>
                 <h5>No Strategies Found</h5>
                 <p class="text-muted mb-3">Create your first marketing strategy to get started.</p>
-                <a href="<?= BASE_URL ?>/admin/marketing/strategies/create" class="btn btn-primary">
+                <a href="<?= BASE_URL ?>/admin/marketing/manage/strategies/create" class="btn btn-primary">
                     <i class="fas fa-plus me-1"></i>New Strategy
                 </a>
             </div>
@@ -114,10 +114,10 @@ $page_description = 'Manage marketing strategies and campaigns';
                         </div>
                         <div class="card-footer bg-white border-0 pt-0">
                             <div class="d-flex gap-2">
-                                <a href="<?= BASE_URL ?>/admin/marketing/strategies/edit/<?= $s['id'] ?>" class="btn btn-sm btn-outline-primary">
+                                <a href="<?= BASE_URL ?>/admin/marketing/manage/strategies/edit/<?= $s['id'] ?>" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-edit me-1"></i>Edit
                                 </a>
-                                <form method="post" action="<?= BASE_URL ?>/admin/marketing/strategies/toggle/<?= $s['id'] ?>" class="d-inline">
+                                <form method="post" action="<?= BASE_URL ?>/admin/marketing/manage/strategies/toggle/<?= $s['id'] ?>" class="d-inline">
                                                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                     <button type="submit" class="btn btn-sm <?= ($s['active'] ?? 0) ? 'btn-outline-warning' : 'btn-outline-success' ?>">
                                         <i class="fas <?= ($s['active'] ?? 0) ? 'fa-pause' : 'fa-play' ?> me-1"></i>

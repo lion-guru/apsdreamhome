@@ -153,7 +153,7 @@ protected function pdo(): \PDO
             $this->setFlash('error', 'Failed to process voice upload');
         }
 
-        $this->redirect('/admin/voice-uploads/show/' . (int)$id);
+        $this->redirect('/admin/voice-uploads/' . (int)$id);
     }
 
     /**

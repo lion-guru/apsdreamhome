@@ -7,12 +7,12 @@ $task = $task ?? [];
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="mb-0"><i class="fas fa-info-circle me-2"></i><?= htmlspecialchars($page_heading ?? '') ?></h2>
         <div>
-            <a href="<?= BASE_URL ?>/async/tasks" class="btn btn-outline-secondary me-2"><i class="fas fa-arrow-left me-2"></i>Back to Tasks</a>
+            <a href="<?= BASE_URL ?>/admin/async/tasks" class="btn btn-outline-secondary me-2"><i class="fas fa-arrow-left me-2"></i>Back to Tasks</a>
             <?php if (($task['status'] ?? '') === 'pending' || ($task['status'] ?? '') === 'running'): ?>
-                <a href="<?= BASE_URL ?>/async/task/<?= $task['id'] ?>/cancel" class="btn btn-outline-danger me-2" onclick="return confirm('Cancel this task?')"><i class="fas fa-ban me-2"></i>Cancel</a>
+                <span class="btn btn-outline-danger me-2 disabled" title="Task cancellation is not available yet"><i class="fas fa-ban me-2"></i>Cancel</span>
             <?php endif; ?>
             <?php if (($task['status'] ?? '') === 'failed'): ?>
-                <a href="<?= BASE_URL ?>/async/task/<?= $task['id'] ?>/retry" class="btn btn-outline-warning me-2"><i class="fas fa-redo me-2"></i>Retry</a>
+                <span class="btn btn-outline-warning me-2 disabled" title="Task retry is not available yet"><i class="fas fa-redo me-2"></i>Retry</span>
             <?php endif; ?>
         </div>
     </div>

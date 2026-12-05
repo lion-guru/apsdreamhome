@@ -24,9 +24,9 @@ $avgRating = $total > 0 ? round($avgRating / $total, 1) : 0;
         </nav>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="<?= BASE_URL ?>/admin/blogs"               class="btn btn-outline-secondary btn-sm"><i class="fas fa-blog me-1"></i>Blog</a>
+        <a href="<?= BASE_URL ?>/admin/blog"               class="btn btn-outline-secondary btn-sm"><i class="fas fa-blog me-1"></i>Blog</a>
         <a href="<?= BASE_URL ?>/admin/gallery"              class="btn btn-outline-info btn-sm"><i class="fas fa-images me-1"></i>Gallery</a>
-        <a href="<?= BASE_URL ?>/admin/testimonials/create"  class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Testimonial</a>
+        <a href="<?= BASE_URL ?>/testimonials/submit"  class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Testimonial</a>
     </div>
 </div>
 
@@ -145,7 +145,7 @@ $avgRating = $total > 0 ? round($avgRating / $total, 1) : 0;
                         <td class="small text-muted"><?= !empty($t['created_at']) ? date('d M Y', strtotime($t['created_at'])) : '—' ?></td>
                         <td class="text-end pe-4">
                             <div class="btn-group btn-group-sm">
-                                <a href="<?= BASE_URL ?>/admin/testimonials/<?= e($t['id']) ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                                <a href="<?= BASE_URL ?>/admin/testimonials/show/<?= e($t['id']) ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                 <a href="<?= BASE_URL ?>/admin/testimonials/<?= e($t['id']) ?>/edit" class="btn btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
                                 <?php if (($t['status'] ?? '') === 'pending'): ?>
                                     <a href="<?= BASE_URL ?>/admin/testimonials/<?= e($t['id']) ?>/approve" class="btn btn-outline-success" title="Approve"><i class="fas fa-check"></i></a>

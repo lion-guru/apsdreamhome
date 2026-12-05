@@ -92,13 +92,13 @@ $page_title = $page_title ?? 'My Wallet';
                 <div class="card-body d-flex flex-column">
                     <h6 class="mb-3">Quick Actions</h6>
                     <?php if ($isActivated): ?>
-                        <a href="<?= $base ?>/agent/referrals" class="btn btn-outline-warning w-100 mb-2">
+                        <a href="<?= $base ?>/associate/referral" class="btn btn-outline-warning w-100 mb-2">
                             <i class="fas fa-share-alt me-2"></i>Refer & Earn
                         </a>
-                        <a href="<?= $base ?>/agent/wallet/transactions" class="btn btn-outline-secondary w-100 mb-2">
+                        <a href="<?= $base ?>/agent/wallet/my" class="btn btn-outline-secondary w-100 mb-2">
                             <i class="fas fa-history me-2"></i>Transactions
                         </a>
-                        <a href="<?= $base ?>/agent/emi-tracker" class="btn btn-outline-info w-100 mb-2">
+                        <a href="<?= $base ?>/associate/emi-tracker" class="btn btn-outline-info w-100 mb-2">
                             <i class="fas fa-credit-card me-2"></i>EMI Tracker
                         </a>
                     <?php else: ?>

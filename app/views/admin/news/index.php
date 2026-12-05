@@ -23,7 +23,7 @@ foreach ($newsList as $a) {
         </nav>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="<?= BASE_URL ?>/admin/blogs"       class="btn btn-outline-secondary btn-sm"><i class="fas fa-blog me-1"></i>Blog</a>
+        <a href="<?= BASE_URL ?>/admin/blog"       class="btn btn-outline-secondary btn-sm"><i class="fas fa-blog me-1"></i>Blog</a>
         <a href="<?= BASE_URL ?>/admin/gallery"      class="btn btn-outline-info btn-sm"><i class="fas fa-images me-1"></i>Gallery</a>
         <a href="<?= BASE_URL ?>/admin/news/create"  class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>New Article</a>
     </div>
@@ -158,7 +158,7 @@ foreach ($newsList as $a) {
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/news/<?= e($article['id']) ?>/edit" class="btn btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
                                     <a href="<?= BASE_URL ?>/admin/news/<?= e($article['id']) ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
-                                    <a href="<?= BASE_URL ?>/news/<?= htmlspecialchars($article['slug'] ?? $article['id']) ?>" class="btn btn-outline-info" title="Preview" target="_blank"><i class="fas fa-external-link-alt"></i></a>
+                                    <a href="<?= BASE_URL ?>/news/view/<?= (int)$article['id'] ?>" class="btn btn-outline-info" title="Preview" target="_blank"><i class="fas fa-external-link-alt"></i></a>
                                 </div>
                             </td>
                         </tr>
