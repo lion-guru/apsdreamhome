@@ -21,13 +21,15 @@ class HRController extends AdminController
     {
         $this->requireAdmin();
         try {
-            $totalEmployees = $this->db->fetch("SELECT COUNT(*) as c FROM employees WHERE status='active'")['c'] ?? 0;
-            $totalUsers = $this->db->fetch("SELECT COUNT(*) as c FROM users WHERE role='employee' AND status='active'")['c'] ?? 0;
-            $presentToday = $this->db->fetch("SELECT COUNT(*) as c FROM employee_attendance WHERE attendance_date=CURDATE() AND status='present'")['c'] ?? 0;
-            $onLeave = $this->db->fetch("SELECT COUNT(*) as c FROM employee_leaves WHERE CURDATE() BETWEEN start_date AND end_date AND status='approved'")['c'] ?? 0;
-            $pendingLeaves = $this->db->fetch("SELECT COUNT(*) as c FROM employee_leaves WHERE status='pending'")['c'] ?? 0;
+            $tid = (int)$this->tenantId();
+            $tp = $tid > 1 ? [$tid] : [];
+            $totalEmployees = $this->db->fetch("SELECT COUNT(*) as c FROM employees WHERE status='active'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tp)['c'] ?? 0;
+            $totalUsers = $this->db->fetch("SELECT COUNT(*) as c FROM users WHERE role='employee' AND status='active'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tp)['c'] ?? 0;
+            $presentToday = $this->db->fetch("SELECT COUNT(*) as c FROM employee_attendance WHERE attendance_date=CURDATE() AND status='present'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tp)['c'] ?? 0;
+            $onLeave = $this->db->fetch("SELECT COUNT(*) as c FROM employee_leaves WHERE CURDATE() BETWEEN start_date AND end_date AND status='approved'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tp)['c'] ?? 0;
+            $pendingLeaves = $this->db->fetch("SELECT COUNT(*) as c FROM employee_leaves WHERE status='pending'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tp)['c'] ?? 0;
             $attendanceRate = $totalEmployees > 0 ? round(($presentToday / $totalEmployees) * 100, 1) : 0;
-            $activeEmployees = $this->db->fetchAll("SELECT e.id, e.name, e.department, e.designation, e.status, u.email, u.phone FROM employees e JOIN users u ON e.user_id = u.id WHERE e.status='active' ORDER BY e.name LIMIT 5");
+            $activeEmployees = $this->db->fetchAll("SELECT e.id, e.name, e.department, e.designation, e.status, u.email, u.phone FROM employees e JOIN users u ON e.user_id = u.id WHERE e.status='active'" . ($tid > 1 ? " AND e.tenant_id = ?" : "") . " ORDER BY e.name LIMIT 5", $tp);
         } catch (\Throwable $e) {
             error_log("[HRController] " . __METHOD__ . "() exception: " . $e->getMessage());
 
@@ -60,13 +62,15 @@ class HRController extends AdminController
         $offset = ($page - 1) * $perPage;
         $where = "WHERE 1=1";
         $params = [];
+        $tid = (int)$this->tenantId();
+        if ($tid > 1) { $where .= " AND e.tenant_id = ?"; $params[] = $tid; }
         if ($search) { $where .= " AND (e.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)"; $s = "%$search%"; $params[] = $s; $params[] = $s; $params[] = $s; }
         if ($department) { $where .= " AND e.department=?"; $params[] = $department; }
         if ($status) { $where .= " AND e.status=?"; $params[] = $status; }
         try {
             $total = $this->db->fetch("SELECT COUNT(*) as c FROM employees e JOIN users u ON e.user_id=u.id $where", $params)['c'] ?? 0;
             $users = $this->db->fetchAll("SELECT e.*, u.email, u.phone FROM employees e JOIN users u ON e.user_id=u.id $where ORDER BY e.id DESC LIMIT $perPage OFFSET $offset", $params);
-            $departments = $this->db->fetchAll("SELECT DISTINCT department FROM employees WHERE department IS NOT NULL AND department!='' ORDER BY department");
+            $departments = $this->db->fetchAll("SELECT DISTINCT department FROM employees WHERE department IS NOT NULL AND department!=''" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY department", $tid > 1 ? [$tid] : []);
         } catch (\Throwable $e) {
             error_log("[HRController] " . __METHOD__ . "() exception: " . $e->getMessage());
 
@@ -143,7 +147,8 @@ class HRController extends AdminController
     {
         $this->requireAdmin();
         try {
-            $employee = $this->db->fetch("SELECT e.*, u.email, u.phone FROM employees e JOIN users u ON e.user_id = u.id WHERE e.id = ?", [$id]);
+            $tid = (int)$this->tenantId();
+            $employee = $this->db->fetch("SELECT e.*, u.email, u.phone FROM employees e JOIN users u ON e.user_id = u.id WHERE e.id = ?" . ($tid > 1 ? " AND e.tenant_id = ?" : ""), $tid > 1 ? [$id, $tid] : [$id]);
             if (!$employee) { $this->setFlash('error', 'Employee not found'); header('Location: ' . BASE_URL . '/admin/hr/users'); exit; }
         } catch (\Throwable $e) {
             error_log("[HRController] " . __METHOD__ . "() exception: " . $e->getMessage());
