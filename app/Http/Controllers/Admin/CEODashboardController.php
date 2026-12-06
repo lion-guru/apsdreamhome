@@ -26,9 +26,10 @@ class CEODashboardController extends AdminController
     public function index()
     {
         $this->requireAdmin();
+        $tid = (int)$this->tenantId();
 
-        // ── Dashboard cache (5 min TTL) ──
-        $cacheKey = 'ceo_dashboard';
+        // ── Dashboard cache (5 min TTL, tenant-scoped key) ──
+        $cacheKey = 'ceo_dashboard_' . $tid;
         $cached = $this->cacheService->get($cacheKey);
         if ($cached !== false && $cached !== null) {
             $this->data = $cached;
@@ -36,28 +37,38 @@ class CEODashboardController extends AdminController
         }
 
         try {
-            // Get overall business statistics
+            // Get overall business statistics (tenant-scoped).
+            // NOTE: properties.status enum is active/inactive/sold/rented/pending/draft —
+            // there is no 'available' value; 'active' listings are the available count.
             $business_stats = $this->db->fetchOne(
-                "SELECT 
+                "SELECT
                     COUNT(*) as total_properties,
                     COALESCE(SUM(price), 0) as total_property_value,
                     COUNT(CASE WHEN status = 'sold' THEN 1 END) as sold_properties,
-                    COUNT(CASE WHEN status = 'available' THEN 1 END) as available_properties
-                FROM properties"
+                    COUNT(CASE WHEN status = 'active' THEN 1 END) as available_properties
+                FROM properties WHERE tenant_id = ?",
+                [$tid]
             );
 
-            // Get revenue statistics
+            // Get revenue statistics. Collected revenue in this business model is
+            // booking_payment_schedules.paid_amount (the convention used by
+            // AdminMobile/CustomerPassbook/CRM "collected" figures); the payments
+            // gateway ledger holds no completed rows until a capture completes.
+            // Total Revenue = collected to date; Pending = outstanding scheduled dues.
+            // (Previously read legacy booking_payments last-30-days — always ₹0; D-036.)
             try {
                 $revenue_stats = $this->db->fetchOne(
-                    "SELECT 
-                        COALESCE(SUM(payment_amount), 0) as total_revenue,
-                        COUNT(*) as total_transactions,
-                        0 as pending_revenue,
-                        0 as pending_transactions
-                    FROM booking_payments
-                    WHERE payment_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
+                    "SELECT
+                        COALESCE(SUM(paid_amount), 0) as total_revenue,
+                        COUNT(CASE WHEN paid_amount > 0 THEN 1 END) as total_transactions,
+                        COALESCE(SUM(CASE WHEN status IN ('pending','overdue') THEN amount - paid_amount END), 0) as pending_revenue,
+                        COUNT(CASE WHEN status IN ('pending','overdue') THEN 1 END) as pending_transactions
+                    FROM booking_payment_schedules
+                    WHERE tenant_id = ?",
+                    [$tid]
                 );
             } catch (\Throwable $e) {
+                error_log('CEO revenue stats error: ' . $e->getMessage());
                 $revenue_stats = ['total_revenue' => 0, 'total_transactions' => 0, 'pending_revenue' => 0, 'pending_transactions' => 0];
             }
 
@@ -69,7 +80,8 @@ class CEODashboardController extends AdminController
                     COUNT(CASE WHEN role = 'associate' THEN 1 END) as associate_users,
                     COUNT(CASE WHEN role = 'customer' THEN 1 END) as customer_users,
                     COUNT(CASE WHEN status = 'active' THEN 1 END) as active_users
-                FROM users"
+                FROM users WHERE tenant_id = ?",
+                [$tid]
             );
 
             // Get commission statistics
@@ -79,20 +91,30 @@ class CEODashboardController extends AdminController
                     COUNT(*) as total_commission_transactions,
                     COALESCE(AVG(amount), 0) as avg_commission
                 FROM mlm_commission_ledger
-                WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
+                WHERE tenant_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
+                [$tid]
             );
 
             // Get top performers (gamification)
             $top_performers = [];
             try {
                 $svc = new \App\Services\GamificationService();
-                $top_associate = $svc->getTopAssociate();
-                $top_agent = $svc->getTopAgent();
-                $top_employee = $svc->getTopEmployee();
+                // Service rows carry total_points/current_level; the view reads name/level/metric.
+                $mapPerformer = static function ($row) {
+                    if (!$row) {
+                        return ['name' => 'N/A', 'level' => 'N/A', 'metric' => 'N/A'];
+                    }
+                    $levelName = \App\Services\GamificationService::LEVELS[(int)($row['current_level'] ?? 0)]['name'] ?? 'Newcomer';
+                    return [
+                        'name' => $row['name'] ?? 'N/A',
+                        'level' => $levelName,
+                        'metric' => number_format((float)($row['total_points'] ?? 0)) . ' pts',
+                    ];
+                };
                 $top_performers = [
-                    'associate' => $top_associate,
-                    'agent' => $top_agent,
-                    'employee' => $top_employee
+                    'associate' => $mapPerformer($svc->getTopAssociate()),
+                    'agent' => $mapPerformer($svc->getTopAgent()),
+                    'employee' => $mapPerformer($svc->getTopEmployee())
                 ];
             } catch (\Throwable $e) {
                 error_log('Top performers error: ' . $e->getMessage());
@@ -141,14 +163,16 @@ class CEODashboardController extends AdminController
         header('Content-Type: application/json');
         try {
             $analytics = $this->db->fetchAll(
-                "SELECT 
-                    DATE(payment_date) as date,
-                    SUM(payment_amount) as daily_revenue,
+                "SELECT
+                    DATE(paid_date) as date,
+                    SUM(paid_amount) as daily_revenue,
                     COUNT(*) as daily_transactions
-                FROM booking_payments
-                WHERE payment_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-                GROUP BY DATE(payment_date)
-                ORDER BY date DESC"
+                FROM booking_payment_schedules
+                WHERE tenant_id = ? AND paid_amount > 0
+                  AND paid_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                GROUP BY DATE(paid_date)
+                ORDER BY date DESC",
+                [(int)$this->tenantId()]
             );
         } catch (\Throwable $e) {
             $analytics = [];
@@ -222,8 +246,10 @@ class CEODashboardController extends AdminController
                 FROM users u
                 LEFT JOIN commissions c ON u.id = c.user_id 
                     AND c.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                WHERE u.tenant_id = ?
                 GROUP BY u.role
-                ORDER BY user_count DESC"
+                ORDER BY user_count DESC",
+                [(int)$this->tenantId()]
             );
         } catch (\Throwable $e) {
             $performance = [];
