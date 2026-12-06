@@ -1244,7 +1244,7 @@ class CampaignService
 
     private function updateCampaignStatus($campaignId, $status, $deliveredCount = 0)
     {
-        $stmt = $this->pdo->prepare("UPDATE marketing_campaigns SET status = ?, total_sent = ?, updated_at = NOW() WHERE id = ?" . $this->tenantWhere());
+        $stmt = $this->pdo->prepare("UPDATE marketing_campaigns SET status = ?, sent_count = ?, updated_at = NOW() WHERE id = ?" . $this->tenantWhere());
         $params = [$status, $deliveredCount, $campaignId];
         if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
@@ -1436,9 +1436,8 @@ class CampaignService
         $stmt->execute($params);
         $lead = $stmt->fetch();
         if (!$lead) return null;
-        $analytics = $this->pdo->prepare("SELECT * FROM marketing_analytics WHERE lead_id = ? ORDER BY created_at DESC LIMIT 10");
-        $analytics->execute([$leadId]);
-        $lead['analytics'] = $analytics->fetchAll();
+        // marketing_analytics is a shell table (no lead_id column) — per-lead events unavailable.
+        $lead['analytics'] = [];
         return $lead;
     }
 
@@ -1501,13 +1500,7 @@ class CampaignService
 
     private function calculateEngagementScore(int $leadId): int
     {
-        $stmt = $this->pdo->prepare("SELECT COUNT(*) as engagement_count FROM marketing_analytics WHERE lead_id = ?");
-        $stmt->execute([$leadId]);
-        $count = (int)($stmt->fetchColumn() ?? 0);
-        if ($count >= 10) return 20;
-        if ($count >= 5) return 15;
-        if ($count >= 2) return 10;
-        if ($count >= 1) return 5;
+        // marketing_analytics is a shell table (no lead_id/event columns) — engagement unavailable.
         return 0;
     }
 
@@ -1670,8 +1663,9 @@ class CampaignService
     private function getTopCampaigns(): array
     {
         try {
-            $stmt = $this->pdo->prepare("SELECT name, sent_count, opened_count, clicked_count, converted_count
-                FROM marketing_campaigns WHERE status = 'completed' ORDER BY converted_count DESC LIMIT 5");
+            // marketing_campaigns has no converted_count column — conversions are not tracked; rank by clicks.
+            $stmt = $this->pdo->prepare("SELECT name, sent_count, opened_count, clicked_count, 0 AS converted_count
+                FROM marketing_campaigns WHERE status = 'completed' ORDER BY clicked_count DESC LIMIT 5");
             $stmt->execute();
             return $stmt->fetchAll();
         } catch (\Throwable $e) {
@@ -1698,13 +1692,8 @@ class CampaignService
 
     private function getRecentActivity(): array
     {
-        $stmt = $this->pdo->prepare("
-            SELECT ma.*, CONCAT_WS(' ', ml.first_name, ml.last_name) AS name, ml.email
-            FROM marketing_analytics ma
-            LEFT JOIN marketing_leads ml ON ma.lead_id = ml.id
-            ORDER BY ma.created_at DESC LIMIT 10");
-        $stmt->execute();
-        return $stmt->fetchAll();
+        // marketing_analytics is a shell table (no lead_id/event columns) — activity feed unavailable.
+        return [];
     }
 
     // ========================================================================

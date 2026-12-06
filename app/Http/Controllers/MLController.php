@@ -180,12 +180,13 @@ class MLController extends BaseController
             );
 
             // Get user preferences
-            $preferences = $this->db->fetch(
-                "SELECT preferred_city, budget_min, budget_max, property_type 
-                 FROM user_preferences 
-                 WHERE user_id = ?",
+            $prefRows = $this->db->fetchAll(
+                "SELECT preference_key, preference_value FROM user_preferences WHERE user_id = ?",
                 [$userId]
             );
+            $preferences = [];
+            foreach ($prefRows as $pr) { $preferences[$pr['preference_key']] = $pr['preference_value']; }
+            $preferences = $preferences ?: null;
 
             echo json_encode([
                 "success" => true,

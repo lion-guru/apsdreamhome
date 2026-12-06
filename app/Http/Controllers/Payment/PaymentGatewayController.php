@@ -412,7 +412,7 @@ class PaymentGatewayController extends BaseController
             }
 
             // Get MLM level structure - select only needed columns for performance
-            $level_query = "SELECT id, level_number, commission_percentage FROM associate_levels ORDER BY level_number";
+            $level_query = "SELECT id, min_gbv AS level_number, commission_rate AS commission_percentage FROM associate_levels ORDER BY min_gbv";
             $levels = $this->db->query($level_query)->fetchAll(PDO::FETCH_ASSOC);
 
             $associate_id = $plot_data['associate_id'];
@@ -932,7 +932,7 @@ class PaymentGatewayController extends BaseController
                 UPDATE payment_transactions 
                 SET payment_status = :status, 
                     gateway_response = :response,
-                    payment_date = NOW()
+                    updated_at = NOW()
                 WHERE transaction_id = :transaction_id
             ");
             $stmt->execute([
@@ -953,7 +953,7 @@ class PaymentGatewayController extends BaseController
         if (!$this->db) return;
 
         try {
-            $stmt = $this->db->prepare("SELECT plot_id FROM payment_transactions WHERE transaction_id = ?");
+            $stmt = $this->db->prepare("SELECT b.plot_id FROM payment_transactions pt JOIN bookings b ON b.id = pt.booking_id WHERE pt.transaction_id = ?");
             $stmt->execute([$transactionId]);
             $payment = $stmt->fetch(PDO::FETCH_ASSOC);
             

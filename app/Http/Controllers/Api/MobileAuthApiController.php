@@ -496,7 +496,7 @@ class MobileAuthApiController extends BaseController
 
             // Fetch user with employee_id from employees table via LEFT JOIN
             $user = $db->fetchOne(
-                "SELECT u.id, u.email, u.phone, u.name, u.role, u.status, u.customer_id, u.associate_id, u.agent_id, u.farmer_id,
+                "SELECT u.id, u.email, u.phone, u.name, u.role, u.status, u.customer_id, (SELECT id FROM associates WHERE user_id = u.id AND tenant_id = u.tenant_id) AS associate_id, NULL AS agent_id, NULL AS farmer_id,
                         e.id as employee_id
                  FROM users u
                  LEFT JOIN employees e ON e.user_id = u.id AND e.tenant_id = u.tenant_id

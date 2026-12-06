@@ -1729,7 +1729,7 @@ class LeadService
     private function getSetting(string $key, string $default, int $tid): string
     {
         try {
-            $row = $this->db->fetch("SELECT setting_value FROM service_configs WHERE setting_key = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$key, $tid] : [$key]);
+            $row = $this->db->fetch("SELECT config_value AS setting_value FROM service_configs WHERE config_key = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [$key, $tid] : [$key]);
             return $row ? $row['setting_value'] : $default;
         } catch (\Throwable) {
             return $default;

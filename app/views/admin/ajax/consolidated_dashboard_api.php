@@ -377,7 +377,7 @@ function globalSearch($db, $currentRole)
 
     // Search in users - Restricted to superadmin/manager
     if (in_array($currentRole, ['superadmin', 'manager'])) {
-        $rows = $db->fetchAll("SELECT u.id as id, u.name as name, u.email as email, u.role as role, COALESCE(a.status, 'active') as status FROM users u LEFT JOIN users a ON u.id = a.user_id WHERE u.name LIKE :search OR u.email LIKE :search OR u.role LIKE :search LIMIT 5", ['search' => $searchTerm]);
+        $rows = $db->fetchAll("SELECT u.id as id, u.name as name, u.email as email, u.role as role, u.status as status FROM users u WHERE u.name LIKE :search OR u.email LIKE :search OR u.role LIKE :search LIMIT 5", ['search' => $searchTerm]);
 
         foreach ($rows as $row) {
             $results[] = [

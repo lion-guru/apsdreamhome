@@ -290,10 +290,10 @@ class BankImportService
 
             // Search payment_transactions (our internal records)
             $stmt = $pdo->prepare("
-                SELECT id, amount, transaction_date, type
+                SELECT id, amount, created_at AS transaction_date, payment_method AS type
                 FROM payment_transactions
                 WHERE ABS(amount - ?) < 0.01
-                  AND ABS(DATEDIFF(transaction_date, ?)) <= 3
+                  AND ABS(DATEDIFF(created_at, ?)) <= 3
                 LIMIT 1
             ");
             $stmt->execute([$amount, $bankDate]);
@@ -305,7 +305,7 @@ class BankImportService
 
             // Also try daily_cash_book
             $stmt2 = $pdo->prepare("
-                SELECT id, amount, transaction_date, type
+                SELECT id, amount, transaction_date, transaction_type AS type
                 FROM daily_cash_book
                 WHERE ABS(amount - ?) < 0.01
                   AND ABS(DATEDIFF(transaction_date, ?)) <= 3
@@ -601,7 +601,7 @@ class BankImportService
             // Search payment_transactions
             $tid = $this->tenantId();
             $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
-            $sql = "SELECT id, amount, transaction_date, type, description
+            $sql = "SELECT id, amount, created_at AS transaction_date, payment_method AS type, refund_reason AS description
                     FROM payment_transactions
                     WHERE 1=1{$tidSql}";
             $params = [];
@@ -612,11 +612,11 @@ class BankImportService
                 $params[] = $amount;
             }
             if (!empty($query)) {
-                $sql .= " AND (description LIKE ? OR type LIKE ?)";
+                $sql .= " AND (refund_reason LIKE ? OR payment_method LIKE ?)";
                 $params[] = "%{$query}%";
                 $params[] = "%{$query}%";
             }
-            $sql .= " ORDER BY transaction_date DESC LIMIT 20";
+            $sql .= " ORDER BY created_at DESC LIMIT 20";
 
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);

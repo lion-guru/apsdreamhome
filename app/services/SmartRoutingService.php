@@ -53,12 +53,12 @@ class SmartRoutingService
         return $this->db->fetchAll("
             SELECT
                 u.id, u.name, u.email, u.phone, u.role,
-                COALESCE(ap.legacy_id, a.employee_id) AS employee_id, a.designation, a.department,
+                COALESCE(ap.legacy_id, a.user_id) AS employee_id, NULL AS designation, NULL AS department,
                 COALESCE(ap.max_leads_capacity, a.max_leads_capacity) AS max_leads_capacity,
                 COALESCE(ap.current_leads_count, a.current_leads_count) AS current_leads_count,
                 COALESCE(ap.specializations, a.specializations) AS specializations,
                 COALESCE(ap.preferred_locations, a.preferred_locations) AS preferred_locations,
-                a.preferred_budget_range,
+                CONCAT(a.preferred_budget_min, '-', a.preferred_budget_max) AS preferred_budget_range,
                 COALESCE(ap.performance_score, a.performance_score) AS performance_score,
                 COALESCE(ap.response_time_avg_hours, a.response_time_avg_hours) AS response_time_avg_hours
             FROM users u
