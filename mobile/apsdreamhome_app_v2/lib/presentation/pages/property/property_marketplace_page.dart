@@ -588,17 +588,23 @@ class _PropertyMarketplacePageState
   }
 
   Widget _buildOwnerListingCard(PropertyListing p) {
-    return InkWell(
-      onTap: () => context.push('/owner-property/${p.id}'),
+    // Material ancestor inside the shell keep-alive boundary: InkWell
+    // throws "No Material widget found" when Material exists only above
+    // the IndexedStack lookup boundary (observed on device, 2026-12-07).
+    return Material(
+      color: const Color(0xFFFFFDF8),
       borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: 190,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFDF8),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFFDE68A)),
-        ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/owner-property/${p.id}'),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: 190,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFFDE68A)),
+          ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -675,7 +681,8 @@ class _PropertyMarketplacePageState
                 ),
               ],
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
