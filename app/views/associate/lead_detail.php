@@ -506,47 +506,32 @@ $today = date('Y-m-d');
             $scoreBreakdown = $scoringService->calculateScore($lead['id']);
         } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
         ?>
-        <?php if ($scoreBreakdown): ?>
+        <?php if ($scoreBreakdown && ($scoreBreakdown['success'] ?? false)): ?>
+            <?php $bdTotal = (int)($scoreBreakdown['score'] ?? 0); $bdTier = (string)($scoreBreakdown['tier'] ?? ''); ?>
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="fw-semibold text-muted small"><?= __('assoc_lead_total_score', [], 'Total Score') ?></span>
-                    <span class="fw-bold text-dark"><?= $scoreBreakdown['total'] ?>/100</span>
+                    <span class="fw-bold text-dark"><?= $bdTotal ?>/100</span>
                 </div>
                 <div class="score-bar mb-3" style="height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
-                    <div class="score-fill" style="width: <?= min(100, max(0, $scoreBreakdown['total'])) ?>%; height: 100%; background: #0d9488; border-radius: 4px;"></div>
+                    <div class="score-fill" style="width: <?= min(100, max(0, $bdTotal)) ?>%; height: 100%; background: #0d9488; border-radius: 4px;"></div>
                 </div>
             </div>
             <div class="row g-2 mb-3">
+                <?php foreach (($scoreBreakdown['factors'] ?? []) as $fname => $fval): ?>
                 <div class="col-6">
                     <div class="border rounded p-2 text-center bg-light">
-                        <div class="small text-muted mb-1"><?= __('assoc_lead_demographics', [], 'Demographics') ?></div>
-                        <div class="fw-bold text-dark"><?= $scoreBreakdown['demographics'] ?>/40</div>
+                        <div class="small text-muted mb-1"><?= htmlspecialchars(ucfirst(str_replace('_', ' ', (string)$fname))) ?><?php if (isset($scoreBreakdown['weights'][$fname])): ?> (<?= (int)round((float)$scoreBreakdown['weights'][$fname] * 100) ?>%)<?php endif; ?></div>
+                        <div class="fw-bold text-dark"><?= (int)round((float)$fval) ?>/100</div>
                     </div>
                 </div>
-                <div class="col-6">
-                    <div class="border rounded p-2 text-center bg-light">
-                        <div class="small text-muted mb-1"><?= __('assoc_lead_engagement', [], 'Engagement') ?></div>
-                        <div class="fw-bold text-dark"><?= $scoreBreakdown['engagement'] ?>/40</div>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="border rounded p-2 text-center bg-light">
-                        <div class="small text-muted mb-1"><?= __('assoc_lead_behavior', [], 'Behavior') ?></div>
-                        <div class="fw-bold text-dark"><?= $scoreBreakdown['behavior'] ?>/40</div>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="border rounded p-2 text-center bg-light">
-                        <div class="small text-muted mb-1"><?= __('assoc_lead_ai_analysis', [], 'AI Analysis') ?></div>
-                        <div class="fw-bold text-dark"><?= $scoreBreakdown['ai_analysis'] ?>/40</div>
-                    </div>
-                </div>
+                <?php endforeach; ?>
             </div>
             <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="badge bg-<?= $scoreBreakdown['rank'] === 'hot' || $scoreBreakdown['rank'] === 'hot_plus' ? 'danger' : ($scoreBreakdown['rank'] === 'warm' ? 'warning' : 'secondary') ?>">
-                    <?= ucfirst(str_replace('_', ' ', $scoreBreakdown['rank'])) ?>
+                <span class="badge bg-<?= in_array($bdTier, ['hot', 'hot_plus'], true) ? 'danger' : ($bdTier === 'warm' ? 'warning' : 'secondary') ?>">
+                    <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $bdTier))) ?>
                 </span>
-                <?php if ($scoreBreakdown['is_hot']): ?>
+                <?php if (in_array($bdTier, ['hot', 'hot_plus'], true)): ?>
                     <span class="badge bg-danger"><i class="fas fa-fire me-1"></i><?= __('assoc_lead_hot_lead', [], 'Hot Lead') ?></span>
                 <?php endif; ?>
             </div>
