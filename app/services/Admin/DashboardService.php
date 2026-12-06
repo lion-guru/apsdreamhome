@@ -139,7 +139,7 @@ class DashboardService
         $stats['sold'] = (int)($result['sold'] ?? 0);
 
         // Properties by type
-        $types = $this->db->fetchAll("SELECT property_type, COUNT(*) as count FROM properties GROUP BY property_type");
+        $types = $this->db->fetchAll("SELECT type AS property_type, COUNT(*) as count FROM properties GROUP BY type");
         $stats['by_type'] = [];
         foreach ($types as $type) {
             $stats['by_type'][$type['property_type']] = (int)$type['count'];
@@ -208,7 +208,7 @@ class DashboardService
         $stats['last_month'] = (float)($result['last_month'] ?? 0);
 
         // Revenue by source
-        $sources = $this->db->fetchAll("SELECT payment_source, SUM(amount) as total FROM payments WHERE status = 'completed' GROUP BY payment_source");
+        $sources = $this->db->fetchAll("SELECT payment_method AS payment_source, SUM(amount) as total FROM payments WHERE status = 'completed' GROUP BY payment_method");
         $stats['by_source'] = [];
         foreach ($sources as $source) {
             $stats['by_source'][$source['payment_source']] = (float)$source['total'];
@@ -237,7 +237,7 @@ class DashboardService
         $stats['this_week'] = (int)($result['this_week'] ?? 0);
 
         // Activities by type
-        $types = $this->db->fetchAll("SELECT activity_type, COUNT(*) as count FROM activities GROUP BY activity_type LIMIT 10");
+        $types = $this->db->fetchAll("SELECT type AS activity_type, COUNT(*) as count FROM activities GROUP BY type LIMIT 10");
         $stats['by_type'] = [];
         foreach ($types as $type) {
             $stats['by_type'][$type['activity_type']] = (int)$type['count'];
@@ -315,10 +315,10 @@ class DashboardService
 
             return array_map(function($activity) {
                 return [
-                    'id' => $activity['id'],
-                    'type' => $activity['activity_type'],
+                    'id' => $activity['activity_id'] ?? ($activity['id'] ?? 0),
+                    'type' => $activity['type'] ?? ($activity['activity_type'] ?? ''),
                     'description' => $activity['description'],
-                    'user_id' => $activity['user_id'],
+                    'user_id' => $activity['created_by'] ?? ($activity['user_id'] ?? 0),
                     'created_at' => $activity['created_at']
                 ];
             }, $activities);

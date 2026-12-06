@@ -988,7 +988,7 @@ class ColonyPricingService
     {
         $tenantId = TenantContext::getId();
         return $this->tryFetchAll(
-            "SELECT cost_type, amount, description
+            "SELECT cost_type, amount, work_description AS description
              FROM colony_development_costs
              WHERE colony_id = :cid" . ($tenantId > 1 ? " AND tenant_id = :tid" : "") . "
              ORDER BY cost_type",

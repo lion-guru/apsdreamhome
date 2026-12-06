@@ -199,8 +199,8 @@ Language: Professional English with Hindi business terms where appropriate (e.g.
             ");
             
             $pending = $this->db->fetchOne("
-                SELECT COALESCE(SUM(total_amount - paid_amount), 0) as pending
-                FROM plot_bookings
+                SELECT COALESCE(SUM(total_amount - COALESCE(total_paid, 0)), 0) as pending
+                FROM bookings
                 WHERE status IN ('booked', 'pending')
             ")['pending'] ?? 0;
             
@@ -381,9 +381,8 @@ Language: Professional English with Hindi business terms where appropriate (e.g.
             $byStatus = $this->db->fetchAll("
                 SELECT verification_status, COUNT(*) as cnt FROM nri_investments GROUP BY verification_status
             ");
-            $totalValue = $this->db->fetchOne("
-                SELECT COALESCE(SUM(investment_amount), 0) as total FROM nri_investments
-            ")['total'] ?? 0;
+            // nri_investments has no amount column (verification docs only) — value unavailable.
+            $totalValue = 0;
             
             return [
                 'total_investments' => (int)$totalInvestments,

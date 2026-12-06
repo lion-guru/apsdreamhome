@@ -1489,8 +1489,8 @@ class LeadService
             $stats = $this->db->fetchOne("
                 SELECT
                     COUNT(*) as total_incomplete,
-                    COUNT(CASE WHEN follow_up_sent = 1 THEN 1 END) as follow_ups_sent,
-                    COUNT(CASE WHEN is_converted = 1 THEN 1 END) as converted
+                    0 as follow_ups_sent,
+                    COUNT(CASE WHEN completed = 1 THEN 1 END) as converted
                 FROM incomplete_registrations
                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
                 " . $this->tenantSql()

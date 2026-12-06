@@ -218,15 +218,16 @@ class EmployeeAttendance extends Model
     {
         $db = Database::getInstance();
         
-        $sql = "SELECT e.id, e.name, e.department_id, e.employee_code,
-                       a.check_in_time, a.check_out_time, a.status, a.work_hours
+        $sql = "SELECT e.id, e.name, emp.department AS department_id, emp.employee_code,
+                       a.check_in_time, a.check_out_time, a.status, a.hours_worked AS work_hours
                 FROM users e
-                LEFT JOIN employee_attendance a ON e.id = a.employee_id 
+                LEFT JOIN employees emp ON emp.user_id = e.id
+                LEFT JOIN employee_attendance a ON emp.id = a.employee_id
                     AND DATE(a.check_in_time) = CURDATE()
                 WHERE e.status = 'active'";
 
         if ($departmentId) {
-            $sql .= " AND e.department_id = " . (int)$departmentId;
+            $sql .= " AND emp.department = (SELECT name FROM departments WHERE id = " . (int)$departmentId . ")";
         }
 
         return $db->query($sql)->fetchAll(\PDO::FETCH_ASSOC);

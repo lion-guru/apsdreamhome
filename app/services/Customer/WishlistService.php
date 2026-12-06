@@ -147,10 +147,11 @@ $sql = "SELECT
     public function trackView(int $userId, int $propertyId): void
     {
 $tenantData = $this->tenantInsertData();
-        $columns = array_merge(['user_id', 'property_id', 'view_count'], array_keys($tenantData));
-        $values = array_merge([$userId, $propertyId, 1], array_values($tenantData));
+        // recently_viewed has no tenant_id column — user-scoped only.
+        $columns = ['user_id', 'property_id', 'view_count'];
+        $values = [$userId, $propertyId, 1];
         $placeholders = implode(',', array_fill(0, count($values), '?'));
-        $sql = "INSERT INTO recently_viewed ({$columns}) 
+        $sql = "INSERT INTO recently_viewed (" . implode(',', $columns) . ") 
                 VALUES ({$placeholders})
                 ON DUPLICATE KEY UPDATE 
                 view_count = view_count + 1, last_viewed = NOW()";
@@ -168,12 +169,12 @@ $sql = "SELECT rv.*, p.*, pi.image_path as primary_image
             FROM recently_viewed rv
             JOIN properties p ON rv.property_id = p.id
             LEFT JOIN property_images pi ON p.id = pi.property_id AND pi.is_primary = 1
-            WHERE rv.user_id = ? AND rv.tenant_id = ? AND p.status = 'available'
+            WHERE rv.user_id = ? AND p.status = 'available'
             ORDER BY rv.last_viewed DESC
             LIMIT ?";
-         
+        
         $stmt = $this->database->prepare($sql);
-        $stmt->execute([$userId, $this->tenantId(), $limit]);
+        $stmt->execute([$userId, $limit]);
         
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
@@ -184,14 +185,14 @@ $sql = "SELECT rv.*, p.*, pi.image_path as primary_image
     public function createPriceAlert(int $userId, int $propertyId, float $targetPrice, string $type = 'below'): array
     {
         try {
-            $tenantData = $this->tenantInsertData();
-        $columns = array_merge(['user_id', 'property_id', 'target_price', 'alert_type'], array_keys($tenantData));
-        $values = array_merge([$userId, $propertyId, $targetPrice, $type], array_values($tenantData));
+            // price_alerts has no tenant_id column — user-scoped only.
+        $columns = ['user_id', 'property_id', 'target_price', 'alert_type'];
+        $values = [$userId, $propertyId, $targetPrice, $type];
         $placeholders = implode(',', array_fill(0, count($values), '?'));
-        $sql = "INSERT INTO price_alerts ({$columns}) VALUES ({$placeholders})";
+        $sql = "INSERT INTO price_alerts (" . implode(',', $columns) . ") VALUES ({$placeholders})";
             
             $stmt = $this->database->prepare($sql);
-            $stmt->execute([$userId, $propertyId, $targetPrice, $type]);
+            $stmt->execute($values);
             
             return [
                 'success' => true,
@@ -212,11 +213,11 @@ $sql = "SELECT pa.*, p.title, p.price as current_price, pi.image_path as primary
             FROM price_alerts pa
             JOIN properties p ON pa.property_id = p.id
             LEFT JOIN property_images pi ON p.id = pi.property_id AND pi.is_primary = 1
-            WHERE pa.user_id = ? AND pa.tenant_id = ? AND pa.is_active = 1
+            WHERE pa.user_id = ? AND pa.is_active = 1
             ORDER BY pa.created_at DESC";
-         
+        
         $stmt = $this->database->prepare($sql);
-        $stmt->execute([$userId, $this->tenantId()]);
+        $stmt->execute([$userId]);
         
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
@@ -232,21 +233,21 @@ $sql = "SELECT pa.*, p.title, p.price as current_price, pi.image_path as primary
 $sql = "SELECT pa.*, p.price as current_price
             FROM price_alerts pa
             JOIN properties p ON pa.property_id = p.id
-            WHERE pa.is_active = 1 AND pa.tenant_id = ? AND pa.triggered_at IS NULL
+            WHERE pa.is_active = 1 AND pa.triggered_at IS NULL
             AND (
                 (pa.alert_type = 'below' AND p.price <= pa.target_price)
                 OR (pa.alert_type = 'above' AND p.price >= pa.target_price)
             )";
          
         $stmt = $this->database->prepare($sql);
-        $stmt->execute([$this->tenantId()]);
+        $stmt->execute();
         $alerts = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         
         foreach ($alerts as $alert) {
             // Mark as triggered
-            $updateSql = "UPDATE price_alerts SET triggered_at = NOW() WHERE id = ? AND tenant_id = ?";
+            $updateSql = "UPDATE price_alerts SET triggered_at = NOW() WHERE id = ?";
             $updateStmt = $this->database->prepare($updateSql);
-            $updateStmt->execute([$alert['id'], $this->tenantId()]);
+            $updateStmt->execute([$alert['id']]);
             
             $triggered[] = [
                 'alert_id' => $alert['id'],
