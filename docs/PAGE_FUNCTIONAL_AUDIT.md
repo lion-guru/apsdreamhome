@@ -26,8 +26,8 @@ claim a page works without a needle/DB/HTTP check.
 | 2 | Sales & CRM (leads, bookings, visits) | ~70 | high | pending |
 | 3 | Finance & Collections (payments, EMI, tax, expenses) | 26 | **critical** | **done — `docs/PHASE3_FINANCE_AUDIT.md`** |
 | 4 | MLM Network & Team | ~45 | high | **done — `docs/PHASE4_MLM_AUDIT.md`** |
-| 5 | System & HR | ~55 | medium | pending |
-| 6 | Operations / AI / Reports | ~55 | medium | pending |
+| 5 | System & HR | ~55 | medium | **done — `docs/PHASE5_SYSTEM_HR_AUDIT.md`** |
+| 6 | Operations / AI / Reports | ~55 | medium | **done — `docs/PHASE6_OPERATIONS_AUDIT.md`** |
 
 ## Exit criteria per phase
 

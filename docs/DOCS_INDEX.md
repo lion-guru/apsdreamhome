@@ -27,6 +27,8 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | Page-wise audit — Phase 2 | [`PHASE2_SALES_CRM_AUDIT.md`](PHASE2_SALES_CRM_AUDIT.md) | Exists — Phase 2 Sales & CRM audit, 2026-12-06 — per-page load/render verdicts, re-verify before acting |
 | Page-wise audit — Phase 0 | [`PHASE0_EXECUTIVE_AUDIT.md`](PHASE0_EXECUTIVE_AUDIT.md) | Exists — Phase 0 Executive Overview & Dashboards audit, 2026-12-06 — per-page load/render verdicts, re-verify before acting |
 | Page-wise audit — Phase 4 | [`PHASE4_MLM_AUDIT.md`](PHASE4_MLM_AUDIT.md) | Exists — Phase 4 MLM Network & Team audit, 2026-12-06 — per-page load/render verdicts, re-verify before acting |
+| Page-wise audit — Phase 5 | [`PHASE5_SYSTEM_HR_AUDIT.md`](PHASE5_SYSTEM_HR_AUDIT.md) | Exists — Phase 5 System & HR audit, 2026-12-06 — per-page load/render verdicts, re-verify before acting |
+| Page-wise audit — Phase 6 | [`PHASE6_OPERATIONS_AUDIT.md`](PHASE6_OPERATIONS_AUDIT.md) | Exists — Phase 6 Operations & SaaS audit, 2026-12-06 — per-page load/render verdicts, re-verify before acting |
 | `DEPLOYMENT.md` | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Exists — canonical deploy guide; Appendix F = manual, owner-gated production path (owner sends you here from `OWNER_DECISION_TRACKER.md` item 6 / `AGENTS.md` item 6); Appendix C = security checklist |
 | `OWNER_RUNBOOK.md` | [`OWNER_RUNBOOK.md`](OWNER_RUNBOOK.md) | Exists — owner one-pager; measured state as of 2026-12-02 (point-in-time, re-measure before quoting) |
 | `PLAY_CONSOLE_UPLOAD.md` | [`PLAY_CONSOLE_UPLOAD.md`](PLAY_CONSOLE_UPLOAD.md) | Exists — AAB upload runbook; local state verified 2026-11-28; owner steps marked |

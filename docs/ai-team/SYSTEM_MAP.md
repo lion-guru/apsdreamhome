@@ -88,6 +88,8 @@
 - 2026-12-06 addendum: Phase 2 Sales & CRM audit — `docs/PHASE2_SALES_CRM_AUDIT.md` (2026-12-06 — per-page load/render verdicts, re-verify before acting); registered in `docs/DOCS_INDEX.md` / `docs/DOC_STATUS.md` (task A38).
 - 2026-12-06 addendum: Phase 0 Executive Overview & Dashboards audit — `docs/PHASE0_EXECUTIVE_AUDIT.md` (2026-12-06 — per-page load/render verdicts, re-verify before acting); registered in `docs/DOCS_INDEX.md` / `docs/DOC_STATUS.md`.
 - 2026-12-06 addendum: Phase 4 MLM Network & Team audit — `docs/PHASE4_MLM_AUDIT.md` (2026-12-06 — per-page load/render verdicts, re-verify before acting); registered in `docs/DOCS_INDEX.md` / `docs/DOC_STATUS.md`.
+- 2026-12-06 addendum: Phase 5 System & HR audit — `docs/PHASE5_SYSTEM_HR_AUDIT.md` (2026-12-06 — per-page load/render verdicts, re-verify before acting); registered in `docs/DOCS_INDEX.md` / `docs/DOC_STATUS.md`.
+- 2026-12-06 addendum: Phase 6 Operations & SaaS audit — `docs/PHASE6_OPERATIONS_AUDIT.md` (2026-12-06 — per-page load/render verdicts, re-verify before acting); registered in `docs/DOCS_INDEX.md` / `docs/DOC_STATUS.md`.
 
 ## 9b. Scheduler
 - Automation `aut_23318852f001OQnEqc8xDiAUmH` runs `php scripts/agentic_loop.php` every 6 hours (Asia/Kolkata). One low-risk task per run; preflight/postflight gates; allowlist + rollback. No commits, DB writes, deploys or money paths.

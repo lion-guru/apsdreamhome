@@ -491,8 +491,11 @@ class OcrService
             $params[':doctype'] = $doctype;
         }
         if ($search !== '') {
-            $where[] = "(original_name LIKE :search OR file_name LIKE :search)";
+            // Distinct placeholders: PDO native prepares reject a repeated
+            // named placeholder (HY093) within one statement.
+            $where[] = "(original_name LIKE :search OR file_name LIKE :search2)";
             $params[':search'] = '%' . $search . '%';
+            $params[':search2'] = '%' . $search . '%';
         }
 
         $whereSQL = implode(' AND ', $where);

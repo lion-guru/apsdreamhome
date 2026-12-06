@@ -23,8 +23,8 @@ class HRMController extends AdminController
     public function performance()      { $this->hr('/performance'); }
     public function recruitment()      { $this->hr('/users/create'); }
     public function jobs()             { $this->hr('/settings'); }
-    public function departments()      { $this->hr('/settings'); }
-    public function designations()     { $this->hr('/settings'); }
+    public function departments()      { $this->requireAdmin(); $this->redirect('/admin/departments'); }
+    public function designations()     { $this->requireAdmin(); $this->redirect('/admin/designations'); }
     public function settings()         { $this->hr('/settings'); }
     public function applicants()       { $this->hr('/users'); }
     public function documents()        { $this->hr('/documents'); }
