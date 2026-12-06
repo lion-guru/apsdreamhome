@@ -196,7 +196,7 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: () => context.go('/careers/apply/${widget.id}'),
+                      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Online applications are not available yet'))),
                       icon: const Icon(Icons.send, size: 18),
                       label: const Text('Apply Now'),
                       style: ElevatedButton.styleFrom(
@@ -306,7 +306,7 @@ class _CareerDetailPageState extends ConsumerState<CareerDetailPage> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        onPressed: () => context.go('/careers/apply/${widget.id}'),
+                        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Online applications are not available yet'))),
                         icon: const Icon(Icons.send, size: 20),
                         label: const Text(
                           'Apply Now',

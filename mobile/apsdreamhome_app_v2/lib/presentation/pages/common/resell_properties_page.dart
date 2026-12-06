@@ -197,7 +197,7 @@ const SizedBox(height: 16),
             ),
 const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: () => context.push('/resell-properties/submit'),
+              onPressed: () => context.push('/resell-properties'),
               icon: const Icon(Icons.add_circle),
               label: const Text('List Your Property'),
               style: ElevatedButton.styleFrom(
@@ -398,7 +398,8 @@ const SizedBox(height: 24),
   }
 
   void _viewProperty(BuildContext context, Map<String, dynamic> property) {
-    final propertyId = property['id']?.toString() ?? '';
-    context.push('/resell-properties/$propertyId');
+    // No resell detail page exists yet; opening the list is the interim
+    // target (previously pushed an undefined route and errored).
+    context.push('/resell-properties');
   }
 }

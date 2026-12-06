@@ -203,7 +203,7 @@ class _CareersPageState extends ConsumerState<CareersPage> {
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton.icon(
-                    onPressed: () => context.go('/careers/apply/$id'),
+                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Online applications are not available yet'))),
                     icon: const Icon(Icons.send, size: 18),
                     label: const Text('Apply Now'),
                     style: ElevatedButton.styleFrom(

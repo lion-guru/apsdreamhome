@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -357,7 +357,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
         _buildActionTile(Icons.book_outlined, 'My\nBookings', AppTheme.primaryColor, () => context.push('/customer-bookings')),
         _buildActionTile(Icons.payment, 'Pay\nEMI', AppTheme.warningColor, () => context.push('/emi-schedule')),
         _buildActionTile(Icons.menu_book_rounded, 'Digital\nPassbook', AppTheme.goldColor, () => context.push('/customer-passbook')),
-        _buildActionTile(Icons.timeline_rounded, 'Milestone\nJourney', AppTheme.accentColor, () => context.push('/customer-journey/1')),
+        _buildActionTile(Icons.timeline_rounded, 'Milestone\nJourney', AppTheme.accentColor, () => context.push('/customer-bookings')),
         _buildActionTile(Icons.event_available_rounded, 'Registry\nAppointment', AppTheme.secondaryColor, () => context.push('/registry-appointments')),
         _buildActionTile(Icons.how_to_reg, 'SRO Registry\nDesk', Colors.teal, () => context.push('/registry-desk')),
         _buildActionTile(Icons.videocam_outlined, 'Site\nTimelapse', Colors.deepPurple, () => context.push('/colony-timelapse')),

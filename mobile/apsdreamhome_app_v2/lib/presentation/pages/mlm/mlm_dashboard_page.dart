@@ -56,7 +56,7 @@ class MLMDashboardPage extends ConsumerWidget {
 
               // Genealogy Tree Button
               ElevatedButton.icon(
-                onPressed: () => context.push('/mlm/genealogy'),
+                onPressed: () => context.push('/associate/genealogy'),
                 icon: const Icon(Icons.account_tree),
                 label: const Text('View Team Genealogy'),
                 style: ElevatedButton.styleFrom(
@@ -69,7 +69,7 @@ class MLMDashboardPage extends ConsumerWidget {
               const SizedBox(height: 12),
 
               OutlinedButton.icon(
-                onPressed: () => context.push('/mlm/incentives'),
+                onPressed: () => context.push('/incentive-dashboard'),
                 icon: const Icon(Icons.stars),
                 label: const Text('Monthly Rewards Dashboard'),
                 style: OutlinedButton.styleFrom(
@@ -82,7 +82,7 @@ class MLMDashboardPage extends ConsumerWidget {
               const SizedBox(height: 12),
 
               OutlinedButton.icon(
-                onPressed: () => context.push('/mlm/documents'),
+                onPressed: () => context.push('/associate-documents'),
                 icon: const Icon(Icons.folder_shared),
                 label: const Text('Digital Document Locker'),
                 style: OutlinedButton.styleFrom(
@@ -95,7 +95,7 @@ class MLMDashboardPage extends ConsumerWidget {
               const SizedBox(height: 12),
 
               OutlinedButton.icon(
-                onPressed: () => context.push('/mlm/site-visit'),
+                onPressed: () => context.push('/site-visit-tracker'),
                 icon: const Icon(Icons.map_outlined),
                 label: const Text('GPS Site Visit Tracker'),
                 style: OutlinedButton.styleFrom(
@@ -108,7 +108,7 @@ class MLMDashboardPage extends ConsumerWidget {
               const SizedBox(height: 12),
 
               OutlinedButton.icon(
-                onPressed: () => context.push('/mlm/auto-payout'),
+                onPressed: () => context.push('/associate/payout'),
                 icon: const Icon(Icons.payments_rounded),
                 label: const Text('Auto Payout Panel'),
                 style: OutlinedButton.styleFrom(

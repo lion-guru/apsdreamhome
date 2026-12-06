@@ -738,6 +738,11 @@ isDisclaimer ||
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: UserAgreementsPage()),
           ),
+          GoRoute(
+            path: '/user/agreements/:id',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: AgreementPage()),
+          ),
         ],
       ),
 

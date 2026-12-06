@@ -250,27 +250,27 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     switch (notification.type.toLowerCase()) {
       case 'booking':
         if (refId != null && refId.isNotEmpty) {
-          context.push('/bookings/$refId');
+          context.push('/customer-journey/$refId');
         } else {
-          context.push('/bookings');
+          context.push('/my-bookings');
         }
         break;
       case 'payment':
         if (refId != null && refId.isNotEmpty) {
-          context.push('/payments/$refId');
+          context.push('/payment-history');
         } else {
-          context.push('/payments');
+          context.push('/payment-history');
         }
         break;
       case 'lead':
         if (refId != null && refId.isNotEmpty) {
-          context.push('/leads/$refId');
+          context.push('/leads');
         } else {
           context.push('/leads');
         }
         break;
       case 'alert':
-        context.push('/alerts');
+        context.push('/notifications-center');
         break;
       case 'system':
       default:

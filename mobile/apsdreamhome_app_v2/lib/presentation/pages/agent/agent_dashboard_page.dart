@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../leads/lead_details_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -579,7 +580,7 @@ class AgentDashboardPage extends ConsumerWidget {
     final priorityIcon = _getPriorityIcon(lead.priority ?? 'medium');
 
     return AppWidgets.customCard(
-      onTap: () => context.push('/agent/leads/${lead.id}'),
+      onTap: () => showModalBottomSheet(context: context, isScrollControlled: true, builder: (_) => LeadDetailsSheet(lead: lead)),
       child: Row(
         children: [
           Container(

@@ -239,7 +239,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           title: const Text('Change Password'),
           subtitle: const Text('Update your account password'),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push('/change-password'),
+          onTap: () => context.push('/forgot-password'),
         ),
         const SizedBox(height: 8),
       ],
@@ -427,7 +427,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 value: _twoFactorEnabled,
                 onChanged: (val) {
                   if (val) {
-                    context.push('/user/two-factor');
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Two-factor authentication is not available yet')));
                   } else {
                     setState(() => _twoFactorEnabled = false);
                     _savePref('pref_two_factor', false);

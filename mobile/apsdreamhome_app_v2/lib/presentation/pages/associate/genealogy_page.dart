@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../data/repositories/mlm_repository.dart';
 import '../../widgets/app_widgets.dart';
@@ -106,7 +105,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
                     ),
                     const SizedBox(height: 24),
                     ElevatedButton(
-                      onPressed: () => context.push('/team/invite'),
+                      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Team invites are not available yet'))),
                       child: const Text('Invite Members'),
                     ),
                   ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../leads/lead_details_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -315,7 +316,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
-        onTap: () => context.push('/leads/${lead.id}'),
+        onTap: () => showModalBottomSheet(context: context, isScrollControlled: true, builder: (_) => LeadDetailsSheet(lead: lead)),
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -458,7 +459,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                         color: Colors.blue,
                       ),
                       IconButton(
-                        onPressed: () => context.push('/leads/${lead.id}/edit'),
+                        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lead editing is not available yet'))),
                         icon: const Icon(Icons.edit, size: 20),
                         color: Colors.orange,
                       ),

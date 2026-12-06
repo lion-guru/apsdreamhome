@@ -183,7 +183,7 @@ class _ComparePropertiesPageState extends ConsumerState<ComparePropertiesPage> {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.go('/');
+              context.go('/home');
             }
           },
         ),

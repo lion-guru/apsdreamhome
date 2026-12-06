@@ -245,7 +245,7 @@ class _PropertiesPageState extends ConsumerState<PropertiesPage> {
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
-        onTap: () => context.go('/properties/${property.id}'),
+        onTap: () => context.push('/property-detail/${property.id}'),
         borderRadius: BorderRadius.circular(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

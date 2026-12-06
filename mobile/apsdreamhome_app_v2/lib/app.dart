@@ -85,7 +85,7 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
                     const Positioned(
                       right: 16,
                       bottom: 148,
-                      child: AIChatbotWidget(isMini: true),
+                      child: Material(type: MaterialType.transparency, child: AIChatbotWidget(isMini: true)),
                     ),
                   ],
                 ),

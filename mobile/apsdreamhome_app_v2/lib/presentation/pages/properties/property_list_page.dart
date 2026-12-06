@@ -40,7 +40,7 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
         title: const Text('Properties'),
         actions: [
           IconButton(
-            onPressed: () => context.push('/properties/discover'),
+            onPressed: () => context.push('/swipe'),
             icon: const Icon(Icons.auto_awesome, color: Colors.amber),
             tooltip: 'Discover Mode (Swipe)',
           ),

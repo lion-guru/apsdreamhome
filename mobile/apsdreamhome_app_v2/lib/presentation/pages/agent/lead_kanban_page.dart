@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../leads/lead_details_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -335,7 +336,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
   }
 
   void _showLeadDetail(BuildContext context, LeadModel lead) {
-    context.push('/agent/leads/${lead.id}');
+    showModalBottomSheet(context: context, isScrollControlled: true, builder: (_) => LeadDetailsSheet(lead: lead));
   }
 
   void _showLeadActions(BuildContext context, LeadModel lead) {
@@ -350,7 +351,7 @@ class _LeadKanbanPageState extends ConsumerState<LeadKanbanPage>
               title: const Text('Edit Lead'),
               onTap: () {
                 Navigator.pop(context);
-                context.push('/agent/leads/${lead.id}/edit');
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lead editing is not available yet')));
               },
             ),
             ListTile(
