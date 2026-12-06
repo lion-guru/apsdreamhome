@@ -55,10 +55,10 @@ class ApiAuthMiddleware
 
         try {
             $stmt = $this->db->prepare("
-                SELECT t.user_id, u.role, u.tenant_id, t.expires_at 
+                SELECT t.user_id, u.role, u.tenant_id, t.expires_at
                 FROM api_tokens t
                 JOIN users u ON u.id = t.user_id
-                WHERE t.token = ? AND (t.expires_at IS NULL OR t.expires_at > NOW())
+                WHERE t.token = ? AND (t.expires_at IS NULL OR t.expires_at > NOW()) AND u.status = 'active'
             ");
         } catch (\Throwable $e) {
             // Gracefully handle dropped table ref
