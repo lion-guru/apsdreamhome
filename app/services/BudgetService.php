@@ -353,7 +353,7 @@ class BudgetService
                     COALESCE(SUM(b.remaining_amount), 0) as total_remaining
                 FROM departments d
                 LEFT JOIN budgets b ON b.department_id = d.id $where
-                WHERE d.status = 'active'
+                AND d.status = 'active'
                 GROUP BY d.id, d.name, d.code
                 ORDER BY d.name";
 

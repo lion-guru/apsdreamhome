@@ -193,8 +193,8 @@ class AssignmentApprovalService
                  LEFT JOIN users u_req ON u_req.id = laa.requested_by
                  LEFT JOIN users u_app ON u_app.id = laa.approved_by
                  WHERE 1=1" . $tidSql . "
-                 ORDER BY laa.created_at DESC LIMIT " . ($tid > 1 ? "?" : "") . " ",
-                $tid > 1 ? array_merge([$limit, $tid]) : [$limit]
+                 ORDER BY laa.created_at DESC LIMIT " . max(1, (int)$limit),
+                $tid > 1 ? [$tid] : []
             ) ?: [];
         } catch (\Throwable $e) {
             return [];

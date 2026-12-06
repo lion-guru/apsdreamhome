@@ -108,7 +108,7 @@ class LocalizationService
     {
         try {
             // Load from database
-            $sql = "SELECT key_name, value FROM translations WHERE locale = ?";
+            $sql = "SELECT translation_key AS key_name, translation_value AS value FROM translations WHERE language_code = ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$this->currentLocale]);
             

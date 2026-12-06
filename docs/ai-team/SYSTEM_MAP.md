@@ -81,6 +81,7 @@
 - Legal drafts: `docs/legal/` (8 drafts + index) — all marked DRAFT, owner/legal approval required.
 - Existing canonical docs (API.md, SECURITY.md, SRS_PART*.md, DEPLOYMENT.md, etc.) were NOT copied or overwritten.
 - 2026-12-05 addendum: page-wise audit programme — `docs/PAGE_FUNCTIONAL_AUDIT.md` (execution plan), `docs/PHASE1_INVENTORY_AUDIT.md` (Phase 1 Inventory & Projects, 28 pages), `docs/PHASE3_FINANCE_AUDIT.md` (Phase 3 Finance & Collections, 26 pages); registered in `docs/DOCS_INDEX.md` / `docs/DOC_STATUS.md` (task A21); verdicts are load/render probes, re-verify before acting.
+- 2026-12-06 addendum: Phase 2 Sales & CRM audit — `docs/PHASE2_SALES_CRM_AUDIT.md` (2026-12-06 — per-page load/render verdicts, re-verify before acting); registered in `docs/DOCS_INDEX.md` / `docs/DOC_STATUS.md` (task A38).
 
 ## 9b. Scheduler
 - Automation `aut_23318852f001OQnEqc8xDiAUmH` runs `php scripts/agentic_loop.php` every 6 hours (Asia/Kolkata). One low-risk task per run; preflight/postflight gates; allowlist + rollback. No commits, DB writes, deploys or money paths.

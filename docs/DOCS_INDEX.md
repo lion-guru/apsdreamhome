@@ -24,6 +24,7 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | AI-team rules & gates | [`ai-team/RULES.md`](ai-team/RULES.md), [`ai-team/TESTING.md`](ai-team/TESTING.md) | Exists — auto-loaded rules and the ordered verification gates |
 | Owner-only decisions | [`OWNER_DECISION_TRACKER.md`](OWNER_DECISION_TRACKER.md) | Exists — decisions/approvals only the owner can make or execute |
 | Page-wise functional audit | [`PAGE_FUNCTIONAL_AUDIT.md`](PAGE_FUNCTIONAL_AUDIT.md), [`PHASE1_INVENTORY_AUDIT.md`](PHASE1_INVENTORY_AUDIT.md), [`PHASE3_FINANCE_AUDIT.md`](PHASE3_FINANCE_AUDIT.md) | Exists — execution plan + Phase 1 (Inventory & Projects, 28 pages) + Phase 3 (Finance & Collections, 26 pages) verdicts, 2026-12-05 |
+| Page-wise audit — Phase 2 | [`PHASE2_SALES_CRM_AUDIT.md`](PHASE2_SALES_CRM_AUDIT.md) | Exists — Phase 2 Sales & CRM audit, 2026-12-06 — per-page load/render verdicts, re-verify before acting |
 | `DEPLOYMENT.md` | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Exists — canonical deploy guide; Appendix F = manual, owner-gated production path (owner sends you here from `OWNER_DECISION_TRACKER.md` item 6 / `AGENTS.md` item 6); Appendix C = security checklist |
 | `OWNER_RUNBOOK.md` | [`OWNER_RUNBOOK.md`](OWNER_RUNBOOK.md) | Exists — owner one-pager; measured state as of 2026-12-02 (point-in-time, re-measure before quoting) |
 | `PLAY_CONSOLE_UPLOAD.md` | [`PLAY_CONSOLE_UPLOAD.md`](PLAY_CONSOLE_UPLOAD.md) | Exists — AAB upload runbook; local state verified 2026-11-28; owner steps marked |

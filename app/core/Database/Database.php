@@ -221,6 +221,11 @@ class Database
             foreach (array_values($whereParams) as $i => $val) {
                 $bindings['_w' . $i] = $val;
             }
+            // Safety net: bind null for any ? placeholders without a matching param
+            // to prevent HY093 "mixed named and positional parameters"
+            for ($i = count($bindings); $i < $idx; $i++) {
+                $bindings['_w' . $i] = null;
+            }
             $sql = "UPDATE {$table} SET {$set} WHERE {$whereNamed}";
             $params = array_merge($data, $bindings);
         }
