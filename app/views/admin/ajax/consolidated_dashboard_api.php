@@ -177,21 +177,13 @@ function getFinancialData($db)
     $row = $db->fetch("SELECT SUM(current_balance) as total FROM bank_accounts WHERE status = 'active'");
     $financial['bank_balance'] = $row['total'] ?? 0;
 
-    try {
-        // Receivables
-        $row = $db->fetch("SELECT SUM(current_balance) as total FROM customers_ledger WHERE current_balance > 0");
-    } catch (\Throwable $e) {
-        // Gracefully handle dropped table ref
-    }
-    $financial['receivables'] = $row['total'] ?? 0;
-
-    try {
-        // Payables
-        $row = $db->fetch("SELECT SUM(current_balance) as total FROM vendors WHERE current_balance > 0");
-        $financial['payables'] = $row['total'] ?? 0;
-    } catch (\Throwable $e) {
-        $financial['payables'] = 0;
-    }
+    // Receivables/payables: customers_ledger is an empty shell
+    // (id/tenant_id/timestamps) and vendors has no balance column, so
+    // neither side has a derivable balance today. Report 0 honestly
+    // instead of querying phantom columns (the old receivables query
+    // also leaked the bank-balance row into this slot on failure).
+    $financial['receivables'] = 0;
+    $financial['payables'] = 0;
 
     // Monthly income/expense
     $current_month = date('Y-m');

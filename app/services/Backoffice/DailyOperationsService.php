@@ -383,69 +383,133 @@ class DailyOperationsService
         }
     }
 
-    /* ── LEADS ─────────────────────────────────────────── */
+    /* ── LEADS ─────────────────────────────────────────── 
+     * NOTE (schema reconciliation): this section was written against a
+     * fantasy `lead_pipeline` table (lead_name, contact fields, score,
+     * follow_up_* columns) that never existed live. The work was folded
+     * into the real CRM tables in later phases: leads (lead data),
+     * lead_activities (timeline; lead_pipeline_activities never existed)
+     * and lead_pipeline (per-lead stage/probability tracker, 0 rows).
+     * The methods below map the backoffice form/view field names onto
+     * those real columns. Fields with no column home are dropped
+     * explicitly rather than silently: lead_type (leads.lead_category
+     * holds the hot/warm/cold temperature, not a type) and budget_min
+     * (leads.budget is a single amount; budget_max wins on write).
+     */
+
+    private function syncLeadPipeline(int $leadId, string $stage, float $probability, $expectedRevenue, $assignedTo): void
+    {
+        $tid = $this->tenantId();
+        $this->execute("DELETE FROM lead_pipeline WHERE lead_id=? AND tenant_id=?", [$leadId, $tid]);
+        $this->execute(
+            "INSERT INTO lead_pipeline (tenant_id, lead_id, stage, probability, expected_revenue, assigned_to) VALUES (?,?,?,?,?,?)",
+            [$tid, $leadId, $stage, $probability, $expectedRevenue ? (float)$expectedRevenue : 0, $assignedTo ? (int)$assignedTo : null]
+        );
+    }
 
     public function createLead(array $data)
     {
-        $count = $this->fetchOne("SELECT COUNT(*) AS cnt FROM lead_pipeline WHERE 1=1" . $this->tenantWhere(), $this->tVal());
+        $count = $this->fetchOne("SELECT COUNT(*) AS cnt FROM leads WHERE 1=1" . $this->tenantWhere(), $this->tVal());
         $num = ($count['cnt'] ?? 0) + 1;
         $leadNumber = 'APS-LD-' . str_pad($num, 4, '0', STR_PAD_LEFT);
         $scoreMap = ['new'=>50,'contacted'=>60,'qualified'=>70,'viewing'=>80,'negotiation'=>90,'closed_won'=>100,'closed_lost'=>0,'on_hold'=>50];
         $status = $data['status'] ?? 'new';
+        if (!isset($scoreMap[$status])) $status = 'new';
 
-        $insertData = $this->tenantInsertData();
-        $columns = "lead_number,lead_name,lead_source,lead_type,contact_name,contact_phone,contact_email,property_type,budget_min,budget_max,preferred_location,requirement_details,assigned_to,priority,score,status,created_by";
-        $values = str_repeat('?,', 16) . '?';
-        $params = [
-            $leadNumber, $data['lead_name']??'', $data['lead_source']??'other', $data['lead_type']??'buyer',
-            $data['contact_name']??'', $data['contact_phone']??'', $data['contact_email']??'',
-            $data['property_type']??'', $data['budget_min']??null, $data['budget_max']??null,
-            $data['preferred_location']??'', $data['requirement_details']??'',
-            $data['assigned_to']??null, $data['priority']??'warm', $scoreMap[$status]??50, $status, $data['created_by']??null
-        ];
-        if (!empty($insertData)) {
-            $columns .= ", " . implode(', ', array_keys($insertData));
-            $values .= ", ?";
-            $params = array_merge($params, array_values($insertData));
+        $name = trim((string)($data['lead_name'] ?? $data['contact_name'] ?? ''));
+        $budget = !empty($data['budget_max']) ? $data['budget_max'] : ($data['budget_min'] ?? null);
+        $id = $this->execute(
+            "INSERT INTO leads (tenant_id, lead_number, name, email, phone, source, property_interest, budget, location_preference, message, assigned_to, priority, lead_score, status, created_by, next_activity_date)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            [
+                $this->tenantId(), $leadNumber, $name,
+                $data['contact_email'] ?? null, $data['contact_phone'] ?? null,
+                $data['lead_source'] ?? 'other', $data['property_type'] ?? null,
+                $budget, $data['preferred_location'] ?? null, $data['requirement_details'] ?? null,
+                $data['assigned_to'] ?? null, $data['priority'] ?? 'warm',
+                $scoreMap[$status], $status, $data['created_by'] ?? null,
+                !empty($data['follow_up_date']) ? $data['follow_up_date'] : null,
+            ]
+        );
+        if ($id) {
+            $this->syncLeadPipeline($id, $status, (float)$scoreMap[$status], $budget, $data['assigned_to'] ?? null);
         }
-        return $this->execute("INSERT INTO lead_pipeline ($columns) VALUES ($values)", $params);
+        return $id;
     }
 
     public function updateLead($leadId, array $data)
     {
+        // Backoffice field name => real leads column (see section note above).
+        $map = [
+            'contact_phone' => 'phone',
+            'contact_email' => 'email',
+            'lead_source' => 'source',
+            'property_type' => 'property_interest',
+            'preferred_location' => 'location_preference',
+            'requirement_details' => 'message',
+            'assigned_to' => 'assigned_to',
+            'priority' => 'priority',
+            'status' => 'status',
+            'closure_notes' => 'lost_reason',
+            'follow_up_date' => 'next_activity_date',
+        ];
         $sets = [];
         $params = [];
-        foreach (['lead_name','lead_source','lead_type','contact_name','contact_phone','contact_email','property_type','budget_min','budget_max','preferred_location','requirement_details','assigned_to','follow_up_date','priority','status','closure_notes','closed_date'] as $f) {
-            if (array_key_exists($f, $data)) { $sets[] = "$f=?"; $params[] = $data[$f]; }
+        if (isset($data['lead_name'])) { $sets[] = "name=?"; $params[] = $data['lead_name']; }
+        elseif (isset($data['contact_name'])) { $sets[] = "name=?"; $params[] = $data['contact_name']; }
+        foreach ($map as $field => $column) {
+            if (array_key_exists($field, $data)) { $sets[] = "$column=?"; $params[] = $data[$field]; }
         }
+        if (!empty($data['budget_max'])) { $sets[] = "budget=?"; $params[] = $data['budget_max']; }
+        elseif (!empty($data['budget_min'])) { $sets[] = "budget=?"; $params[] = $data['budget_min']; }
         if (isset($data['status'])) {
             $scoreMap = ['new'=>50,'contacted'=>60,'qualified'=>70,'viewing'=>80,'negotiation'=>90,'closed_won'=>100,'closed_lost'=>0,'on_hold'=>50];
-            $sets[] = "score=?"; $params[] = $scoreMap[$data['status']] ?? 50;
+            $sets[] = "lead_score=?"; $params[] = $scoreMap[$data['status']] ?? 50;
         }
         if (!$sets) return false;
         $params[] = $leadId;
-        $sql = "UPDATE lead_pipeline SET " . implode(',',$sets) . " WHERE id=?" . $this->tenantWhere();
+        $sql = "UPDATE leads SET " . implode(',',$sets) . " WHERE id=?" . $this->tenantWhere();
         $params = array_merge($params, $this->tVal());
         $this->execute($sql, $params);
+        if (isset($data['status'])) {
+            $lead = $this->getLeadById((int)$leadId);
+            if ($lead) {
+                $this->syncLeadPipeline((int)$leadId, (string)$data['status'], (float)($lead['score'] ?? 50), $lead['budget'] ?? null, $lead['assigned_to'] ?? null);
+            }
+        }
         return true;
+    }
+
+    private function leadSelect(string $alias = 'l'): string
+    {
+        // Real leads columns plus the backoffice view keys (lead_name,
+        // contact_*, score, follow_up_date, ...) as aliases.
+        return "$alias.*, $alias.name AS lead_name, $alias.name AS contact_name,
+            $alias.phone AS contact_phone, $alias.email AS contact_email,
+            $alias.source AS lead_source, NULL AS lead_type,
+            $alias.property_interest AS property_type,
+            $alias.lead_score AS score, $alias.budget AS budget_max, NULL AS budget_min,
+            $alias.location_preference AS preferred_location,
+            $alias.message AS requirement_details,
+            DATE($alias.next_activity_date) AS follow_up_date,
+            $alias.lost_reason AS closure_notes";
     }
 
     public function getLeadById($id)
     {
-        return $this->fetchOne("SELECT lp.*,u.name AS assigned_name FROM lead_pipeline lp LEFT JOIN users u ON lp.assigned_to=u.id{$this->tJoin('u')} WHERE lp.id=?", array_merge($this->tVal(), [$id]));
+        $sql = "SELECT " . $this->leadSelect('lp') . ",u.name AS assigned_name FROM leads lp LEFT JOIN users u ON lp.assigned_to=u.id{$this->tJoin('u')} WHERE lp.id=?";
+        return $this->fetchOne($sql, array_merge($this->tVal(), [$id]));
     }
 
     public function listLeads(array $filters = [])
     {
-        $sql = "SELECT lp.*,u.name AS assigned_name FROM lead_pipeline lp LEFT JOIN users u ON lp.assigned_to=u.id{$this->tJoin('u')}";
+        $sql = "SELECT " . $this->leadSelect('lp') . ",u.name AS assigned_name FROM leads lp LEFT JOIN users u ON lp.assigned_to=u.id{$this->tJoin('u')} WHERE lp.deleted_at IS NULL";
         $params = $this->tVal();
-        $wh = [];
-        if (!empty($filters['status'])) { $wh[]="lp.stage=?"; $params[]=$filters['status']; }
-        if (!empty($filters['source'])) { $wh[]="lp.lead_source=?"; $params[]=$filters['source']; }
-        if (!empty($filters['type'])) { $wh[]="lp.lead_type=?"; $params[]=$filters['type']; }
-        if (!empty($filters['priority'])) { $wh[]="lp.priority=?"; $params[]=$filters['priority']; }
-        if (!empty($filters['search'])) { $wh[]="(lp.lead_name LIKE ? OR lp.contact_name LIKE ? OR lp.contact_phone LIKE ?)"; $s='%'.$filters['search'].'%'; $params[]=$s; $params[]=$s; $params[]=$s; }
-        if ($wh) $sql .= " WHERE " . implode(' AND ',$wh);
+        if (!empty($filters['status'])) { $sql .= " AND lp.status=?"; $params[]=$filters['status']; }
+        if (!empty($filters['source'])) { $sql .= " AND lp.source=?"; $params[]=$filters['source']; }
+        if (!empty($filters['type'])) { $sql .= " AND lp.lead_category=?"; $params[]=$filters['type']; }
+        if (!empty($filters['priority'])) { $sql .= " AND lp.priority=?"; $params[]=$filters['priority']; }
+        if (!empty($filters['search'])) { $sql .= " AND (lp.name LIKE ? OR lp.phone LIKE ? OR lp.email LIKE ?)"; $s='%'.$filters['search'].'%'; $params[]=$s; $params[]=$s; $params[]=$s; }
         $sql .= " ORDER BY lp.created_at DESC";
         if (!empty($filters['limit'])) { $sql .= " LIMIT ".(int)$filters['limit']." OFFSET ".(int)($filters['offset']??0); }
         return $this->fetchAll($sql, $params);
@@ -457,34 +521,34 @@ class DailyOperationsService
 
 
 
-        $sql = "SELECT COUNT(*) AS cnt FROM lead_pipeline WHERE 1=1" . $this->tenantWhere();
-        $params = $this->tVal();
+        $sql = "SELECT COUNT(*) AS cnt FROM leads WHERE deleted_at IS NULL";
+        $params = [];
         if (!empty($filters['status'])) { $sql .= " AND status=?"; $params[]=$filters['status']; }
+        $sql .= $this->tenantWhere();
+        $params = array_merge($params, $this->tVal());
         $row = $this->fetchOne($sql, $params);
         return (int)($row['cnt'] ?? 0);
     }
 
     public function addLeadActivity($leadId, array $data)
     {
-        $insertData = $this->tenantInsertData();
-        if (!empty($insertData)) {
-            $columns = "lead_id,activity_type,subject,description,activity_date,next_follow_up,outcome,created_by, tenant_id";
-            $values = "?,?,?,?,?,?,?,?,?";
-            $params = [
-                $leadId, $data['activity_type']??'note', $data['subject']??'', $data['description']??'',
-                $data['activity_date']??date('Y-m-d H:i:s'), $data['next_follow_up']??null, $data['outcome']??null, $data['created_by']??null, $this->tenantId()
-            ];
-        } else {
-            $columns = "lead_id,activity_type,subject,description,activity_date,next_follow_up,outcome,created_by";
-            $values = "?,?,?,?,?,?,?,?";
-            $params = [
-                $leadId, $data['activity_type']??'note', $data['subject']??'', $data['description']??'',
-                $data['activity_date']??date('Y-m-d H:i:s'), $data['next_follow_up']??null, $data['outcome']??null, $data['created_by']??null
-            ];
-        }
-        $id = $this->execute("INSERT INTO lead_pipeline_activities ($columns) VALUES ($values)", $params);
+        // lead_activities is the real timeline table (lead_pipeline_activities
+        // never existed). next_follow_up/outcome have no columns there — they
+        // ride in metadata, and the follow-up date also lands on the lead row
+        // (leads.next_activity_date) where the follow-up surfaces actually read.
+        $meta = [];
+        if (!empty($data['outcome'])) $meta['outcome'] = $data['outcome'];
+        if (!empty($data['next_follow_up'])) $meta['next_follow_up'] = $data['next_follow_up'];
+        $id = $this->execute(
+            "INSERT INTO lead_activities (tenant_id, lead_id, activity_type, subject, description, activity_date, created_by, metadata) VALUES (?,?,?,?,?,?,?,?)",
+            [
+                $this->tenantId(), $leadId, $data['activity_type']??'note', $data['subject']??null,
+                $data['description']??null, $data['activity_date']??date('Y-m-d H:i:s'),
+                $data['created_by']??null, $meta ? json_encode($meta) : null,
+            ]
+        );
         if (!empty($data['next_follow_up'])) {
-            $sql = "UPDATE lead_pipeline SET follow_up_date=?,follow_up_count=follow_up_count+1 WHERE id=?" . $this->tenantWhere();
+            $sql = "UPDATE leads SET next_activity_date=? WHERE id=?" . $this->tenantWhere();
             $params = [$data['next_follow_up'], $leadId];
             if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $this->execute($sql, $params);
@@ -494,7 +558,7 @@ class DailyOperationsService
 
     public function getLeadTimeline($leadId)
     {
-        return $this->fetchAll("SELECT lpa.*,u.name AS creator_name FROM lead_pipeline_activities lpa LEFT JOIN users u ON lpa.created_by=u.id{$this->tJoin('u')} WHERE lpa.lead_id=? ORDER BY lpa.activity_date DESC", array_merge($this->tVal(), [$leadId]));
+        return $this->fetchAll("SELECT la.*,u.name AS creator_name FROM lead_activities la LEFT JOIN users u ON la.created_by=u.id{$this->tJoin('u')} WHERE la.lead_id=? ORDER BY la.activity_date DESC, la.id DESC", array_merge($this->tVal(), [$leadId]));
     }
 
     public function advanceLeadStage($leadId, $newStage)
@@ -505,12 +569,13 @@ class DailyOperationsService
         if (!$lead) return false;
         $oldStage = $lead['status'];
         $scoreMap = ['new'=>50,'contacted'=>60,'qualified'=>70,'viewing'=>80,'negotiation'=>90,'closed_won'=>100,'closed_lost'=>0,'on_hold'=>50];
-        $sets = "status=?,score=?"; $params = [$newStage, $scoreMap[$newStage]??50];
-        if (in_array($newStage, ['closed_won','closed_lost'])) { $sets .= ",closed_date=CURDATE()"; }
+        $sets = "status=?,lead_score=?,updated_at=NOW()"; $params = [$newStage, $scoreMap[$newStage]??50];
+        if ($newStage === 'closed_won') { $sets .= ",is_converted=1,converted_at=NOW()"; }
         $params[] = $leadId;
-        $sql = "UPDATE lead_pipeline SET $sets WHERE id=?" . $this->tenantWhere();
+        $sql = "UPDATE leads SET $sets WHERE id=?" . $this->tenantWhere();
         if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $this->execute($sql, $params);
+        $this->syncLeadPipeline((int)$leadId, $newStage, (float)($scoreMap[$newStage]??50), $lead['budget'] ?? null, $lead['assigned_to'] ?? null);
         $this->addLeadActivity($leadId, ['activity_type'=>'status_change','subject'=>"Stage: $oldStage -> $newStage",'description'=>"Advanced from $oldStage to $newStage",'created_by'=>$lead['assigned_to']??null]);
         return true;
     }
@@ -519,9 +584,11 @@ class DailyOperationsService
     {
         $tsql = $this->tenantWhere();
         $tparams = $this->tVal();
-        $stages = $this->fetchAll("SELECT stage,COUNT(*) AS count,AVG(score) AS avg_score,AVG(DATEDIFF(COALESCE(closed_date,CURDATE()),created_at)) AS avg_days FROM lead_pipeline WHERE 1=1 {$tsql} GROUP BY stage ORDER BY FIELD(stage,'new','contacted','qualified','viewing','negotiation','closed_won','closed_lost','on_hold')", $tparams);
-        $total = $this->fetchOne("SELECT COUNT(*) AS cnt FROM lead_pipeline WHERE 1=1 {$tsql}", $tparams);
-        $won = $this->fetchOne("SELECT COUNT(*) AS cnt FROM lead_pipeline WHERE stage='closed_won' {$tsql}", $tparams);
+        $stages = $this->fetchAll("SELECT status AS stage,COUNT(*) AS count,AVG(lead_score) AS avg_score,AVG(DATEDIFF(COALESCE(last_activity_at,created_at),created_at)) AS avg_days FROM leads WHERE deleted_at IS NULL {$tsql} GROUP BY status ORDER BY FIELD(status,'new','contacted','qualified','viewing','negotiation','closed_won','closed_lost','on_hold')", $tparams);
+        foreach ($stages as &$s) { $s['status'] = $s['stage']; }
+        unset($s);
+        $total = $this->fetchOne("SELECT COUNT(*) AS cnt FROM leads WHERE deleted_at IS NULL {$tsql}", $tparams);
+        $won = $this->fetchOne("SELECT COUNT(*) AS cnt FROM leads WHERE deleted_at IS NULL AND status IN ('closed_won','converted') {$tsql}", $tparams);
         $rate = ($total['cnt']??0) > 0 ? round(($won['cnt']??0)/($total['cnt']??1)*100,1) : 0;
         return ['stages'=>$stages,'total'=>(int)($total['cnt']??0),'won'=>(int)($won['cnt']??0),'conversion_rate'=>$rate];
     }
@@ -530,10 +597,13 @@ class DailyOperationsService
     {
         $tsql = $this->tenantWhere();
         $tparams = $this->tVal();
+        $byStatus = $this->fetchAll("SELECT status AS stage,COUNT(*) AS count FROM leads WHERE deleted_at IS NULL {$tsql} GROUP BY status ORDER BY FIELD(status,'new','contacted','qualified','viewing','negotiation','closed_won','closed_lost','on_hold')", $tparams);
+        foreach ($byStatus as &$s) { $s['status'] = $s['stage']; }
+        unset($s);
         return [
-            'by_source' => $this->fetchAll("SELECT lead_source,COUNT(*) AS count FROM lead_pipeline WHERE 1=1 {$tsql} GROUP BY lead_source ORDER BY count DESC", $tparams),
-            'by_priority' => $this->fetchAll("SELECT priority,COUNT(*) AS count FROM lead_pipeline WHERE 1=1 {$tsql} GROUP BY priority ORDER BY FIELD(priority,'hot','warm','cold','dead')", $tparams),
-            'by_status' => $this->fetchAll("SELECT stage,COUNT(*) AS count FROM lead_pipeline WHERE 1=1 {$tsql} GROUP BY stage ORDER BY FIELD(stage,'new','contacted','qualified','viewing','negotiation','closed_won','closed_lost','on_hold')", $tparams),
+            'by_source' => $this->fetchAll("SELECT source AS lead_source,COUNT(*) AS count FROM leads WHERE deleted_at IS NULL {$tsql} GROUP BY source ORDER BY count DESC", $tparams),
+            'by_priority' => $this->fetchAll("SELECT priority,COUNT(*) AS count FROM leads WHERE deleted_at IS NULL {$tsql} GROUP BY priority ORDER BY FIELD(priority,'hot','warm','cold','medium','dead')", $tparams),
+            'by_status' => $byStatus,
         ];
     }
 
@@ -626,7 +696,7 @@ class DailyOperationsService
         $tsql = $this->tenantWhere();
         $tparams = $this->tVal();
         $todayOps = $this->fetchOne("SELECT COUNT(*) AS cnt FROM daily_operations_log WHERE log_date=?" . $tsql, array_merge([$today], $tparams));
-        $activeLeads = $this->fetchOne("SELECT COUNT(*) AS cnt FROM lead_pipeline WHERE stage NOT IN ('closed_won','closed_lost')" . $tsql, $tparams);
+        $activeLeads = $this->fetchOne("SELECT COUNT(*) AS cnt FROM leads WHERE deleted_at IS NULL AND status NOT IN ('closed_won','closed_lost','converted')" . $tsql, $tparams);
         $pendingLeaves = $this->fetchOne("SELECT COUNT(*) AS cnt FROM employee_leave_requests WHERE status='pending'" . $tsql, $tparams);
         $presentToday = $this->fetchOne("SELECT COUNT(*) AS cnt FROM employee_attendance WHERE attendance_date=?" . $tsql, array_merge([$today], $tparams));
         $totalEmp = $this->fetchOne("SELECT COUNT(*) AS cnt FROM users WHERE role='employee'" . $tsql, $tparams);

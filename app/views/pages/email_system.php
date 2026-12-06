@@ -395,13 +395,8 @@ function send_scheduled_newsletter($email_system) {
             }
         }
 
-        try {
-            // Mark as sent
-            $stmt = $conn->prepare("UPDATE newsletter_schedules SET status = 'sent' WHERE id = ?");
-            $stmt->execute([(int)$schedule['id']]);
-        } catch (\Throwable $e) {
-            // Gracefully handle dropped table ref
-        }
+        // newsletter_schedules is a bare shell (id/tenant_id/timestamps) with
+        // no status column — there is no per-schedule state to mark sent.
     }
 }
 

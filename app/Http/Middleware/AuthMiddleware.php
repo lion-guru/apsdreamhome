@@ -55,7 +55,7 @@ class AuthMiddleware
             if (!$user) {
                 // Fallback check in admin table if not found in users
                 // PERFORMANCE: Select only needed columns instead of SELECT *
-                $sqlAdmin = "SELECT id, auser, email, apassword, role, status FROM admin WHERE auser = :username OR email = :email";
+                $sqlAdmin = "SELECT id, auser, email, apass, role, status FROM admin WHERE auser = :username OR email = :email";
                 $adminUser = $db->fetch($sqlAdmin, ['username' => $username, 'email' => $username]);
 
                 if ($adminUser) {
