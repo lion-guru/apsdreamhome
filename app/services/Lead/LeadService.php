@@ -1642,6 +1642,7 @@ class LeadService
         } catch (\Throwable $e) {
             error_log("LeadService::onLeadCreated($leadId) failed: " . $e->getMessage());
         }
+        self::awardGamification($leadId, 'lead_created');
     }
 
     public static function onLeadUpdated(int $leadId): void
@@ -1685,6 +1686,24 @@ class LeadService
             $service->calculateScore($leadId);
         } catch (\Throwable $e) {
             error_log("LeadService::onSiteVisitCompleted($leadId) failed: " . $e->getMessage());
+        }
+        self::awardGamification($leadId, 'site_visit_completed');
+    }
+
+    /**
+     * Best-effort gamification award for the lead's owner (assignee, else
+     * creator). The points writer (GamificationService::awardPoints) existed
+     * with no callers, leaving gamification_user_stats permanently empty.
+     */
+    private static function awardGamification(int $leadId, string $action): void
+    {
+        try {
+            $lead = (new self())->db->fetch("SELECT assigned_to, created_by FROM leads WHERE id = ?", [$leadId]);
+            $uid = (int)($lead['assigned_to'] ?? 0) ?: (int)($lead['created_by'] ?? 0);
+            if ($uid <= 0) return;
+            (new \App\Services\GamificationService())->awardPoints($uid, $action, 'Lead #' . $leadId);
+        } catch (\Throwable $e) {
+            error_log("LeadService gamification award($action, lead $leadId) failed: " . $e->getMessage());
         }
     }
 
