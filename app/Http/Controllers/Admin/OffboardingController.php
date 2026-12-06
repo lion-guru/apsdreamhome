@@ -87,9 +87,90 @@ class OffboardingController extends BaseController
         return $this->render('admin/offboarding/index', [
             'page_title' => 'Offboarding / Exit Process',
             'offboardings' => $offboardings,
+            'templates' => $this->offboardingService->getTemplates(),
             'stats' => $stats,
             'filters' => $filters,
         ]);
+    }
+
+    /**
+     * Template create form (service createTemplate already existed;
+     * no route/render ever reached it).
+     */
+    public function templateCreate()
+    {
+        return $this->render('admin/offboarding/template', [
+            'page_title' => 'Create Offboarding Template',
+            'mode' => 'create',
+            'template' => ['name' => '', 'description' => '', 'items' => []],
+        ]);
+    }
+
+    public function templateStore()
+    {
+        $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        if (!$this->validateCsrfToken($token)) {
+            $this->setFlash('error', 'Invalid CSRF token');
+            $this->redirect('/admin/offboarding/templates/create');
+            return;
+        }
+        $name = trim((string)($_POST['name'] ?? ''));
+        if ($name === '') {
+            $this->setFlash('error', 'Template name is required');
+            $this->redirect('/admin/offboarding/templates/create');
+            return;
+        }
+        $items = [];
+        foreach ((array)($_POST['items'] ?? []) as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $itemName = trim((string)($item['item_name'] ?? ''));
+            if ($itemName === '') {
+                continue;
+            }
+            $category = (string)($item['category'] ?? 'other');
+            if (!in_array($category, ['asset_return', 'access_revocation', 'knowledge_transfer', 'clearance', 'exit_interview', 'final_settlement', 'other'], true)) {
+                $category = 'other';
+            }
+            $items[] = [
+                'item_name' => $itemName,
+                'description' => trim((string)($item['description'] ?? '')) ?: null,
+                'category' => $category,
+                // Checkbox absent means unchecked — normalize here so the
+                // service default (?? 1) never forces mandatory.
+                'is_mandatory' => !empty($item['is_mandatory']) ? 1 : 0,
+                'assigned_to_role' => trim((string)($item['assigned_to_role'] ?? '')) ?: null,
+                'due_days' => isset($item['due_days']) && $item['due_days'] !== '' ? (int)$item['due_days'] : null,
+            ];
+        }
+        // NOTE: the form's top-level "category" select has no column on
+        // offboarding_templates and is deliberately dropped.
+        $result = $this->offboardingService->createTemplate([
+            'name' => $name,
+            'description' => trim((string)($_POST['description'] ?? '')),
+            'items' => $items,
+        ]);
+        if (!empty($result['success'])) {
+            $this->setFlash('success', 'Offboarding template created');
+            $this->redirect('/admin/offboarding');
+        } else {
+            $this->setFlash('error', $result['message'] ?? 'Failed to create template');
+            $this->redirect('/admin/offboarding/templates/create');
+        }
+    }
+
+    public function templateDelete($id)
+    {
+        $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        if (!$this->validateCsrfToken($token)) {
+            $this->setFlash('error', 'Invalid CSRF token');
+            $this->redirect('/admin/offboarding');
+            return;
+        }
+        $result = $this->offboardingService->deactivateTemplate((int)$id);
+        $this->setFlash(!empty($result['success']) ? 'success' : 'error', $result['message'] ?? 'Failed to delete template');
+        $this->redirect('/admin/offboarding');
     }
 
     /**

@@ -28,7 +28,7 @@ $categories = ['asset_return', 'access_revocation', 'knowledge_transfer', 'clear
         </a>
     </div>
 
-    <form method="POST" id="templateForm" class="needs-validation" novalidate>
+    <form method="POST" action="<?= BASE_URL ?>/admin/offboarding/templates/store" id="templateForm" class="needs-validation" novalidate>
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
         <input type="hidden" name="mode" value="<?= $mode ?>">
         <?php if ($mode === 'edit'): ?>
@@ -45,16 +45,6 @@ $categories = ['asset_return', 'access_revocation', 'knowledge_transfer', 'clear
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Template Name <span class="text-danger">*</span></label>
                         <input aria-label="Name" type="text" name="name" class="form-control" required value="<?= htmlspecialchars($template['name'] ?? '') ?>" placeholder="e.g., Standard Employee Offboarding">
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Category</label>
-                        <select aria-label="Category" name="category" class="form-select">
-                            <option value="general" <?= ($template['category'] ?? '') === 'general' ? 'selected' : '' ?>>General</option>
-                            <option value="technical" <?= ($template['category'] ?? '') === 'technical' ? 'selected' : '' ?>>Technical</option>
-                            <option value="sales" <?= ($template['category'] ?? '') === 'sales' ? 'selected' : '' ?>>Sales</option>
-                            <option value="hr" <?= ($template['category'] ?? '') === 'hr' ? 'selected' : '' ?>>HR</option>
-                            <option value="custom" <?= ($template['category'] ?? '') === 'custom' ? 'selected' : '' ?>>Custom</option>
-                        </select>
                     </div>
                     <div class="col-12">
                         <label class="form-label fw-semibold">Description</label>

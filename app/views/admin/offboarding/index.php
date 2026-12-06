@@ -69,9 +69,9 @@ $templates = $templates ?? [];
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-semibold"><i class="fas fa-file-alt me-2"></i>Offboarding Templates</h5>
-            <span class="btn btn-sm btn-primary disabled" title="Template management is not available yet — templates are assigned during initiation">
+            <a href="<?= BASE_URL ?>/admin/offboarding/templates/create" class="btn btn-sm btn-primary">
                 <i class="fas fa-plus me-1"></i> New Template
-            </span>
+            </a>
         </div>
         <div class="card-body">
             <?php if (empty($templates)): ?>
@@ -79,9 +79,9 @@ $templates = $templates ?? [];
                 <i class="fas fa-file-alt fa-2x text-muted mb-2"></i>
                 <h6 class="text-muted">No Offboarding Templates</h6>
                 <p class="text-muted small mb-2">Create your first offboarding template</p>
-                <span class="btn btn-sm btn-primary disabled" title="Template management is not available yet — templates are assigned during initiation">
+                <a href="<?= BASE_URL ?>/admin/offboarding/templates/create" class="btn btn-sm btn-primary">
                     <i class="fas fa-plus me-1"></i> Create Template
-                </span>
+                </a>
             </div>
             <?php else: ?>
             <div class="row g-3">
@@ -98,9 +98,12 @@ $templates = $templates ?? [];
                                 <span class="btn btn-sm btn-outline-primary flex-fill disabled" title="Template editing is not available yet">
                                     <i class="fas fa-edit me-1"></i> Edit
                                 </span>
-                                <span class="btn btn-sm btn-outline-danger flex-fill disabled" title="Template deletion is not available yet">
-                                    <i class="fas fa-trash"></i>
-                                </span>
+                                <form method="POST" action="<?= BASE_URL ?>/admin/offboarding/templates/<?= (int)$t['id'] ?>/delete" class="d-inline" onsubmit="return confirm('Delete this template?')">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger flex-fill" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>

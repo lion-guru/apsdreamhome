@@ -6881,6 +6881,9 @@ $router->post('/customer/township-grievances/close/{id}', function ($id) { heade
 
 // Admin Offboarding / Exit Process
 $router->get('/admin/offboarding', 'App\\Http\\Controllers\\Admin\\OffboardingController@index');
+$router->get('/admin/offboarding/templates/create', 'App\\Http\\Controllers\\Admin\\OffboardingController@templateCreate');
+$router->post('/admin/offboarding/templates/store', 'App\\Http\\Controllers\\Admin\\OffboardingController@templateStore');
+$router->post('/admin/offboarding/templates/{id}/delete', 'App\\Http\\Controllers\\Admin\\OffboardingController@templateDelete');
 $router->get('/admin/offboarding/{id}', 'App\\Http\\Controllers\\Admin\\OffboardingController@show');
 $router->post('/admin/offboarding/initiate', 'App\\Http\\Controllers\\Admin\\OffboardingController@initiate');
 $router->post('/admin/offboarding/{id}/status', 'App\\Http\\Controllers\\Admin\\OffboardingController@updateStatus');
