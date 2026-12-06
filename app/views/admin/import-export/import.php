@@ -59,7 +59,7 @@
                         <li>For large imports, use CSV format for best performance</li>
                     </ul>
                     <hr>
-                    <a href="<?= $base ?? BASE_URL ?>/admin/import-export/sample" class="btn btn-outline-primary btn-sm"><i class="fas fa-download me-1"></i>Download Sample</a>
+                    <a href="<?= $base ?? BASE_URL ?>/admin/import-export/template/leads" class="btn btn-outline-primary btn-sm" onclick="var t=document.querySelector('select[name=import_type]'); if(t&&t.value){this.href=this.href.replace(/template\/[^/]+$/,'template/'+t.value);}"><i class="fas fa-download me-1"></i>Download Sample</a>
                 </div>
             </div>
         </div>

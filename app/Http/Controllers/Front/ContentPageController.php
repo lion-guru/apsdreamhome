@@ -158,14 +158,12 @@ class ContentPageController extends BaseController
             return;
         }
 
-        // Increment download count
-        $this->db->execute("UPDATE documents SET download_count = download_count + 1 WHERE id = ?", [$id]);
-
-        // Serve file
-        $filePath = PUBLIC_PATH . '/' . ltrim($doc['file_path'], '/');
+        // documents has no download_count/file_path/mime_type/file_name columns — store path is in url.
+        $filePath = PUBLIC_PATH . '/' . ltrim((string)($doc['url'] ?? ''), '/');
         if (file_exists($filePath)) {
-            header('Content-Type: ' . $doc['mime_type']);
-            header('Content-Disposition: attachment; filename="' . basename($doc['file_name']) . '"');
+            $mime = mime_content_type($filePath) ?: 'application/octet-stream';
+            header('Content-Type: ' . $mime);
+            header('Content-Disposition: attachment; filename="' . basename($filePath) . '"');
             header('Content-Length: ' . filesize($filePath));
             readfile($filePath);
             exit;

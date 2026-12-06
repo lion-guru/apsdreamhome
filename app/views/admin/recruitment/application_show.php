@@ -282,9 +282,9 @@ $offer = $offer ?? null;
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm">
-                                    <a href="<?= BASE_URL ?>/admin/recruitment/interviews/<?= $interview['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                                    <span class="btn btn-outline-primary disabled" title="Interview detail is not available yet"><i class="fas fa-eye"></i></span>
                                     <?php if ($interview['status'] === 'scheduled'): ?>
-                                        <a href="<?= BASE_URL ?>/admin/recruitment/interviews/<?= $interview['id'] ?>/feedback" class="btn btn-outline-success" title="Submit Feedback"><i class="fas fa-comment"></i></a>
+                                        <span class="btn btn-outline-success disabled" title="Interview feedback is not available yet"><i class="fas fa-comment"></i></span>
                                     <?php endif; ?>
                                 </div>
                             </td>
@@ -326,7 +326,7 @@ $offer = $offer ?? null;
             </div>
             <div class="d-flex gap-2">
                 <?php if ($offer['status'] === 'draft'): ?>
-                    <a href="<?= BASE_URL ?>/admin/recruitment/offers/<?= $offer['id'] ?>/send" class="btn btn-primary" onclick="return confirm('Send this offer?')"><i class="fas fa-paper-plane me-1"></i> Send Offer</a>
+                    <form method="post" action="<?= BASE_URL ?>/admin/recruitment/offers/<?= $offer['id'] ?>/send" class="d-inline" onsubmit="return confirm('Send this offer?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-1"></i> Send Offer</button></form>
                 <?php elseif ($offer['status'] === 'sent'): ?>
                     <a href="<?= BASE_URL ?>/admin/recruitment/offers/<?= $offer['id'] ?>" class="btn btn-outline-primary"><i class="fas fa-eye me-1"></i> View</a>
                 <?php endif; ?>

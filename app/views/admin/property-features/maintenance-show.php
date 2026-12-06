@@ -74,7 +74,7 @@
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3"><h5 class="mb-0"><i class="fas fa-edit me-2"></i>Update Status</h5></div>
                 <div class="card-body aps-cp-card-body">
-                    <form method="POST" action="<?= BASE_URL ?>/admin/property-features/maintenance/update-status/<?= $r['id'] ?>">
+                    <form method="POST" action="<?= BASE_URL ?>/admin/property-features/maintenance/<?= $r['id'] ?>/status">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <select aria-label="Status" name="status" class="form-select mb-3">
                             <option value="open" <?= ($r['status'] ?? '') === 'open' ? 'selected' : '' ?>>Open</option>
@@ -90,8 +90,9 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white py-3"><h5 class="mb-0"><i class="fas fa-user-cog me-2"></i>Assign To</h5></div>
                 <div class="card-body aps-cp-card-body">
-                    <form method="POST" action="<?= BASE_URL ?>/admin/property-features/maintenance/assign/<?= $r['id'] ?>">
+                    <form method="POST" action="<?= BASE_URL ?>/admin/property-features/maintenance/assign">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                        <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
                         <select aria-label="Assigned to" name="assigned_to" class="form-select mb-3">
                             <option value="">-- Select Staff --</option>
                             <?php foreach ($staff as $s): ?>
