@@ -72,15 +72,16 @@ class RecommendationService
      */
     private function analyzeUserBehavior(int $userId): array
     {
-        // Logic from PropertyRecommendationEngine::analyzeUserBehavior
+        // user_interactions is a shell table; the real behavior signal is property_views (+ properties category/price).
         $stmt = $this->db->prepare("
-            SELECT action_type, property_id, category_id, price_range 
-            FROM user_interactions 
-            WHERE user_id = ? " . $this->tenantSql() . "
-            ORDER BY created_at DESC 
+            SELECT 'view' AS action_type, pv.property_id, p.category_id, p.price AS price_range, pv.viewed_at AS created_at
+            FROM property_views pv
+            LEFT JOIN properties p ON p.id = pv.property_id
+            WHERE pv.customer_id = ? " . $this->tenantSqlForAlias('pv') . "
+            ORDER BY pv.viewed_at DESC
             LIMIT 100
         ");
-        $stmt->execute([$userId]);
+        $stmt->execute($this->tenantId() > 1 ? [$userId, $this->tenantId()] : [$userId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

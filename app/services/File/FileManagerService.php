@@ -621,24 +621,20 @@ class FileManagerService
     private function saveCurrentAsVersion(array $file): void
     {
         try {
-            $sql = "INSERT INTO file_versions 
-                (file_id, version_number, file_name, file_path, size_bytes, checksum, change_notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?)";
+            // file_versions cols: file_id, version_number, file_path, uploaded_by (no file_name/size_bytes/checksum/change_notes)
+            $stmt = $this->database->prepare("INSERT INTO file_versions
+                (file_id, version_number, file_path, uploaded_by)
+                VALUES (?, ?, ?, ?)");
+            $stmt->execute([
+                $file['id'],
+                $file['version_number'],
+                $file['file_path'] ?? '',
+                (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0)
+            ]);
         } catch (\Throwable $e) {
         // Gracefully handle dropped table ref
         error_log($e->getMessage());
         }
-        
-        $stmt = $this->database->prepare($sql);
-        $stmt->execute([
-            $file['id'],
-            $file['version_number'],
-            $file['file_name'],
-            $file['file_path'],
-            $file['size_bytes'],
-            $file['checksum'],
-            'Auto-saved before new version upload'
-        ]);
     }
     
     /**
