@@ -2785,7 +2785,6 @@ $router->get('/admin/settings/smtp', 'App\\Http\\Controllers\\Admin\\EmailSettin
 $router->post('/admin/settings/smtp-save', 'App\\Http\\Controllers\\Admin\\EmailSettingsController@saveSmtp');
 
 // SMS
-$router->get('/admin/sms/send', 'App\\Http\\Controllers\\Communication\\SmsController@send');
 $router->post('/admin/sms/send', 'App\\Http\\Controllers\\Communication\\SmsController@send');
 $router->post('/admin/sms/send-bulk', 'App\\Http\\Controllers\\Communication\\SmsController@sendBulk');
 $router->post('/admin/sms/schedule', 'App\\Http\\Controllers\\Communication\\SmsController@schedule');

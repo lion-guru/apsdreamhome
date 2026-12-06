@@ -17,16 +17,19 @@ class SmsController extends AdminController
 
     public function send()
     {
+        $this->requireAdmin();
         return $this->jsonResponse(['success' => true, 'message' => 'SMS send endpoint ready']);
     }
 
     public function sendBulk()
     {
+        $this->requireAdmin();
         return $this->jsonResponse(['success' => true, 'message' => 'Bulk SMS endpoint ready']);
     }
 
     public function schedule()
     {
+        $this->requireAdmin();
         return $this->jsonResponse(['success' => true, 'message' => 'SMS scheduled']);
     }
 
