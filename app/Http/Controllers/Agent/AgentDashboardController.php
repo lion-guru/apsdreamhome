@@ -41,6 +41,17 @@ class AgentDashboardController extends BaseController
     }
 
     /**
+     * Agent-portal login guard: anonymous visitors go to the native agent
+     * login instead of the generic /login (siblings do the same).
+     */
+    protected function requireLogin(): void
+    {
+        if (!$this->isLoggedIn()) {
+            $this->redirect('/agent/login');
+        }
+    }
+
+    /**
      * Display the agent dashboard - main entry point
      */
     public function index()
