@@ -31,13 +31,13 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light"><tr><th scope="col" class="ps-4">#</th><th scope="col">Date</th><th scope="col">Source</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col" class="text-end pe-4">Amount</th></tr></thead>
+                    <thead class="bg-light"><tr><th scope="col" class="ps-4">#</th><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col" class="text-end pe-4">Amount</th></tr></thead>
                     <tbody>
-                        <?php if (empty($incomeList)): ?>
+                        <?php if (empty($income_records)): ?>
                             <tr><td colspan="6" class="text-center py-5 text-muted"><i class="fas fa-coins fa-3x d-block mb-3"></i>No income records found</td></tr>
                         <?php else: ?>
-                            <?php $i=1; foreach ($incomeList as $inc): ?>
-                            <tr><td class="ps-4"><?= $i++ ?></td><td><?= date('d M Y', strtotime($inc['date'])) ?></td><td><?= h($inc['source'] ?? '-') ?></td><td><?= h($inc['description']) ?></td><td><span class="badge bg-info-subtle text-info rounded-pill px-3"><?= h($inc['category'] ?? 'General') ?></span></td><td class="text-end pe-4 fw-bold text-success">+₹<?= number_format($inc['amount'] ?? 0, 2) ?></td></tr>
+                            <?php $i=1; foreach ($income_records as $inc): ?>
+                            <tr><td class="ps-4"><?= $i++ ?></td><td><?= date('d M Y', strtotime($inc['income_date'] ?? $inc['created_at'])) ?></td><td><?= h($inc['customer_name'] ?? '-') ?></td><td><?= h($inc['description']) ?></td><td><span class="badge bg-info-subtle text-info rounded-pill px-3"><?= h($inc['income_category'] ?? 'General') ?></span></td><td class="text-end pe-4 fw-bold text-success">+₹<?= number_format($inc['amount'] ?? 0, 2) ?></td></tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </tbody>

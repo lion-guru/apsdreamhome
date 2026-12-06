@@ -17,6 +17,42 @@
 
                     <div class="row mt-4">
                         <div class="col-12">
+                            <h5>Templates</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Code</th>
+                                            <th scope="col">Name</th>
+                                            <th scope="col">Channel</th>
+                                            <th scope="col">Language</th>
+                                            <th scope="col">Active</th>
+                                            <th scope="col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php if (!empty($templates)): ?>
+                                            <?php foreach ($templates as $tpl): ?>
+                                                <tr>
+                                                    <td><code><?= htmlspecialchars($tpl['template_code'] ?? '') ?></code></td>
+                                                    <td><?= htmlspecialchars($tpl['template_name'] ?? '') ?></td>
+                                                    <td><span class="badge bg-info"><?= htmlspecialchars($tpl['channel'] ?? '') ?></span></td>
+                                                    <td><?= htmlspecialchars($tpl['language'] ?? '') ?></td>
+                                                    <td><?= !empty($tpl['is_active']) ? 'Yes' : 'No' ?></td>
+                                                    <td><a href="<?= BASE_URL ?>/admin/notification-management/templates/edit/<?= (int)($tpl['id'] ?? 0) ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a></td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <tr><td colspan="6" class="text-center text-muted">No templates yet</td></tr>
+                                        <?php endif; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
                             <h5>Recent Activity</h5>
                             <div class="table-responsive">
                                 <table class="table table-sm">

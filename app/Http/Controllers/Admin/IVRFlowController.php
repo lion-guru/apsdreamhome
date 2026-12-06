@@ -176,13 +176,20 @@ class IVRFlowController extends AdminController
             return;
         }
         try {
+            $configJson = json_encode($_POST['config'] ?? []);
+            if ($configJson === false || strlen($configJson) > 65535) {
+                $this->setFlash('error', 'Step configuration is invalid or too large');
+                $this->redirect('/admin/ivr-flows/' . $flowId . '/steps');
+                return;
+            }
             $this->db->execute(
                 "INSERT INTO ivr_flow_steps (flow_id, step_order, step_type, config_json) VALUES (?, ?, ?, ?)",
-                [$flowId, max(1, (int)($_POST['step_order'] ?? 1)), $type, json_encode($_POST['config'] ?? [])]
+                [$flowId, min(9999, max(1, (int)($_POST['step_order'] ?? 1))), $type, $configJson]
             );
             $this->setFlash('success', 'Step added successfully');
         } catch (\Throwable $e) {
-            $this->setFlash('error', 'Failed to add step: ' . $e->getMessage());
+            error_log('IVRFlowController::storeStep failed: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to add step');
         }
         $this->redirect('/admin/ivr-flows/' . $flowId . '/steps');
     }
@@ -200,14 +207,21 @@ class IVRFlowController extends AdminController
         }
         try {
             $flowId = (int)($this->db->fetchColumn("SELECT flow_id FROM ivr_flow_steps WHERE id = ?", [$stepId]) ?: 0);
+            $configJson = json_encode($_POST['config'] ?? []);
+            if ($configJson === false || strlen($configJson) > 65535) {
+                $this->setFlash('error', 'Step configuration is invalid or too large');
+                $this->redirect('/admin/ivr-flows/' . $flowId . '/steps');
+                return;
+            }
             $this->db->execute(
                 "UPDATE ivr_flow_steps SET step_order = ?, step_type = ?, config_json = ?, updated_at = NOW() WHERE id = ?",
-                [max(1, (int)($_POST['step_order'] ?? 1)), $type, json_encode($_POST['config'] ?? []), $stepId]
+                [min(9999, max(1, (int)($_POST['step_order'] ?? 1))), $type, $configJson, $stepId]
             );
             $this->setFlash('success', 'Step updated successfully');
             $this->redirect('/admin/ivr-flows/' . $flowId . '/steps');
         } catch (\Throwable $e) {
-            $this->setFlash('error', 'Failed to update step: ' . $e->getMessage());
+            error_log('IVRFlowController::updateStep failed: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to update step');
             $this->redirect('/admin/ivr-flows');
         }
     }
@@ -223,7 +237,8 @@ class IVRFlowController extends AdminController
             $this->setFlash('success', 'Step deleted successfully');
             $this->redirect($flowId > 0 ? '/admin/ivr-flows/' . $flowId . '/steps' : '/admin/ivr-flows');
         } catch (\Throwable $e) {
-            $this->setFlash('error', 'Failed to delete step: ' . $e->getMessage());
+            error_log('IVRFlowController::deleteStep failed: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to delete step');
             $this->redirect('/admin/ivr-flows');
         }
     }

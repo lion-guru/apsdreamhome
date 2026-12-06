@@ -185,6 +185,7 @@ class ROICalculatorController extends \App\Http\Controllers\Admin\AdminControlle
      */
     public function apiCalculate(): void
     {
+        $this->requireAdmin();
         header('Content-Type: application/json');
         
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

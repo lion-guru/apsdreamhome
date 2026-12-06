@@ -60,6 +60,7 @@ $baseUrl = defined('BASE_URL') ? BASE_URL : '';
                 </div>
                 <div class="card-body">
                     <p class="text-muted mb-3">Share this link directly via email, WhatsApp, or social media:</p>
+                    <p class="text-muted small">Note: this preview opens for logged-in admins; a public embed form is not available yet.</p>
                     <div class="position-relative">
                         <input aria-label="Direct url" type="text" class="form-control" readonly id="directUrl" value="<?= $baseUrl ?>/admin/crm/forms/<?= $form['id'] ?? '' ?>/preview">
                         <button class="btn btn-sm btn-success position-absolute" onclick="copyToClipboard('directUrl')"><i class="fas fa-copy"></i> Copy</button>

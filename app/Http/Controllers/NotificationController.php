@@ -79,6 +79,12 @@ class NotificationController extends AdminController
         $this->requireAdmin();
         $data = $this->getDashboardData();
         $data['page_title'] = 'Notification Templates';
+        try {
+            $data['templates'] = $this->db->query("SELECT * FROM notification_templates ORDER BY template_name ASC")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('NotificationController::templates list query failed: ' . $e->getMessage());
+            $data['templates'] = [];
+        }
         $this->render('notification/templates', $data);
     }
 
@@ -91,7 +97,90 @@ class NotificationController extends AdminController
     public function editTemplate($id)
     {
         $this->requireAdmin();
-        $this->render('notification/edit_template', ['page_title' => 'Edit Template']);
+        $id = (int)$id;
+        $template = null;
+        try {
+            $stmt = $this->db->prepare("SELECT * FROM notification_templates WHERE id = ?");
+            $stmt->execute([$id]);
+            $template = $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+        } catch (\Throwable $e) {
+            error_log('NotificationController::editTemplate load failed: ' . $e->getMessage());
+        }
+        if (!$template) {
+            $this->setFlash('error', 'Template not found.');
+            return $this->redirect(BASE_URL . '/admin/notification-management/templates');
+        }
+        // The form edits variables as a comma-separated list; the column
+        // stores JSON (CHECK json_valid) — present the editable form.
+        $decoded = json_decode((string)($template['variables'] ?? ''), true);
+        if (is_array($decoded)) {
+            $template['variables'] = implode(', ', array_filter(array_map('strval', $decoded)));
+        }
+        $this->render('notification/edit_template', ['page_title' => 'Edit Template', 'template' => $template]);
+    }
+
+    private function parseTemplateVariables(string $raw): string
+    {
+        $parts = array_filter(array_map('trim', explode(',', $raw)));
+        return json_encode(array_values($parts));
+    }
+
+    public function storeTemplate()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $name = trim((string)($_POST['template_name'] ?? ''));
+        $code = trim((string)($_POST['template_code'] ?? ''));
+        $body = trim((string)($_POST['body'] ?? ''));
+        $channel = (string)($_POST['channel'] ?? '');
+        if ($name === '' || $code === '' || $body === '' || !in_array($channel, ['email', 'sms', 'whatsapp', 'push', 'in_app'], true)) {
+            $this->setFlash('error', 'Template name, code, body and a valid channel are required.');
+            return $this->redirect(BASE_URL . '/admin/notification-management/templates/create');
+        }
+        $language = in_array($_POST['language'] ?? '', ['en', 'hi'], true) ? (string)$_POST['language'] : 'en';
+        $subject = trim((string)($_POST['subject'] ?? '')) ?: null;
+
+        try {
+            $stmt = $this->db->prepare(
+                "INSERT INTO notification_templates (template_code, template_name, channel, language, subject, body, variables) VALUES (?, ?, ?, ?, ?, ?, ?)"
+            );
+            $stmt->execute([$code, $name, $channel, $language, $subject, $body, $this->parseTemplateVariables((string)($_POST['variables'] ?? ''))]);
+            $this->setFlash('success', 'Template created successfully.');
+        } catch (\Throwable $e) {
+            error_log('NotificationController::storeTemplate failed: ' . $e->getMessage());
+            $this->setFlash('error', str_contains($e->getMessage(), 'Duplicate') ? 'A template with this code already exists.' : 'Failed to create template.');
+            return $this->redirect(BASE_URL . '/admin/notification-management/templates/create');
+        }
+        return $this->redirect(BASE_URL . '/admin/notification-management/templates');
+    }
+
+    public function updateTemplate()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $id = (int)($_POST['id'] ?? 0);
+        $name = trim((string)($_POST['template_name'] ?? ''));
+        $body = trim((string)($_POST['body'] ?? ''));
+        $channel = (string)($_POST['channel'] ?? '');
+        if ($id <= 0 || $name === '' || $body === '' || !in_array($channel, ['email', 'sms', 'whatsapp', 'push', 'in_app'], true)) {
+            $this->setFlash('error', 'Template name, body and a valid channel are required.');
+            return $this->redirect(BASE_URL . '/admin/notification-management/templates/edit/' . $id);
+        }
+        $subject = trim((string)($_POST['subject'] ?? '')) ?: null;
+
+        try {
+            $stmt = $this->db->prepare(
+                "UPDATE notification_templates SET template_name = ?, channel = ?, subject = ?, body = ?, variables = ?, updated_at = NOW() WHERE id = ?"
+            );
+            $stmt->execute([$name, $channel, $subject, $body, $this->parseTemplateVariables((string)($_POST['variables'] ?? '')), $id]);
+            $this->setFlash($stmt->rowCount() >= 0 ? 'success' : 'error', 'Template updated successfully.');
+        } catch (\Throwable $e) {
+            error_log('NotificationController::updateTemplate failed: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to update template.');
+        }
+        return $this->redirect(BASE_URL . '/admin/notification-management/templates');
     }
 
     public function emailLogs()

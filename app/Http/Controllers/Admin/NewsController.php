@@ -521,17 +521,19 @@ class NewsController extends AdminController
         $this->requireAdmin();
         $this->validateCsrfOrFail();
         $newsId = (int)$id;
+        $tid = $this->tenantId();
+        $tenantSql = $tid > 1 ? " AND tenant_id = ?" : "";
         try {
-            $stmt = $this->db->prepare("SELECT status FROM news WHERE id = ?");
-            $stmt->execute([$newsId]);
+            $stmt = $this->db->prepare("SELECT status FROM news WHERE id = ?" . $tenantSql);
+            $stmt->execute($tid > 1 ? [$newsId, $tid] : [$newsId]);
             $row = $stmt->fetch();
             if (!$row) {
                 $this->setFlash('error', 'News article not found');
                 return $this->redirect(BASE_URL . '/admin/news');
             }
             $newStatus = (($row['status'] ?? 'draft') === 'published') ? 'draft' : 'published';
-            $upd = $this->db->prepare("UPDATE news SET status = ?, updated_at = NOW() WHERE id = ?");
-            $upd->execute([$newStatus, $newsId]);
+            $upd = $this->db->prepare("UPDATE news SET status = ?, updated_at = NOW() WHERE id = ?" . $tenantSql);
+            $upd->execute($tid > 1 ? [$newStatus, $newsId, $tid] : [$newStatus, $newsId]);
             $this->setFlash('success', $newStatus === 'published' ? 'News article published' : 'News article unpublished');
         } catch (\Throwable $e) {
             $this->loggingService->error("News ToggleStatus error: " . $e->getMessage());

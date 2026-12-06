@@ -1269,8 +1269,16 @@ class UserController extends BaseController
     public function unlinkSocialAccount()
     {
         $this->requireCustomerLogin();
-        
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . BASE_URL . '/user/profile');
+            exit;
+        }
+
+        $expectedToken = (string)($_SESSION['csrf_token'] ?? '');
+        $givenToken = (string)($_POST['csrf_token'] ?? '');
+        if ($expectedToken === '' || !hash_equals($expectedToken, $givenToken)) {
+            $_SESSION['error'] = 'Invalid CSRF token';
             header('Location: ' . BASE_URL . '/user/profile');
             exit;
         }

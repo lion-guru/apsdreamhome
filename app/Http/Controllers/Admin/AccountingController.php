@@ -289,6 +289,7 @@ class AccountingController extends AdminController
     public function storeIncome()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonError('Invalid request method', 400);
         }
@@ -326,11 +327,36 @@ class AccountingController extends AdminController
                 ? $data['payment_method'] : 'cash';
             $customerId = !empty($data['customer_id']) ? (int)$data['customer_id'] : null;
             $projectId = !empty($data['project_id']) ? (int)$data['project_id'] : null;
+            if ($customerId !== null) {
+                $chk = $this->db->prepare("SELECT 1 FROM users WHERE id = ? AND tenant_id = ?");
+                $chk->execute([$customerId, $tid]);
+                if (!$chk->fetchColumn()) {
+                    $this->setFlash('error', 'Selected customer not found');
+                    return $this->redirect('/admin/accounting/add-income');
+                }
+            }
+            if ($projectId !== null) {
+                $chk = $this->db->prepare("SELECT 1 FROM projects WHERE id = ? AND tenant_id = ?");
+                $chk->execute([$projectId, $tid]);
+                if (!$chk->fetchColumn()) {
+                    $this->setFlash('error', 'Selected project not found');
+                    return $this->redirect('/admin/accounting/add-income');
+                }
+            }
             $createdBy = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0);
             $year = date('Y', strtotime($data['income_date']));
             $cntStmt = $this->db->prepare("SELECT COUNT(*) FROM income_records WHERE tenant_id = ? AND income_number LIKE ?");
             $cntStmt->execute([$tid, "INC-{$year}-%"]);
-            $incomeNumber = sprintf('INC-%s-%03d', $year, ((int)$cntStmt->fetchColumn()) + 1);
+            $seq = ((int)$cntStmt->fetchColumn()) + 1;
+            $incomeNumber = sprintf('INC-%s-%03d', $year, $seq);
+            for ($attempt = 0; $attempt < 10; $attempt++) {
+                $chkNum = $this->db->prepare("SELECT 1 FROM income_records WHERE tenant_id = ? AND income_number = ?");
+                $chkNum->execute([$tid, $incomeNumber]);
+                if (!$chkNum->fetchColumn()) {
+                    break;
+                }
+                $incomeNumber = sprintf('INC-%s-%03d', $year, ++$seq);
+            }
 
             $sql = "INSERT INTO income_records
                     (tenant_id, income_number, amount, description, income_category, income_date, payment_method, customer_id, project_id, created_by, created_at)
@@ -368,7 +394,7 @@ class AccountingController extends AdminController
             return $this->redirect('/admin/accounting/add-income');
         } catch (\Throwable $e) {
             $this->loggingService->error("Store Income error: " . $e->getMessage());
-            $this->setFlash('error', 'Failed to record income: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to record income');
             return $this->redirect('/admin/accounting/add-income');
         }
     }

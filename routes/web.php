@@ -5112,6 +5112,8 @@ $router->get('/admin/notification-management', 'App\\Http\\Controllers\\Notifica
 $router->get('/admin/notification-management/templates', 'App\\Http\\Controllers\\NotificationController@templates');
 $router->get('/admin/notification-management/templates/create', 'App\\Http\\Controllers\\NotificationController@createTemplate');
 $router->get('/admin/notification-management/templates/edit/{id}', 'App\\Http\\Controllers\\NotificationController@editTemplate');
+$router->post('/admin/notification-management/templates/store', 'App\\Http\\Controllers\\NotificationController@storeTemplate');
+$router->post('/admin/notification-management/templates/update', 'App\\Http\\Controllers\\NotificationController@updateTemplate');
 $router->get('/admin/notification-management/logs/email', 'App\\Http\\Controllers\\NotificationController@emailLogs');
 $router->get('/admin/notification-management/logs/sms', 'App\\Http\\Controllers\\NotificationController@smsLogs');
 $router->get('/admin/notification-management/settings', 'App\\Http\\Controllers\\NotificationController@settings');

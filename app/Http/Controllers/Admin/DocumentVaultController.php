@@ -142,8 +142,12 @@ class DocumentVaultController extends AdminController
             return;
         }
         if (preg_match('#^https?://#i', $url)) {
-            header('Location: ' . $url);
-            exit;
+            // Stored external URLs are not reflected back as redirects
+            // (DB-controlled open redirect); admins open them from the
+            // vault page metadata instead.
+            $this->setFlash('error', 'External document links cannot be downloaded here');
+            $this->redirect(BASE_URL . '/admin/document-vault/' . (int)$id);
+            return;
         }
         $path = null;
         foreach ([APP_ROOT . '/' . ltrim($url, '/'), APP_ROOT . '/public/' . ltrim($url, '/')] as $candidate) {
@@ -153,8 +157,20 @@ class DocumentVaultController extends AdminController
                 break;
             }
         }
-        $root = realpath(APP_ROOT);
-        if ($path === null || $root === false || !str_starts_with($path, $root)) {
+        // Only files under an uploads directory may be served, and never
+        // executable/config extensions (documents.url is DB-controlled).
+        $allowedDirs = array_filter(array_map('realpath', [APP_ROOT . '/public/uploads', APP_ROOT . '/uploads']));
+        $ext = strtolower(pathinfo((string)$path, PATHINFO_EXTENSION));
+        $insideUploads = false;
+        if ($path !== null) {
+            foreach ($allowedDirs as $allowedDir) {
+                if (str_starts_with($path, $allowedDir . DIRECTORY_SEPARATOR)) {
+                    $insideUploads = true;
+                    break;
+                }
+            }
+        }
+        if ($path === null || !$insideUploads || in_array($ext, ['php', 'phtml', 'phar', 'env', 'ini', 'sh', 'ps1', 'bat', 'exe'], true)) {
             $this->setFlash('error', 'Document file is missing on the server');
             $this->redirect(BASE_URL . '/admin/document-vault/' . (int)$id);
             return;
