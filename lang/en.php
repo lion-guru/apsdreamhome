@@ -7433,7 +7433,7 @@ return array(
   'breg_benefit_leads_desc' => 'Quality leads from verified buyers',
   'breg_benefit_marketing' => 'Marketing Support',
   'breg_benefit_marketing_desc' => 'Digital marketing and social promotion',
-  'breg_feat_listings' => 'Unlimited project listings',
+  'breg_feat_listings' => 'Project listings',
   'breg_feat_interaction' => 'Direct customer interaction',
   'breg_feat_analytics' => 'Real-time analytics dashboard',
   'breg_feat_mobile' => 'Mobile-friendly dashboard',

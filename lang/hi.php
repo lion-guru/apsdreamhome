@@ -7406,7 +7406,7 @@ return array(
   'breg_benefit_leads_desc' => 'सत्यापित खरीदारों से गुणवत्ता लीड',
   'breg_benefit_marketing' => 'मार्केटिंग सहायता',
   'breg_benefit_marketing_desc' => 'डिजिटल मार्केटिंग और सोशल प्रमोशन',
-  'breg_feat_listings' => 'असीमित परियोजना लिस्टिंग',
+  'breg_feat_listings' => 'परियोजना लिस्टिंग',
   'breg_feat_interaction' => 'प्रत्यक्ष ग्राहक अंतर्क्रिया',
   'breg_feat_analytics' => 'रीयल-टाइम एनालिटिक्स डैशबोर्ड',
   'breg_feat_mobile' => 'मोबाइल-फ्रेंडली डैशबोर्ड',

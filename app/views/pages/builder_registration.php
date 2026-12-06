@@ -60,7 +60,7 @@ $current_year = date('Y');
             <div class="benefits-section">
                 <div class="row">
                     <div class="col-md-6">
-                        <div class="d-flex align-items-center mb-2"><div class="feature-icon"><i class="fas fa-building"></i></div><small><?= __('breg_feat_listings', [], 'Unlimited project listings') ?></small></div>
+                        <div class="d-flex align-items-center mb-2"><div class="feature-icon"><i class="fas fa-building"></i></div><small><?= __('breg_feat_listings', [], 'Project listings') ?></small></div>
                         <div class="d-flex align-items-center mb-2"><div class="feature-icon"><i class="fas fa-users"></i></div><small><?= __('breg_feat_interaction', [], 'Direct customer interaction') ?></small></div>
                         <div class="d-flex align-items-center"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><small><?= __('breg_feat_analytics', [], 'Real-time analytics dashboard') ?></small></div>
                     </div>
