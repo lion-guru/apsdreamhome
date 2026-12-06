@@ -211,8 +211,18 @@ class Database
             $sql = "UPDATE {$table} SET {$set} WHERE " . implode(' AND ', $conditions);
             $params = array_merge($data, $bindings);
         } else {
-            $sql = "UPDATE {$table} SET {$set} WHERE {$where}";
-            $params = array_merge($data, $whereParams);
+            // SET uses named placeholders; convert positional WHERE markers to named
+            // so the statement never mixes ? with :name (PDO HY093).
+            $bindings = [];
+            $idx = 0;
+            $whereNamed = preg_replace_callback('/\?/', function () use (&$idx) {
+                return ':_w' . ($idx++);
+            }, $where);
+            foreach (array_values($whereParams) as $i => $val) {
+                $bindings['_w' . $i] = $val;
+            }
+            $sql = "UPDATE {$table} SET {$set} WHERE {$whereNamed}";
+            $params = array_merge($data, $bindings);
         }
 
         return $this->execute($sql, $params)->rowCount();
