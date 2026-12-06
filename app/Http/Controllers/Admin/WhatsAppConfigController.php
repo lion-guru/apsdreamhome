@@ -65,14 +65,16 @@ class WhatsAppConfigController extends AdminController
                     [$key]
                 );
                 if ($existing) {
+                    // site_settings has BOTH setting_value (nullable) and value
+                    // (NOT NULL, no default) - keep them in sync or inserts fail.
                     $this->db->execute(
-                        "UPDATE site_settings SET setting_value = ?, updated_at = NOW() WHERE setting_key = ?",
-                        [$value, $key]
+                        "UPDATE site_settings SET setting_value = ?, value = ?, updated_at = NOW() WHERE setting_key = ?",
+                        [$value, $value, $key]
                     );
                 } else {
                     $this->db->execute(
-                        "INSERT INTO site_settings (setting_key, setting_value, category, created_at, updated_at) VALUES (?, ?, 'whatsapp', NOW(), NOW())",
-                        [$key, $value]
+                        "INSERT INTO site_settings (setting_key, setting_value, value, category, created_at, updated_at) VALUES (?, ?, ?, 'whatsapp', NOW(), NOW())",
+                        [$key, $value, $value]
                     );
                 }
             } catch (\Throwable $e) {

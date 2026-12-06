@@ -141,10 +141,14 @@ class CommunicationAdminController extends AdminController
 
         $data = [
             'sms_enabled' => $_POST['sms_enabled'] ?? '0',
-            'sms_api_key' => $_POST['sms_api_key'] ?? '',
             'sms_sender_id' => $_POST['sms_sender_id'] ?? '',
             'sms_route' => $_POST['sms_route'] ?? 'transactional',
         ];
+        // Blank key field keeps the stored MSG91 auth key (form never pre-fills it).
+        $smsKey = trim((string)($_POST['sms_api_key'] ?? ''));
+        if ($smsKey !== '') {
+            $data['sms_api_key'] = $smsKey;
+        }
 
         $this->saveSettings($data);
         $this->setFlash('success', 'SMS settings saved successfully');

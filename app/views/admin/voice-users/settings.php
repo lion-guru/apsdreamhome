@@ -19,11 +19,11 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">API Key</label>
-                        <input aria-label="Api key" type="password" name="api_key" class="form-control" value="<?= htmlspecialchars($settings['api_key'] ?? '') ?>">
+                        <input aria-label="Api key" type="password" name="api_key" class="form-control" value="" placeholder="<?= !empty($voice_settings['api_key']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$voice_settings['api_key'], -4)) . ' — leave blank to keep' : 'Enter API key' ?>">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">API Secret</label>
-                        <input aria-label="Api secret" type="password" name="api_secret" class="form-control" value="<?= htmlspecialchars($settings['api_secret'] ?? '') ?>">
+                        <input aria-label="Api secret" type="password" name="api_secret" class="form-control" value="" placeholder="<?= !empty($settings['api_secret']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['api_secret'], -4)) . ' — leave blank to keep' : 'Enter API secret' ?>">
                     </div>
                     <div class="mb-3">
                         <label class="form-label">From Number</label>

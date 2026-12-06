@@ -315,9 +315,10 @@ class VoiceAgentAdminController extends AdminController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') { $this->validateCsrfOrFail();
             try {
-                if (isset($_POST['voice_provider'])) {
+                $providerIn = $_POST['voice_provider'] ?? $_POST['provider'] ?? null;
+                if ($providerIn !== null) {
                     $voice = json_decode((string)($this->db->fetch("SELECT settings FROM ai_settings WHERE service = 'voice_provider'")['settings'] ?? '{}'), true) ?: [];
-                    $voice['provider'] = $_POST['voice_provider'];
+                    $voice['provider'] = $providerIn;
                     $voice['default_script'] = $_POST['default_script'] ?? '';
                     $voice['max_duration'] = (int)($_POST['max_duration'] ?? 300);
                     $voice['max_retries'] = (int)($_POST['max_retries'] ?? 3);
@@ -326,10 +327,20 @@ class VoiceAgentAdminController extends AdminController
                     $voice['tts_engine'] = $_POST['tts_engine'] ?? 'google';
                     $voice['stt_engine'] = $_POST['stt_engine'] ?? 'google';
                     $voice['voice'] = $_POST['voice'] ?? 'female';
-                    $this->db->execute("UPDATE ai_settings SET settings = ?, api_key = ? WHERE service = 'voice_provider'", [
-                        json_encode($voice),
-                        $_POST['api_key'] ?? ''
-                    ]);
+                    // Blank secret fields keep the stored values (form never pre-fills them).
+                    $apiSecret = trim((string)($_POST['api_secret'] ?? ''));
+                    if ($apiSecret !== '') { $voice['api_secret'] = $apiSecret; }
+                    $apiKey = trim((string)($_POST['api_key'] ?? ''));
+                    if ($apiKey !== '') {
+                        $this->db->execute("UPDATE ai_settings SET settings = ?, api_key = ? WHERE service = 'voice_provider'", [
+                            json_encode($voice),
+                            $apiKey
+                        ]);
+                    } else {
+                        $this->db->execute("UPDATE ai_settings SET settings = ? WHERE service = 'voice_provider'", [
+                            json_encode($voice)
+                        ]);
+                    }
                     $_SESSION['success'] = 'Voice provider settings saved';
                 }
                 if (isset($_POST['max_attempts'])) {

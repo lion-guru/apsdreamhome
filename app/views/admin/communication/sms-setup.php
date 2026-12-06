@@ -41,9 +41,9 @@ $settings = $settings ?? [];
                         <div class="mb-3">
                             <label class="form-label">MSG91 Auth Key</label>
                             <div class="input-group">
-                                <input aria-label="Sms api key" type="password" name="sms_api_key" class="form-control" 
-                                       value="<?= htmlspecialchars($settings['sms_api_key'] ?? '') ?>" 
-                                       id="smsApiKey" placeholder="Enter your MSG91 Auth Key">
+                                <input aria-label="Sms api key" type="password" name="sms_api_key" class="form-control"
+                                       value=""
+                                       id="smsApiKey" placeholder="<?= !empty($settings['sms_api_key']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['sms_api_key'], -4)) . ' — leave blank to keep' : 'Enter your MSG91 Auth Key' ?>">
                                 <button class="btn btn-outline-secondary" type="button" 
                                         onclick="var p=document.getElementById('smsApiKey');p.type=p.type==='password'?'text':'password'" aria-label="View"><i class="fas fa-eye"></i></button>
                             </div>
