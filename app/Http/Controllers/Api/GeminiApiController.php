@@ -317,15 +317,15 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'price') !== false || strpos($msg, 'kitna') !== false || strpos($msg, 'rate') !== false || strpos($msg, 'cost') !== false || strpos($msg, 'kimat') !== false) {
-            return "**Property Prices:**\n\n* Plots starting from Rs.5.5 Lakhs\n* Houses from Rs.25 Lakhs\n* Commercial shops from Rs.15 Lakhs\n* Apartments from Rs.30 Lakhs\n\nPrices vary by location and size. Which property type interests you?";
+            return "**Property Prices:**\n\nPrices vary by location, size and type — there is no single starting rate for all listings.\n\nTell me your budget and preferred location, and I'll help you narrow options. You can also browse current listings at " . rtrim(BASE_URL, '/') . "/properties";
         }
 
         if (strpos($msg, 'location') !== false || strpos($msg, 'where') !== false || strpos($msg, 'kaha') !== false || strpos($msg, 'address') !== false) {
-            return "**Our Projects are in:**\n\n* Gorakhpur - Suryoday Colony, Raghunath Nagri, Braj Radha Nagri\n* Lucknow - Braj Radha Enclave\n* Kushinagar - Buddh Bihar Colony\n* Varanasi - Ganga Nagri\n\nWhich location would you prefer?";
+            return "**Our Projects:**\n\nWe list plots and properties in the Gorakhpur region. RERA status is colony-wise — you can verify at up-rera.in.\n\nWhich location and budget are you looking for?";
         }
 
         if (strpos($msg, 'project') !== false || strpos($msg, 'suryoday') !== false || strpos($msg, 'raghunath') !== false || strpos($msg, 'braj') !== false) {
-            return "**Current Projects:**\n\n**Gorakhpur:**\n* Suryoday Colony - Premium Plots\n* Raghunath Nagri - Commercial\n\n**Lucknow:**\n* Braj Radha Enclave - Residential\n\n**Kushinagar:**\n* Buddh Bihar Colony - Affordable plots\n\n**Varanasi:**\n* Ganga Nagri - Premium location\n\nWould you like details on any specific project?";
+            return "**Current Projects:**\n\nWe list residential and commercial plots in the Gorakhpur region, with colony-wise RERA status you can verify at up-rera.in.\n\nTell me your budget and preferred location, or browse listings at " . rtrim(BASE_URL, '/') . "/properties";
         }
 
         if (strpos($msg, 'plot') !== false || strpos($msg, 'land') !== false || strpos($msg, 'jameen') !== false || strpos($msg, 'naksha') !== false) {
@@ -333,7 +333,7 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'loan') !== false || strpos($msg, 'finance') !== false || strpos($msg, 'emi') !== false || strpos($msg, 'bank') !== false) {
-            return "**Home Loan Assistance:**\n\nWe partner with leading banks:\n* SBI, HDFC, ICICI, Axis\n* Interest rates from 8.5% onwards\n* Up to 90% property value\n* Quick approval process\n\nOur team will help you with all documentation!\n\nWould you like to speak with our loan expert?";
+            return "**Home Loan Assistance:**\n\nWe can guide you with bank loan documentation.\n\n* Eligibility, rates and loan amount depend on the bank's approval\n* Our team will help you with the paperwork\n\nWould you like to speak with our loan expert? Call +91 92771 21112";
         }
 
         if (strpos($msg, 'contact') !== false || strpos($msg, 'phone') !== false || strpos($msg, 'number') !== false || strpos($msg, 'call') !== false || strpos($msg, 'mobile') !== false) {
@@ -349,15 +349,15 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'buy') !== false || strpos($msg, 'purchase') !== false || strpos($msg, 'kharidna') !== false || strpos($msg, 'book') !== false) {
-            return "-\u20AC\u00A0 **Buy Property:**\n\nGreat choice! We have:\n* Ready-to-move houses\n* Investment plots\n* Commercial shops\n* Apartments & flats\n\nWhat's your budget and preferred location?\n\nYou can also browse at:\n" . rtrim(BASE_URL, '/') . "/properties";
+            return "**Buy Property:**\n\nGreat choice! Tell me your budget, preferred location and type (plot, house, shop or flat) and I'll help you narrow options.\n\nYou can also browse current listings at:\n" . rtrim(BASE_URL, '/') . "/properties";
         }
 
         if (strpos($msg, 'sell') !== false || strpos($msg, 'sale') !== false || strpos($msg, 'bechna') !== false) {
-            return "**Sell Your Property:**\n\nList your property with us - **100% FREE!**\n\n* Zero listing charges\n* No commission\n* Direct buyer contact\n* Quick verification\n\nVisit:\n- " . rtrim(BASE_URL, '/') . "/list-property\n\nOr call us at +91 92771 21112";
+            return "**Sell Your Property:**\n\nList your property with us — fill the short form and our team will verify the details and assist you.\n\nVisit:\n- " . rtrim(BASE_URL, '/') . "/list-property\n\nOr call us at +91 92771 21112";
         }
 
         if (strpos($msg, 'rent') !== false || strpos($msg, 'kiraya') !== false || strpos($msg, 'lease') !== false) {
-            return "**Rental Properties:**\n\nWe have rental options:\n* Shops & offices\n* Residential flats\n* Commercial spaces\n* Farm houses\n\nVisit our properties page or call us to discuss your rental requirements.\n\n+91 92771 21112";
+            return "**Rental Properties:**\n\nTell me what you need — shop, office, flat or farm house — and our team will check current availability for you.\n\nCall us at +91 92771 21112";
         }
 
         // Default response

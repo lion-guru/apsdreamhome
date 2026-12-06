@@ -307,13 +307,13 @@ class TelecallingController extends AdminController
                 'label' => 'Rate zyada hai / Budget nahi hai',
                 'scripts' => [
                     'acknowledge' => '"Samajh sakta hoon, budget important hai. But let me show you value..."',
-                    'value_stack' => 'Plot ki location, amenities, future appreciation, bank loan facility — sab milega.',
+                    'value_stack' => 'Plot ki location, amenities aur saare documents site visit par dikha sakte hain. Future appreciation ki koi guarantee nahi di ja sakti — decision records dekh kar lein.',
                     'emi_breakdown' => 'EMI ₹X/month — rent se kam, aur asset banta hai.',
-                    'urgency' => 'Price revision next month — today lock karein toh save karein.',
+                    'urgency' => 'Rates time ke saath badal sakte hain — aaj ka rate card dekh lijiye, decision aaram se lein.',
                 ],
                 'rebuttals' => [
-                    'Competitor cheaper' => 'Competitor ki location/amenities check karein - hamari colony gated, registry clear, bank loan ready; colony-certificate bhi available on request.',
-                    'Market down' => 'Exactly isliye invest karo — low price me entry, future me high return.',
+                    'Competitor cheaper' => 'Competitor ki location/amenities check karein. Hamari colony ke documents site visit par verify kar sakte hain; RERA status colony-wise up-rera.in pe check karein.',
+                    'Market down' => 'Market conditions badalte rehte hain — isliye location, documents aur apna budget khud verify karke decision lein.',
                     'Need time' => 'Samajh sakta hoon. 48-hour hold laga deta hoon — aap soch saken, pressure nahi.',
                 ]
             ],
@@ -321,7 +321,7 @@ class TelecallingController extends AdminController
                 'label' => 'Abhi time nahi hai / Baad me sochenge',
                 'scripts' => [
                     'acknowledge' => '"Bilkul, decision jaldi nahi karni chahiye. But..."',
-                    'hook' => 'Colony me 15 plots hi bache hain — delay me koi aur book kar lega.',
+                    'hook' => 'Pehle plot ki details aur availability dekh lein — decision aaram se lein, koi jaldi nahi.',
                     'action' => '48-hour hold laga deta hoon — aap soch saken, pressure nahi.',
                 ],
                 'rebuttals' => [

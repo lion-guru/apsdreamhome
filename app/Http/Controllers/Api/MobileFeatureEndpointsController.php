@@ -631,7 +631,7 @@ class MobileFeatureEndpointsController extends BaseController
     {
         $userId = $this->requireUserId();
         $user = $this->pdo->query("SELECT name, phone, referral_code FROM users WHERE id = {$userId} LIMIT 1")->fetch(PDO::FETCH_ASSOC) ?: [
-            'name' => 'APS Associate', 'phone' => '+91 9876543210', 'referral_code' => 'APS001'
+            'name' => 'APS Dream Home', 'phone' => '+91 92771 21112', 'referral_code' => ''
         ];
 
         $posters = [
@@ -657,19 +657,19 @@ class MobileFeatureEndpointsController extends BaseController
                 'id' => 3,
                 'title' => 'PM Surya Ghar Solar Ready Plots',
                 'category' => 'Green Energy',
-                'badge' => 'Save ₹1.08 Lakhs',
-                'headline' => 'Get up to ₹1,08,000 Govt Solar Rooftop Subsidy',
+                'badge' => 'Rooftop Solar Support',
+                'headline' => 'PM Surya Ghar subsidy support for rooftop solar',
                 'image_url' => 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80',
-                'caption' => "☀️ *PM Surya Ghar Muft Bijli Yojana + APS Dream Home!*\n\nBuild your dream home with 0 Electricity Bills. Central + UP Govt subsidy up to ₹1,08,000.\n\nContact your trusted advisor:\n{$user['name']} | {$user['phone']}"
+                'caption' => "☀️ *PM Surya Ghar Muft Bijli Yojana + APS Dream Home!*\n\nBuild your dream home with rooftop solar. Central + UP Govt subsidy available as per scheme norms.\n\nContact your trusted advisor:\n{$user['name']} | {$user['phone']}"
             ],
             [
                 'id' => 4,
                 'title' => 'Diwali / Dhanteras Shubh Muhurat Plots',
                 'category' => 'Festive Special',
                 'badge' => 'Festive Bonanza',
-                'headline' => 'Instant Gold Coin on Every Plot Registry',
+                'headline' => 'Festive Muhurat Plot Booking',
                 'image_url' => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
-                'caption' => "🪔 *Shubh Muhurat Investment with APS Dream Home*\n\nBook your dream plot and get assured Gold Coin on registry.\n\nFor details, call:\n{$user['name']} ({$user['phone']})"
+                'caption' => "🪔 *Shubh Muhurat Investment with APS Dream Home*\n\nBook your dream plot during the festive season.\n\nFor details, call:\n{$user['name']} ({$user['phone']})"
             ]
         ];
 
