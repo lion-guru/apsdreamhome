@@ -755,7 +755,14 @@ class _PropertyMarketplacePageState
   Widget _buildSearchToolbar() {
     return Container(
       color: AppTheme.primaryColor,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: EdgeInsets.only(
+        left: 8,
+        right: 8,
+        // Edge-to-edge: keep the toolbar below the status bar instead of
+        // rendering underneath it (icons were clipped/untappable there).
+        top: MediaQuery.of(context).padding.top + 6,
+        bottom: 6,
+      ),
       child: Row(
         children: [
           if (_showSearchBar)

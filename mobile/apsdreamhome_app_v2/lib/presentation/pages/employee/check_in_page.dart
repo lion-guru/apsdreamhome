@@ -132,8 +132,19 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
       return null;
     }
 
-    return Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high));
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          // Bounded wait: without a timeout, a weak/no GPS signal hangs the
+          // page (and can ANR) instead of ever falling back to an error.
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+    } catch (e) {
+      if (!silent) setState(() => _error = 'Could not get current location');
+      return null;
+    }
   }
 
   double _haversineDistance(double lat1, double lng1, double lat2, double lng2) {
