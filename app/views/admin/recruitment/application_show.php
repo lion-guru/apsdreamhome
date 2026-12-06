@@ -33,10 +33,10 @@ $offer = $offer ?? null;
             <h5 class="mb-0 fw-semibold">Application Overview</h5>
             <div class="d-flex gap-2">
                 <?php if (in_array($application['status'], ['applied', 'screening', 'shortlisted'])): ?>
-                    <span class="btn btn-primary disabled" title="Interview scheduling form is not available yet"><i class="fas fa-calendar-plus me-1"></i> Schedule Interview</span>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#scheduleInterviewModal"><i class="fas fa-calendar-plus me-1"></i> Schedule Interview</button>
                 <?php endif; ?>
                 <?php if ($application['status'] === 'interviewed'): ?>
-                    <span class="btn btn-success disabled" title="Offer creation form is not available yet"><i class="fas fa-file-contract me-1"></i> Create Offer</span>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createOfferModal"><i class="fas fa-file-contract me-1"></i> Create Offer</button>
                 <?php endif; ?>
             </div>
         </div>
@@ -225,7 +225,7 @@ $offer = $offer ?? null;
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-semibold"><i class="fas fa-calendar-alt me-2"></i>Interviews (<?= count($interviews) ?>)</h5>
             <?php if ($application['status'] === 'shortlisted' || $application['status'] === 'interview_scheduled'): ?>
-                <span class="btn btn-sm btn-primary disabled" title="Interview scheduling form is not available yet"><i class="fas fa-calendar-plus me-1"></i> Schedule</span>
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#scheduleInterviewModal"><i class="fas fa-calendar-plus me-1"></i> Schedule</button>
             <?php endif; ?>
         </div>
         <div class="card-body p-0">
@@ -337,4 +337,130 @@ $offer = $offer ?? null;
         </div>
     </div>
     <?php endif; ?>
+
+    <!-- Schedule Interview Modal -->
+    <div class="modal fade" id="scheduleInterviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" action="<?= BASE_URL ?>/admin/recruitment/applications/<?= (int)$application['id'] ?>/schedule">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="application_id" value="<?= (int)$application['id'] ?>">
+                    <input type="hidden" name="job_id" value="<?= (int)($application['job_id'] ?? 0) ?>">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-calendar-plus me-2"></i>Schedule Interview</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="schedRoundNumber">Round Number *</label>
+                                <input type="number" class="form-control" id="schedRoundNumber" name="round_number" min="1" value="<?= count($interviews) + 1 ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="schedRoundType">Round Type *</label>
+                                <select class="form-select" id="schedRoundType" name="round_type" required>
+                                    <option value="technical">Technical</option>
+                                    <option value="hr">HR</option>
+                                    <option value="managerial">Managerial</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="schedInterviewer">Interviewer *</label>
+                                <select class="form-select" id="schedInterviewer" name="interviewer_id" required>
+                                    <option value="">Select interviewer</option>
+                                    <?php foreach (($interviewers ?? []) as $iv): ?>
+                                        <option value="<?= (int)$iv['id'] ?>"><?= htmlspecialchars($iv['name'] ?? '') ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <?php if (empty($interviewers)): ?><div class="form-text text-danger">No active manager/admin users available to assign.</div><?php endif; ?>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="schedType">Interview Type *</label>
+                                <select class="form-select" id="schedType" name="interview_type" required>
+                                    <option value="phone">Phone</option>
+                                    <option value="video">Video Call</option>
+                                    <option value="in-person">In-Person</option>
+                                    <option value="panel">Panel</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="schedAt">Scheduled At *</label>
+                                <input type="datetime-local" class="form-control" id="schedAt" name="scheduled_at" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="schedDuration">Duration (minutes)</label>
+                                <input type="number" class="form-control" id="schedDuration" name="duration_minutes" min="1" placeholder="60">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="schedLink">Meeting Link</label>
+                                <input type="text" class="form-control" id="schedLink" name="meeting_link" placeholder="https://…">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="schedLocation">Location</label>
+                                <input type="text" class="form-control" id="schedLocation" name="location">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-calendar-plus me-1"></i>Schedule Interview</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Offer Modal -->
+    <div class="modal fade" id="createOfferModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" action="<?= BASE_URL ?>/admin/recruitment/offers">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="application_id" value="<?= (int)$application['id'] ?>">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-file-contract me-2"></i>Create Offer (Draft)</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="offerCandidate">Candidate Name *</label>
+                                <input type="text" class="form-control" id="offerCandidate" name="candidate_name" required value="<?= htmlspecialchars($application['candidate_name'] ?? $application['name'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="offerEmail">Email *</label>
+                                <input type="email" class="form-control" id="offerEmail" name="email" required value="<?= htmlspecialchars($application['email'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="offerJobTitle">Job Title *</label>
+                                <input type="text" class="form-control" id="offerJobTitle" name="job_title" required value="<?= htmlspecialchars($job['title'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="offerDept">Department</label>
+                                <input type="text" class="form-control" id="offerDept" name="department" value="<?= htmlspecialchars($job['department'] ?? '') ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="offerCtcAnnual">CTC Annual (₹) *</label>
+                                <input type="number" class="form-control" id="offerCtcAnnual" name="ctc_annual" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="offerCtcMonthly">CTC Monthly (₹) *</label>
+                                <input type="number" class="form-control" id="offerCtcMonthly" name="ctc_monthly" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="offerJoining">Joining Date</label>
+                                <input type="date" class="form-control" id="offerJoining" name="joining_date">
+                            </div>
+                        </div>
+                        <p class="text-muted small mt-3 mb-0">Creates a draft offer letter. Sending is a separate step from the offer card below.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success"><i class="fas fa-file-contract me-1"></i>Create Draft Offer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>

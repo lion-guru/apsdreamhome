@@ -161,8 +161,14 @@ class RecruitmentController extends AdminController
     {
         $this->requireAdmin();
         $this->validateCsrfOrFail();
-        $result = $this->service->scheduleInterview((int)($_POST['application_id'] ?? 0), $_POST);
-        $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+        try {
+            $result = $this->service->scheduleInterview((int)($_POST['application_id'] ?? 0), $_POST);
+            $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+        } catch (\InvalidArgumentException $e) {
+            $this->setFlash('error', $e->getMessage());
+            $this->redirect(BASE_URL . '/admin/recruitment/applications/' . (int)($_POST['application_id'] ?? 0));
+            return;
+        }
         $this->redirect(BASE_URL . '/admin/recruitment/' . ($_POST['job_id'] ?? 1) . '/applications');
     }
 
@@ -181,8 +187,14 @@ class RecruitmentController extends AdminController
         $this->validateCsrfOrFail();
         $data = $_POST;
         $data['created_by'] = $_SESSION['admin_id'] ?? 1;
-        $result = $this->service->createOffer($data);
-        $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+        try {
+            $result = $this->service->createOffer($data);
+            $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+        } catch (\InvalidArgumentException $e) {
+            $this->setFlash('error', $e->getMessage());
+            $this->redirect(BASE_URL . '/admin/recruitment/applications/' . (int)($data['application_id'] ?? 0));
+            return;
+        }
         $this->redirect(BASE_URL . '/admin/recruitment');
     }
 
@@ -227,6 +239,15 @@ class RecruitmentController extends AdminController
         $job = !empty($application['job_id']) ? $this->service->getJobPosting((int)$application['job_id']) : null;
         $interviews = $this->service->getInterviewsForApplication($id);
         $offer = $this->service->getOfferForApplication($id);
+        $interviewers = [];
+        try {
+            $tid = $this->tenantId();
+            $stmt = $this->db->prepare("SELECT id, name FROM users WHERE status = 'active' AND tenant_id = ? AND role IN ('admin','super_admin','manager','director','hr_manager') ORDER BY name");
+            $stmt->execute([$tid]);
+            $interviewers = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('RecruitmentController::applicationShow interviewers failed: ' . $e->getMessage());
+        }
 
         return $this->render('admin/recruitment/application_show', [
             'page_title' => 'Application: ' . ($application['application_number'] ?? '#' . $id),
@@ -234,6 +255,7 @@ class RecruitmentController extends AdminController
             'job' => $job,
             'interviews' => $interviews,
             'offer' => $offer,
+            'interviewers' => $interviewers,
         ]);
     }
 }
