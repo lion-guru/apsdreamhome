@@ -17,7 +17,7 @@ class FarmerDashboardController extends BaseController
     {
         @session_start();
         if (!isset($_SESSION['farmer_id'])) {
-            header('Location: ' . BASE_URL . '/farmer_portal/login');
+            header('Location: ' . BASE_URL . '/farmer/login');
             exit;
         }
     }
