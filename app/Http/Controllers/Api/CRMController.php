@@ -47,7 +47,7 @@ class CRMController extends BaseController
                 try {
                     $db = \App\Core\Database::getInstance()->getPdo();
                     $stmt = $db->prepare("SELECT user_id FROM api_tokens WHERE token = ? AND expires_at > NOW() LIMIT 1");
-                    $stmt->execute([$token]);
+                    $stmt->execute([hash('sha256', $token)]);
                     $row = $stmt->fetch(\PDO::FETCH_ASSOC);
                     if ($row) {
                         $userId = (int)$row['user_id'];

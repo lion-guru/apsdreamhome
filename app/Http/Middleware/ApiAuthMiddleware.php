@@ -63,7 +63,7 @@ class ApiAuthMiddleware
         } catch (\Throwable $e) {
             // Gracefully handle dropped table ref
         }
-        $stmt->execute([$token]);
+        $stmt->execute([hash('sha256', $token)]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($result) {

@@ -329,7 +329,7 @@ class MobileAuthApiController extends BaseController
 
             $tokenCols = "user_id, token, expires_at, created_at";
             $tokenVals = "?, ?, ?, NOW()";
-            $tokenParams = [$user['id'], $token, $expiresAt];
+            $tokenParams = [$user['id'], hash('sha256', $token), $expiresAt];
             if ($tid > 1) {
                 $tokenCols .= ", tenant_id";
                 $tokenVals .= ", ?";

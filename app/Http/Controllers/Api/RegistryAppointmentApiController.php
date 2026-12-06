@@ -64,7 +64,7 @@ class RegistryAppointmentApiController extends BaseController
             $stmt = $this->pdo->prepare(
                 "SELECT user_id FROM api_tokens WHERE token = ? AND (expires_at IS NULL OR expires_at > NOW()) LIMIT 1"
             );
-            $stmt->execute([$token]);
+            $stmt->execute([hash('sha256', $token)]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($row) return (int)$row['user_id'];
         }

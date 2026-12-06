@@ -62,14 +62,14 @@ class MobileFeatureEndpointsController extends BaseController
             $token = trim($matches[1]);
             try {
                 $stmt = $this->pdo->prepare("SELECT user_id FROM api_tokens WHERE token = ? AND (expires_at IS NULL OR expires_at > NOW()) LIMIT 1");
-                $stmt->execute([$token]);
+                $stmt->execute([hash('sha256', $token)]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if ($row) return (int)$row['user_id'];
 
                 // Expired token - still resolve the owner so the caller can
                 // answer 401 instead of 500.
                 $stmt = $this->pdo->prepare("SELECT user_id FROM api_tokens WHERE token = ? LIMIT 1");
-                $stmt->execute([$token]);
+                $stmt->execute([hash('sha256', $token)]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if ($row) return (int)$row['user_id'];
             } catch (\Throwable $e) {

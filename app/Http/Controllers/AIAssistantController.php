@@ -286,7 +286,7 @@ class AIAssistantController extends BaseController
             $stmt = $this->db->prepare(
                 "SELECT t.user_id FROM api_tokens t WHERE t.token = ? AND (t.expires_at IS NULL OR t.expires_at > NOW()) LIMIT 1"
             );
-            $stmt->execute([substr($header, 7)]);
+            $stmt->execute([hash('sha256', substr($header, 7))]);
             $row = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$row) {
                 http_response_code(401);
