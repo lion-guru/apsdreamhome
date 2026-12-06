@@ -239,6 +239,12 @@ try {
                 $placeholders = array_merge($placeholders, array_fill(0, count($insertData), '?'));
             }
             
+            $colonyIdValid = null;
+            if (!empty($data['colony_id'])) {
+                $colonyRow = $this->db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [(int)$data['colony_id'], $tid] : [(int)$data['colony_id']]);
+                $colonyIdValid = $colonyRow ? (int)$data['colony_id'] : null;
+            }
+
             $params = [
                 $leadNumber,
                 $s($data['name']),
@@ -258,7 +264,7 @@ try {
                 (float)($data['budget'] ?? 0),
                 $s($data['budget_range'] ?? null),
                 $s($data['location_preference'] ?? null),
-                !empty($data['colony_id']) ? (int)$data['colony_id'] : null,
+                $colonyIdValid,
                 $s($data['notes'] ?? null),
                 $s($data['tags'] ?? null),
                 (int)($data['assigned_to'] ?? 0) ?: null,
@@ -278,9 +284,12 @@ try {
             $this->db->query($sql, $params);
             $leadId = $this->db->lastInsertId();
 
-            // Gamification: award creator/assignee for the new lead (best-effort).
+            // Gamification: award the CREATOR only (best-effort). Never award a raw
+            // assigned_to: unauthenticated API paths feed this method and could
+            // otherwise farm points onto arbitrary users (public forms pass
+            // created_by=null, so they award nobody).
             try {
-                $awardUid = (int)($data['assigned_to'] ?? 0) ?: (int)($data['created_by'] ?? 0);
+                $awardUid = (int)($data['created_by'] ?? 0);
                 if ($awardUid > 0) {
                     (new \App\Services\GamificationService())->awardPoints($awardUid, 'lead_created', 'Lead #' . $leadId);
                 }

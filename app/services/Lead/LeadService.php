@@ -191,7 +191,7 @@ class LeadService
             $params = [
                 $data['name'], $data['email'], $data['phone'], $data['source'],
                 $data['status'], $data['priority'], $data['budget'], $data['property_type'],
-                $data['location_preference'], !empty($data['colony_id']) ? (int)$data['colony_id'] : null, $data['notes'], $data['assigned_to'], $data['created_by']
+                $data['location_preference'], self::validColonyId($data['colony_id'] ?? null), $data['notes'], $data['assigned_to'], $data['created_by']
             ];
             if (!empty($insertData)) {
                 $columns .= ", " . implode(', ', array_keys($insertData));
@@ -229,7 +229,7 @@ class LeadService
                 $data['location_preference'], $data['notes'], $data['assigned_to']
             ];
             if (array_key_exists('colony_id', $data)) {
-                $params[] = !empty($data['colony_id']) ? (int)$data['colony_id'] : null;
+                $params[] = self::validColonyId($data['colony_id'] ?? null);
             }
             $params[] = $id;
             if ($this->tenantId() > 1) $params[] = $this->tenantId();
@@ -1693,6 +1693,24 @@ class LeadService
             error_log("LeadService::onSiteVisitCompleted($leadId) failed: " . $e->getMessage());
         }
         self::awardGamification($leadId, 'site_visit_completed');
+    }
+
+    /**
+     * Validate a colony tag: colony must exist (and belong to the caller's
+     * tenant for tenant > 1; tenant 1 is the platform tenant aggregating all).
+     */
+    private static function validColonyId($colonyId): ?int
+    {
+        $cid = (int)($colonyId ?? 0);
+        if ($cid <= 0) return null;
+        try {
+            $svc = new self();
+            $tid = $svc->tenantId();
+            $row = $svc->db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [$cid, $tid] : [$cid]);
+            return $row ? $cid : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     /**

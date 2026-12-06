@@ -363,6 +363,11 @@ class CrmController extends BaseController
             $budget = $budgetMax > 0 ? $budgetMax : $budgetMin;
             $budgetRange = ($budgetMin || $budgetMax) ? "₹" . number_format($budgetMin) . " - ₹" . number_format($budgetMax) : '';
             $propertyInterest = trim($_POST['property_type'] ?? ($_POST['property_interest'] ?? ''));
+            $colonyId = !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null;
+            if ($colonyId !== null) {
+                $colonyOk = $db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [$colonyId, $tid] : [$colonyId]);
+                if (!$colonyOk) $colonyId = null;
+            }
 
             // Check for duplicate phone
             $existing = $db->fetchOne("SELECT id, assigned_to FROM leads WHERE phone = ? AND tenant_id = ?", [$phone, $tid]);
@@ -377,7 +382,7 @@ class CrmController extends BaseController
                         $budget,
                         $budgetRange,
                         trim($_POST['location_preference'] ?? ''),
-                        !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null,
+                        $colonyId,
                         trim($_POST['notes'] ?? ''),
                         $existing['id']
                     ]);
@@ -400,7 +405,7 @@ class CrmController extends BaseController
                 'budget_range' => $budgetRange,
                 'property_interest' => $propertyInterest,
                 'location_preference' => trim($_POST['location_preference'] ?? ''),
-                'colony_id' => !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null,
+                'colony_id' => $colonyId,
                 'source_id' => (int)($_POST['source_id'] ?? 0) ?: null,
                 'priority' => in_array($_POST['priority'] ?? '', ['low','medium','high']) ? $_POST['priority'] : 'medium',
                 'notes' => trim($_POST['notes'] ?? ''),

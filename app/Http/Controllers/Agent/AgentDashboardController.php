@@ -613,8 +613,14 @@ return [
                 'created_at' => date('Y-m-d H:i:s'),
             ];
 
+            if (!empty($leadData['colony_id'])) {
+                $tidA = (int)$this->tenantId();
+                $colonyOk = $this->db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tidA > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tidA > 1 ? [$leadData['colony_id'], $tidA] : [$leadData['colony_id']]);
+                if (!$colonyOk) $leadData['colony_id'] = null;
+            }
+
             $this->db->execute(
-                "INSERT INTO leads (assigned_to, name, email, phone, property_interest, budget, status, source, notes, location_preference, colony_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO leads (assigned_to, name, email, phone, property_interest, budget, status, source, notes, location_preference, colony_id, tenant_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [
                     $leadData['agent_id'],
                     $leadData['name'],
@@ -627,6 +633,7 @@ return [
                     $leadData['notes'],
                     $leadData['location_preference'],
                     $leadData['colony_id'],
+                    (int)$this->tenantId(),
                     $leadData['created_at'],
                 ]
             );
@@ -1060,6 +1067,11 @@ return [
         $propertyInterest = trim($_POST['property_interest'] ?? '');
         $locationPreference = trim($_POST['location_preference'] ?? '');
         $colonyId = !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null;
+        if ($colonyId !== null) {
+            $tidA = (int)$this->tenantId();
+            $colonyOk = $this->db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tidA > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tidA > 1 ? [$colonyId, $tidA] : [$colonyId]);
+            if (!$colonyOk) $colonyId = null;
+        }
 
         if (empty($name) || empty($phone)) {
             $_SESSION['error'] = 'Name and phone are required';
@@ -1076,9 +1088,9 @@ return [
             }
 
             $this->db->execute(
-                "INSERT INTO leads (name, phone, email, source, budget, city, notes, property_interest, location_preference, colony_id, status, assigned_to, created_by, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, NOW(), NOW())",
-                [$name, $phone, $email, $source, $budget > 0 ? $budget : null, $city, $notes, $propertyInterest, $locationPreference, $colonyId, $userId, $userId]
+                "INSERT INTO leads (name, phone, email, source, budget, city, notes, property_interest, location_preference, colony_id, status, assigned_to, created_by, created_at, updated_at, tenant_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, NOW(), NOW(), ?)",
+                [$name, $phone, $email, $source, $budget > 0 ? $budget : null, $city, $notes, $propertyInterest, $locationPreference, $colonyId, $userId, $userId, (int)$this->tenantId()]
             );
             $leadId = $this->db->lastInsertId();
 
