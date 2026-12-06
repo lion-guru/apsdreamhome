@@ -91,7 +91,7 @@ class JWTAuthService
                 $_SERVER['HTTP_USER_AGENT'] ?? null,
                 $_SERVER['REMOTE_ADDR'] ?? null,
                 $refreshExpire,
-                $tid > 1 ? $tid : null,
+                $tid > 1 ? $tid : 1,
             ]);
         } catch (\Throwable $e) {
             error_log('JWTAuthService::generateToken persist failed: ' . $e->getMessage());
