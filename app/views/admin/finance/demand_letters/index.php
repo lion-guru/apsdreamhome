@@ -198,7 +198,7 @@
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-center">
-                                            <a href="<?= $base ?>/admin/finance/demand-letters/<?= (int)$letter['id'] ?>/pdf" class="btn btn-sm btn-outline-primary" title="View PDF" target="_blank">
+                                            <a href="<?= $base ?>/admin/finance/demand-letter/<?= (int)$letter['id'] ?>" class="btn btn-sm btn-outline-primary" title="View PDF" target="_blank">
                                                 <i class="fas fa-file-pdf"></i>
                                             </a>
                                             <?php if (in_array($letter['status'] ?? '', ['drafted', 'sent'])): ?>

@@ -4,7 +4,7 @@
             <div class="card aps-cp-card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">Knowledge Base</h5>
-                    <a href="<?php echo BASE_URL; ?>/admin/knowledge-base/create" class="btn btn-primary">
+                    <a href="<?php echo BASE_URL; ?>/admin/knowledge-base-new/create" class="btn btn-primary">
                         <i class="fas fa-plus"></i> Add Article
                     </a>
                 </div>
@@ -58,7 +58,7 @@
                                         <i class="fas fa-book fa-3x text-muted mb-3"></i>
                                         <h5 class="text-muted">No knowledge base articles found</h5>
                                         <p class="text-muted mb-3">Build a knowledge base to help customers find answers to common questions about properties, payments, and processes.</p>
-                                        <a href="<?= BASE_URL ?>/admin/knowledge-base/create" class="btn btn-primary">
+                                        <a href="<?= BASE_URL ?>/admin/knowledge-base-new/create" class="btn btn-primary">
                                             <i class="fas fa-plus me-1"></i> Create Article
                                         </a>
                                     </td>
