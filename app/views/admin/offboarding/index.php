@@ -95,9 +95,9 @@ $templates = $templates ?? [];
                             </div>
                             <p class="text-muted small mb-3"><?= htmlspecialchars($t['description'] ?? 'No description') ?></p>
                             <div class="d-flex gap-2">
-                                <span class="btn btn-sm btn-outline-primary flex-fill disabled" title="Template editing is not available yet">
+                                <a href="<?= BASE_URL ?>/admin/offboarding/templates/<?= (int)$t['id'] ?>/edit" class="btn btn-sm btn-outline-primary flex-fill">
                                     <i class="fas fa-edit me-1"></i> Edit
-                                </span>
+                                </a>
                                 <form method="POST" action="<?= BASE_URL ?>/admin/offboarding/templates/<?= (int)$t['id'] ?>/delete" class="d-inline" onsubmit="return confirm('Delete this template?')">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                                     <button type="submit" class="btn btn-sm btn-outline-danger flex-fill" title="Delete">

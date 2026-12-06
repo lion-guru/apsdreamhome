@@ -28,7 +28,7 @@ $categories = ['asset_return', 'access_revocation', 'knowledge_transfer', 'clear
         </a>
     </div>
 
-    <form method="POST" action="<?= BASE_URL ?>/admin/offboarding/templates/store" id="templateForm" class="needs-validation" novalidate>
+    <form method="POST" action="<?= BASE_URL ?>/admin/offboarding/templates/<?= ($mode ?? 'create') === 'edit' ? ((int)($template['id'] ?? 0) . '/update') : 'store' ?>" id="templateForm" class="needs-validation" novalidate>
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
         <input type="hidden" name="mode" value="<?= $mode ?>">
         <?php if ($mode === 'edit'): ?>

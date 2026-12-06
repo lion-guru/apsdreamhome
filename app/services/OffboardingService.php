@@ -178,6 +178,75 @@ class OffboardingService
     }
 
     /**
+     * One active template (tenant-scoped) with its items, for the edit form.
+     */
+    public function getTemplate(int $id): ?array
+    {
+        $template = $this->fetchOne(
+            "SELECT * FROM offboarding_templates WHERE id = ? AND tenant_id = ? AND is_active = 1",
+            [$id, $this->tenantId()]
+        );
+        if (!$template) {
+            return null;
+        }
+        $template['items'] = $this->fetchAll(
+            "SELECT * FROM offboarding_template_items WHERE template_id = ? AND tenant_id = ? ORDER BY CAST(sort_order AS UNSIGNED) ASC, id ASC",
+            [$id, $this->tenantId()]
+        );
+        return $template;
+    }
+
+    /**
+     * Update a template + replace its items, transactionally and
+     * tenant-scoped. Checklists already assigned from this template keep
+     * their copied rows (assignTemplate copies items), exactly like
+     * deactivateTemplate: only the template definition changes.
+     */
+    public function updateTemplate(int $id, array $data): array
+    {
+        $existing = $this->fetchOne(
+            "SELECT id FROM offboarding_templates WHERE id = ? AND tenant_id = ? AND is_active = 1",
+            [$id, $this->tenantId()]
+        );
+        if (!$existing) {
+            return ['success' => false, 'message' => 'Template not found'];
+        }
+        $this->db->beginTransaction();
+        try {
+            $this->execute(
+                "UPDATE offboarding_templates SET name = ?, description = ? WHERE id = ? AND tenant_id = ?",
+                [$data['name'], $data['description'] ?? '', $id, $this->tenantId()]
+            );
+            $this->execute(
+                "DELETE FROM offboarding_template_items WHERE template_id = ? AND tenant_id = ?",
+                [$id, $this->tenantId()]
+            );
+            if (!empty($data['items'])) {
+                $stmt = $this->db->prepare("
+                    INSERT INTO offboarding_template_items
+                    (tenant_id, template_id, item_name, description, category, is_mandatory,
+                     assigned_to_role, due_days, sort_order)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ");
+                foreach ($data['items'] as $i => $item) {
+                    $stmt->execute([
+                        $this->tenantId(), $id,
+                        $item['item_name'], $item['description'] ?? null,
+                        $item['category'] ?? 'other', $item['is_mandatory'] ?? 1,
+                        $item['assigned_to_role'] ?? null, $item['due_days'] ?? null, (string)$i
+                    ]);
+                }
+            }
+            $this->db->commit();
+            return ['success' => true, 'message' => 'Template updated'];
+        } catch (\Exception $e) {
+            $this->db->rollBack();
+            error_log('OffboardingService::updateTemplate failed: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Failed to update template'];
+        }
+    }
+
+    /**
      * Soft-delete a template (is_active = 0). Checklists already
      * assigned from it keep their copied rows; only new assignments
      * stop seeing it via getTemplates().

@@ -6887,6 +6887,8 @@ $router->get('/admin/offboarding', 'App\\Http\\Controllers\\Admin\\OffboardingCo
 $router->get('/admin/offboarding/templates/create', 'App\\Http\\Controllers\\Admin\\OffboardingController@templateCreate');
 $router->post('/admin/offboarding/templates/store', 'App\\Http\\Controllers\\Admin\\OffboardingController@templateStore');
 $router->post('/admin/offboarding/templates/{id}/delete', 'App\\Http\\Controllers\\Admin\\OffboardingController@templateDelete');
+$router->get('/admin/offboarding/templates/{id}/edit', 'App\\Http\\Controllers\\Admin\\OffboardingController@templateEdit');
+$router->post('/admin/offboarding/templates/{id}/update', 'App\\Http\\Controllers\\Admin\\OffboardingController@templateUpdate');
 $router->get('/admin/offboarding/{id}', 'App\\Http\\Controllers\\Admin\\OffboardingController@show');
 $router->post('/admin/offboarding/initiate', 'App\\Http\\Controllers\\Admin\\OffboardingController@initiate');
 $router->post('/admin/offboarding/{id}/status', 'App\\Http\\Controllers\\Admin\\OffboardingController@updateStatus');

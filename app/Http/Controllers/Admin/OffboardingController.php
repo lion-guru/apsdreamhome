@@ -120,6 +120,25 @@ class OffboardingController extends BaseController
             $this->redirect('/admin/offboarding/templates/create');
             return;
         }
+        // NOTE: the form's top-level "category" select has no column on
+        // offboarding_templates and is deliberately dropped.
+        $result = $this->offboardingService->createTemplate([
+            'name' => $name,
+            'description' => trim((string)($_POST['description'] ?? '')),
+            'items' => $this->collectTemplateItems(),
+        ]);
+        if (!empty($result['success'])) {
+            $this->setFlash('success', 'Offboarding template created');
+            $this->redirect('/admin/offboarding');
+        } else {
+            $this->setFlash('error', $result['message'] ?? 'Failed to create template');
+            $this->redirect('/admin/offboarding/templates/create');
+        }
+    }
+
+    /** Normalize the template form's items[] payload (shared store/update). */
+    private function collectTemplateItems(): array
+    {
         $items = [];
         foreach ((array)($_POST['items'] ?? []) as $item) {
             if (!is_array($item)) {
@@ -144,19 +163,56 @@ class OffboardingController extends BaseController
                 'due_days' => isset($item['due_days']) && $item['due_days'] !== '' ? (int)$item['due_days'] : null,
             ];
         }
-        // NOTE: the form's top-level "category" select has no column on
-        // offboarding_templates and is deliberately dropped.
-        $result = $this->offboardingService->createTemplate([
+        return $items;
+    }
+
+    /** Template edit form (service getTemplate is tenant-scoped). */
+    public function templateEdit($id)
+    {
+        $template = $this->offboardingService->getTemplate((int)$id);
+        if (!$template) {
+            $this->setFlash('error', 'Template not found');
+            $this->redirect('/admin/offboarding');
+            return;
+        }
+        $this->render('admin/offboarding/template', [
+            'page_title' => 'Edit Offboarding Template',
+            'mode' => 'edit',
+            'template' => $template,
+        ]);
+    }
+
+    public function templateUpdate($id)
+    {
+        $id = (int)$id;
+        $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        if (!$this->validateCsrfToken($token)) {
+            $this->setFlash('error', 'Invalid CSRF token');
+            $this->redirect('/admin/offboarding/templates/' . $id . '/edit');
+            return;
+        }
+        if (!$this->offboardingService->getTemplate($id)) {
+            $this->setFlash('error', 'Template not found');
+            $this->redirect('/admin/offboarding');
+            return;
+        }
+        $name = trim((string)($_POST['name'] ?? ''));
+        if ($name === '') {
+            $this->setFlash('error', 'Template name is required');
+            $this->redirect('/admin/offboarding/templates/' . $id . '/edit');
+            return;
+        }
+        $result = $this->offboardingService->updateTemplate($id, [
             'name' => $name,
             'description' => trim((string)($_POST['description'] ?? '')),
-            'items' => $items,
+            'items' => $this->collectTemplateItems(),
         ]);
         if (!empty($result['success'])) {
-            $this->setFlash('success', 'Offboarding template created');
+            $this->setFlash('success', 'Offboarding template updated');
             $this->redirect('/admin/offboarding');
         } else {
-            $this->setFlash('error', $result['message'] ?? 'Failed to create template');
-            $this->redirect('/admin/offboarding/templates/create');
+            $this->setFlash('error', $result['message'] ?? 'Failed to update template');
+            $this->redirect('/admin/offboarding/templates/' . $id . '/edit');
         }
     }
 
