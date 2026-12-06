@@ -197,7 +197,6 @@ class ComprehensiveTestRunner
             'App\Services\Communication\ChatService',
             'App\Services\Cache\CacheService',
             'App\Services\Queue\QueueService',
-            'App\Services\Map\MapService',
             'App\Services\I18n\LocalizationService',
             'App\Services\NotificationService',
             'App\Services\Analytics\AdvancedAnalyticsService',

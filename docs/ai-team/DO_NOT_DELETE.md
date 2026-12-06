@@ -38,6 +38,28 @@ before touching any of these categories:
   value + QA account (see QA_ACCOUNTS.md). The schema scan enforces the
   ENUM side.
 
+## Dead-class audit verdicts (2026-12-06, category-wise verified)
+
+Kept despite zero production references (audit still lists them):
+- **Providers** (`Exotel/Knowlarity/Plivo/TwilioProvider`, `S3RecordingStorage`)
+  — factory-instantiated from config (see above).
+- **`RegistrationFollowupService`** — referenced by
+  `scripts/cron_smart_registration_followup.php` (script exists; scheduling
+  it nightly is owner territory).
+- **`RoyaltyService`** — referenced by `tests/Unit/Services/SalaryAndRoyaltyTest.php`;
+  production royalty runs via the separate `MlmRoyaltyService`.
+- **`EmailTemplateManager`** — dead class *inside* live
+  `app/Services/Communication/TemplateService.php` (sibling `TemplateService`
+  is used by EmailService/LoginNotificationService/EmailTemplateController).
+  Do not archive the file; remove the class only with baseline cleanup.
+
+Archived to `_archive/dead_services/` as pure renames after grep showed no
+live callers (only syntax/service checklist strings or docs, entries removed):
+`PatternLearner`, `PropertyImageTaggingService`,
+`RankPromotionNotificationService`, `MapService`, `SEOManagementService`
+(no current caller of `resolveRedirect`; `url_redirects` table unused),
+`WebhookManager` (documented dead since S467).
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
