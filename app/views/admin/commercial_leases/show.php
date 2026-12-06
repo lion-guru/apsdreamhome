@@ -142,9 +142,9 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                                     <i class="fas fa-money-bill-wave me-1"></i>Collect
                                                 </button>
                                             <?php endif; ?>
-                                            <span class="btn btn-outline-primary disabled" title="Invoice printing is not available yet">
+                                            <a href="<?= BASE_URL ?>/admin/commercial-leases/invoices/<?= $inv['id'] ?>/print" target="_blank" class="btn btn-outline-primary">
                                                 <i class="fas fa-print me-1"></i>Print
-                                            </span>
+                                            </a>
                                         </div>
 
                                         <!-- Collect Payment Modal -->

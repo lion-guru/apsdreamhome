@@ -33,12 +33,13 @@ try {
     $user_activities = $db->fetchAll("
         SELECT
             'User Login' as activity_type,
-            CONCAT('User logged in: ', username) as title,
-            CONCAT('IP: ', ip_address) as description,
-            created_at as activity_time
-        FROM user_activity
-        WHERE created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
-        ORDER BY created_at DESC
+            CONCAT('User logged in: ', COALESCE(u.name, ua.user_id)) as title,
+            CONCAT('IP: ', ua.ip_address) as description,
+            ua.timestamp as activity_time
+        FROM user_activity ua
+        LEFT JOIN users u ON u.id = ua.user_id
+        WHERE ua.timestamp >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+        ORDER BY ua.timestamp DESC
         LIMIT 10
     ");
 
@@ -56,12 +57,14 @@ try {
     $booking_activities = $db->fetchAll("
         SELECT
             'New Booking' as activity_type,
-            CONCAT('Booking created: ', customer_name) as title,
-            CONCAT('Property: ', property_title, ' - ₹', total_amount) as description,
-            created_at as activity_time
-        FROM bookings
-        WHERE created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
-        ORDER BY created_at DESC
+            CONCAT('Booking created: ', COALESCE(u.name, b.customer_id)) as title,
+            CONCAT('Property: ', COALESCE(p.title, b.property_id), ' - ₹', b.total_amount) as description,
+            b.created_at as activity_time
+        FROM bookings b
+        LEFT JOIN users u ON u.id = b.customer_id
+        LEFT JOIN properties p ON p.id = b.property_id
+        WHERE b.created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+        ORDER BY b.created_at DESC
         LIMIT 5
     ");
 

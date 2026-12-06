@@ -1,7 +1,7 @@
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><?= htmlspecialchars($pageTitle ?? 'Import Results') ?></h1>
-        <a href="<?= $base ?? BASE_URL ?>/admin/import-export/dashboard" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+        <a href="<?= $base ?? BASE_URL ?>/admin/import-export" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
     </div>
     <div class="row g-4 mb-4">
         <div class="col-md-4">

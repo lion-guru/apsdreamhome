@@ -14,7 +14,7 @@
             <a href="<?= BASE_URL ?>/admin/invoices/manage" class="btn btn-outline-secondary">
                 <i class="fas fa-arrow-left me-1"></i>Back
             </a>
-            <a href="<?= BASE_URL ?>/admin/invoices/<?= $invoice['id'] ?>/pdf" class="btn btn-success" target="_blank">
+            <a href="<?= BASE_URL ?>/admin/invoices/download/<?= $invoice['id'] ?>" class="btn btn-success" target="_blank">
                 <i class="fas fa-file-pdf me-1"></i>Download PDF
             </a>
             <?php if (($invoice['status'] ?? '') !== 'paid'): ?>

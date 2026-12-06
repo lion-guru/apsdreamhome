@@ -11,7 +11,7 @@
                         <tbody>
                         <?php foreach ($pending as $p): ?>
                             <tr>
-                                <td><a href="<?= BASE_URL ?>/admin/leads/show/<?= $p['id'] ?>"><?= htmlspecialchars($p['name'] ?? '') ?></a></td>
+                                <td><a href="<?= BASE_URL ?>/admin/leads/<?= $p['id'] ?>"><?= htmlspecialchars($p['name'] ?? '') ?></a></td>
                                 <td><?= htmlspecialchars($p['phone'] ?? '') ?></td>
                                 <td><strong class="text-danger"><?= $p['next_activity_date'] ?></strong></td>
                                 <td><?= htmlspecialchars($p['assignee_name'] ?? 'Unassigned') ?></td>
@@ -37,7 +37,7 @@
                         <?php foreach ($followups as $f): ?>
                             <tr>
                                 <td><?= date('d M Y H:i', strtotime($f['activity_date'] ?? $f['created_at'])) ?></td>
-                                <td><a href="<?= BASE_URL ?>/admin/leads/show/<?= $f['lead_id'] ?>"><?= htmlspecialchars($f['lead_name'] ?? 'Lead #'.$f['lead_id']) ?></a></td>
+                                <td><a href="<?= BASE_URL ?>/admin/leads/<?= $f['lead_id'] ?>"><?= htmlspecialchars($f['lead_name'] ?? 'Lead #'.$f['lead_id']) ?></a></td>
                                 <td><span class="badge bg-<?= $f['activity_type']==='call'?'success':($f['activity_type']==='email'?'info':'primary') ?>"><?= ucfirst($f['activity_type']) ?></span></td>
                                 <td><?= htmlspecialchars(substr($f['description'], 0, 60)) ?></td>
                                 <td><?= htmlspecialchars($f['assignee_name'] ?? 'System') ?></td>

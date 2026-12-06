@@ -194,7 +194,7 @@ $byLevel    = (is_array($churnStats) && isset($churnStats['by_level']) && is_arr
                                 <td><a class="text-decoration-none" href="tel:+91<?= htmlspecialchars($l['phone'] ?? '') ?>"><i class="fas fa-phone-alt text-success"></i> <?= htmlspecialchars($l['phone'] ?? '') ?></a></td>
                                 <td><span class="badge bg-<?= ($l['lead_score'] ?? 0) >= 70 ? 'success' : (($l['lead_score'] ?? 0) >= 40 ? 'warning' : 'secondary') ?>"><?= (int)$l['lead_score'] ?></span></td>
                                 <td><span class="badge bg-light text-dark"><?= htmlspecialchars($l['source'] ?? '') ?></span></td>
-                                <td><a class="btn btn-sm btn-outline-primary" href="<?= $base ?>/admin/leads/show/<?= (int)$l['id'] ?>">Open</a></td>
+                                <td><a class="btn btn-sm btn-outline-primary" href="<?= $base ?>/admin/leads/<?= (int)$l['id'] ?>">Open</a></td>
                             </tr>
                             <?php endforeach; ?>
                             <?php if (empty($top)): ?><tr><td colspan="5" class="text-center text-muted py-4">No leads match the criteria — back to the morning!</td></tr><?php endif; ?>
@@ -267,7 +267,7 @@ $byLevel    = (is_array($churnStats) && isset($churnStats['by_level']) && is_arr
                     <?php foreach ($neg as $l): ?>
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <span><span class="fw-semibold"><?= htmlspecialchars($l['name'] ?? '') ?></span><br><small class="text-muted"><?= htmlspecialchars($l['source'] ?? '') ?> · score <?= (int)$l['lead_score'] ?></small></span>
-                        <a class="btn btn-sm btn-outline-warning" href="<?= $base ?>/admin/leads/show/<?= (int)$l['id'] ?>">Open</a>
+                        <a class="btn btn-sm btn-outline-warning" href="<?= $base ?>/admin/leads/<?= (int)$l['id'] ?>">Open</a>
                     </li>
                     <?php endforeach; ?>
                     <?php if (empty($neg)): ?><li class="list-group-item text-center text-muted py-4">Nobody in negotiation — pipeline ageing clean</li><?php endif; ?>
@@ -308,7 +308,7 @@ $byLevel    = (is_array($churnStats) && isset($churnStats['by_level']) && is_arr
                                 <td><?= htmlspecialchars($l['source'] ?? '') ?></td>
                                 <td><span class="badge bg-secondary"><?= (int)$l['lead_score'] ?></span></td>
                                 <td class="small"><?= htmlspecialchars($l['created_at'] ? date('d M', strtotime($l['created_at'])) : '') ?></td>
-                                <td><a class="btn btn-sm btn-outline-info" href="<?= $base ?>/admin/leads/show/<?= (int)$l['id'] ?>">Reopen</a></td>
+                                <td><a class="btn btn-sm btn-outline-info" href="<?= $base ?>/admin/leads/<?= (int)$l['id'] ?>">Reopen</a></td>
                             </tr>
                             <?php endforeach; ?>
                             <?php if (empty($cold)): ?><tr><td colspan="6" class="text-center text-muted py-4">No cold leads ripe for reviving right now</td></tr><?php endif; ?>
