@@ -329,10 +329,14 @@ class CrmController extends BaseController
         // Get sources
         $sources = $db->fetchAll("SELECT * FROM lead_sources WHERE is_active = 1 ORDER BY name") ?: [];
 
+        // Colonies for the optional colony tag on the lead
+        $colonies = $db->fetchAll("SELECT id, name FROM colonies WHERE 1=1" . $tidSql . " ORDER BY name", $params) ?: [];
+
         $this->render('associate/add_lead', [
             'page_title' => 'Add Lead - Associate Portal',
             'page_description' => 'Add a new lead',
             'sources' => $sources,
+            'colonies' => $colonies,
         ], 'layouts/associate');
     }
 
@@ -364,7 +368,7 @@ class CrmController extends BaseController
             $existing = $db->fetchOne("SELECT id, assigned_to FROM leads WHERE phone = ? AND tenant_id = ?", [$phone, $tid]);
             if ($existing) {
                 if (empty($existing['assigned_to']) || (int)$existing['assigned_to'] === (int)$_SESSION['user_id']) {
-                    $db->query("UPDATE leads SET assigned_to = ?, created_by = COALESCE(created_by, ?), name = ?, email = ?, property_interest = ?, budget = ?, budget_range = ?, location_preference = ?, notes = ?, updated_at = NOW() WHERE id = ?", [
+                    $db->query("UPDATE leads SET assigned_to = ?, created_by = COALESCE(created_by, ?), name = ?, email = ?, property_interest = ?, budget = ?, budget_range = ?, location_preference = ?, colony_id = ?, notes = ?, updated_at = NOW() WHERE id = ?", [
                         $_SESSION['user_id'],
                         $_SESSION['user_id'],
                         trim($_POST['name'] ?? ''),
@@ -373,6 +377,7 @@ class CrmController extends BaseController
                         $budget,
                         $budgetRange,
                         trim($_POST['location_preference'] ?? ''),
+                        !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null,
                         trim($_POST['notes'] ?? ''),
                         $existing['id']
                     ]);
@@ -394,6 +399,8 @@ class CrmController extends BaseController
                 'budget' => $budget,
                 'budget_range' => $budgetRange,
                 'property_interest' => $propertyInterest,
+                'location_preference' => trim($_POST['location_preference'] ?? ''),
+                'colony_id' => !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null,
                 'source_id' => (int)($_POST['source_id'] ?? 0) ?: null,
                 'priority' => in_array($_POST['priority'] ?? '', ['low','medium','high']) ? $_POST['priority'] : 'medium',
                 'notes' => trim($_POST['notes'] ?? ''),
@@ -411,6 +418,11 @@ class CrmController extends BaseController
             $stmt = $db->prepare("INSERT INTO leads (" . implode(',', $cols) . ") VALUES (" . implode(',', $vals) . ")");
             $stmt->execute(array_values($data));
             $leadId = (int)$db->lastInsertId();
+
+            // Gamification: award creator for the new lead (best-effort).
+            try {
+                (new \App\Services\GamificationService())->awardPoints((int)$_SESSION['user_id'], 'lead_created', 'Lead #' . $leadId);
+            } catch (\Throwable $e) { error_log('Associate storeLead gamification: ' . $e->getMessage()); }
 
             // Add initial note if provided
             if (!empty($_POST['notes'])) {

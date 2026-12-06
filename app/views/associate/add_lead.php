@@ -94,6 +94,15 @@ $properties = $properties ?? [];
                     <label class="form-label"><?= __('assoc_al_location', [], 'Preferred Location') ?></label>
                     <input aria-label="Location preference" type="text" class="form-control" name="location_preference" placeholder="<?= __('assoc_al_location_placeholder', [], 'e.g. Suryoday Colony') ?>">
                 </div>
+                <div class="col-md-4">
+                    <label class="form-label"><?= __('assoc_al_colony', [], 'Colony') ?></label>
+                    <select aria-label="Colony" class="form-select" name="colony_id">
+                        <option value="">— <?= __('assoc_al_colony_select', [], 'Select Colony (optional)') ?> —</option>
+                        <?php foreach (($colonies ?? []) as $colony): ?>
+                        <option value="<?= (int)$colony['id'] ?>"><?= htmlspecialchars($colony['name'] ?? '') ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
         </div>
 

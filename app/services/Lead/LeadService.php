@@ -186,12 +186,12 @@ class LeadService
     {
         try {
             $insertData = $this->tenantInsertData();
-            $columns = "name, email, phone, source, status, priority, budget, property_type, location_preference, notes, assigned_to, created_by, created_at";
-            $values = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()";
+            $columns = "name, email, phone, source, status, priority, budget, property_type, location_preference, colony_id, notes, assigned_to, created_by, created_at";
+            $values = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()";
             $params = [
                 $data['name'], $data['email'], $data['phone'], $data['source'],
                 $data['status'], $data['priority'], $data['budget'], $data['property_type'],
-                $data['location_preference'], $data['notes'], $data['assigned_to'], $data['created_by']
+                $data['location_preference'], !empty($data['colony_id']) ? (int)$data['colony_id'] : null, $data['notes'], $data['assigned_to'], $data['created_by']
             ];
             if (!empty($insertData)) {
                 $columns .= ", " . implode(', ', array_keys($insertData));
@@ -218,15 +218,20 @@ class LeadService
     public function updateLead($id, $data)
     {
         try {
+            $setColony = array_key_exists('colony_id', $data) ? "colony_id = ?, " : "";
             $sql = "UPDATE leads SET
                  name = ?, email = ?, phone = ?, source = ?, status = ?, priority = ?,
-                 budget = ?, location_preference = ?, notes = ?, assigned_to = ?, updated_at = NOW()
+                 budget = ?, location_preference = ?, notes = ?, assigned_to = ?, " . $setColony . "updated_at = NOW()
                  WHERE id = ?" . $this->tenantSql();
             $params = [
                 $data['name'], $data['email'], $data['phone'], $data['source'],
                 $data['status'], $data['priority'], $data['budget'],
-                $data['location_preference'], $data['notes'], $data['assigned_to'], $id
+                $data['location_preference'], $data['notes'], $data['assigned_to']
             ];
+            if (array_key_exists('colony_id', $data)) {
+                $params[] = !empty($data['colony_id']) ? (int)$data['colony_id'] : null;
+            }
+            $params[] = $id;
             if ($this->tenantId() > 1) $params[] = $this->tenantId();
             $stmt = $this->db->query($sql, $params);
 
