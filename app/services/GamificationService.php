@@ -72,20 +72,30 @@ class GamificationService
 
         $tid = $this->tenantId();
 
+        // Recipient must be a real user in the caller's tenant (tenant 1 = platform).
+        $usr = $this->db->fetchOne("SELECT id, tenant_id FROM users WHERE id = ? AND deleted_at IS NULL", [$userId]);
+        if (!$usr) {
+            return ['success' => false, 'message' => 'Invalid user'];
+        }
+        if ($tid > 1 && (int)($usr['tenant_id'] ?? 1) !== (int)$tid) {
+            return ['success' => false, 'message' => 'Cross-tenant award refused'];
+        }
+
         // Insert points transaction
         $this->db->insert('gamification_points', array_merge([
             'user_id' => $userId,
             'action' => $action,
             'points' => $points,
             'description' => $description,
-        ], $tid > 1 ? ['tenant_id' => $tid] : []));
+            'tenant_id' => $tid,
+        ]));
 
-        // Update user total points
+        // Update user total points (tenant-stamped so tenant>1 stats stay visible)
         $this->db->query(
-            "INSERT INTO gamification_user_stats (user_id, total_points, updated_at) 
-             VALUES (?, ?, NOW()) 
+            "INSERT INTO gamification_user_stats (user_id, total_points, tenant_id, updated_at)
+             VALUES (?, ?, ?, NOW())
              ON DUPLICATE KEY UPDATE total_points = total_points + VALUES(total_points), updated_at = NOW()",
-            array_merge([$userId], [$points])
+            [$userId, $points, $tid]
         );
 
         // Check for level up
