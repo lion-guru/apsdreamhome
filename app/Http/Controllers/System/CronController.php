@@ -18,9 +18,9 @@ class CronController extends BaseController
 
     public function daily()
     {
-        $key = $_GET['key'] ?? '';
-        $secret = getenv('CRON_SECRET') ?: 'DreamHomeSecureCron!';
-        if ($key !== $secret) {
+        $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
+        $secret = (string)(getenv('CRON_SECRET') ?: '');
+        if ($secret === '' || !hash_equals($secret, $key)) {
             return $this->jsonError('Unauthorized access', 403);
         }
 
@@ -80,9 +80,9 @@ class CronController extends BaseController
 
     public function hourly()
     {
-        $key = $_GET['key'] ?? '';
-        $secret = getenv('CRON_SECRET') ?: 'DreamHomeSecureCron!';
-        if ($key !== $secret) {
+        $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
+        $secret = (string)(getenv('CRON_SECRET') ?: '');
+        if ($secret === '' || !hash_equals($secret, $key)) {
             return $this->jsonError('Unauthorized access', 403);
         }
 
@@ -103,9 +103,9 @@ class CronController extends BaseController
 
     public function weekly()
     {
-        $key = $_GET['key'] ?? '';
-        $secret = getenv('CRON_SECRET') ?: 'DreamHomeSecureCron!';
-        if ($key !== $secret) {
+        $key = is_string($_GET['key'] ?? null) ? $_GET['key'] : '';
+        $secret = (string)(getenv('CRON_SECRET') ?: '');
+        if ($secret === '' || !hash_equals($secret, $key)) {
             return $this->jsonError('Unauthorized access', 403);
         }
 

@@ -20,9 +20,9 @@ require_once $root . '/config/bootstrap.php';
 $isHttp = php_sapi_name() !== 'cli';
 if ($isHttp) {
     header('Content-Type: application/json');
-    $expectedKey = $_ENV['CRON_SECRET'] ?? 'dev-cron-key';
-    $providedKey = $_GET['key'] ?? $_SERVER['HTTP_X_CRON_KEY'] ?? '';
-    if (!hash_equals($expectedKey, $providedKey)) {
+    $expectedKey = (string)($_ENV['CRON_SECRET'] ?? '');
+    $providedKey = (string)($_GET['key'] ?? $_SERVER['HTTP_X_CRON_KEY'] ?? '');
+    if ($expectedKey === '' || !hash_equals($expectedKey, $providedKey)) {
         http_response_code(403);
         echo json_encode(['success' => false, 'error' => 'Unauthorized']);
         exit(1);
