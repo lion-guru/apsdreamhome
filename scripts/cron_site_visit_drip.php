@@ -24,7 +24,7 @@ $sent = $skipped = $failed = 0;
 try {
     // Completed visits in the last 14 days whose lead never converted.
     $visits = $db->fetchAll(
-        "SELECT v.id, v.visit_date, v.visitor_name, v.visitor_phone, v.colony_id,
+        "SELECT v.id, v.visit_date, v.visitor_name, v.visitor_phone, v.colony_id, v.tenant_id,
                 c.name AS colony_name, c.slug AS colony_slug, v.lead_id,
                 l.status AS lead_status
          FROM site_visits v
@@ -55,14 +55,20 @@ try {
                 continue; // already handled
             }
             if (!$row) {
+                if ($dryRun) {
+                    echo "DRY stage=$stage visit=$vid phone=$phone\n";
+                    continue;
+                }
                 $db->execute(
-                    "INSERT INTO site_visit_drips (tenant_id, visit_id, stage, due_date, status) VALUES (1, ?, ?, ?, 'pending')",
-                    [$vid, $stage, $due]
+                    "INSERT INTO site_visit_drips (tenant_id, visit_id, stage, due_date, status) VALUES (?, ?, ?, ?, 'pending')",
+                    [(int)($v['tenant_id'] ?? 1), $vid, $stage, $due]
                 );
                 $row = ['id' => (int)$db->fetchOne("SELECT id FROM site_visit_drips WHERE visit_id = ? AND stage = ? LIMIT 1", [$vid, $stage])['id'], 'status' => 'pending'];
             }
             if (!preg_match('/^[6-9]\d{9}$/', $phone)) {
-                $db->execute("UPDATE site_visit_drips SET status = 'skipped', provider_response = 'bad-phone' WHERE id = ? LIMIT 1", [$row['id']]);
+                if (!$dryRun) {
+                    $db->execute("UPDATE site_visit_drips SET status = 'skipped', provider_response = 'bad-phone' WHERE id = ? LIMIT 1", [$row['id']]);
+                }
                 $skipped++;
                 continue;
             }

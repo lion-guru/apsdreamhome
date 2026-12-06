@@ -102,6 +102,12 @@ foreach ($tenantIds as $tid) {
             $daysLeft = (int)(new DateTime($contract['end_date']))->diff(new DateTime())->days;
             $sent = false;
 
+            // Dry-run: count only — never send (external sends cannot be rolled back).
+            if ($dryRun) {
+                $results['reminders_sent']++;
+                continue;
+            }
+
             // WhatsApp reminder
             if ($contract['customer_phone']) {
                 try {
