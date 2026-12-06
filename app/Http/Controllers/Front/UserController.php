@@ -57,8 +57,8 @@ class UserController extends BaseController
         $user = $this->getUser();
         $uid = (int)$user['id'];
 
-        // ── Dashboard cache (5 min TTL) ──
-        $cacheKey = 'customer_dashboard:' . $uid;
+        // ── Dashboard cache (5 min TTL; v2: bookings/inquiries queries corrected 2026-12-06) ──
+        $cacheKey = 'customer_dashboard_v2:' . $uid;
         $cached = $this->cacheService->get($cacheKey);
         if ($cached !== false && $cached !== null) {
             $this->layout = 'layouts/customer';
@@ -73,8 +73,11 @@ class UserController extends BaseController
         $stmt->execute([(int)$user['id'], $user['email']]);
         $properties = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-        $stmt = $this->db->prepare("SELECT * FROM inquiries WHERE email = ? ORDER BY created_at DESC LIMIT 10");
-        $stmt->execute([$user['email']]);
+        // Match the sidebar badge key (user_id) as well as email, like properties above:
+        // inquiries created while logged in carry user_id even if a different contact
+        // email was typed on the form (badge showed 1 while this card showed none).
+        $stmt = $this->db->prepare("SELECT * FROM inquiries WHERE user_id = ? OR email = ? ORDER BY created_at DESC LIMIT 10");
+        $stmt->execute([(int)$user['id'], $user['email']]);
         $inquiries = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         // ── Hot-path cache: saved-searches count for this user (30 sec TTL) ──
@@ -93,23 +96,23 @@ class UserController extends BaseController
             }
         );
 
-        // Fetch bookings (purchased plots/properties)
+        // Fetch bookings (purchased plots) from plot_bookings — the canonical
+        // booking table the payment summary and pay-token flow also use.
+        // (Previously queried legacy `bookings`, so buyers with plot bookings
+        // saw "No purchases yet" beside their payment alerts.)
         $bookings = $this->db->fetchAll("
-            SELECT b.*, 
-                   COALESCE(p.plot_number, p2.plot_number) as plot_number,
-                   COALESCE(p.block, p2.block) as block,
-                   COALESCE(p.area_sqft, p2.area_sqft) as area_sqft,
-                   COALESCE(p.total_price, p2.total_price) as plot_price,
-                   COALESCE(p.status, p2.status) as plot_status,
-                   COALESCE(c.name, c2.name) as colony_name
-            FROM bookings b
-            LEFT JOIN plots p ON b.property_id = p.id
-            LEFT JOIN colonies c ON p.colony_id = c.id
-            LEFT JOIN plots p2 ON b.plot_id = p2.id
-            LEFT JOIN colonies c2 ON p2.colony_id = c2.id
-            WHERE b.user_id = ? OR b.customer_id = ?
+            SELECT b.*,
+                   p.plot_number, p.block, p.area_sqft, p.total_price as plot_price,
+                   b.total_plot_value as total_amount,
+                   COALESCE((SELECT SUM(paid_amount) FROM booking_payment_schedules s WHERE s.booking_id = b.id), 0) as amount,
+                   p.status as plot_status,
+                   c.name as colony_name
+            FROM plot_bookings b
+            LEFT JOIN plots p ON b.plot_id = p.id
+            LEFT JOIN colonies c ON COALESCE(p.colony_id, b.colony_id) = c.id
+            WHERE b.customer_id = ? OR b.user_id = ? OR b.customer_email = ?
             ORDER BY b.created_at DESC
-        ", [$user['id'], $user['id']]);
+        ", [$user['id'], $user['id'], $user['email']]);
 
         // Recent payments
         try {
