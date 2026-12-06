@@ -129,9 +129,9 @@
                                             <?php endif; ?>
                                         </td>
                                         <td>
-                                            <a href="<?= BASE_URL ?>/admin/departments/<?= $dept['id'] ?>/edit" class="btn btn-sm btn-outline-primary" title="Edit">
+                                            <span class="btn btn-sm btn-outline-primary disabled" title="Department editing is not available yet">
                                                 <i class="fas fa-edit"></i>
-                                            </a>
+                                            </span>
                                             <form method="POST" action="<?= BASE_URL ?>
             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">/admin/departments/<?= $dept['id'] ?>/delete" data-aps-confirm="Delete this department? Designations will be orphaned.">
     <?php echo CSRFProtection::csrfField(); ?>

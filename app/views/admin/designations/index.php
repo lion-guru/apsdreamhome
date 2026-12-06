@@ -134,9 +134,9 @@
                                             <?php endif; ?>
                                         </td>
                                         <td>
-                                            <a href="<?= BASE_URL ?>/admin/designations/<?= $desig['id'] ?>/edit" class="btn btn-sm btn-outline-primary" title="Edit">
+                                            <span class="btn btn-sm btn-outline-primary disabled" title="Designation editing is not available yet">
                                                 <i class="fas fa-edit"></i>
-                                            </a>
+                                            </span>
                                             <form method="POST" action="<?= BASE_URL ?>
             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">/admin/designations/<?= $desig['id'] ?>/delete" data-aps-confirm="Delete this designation?">
     <?php echo CSRFProtection::csrfField(); ?>

@@ -49,9 +49,6 @@ $csrf = \App\Helpers\SecurityHelper::generateCSRFToken();
         </div>
         <button type="submit" class="btn btn-primary">Update Status</button>
     </form>
-    <form method="post" action="<?= BASE_URL ?>/admin/labour-law-compliance/<?= (int)$item['id'] ?>/delete" class="mt-3">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-        <button type="submit" class="btn btn-danger">Delete</button>
-    </form>
+    <span class="btn btn-danger disabled mt-3" title="Deletion is not available yet">Delete</span>
     <a href="<?= BASE_URL ?>/admin/labour-law-compliance" class="btn btn-secondary mt-3">Back</a>
 </div>
