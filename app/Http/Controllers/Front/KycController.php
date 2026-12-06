@@ -71,7 +71,7 @@ class KycController extends BaseController
             }
             $safeName = \UploadValidator::safeFilename($_FILES[$field]['name']);
             $ext = pathinfo($safeName, PATHINFO_EXTENSION);
-            $filename = $field . '_' . $userId . '_' . time() . '.' . $ext;
+            $filename = $field . '_' . $userId . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
             $destPath = $uploadDir . $filename;
             if (!move_uploaded_file($_FILES[$field]['tmp_name'], $destPath)) {
                 $this->json(['success' => false, 'error' => 'Failed to upload ' . ucfirst(str_replace('_', ' ', $field))], 500);
