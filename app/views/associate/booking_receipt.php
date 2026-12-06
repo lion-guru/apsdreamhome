@@ -98,9 +98,9 @@ $bookingRef = $booking['booking_number'] ?? ('BK-' . date('Ymd', strtotime($book
                             <span class="badge bg-primary text-uppercase">Official Allotment Receipt</span>
                         </div>
                         <div class="text-muted small">
-                            APS Dream Home Infra Projects Pvt. Ltd. | RERA Reg: <strong>UPRERA-AGT-2024-0012</strong><br>
+                            APS Dream Home Infra Projects Pvt. Ltd. | RERA status is colony-wise — verify at up-rera.in<br>
                             Corporate Office: Near Medical College Road, Gorakhpur, Uttar Pradesh - 273001<br>
-                            Helpline: +91 99999 99999 | Email: contact@apsdreamhome.com | Web: www.apsdreamhome.com
+                            Helpline: +91 70074 44842 | Email: contact@apsdreamhome.com | Web: www.apsdreamhome.com
                         </div>
                     </div>
                     <div class="text-md-end">
