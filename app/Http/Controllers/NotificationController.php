@@ -121,7 +121,62 @@ class NotificationController extends AdminController
     public function sendTest()
     {
         $this->requireAdmin();
-        $this->render('notification/send_test', ['page_title' => 'Send Test Notification']);
+        $users = [];
+        try {
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare("SELECT id, name, email FROM users WHERE status = 'active'" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name LIMIT 300");
+            $stmt->execute($tid > 1 ? [$tid] : []);
+            $users = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log("NotificationController::sendTest users query failed: " . $e->getMessage());
+        }
+        $this->render('notification/send_test', ['page_title' => 'Send Test Notification', 'users' => $users]);
+    }
+
+    public function handleSendTest()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $userId = (int)($_POST['user_id'] ?? 0);
+        $channel = (string)($_POST['channel'] ?? 'in_app');
+        $title = trim((string)($_POST['title'] ?? ''));
+        $message = trim((string)($_POST['message'] ?? ''));
+        if (!in_array($channel, ['in_app', 'email', 'sms', 'push', 'whatsapp'], true)) {
+            $channel = 'in_app';
+        }
+
+        if ($userId <= 0 || $title === '' || $message === '') {
+            $this->setFlash('error', 'Recipient, title and message are required.');
+            return $this->redirect(BASE_URL . '/admin/notification-management/send-test');
+        }
+
+        try {
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare("SELECT id FROM users WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1");
+            $stmt->execute($tid > 1 ? [$userId, $tid] : [$userId]);
+            $exists = (bool)$stmt->fetchColumn();
+        } catch (\Throwable $e) {
+            $exists = false;
+        }
+        if (!$exists) {
+            $this->setFlash('error', 'Selected user not found.');
+            return $this->redirect(BASE_URL . '/admin/notification-management/send-test');
+        }
+
+        try {
+            $svc = new \App\Services\NotificationService($this->db);
+            $result = $svc->send($userId, $channel, $title, $message);
+            if (!empty($result['ok'])) {
+                $this->setFlash('success', 'Test notification sent via ' . $channel . ' (ID: ' . (int)($result['id'] ?? 0) . ')');
+            } else {
+                $this->setFlash('error', 'Notification skipped: ' . ($result['reason'] ?? 'delivery failed'));
+            }
+        } catch (\Throwable $e) {
+            error_log('NotificationController::handleSendTest: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to send test notification.');
+        }
+        return $this->redirect(BASE_URL . '/admin/notification-management/send-test');
     }
 
     public function preview()

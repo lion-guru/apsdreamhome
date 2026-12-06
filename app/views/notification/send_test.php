@@ -8,6 +8,9 @@
                     <label class="form-label">Recipient</label>
                     <select aria-label="User id" name="user_id" class="form-select" required>
                         <option value="">Select User</option>
+                        <?php foreach (($users ?? []) as $u): ?>
+                            <option value="<?= (int)($u['id'] ?? 0) ?>"><?= htmlspecialchars($u['name'] ?? '') ?><?= !empty($u['email']) ? ' (' . htmlspecialchars($u['email']) . ')' : '' ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="mb-3">

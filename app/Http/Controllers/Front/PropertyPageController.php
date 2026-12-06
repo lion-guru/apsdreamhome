@@ -199,6 +199,41 @@ class PropertyPageController extends BaseController
     }
 
     /**
+     * GET /user/wishlist — the logged-in customer's saved properties.
+     */
+    public function wishlistPage()
+    {
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        if ($userId <= 0) {
+            header('Location: ' . BASE_URL . '/login');
+            exit;
+        }
+        $items = [];
+        try {
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare("
+                SELECT p.*, pi.image_path AS image, w.created_at AS saved_at
+                FROM wishlists w
+                JOIN properties p ON p.id = w.property_id
+                LEFT JOIN property_images pi ON pi.property_id = p.id AND pi.is_primary = 1
+                WHERE w.user_id = ?" . ($tid > 1 ? " AND w.tenant_id = ?" : "") . "
+                AND p.status = 'active' AND p.deleted_at IS NULL
+                ORDER BY w.id DESC
+            ");
+            $stmt->execute($tid > 1 ? [$userId, $tid] : [$userId]);
+            $items = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('PropertyPageController::wishlistPage: ' . $e->getMessage());
+        }
+        $this->layout = 'layouts/customer';
+        $this->render('pages/user/wishlist', [
+            'page_title' => 'My Wishlist - APS Dream Home',
+            'page_description' => 'Properties you have saved',
+            'items' => $items,
+        ]);
+    }
+
+    /**
      * POST /user/wishlist/toggle — add/remove property from the logged-in
      * user's wishlist. This controller skips the global CSRF gate
      * (skipCsrfProtection), so the token is verified explicitly here.

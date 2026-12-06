@@ -700,6 +700,7 @@ $router->post('/user/saved-searches/cron-alerts', 'Front\\SavedSearchController@
 $router->get('/news/view/{id}', 'Front\\PageController@newsView');
 $router->post('/property/review', 'App\\Http\\Controllers\\Api\\ReviewController@addPropertyReview');
 $router->get('/property/{id}', 'Front\\PropertyController@propertyDetails');
+$router->get('/user/wishlist', 'App\\Http\\Controllers\\Front\\PropertyPageController@wishlistPage');
 $router->post('/user/wishlist/toggle', 'App\\Http\\Controllers\\Front\\PropertyPageController@toggleWishlist');
 $router->get('/listing/{id}', 'Front\\PageController@userPropertyDetail');
 $router->get('/marketplace', 'Front\\MarketplaceController@index');
@@ -3100,6 +3101,10 @@ $router->get('/logging/details/{id}', 'App\\Http\\Controllers\\LoggingController
 $router->post('/logging/dismiss-alert', 'App\\Http\\Controllers\\LoggingController@dismissAlert');
 $router->post('/logging/dismiss-all-alerts', 'App\\Http\\Controllers\\LoggingController@dismissAllAlerts'); // S828
 $router->get('/logging/stream', 'App\\Http\\Controllers\\LoggingController@getLogStream');
+$router->get('/logging/exports', 'App\\Http\\Controllers\\LoggingController@showExports');
+$router->post('/logging/exports/create', 'App\\Http\\Controllers\\LoggingController@createExport');
+$router->get('/logging/exports/download', 'App\\Http\\Controllers\\LoggingController@downloadExport');
+$router->post('/logging/exports/delete', 'App\\Http\\Controllers\\LoggingController@deleteExport');
 
 // ============================================================
 // MARKETING CONTROLLER ROUTES
@@ -3870,6 +3875,7 @@ $router->get('/admin/newsletter', 'App\Http\Controllers\Admin\NewsletterAdminCon
 // ====== Accounting ======
 $router->get('/admin/accounting/income', 'App\Http\Controllers\Admin\AccountingController@income');
 $router->get('/admin/accounting/expenses', 'App\Http\Controllers\Admin\AccountingController@expenses');
+$router->get('/admin/accounting/add-income', 'App\Http\Controllers\Admin\AccountingController@createIncome');
 $router->post('/admin/accounting/store-income', 'App\Http\Controllers\Admin\AccountingController@storeIncome');
 $router->post('/admin/accounting/store-expense', 'App\Http\Controllers\Admin\AccountingController@storeExpense');
 
@@ -5099,6 +5105,7 @@ $router->get('/admin/notification-management/logs/email', 'App\\Http\\Controller
 $router->get('/admin/notification-management/logs/sms', 'App\\Http\\Controllers\\NotificationController@smsLogs');
 $router->get('/admin/notification-management/settings', 'App\\Http\\Controllers\\NotificationController@settings');
 $router->get('/admin/notification-management/send-test', 'App\\Http\\Controllers\\NotificationController@sendTest');
+$router->post('/notification/send-test', 'App\\Http\\Controllers\\NotificationController@handleSendTest');
 $router->get('/admin/notification-management/preview/{id}', 'App\\Http\\Controllers\\NotificationController@preview');
 
 // ============================================================
