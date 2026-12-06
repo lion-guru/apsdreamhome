@@ -13,6 +13,11 @@ SetEnvIf Authorization (.*) HTTP_AUTHORIZATION=$1
     Options -Indexes
     DirectoryIndex index.php index.html
 
+    # SECURITY: never serve VCS metadata. The FilesMatch basename rule above
+    # cannot cover .git/config (basename "config" has no leading dot), and the
+    # existing-file rule below would otherwise serve it statically.
+    RewriteRule ^\.git(/|$) - [F,L]
+
     # Route /admin through the PHP router
     RewriteRule ^admin/?$ public/index.php [L]
     RewriteRule ^admin/(.*)$ public/index.php [L]
