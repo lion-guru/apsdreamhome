@@ -127,6 +127,56 @@ if (is_file($rbacFile) && isset($tables['users'])) {
     }
 }
 
+// ------------------------------------------------------------- route guard
+// Every string handler ('Controller@method') registered in routes/*.php
+// must resolve to an existing class file (and, for parentless classes, an
+// existing method). Prefix resolution replicates routes/router.php:
+// App\ as-is under app/, Admin\/Front\/Auth\/MLM\/AI\/Employee\/Api\/
+// Property\/Tech\ and bare names under app/Http/Controllers/.
+// This is the tripwire against accidentally deleting a live handler:
+// missing class files always count; missing methods count only when the
+// class has no parent to inherit them from (warnings otherwise).
+$routeFailures = [];   // "Class@method" => routes file (hard failure)
+$routeWarnings = [];   // method not in class file but class has a parent
+foreach (glob($root . '/routes/*.php') ?: [] as $rf) {
+    $rsrc = @file_get_contents($rf);
+    if ($rsrc === false) continue;
+    foreach (explode("\n", $rsrc) as $line) {
+        if (preg_match('/^\s*\/\//', $line)) continue;
+        if (!preg_match_all("/'([^']+@[^']+)'|\"([^\"]+@[^\"]+)\"/", $line, $rm)) continue;
+        foreach ($rm[1] as $idx => $raw) {
+            $h = $raw !== '' ? $raw : ($rm[2][$idx] ?? '');
+            if ($h === '' || strpos($h, '$') !== false || strpos($h, '{') !== false) continue;
+            $h = str_replace('\\\\', '\\', $h);
+            $parts = explode('@', $h, 2);
+            if (count($parts) !== 2) continue;
+            [$ctrl, $meth] = $parts;
+            if ($ctrl === '' || $meth === '' || !preg_match('/^[A-Za-z_\\\\]+$/', $ctrl) || !preg_match('/^[A-Za-z_]\\w*$/', $meth)) continue;
+            if (strpos($ctrl, 'App\\') === 0) {
+                $file = $root . '/app/' . str_replace('\\', '/', substr($ctrl, 4)) . '.php';
+            } else {
+                $file = $root . '/app/Http/Controllers/' . str_replace('\\', '/', $ctrl) . '.php';
+            }
+            $key = $ctrl . '@' . $meth;
+            if (!is_file($file)) {
+                $routeFailures[$key] = basename($rf);
+                continue;
+            }
+            $csrc = @file_get_contents($file);
+            if ($csrc !== false && strpos($csrc, '__call') === false
+                && !preg_match('/function\s+' . preg_quote($meth, '/') . '\s*\(/', $csrc)) {
+                if (preg_match('/class\s+\w+\s+extends\s+\w+/', $csrc)) {
+                    $routeWarnings[$key] = basename($rf);
+                } else {
+                    $routeFailures[$key] = basename($rf) . ' (method missing)';
+                }
+            }
+        }
+    }
+}
+ksort($routeFailures);
+ksort($routeWarnings);
+
 // ---------------------------------------------------------------- the code
 $appDir = $root . '/app';
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($appDir));
@@ -322,6 +372,21 @@ if (!$guardMissing) {
     }
 }
 
+echo "\n=== Route handlers in routes/*.php whose target does not exist: "
+    . count($routeFailures) . " ===\n";
+if (!$routeFailures) {
+    echo "  (none - every registered handler resolves)\n";
+}
+foreach ($routeFailures as $k => $src) {
+    echo "  $k  (registered in $src)\n";
+}
+if ($routeWarnings) {
+    echo "  (warnings only, method may be inherited: " . count($routeWarnings) . ")\n";
+    foreach ($routeWarnings as $k => $src) {
+        echo "  WARN $k  (registered in $src)\n";
+    }
+}
+
 if ($writeBaseline && $writeBaselineFile !== null) {
     $out = [];
     $out[] = "# APS Dream Home - known schema mismatches (the RATCHET baseline)";
@@ -369,9 +434,16 @@ foreach ($missingCols as $c => $sites) {
     }
 }
 
-$guardCount = count($guardMissing);
+$newRouteFailures = [];
+foreach ($routeFailures as $k => $src) {
+    if (!isset($known[strtolower('route:' . $k)])) {
+        $newRouteFailures[$k] = $src;
+    }
+}
+
+$guardCount = count($guardMissing) + count($routeFailures);
 $total = count($missingTables) + count($missingCols) + $guardCount;
-$new   = count($newTables) + count($newCols) + $guardCount;
+$new   = count($newTables) + count($newCols) + count($guardMissing) + count($newRouteFailures);
 
 echo "\nTOTAL MISMATCHES: $total";
 if ($baselineFile !== null) {
@@ -391,6 +463,9 @@ if ($baselineFile !== null) {
     foreach ($newCols as $c => $sites) {
         echo "  COLUMN {$c}\n";
         foreach (array_slice($sites, 0, 3) as $s) { echo "      {$s}\n"; }
+    }
+    foreach ($newRouteFailures as $k => $src) {
+        echo "  ROUTE {$k} ({$src})\n";
     }
 }
 

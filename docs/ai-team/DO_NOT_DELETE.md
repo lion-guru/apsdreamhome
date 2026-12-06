@@ -1,0 +1,44 @@
+# Do Not Delete — dynamic-use & paired-change registry
+
+Last updated: 2026-12-06. Purpose: stop accidental deletions of code that
+looks unused but is reached dynamically or by string. Permanent guards:
+`testing/scan_schema_mismatches.php` (route-target + RBAC↔ENUM checks) and
+`scripts/audit_roles.php` (permission/dead-class reports).
+
+## Classes that LOOK dead but are used dynamically
+
+Verify with a fresh grep (including `config/` and string-built names)
+before touching any of these categories:
+
+- **Provider classes** (`App\Services\Providers\*`: Exotel/Twilio/Plivo/
+  Knowlarity/S3RecordingStorage) — instantiated by voice-provider factories
+  from config values, not by `new` at call sites.
+- **MLM track engines** (`App\Services\MLM\Track{A,B,C}CommissionService`,
+  GenerationBonus/Infinity/Matching/RankPromotion services) — selected by
+  commission-plan configuration at runtime.
+- **Messenger handlers** (`App\MessageHandler\*`) — framework convention.
+- **Middleware registered by string** (bootstrap/router config), e.g.
+  CSRF/Error/Maintenance/Throttle middleware classes.
+- **`AdminBaseController`** — `routes/router.php` require_once's it on the
+  legacy dispatch path; zero subclasses today but load-bearing for that path.
+- **Controllers referenced only by route strings** — all of them; the schema
+  scan's route guard now fails if a routed class/method disappears.
+
+## Paired-change rules (touch both sides or break auth/data)
+
+- **API token hashing**: issuers (`ApiAuthService` login+refresh,
+  `MobileAuthApiController`) store SHA-256; every lookup hashes the
+  presented token (`ApiAuthMiddleware`, township/feature/CRM/registry/AI
+  assistant controllers). Change storage and lookups together.
+- **Tenant filters**: service layer (`tCond` idiom) + controller queries
+  move together; tid=1 (platform) sees all by design, tid>1 is filtered.
+- **Dashboard routes exist in two lanes** (`routes/web.php` +
+  `routes/employee.php`): later registration wins. Change both or neither.
+- **New RBAC role** = constant + `$roles` metadata + `users.role` ENUM
+  value + QA account (see QA_ACCOUNTS.md). The schema scan enforces the
+  ENUM side.
+
+## Automation-critical accounts
+
+See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
+modes resolve to without repointing automation first.

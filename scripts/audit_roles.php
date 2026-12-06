@@ -100,6 +100,39 @@ foreach ($viewRows as $r) {
 }
 echo "  checked=" . count($viewRows) . " distinct dashboard_views\n";
 
+echo "\n=== DEAD-CLASS CANDIDATES (zero references; report only) ===\n";
+// Classes under app/Services + app/Http/Controllers whose name appears in
+// no other app/routes/config file. Dynamic instantiation (factories,
+// middleware-by-string, messenger handlers) can hide real usages - verify
+// manually before deleting anything listed here. See
+// docs/ai-team/DO_NOT_DELETE.md for the dynamic-use categories.
+$hay = '';
+foreach (['app', 'routes', 'config'] as $d) {
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__) . '/' . $d));
+    foreach ($it as $f) {
+        if ($f->isDir() || $f->getExtension() !== 'php') continue;
+        $c = @file_get_contents($f->getPathname());
+        if ($c !== false) $hay .= $c . "\n";
+    }
+}
+$cands = [];
+foreach (['app/Services', 'app/Http/Controllers'] as $d) {
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__) . '/' . $d));
+    foreach ($it as $f) {
+        if ($f->isDir() || $f->getExtension() !== 'php') continue;
+        $src = @file_get_contents($f->getPathname());
+        if ($src === false || !preg_match('/^\s*(?:abstract\s+|final\s+)?class\s+(\w+)/m', $src, $m)) continue;
+        $cls = $m[1];
+        $own = substr_count($src, $cls);
+        if (substr_count($hay, $cls) - $own === 0) {
+            $cands[] = $cls . ' <= ' . str_replace('\\', '/', substr($f->getPathname(), strlen(dirname(__DIR__) . '/')));
+        }
+    }
+}
+sort($cands);
+echo "  candidates=" . count($cands) . " (verify dynamic/string references before deleting any)\n";
+foreach ($cands as $c) { echo "  $c\n"; }
+
 echo "\n=== PRIVILEGED ACCOUNTS ON QA PASSWORD (rotate before production) ===\n";
 // All seeded/QA accounts share the standard QA password so every role can
 // be login-tested locally. That same sameness is a production risk: anyone
