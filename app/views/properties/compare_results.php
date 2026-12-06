@@ -15,7 +15,7 @@
                         <i class="fas fa-share-alt me-2"></i>Share
                     </button>
                     <?php if (isset($_SESSION['user_id'])): ?>
-                    <button type="button" class="btn btn-primary" disabled title="Saving comparisons is not available yet">
+                    <button type="button" class="btn btn-primary" onclick="saveComparison()">
                         <i class="fas fa-save me-2"></i>Save
                     </button>
                     <?php endif; ?>
@@ -352,20 +352,24 @@ function saveComparison() {
     modal.show();
 }
 
+const COMPARE_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
 function confirmSave() {
     const sessionName = document.getElementById('session-name').value;
     const propertyIds = <?= json_encode(array_column($properties, 'id')) ?>;
-    
+
+    const body = new URLSearchParams();
+    body.append('session_name', sessionName);
+    body.append('csrf_token', COMPARE_CSRF);
+    propertyIds.forEach(id => body.append('property_ids[]', id));
+
     fetch('<?= BASE_URL ?>/compare/save', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
-            'X-Requested-With': 'XMLHttpRequest'
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-Token': COMPARE_CSRF
         },
-        body: new URLSearchParams({
-            'session_name': sessionName,
-            'property_ids[]': propertyIds
-        })
+        body: body
     })
     .then(response => response.json())
     .then(data => {

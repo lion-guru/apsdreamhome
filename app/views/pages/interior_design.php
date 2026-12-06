@@ -127,7 +127,7 @@
                                 <div class="col-6"><label class="small text-muted">Material Grade</label><select aria-label="Cost material" class="form-select form-select-sm" id="costMaterial"><option value="local">Local</option><option value="mid" selected>Mid-Range</option><option value="imported">Imported</option></select></div>
                             </div>
                             <button class="btn btn-sm btn-primary" onclick="estimateCost()"><i class="fas fa-calculator me-1"></i>Estimate Cost</button>
-                            <button class="btn btn-sm btn-outline-primary ms-2" onclick="estimateCost()"><i class="fas fa-robot me-1"></i>AI Estimate</button>
+                            <button class="btn btn-sm btn-outline-primary ms-2" onclick="estimateCost()"><i class="fas fa-calculator me-1"></i>Estimate Cost</button>
                             <div id="costResult" class="d-none mt-3 p-3 bg-white rounded-2 border">
                                 <h6 class="mb-2">Cost Breakdown</h6>
                                 <div id="costBreakdown"></div>
@@ -327,41 +327,6 @@ function estimateCost() {
     document.getElementById('costResult').classList.remove('d-none');
 }
 
-function estimateCostAI() {
-    const btn = event.target.closest('button');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>AI Calculating...';
-    
-    const formData = new FormData();
-    formData.append('csrf_token', '<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>');
-    formData.append('room_type', document.getElementById('costRoomType').value);
-    formData.append('area_sqft', document.getElementById('costArea').value);
-    formData.append('quality', document.getElementById('costQuality').value);
-    formData.append('material_grade', document.getElementById('costMaterial').value);
-    
-    fetch('<?= BASE_URL ?>/ai/content/interior-estimate', { method: 'POST', body: formData })
-        .then(r => r.json())
-        .then(d => {
-            if (d.success && d.estimate) {
-                document.getElementById('costBreakdown').innerHTML = d.estimate.breakdown.map(c => 
-                    `<div class="d-flex justify-content-between small"><span>${c.name}</span><span>₹${c.amount.toLocaleString('en-IN')}</span></div>`
-                ).join('');
-                document.getElementById('costTotal').textContent = 'AI Total: ₹' + d.estimate.total.toLocaleString('en-IN');
-                document.getElementById('costResult').classList.remove('d-none');
-            } else {
-                alert('AI estimation unavailable. Using standard calculation.');
-                estimateCost();
-            }
-        })
-        .catch(() => {
-            alert('AI estimation failed. Using standard calculation.');
-            estimateCost();
-        })
-        .finally(() => {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-robot me-1"></i>AI Estimate';
-        });
-}
 function planRoom() {
     const w = parseFloat(document.getElementById('plannerW').value) || 12;
     const l = parseFloat(document.getElementById('plannerL').value) || 14;

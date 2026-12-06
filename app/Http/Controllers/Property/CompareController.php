@@ -135,6 +135,11 @@ class CompareController extends BaseController
     public function load($sessionId)
     {
         try {
+            if (empty($_SESSION['user_id'])) {
+                $this->setFlash('error', 'Login required to load a saved comparison');
+                return $this->redirect('/compare');
+            }
+
             $session = $this->getSessionById($sessionId);
 
             if (!$session) {
@@ -338,15 +343,15 @@ private function saveComparisonSession($userId, $propertyIds, $sessionName = nul
      */
     private function getSessionById($sessionId)
     {
-        try {
-            $sql = "SELECT * FROM property_comparison_sessions WHERE id = ?";
-        } catch (\Throwable $e) {
-        // Gracefully handle dropped table ref
-        error_log($e->getMessage());
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        if ($userId <= 0) {
+            return null;
         }
+        $tid = $this->tenantId();
+        $sql = "SELECT * FROM property_comparison_sessions WHERE id = ? AND user_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([$sessionId]);
-        return $stmt->fetch(\PDO::FETCH_ASSOC);
+        $stmt->execute($tid > 1 ? [$sessionId, $userId, $tid] : [$sessionId, $userId]);
+        return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
     }
 
     /**
@@ -354,13 +359,18 @@ private function saveComparisonSession($userId, $propertyIds, $sessionName = nul
      */
     private function getSessionPropertyIds($sessionId)
     {
-        // property_comparisons stores ids as JSON in property_ids (no property_id/sort_order columns)
-        $sql = "SELECT property_ids FROM property_comparisons 
-                WHERE session_id = ? 
-                ORDER BY id DESC 
-                LIMIT 1";
+        // property_ids JSON lives on property_comparison_sessions itself
+        // (saveComparisonSession writes it there) — the old query read a
+        // different table (property_comparisons) so load always came up empty.
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        if ($userId <= 0) {
+            return [];
+        }
+        $tid = $this->tenantId();
+        $sql = "SELECT property_ids FROM property_comparison_sessions
+                WHERE id = ? AND user_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute([$sessionId]);
+        $stmt->execute($tid > 1 ? [$sessionId, $userId, $tid] : [$sessionId, $userId]);
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
         $ids = json_decode($row['property_ids'] ?? '[]', true);
         return is_array($ids) ? array_map('intval', $ids) : [];

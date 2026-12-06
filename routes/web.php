@@ -290,6 +290,8 @@ $router->post('/compare/add', 'Front\CompareController@add');
 $router->post('/compare/remove', 'Front\CompareController@remove');
 $router->post('/compare/clear', 'Front\CompareController@clear');
 $router->get('/compare/count', 'Front\CompareController@count');
+$router->post('/compare/save', 'Property\\CompareController@save');
+$router->get('/compare/load/{id}', 'Property\\CompareController@load');
 
 // Project Pages
 $router->get('/projects', 'Front\\ProjectController@projects');
