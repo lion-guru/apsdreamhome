@@ -164,6 +164,7 @@ class Router
                 '/compare/',
                 '/careers/submit-application',
                 '/forgot-password',
+                '/form/', // public CRM lead form submit (honeypot+throttle in handler; no visitor session)
                 '/reset-password',
                 '/verify-otp',
                 '/resend-otp',

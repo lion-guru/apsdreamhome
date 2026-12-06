@@ -378,6 +378,8 @@ $router->get('/booking/{id}/receipt', 'Front\\PlotBookingController@receipt');
 
 $router->get('/colony/{slug}/plots', 'Front\\PlotIndexController@colonyPlots');
 $router->get('/verify/{type}/{ref_no}', 'Front\\PublicVerifyController@verify');
+$router->get('/form/{id}', 'App\\Http\\Controllers\\Admin\\CRMFormController@publicShow');
+$router->post('/form/{id}/submit', 'App\\Http\\Controllers\\Admin\\CRMFormController@publicSubmit');
 $router->get('/colony/{slug}/map', 'App\\Http\\Controllers\\MapController@colonyPlotMap');
 $router->get('/api/colony/{id}/map/geojson', 'App\\Http\\Controllers\\MapController@colonyGeoJson');
 $router->get('/colony/{id}/live-layout', 'App\\Http\\Controllers\\MapController@liveLayout');

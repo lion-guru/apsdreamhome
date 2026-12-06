@@ -2,8 +2,17 @@
 $page_title = $page_title ?? 'Form Builder';
 $form = $form ?? null;
 $isEdit = !empty($form['id']);
-$fields = json_decode($form['fields'] ?? '[]', true) ?? [];
-$settings = json_decode($form['settings'] ?? '{}', true) ?? [];
+$fields = json_decode($form['fields_config'] ?? '[]', true) ?? [];
+// No `settings` column exists; preload from the real columns (submit_text/tags have no column home).
+$settings = [
+    'submit_text' => 'Submit',
+    'success_message' => $form['thank_you_message'] ?? 'Thank you for your interest!',
+    'redirect_url' => $form['redirect_url'] ?? '',
+    'auto_assign' => !empty($form['default_assign_to']),
+    'assign_to' => $form['default_assign_to'] ?? '',
+    'drip_campaign' => $form['drip_campaign_id'] ?? '',
+    'tags' => [],
+];
 ?>
 
 <div class="container-fluid-container-fluid py-4">

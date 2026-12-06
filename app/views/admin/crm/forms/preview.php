@@ -1,8 +1,8 @@
 <?php
 $page_title = $page_title ?? 'Form Preview';
 $form = $form ?? null;
-$fields = json_decode($form['fields'] ?? '[]', true) ?? [];
-$settings = json_decode($form['settings'] ?? '{}', true) ?? [];
+$fields = json_decode($form['fields_config'] ?? '[]', true) ?? [];
+$settings = ['submit_text' => 'Submit']; // submit_text has no column home; default label
 $baseUrl = defined('BASE_URL') ? BASE_URL : '';
 ?>
 <!DOCTYPE html>
@@ -38,9 +38,12 @@ $baseUrl = defined('BASE_URL') ? BASE_URL : '';
             <?php if (!empty($form['description'])): ?><p><?= htmlspecialchars($form['description'] ?? '') ?></p><?php endif; ?>
         </div>
         <div class="form-body">
-            <form id="previewForm" method="POST" action="<?= $baseUrl ?>/api/leads">
+            <?php if (!empty($_GET['sent'])): ?><div class="alert alert-success"><?= htmlspecialchars($form['thank_you_message'] ?? 'Thank you! We will contact you soon.') ?></div><?php endif; ?>
+            <?php if (!empty($_GET['error'])): ?><div class="alert alert-danger">Please check the required fields and try again.</div><?php endif; ?>
+            <form id="previewForm" method="POST" action="<?= $baseUrl ?>/form/<?= (int)($form['id'] ?? 0) ?>/submit">
     <?php echo CSRFProtection::csrfField(); ?>
                 <input type="hidden" name="form_id" value="<?= $form['id'] ?? '' ?>">
+                <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
                 <?php foreach ($fields as $field): ?>
                     <?php if ($field['type'] === 'section'): ?>
                         <div class="section-break">

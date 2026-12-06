@@ -60,15 +60,15 @@ $baseUrl = defined('BASE_URL') ? BASE_URL : '';
                 </div>
                 <div class="card-body">
                     <p class="text-muted mb-3">Share this link directly via email, WhatsApp, or social media:</p>
-                    <p class="text-muted small">Note: this preview opens for logged-in admins; a public embed form is not available yet.</p>
+                    <p class="text-muted small">This public link opens the standalone form (no login needed).</p>
                     <div class="position-relative">
-                        <input aria-label="Direct url" type="text" class="form-control" readonly id="directUrl" value="<?= $baseUrl ?>/admin/crm/forms/<?= $form['id'] ?? '' ?>/preview">
+                        <input aria-label="Direct url" type="text" class="form-control" readonly id="directUrl" value="<?= $baseUrl ?>/form/<?= $form['id'] ?? '' ?>">
                         <button class="btn btn-sm btn-success position-absolute" onclick="copyToClipboard('directUrl')"><i class="fas fa-copy"></i> Copy</button>
                     </div>
                     <div class="mt-3 d-flex gap-2 flex-wrap">
-                        <a href="<?= $baseUrl ?>/admin/crm/forms/<?= $form['id'] ?? '' ?>/preview" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fas fa-external-link-alt me-1"></i> Open Form</a>
-                        <a href="https://wa.me/?text=<?= urlencode('Check out our property inquiry form: ' . $baseUrl . '/admin/crm/forms/' . ($form['id'] ?? '') . '/preview') ?>" target="_blank" class="btn btn-success btn-sm"><i class="fab fa-whatsapp me-1"></i> Share on WhatsApp</a>
-                        <a href="mailto:?subject=<?= urlencode($form['name'] ?? 'Lead Form') ?>&body=<?= urlencode('Please fill out this form: ' . $baseUrl . '/admin/crm/forms/' . ($form['id'] ?? '') . '/preview') ?>" class="btn btn-outline-info btn-sm"><i class="fas fa-envelope me-1"></i> Share via Email</a>
+                        <a href="<?= $baseUrl ?>/form/<?= $form['id'] ?? '' ?>" target="_blank" class="btn btn-outline-primary btn-sm"><i class="fas fa-external-link-alt me-1"></i> Open Form</a>
+                        <a href="https://wa.me/?text=<?= urlencode('Check out our property inquiry form: ' . $baseUrl . '/form/' . ($form['id'] ?? '')) ?>" target="_blank" class="btn btn-success btn-sm"><i class="fab fa-whatsapp me-1"></i> Share on WhatsApp</a>
+                        <a href="mailto:?subject=<?= urlencode($form['name'] ?? 'Lead Form') ?>&body=<?= urlencode('Please fill out this form: ' . $baseUrl . '/form/' . ($form['id'] ?? '')) ?>" class="btn btn-outline-info btn-sm"><i class="fas fa-envelope me-1"></i> Share via Email</a>
                     </div>
                 </div>
             </div>
