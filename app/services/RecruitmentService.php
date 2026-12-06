@@ -32,7 +32,7 @@ class RecruitmentService
 
         $whereSql = 'WHERE ' . implode(' AND ', $where);
         $sql = "SELECT jp.*, u.name as hiring_manager_name, u2.name as recruiter_name,
-  (SELECT COUNT(*) FROM job_applications ja WHERE ja.tenant_id = ?) as applications_count
+  (SELECT COUNT(*) FROM job_applications ja WHERE ja.job_id = jp.id AND ja.tenant_id = ?) as applications_count
                 FROM job_postings jp
                 LEFT JOIN users u ON jp.hiring_manager_id = u.id
                 LEFT JOIN users u2 ON jp.recruiter_id = u2.id
@@ -148,18 +148,22 @@ class RecruitmentService
         if (!empty($filters['screened_by'])) { $where[] = 'ja.screened_by = ?'; $params[] = $filters['screened_by']; }
         if (!empty($filters['search'])) { $where[] = '(ja.candidate_name LIKE ? OR ja.email LIKE ? OR ja.application_number LIKE ?)'; $s = '%' . $filters['search'] . '%'; $params[] = $s; $params[] = $s; $params[] = $s; }
 
-        $whereSql = 'WHERE ' . implode(' AND ', $where);
+        $whereSql = implode(' AND ', $where);
+        // NOTE: job_applications ATS columns (job_id, candidate_name,
+        // application_number, status, screened_by, applied_at, ...) were
+        // wired additively — the basic public-form columns (name/phone/
+        // email/message/file_path) still work, and basic rows with a NULL
+        // job_id still list via the LEFT JOIN below.
         $sql = "SELECT ja.*, jp.title as job_title, jp.job_code, jp.department,
                     u.name as screened_by_name
                 FROM job_applications ja
-                JOIN job_postings jp ON ja.job_id = jp.id
+                LEFT JOIN job_postings jp ON ja.job_id = jp.id
                 LEFT JOIN users u ON ja.screened_by = u.id
                 WHERE $whereSql
                 ORDER BY ja.applied_at DESC";
 
-        $params[] = $this->tenantId();
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute(array_merge([$this->tenantId()], $params));
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -169,7 +173,7 @@ class RecruitmentService
             SELECT ja.*, jp.title as job_title, jp.job_code, jp.department,
                    u.name as screened_by_name
             FROM job_applications ja
-            JOIN job_postings jp ON ja.job_id = jp.id
+            LEFT JOIN job_postings jp ON ja.job_id = jp.id
             LEFT JOIN users u ON ja.screened_by = u.id
             WHERE ja.id = ? AND ja.tenant_id = ?
         ");
@@ -216,7 +220,7 @@ class RecruitmentService
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($values);
 
-        $this->conn->execute("UPDATE job_postings SET openings = openings - 1 WHERE id = ? AND tenant_id = ?", [$data['job_id'], $this->tenantId()]);
+        $this->conn->execute("UPDATE job_postings SET openings = GREATEST(openings - 1, 0) WHERE id = ? AND tenant_id = ?", [$data['job_id'], $this->tenantId()]);
 
         return ['success' => true, 'id' => (int)$this->conn->lastInsertId(), 'application_number' => $appNumber, 'message' => 'Application submitted'];
     }
@@ -356,16 +360,19 @@ class RecruitmentService
         $stmt->execute([$this->tenantId()]);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) $stats['jobs_by_status'][$row['status']] = $row['c'];
 
-        // NOTE (S451): job_applications has no status column, so there is no
-        // per-status breakdown to report.
+        // job_applications.status now exists (wired); basic public-form rows
+        // have NULL status and bucket under 'applied'.
         $stats['apps_by_status'] = [];
+        $stmt = $this->conn->prepare('SELECT COUNT(*) as c, COALESCE(status, \'applied\') as status FROM job_applications WHERE tenant_id = ? GROUP BY status');
+        $stmt->execute([$this->tenantId()]);
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) $stats['apps_by_status'][$row['status']] = $row['c'];
         $stmt = $this->conn->prepare('SELECT COUNT(*) as c FROM job_applications WHERE tenant_id = ?');
         $stmt->execute([$this->tenantId()]);
         $stats['total_applications'] = (int)$stmt->fetchColumn();
 
-        // NOTE (S451): job_applications has no status column - the interview
-        // pipeline lives in interview_schedules.
-        $stats['active_interviews'] = 0;
+        $stmt = $this->conn->prepare('SELECT COUNT(*) as c FROM interview_schedules WHERE tenant_id = ? AND status = \'scheduled\'');
+        $stmt->execute([$this->tenantId()]);
+        $stats['active_interviews'] = (int)$stmt->fetchColumn();
 
         return $stats;
     }
@@ -373,11 +380,11 @@ class RecruitmentService
     public function getInterviewsForApplication(int $applicationId): array
     {
         $stmt = $this->conn->prepare("
-            SELECT is.*, u.name as interviewer_name
-            FROM interview_schedules is
-            LEFT JOIN users u ON is.interviewer_id = u.id
-            WHERE is.application_id = ? AND is.tenant_id = ?
-            ORDER BY is.scheduled_at ASC
+            SELECT isch.*, u.name as interviewer_name
+            FROM interview_schedules isch
+            LEFT JOIN users u ON isch.interviewer_id = u.id
+            WHERE isch.application_id = ? AND isch.tenant_id = ?
+            ORDER BY isch.scheduled_at ASC
         ");
         $stmt->execute([$applicationId, $this->tenantId()]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

@@ -11,7 +11,7 @@ use \App\Traits\ServiceTenantTrait;
  * Complete WhatsApp Business API integration for CRM and customer communication
  */
 
-class WhatsAppManager
+class WhatsAppManagerService
 {
     use \App\Traits\ServiceTenantTrait;
 
@@ -51,27 +51,11 @@ class WhatsAppManager
      */
     private function createWhatsAppTables()
     {
-        // WhatsApp messages table
-        $sql = "";
-
-        $this->db->execute($sql);
-
-        // WhatsApp templates table
-        $sql = "";
-
-        $this->db->execute($sql);
-
-        // WhatsApp conversations table
-        $sql = "";
-
-        $this->db->execute($sql);
-
-        // WhatsApp campaigns table
-        $sql = "";
-
-        $this->db->execute($sql);
-
-        // Insert default WhatsApp templates
+        // The whatsapp_* tables already exist in the live schema
+        // (whatsapp_messages, whatsapp_templates, whatsapp_conversations,
+        // whatsapp_campaigns). This method previously executed four empty
+        // SQL strings, which threw on every instantiation and made the
+        // class unusable via the communication gateway's safeMake().
         $this->insertDefaultWhatsAppTemplates();
     }
 
@@ -100,11 +84,11 @@ class WhatsAppManager
     private function setupWhatsAppConfiguration()
     {
         // Load WhatsApp configuration from database or config file
-        $configSql = "SELECT * FROM site_settings WHERE setting_name LIKE 'whatsapp_%'";
+        $configSql = "SELECT * FROM site_settings WHERE setting_key LIKE 'whatsapp_%'";
         $results = $this->db->fetchAll($configSql);
 
         foreach ($results as $row) {
-            $settingName = str_replace('whatsapp_', '', $row['setting_name']);
+            $settingName = str_replace('whatsapp_', '', $row['setting_key']);
             if (property_exists($this, $settingName)) {
                 $this->$settingName = $row['setting_value'];
             }
@@ -459,23 +443,24 @@ class WhatsAppManager
     public function createWhatsAppCampaign($campaignData)
     {
         try {
-            $sql = "INSERT INTO whatsapp_campaigns
-                    (campaign_name, campaign_type, template_name, message_content, media_url,
-                     status, total_recipients, created_by)
-                    VALUES (?, ?, ?, ?, ?, 'draft', ?, ?)";
+        // whatsapp_campaigns real columns: name, template_name,
+        // target_segment, total_recipients, sent_count, delivered_count,
+        // status, tenant_id. message_content/media_url/created_by have no
+        // column home and are not persisted.
+        $sql = "INSERT INTO whatsapp_campaigns
+                (name, template_name, target_segment, total_recipients, status, tenant_id)
+                VALUES (?, ?, ?, ?, 'draft', ?)";
         } catch (\Throwable $e) {
         // Gracefully handle dropped table ref
         error_log($e->getMessage());
         }
 
         $params = [
-            $campaignData['campaign_name'],
-            $campaignData['campaign_type'],
+            $campaignData['campaign_name'] ?? '',
             $campaignData['template_name'] ?? '',
-            $campaignData['message_content'],
-            $campaignData['media_url'] ?? '',
+            $campaignData['campaign_type'] ?? null,
             $campaignData['total_recipients'] ?? 0,
-            $campaignData['created_by']
+            $this->getTenantId()
         ];
 
         $this->db->execute($sql, $params);
@@ -507,7 +492,7 @@ class WhatsAppManager
         }
 
         if (!empty($filters['campaign_type'])) {
-            $sql .= " AND campaign_type = ?";
+            $sql .= " AND target_segment = ?";
             $params[] = $filters['campaign_type'];
         }
 
@@ -537,17 +522,16 @@ class WhatsAppManager
     {
         $sentCount = count(array_filter($results, fn($r) => $r['status'] === 'sent'));
         $deliveredCount = count(array_filter($results, fn($r) => $r['status'] === 'delivered'));
-        $readCount = count(array_filter($results, fn($r) => $r['status'] === 'read'));
+        // No read_count/completed_at columns exist — reads are not tracked
+        // per campaign, and completion is recorded by status alone.
 
         $sql = "UPDATE whatsapp_campaigns SET
                 sent_count = sent_count + ?,
                 delivered_count = delivered_count + ?,
-                read_count = read_count + ?,
-                status = 'completed',
-                completed_at = NOW()
+                status = 'completed'
                 WHERE id = ?";
 
-        $this->db->execute($sql, [$sentCount, $deliveredCount, $readCount, $campaignId]);
+        $this->db->execute($sql, [$sentCount, $deliveredCount, $campaignId]);
     }
 
     // Helper methods
@@ -665,8 +649,8 @@ class WhatsAppManager
                 COUNT(*) as total_campaigns,
                 SUM(sent_count) as total_sent,
                 SUM(delivered_count) as total_delivered,
-                SUM(read_count) as total_read,
-                AVG(CASE WHEN sent_count > 0 THEN (read_count / sent_count) * 100 END) as avg_read_rate
+                0 as total_read,
+                0 as avg_read_rate
                 FROM whatsapp_campaigns";
         } catch (\Throwable $e) {
         // Gracefully handle dropped table ref
@@ -680,15 +664,19 @@ class WhatsAppManager
                 LIMIT 10";
         $dashboard['recent_messages'] = $this->db->fetchAll($sql);
 
-        // Active conversations
+        // Active conversations are derived from whatsapp_messages (the
+        // whatsapp_conversations table is a bare shell with no design).
+        // unread = inbound messages not yet read.
+        $convTenant = $this->getTenantId() > 1 ? " AND tenant_id = " . (int)$this->getTenantId() : "";
         $sql = "SELECT
-            customer_phone,
-            customer_name,
-            message_count,
-            unread_count,
-            last_message_at
-            FROM whatsapp_conversations
-            WHERE conversation_status = 'active'
+            contact_phone AS customer_phone,
+            MAX(contact_name) AS customer_name,
+            COUNT(*) AS message_count,
+            SUM(CASE WHEN direction = 'inbound' AND status NOT IN ('read','seen') THEN 1 ELSE 0 END) AS unread_count,
+            MAX(created_at) AS last_message_at
+            FROM whatsapp_messages
+            WHERE contact_phone IS NOT NULL AND contact_phone <> ''{$convTenant}
+            GROUP BY contact_phone
             ORDER BY last_message_at DESC
             LIMIT 20";
         $dashboard['active_conversations'] = $this->db->fetchAll($sql);
