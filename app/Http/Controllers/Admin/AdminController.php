@@ -291,9 +291,9 @@ class AdminController extends BaseController
         try {
             $totalLogs = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM user_activity_logs_unified WHERE created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR){$tidSql}", $tidParams)['cnt'] ?? 0);
             $errorLogs = (int)($this->db->fetch("SELECT COUNT(*) AS cnt FROM user_activity_logs_unified WHERE (action LIKE '%error%' OR action LIKE '%fail%') AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR){$tidSql}", $tidParams)['cnt'] ?? 0);
-            $stats['system_health_pct'] = $totalLogs > 0 ? max(0, 100 - round(($errorLogs / $totalLogs) * 100, 1)) : 99.9;
+            $stats['system_health_pct'] = $totalLogs > 0 ? max(0, 100 - round(($errorLogs / $totalLogs) * 100, 1)) : null;
         } catch (\Throwable $e) {
-            $stats['system_health_pct'] = 99.9;
+            $stats['system_health_pct'] = null;
         }
         try {
             $stats['land_active_leads'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM land_leads WHERE status NOT IN ('rejected','dropped','registered'){$tidSql}", $tidParams)['cnt'] ?? 0);

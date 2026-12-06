@@ -383,7 +383,8 @@ class RoleBasedDashboardController extends AdminController
         $data = ['page_title' => 'CTO Dashboard'];
         try {
             $db = \App\Core\Database::getInstance()->getConnection();
-            $data['uptime'] = '99.9%';
+            // No reliable uptime source exists (no heartbeat/uptime table):
+            // intentionally unset so the view shows '—', not a fabricated 99.9%.
             try { $data['active_users'] = (int)$db->query("SELECT COUNT(*) as c FROM users WHERE last_login_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)")->fetch(\PDO::FETCH_ASSOC)['c']; } catch (\Throwable $e) { $data['active_users'] = 0; }
             try { $data['api_calls'] = (int)$db->query("SELECT COUNT(*) as c FROM ai_api_logs WHERE DATE(created_at) = CURDATE()")->fetch(\PDO::FETCH_ASSOC)['c']; } catch (\Throwable $e) { $data['api_calls'] = 0; }
             try { $data['open_tickets'] = (int)$db->query("SELECT COUNT(*) as c FROM support_tickets WHERE status != 'closed'")->fetch(\PDO::FETCH_ASSOC)['c']; } catch (\Throwable $e) { $data['open_tickets'] = 0; }
@@ -1024,7 +1025,9 @@ class RoleBasedDashboardController extends AdminController
     }
     private function getSystemHealth()
     {
-        return ['cpu' => rand(20, 60), 'memory' => rand(40, 80), 'disk' => rand(30, 70), 'uptime' => '99.9%'];
+        // No host-metrics source is wired in this stack (no server probe):
+        // nulls render as '—' downstream instead of rand() fabrication.
+        return ['cpu' => null, 'memory' => null, 'disk' => null, 'uptime' => null];
     }
     private function getTeamPerformanceData()
     {

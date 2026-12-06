@@ -359,7 +359,7 @@ if (isset($layout_content) || (isset($is_standalone) && !$is_standalone)) {
                     <div class="mb-3">
                         <div class="d-flex justify-content-between mb-2">
                             <span><?= __('admin_system_health', null, 'System Health') ?></span>
-                            <span class="fw-semibold text-success"><?php echo e(number_format($stats['system_health_pct'] ?? 99.9, 1)); ?>%</span>
+                            <span class="fw-semibold text-success"><?php echo isset($stats['system_health_pct']) && $stats['system_health_pct'] !== null ? e(number_format((float)$stats['system_health_pct'], 1)) . '%' : '—'; ?></span>
                         </div>
                         <div class="progress">
                             <div class="progress-bar bg-info"></div>
@@ -383,7 +383,7 @@ if (isset($layout_content) || (isset($is_standalone) && !$is_standalone)) {
                     <div class="mb-3">
                         <div class="d-flex justify-content-between mb-1">
                             <span><?= __('admin_system_health', null, 'System Health') ?></span>
-                            <span class="fw-semibold text-success"><?php echo e(number_format($stats['system_health_pct'] ?? 99.9, 1)); ?>%</span>
+                            <span class="fw-semibold text-success"><?php echo isset($stats['system_health_pct']) && $stats['system_health_pct'] !== null ? e(number_format((float)$stats['system_health_pct'], 1)) . '%' : '—'; ?></span>
                         </div>
                         <div class="progress">
                             <div class="progress-bar bg-info"></div>

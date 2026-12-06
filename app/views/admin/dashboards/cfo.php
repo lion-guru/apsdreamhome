@@ -1,7 +1,7 @@
 <div class="container-fluid py-4">
     <div class="row">
         <div class="col-12">
-            <h2 class="mb-4"><i class="fas fa-calculator me-2"></i>CFO Dashboard DEBUG START</h2>
+            <h2 class="mb-4"><i class="fas fa-calculator me-2"></i>CFO Dashboard</h2>
         </div>
     </div>
 
@@ -50,7 +50,7 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Top Performers DEBUG: tp=isset</h5>
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Top Performers</h5>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <div class="row g-3">

@@ -16,7 +16,7 @@
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center">
                     <div class="display-6 text-primary mb-2"><i class="fas fa-server"></i></div>
-                    <h3 class="fw-bold mb-1"><?= e($systemUptime ?? '99.9%') ?></h3>
+                    <h3 class="fw-bold mb-1"><?= e($systemUptime ?? '—') ?></h3>
                     <p class="text-muted mb-0">System Uptime</p>
                 </div>
             </div>

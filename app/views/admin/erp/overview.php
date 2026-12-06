@@ -397,7 +397,7 @@ html.dark-mode .erp-board-row{border-bottom-color:#334155}
     <div class="erp-ops-item">
         <div class="ops-icon"><i class="fas fa-heartbeat"></i></div>
         <div>
-            <div class="ops-val" data-stat="system_health_pct"><?= number_format((float)($s['system_health_pct'] ?? 99.9), 1) ?>%</div>
+            <div class="ops-val" data-stat="system_health_pct"><?= isset($s['system_health_pct']) && $s['system_health_pct'] !== null ? number_format((float)$s['system_health_pct'], 1) . '%' : '—' ?></div>
             <div class="ops-lbl">System health (24h)</div>
         </div>
     </div>

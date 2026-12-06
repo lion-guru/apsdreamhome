@@ -21,7 +21,7 @@ claim a page works without a needle/DB/HTTP check.
 
 | Phase | Section | Pages (approx) | Priority | Status |
 |---|---|---|---|---|
-| 0 | Executive Overview + dashboards | 15 | medium | pending |
+| 0 | Executive Overview + dashboards | 15 | medium | **done — `docs/PHASE0_EXECUTIVE_AUDIT.md`** |
 | 1 | Inventory & Projects (plots, colonies, land) | 28 | high | **done — `docs/PHASE1_INVENTORY_AUDIT.md`** |
 | 2 | Sales & CRM (leads, bookings, visits) | ~70 | high | pending |
 | 3 | Finance & Collections (payments, EMI, tax, expenses) | 26 | **critical** | **done — `docs/PHASE3_FINANCE_AUDIT.md`** |
