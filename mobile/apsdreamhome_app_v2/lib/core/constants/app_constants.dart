@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 
 class AppConstants {
   // API Configuration
@@ -13,6 +14,12 @@ class AppConstants {
   );
 
   static void initBaseUrl() {
+    // Release builds must never send tokens over cleartext, even if built
+    // with a local http:// dart-define by mistake (security audit 2026-12-06).
+    if (kReleaseMode && !baseUrl.startsWith('https://')) {
+      baseUrl = 'https://apsdreamhome.com';
+      return;
+    }
     if (baseUrl.isNotEmpty) return; // --dart-define / production default was used
 
     // Final fail-closed: if baseUrl is somehow empty, target production, never localhost.

@@ -688,6 +688,9 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
 
   void _showCollectDialog(Map<String, dynamic> due) {
     final emiAmount = double.tryParse((due['emi_amount'] ?? 0).toString()) ?? 0;
+    final amountController =
+        TextEditingController(text: emiAmount.toStringAsFixed(0));
+    String paymentMode = 'Cash';
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -704,12 +707,11 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
-              controller: TextEditingController(
-                text: emiAmount.toStringAsFixed(0),
-              ),
+              controller: amountController,
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              initialValue: 'Cash',
               decoration: const InputDecoration(
                 labelText: 'Payment Mode',
                 border: OutlineInputBorder(),
@@ -720,7 +722,7 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
                 'Cheque',
                 'Online',
               ].map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-              onChanged: (_) {},
+              onChanged: (v) => paymentMode = v ?? paymentMode,
             ),
           ],
         ),
@@ -731,13 +733,21 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
           ),
           ElevatedButton(
             onPressed: () {
+              final amount =
+                  double.tryParse(amountController.text.trim()) ?? 0;
+              if (amount <= 0) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Enter a valid amount collected'),
+                  ),
+                );
+                return;
+              }
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text(
-                    'Collection recorded. Receipt will be generated.',
-                  ),
-                  backgroundColor: Colors.green,
+                  content:
+                      Text('Collection recording is not available in the app yet'),
                 ),
               );
             },
@@ -745,7 +755,7 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
           ),
         ],
       ),
-    );
+    ).then((_) => amountController.dispose());
   }
 
   void _launchPhone(String phone) async {

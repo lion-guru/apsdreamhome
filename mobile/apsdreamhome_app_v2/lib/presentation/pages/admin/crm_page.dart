@@ -1149,8 +1149,8 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
                   launchUrl(Uri(scheme: 'tel', path: lead.phone));
                 }
               }),
-              _actionBtn(Icons.sms, 'SMS', Colors.blue, () {}),
-              _actionBtn(Icons.chat, 'WhatsApp', Colors.teal, () {}),
+              _actionBtn(Icons.sms, 'SMS', Colors.blue, () { if (lead.phone != null) { launchUrl(Uri(scheme: 'sms', path: lead.phone)); } }),
+              _actionBtn(Icons.chat, 'WhatsApp', Colors.teal, () { final phone = lead.phone; if (phone != null) { final digits = phone.replaceAll(RegExp(r'[^0-9]'), ''); if (digits.isNotEmpty) { final waNumber = digits.length == 10 ? '91$digits' : digits; launchUrl(Uri.parse('https://wa.me/$waNumber')); } } }),
               _actionBtn(Icons.note_add, 'Note', Colors.orange, () => _showAddInteraction('note')),
               _actionBtn(Icons.calendar_today, 'Follow-up', Colors.purple, () => _showAddInteraction('follow_up')),
             ],

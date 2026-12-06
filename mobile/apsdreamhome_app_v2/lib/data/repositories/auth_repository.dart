@@ -29,7 +29,7 @@ class AuthRepository {
       final userData = response['data']['user'] as Map<String, dynamic>;
       final token = response['data']['token'] as String;
       AppLogger.info(
-        '[AuthRepo] Got userId=${userData['userId']}, rank=${userData['rank']}, token=${token.substring(0, 8)}...',
+        '[AuthRepo] Got userId=${userData['userId']}, rank=${userData['rank']}, tokenPresent=${token.isNotEmpty}',
       );
 
       // Save token

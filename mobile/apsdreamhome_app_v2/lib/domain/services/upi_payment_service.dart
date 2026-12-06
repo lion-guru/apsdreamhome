@@ -22,15 +22,10 @@ class UpiPaymentStatus {
 class UpiIndia {
   Future<List<UpiApp>> getAllUpiApps(
       {bool mandatoryTransactionId = true}) async {
-    // Return stub UPI apps
-    return [
-      UpiApp(
-          name: 'Google Pay',
-          packageName: 'com.google.android.apps.nbu.paisa.user',
-          icon: ''),
-      UpiApp(name: 'PhonePe', packageName: 'com.phonepe.app', icon: ''),
-      UpiApp(name: 'Paytm', packageName: 'net.one97.paytm', icon: ''),
-    ];
+    // No UPI app integration is wired up yet; returning a fake
+    // installed-apps list made the payment sheet offer UPI options
+    // that cannot complete.
+    return [];
   }
 
   Future<UpiPaymentStatus> startTransaction({
@@ -41,12 +36,12 @@ class UpiIndia {
     required String transactionNote,
     String? transactionRefId,
   }) async {
-    // Simulate transaction
-    await Future.delayed(const Duration(seconds: 2));
-
+    // No real UPI rail is integrated yet. Never fabricate success: callers
+    // (payment_provider) mark transactions 'completed' on a success status,
+    // so a fake success here recorded payments that never happened.
     return UpiPaymentStatus(
-      status: 'success',
-      message: 'Transaction completed successfully',
+      status: 'failed',
+      message: 'UPI payments are not available yet',
     );
   }
 }

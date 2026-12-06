@@ -71,14 +71,14 @@ class NotificationService {
     // Get initial token
     _fcmToken = await _messaging!.getToken();
     if (_fcmToken != null) {
-      AppLogger.info('FCM token obtained: ${_fcmToken!.substring(0, 20)}...');
+      AppLogger.info('FCM token obtained (length ${_fcmToken!.length})');
       await saveTokenToBackend(_fcmToken!);
     }
 
     // Listen for token refresh
     _messaging!.onTokenRefresh.listen((newToken) {
       _fcmToken = newToken;
-      AppLogger.info('FCM token refreshed: ${newToken.substring(0, 20)}...');
+      AppLogger.info('FCM token refreshed (length ${newToken.length})');
       saveTokenToBackend(newToken);
     });
 

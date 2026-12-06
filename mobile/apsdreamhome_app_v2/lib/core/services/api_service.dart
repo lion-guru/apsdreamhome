@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'dart:developer' show log;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -30,7 +31,7 @@ class ApiService {
           'Accept': 'application/json',
           // ngrok's free tier serves an HTML warning interstitial to requests
           // without this header (HTTP 200!), which silently breaks JSON decoding.
-          'ngrok-skip-browser-warning': 'true',
+
         },
       ),
     );
@@ -45,7 +46,7 @@ class ApiService {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'ngrok-skip-browser-warning': 'true',
+
         },
       ),
     );
@@ -54,14 +55,20 @@ class ApiService {
     // Add auth interceptor
     _dio.interceptors.add(AuthInterceptor(this));
 
-    // Add logging interceptor for debug mode
-    _dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        logPrint: (object) => log(object.toString()),
-      ),
-    );
+    // Debug-only request logging, without bodies/headers: payloads can
+    // contain passwords and Bearer tokens (security audit 2026-12-06 —
+    // this interceptor previously logged bodies in every build mode).
+    if (kDebugMode) {
+      _dio.interceptors.add(
+        LogInterceptor(
+          requestHeader: false,
+          responseHeader: false,
+          requestBody: false,
+          responseBody: false,
+          logPrint: (object) => log(object.toString()),
+        ),
+      );
+    }
   }
 
   // Check network connectivity

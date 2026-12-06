@@ -584,13 +584,8 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Listing packages coming soon'),
-                              ),
-                            );
-                          },
+                          onPressed: () =>
+                              context.push('/listing-packages/${widget.propertyId}'),
                           icon: const Icon(Icons.inventory_2, size: 18),
                           label: const Text('View Packages'),
                           style: OutlinedButton.styleFrom(
@@ -613,14 +608,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
               GlassCard(
                 opacity: 0.08,
                 child: InkWell(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Alert set for this property type'),
-                        backgroundColor: AppTheme.successColor,
-                      ),
-                    );
-                  },
+                  onTap: () => context.push('/property-alerts'),
                   borderRadius: BorderRadius.circular(12),
                   child: const Row(
                     children: [

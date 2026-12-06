@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -281,15 +284,50 @@ class _RegistryAppointmentSlipPageState
           children: [
             Expanded(
               child: OutlinedButton(
-                onPressed: () {
-                  // Print via browser print dialog
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Use browser print to save PDF'),
-                        duration: Duration(seconds: 2),
+                onPressed: () async {
+                  try {
+                    final doc = pw.Document(title: 'Registry Appointment Slip');
+                    doc.addPage(
+                      pw.Page(
+                        build: (pw.Context context) => pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              'Registry Appointment Slip',
+                              style: const pw.TextStyle(
+                                fontSize: 20,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.SizedBox(height: 16),
+                            pw.Text('Booking Number: $bookingNo'),
+                            pw.Text('Colony: $colony'),
+                            pw.Text('Plot Number: $plot'),
+                            pw.Text('Customer Name: $customer'),
+                            pw.Text('Customer Phone: $phone'),
+                            pw.Text('SRO Office: $sro'),
+                            pw.Text('Preferred Date 1: $pref1'),
+                            pw.Text('Preferred Date 2: $pref2'),
+                            pw.Text('Confirmed Date: $confirmed'),
+                            pw.Text('Assigned Executive: $executive'),
+                            pw.Text('Deed Registration Number: $deed'),
+                            pw.Text('Stamp Duty: $stampDuty'),
+                            pw.Text('Registration Fee: $regFee'),
+                            pw.Text('Total Payable: $total'),
+                          ],
+                        ),
                       ),
                     );
+                    await Printing.layoutPdf(
+                      onLayout: (_) async => doc.save(),
+                      name: 'registry-slip-$bookingNo.pdf',
+                    );
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Could not generate slip PDF: $e')),
+                      );
+                    }
                   }
                 },
                 style: OutlinedButton.styleFrom(
@@ -310,7 +348,16 @@ class _RegistryAppointmentSlipPageState
             const SizedBox(width: 10),
             Expanded(
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  final text = 'Registry Appointment Slip\n'
+                      'Booking: $bookingNo\n'
+                      'Colony: $colony\n'
+                      'Plot: $plot\n'
+                      'Customer: $customer\n'
+                      'Confirmed Date: $confirmed\n'
+                      'Total Payable: $total';
+                  SharePlus.instance.share(ShareParams(text: text));
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryColor,
                   shape: RoundedRectangleBorder(

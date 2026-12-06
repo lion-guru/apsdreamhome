@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -64,7 +65,7 @@ void main() async {
       AppLogger.warning('Firebase init failed (emulator/GMS missing): $e');
     }
 
-    AppLogger.setup();
+    AppLogger.setup(debugMode: kDebugMode);
 
     try {
       final apiService = ApiService();
