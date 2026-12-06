@@ -308,7 +308,7 @@ class UserController extends BaseController
                 SELECT pb.*,
                        p.plot_number, p.block, p.area_sqft, p.total_price as plot_price,
                        p.width_ft, p.length_ft, p.dimension_label, p.facing,
-                       c.name as colony_name,
+                       c.name as colony_name, c.rera_number as colony_rera_number,
                        (SELECT COALESCE(SUM(bps.paid_amount), 0) FROM booking_payment_schedules bps WHERE bps.booking_id = pb.id) as total_paid,
                        (SELECT COUNT(*) FROM booking_payment_schedules bps WHERE bps.booking_id = pb.id AND bps.status = 'overdue') as overdue_count,
                        (SELECT COUNT(*) FROM booking_payment_schedules bps WHERE bps.booking_id = pb.id AND bps.status = 'pending') as pending_count,
@@ -2708,7 +2708,7 @@ class UserController extends BaseController
                        pb.status as booking_status, pb.booking_date,
                        p.plot_number, p.block, p.area_sqft, p.total_price as plot_price,
                        p.width_ft, p.length_ft, p.dimension_label, p.facing,
-                       c.name as colony_name,
+                       c.name as colony_name, c.rera_number as colony_rera_number,
                        d.name as district_name,
                        u.name as customer_name, u.email as customer_email, u.phone as customer_phone
                 FROM agreements ag
@@ -2863,7 +2863,7 @@ class UserController extends BaseController
                        pb.status as booking_status, pb.booking_date,
                        p.plot_number, p.block, p.area_sqft, p.total_price as plot_price,
                        p.width_ft, p.length_ft, p.dimension_label, p.facing,
-                       c.name as colony_name,
+                       c.name as colony_name, c.rera_number as colony_rera_number,
                        d.name as district_name,
                        u.name as customer_name, u.email as customer_email, u.phone as customer_phone
                 FROM agreements ag
@@ -2908,6 +2908,10 @@ class UserController extends BaseController
         $registrationFee = number_format((float)($agreement['registration_fee'] ?? 0), 2);
         $today = date('d M Y');
         $isSigned = ($agreement['status'] ?? '') === 'signed';
+        $reraNo = trim((string)($agreement['colony_rera_number'] ?? ''));
+        $reraClause = ($reraNo !== '' && substr($reraNo, 0, 7) !== 'PENDING')
+            ? 'This project is registered under the Real Estate (Regulation and Development) Act, 2016 (RERA) with the Uttar Pradesh Real Estate Regulatory Authority. Registration No: <strong>' . htmlspecialchars($reraNo) . '</strong>. The Purchaser may verify the registration details at the official RERA website (up-rera.in).'
+            : 'RERA registration status for this project is colony-wise. The Purchaser may verify the current status at the official RERA website (up-rera.in) or contact the legal desk at +91 70074 44842 before making payment.';
 
         return '<!DOCTYPE html>
 <html lang="en">
@@ -2997,8 +3001,6 @@ class UserController extends BaseController
                 <h4><i class="fas fa-building"></i> Party A (Seller)</h4>
                 <p><strong>APS Dream Home Pvt. Ltd.</strong><br>
                 Registered Office: Gorakhpur, Uttar Pradesh, India<br>
-                CIN: U70102UP2020PTC123456<br>
-                GSTIN: 09AAACS1234F1Z5<br>
                 Represented by: Authorized Signatory</p>
             </div>
             <div class="party-card">
@@ -3062,7 +3064,7 @@ class UserController extends BaseController
                 <span class="clause-num">3.12 Force Majeure:</span> Neither party shall be liable for delays or failures in performance resulting from acts beyond reasonable control, including but not limited to natural disasters, government actions, pandemics, strikes, or war.
             </div>
             <div class="clause">
-                <span class="clause-num">3.13 RERA Compliance:</span> This project is registered under the Real Estate (Regulation and Development) Act, 2016 (RERA) with the Uttar Pradesh Real Estate Regulatory Authority. The Purchaser may verify the registration details at the official RERA website.
+                <span class="clause-num">3.13 RERA Compliance:</span> ' . $reraClause . '
             </div>
             <div class="clause">
                 <span class="clause-num">3.14 Entire Agreement:</span> This Agreement constitutes the entire understanding between the parties and supersedes all prior negotiations, representations, or agreements. Any modification must be in writing and signed by both parties.

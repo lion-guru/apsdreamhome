@@ -333,12 +333,12 @@ class TelecallingController extends AdminController
                 'label' => 'Builder pe bharosa nahi / Kya guarantee hai',
                 'scripts' => [
                     'acknowledge' => 'Valid sawal. Trust kamana padta hai.',
-                    'proof' => 'Clear bainama title, bank loan approved, 500+ families, 10+ saal se market mein; colony-wise RERA certificate up-rera.in pe verify kar sakte hain.',
+                    'proof' => 'Title aur colony documents site visit par dikha sakte hain; colony-wise RERA status up-rera.in pe verify kar sakte hain, legal desk: +91 70074 44842.',
                     'assurance' => 'Site visit karke khud dekh lijiye. Free Sunday cab arrange kar dete hain.',
                 ],
                 'rebuttals' => [
-                    'Legal issues' => 'Clear bainama title, bank loan approved - legal clean. Colony-wise RERA certificate verification available (+91 70074 44842 ya up-rera.in).',
-                    'Delayed possession' => 'Construction on track, RERA timeline binding, penalty clause in agreement.',
+                    'Legal issues' => 'Har colony ke documents site visit par verify kar sakte hain. Colony-wise RERA status up-rera.in ya legal desk (+91 70074 44842) se confirm karein.',
+                    'Delayed possession' => 'Possession timeline agreement me likha hota hai, delay par compensation clause bhi agreement me hai — site visit par copy dikha sakte hain.',
                 ]
             ],
             'authority' => [

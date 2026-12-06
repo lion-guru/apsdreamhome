@@ -40,7 +40,6 @@
         <div>
             <h3 class="fw-bold text-primary mb-1">APS DREAM HOME INFRA DEVELOPERS</h3>
             <p class="text-muted small mb-0">Corporate Office: Medical College Road, Asuran Chowk, Gorakhpur (U.P.)</p>
-            <p class="text-muted small mb-0">CIN: U70102UP2020PTC123456 | GSTIN: 09AAACA1234F1Z5</p>
         </div>
         <div class="text-end">
             <div class="badge bg-primary text-uppercase px-3 py-2 mb-1 fs-6">OFFICIAL WORK ORDER</div>

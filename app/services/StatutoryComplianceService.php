@@ -148,7 +148,7 @@ class StatutoryComplianceService
         $fyEnd = date('Y-m-t', strtotime($fyStart));
         
         $employees = $this->fetchAll("
-            SELECT ep.legacy_id as id, ep.*, u.name, u.pan_number, u.aadhaar_number, u.date_of_birth,
+            SELECT ep.legacy_id as id, ep.*, u.name, u.pan_number, u.aadhaar_number, u.date_of_birth, u.gender,
                    ss.basic_salary, ss.pf_employee, ss.pf_employer
             FROM employee_profiles ep
             LEFT JOIN users u ON u.id = ep.user_id{$this->tJoin('u')}
@@ -159,7 +159,7 @@ class StatutoryComplianceService
         $lines = [];
         // Header (optional, some portals need it)
         $lines[] = "ECR for Month: " . date('F Y', strtotime($fyStart));
-        $lines[] = "Establishment ID: " . ($this->getSetting('epf_establishment_id') ?? 'XXXXX');
+        $lines[] = "Establishment ID: " . ($this->getSetting('epf_establishment_id') ?? '(not configured)');
         $lines[] = "";
 
         foreach ($employees as $emp) {
@@ -183,9 +183,10 @@ class StatutoryComplianceService
             $memberId = $emp['employee_code'] ?? 'EMP' . str_pad($emp['id'], 6, '0', STR_PAD_LEFT);
             $name = $emp['name'] ?? 'UNKNOWN';
             $fatherName = ''; // Would need separate field
-            $dob = $emp['date_of_birth'] ? date('d-m-Y', strtotime($emp['date_of_birth'])) : '01-01-1990';
-            $gender = 'M'; // Would need gender field
-            $doj = $emp['joining_date'] ? date('d-m-Y', strtotime($emp['joining_date'])) : date('d-m-Y');
+            $dob = $emp['date_of_birth'] ? date('d-m-Y', strtotime($emp['date_of_birth'])) : '';
+            $genderRaw = strtoupper(substr((string)($emp['gender'] ?? ''), 0, 1));
+            $gender = ($genderRaw === 'M' || $genderRaw === 'F') ? $genderRaw : '';
+            $doj = $emp['joining_date'] ? date('d-m-Y', strtotime($emp['joining_date'])) : '';
             $doe = ''; // Date of exit (if applicable)
             $wages = round($pfBasic, 2);
 
@@ -235,7 +236,7 @@ class StatutoryComplianceService
 
         $lines = [];
         $lines[] = "ESI ECR for " . date('F Y', strtotime($fyStart));
-        $lines[] = "Employer Code: " . ($this->getSetting('esi_employer_code') ?? 'XXXXX');
+        $lines[] = "Employer Code: " . ($this->getSetting('esi_employer_code') ?? '(not configured)');
         $lines[] = "";
 
         foreach ($employees as $emp) {
@@ -303,7 +304,7 @@ class StatutoryComplianceService
         return [
             'period' => date('F Y', strtotime($fyStart)),
             'state' => 'Maharashtra', // Configurable
-            'registration_no' => $this->getSetting('pt_registration_no') ?? 'PXXXXXXXX',
+            'registration_no' => $this->getSetting('pt_registration_no') ?? '(not configured)',
             'total_employees' => count($details),
             'total_pt' => $totalPt,
             'details' => $details,

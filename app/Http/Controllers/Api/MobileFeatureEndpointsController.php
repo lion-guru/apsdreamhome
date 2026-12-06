@@ -640,9 +640,9 @@ class MobileFeatureEndpointsController extends BaseController
                 'title' => 'Ganga Township — Gorakhpur Airport Express',
                 'category' => 'Township Launch',
                 'badge' => 'Exclusive Launch',
-                'headline' => 'Own a RERA-Approved Villa Plot at ₹1,199/sq.ft.',
+                'headline' => 'Own a Villa Plot at ₹1,199/sq.ft.',
                 'image_url' => 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80',
-                'caption' => "🏡 *APS Dream Home — Ganga Township (Gorakhpur Airport Road)*\n\n✨ 100% Legal & Mutation Guarantee\n✨ 40 ft Wide Main Roads + Security Gate\n✨ Free AC Car Site Visit This Weekend!\n\n📞 Call/WhatsApp: {$user['name']} ({$user['phone']})\n🌐 Referral Code: {$user['referral_code']}"
+                'caption' => "🏡 *APS Dream Home — Ganga Township (Gorakhpur Airport Road)*\n\n✨ RERA status colony-wise — verify at up-rera.in\n✨ 40 ft Wide Main Roads + Security Gate\n✨ Free AC Car Site Visit This Weekend!\n\n📞 Call/WhatsApp: {$user['name']} ({$user['phone']})\n🌐 Referral Code: {$user['referral_code']}"
             ],
             [
                 'id' => 2,

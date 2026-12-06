@@ -345,7 +345,7 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'about') !== false || strpos($msg, 'company') !== false || strpos($msg, 'aps') !== false || strpos($msg, 'dream home') !== false || strpos($msg, 'who') !== false) {
-            return "**APS Dream Home**\n\nYour trusted real estate partner in Uttar Pradesh since 2010.\n\n* 5000+ Happy users\n* 50+ Projects Completed\n* 10+ Cities Covered\n* RERA Registered\n* Legal & Transparent\n\nWe deal in Residential, Commercial & Agricultural properties.\n\nHow can we help you today?";
+            return "**APS Dream Home**\n\nYour real estate partner in Uttar Pradesh.\n\n* Residential, Commercial & Agricultural properties\n* RERA status is colony-wise — verify at up-rera.in or our legal desk (+91 70074 44842)\n\nHow can we help you today?";
         }
 
         if (strpos($msg, 'buy') !== false || strpos($msg, 'purchase') !== false || strpos($msg, 'kharidna') !== false || strpos($msg, 'book') !== false) {
