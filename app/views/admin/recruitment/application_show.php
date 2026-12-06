@@ -33,10 +33,10 @@ $offer = $offer ?? null;
             <h5 class="mb-0 fw-semibold">Application Overview</h5>
             <div class="d-flex gap-2">
                 <?php if (in_array($application['status'], ['applied', 'screening', 'shortlisted'])): ?>
-                    <a href="<?= BASE_URL ?>/admin/recruitment/applications/<?= $application['id'] ?>/schedule" class="btn btn-primary" onclick="return confirm('Schedule interview?')"><i class="fas fa-calendar-plus me-1"></i> Schedule Interview</a>
+                    <span class="btn btn-primary disabled" title="Interview scheduling form is not available yet"><i class="fas fa-calendar-plus me-1"></i> Schedule Interview</span>
                 <?php endif; ?>
                 <?php if ($application['status'] === 'interviewed'): ?>
-                    <a href="<?= BASE_URL ?>/admin/recruitment/applications/<?= $application['id'] ?>/offer" class="btn btn-success"><i class="fas fa-file-contract me-1"></i> Create Offer</a>
+                    <span class="btn btn-success disabled" title="Offer creation form is not available yet"><i class="fas fa-file-contract me-1"></i> Create Offer</span>
                 <?php endif; ?>
             </div>
         </div>
@@ -225,7 +225,7 @@ $offer = $offer ?? null;
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-semibold"><i class="fas fa-calendar-alt me-2"></i>Interviews (<?= count($interviews) ?>)</h5>
             <?php if ($application['status'] === 'shortlisted' || $application['status'] === 'interview_scheduled'): ?>
-                <a href="<?= BASE_URL ?>/admin/recruitment/applications/<?= $application['id'] ?>/schedule" class="btn btn-sm btn-primary"><i class="fas fa-calendar-plus me-1"></i> Schedule</a>
+                <span class="btn btn-sm btn-primary disabled" title="Interview scheduling form is not available yet"><i class="fas fa-calendar-plus me-1"></i> Schedule</span>
             <?php endif; ?>
         </div>
         <div class="card-body p-0">
@@ -328,7 +328,7 @@ $offer = $offer ?? null;
                 <?php if ($offer['status'] === 'draft'): ?>
                     <form method="post" action="<?= BASE_URL ?>/admin/recruitment/offers/<?= $offer['id'] ?>/send" class="d-inline" onsubmit="return confirm('Send this offer?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-1"></i> Send Offer</button></form>
                 <?php elseif ($offer['status'] === 'sent'): ?>
-                    <a href="<?= BASE_URL ?>/admin/recruitment/offers/<?= $offer['id'] ?>" class="btn btn-outline-primary"><i class="fas fa-eye me-1"></i> View</a>
+                    <span class="btn btn-outline-primary disabled" title="Offer details are shown above"><i class="fas fa-eye me-1"></i> View</span>
                 <?php endif; ?>
                 <?php if ($offer['status'] === 'accepted'): ?>
                     <span class="badge bg-success fs-6">Offer Accepted</span>

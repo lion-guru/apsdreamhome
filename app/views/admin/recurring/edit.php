@@ -8,10 +8,10 @@ $vendors = $vendors ?? [];
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Edit Recurring Transaction</h1>
-        <a href="<?= BASE_URL ?>//admin/recurring" class="btn btn-secondary">Back</a>
+        <a href="<?= BASE_URL ?>/admin/recurring" class="btn btn-secondary">Back</a>
     </div>
     <div class="card"><div class="card-body">
-        <form method="POST" action="<?= BASE_URL ?>//admin/recurring/update/<?= $txn['id'] ?? '' ?>">
+        <form method="POST" action="<?= BASE_URL ?>/admin/recurring/update/<?= $txn['id'] ?? '' ?>">
             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
             <div class="row">
                 <div class="col-md-4"><label>Type</label><select aria-label="Transaction type" name="transaction_type" class="form-select"><?php foreach ($types as $t): ?><option value="<?= $t ?>" <?= ($txn['transaction_type'] ?? '')===$t?'selected':'' ?>><?= ucfirst($t) ?></option><?php endforeach; ?></select></div>

@@ -8,10 +8,10 @@ $today = $today ?? date('Y-m-d');
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Add Recurring Transaction</h1>
-        <a href="<?= BASE_URL ?>//admin/recurring" class="btn btn-secondary">Back</a>
+        <a href="<?= BASE_URL ?>/admin/recurring" class="btn btn-secondary">Back</a>
     </div>
     <div class="card"><div class="card-body">
-        <form method="POST" action="<?= BASE_URL ?>//admin/recurring/store">
+        <form method="POST" action="<?= BASE_URL ?>/admin/recurring/store">
             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
             <div class="row">
                 <div class="col-md-4"><label>Type <span class="text-danger">*</span></label><select aria-label="Transaction type" name="transaction_type" class="form-select" required><?php foreach ($types as $t): ?><option value="<?= $t ?>"><?= ucfirst($t) ?></option><?php endforeach; ?></select></div>

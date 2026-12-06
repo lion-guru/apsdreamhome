@@ -39,11 +39,15 @@ $redemptions = $redemptions ?? [];
                                 </td>
                                 <td>
                                     <?php if (($r['status'] ?? '') === 'pending'): ?>
-                                    <form method="POST" action="<?= $base ?>/admin/loyalty/redemptions/<?= $r['id'] ?? 0 ?>/approve" >
+                                    <form method="POST" action="<?= $base ?>/admin/loyalty/redemptions/status" >
+                                        <input type="hidden" name="id" value="<?= (int)($r['id'] ?? 0) ?>">
+                                        <input type="hidden" name="status" value="completed">
                                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                         <button type="submit" class="btn btn-sm btn-success" aria-label="Confirm"><i class="fas fa-check"></i></button>
                                     </form>
-                                    <form method="POST" action="<?= $base ?>/admin/loyalty/redemptions/<?= $r['id'] ?? 0 ?>/reject" data-aps-confirm="Reject this redemption?">
+                                    <form method="POST" action="<?= $base ?>/admin/loyalty/redemptions/status" data-aps-confirm="Reject this redemption?">
+                                        <input type="hidden" name="id" value="<?= (int)($r['id'] ?? 0) ?>">
+                                        <input type="hidden" name="status" value="cancelled">
                                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                         <button type="submit" class="btn btn-sm btn-danger" aria-label="Close"><i class="fas fa-times"></i></button>
                                     </form>

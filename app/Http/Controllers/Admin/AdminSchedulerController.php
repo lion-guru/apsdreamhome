@@ -152,7 +152,7 @@ class AdminSchedulerController extends AdminController
                 redirect('/admin/scheduler');
             } else {
                 $_SESSION['error'] = $result['error'];
-                redirect('/admin/scheduler/edit/' . $taskId);
+                redirect('/admin/scheduler/tasks/edit/' . $taskId);
             }
             exit;
         }
@@ -189,7 +189,7 @@ class AdminSchedulerController extends AdminController
             $_SESSION['error'] = 'Task execution failed: ' . ($result['error'] ?? 'Unknown error');
         }
         
-        redirect('/admin/scheduler/task/' . $taskId);
+        redirect('/admin/scheduler/tasks/' . $taskId);
         exit;
     }
     

@@ -14,9 +14,10 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <a href="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing" class="btn btn-outline-secondary">
                         <i class="fas fa-arrow-left me-1"></i>Back to Pricing
                     </a>
-                    <a href="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing-plan/create" class="btn btn-primary ms-2">
-                        <i class="fas fa-plus me-1"></i>New Plan Version
-                    </a>
+                    <form method="POST" action="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing-plan/save" class="d-inline ms-2">
+                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New Plan Version</button>
+                    </form>
                 </div>
             </div>
             
@@ -30,9 +31,10 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                             <i class="fas fa-history fa-3x text-muted mb-3"></i>
                             <h5 class="text-muted">No pricing plans yet</h5>
                             <p class="text-muted">Create your first pricing plan version to get started.</p>
-                            <a href="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing-plan/create" class="btn btn-primary mt-3">
-                                <i class="fas fa-plus me-1"></i>Create First Plan
-                            </a>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing-plan/save" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                                <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-plus me-1"></i>Create First Plan</button>
+                            </form>
                         </div>
                     <?php else: ?>
                         <div class="table-responsive">
@@ -86,12 +88,11 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                                             </button>
                                                         </form>
                                                     <?php endif; ?>
-                                                    <a href="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing-plan/<?= (int)$plan['id'] ?>/apply" class="btn btn-outline-primary" title="Apply to plots">
-                                                        <i class="fas fa-magic"></i>
-                                                    </a>
-                                                    <a href="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing-plan/<?= (int)$plan['id'] ?>/view" class="btn btn-outline-info" title="View details">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
+                                                    <form method="POST" action="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing-plan/<?= (int)$plan['id'] ?>/apply" class="d-inline">
+                                                        <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
+                                                        <button type="submit" class="btn btn-outline-primary" title="Apply to plots"><i class="fas fa-magic"></i></button>
+                                                    </form>
+                                                    <span class="btn btn-outline-info disabled" title="Plan details are shown in this table"><i class="fas fa-eye"></i></span>
                                                 </div>
                                             </td>
                                         </tr>

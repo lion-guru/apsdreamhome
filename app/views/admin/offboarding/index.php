@@ -69,9 +69,9 @@ $templates = $templates ?? [];
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-semibold"><i class="fas fa-file-alt me-2"></i>Offboarding Templates</h5>
-            <a href="<?= BASE_URL ?>/admin/offboarding/create-template" class="btn btn-sm btn-primary">
+            <span class="btn btn-sm btn-primary disabled" title="Template management is not available yet — templates are assigned during initiation">
                 <i class="fas fa-plus me-1"></i> New Template
-            </a>
+            </span>
         </div>
         <div class="card-body">
             <?php if (empty($templates)): ?>
@@ -79,9 +79,9 @@ $templates = $templates ?? [];
                 <i class="fas fa-file-alt fa-2x text-muted mb-2"></i>
                 <h6 class="text-muted">No Offboarding Templates</h6>
                 <p class="text-muted small mb-2">Create your first offboarding template</p>
-                <a href="<?= BASE_URL ?>/admin/offboarding/create-template" class="btn btn-sm btn-primary">
+                <span class="btn btn-sm btn-primary disabled" title="Template management is not available yet — templates are assigned during initiation">
                     <i class="fas fa-plus me-1"></i> Create Template
-                </a>
+                </span>
             </div>
             <?php else: ?>
             <div class="row g-3">
@@ -95,15 +95,12 @@ $templates = $templates ?? [];
                             </div>
                             <p class="text-muted small mb-3"><?= htmlspecialchars($t['description'] ?? 'No description') ?></p>
                             <div class="d-flex gap-2">
-                                <a href="<?= BASE_URL ?>/admin/offboarding/template/<?= $t['id'] ?>" class="btn btn-sm btn-outline-primary flex-fill">
+                                <span class="btn btn-sm btn-outline-primary flex-fill disabled" title="Template editing is not available yet">
                                     <i class="fas fa-edit me-1"></i> Edit
-                                </a>
-                                <form method="POST" action="<?= BASE_URL ?>/admin/offboarding/template/<?= $t['id'] ?>/delete" class="d-inline" onsubmit="return confirm('Delete this template?')">
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger flex-fill" title="Delete">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
+                                </span>
+                                <span class="btn btn-sm btn-outline-danger flex-fill disabled" title="Template deletion is not available yet">
+                                    <i class="fas fa-trash"></i>
+                                </span>
                             </div>
                         </div>
                     </div>

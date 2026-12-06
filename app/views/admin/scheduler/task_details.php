@@ -8,7 +8,7 @@ $task = $task ?? ['id' => 0, 'name' => '', 'type' => '', 'status' => '', 'last_r
         <h1 class="h3 mb-0"><i class="fas fa-tasks me-2 text-primary"></i>Task Details</h1>
         <div>
             <a href="<?= $base ?>/admin/scheduler" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back</a>
-            <a href="<?= $base ?>/admin/scheduler/task/<?= $task['id'] ?>/edit" class="btn btn-primary"><i class="fas fa-edit me-1"></i>Edit</a>
+            <a href="<?= $base ?>/admin/scheduler/tasks/edit/<?= $task['id'] ?>" class="btn btn-primary"><i class="fas fa-edit me-1"></i>Edit</a>
         </div>
     </div>
     <div class="row">
@@ -66,15 +66,12 @@ $task = $task ?? ['id' => 0, 'name' => '', 'type' => '', 'status' => '', 'last_r
             <div class="card shadow mb-4">
                 <div class="card-header py-3"><h6 class="m-0 fw-bold text-primary">Actions</h6></div>
                 <div class="card-body aps-cp-card-body">
-                    <form method="POST" action="<?= $base ?>/admin/scheduler/task/<?= $task['id'] ?>/run" class="mb-2">
+                    <form method="POST" action="<?= $base ?>/admin/scheduler/tasks/run/<?= $task['id'] ?>" class="mb-2">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <button type="submit" class="btn btn-success w-100" data-aps-confirm="Run this task now?"><i class="fas fa-play me-1"></i>Run Now</button>
                     </form>
-                    <form method="POST" action="<?= $base ?>/admin/scheduler/task/<?= $task['id'] ?>/toggle">
-                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-                        <button type="submit" class="btn btn-warning w-100 mb-2"><i class="fas fa-power-off me-1"></i><?= ($task['enabled'] ?? false) ? 'Disable' : 'Enable' ?></button>
-                    </form>
-                    <form method="POST" action="<?= $base ?>/admin/scheduler/task/<?= $task['id'] ?>/delete" data-aps-confirm="Delete this task?">
+                    <a href="<?= $base ?>/admin/scheduler/tasks/edit/<?= $task['id'] ?>" class="btn btn-warning w-100 mb-2" title="Enable or disable this task from the edit page"><i class="fas fa-power-off me-1"></i><?= ($task['enabled'] ?? false) ? 'Disable' : 'Enable' ?> (via Edit)</a>
+                    <form method="POST" action="<?= $base ?>/admin/scheduler/tasks/delete/<?= $task['id'] ?>" data-aps-confirm="Delete this task?">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <button type="submit" class="btn btn-danger w-100"><i class="fas fa-trash me-1"></i>Delete</button>
                     </form>

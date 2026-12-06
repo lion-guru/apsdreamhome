@@ -164,10 +164,10 @@ $task = $task ?? [];
                 <div class="card-body">
                     <div class="d-grid gap-2">
 <?php if (($task['status'] ?? '') === 'pending' || ($task['status'] ?? '') === 'running'): ?>
-                        <a href="<?= BASE_URL ?>/async/task/<?= $task['id'] ?>/cancel" class="btn btn-outline-danger" onclick="return confirm('Cancel this task?')"><i class="fas fa-ban me-2"></i>Cancel Task</a>
+                        <span class="btn btn-outline-danger disabled" title="Task actions are not wired to a route yet"><i class="fas fa-ban me-2"></i>Cancel Task</span>
                         <?php endif; ?>
                         <?php if (($task['status'] ?? '') === 'failed'): ?>
-                            <a href="<?= BASE_URL ?>/async/task/<?= $task['id'] ?>/retry" class="btn btn-outline-warning"><i class="fas fa-redo me-2"></i>Retry Task</a>
+                            <span class="btn btn-outline-warning disabled" title="Task actions are not wired to a route yet"><i class="fas fa-redo me-2"></i>Retry Task</span>
                         <?php endif; ?>
                         <button class="btn btn-outline-primary" onclick="window.location.reload()"><i class="fas fa-sync-alt me-2"></i>Refresh Status</button>
                     </div>

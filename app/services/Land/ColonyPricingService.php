@@ -64,7 +64,7 @@ class ColonyPricingService
     private function loadPremiumsFromConfig(): void
     {
         try {
-            $cfg = $this->db->fetchAll("SELECT config_key, config_value FROM service_configs WHERE config_group = 'pricing_premiums' AND is_active = 1");
+            $cfg = $this->db->fetchAll("SELECT config_key, config_value FROM service_configs WHERE group_name = 'pricing_premiums'");
             foreach ($cfg as $row) {
                 $key = $row['config_key'];
                 $val = (float)$row['config_value'];

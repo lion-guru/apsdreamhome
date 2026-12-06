@@ -52,9 +52,9 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                             <td><?= htmlspecialchars($app['applied_by'] ?? '—') ?></td>
                                             <td><?= date('M d, Y H:i', strtotime($app['applied_at'])) ?></td>
                                             <td>
-                                                <a href="<?= BASE_URL ?>/admin/colony-pipeline/<?= (int)$colony['id'] ?>/pricing-plan/<?= (int)$app['pricing_plan_id'] ?>/view" class="btn btn-sm btn-outline-info">
+                                                <span class="btn btn-sm btn-outline-info disabled" title="Application details are shown in this row">
                                                     <i class="fas fa-eye me-1"></i>Details
-                                                </a>
+                                                </span>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
