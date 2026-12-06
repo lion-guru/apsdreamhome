@@ -77,7 +77,9 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
           child: Overlay(
             initialEntries: [
               OverlayEntry(
-                builder: (overlayContext) => Stack(
+                builder: (overlayContext) => Material(
+                  type: MaterialType.transparency,
+                  child: Stack(
                   children: [
                     child ?? const SizedBox.shrink(),
                     // Floating AI Chatbot Widget (needs an Overlay ancestor
@@ -88,6 +90,7 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
                       child: Material(type: MaterialType.transparency, child: AIChatbotWidget(isMini: true)),
                     ),
                   ],
+                  ),
                 ),
               ),
             ],
