@@ -341,7 +341,7 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'service') !== false || strpos($msg, 'legal') !== false || strpos($msg, 'registry') !== false || strpos($msg, 'mutation') !== false) {
-            return "**Our Services:**\n\n* Property Sales & Purchase\n* Legal Documentation\n* Registry & Mutation\n* Interior Design\n* Home Loan Assistance\n* Property Management\n* Investment Consulting\n\nWhich service do you need?";
+            return "**Our Services:**\n\n* Property Sales & Purchase\n* Legal Documentation\n* Registry & Mutation\n* Home Loan Assistance\n* Property Management\n* Investment Consulting\n\nWhich service do you need?";
         }
 
         if (strpos($msg, 'about') !== false || strpos($msg, 'company') !== false || strpos($msg, 'aps') !== false || strpos($msg, 'dream home') !== false || strpos($msg, 'who') !== false) {

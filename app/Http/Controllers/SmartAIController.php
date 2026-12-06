@@ -749,31 +749,31 @@ class SmartAIController extends BaseController
 
         // Intent detection
         if (strpos($msg, 'buy') !== false || strpos($msg, 'kharid') !== false || strpos($msg, 'plot') !== false || strpos($msg, 'ghar') !== false || strpos($msg, 'makan') !== false) {
-            return "Perfect! Aap buy karna chahte hain.\n\nMain projects:\n* Suryoday Colony - Gorakhpur (Premium)\n* Raghunath City Center - Gorakhpur\n* Braj Radha Enclave - Lucknow\n* Budh Bihar Colony - Kushinagar\n\nStarting from Rs.5.5 Lakh\n\nKaunsa location prefer karenge aap? Ya budget bataiye?";
+            return "Perfect! Aap buy karna chahte hain.\n\nHum Gorakhpur region mein plots/properties list karte hain. RERA status colony-wise hota hai — up-rera.in par verify kar sakte hain.\n\nAapka budget aur preferred location bataiye? Ya listings yahan dekhein: " . BASE_URL . "/properties";
         }
 
         if (strpos($msg, 'sell') !== false || strpos($msg, 'bech') !== false || strpos($msg, 'list') !== false || strpos($msg, 'post') !== false) {
-            return "Aap apni property sell karna chahte hain!\n\n100% FREE listing\nNo commission\nVerified buyers\n\nForm fill karein bas 1 minute mein:\n" . BASE_URL . "/list-property\n\nYa seedha phone karein:\n+91 92771 21112\n\nProperty ka type kya hai? (Plot, House, Flat, Shop)";
+            return "Aap apni property sell karna chahte hain!\n\nForm fill karein bas 1 minute mein — humari team details verify karke assist karegi:\n" . BASE_URL . "/list-property\n\nYa seedha phone karein:\n+91 92771 21112\n\nProperty ka type kya hai? (Plot, House, Flat, Shop)";
         }
 
         if (strpos($msg, 'price') !== false || strpos($msg, 'rate') !== false || strpos($msg, 'cost') !== false || strpos($msg, 'kitna') !== false || strpos($msg, 'paisa') !== false) {
-            return "Pricing Details:\n\nResidential Plots:\n* Suryoday Colony: Rs.5.5L - Rs.15L\n* Raghunath City: Rs.8L - Rs.20L\n* Budh Bihar: Rs.4L - Rs.10L\n\nCommercial:\n* Raghunath City Center: Rs.15L - Rs.50L\n\nHouses:\n* Starting Rs.25L onwards\n\nBudget bataiye, main best options suggest karunga!";
+            return "Pricing Details:\n\nRates location, size aur type ke hisab se badalte hain — koi ek starting rate sab listings par lagu nahi hota.\n\nApna budget bataiye, main usi range ki listings suggest kar sakta hoon. Dekhein: " . BASE_URL . "/properties";
         }
 
         if (strpos($msg, 'loan') !== false || strpos($msg, 'finance') !== false || strpos($msg, 'emi') !== false || strpos($msg, 'bank') !== false) {
-            return "Home Loan Facility Available!\n\nInstant approval\nLow interest rates (8.5% onwards)\nFlexible EMI options\n20 years tenure\n\nRequired Documents:\n* Aadhaar & PAN\n* Income Proof\n* Bank Statements (6 months)\n* Property Documents\n\nApply now: " . BASE_URL . "/financial-services\n\nLoan amount kitna chahiye aapko?";
+            return "Home Loan Assistance Available!\n\nEligibility, interest rate aur tenure bank ki approval par depend karte hain — instant approval ki guarantee nahi di ja sakti.\n\nRequired Documents:\n* Aadhaar & PAN\n* Income Proof\n* Bank Statements (6 months)\n* Property Documents\n\nApply / details: " . BASE_URL . "/financial-services\n\nLoan amount kitna chahiye aapko?";
         }
 
         if (strpos($msg, 'commission') !== false && $role === 'associate') {
             $total = number_format($userContext['data']['total_commission'] ?? 0);
             $pending = number_format($userContext['data']['pending_commission'] ?? 0);
-            return "Aapki Commission Details:\n\nTotal Earned: Rs.{$total}\nPending: Rs.{$pending}\n\nCommission Structure:\n* Direct Sale: 2%\n* Level 1 Referral: 1%\n* Level 2 Referral: 0.5%\n\nAur leads add karein commission badhane ke liye!";
+            return "Aapki Commission Details:\n\nTotal Earned: Rs.{$total}\nPending: Rs.{$pending}\n\nExact commission structure aapke current plan ke hisab se hota hai — details associate dashboard ke MLM/Commission section mein dekhein.\n\nAur leads add karein!";
         }
 
         if (strpos($msg, 'network') !== false || strpos($msg, 'team') !== false || strpos($msg, 'referral') !== false) {
             if ($role === 'associate') {
                 $size = $userContext['data']['network_size'] ?? 0;
-                return "Aapka Network:\n\nTotal users: {$size}\n\nReferral Link:\n" . BASE_URL . "/associate/register?ref=" . $userContext['id'] . "\n\nSocial media par share karein:\n* WhatsApp\n* Facebook\n* Instagram\n\nJitne zyada referrals, utna zyada commission!";
+                return "Aapka Network:\n\nTotal users: {$size}\n\nReferral Link:\n" . BASE_URL . "/associate/register?ref=" . $userContext['id'] . "\n\nSocial media par share karein:\n* WhatsApp\n* Facebook\n* Instagram\n\nReferral link share karein — aapki commission details associate dashboard mein milengi.";
             }
         }
 
@@ -798,7 +798,7 @@ class SmartAIController extends BaseController
         }
 
         // Default response
-        return "Main samajh gaya aap yeh kehna chahte hain: \"{$message}\"\n\nAPS Dream Home Services:\n1. Property Buy/Sell/Rent\n2. Home Loan Assistance\n3. Legal Documentation\n4. Interior Design\n5. Property Valuation\n\nKya main inmein se kisi mein madad kar sakta hoon?";
+        return "Main samajh gaya aap yeh kehna chahte hain: \"{$message}\"\n\nAPS Dream Home Services:\n1. Property Buy/Sell/Rent\n2. Home Loan Assistance\n3. Legal Documentation\n4. Property Valuation\n\nKya main inmein se kisi mein madad kar sakta hoon?";
     }
 
     /**
