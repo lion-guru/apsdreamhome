@@ -29,16 +29,18 @@ class CommissionService
     public function setAgentRate(int $agentId, string $tier, float $rate, string $effectiveFrom = null): array
     {
         $eff = $effectiveFrom ?: date('Y-m-d');
-        $acrCols = "agent_id, tier, commission_rate, effective_from, created_at";
-        $acrVals = ":a, :t, :r, :e, NOW()";
-        $acrParams = [':a' => $agentId, ':t' => $tier, ':r' => $rate, ':e' => $eff];
+        // agent_commission_rates has commission_percentage (no tier/commission_rate columns);
+        // $tier is accepted for API compatibility but has no column to persist to.
+        $acrCols = "agent_id, commission_percentage, effective_from";
+        $acrVals = ":a, :r, :e";
+        $acrParams = [':a' => $agentId, ':r' => $rate, ':e' => $eff];
         if ($this->tenantId() > 1) {
             $acrCols .= ", tenant_id";
             $acrVals .= ", :stid";
             $acrParams[':stid'] = $this->tenantId();
         }
         $st = $this->db->prepare("INSERT INTO agent_commission_rates ({$acrCols}) VALUES ({$acrVals})
-                                  ON DUPLICATE KEY UPDATE commission_rate = VALUES(commission_rate), effective_from = VALUES(effective_from)");
+                                  ON DUPLICATE KEY UPDATE commission_percentage = VALUES(commission_percentage), effective_from = VALUES(effective_from)");
         $st->execute($acrParams);
         return ['ok' => true];
     }
@@ -47,12 +49,12 @@ class CommissionService
     {
         $rate = $this->getAgentRate($agentId, $tier);
         if (!$rate) {
-            $st = $this->db->prepare("SELECT commission_rate FROM agent_commission_rates WHERE tier = :t ORDER BY effective_from DESC LIMIT 1");
-            $st->execute([':t' => $tier]);
+            $st = $this->db->prepare("SELECT commission_percentage AS commission_rate FROM agent_commission_rates ORDER BY effective_from DESC LIMIT 1");
+            $st->execute();
             $r = $st->fetch(PDO::FETCH_ASSOC);
             $pct = (float)($r['commission_rate'] ?? 2.0);
         } else {
-            $pct = (float)$rate['commission_rate'];
+            $pct = (float)($rate['commission_rate'] ?? $rate['commission_percentage'] ?? 2.0);
         }
         return round($saleAmount * $pct / 100, 2);
     }
@@ -60,40 +62,21 @@ class CommissionService
     public function recordAgentCommission(int $agentId, int $bookingId, float $saleAmount, string $tier = 'standard'): array
     {
         $amt = $this->calculateAgentCommission($agentId, $saleAmount, $tier);
-        $hcrCols = "agent_id, booking_id, sale_amount, commission_rate, commission_amount, tier, status, created_at";
-        $hcrVals = ":a, :b, :s, NULL, :c, :t, 'pending', NOW()";
-        $hcrParams = [':a' => $agentId, ':b' => $bookingId, ':s' => $saleAmount, ':c' => $amt, ':t' => $tier];
-        if ($this->tenantId() > 1) {
-            $hcrCols .= ", tenant_id";
-            $hcrVals .= ", :stid";
-            $hcrParams[':stid'] = $this->tenantId();
-        }
-        $st = $this->db->prepare("INSERT INTO hybrid_commission_records ({$hcrCols}) VALUES ({$hcrVals})");
-        $st->execute($hcrParams);
-        return ['ok' => true, 'amount' => $amt, 'id' => (int)$this->db->lastInsertId()];
+        // hybrid_commission_records is a shell table (id/tenant_id/timestamps only) —
+        // the amount is computed but cannot be persisted.
+        return ['ok' => false, 'amount' => $amt, 'id' => 0, 'error' => 'Commission recording unavailable (schema incomplete)'];
     }
 
     public function createHybridPlan(int $agentId, float $fixedAmount, float $variableRate, float $threshold, string $validFrom, ?string $validTo = null): array
     {
-        $hcpCols = "agent_id, fixed_amount, variable_rate, sales_threshold, valid_from, valid_to, status, created_at";
-        $hcpVals = ":a, :f, :v, :t, :frm, :to, 'active', NOW()";
-        $hcpParams = [':a' => $agentId, ':f' => $fixedAmount, ':v' => $variableRate, ':t' => $threshold, ':frm' => $validFrom, ':to' => $validTo];
-        if ($this->tenantId() > 1) {
-            $hcpCols .= ", tenant_id";
-            $hcpVals .= ", :stid";
-            $hcpParams[':stid'] = $this->tenantId();
-        }
-        $st = $this->db->prepare("INSERT INTO hybrid_commission_plans ({$hcpCols}) VALUES ({$hcpVals})");
-        $st->execute($hcpParams);
-        return ['ok' => true, 'id' => (int)$this->db->lastInsertId()];
+        // hybrid_commission_plans is a shell table (id/tenant_id/timestamps only) — plans cannot be persisted.
+        return ['ok' => false, 'error' => 'Hybrid commission plans are not available (schema incomplete)'];
     }
 
     public function getActiveHybridPlan(int $agentId): ?array
     {
-        $st = $this->db->prepare("SELECT * FROM hybrid_commission_plans WHERE agent_id = :a AND status = 'active' AND valid_from <= CURDATE() AND (valid_to IS NULL OR valid_to >= CURDATE()) ORDER BY valid_from DESC LIMIT 1");
-        $st->execute([':a' => $agentId]);
-        $r = $st->fetch(PDO::FETCH_ASSOC);
-        return $r ?: null;
+        // hybrid_commission_plans is a shell table — no active plan can ever resolve.
+        return null;
     }
 
     public function calculateHybridCommission(int $agentId, float $saleAmount, float $totalSalesThisPeriod): float
@@ -107,18 +90,9 @@ class CommissionService
 
     public function setFarmerStructure(string $tier, float $baseRate, float $bonusRate, float $minSales): array
     {
-        $fcsCols = "tier, base_rate, bonus_rate, min_sales, active, created_at";
-        $fcsVals = ":t, :b, :bo, :m, 1, NOW()";
-        $fcsParams = [':t' => $tier, ':b' => $baseRate, ':bo' => $bonusRate, ':m' => $minSales];
-        if ($this->tenantId() > 1) {
-            $fcsCols .= ", tenant_id";
-            $fcsVals .= ", :stid";
-            $fcsParams[':stid'] = $this->tenantId();
-        }
-        $st = $this->db->prepare("INSERT INTO farmer_commission_structures ({$fcsCols}) VALUES ({$fcsVals})
-                                  ON DUPLICATE KEY UPDATE base_rate = VALUES(base_rate), bonus_rate = VALUES(bonus_rate), min_sales = VALUES(min_sales)");
-        $st->execute($fcsParams);
-        return ['ok' => true];
+        // farmer_commission_structures columns are structure_name/commission_type/base_rate_pct/tier_rules —
+        // the tier/base_rate/bonus_rate/min_sales write model has no column home; reading works, writing does not.
+        return ['ok' => false, 'error' => 'Farmer commission structure writing is not available (schema mismatch)'];
     }
 
     public function getFarmerStructures(): array
