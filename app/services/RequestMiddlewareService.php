@@ -66,11 +66,39 @@ class RequestMiddlewareService
      */
     public function addMiddlewareRule($rule)
     {
-        // middleware_rules is a shell table (name/type/conditions/actions/priority/status columns don't exist).
-        return [
-            'error' => 'Middleware rules are not available (schema incomplete)',
-            'rule' => []
-        ];
+        try {
+            $insertData = $this->tenantInsertData();
+            $columns = ['id', 'name', 'type', 'conditions', 'actions', 'priority', 'status', 'created_at'];
+            $placeholders = array_fill(0, count($columns), '?');
+            if (!empty($insertData)) {
+                $columns = array_merge($columns, array_keys($insertData));
+                $placeholders = array_merge(array_fill(0, count($columns) - count($insertData), '?'), array_fill(0, count($insertData), '?'));
+            }
+            $params = [
+                uniqid('rule_'),
+                Security::sanitize($rule['name'] ?? ''),
+                Security::sanitize($rule['type'] ?? 'filter'),
+                json_encode($rule['conditions'] ?? []),
+                json_encode($rule['actions'] ?? []),
+                intval($rule['priority'] ?? 5),
+                'active',
+                date('Y-m-d H:i:s')
+            ];
+            $params = array_merge($params, array_values($insertData));
+            $this->db->execute(
+                "INSERT INTO middleware_rules (" . implode(',', $columns) . ") VALUES (" . implode(',', array_fill(0, count($columns), '?')) . ")",
+                $params
+            );
+
+            return ['id' => $params[0], 'name' => $params[1], 'type' => $params[2], 'priority' => $params[5], 'status' => $params[6], 'created_at' => $params[7]];
+
+        } catch (\Throwable $e) {
+            error_log("Add Middleware Rule Error: " . $e->getMessage());
+            return [
+                'error' => 'Failed to add middleware rule',
+                'rule' => []
+            ];
+        }
     }
 
     /**
@@ -78,8 +106,28 @@ class RequestMiddlewareService
      */
     public function getMiddlewareRules()
     {
-        // middleware_rules is a shell table — no rules can be listed.
-        return [];
+        try {
+            $rules = $this->db->fetchAll(
+                "SELECT 
+                    id,
+                    name,
+                    type,
+                    conditions,
+                    actions,
+                    priority,
+                    status,
+                    created_at
+                 FROM middleware_rules WHERE 1=1" . $this->tenantWhere() . "
+                 ORDER BY priority ASC, created_at DESC",
+                $this->tVal()
+            );
+
+            return $rules;
+
+        } catch (\Throwable $e) {
+            error_log("Get Middleware Rules Error: " . $e->getMessage());
+            return [];
+        }
     }
 
     /**
@@ -87,11 +135,32 @@ class RequestMiddlewareService
      */
     public function updateMiddlewareRule($ruleId, $updateData)
     {
-        // middleware_rules is a shell table — updates cannot persist.
-        return [
-            'error' => 'Failed to update middleware rule',
-            'rule' => []
-        ];
+        try {
+            $data = [
+                'name' => Security::sanitize($updateData['name'] ?? ''),
+                'type' => Security::sanitize($updateData['type'] ?? 'filter'),
+                'conditions' => Security::sanitize($updateData['conditions'] ?? []),
+                'actions' => Security::sanitize($updateData['actions'] ?? []),
+                'priority' => intval($updateData['priority'] ?? 5),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+
+            $params = [$data['name'], $data['type'], json_encode($data['conditions']), json_encode($data['actions']), $data['priority'], $data['updated_at'], $ruleId];
+            if ($this->tenantId() > 1) $params[] = $this->tenantId();
+            $this->db->execute(
+                "UPDATE middleware_rules SET name = ?, type = ?, conditions = ?, actions = ?, priority = ?, updated_at = ? WHERE id = ?" . $this->tenantWhere(),
+                $params
+            );
+
+            return array_merge(['id' => $ruleId], $data);
+
+        } catch (\Throwable $e) {
+            error_log("Update Middleware Rule Error: " . $e->getMessage());
+            return [
+                'error' => 'Failed to update middleware rule',
+                'rule' => []
+            ];
+        }
     }
 
     /**

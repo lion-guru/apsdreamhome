@@ -85,13 +85,31 @@ class AgentAssignmentService
     public function assignOfficeToCustomer(int $customerId, array $preferences = []): array
     {
         try {
+            // Check if customer already has an assigned office
             if ($this->hasAssignedOffice($customerId)) {
                 return ['success' => false, 'message' => 'Customer already has an assigned office'];
             }
 
-            // offices is a shell table (no routing columns: status/city/priority/workload) —
-            // no office can be selected; customers fall back to agent assignment.
-            return ['success' => false, 'message' => 'No suitable office found'];
+            // Find best office based on criteria
+            $officeId = $this->findBestOffice($customerId, $preferences);
+            
+            if (!$officeId) {
+                return ['success' => false, 'message' => 'No suitable office found'];
+            }
+
+            // Perform assignment
+            $result = $this->createAssignment($customerId, $officeId, 'office');
+
+            if ($result['success']) {
+                // Send notifications
+                $this->sendAssignmentNotifications($customerId, $officeId, 'office');
+                
+                // Update office workload
+                $this->updateOfficeWorkload($officeId);
+            }
+
+            return $result;
+
         } catch (\Throwable $e) {
             error_log("Office assignment error: " . $e->getMessage());
             return ['success' => false, 'message' => 'Office assignment failed'];
@@ -221,6 +239,43 @@ class AgentAssignmentService
     }
 
     /**
+     * Find best office for customer
+     */
+    private function findBestOffice(int $customerId, array $preferences): ?int
+    {
+        $location = $preferences['location'] ?? '';
+
+        $sql = "SELECT o.*, 
+                        COUNT(ca.id) as current_assignments,
+                        AVG(orating.rating) as avg_rating
+                 FROM offices o
+                 LEFT JOIN customer_assignments ca ON o.id = ca.office_id AND ca.status = 'active'" . $this->tenantSqlForAlias('ca') . "
+                 LEFT JOIN office_reviews orating ON o.id = orating.office_id" . $this->tenantSqlForAlias('orating') . "
+                 WHERE o.status = 'active'" . $this->tenantSqlForAlias('o');
+
+        $params = [];
+        
+        // Add location filter
+        if (!empty($location)) {
+            $sql .= " AND (o.service_cities LIKE :location OR o.city = :city)" . $this->tenantSqlForAlias('o');
+            $params['location'] = '%' . $location . '%';
+            $params['city'] = $location;
+        }
+
+        $sql .= " GROUP BY o.id
+                 ORDER BY (o.priority_score * 0.5 + 
+                          (CASE WHEN o.current_assignments < o.max_customers * 0.8 THEN 1 ELSE 0.5 END) * 0.3 +
+                          COALESCE(orating.avg_rating, 0) * 0.2) DESC
+                 LIMIT 1";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        $result = $stmt->fetch();
+
+        return $result ? (int)$result['id'] : null;
+    }
+
+    /**
      * Create assignment record
      */
     private function createAssignment(int $customerId, int $assigneeId, string $assignmentType): array
@@ -277,13 +332,14 @@ if ($assignmentType === 'agent') {
                 $aparams = ['assignee_id' => $assigneeId];
                 if ($this->tenantId() > 1) $aparams[] = $this->tenantId();
             } else {
-                // offices is a shell table (no name/email/phone) — office assignee cannot be resolved.
-                $assigneeStmt = null;
+                $assigneeStmt = $this->db->prepare("SELECT o.name, o.email, o.phone FROM offices o 
+                                                    WHERE o.id = :assignee_id" . $this->tenantSqlForAlias('o') . " LIMIT 1");
                 $aparams = ['assignee_id' => $assigneeId];
+                if ($this->tenantId() > 1) $aparams[] = $this->tenantId();
             }
             
-            if ($assigneeStmt) { $assigneeStmt->execute($aparams); }
-            $assignee = $assigneeStmt ? $assigneeStmt->fetch() : null;
+            $assigneeStmt->execute($aparams);
+            $assignee = $assigneeStmt->fetch();
 
             if ($customer && $assignee) {
                 // Notify customer
@@ -332,6 +388,18 @@ if ($assignmentType === 'agent') {
         $sql = "UPDATE customer_assignments SET updated_at = NOW() WHERE agent_id = :agent_id AND status = 'active'" . $this->tenantSql();
         $stmt = $this->db->prepare($sql);
         $params = [':agent_id' => $agentId];
+        if ($this->tenantId() > 1) $params[] = $this->tenantId();
+        $stmt->execute($params);
+    }
+
+    /**
+     * Update office workload
+     */
+    private function updateOfficeWorkload(int $officeId): void
+    {
+        $sql = "UPDATE offices SET current_customers = current_customers + 1 WHERE id = :office_id" . $this->tenantSql();
+        $stmt = $this->db->prepare($sql);
+        $params = [':office_id' => $officeId];
         if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $stmt->execute($params);
     }

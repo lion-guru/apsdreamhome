@@ -432,20 +432,23 @@ class TrainingService
 
     public function addCourseContent(int $courseId, array $data): int
     {
-        // training_course_content is a shell table — content cannot be persisted.
-        return 0;
+        $data['tenant_id'] = $this->tenantId();
+        $data['course_id'] = $courseId;
+        return (int)$this->db->insert('training_course_content', $data);
     }
 
     public function getCourseContent(int $courseId): array
     {
-        // training_course_content is a shell table — content unavailable.
-        return [];
+        return $this->db->fetchAll(
+            "SELECT * FROM training_course_content WHERE course_id = ? AND tenant_id = ? ORDER BY module_order, content_order",
+            [$courseId, $this->tenantId()]
+        ) ?: [];
     }
 
     public function updateContent(int $contentId, array $data): bool
     {
-        // training_course_content is a shell table — updates cannot persist.
-        return false;
+        $this->db->update('training_course_content', $data, ['id' => $contentId, 'tenant_id' => $this->tenantId()]);
+        return true;
     }
 
     public function deleteContent(int $contentId): bool
@@ -522,14 +525,38 @@ class TrainingService
 
     public function getContentProgress(int $employeeId, int $courseId): array
     {
-        // training_course_content + employee_content_progress are shell tables — progress unavailable.
-        return [];
+        return $this->db->fetchAll("
+            SELECT ccc.*, 
+                   CASE WHEN ecp.completed_at IS NOT NULL THEN 1 ELSE 0 END as completed,
+                   ecp.completed_at
+            FROM training_course_content ccc
+            LEFT JOIN employee_content_progress ecp 
+                ON ecp.content_id = ccc.id AND ecp.employee_id = ? AND ecp.tenant_id = ?
+            WHERE ccc.course_id = ? AND ccc.tenant_id = ?
+            ORDER BY ccc.module_order, ccc.content_order
+        ", [$employeeId, $this->tenantId(), $courseId, $this->tenantId()]) ?: [];
     }
 
     public function markContentComplete(int $employeeId, int $contentId, array $data = []): array
     {
-        // employee_content_progress is a shell table — progress cannot be persisted.
-        return ['success' => false, 'message' => 'Content progress tracking is not available yet'];
+        $tid = $this->tenantId();
+        $existing = $this->db->fetchOne(
+            "SELECT id FROM employee_content_progress WHERE employee_id = ? AND content_id = ? AND tenant_id = ?",
+            [$employeeId, $contentId, $tid]
+        );
+
+        $data['tenant_id'] = $tid;
+        $data['employee_id'] = $employeeId;
+        $data['content_id'] = $contentId;
+
+        if ($existing) {
+            $this->db->update('employee_content_progress', $data, ['id' => $existing['id']]);
+            return ['success' => true, 'message' => 'Progress updated'];
+        }
+
+        $data['tenant_id'] = $tid;
+        $id = $this->db->insert('employee_content_progress', $data);
+        return ['success' => true, 'id' => $id, 'message' => 'Progress recorded'];
     }
 
     public function getAssessmentResults(int $assessmentId): array

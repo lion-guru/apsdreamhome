@@ -1436,8 +1436,9 @@ class CampaignService
         $stmt->execute($params);
         $lead = $stmt->fetch();
         if (!$lead) return null;
-        // marketing_analytics is a shell table (no lead_id column) — per-lead events unavailable.
-        $lead['analytics'] = [];
+        $analytics = $this->pdo->prepare("SELECT * FROM marketing_analytics WHERE lead_id = ? ORDER BY created_at DESC LIMIT 10");
+        $analytics->execute([$leadId]);
+        $lead['analytics'] = $analytics->fetchAll();
         return $lead;
     }
 
@@ -1500,7 +1501,13 @@ class CampaignService
 
     private function calculateEngagementScore(int $leadId): int
     {
-        // marketing_analytics is a shell table (no lead_id/event columns) — engagement unavailable.
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) as engagement_count FROM marketing_analytics WHERE lead_id = ?");
+        $stmt->execute([$leadId]);
+        $count = (int)($stmt->fetchColumn() ?? 0);
+        if ($count >= 10) return 20;
+        if ($count >= 5) return 15;
+        if ($count >= 2) return 10;
+        if ($count >= 1) return 5;
         return 0;
     }
 
@@ -1692,8 +1699,13 @@ class CampaignService
 
     private function getRecentActivity(): array
     {
-        // marketing_analytics is a shell table (no lead_id/event columns) — activity feed unavailable.
-        return [];
+        $stmt = $this->pdo->prepare("
+            SELECT ma.*, CONCAT_WS(' ', ml.first_name, ml.last_name) AS name, ml.email
+            FROM marketing_analytics ma
+            LEFT JOIN marketing_leads ml ON ma.lead_id = ml.id
+            ORDER BY ma.created_at DESC LIMIT 10");
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 
     // ========================================================================

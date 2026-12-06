@@ -62,21 +62,40 @@ class CommissionService
     public function recordAgentCommission(int $agentId, int $bookingId, float $saleAmount, string $tier = 'standard'): array
     {
         $amt = $this->calculateAgentCommission($agentId, $saleAmount, $tier);
-        // hybrid_commission_records is a shell table (id/tenant_id/timestamps only) —
-        // the amount is computed but cannot be persisted.
-        return ['ok' => false, 'amount' => $amt, 'id' => 0, 'error' => 'Commission recording unavailable (schema incomplete)'];
+        $hcrCols = "agent_id, booking_id, sale_amount, commission_rate, commission_amount, tier, status, created_at";
+        $hcrVals = ":a, :b, :s, NULL, :c, :t, 'pending', NOW()";
+        $hcrParams = [':a' => $agentId, ':b' => $bookingId, ':s' => $saleAmount, ':c' => $amt, ':t' => $tier];
+        if ($this->tenantId() > 1) {
+            $hcrCols .= ", tenant_id";
+            $hcrVals .= ", :stid";
+            $hcrParams[':stid'] = $this->tenantId();
+        }
+        $st = $this->db->prepare("INSERT INTO hybrid_commission_records ({$hcrCols}) VALUES ({$hcrVals})");
+        $st->execute($hcrParams);
+        return ['ok' => true, 'amount' => $amt, 'id' => (int)$this->db->lastInsertId()];
     }
 
     public function createHybridPlan(int $agentId, float $fixedAmount, float $variableRate, float $threshold, string $validFrom, ?string $validTo = null): array
     {
-        // hybrid_commission_plans is a shell table (id/tenant_id/timestamps only) — plans cannot be persisted.
-        return ['ok' => false, 'error' => 'Hybrid commission plans are not available (schema incomplete)'];
+        $hcpCols = "agent_id, fixed_amount, variable_rate, sales_threshold, valid_from, valid_to, status, created_at";
+        $hcpVals = ":a, :f, :v, :t, :frm, :to, 'active', NOW()";
+        $hcpParams = [':a' => $agentId, ':f' => $fixedAmount, ':v' => $variableRate, ':t' => $threshold, ':frm' => $validFrom, ':to' => $validTo];
+        if ($this->tenantId() > 1) {
+            $hcpCols .= ", tenant_id";
+            $hcpVals .= ", :stid";
+            $hcpParams[':stid'] = $this->tenantId();
+        }
+        $st = $this->db->prepare("INSERT INTO hybrid_commission_plans ({$hcpCols}) VALUES ({$hcpVals})");
+        $st->execute($hcpParams);
+        return ['ok' => true, 'id' => (int)$this->db->lastInsertId()];
     }
 
     public function getActiveHybridPlan(int $agentId): ?array
     {
-        // hybrid_commission_plans is a shell table — no active plan can ever resolve.
-        return null;
+        $st = $this->db->prepare("SELECT * FROM hybrid_commission_plans WHERE agent_id = :a AND status = 'active' AND valid_from <= CURDATE() AND (valid_to IS NULL OR valid_to >= CURDATE()) ORDER BY valid_from DESC LIMIT 1");
+        $st->execute([':a' => $agentId]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        return $r ?: null;
     }
 
     public function calculateHybridCommission(int $agentId, float $saleAmount, float $totalSalesThisPeriod): float

@@ -44,18 +44,12 @@ class ThreeWayReconciliationService
         }
 
         // 3. Trust Ledger Balance (client funds held)
-        // trust_ledger is a shell table (no amount/account_id/entry_date columns) — balance stays 0 until schema exists.
-        try {
-            $trustStmt = $this->db->fetchOne("
-                SELECT COALESCE(SUM(amount), 0) AS balance
-                FROM trust_ledger WHERE account_id = ? AND entry_date <= ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
-                array_merge([$trustAccountId, $asOfDate], $tid > 1 ? [$tid] : [])
-            );
-            $trustBalance = $trustStmt ? (float)$trustStmt['balance'] : 0.0;
-        } catch (\Throwable $e) {
-            error_log('ThreeWayReconciliationService::reconcile trust_ledger query error: ' . $e->getMessage());
-            $trustBalance = 0.0;
-        }
+        $trustStmt = $this->db->fetchOne("
+            SELECT COALESCE(SUM(amount), 0) AS balance
+            FROM trust_ledger WHERE account_id = ? AND entry_date <= ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+            array_merge([$trustAccountId, $asOfDate], $tid > 1 ? [$tid] : [])
+        );
+        $trustBalance = $trustStmt ? (float)$trustStmt['balance'] : 0.0;
 
         $discrepancy = $bankBalance - $bookBalance - $trustBalance;
 

@@ -115,9 +115,16 @@ class CollectionService
 
         $total = array_sum(array_column($collections, 'amount'));
 
-        // collection_reconciliation_sessions is a shell table (id/tenant_id/timestamps only) —
-        // session detail cannot be persisted; totals are returned to the caller only.
-        $this->db->insert('collection_reconciliation_sessions', ['tenant_id' => $tid]);
+        $session = [
+            'collector_id'    => $collectorId,
+            'reconciliation_date' => $date,
+            'total_amount'    => array_sum(array_column($collections, 'amount')),
+            'collection_count'=> count($collections),
+            'status'          => 'open',
+            'started_by'      => TenantContext::getId(),
+            'tenant_id'       => $tid,
+        ];
+        $this->db->insert('collection_reconciliation_sessions', $session);
         $sessionId = (int)$this->db->lastInsertId();
 
         return [
@@ -133,8 +140,8 @@ class CollectionService
     public function closeReconciliation(int $sessionId, int $closedBy): bool
     {
         $tid = TenantContext::getId();
-        // shell table has no status/closed_by/closed_at columns — nothing to update.
-        return true;
+        $sql = "UPDATE collection_reconciliation_sessions SET status = 'closed', closed_by = ?, closed_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
+        return $this->db->execute($sql, array_merge([$closedBy, $sessionId], $tid > 1 ? [$tid] : []));
     }
 
     public function getReconciliationSessions(array $filters = []): array

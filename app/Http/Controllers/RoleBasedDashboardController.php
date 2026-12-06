@@ -1050,9 +1050,9 @@ class RoleBasedDashboardController extends AdminController
     private function getTargetAchievementData()
     {
         try {
-            $target = 0.0; // sales_targets has no amount/target_date columns (shell table) — no target configured
+            $target = (float)($this->db->fetch("SELECT COALESCE(SUM(target_amount),0) c FROM sales_targets WHERE MONTH(target_date)=MONTH(NOW()) AND YEAR(target_date)=YEAR(NOW())")['c'] ?? 0);
             $actual = (float)($this->db->fetch("SELECT COALESCE(SUM(amount),0) c FROM payment_transactions WHERE MONTH(created_at)=MONTH(NOW()) AND YEAR(created_at)=YEAR(NOW())")['c'] ?? 0);
-            return ['target' => $target, 'actual' => $actual, 'percentage' => 0];
+            return ['target' => $target, 'actual' => $actual, 'percentage' => $target > 0 ? round(($actual / $target) * 100) : 0];
         } catch (\Throwable $e) { return ['target' => 0, 'actual' => 0, 'percentage' => 0]; }
     }
     private function getSalesPerformanceData()

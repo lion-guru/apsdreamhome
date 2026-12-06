@@ -52,8 +52,15 @@ abstract class BaseAgent implements AgentInterface {
             audit_log("AI_AGENT_{$type}", "{$this->agentName}: {$message}");
         }
 
-        // ai_agent_logs is a shell table (no agent_id/log_type/message/details columns) — log only.
-        error_log("AI Agent Log [{$type}] {$this->agentName}: {$message}");
+        // Potential database logging for agent specific metrics
+        try {
+            $this->db->execute("INSERT INTO ai_agent_logs (agent_id, log_type, message, details) VALUES (?, ?, ?, ?)", [
+                $this->agentId, $type, $message, $logData['data']
+            ]);
+        } catch (\Throwable $e) {
+            // Fallback to error_log if table doesn't exist yet
+            error_log("AI Agent Log Error: " . $e->getMessage());
+        }
     }
 
     public function getStatus() {
