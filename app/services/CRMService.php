@@ -230,7 +230,7 @@ try {
             $insertData = $this->tenantInsertData();
             $columns = ['lead_number', 'name', 'email', 'phone', 'company', 'address', 'city', 'state', 'pincode',
                 'state_id', 'district_id', 'latitude', 'longitude',
-                'source', 'property_interest', 'budget', 'budget_range', 'location_preference', 'colony_id', 'notes', 'tags',
+                'source', 'source_id', 'property_interest', 'budget', 'budget_range', 'location_preference', 'colony_id', 'notes', 'tags',
                 'assigned_to', 'created_by', 'status', 'priority', 'lead_score', 'lead_category'];
             $placeholders = array_fill(0, count($columns), '?');
             
@@ -243,6 +243,15 @@ try {
             if (!empty($data['colony_id'])) {
                 $colonyRow = $this->db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [(int)$data['colony_id'], $tid] : [(int)$data['colony_id']]);
                 $colonyIdValid = $colonyRow ? (int)$data['colony_id'] : null;
+            }
+
+            // source_id is authoritative when posted (admin forms send only source_id):
+            // derive the legacy source slug from lead_sources so both fields agree.
+            if (!empty($data['source_id'])) {
+                $srcRow = $this->db->fetchOne("SELECT name FROM lead_sources WHERE id = ? LIMIT 1", [(int)$data['source_id']]);
+                if ($srcRow && !empty($srcRow['name'])) {
+                    $data['source'] = strtolower(str_replace(' ', '_', trim(preg_replace('/[^a-zA-Z0-9 ]+/', '', $srcRow['name']))));
+                }
             }
 
             $params = [
@@ -260,6 +269,7 @@ try {
                 (isset($data['latitude']) && $data['latitude'] !== '' && is_numeric($data['latitude'])) ? $data['latitude'] : null,
                 (isset($data['longitude']) && $data['longitude'] !== '' && is_numeric($data['longitude'])) ? $data['longitude'] : null,
                 $s($data['source']) ?: 'website',
+                !empty($data['source_id']) ? (int)$data['source_id'] : null,
                 $s($data['property_interest'] ?? null),
                 (float)($data['budget'] ?? 0),
                 $s($data['budget_range'] ?? null),
@@ -340,10 +350,17 @@ try {
 
     public function updateLead($id, $data) {
         try {
+            // Keep the legacy source slug in sync with source_id when posted.
+            if (!empty($data['source_id'])) {
+                $srcRow = $this->db->fetchOne("SELECT name FROM lead_sources WHERE id = ? LIMIT 1", [(int)$data['source_id']]);
+                if ($srcRow && !empty($srcRow['name'])) {
+                    $data['source'] = strtolower(str_replace(' ', '_', trim(preg_replace('/[^a-zA-Z0-9 ]+/', '', $srcRow['name']))));
+                }
+            }
             $fields = [];
             $params = [];
             $allowed = ['name','email','phone','company','address','city','state','pincode',
-                         'state_id','district_id','latitude','longitude','source',
+                         'state_id','district_id','latitude','longitude','source','source_id',
                          'property_interest','budget','budget_range','location_preference','colony_id','notes','tags',
                          'assigned_to','status','priority','lead_score','lead_category','is_converted',
                          'conversion_probability','total_purchase_value'];

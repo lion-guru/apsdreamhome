@@ -111,6 +111,7 @@ class LeadController extends AdminController
             'email' => trim($_POST['email'] ?? ''),
             'company' => trim($_POST['company'] ?? ''),
             'source' => trim($_POST['source'] ?? 'manual'),
+            'source_id' => !empty($_POST['source_id']) ? (int)$_POST['source_id'] : null,
             'property_interest' => trim($_POST['property_interest'] ?? ''),
             'budget' => !empty($_POST['budget']) ? floatval($_POST['budget']) : 0,
             'budget_range' => trim($_POST['budget_range'] ?? ''),
@@ -574,14 +575,16 @@ class LeadController extends AdminController
         }
         $assignees = [];
         $colonies = [];
+        $sources = [];
         try {
             $db = \App\Core\Database\Database::getInstance()->getConnection();
             $tid = (int)$this->tenantId();
             $tidParam = $tid > 1 ? [$tid] : [];
             $assignees = $db->query("SELECT id, name FROM users WHERE role IN ('employee','admin','manager','associate','agent') AND deleted_at IS NULL" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name", $tidParam)->fetchAll(\PDO::FETCH_ASSOC) ?: [];
             $colonies = $db->query("SELECT id, name FROM colonies WHERE 1=1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name", $tidParam)->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $sources = $db->query("SELECT id, name FROM lead_sources ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) { error_log("LeadController::edit assignees query failed: " . $e->getMessage()); }
-        return $this->render('admin/leads/edit', ['lead' => $lead, 'assignees' => $assignees, 'colonies' => $colonies]);
+        return $this->render('admin/leads/edit', ['lead' => $lead, 'assignees' => $assignees, 'colonies' => $colonies, 'sources' => $sources]);
     }
 
     /**
@@ -616,6 +619,7 @@ class LeadController extends AdminController
             'property_interest' => trim($_POST['property_interest'] ?? $lead['property_interest']),
             'budget' => isset($_POST['budget']) ? floatval($_POST['budget']) : $lead['budget'],
             'location_preference' => trim($_POST['location_preference'] ?? $lead['location_preference']),
+            'source_id' => array_key_exists('source_id', $_POST) ? (!empty($_POST['source_id']) ? (int)$_POST['source_id'] : null) : ($lead['source_id'] ?? null),
             'colony_id' => array_key_exists('colony_id', $_POST) ? (!empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null) : $lead['colony_id'],
             'city' => trim($_POST['lead_city'] ?? $_POST['city'] ?? $lead['city']),
             'state' => trim($_POST['lead_state'] ?? $_POST['state'] ?? ((array_key_exists('lead_state_id', $_POST) && !empty($_POST['lead_state_id'])) ? ((new \App\Services\LocationService())->stateName((int)$_POST['lead_state_id']) ?? $lead['state']) : $lead['state'])),

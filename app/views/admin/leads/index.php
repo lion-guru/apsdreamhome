@@ -221,8 +221,8 @@ $base = BASE_URL ?? '';
                                     <span class="badge bg-<?= $scoreColor ?>"><?= $score ?></span>
                                 </td>
                                 <td>
-                                    <?php if (!empty($lead['assigned_name'])): ?>
-                                        <span class="badge bg-info text-dark"><i class="fas fa-user-check fa-sm"></i> <?= htmlspecialchars($lead['assigned_name'] ?? '') ?></span>
+                                    <?php if (!empty($lead['assigned_to_name'] ?? $lead['assigned_name'] ?? '')): ?>
+                                        <span class="badge bg-info text-dark"><i class="fas fa-user-check fa-sm"></i> <?= htmlspecialchars($lead['assigned_to_name'] ?? $lead['assigned_name'] ?? '') ?></span>
                                     <?php else: ?>
                                         <span class="text-muted">Unassigned</span>
                                         <button class="btn btn-sm btn-outline-warning ms-1 btn-auto-assign-single" data-lead-id="<?= $lead['id'] ?>" title="Auto-assign this lead"><i class="fas fa-magic fa-sm"></i></button>
