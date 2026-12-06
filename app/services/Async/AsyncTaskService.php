@@ -756,8 +756,14 @@ class AsyncTaskService
                 $params[] = $tid;
             }
             
-            $this->database->query($sql, $params);
-            
+            $stmt = $this->database->query($sql, $params);
+            if ($stmt->rowCount() === 0) {
+                return [
+                    'success' => false,
+                    'message' => 'Task not found or not cancellable'
+                ];
+            }
+
             $this->logger->info('Task cancelled', [
                 'task_id' => $taskId
             ]);
@@ -795,8 +801,14 @@ class AsyncTaskService
                 $params[] = $tid;
             }
             
-            $this->database->query($sql, $params);
-            
+            $stmt = $this->database->query($sql, $params);
+            if ($stmt->rowCount() === 0) {
+                return [
+                    'success' => false,
+                    'message' => 'Task not found, not failed, or retry limit reached'
+                ];
+            }
+
             $this->logger->info('Task retry initiated', [
                 'task_id' => $taskId
             ]);

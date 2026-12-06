@@ -413,7 +413,7 @@ class AsyncController extends AdminController
         // Check authentication
         $this->requireAdmin();
 
-        $taskId = $request['post']['task_id'] ?? null;
+        $taskId = $request['params']['id'] ?? $request['post']['task_id'] ?? null;
 
         if (!$taskId) {
             return [
@@ -422,7 +422,7 @@ class AsyncController extends AdminController
             ];
         }
 
-        return $this->taskService->cancelTask($taskId);
+        return $this->taskService->cancelTask((int)$taskId);
     }
 
     /**
@@ -433,7 +433,7 @@ class AsyncController extends AdminController
         // Check authentication
         $this->requireAdmin();
 
-        $taskId = $request['post']['task_id'] ?? null;
+        $taskId = $request['params']['id'] ?? $request['post']['task_id'] ?? null;
 
         if (!$taskId) {
             return [
@@ -442,7 +442,37 @@ class AsyncController extends AdminController
             ];
         }
 
-        return $this->taskService->retryTask($taskId);
+        return $this->taskService->retryTask((int)$taskId);
+    }
+
+    /**
+     * Web-form twins for the task-details page buttons: POST + CSRF,
+     * then redirect back to the task list with a flash message.
+     */
+    public function cancelTaskWeb($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $result = $this->taskService->cancelTask((int)$id);
+        if (!empty($result['success'])) {
+            $_SESSION['success'] = $result['message'] ?? 'Task cancelled';
+        } else {
+            $_SESSION['errors'] = [$result['message'] ?? 'Failed to cancel task'];
+        }
+        $this->redirect('/admin/async/tasks');
+    }
+
+    public function retryTaskWeb($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $result = $this->taskService->retryTask((int)$id);
+        if (!empty($result['success'])) {
+            $_SESSION['success'] = $result['message'] ?? 'Task retry initiated';
+        } else {
+            $_SESSION['errors'] = [$result['message'] ?? 'Failed to retry task'];
+        }
+        $this->redirect('/admin/async/tasks');
     }
 
     /**

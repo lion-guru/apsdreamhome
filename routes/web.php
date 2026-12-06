@@ -5597,6 +5597,8 @@ $router->post('/admin/agents/salaried/store',       'App\\Http\\Controllers\\Adm
 $router->get('/admin/agents/salaried/{id}',         'App\\Http\\Controllers\\Admin\\SalariedAgentController@show');
 $router->get('/admin/async', 'App\\Http\\Controllers\\Async\\AsyncController@dashboard');
 $router->get('/admin/async/tasks', 'App\\Http\\Controllers\\Async\\AsyncController@tasks');
+$router->post('/admin/async/tasks/{id}/cancel', 'App\\Http\\Controllers\\Async\\AsyncController@cancelTaskWeb');
+$router->post('/admin/async/tasks/{id}/retry', 'App\\Http\\Controllers\\Async\\AsyncController@retryTaskWeb');
 $router->get('/admin/async/create', 'App\\Http\\Controllers\\Async\\AsyncController@createTask');
 $router->post('/admin/async/create', 'App\\Http\\Controllers\\Async\\AsyncController@handleCreateTask');
 // Work Distribution (HR task-assignment console) — complete views + actions wired, S682

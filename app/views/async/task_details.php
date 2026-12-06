@@ -9,10 +9,10 @@ $task = $task ?? [];
         <div>
             <a href="<?= BASE_URL ?>/admin/async/tasks" class="btn btn-outline-secondary me-2"><i class="fas fa-arrow-left me-2"></i>Back to Tasks</a>
             <?php if (($task['status'] ?? '') === 'pending' || ($task['status'] ?? '') === 'running'): ?>
-                <span class="btn btn-outline-danger me-2 disabled" title="Task cancellation is not available yet"><i class="fas fa-ban me-2"></i>Cancel</span>
+                <form method="POST" action="<?= BASE_URL ?>/admin/async/tasks/<?= (int)($task['id'] ?? 0) ?>/cancel" class="d-inline me-2" onsubmit="return confirm('Cancel this task?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-outline-danger"><i class="fas fa-ban me-2"></i>Cancel</button></form>
             <?php endif; ?>
             <?php if (($task['status'] ?? '') === 'failed'): ?>
-                <span class="btn btn-outline-warning me-2 disabled" title="Task retry is not available yet"><i class="fas fa-redo me-2"></i>Retry</span>
+                <form method="POST" action="<?= BASE_URL ?>/admin/async/tasks/<?= (int)($task['id'] ?? 0) ?>/retry" class="d-inline me-2"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-outline-warning"><i class="fas fa-redo me-2"></i>Retry</button></form>
             <?php endif; ?>
         </div>
     </div>
@@ -164,10 +164,10 @@ $task = $task ?? [];
                 <div class="card-body">
                     <div class="d-grid gap-2">
 <?php if (($task['status'] ?? '') === 'pending' || ($task['status'] ?? '') === 'running'): ?>
-                        <span class="btn btn-outline-danger disabled" title="Task actions are not wired to a route yet"><i class="fas fa-ban me-2"></i>Cancel Task</span>
+                        <form method="POST" action="<?= BASE_URL ?>/admin/async/tasks/<?= (int)($task['id'] ?? 0) ?>/cancel" onsubmit="return confirm('Cancel this task?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-outline-danger w-100"><i class="fas fa-ban me-2"></i>Cancel Task</button></form>
                         <?php endif; ?>
                         <?php if (($task['status'] ?? '') === 'failed'): ?>
-                            <span class="btn btn-outline-warning disabled" title="Task actions are not wired to a route yet"><i class="fas fa-redo me-2"></i>Retry Task</span>
+                            <form method="POST" action="<?= BASE_URL ?>/admin/async/tasks/<?= (int)($task['id'] ?? 0) ?>/retry"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-outline-warning w-100"><i class="fas fa-redo me-2"></i>Retry Task</button></form>
                         <?php endif; ?>
                         <button class="btn btn-outline-primary" onclick="window.location.reload()"><i class="fas fa-sync-alt me-2"></i>Refresh Status</button>
                     </div>
