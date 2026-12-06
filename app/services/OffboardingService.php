@@ -140,8 +140,8 @@ class OffboardingService
             SELECT t.*, 
                    (SELECT COUNT(*) FROM offboarding_template_items WHERE template_id = t.id) as item_count
             FROM offboarding_templates t
-            WHERE t.is_active = 1
-            ORDER BY t.name");
+            WHERE t.is_active = 1 AND t.tenant_id = ?
+            ORDER BY t.name", [$this->tenantId()]);
     }
 
     public function createTemplate(array $data): array
@@ -174,6 +174,25 @@ class OffboardingService
         } catch (\Exception $e) {
             $this->db->rollBack();
             return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Soft-delete a template (is_active = 0). Checklists already
+     * assigned from it keep their copied rows; only new assignments
+     * stop seeing it via getTemplates().
+     */
+    public function deactivateTemplate(int $id): array
+    {
+        try {
+            $this->execute(
+                "UPDATE offboarding_templates SET is_active = 0 WHERE id = ? AND tenant_id = ?",
+                [$id, $this->tenantId()]
+            );
+            return ['success' => true, 'message' => 'Template deleted'];
+        } catch (\Exception $e) {
+            error_log('OffboardingService::deactivateTemplate failed: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Failed to delete template'];
         }
     }
 
