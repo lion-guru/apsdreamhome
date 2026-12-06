@@ -1986,17 +1986,20 @@ class EmployeeController extends BaseController
 
         $sources = [];
         $assignees = [];
+        $colonies = [];
         try {
             $sources = $this->db->fetchAll("SELECT id, name FROM lead_sources ORDER BY name") ?: [];
             [$tidSql, $tidParams] = $this->tenantWhere();
             $users = $this->db->fetchAll("SELECT id, name FROM users WHERE role IN ('employee','admin','manager') AND deleted_at IS NULL{$tidSql} ORDER BY name", $tidParams) ?: [];
             $assignees = $users;
+            $colonies = $this->db->fetchAll("SELECT id, name FROM colonies WHERE 1=1{$tidSql} ORDER BY name", $tidParams) ?: [];
         } catch (\Throwable $e) { error_log("EmployeeController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
 
         return $this->render('employee_leads/lead_form', [
             'page_title' => 'Add New Lead',
             'sources' => $sources,
             'assignees' => $assignees,
+            'colonies' => $colonies,
             'mode' => 'create',
         ]);
     }
@@ -2026,6 +2029,8 @@ class EmployeeController extends BaseController
         $city = trim($_POST['city'] ?? '');
         $notes = trim($_POST['notes'] ?? '');
         $propertyInterest = trim($_POST['property_interest'] ?? '');
+        $locationPreference = trim($_POST['location_preference'] ?? '');
+        $colonyId = !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null;
 
         if (empty($name) || empty($phone)) {
             $_SESSION['error'] = 'Name and phone are required';
@@ -2042,11 +2047,16 @@ class EmployeeController extends BaseController
             }
 
             $this->db->execute(
-                "INSERT INTO leads (name, phone, email, source, budget, city, notes, property_interest, status, assigned_to, created_by, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, NOW(), NOW())",
-                [$name, $phone, $email, $source, $budget > 0 ? $budget : null, $city, $notes, $propertyInterest, $employeeId, $employeeId]
+                "INSERT INTO leads (name, phone, email, source, budget, city, notes, property_interest, location_preference, colony_id, status, assigned_to, created_by, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, NOW(), NOW())",
+                [$name, $phone, $email, $source, $budget > 0 ? $budget : null, $city, $notes, $propertyInterest, $locationPreference, $colonyId, $employeeId, $employeeId]
             );
             $leadId = $this->db->lastInsertId();
+
+            // Gamification: award creator for the new lead (best-effort).
+            try {
+                (new \App\Services\GamificationService())->awardPoints((int)$employeeId, 'lead_created', 'Lead #' . $leadId);
+            } catch (\Throwable $e) { error_log('Employee storeLead gamification: ' . $e->getMessage()); }
 
             $this->db->execute(
                 "INSERT INTO lead_activities (lead_id, activity_type, description, created_by, created_at)
