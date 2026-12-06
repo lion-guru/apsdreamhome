@@ -102,7 +102,8 @@ $tasks = @(
     @{
         Name = "APS Salary Grants"
         Path = "\APS Dream Home\Salary Grants"
-        Script = "_archive\dead_services\cron_salary_grants.php"
+        Script = "scripts\run_all_crons.php"
+        Arguments = "--mode=monthly"
         Schedule = "Monthly on 1st at 2:00 AM"
         Trigger = @{
             Monthly = @{ DaysOfMonth = "1"; Months = "1,2,3,4,5,6,7,8,9,10,11,12"; At = "02:00" }
@@ -118,6 +119,7 @@ function New-Task {
         [hashtable]$Trigger,
         [string]$PhpPath,
         [string]$ProjectPath,
+        [string]$Arguments = "",
         [switch]$Force
     )
 
@@ -151,7 +153,7 @@ function New-Task {
     }
 
     # Create action
-    $action = New-ScheduledTaskAction -Execute $PhpPath -Argument "`"$fullScriptPath`"" -WorkingDirectory $ProjectPath
+    $action = New-ScheduledTaskAction -Execute $PhpPath -Argument "`"$fullScriptPath`" $Arguments" -WorkingDirectory $ProjectPath
 
     # Create settings
     $settings = New-ScheduledTaskSettingsSet `
@@ -194,6 +196,7 @@ foreach ($task in $tasks) {
         -Trigger $task.Trigger `
         -PhpPath $PhpPath `
         -ProjectPath $ProjectPath `
+        -Arguments $task.Arguments `
         -Force:$Force
 }
 

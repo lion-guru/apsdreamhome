@@ -1,9 +1,45 @@
 # Do Not Delete — dynamic-use & paired-change registry
 
-Last updated: 2026-12-06. Purpose: stop accidental deletions of code that
+Last updated: 2026-12-07. Purpose: stop accidental deletions of code that
 looks unused but is reached dynamically or by string. Permanent guards:
 `testing/scan_schema_mismatches.php` (route-target + RBAC↔ENUM checks) and
 `scripts/audit_roles.php` (permission/dead-class reports).
+
+## Archive Safety Protocol (mandatory — added after D-050 wrongful archival)
+
+No file/class/view/script may be archived, moved, or deleted unless ALL
+steps pass and the evidence is recorded (commit message or DEFECT_REGISTER):
+
+1. **Full-tree reference scan** — search live trees only: `app/`, `routes/`,
+   `scripts/`, `config/`, `public/`, `tests/`. Exclude `_archive/`,
+   `.history/`, `storage/reports/`, `vendor/`. Search by short class name,
+   FQCN string (e.g. `'App\Services\MLM\GenerationBonusEngine'`),
+   `ClassName::class`, `new ClassName`, and basename for scripts/views.
+   An `app/`-only grep is explicitly NOT evidence — `run_all_crons.php`,
+   route strings, and config factories are invocation sites.
+2. **Invocation-site check** — explicitly check: `routes/*.php` handler
+   strings, `scripts/run_all_crons.php` + every cron script, config
+   factories/DI, DB-driven class names (`service_configs`, `ai_agents`,
+   commission plans), Messenger handlers, middleware registered by string,
+   JS `fetch` URLs for views/JS.
+3. **Replacement check** — if the work matters (money, commissions,
+   notifications, reports), name the live replacement (file:line) or state
+   "feature never used" with evidence. Duplicate scripts: verify the inline
+   runner equivalent by task number before archiving the copy.
+4. **Single-scanner distrust** — never act on one scanner's zero result
+   alone (see SYSTEM_MAP note on `scan_dead_routes.php` false positives).
+   Bulk archives (>3 files) require independent second-pass verification
+   (another agent, or a differently-scoped grep) before the move.
+5. **Reversible move only** — `git mv` to `_archive/<category>/` as a pure
+   rename. Never delete first. Archive commits list per-file evidence.
+6. **Post-move gates** — `php -l` → PHPStan → schema scan (route-target
+   guard) → master suite → integrity. For classes invoked by scripts, also
+   a reflection/`class_exists` probe using the caller's exact constructor
+   args.
+7. **Doubt = keep + register** — dynamic/string/DB-configured/unclear use
+   goes into this registry, not the archive. Precedent: D-050 — MLM monthly
+   bonus engines were archived on an app/-scoped grep while
+   `run_all_crons.php` instantiated them monthly; restored after audit.
 
 ## Classes that LOOK dead but are used dynamically
 
@@ -14,8 +50,13 @@ before touching any of these categories:
   Knowlarity/S3RecordingStorage) — instantiated by voice-provider factories
   from config values, not by `new` at call sites.
 - **MLM track engines** (`App\Services\MLM\Track{A,B,C}CommissionService`,
-  GenerationBonus/Infinity/Matching/RankPromotion services) — selected by
+  GenerationBonus/Infinity/Matching/RankPromotion services) - selected by
   commission-plan configuration at runtime.
+- **MLM monthly bonus engines** (`GenerationBonusEngine`,
+  `InfinityOverrideService`, `MatchingBonusService` in `app/services/MLM/`)
+  — instantiated directly by `run_all_crons.php` MONTHLY tasks every month.
+  Wrongly archived once on an app/-scoped grep (D-050) and restored; any
+  future zero-reference sweep MUST include `scripts/` and FQCN strings.
 - **Messenger handlers** (`App\MessageHandler\*`) — framework convention.
 - **Middleware registered by string** (bootstrap/router config), e.g.
   CSRF/Error/Maintenance/Throttle middleware classes.

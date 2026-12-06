@@ -76,9 +76,9 @@ function Create-Task {
     
     try {
         Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description $Description -Force
-        Write-Host "✅ Created task: $taskName" -ForegroundColor Green
+        Write-Host "✅ Created task: ${taskName}" -ForegroundColor Green
     } catch {
-        Write-Error "Failed to create task $taskName: $_"
+        Write-Error "Failed to create task ${taskName}: $_"
     }
 }
 
@@ -97,10 +97,12 @@ foreach ($transport in $queueTransports) {
 # Cron Jobs
 Write-Host "`n=== Creating Cron Job Tasks ===" -ForegroundColor Cyan
 
-# Salary Grants - 1st of month at 02:00
+# Salary Grants - 1st of month at 02:00 (via master runner MONTHLY suite;
+# the old standalone cron_salary_grants.php is archived - D-047)
 Create-Task -Name "Cron_SalaryGrants" `
-    -Description "Monthly salary grants processing" `
-    -Script "$scriptsDir\..\_archive\dead_services\cron_salary_grants.php" `
+    -Description "Monthly salary grants processing (run_all_crons --mode=monthly)" `
+    -Script "$scriptsDir\run_all_crons.php" `
+    -Arguments "--mode=monthly" `
     -Schedule "Monthly -DaysOfMonth 1 -At 02:00"
 
 # Maintenance Dues - Daily at 03:00
@@ -127,11 +129,11 @@ Create-Task -Name "Cron_Backup" `
     -Script "$scriptsDir\backup_db.ps1" `
     -Schedule "Daily -At 00:30"
 
-# Notification Archiving - Daily at 01:00
-Create-Task -Name "Cron_NotificationArchive" `
-    -Description "Archive read notifications older than 90 days" `
-    -Script "$scriptsDir\..\_archive\dead_services\cron_archive_notifications.php" `
-    -Schedule "Daily -At 01:00"
+# Notification Archiving is covered by run_all_crons.php post-monthly
+# archiving (NotificationArchiveService) in daily/monthly modes - no
+# separate task. If APS_Cron_NotificationArchive was registered by an
+# older version of this script, remove it:
+#   Unregister-ScheduledTask -TaskName "APS_Cron_NotificationArchive" -Confirm:$false
 
 # Low Stock Alerts - Daily at 06:00
 Create-Task -Name "Cron_LowStock" `
