@@ -455,7 +455,7 @@ class MLMCommissionController extends AdminController
         $this->data = array_merge($this->data, [
             'page_title'   => 'Rank Benefits',
             'page_heading' => 'Rank Benefits & Rate Cards',
-            'benefits'     => $benefits,
+            'rankBenefits' => $benefits,
         ]);
         return $this->render('admin/mlm/rank-benefits', $this->data);
     }

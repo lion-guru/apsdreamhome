@@ -646,7 +646,10 @@ public function mlmLevelStore()
         try {
             $this->data['page_title'] = 'Commission Payouts';
 
-            // Approved commissions ready for payout
+            // Approved commissions ready for payout. Clawback reversals
+            // (negative amounts) are recoveries, not payables — they belong
+            // to the Clawback Log page. Excluding them keeps this list (and
+            // its total) payable-only instead of netting to a negative figure.
             $this->data['approved_commissions'] = $this->db->fetchAll("
                 SELECT mcl.*, u.name as associate_name, u.email as associate_email,
                        ass.bank_account, ass.bank_ifsc as ifsc_code,
@@ -654,7 +657,7 @@ public function mlmLevelStore()
                 FROM mlm_commission_ledger mcl
                 JOIN users u ON mcl.beneficiary_user_id = u.id
                 LEFT JOIN associates ass ON ass.user_id = u.id
-                WHERE mcl.status = 'approved' AND (mcl.paid_at IS NULL OR mcl.paid_at = '')
+                WHERE mcl.status = 'approved' AND mcl.amount > 0 AND (mcl.paid_at IS NULL OR mcl.paid_at = '')
                 ORDER BY mcl.created_at ASC
             ") ?: [];
 

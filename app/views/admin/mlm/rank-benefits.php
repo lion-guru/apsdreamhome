@@ -13,7 +13,8 @@ $base = defined('BASE_URL') ? BASE_URL : '';
             <?php foreach ($rankBenefits as $rb):
                 $color = (string)($rb['color_code'] ?? '#94a3b8');
                 $icon  = (string)($rb['badge_icon'] ?? 'fa-user');
-                $benefits = json_decode($rb['perks'] ?? '{}', true) ?: [];
+                $perksRaw = $rb['perks'] ?? [];
+                $benefits = is_array($perksRaw) ? $perksRaw : (json_decode((string)$perksRaw, true) ?: []);
             ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="aps-cp-rank-card">
