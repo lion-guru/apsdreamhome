@@ -700,6 +700,7 @@ $router->post('/user/saved-searches/cron-alerts', 'Front\\SavedSearchController@
 $router->get('/news/view/{id}', 'Front\\PageController@newsView');
 $router->post('/property/review', 'App\\Http\\Controllers\\Api\\ReviewController@addPropertyReview');
 $router->get('/property/{id}', 'Front\\PropertyController@propertyDetails');
+$router->post('/user/wishlist/toggle', 'App\\Http\\Controllers\\Front\\PropertyPageController@toggleWishlist');
 $router->get('/listing/{id}', 'Front\\PageController@userPropertyDetail');
 $router->get('/marketplace', 'Front\\MarketplaceController@index');
 $router->get('/marketplace/{id}', 'Front\\MarketplaceController@detail');

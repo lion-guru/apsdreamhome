@@ -177,13 +177,64 @@ class PropertyPageController extends BaseController
             // fallback
         }
 
+        $isWishlisted = false;
+        $wishUserId = (int)($_SESSION['user_id'] ?? 0);
+        if ($wishUserId > 0) {
+            try {
+                $wtid = (int)$this->tenantId();
+                $wStmt = $this->db->prepare("SELECT id FROM wishlists WHERE user_id = ? AND property_id = ?" . ($wtid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1");
+                $wStmt->execute($wtid > 1 ? [$wishUserId, (int)$property['id'], $wtid] : [$wishUserId, (int)$property['id']]);
+                $isWishlisted = (bool)$wStmt->fetchColumn();
+            } catch (\Throwable $e) { /* wishlist state is optional UI */ }
+        }
+
         $this->render('properties/property_detail', [
             'page_title' => $property['title'] . ' - APS Dream Home',
             'page_description' => $property['description'] ?? 'View property details',
             'property' => $property,
             'similar_properties' => $similar,
             'testimonials' => $testimonials,
+            'is_wishlisted' => $isWishlisted,
         ]);
+    }
+
+    /**
+     * POST /user/wishlist/toggle — add/remove property from the logged-in
+     * user's wishlist. This controller skips the global CSRF gate
+     * (skipCsrfProtection), so the token is verified explicitly here.
+     */
+    public function toggleWishlist()
+    {
+        header('Content-Type: application/json');
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        if ($userId <= 0) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Please login to save wishlist']);
+            exit;
+        }
+        $token = (string)($_POST['csrf_token'] ?? '');
+        if ($token === '' || !hash_equals((string)($_SESSION['csrf_token'] ?? ''), $token)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Invalid security token']);
+            exit;
+        }
+        $propertyId = (int)($_POST['property_id'] ?? 0);
+        if ($propertyId <= 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Invalid property']);
+            exit;
+        }
+        $tid = (int)$this->tenantId();
+        $exStmt = $this->db->prepare("SELECT id FROM wishlists WHERE user_id = ? AND property_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1");
+        $exStmt->execute($tid > 1 ? [$userId, $propertyId, $tid] : [$userId, $propertyId]);
+        if ($exStmt->fetchColumn()) {
+            $this->db->prepare("DELETE FROM wishlists WHERE user_id = ? AND property_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))->execute($tid > 1 ? [$userId, $propertyId, $tid] : [$userId, $propertyId]);
+            echo json_encode(['success' => true, 'wishlisted' => false]);
+            exit;
+        }
+        $this->db->execute("INSERT INTO wishlists (user_id, property_id, tenant_id) VALUES (?, ?, ?)", [$userId, $propertyId, $tid > 0 ? $tid : 1]);
+        echo json_encode(['success' => true, 'wishlisted' => true]);
+        exit;
     }
 
     public function buyProperty()

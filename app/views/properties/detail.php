@@ -561,8 +561,17 @@ document.getElementById('propertyCarousel')?.addEventListener('slid.bs.carousel'
 <?php endif; ?>
 
 function toggleWishlist(btn) {
-    var icon = btn.querySelector('i');
-    var isFilled = icon.classList.contains('fas');
-    icon.className = isFilled ? 'far fa-heart' : 'fas fa-heart';
+    var csrfInput = document.querySelector('input[name="csrf_token"]');
+    var fd = new FormData();
+    fd.append('csrf_token', csrfInput ? csrfInput.value : '');
+    fd.append('property_id', btn.getAttribute('data-id'));
+    fetch('<?= BASE_URL ?>/user/wishlist/toggle', {method: 'POST', body: fd})
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.success) { alert(d.message || 'Please login to save wishlist'); return; }
+            var icon = btn.querySelector('i');
+            if (icon) { icon.className = d.wishlisted ? 'fas fa-heart' : 'far fa-heart'; }
+        })
+        .catch(function() {});
 }
 </script>

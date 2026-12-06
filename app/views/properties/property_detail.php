@@ -143,6 +143,9 @@ $page_title = $property['title'] . ' - APS Dream Home';
                         <a href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/pdf/download/brochure/<?php echo (int)($property['id'] ?? 0); ?>" class="btn btn-outline-light btn-lg" target="_blank" rel="noopener">
                             <i class="bi bi-file-pdf me-2"></i>Download Brochure
                         </a>
+                        <button type="button" class="btn btn-outline-light btn-lg" onclick="toggleWishlist(this)" data-id="<?php echo (int)($property['id'] ?? 0); ?>">
+                            <i class="<?= !empty($is_wishlisted) ? 'fas' : 'far' ?> fa-heart me-2"></i><span class="wishlist-label"><?= !empty($is_wishlisted) ? 'Saved to Wishlist' : 'Add to Wishlist' ?></span>
+                        </button>
                     </div>
 
                     <div class="mt-4 pt-4 border-top border-white border-opacity-10 text-center">
@@ -276,6 +279,23 @@ $page_title = $property['title'] . ' - APS Dream Home';
             method: 'POST',
             body: formData
         }).catch(e => console.log('Lead tracked silently.'));
+    }
+
+    function toggleWishlist(btn) {
+        var csrfInput = document.querySelector('input[name="csrf_token"]');
+        var fd = new FormData();
+        fd.append('csrf_token', csrfInput ? csrfInput.value : '');
+        fd.append('property_id', btn.getAttribute('data-id'));
+        fetch('<?= BASE_URL ?>/user/wishlist/toggle', {method: 'POST', body: fd})
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (!d.success) { alert(d.message || 'Please login to save wishlist'); return; }
+                var icon = btn.querySelector('i');
+                var label = btn.querySelector('.wishlist-label');
+                if (icon) { icon.className = (d.wishlisted ? 'fas' : 'far') + ' fa-heart me-2'; }
+                if (label) { label.textContent = d.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'; }
+            })
+            .catch(function() {});
     }
 </script>
 
