@@ -799,8 +799,8 @@ class EmployeeController extends BaseController
         $filter = $_GET['type'] ?? '';
         if ($employeeId > 0) {
             try {
-                $where = "WHERE user_id = ? AND (log_type = 'employee' OR user_id = ?)";
-                $params = [$employeeId, $employeeId];
+                $where = "WHERE user_id = ?";
+                $params = [$employeeId];
                 if ($filter && in_array($filter, ['login','task','attendance','leave','document','system'])) {
                     $where .= " AND action = ?";
                     $params[] = $filter;

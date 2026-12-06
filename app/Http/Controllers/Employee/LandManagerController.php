@@ -755,8 +755,8 @@ class LandManagerController extends BaseController
     private function addToAcquisitionTimeline($acquisitionId, $acquisitionData)
     {
         $query = "INSERT INTO daily_operations_log (
-                    log_type, description, assigned_to, status, created_at
-                ) VALUES ('acquisition_update', ?, ?, 'completed', NOW())";
+                    log_date, log_type, description, assigned_to, status, created_at
+                ) VALUES (CURDATE(), 'acquisition_update', ?, ?, 'completed', NOW())";
 
         $this->db->execute($query, [
             "Acquisition #{$acquisitionId} updated to status: {$acquisitionData['status']}. " . ($acquisitionData['notes'] ?? ''),
