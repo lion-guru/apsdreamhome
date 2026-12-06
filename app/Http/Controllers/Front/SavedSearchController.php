@@ -397,15 +397,13 @@ class SavedSearchController extends BaseController
     public function cronAlerts($request = null)
     {
         $this->jsonHeader();
-        $providedKey = $_GET['key'] ?? $_SERVER['HTTP_X_CRON_KEY'] ?? '';
-        $expectedKey = getenv('CRON_SECRET') ?: 'dev-cron-key';
+        $providedKey = is_string($_GET['key'] ?? null) ? $_GET['key'] : (string)($_SERVER['HTTP_X_CRON_KEY'] ?? '');
+        $expectedKey = (string)(getenv('CRON_SECRET') ?: '');
 
-        if (!defined('DEBUG_MODE') || !DEBUG_MODE) {
-            if (!hash_equals($expectedKey, $providedKey)) {
-                http_response_code(403);
-                echo json_encode(['success' => false, 'error' => 'Forbidden']);
-                return;
-            }
+        if ($expectedKey === '' || !hash_equals($expectedKey, $providedKey)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Forbidden']);
+            return;
         }
 
         $stats = $this->service->sendAlerts();

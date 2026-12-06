@@ -821,7 +821,7 @@ $router->get('/admin/nps/edit/{id}', 'App\\Http\\Controllers\\Admin\\NpsControll
 $router->post('/admin/nps/update', 'App\\Http\\Controllers\\Admin\\NpsController@update');
 $router->post('/admin/nps/delete', 'App\\Http\\Controllers\\Admin\\NpsController@delete');
 $router->post('/admin/nps/send', 'App\\Http\\Controllers\\Admin\\NpsController@send');
-$router->get('/admin/nps/process-triggers', 'App\\Http\\Controllers\\Admin\\NpsController@processTriggers');
+$router->post('/admin/nps/process-triggers', 'App\\Http\\Controllers\\Admin\\NpsController@processTriggers');
 
 $router->get('/admin/auctions', 'App\\Http\\Controllers\\Admin\\AuctionController@index');
 $router->get('/admin/auctions/create', 'App\\Http\\Controllers\\Admin\\AuctionController@create');
@@ -4538,7 +4538,7 @@ $router->get('/admin/mlm-realestate/bookings/create', 'Admin\MLMRealEstateContro
 $router->post('/admin/mlm-realestate/bookings/store', 'Admin\MLMRealEstateController@storeBooking');
 $router->get('/admin/mlm-realestate/salary', 'Admin\MLMRealEstateController@salaryTracker');
 $router->get('/admin/mlm-realestate/salary/evaluate', 'Admin\MLMRealEstateController@evaluateSalary');
-$router->get('/admin/mlm-realestate/cron', 'Admin\MLMRealEstateController@runCron');
+$router->post('/admin/mlm-realestate/cron', 'Admin\MLMRealEstateController@runCron');
 $router->post('/admin/mlm-realestate/salary/process', 'Admin\MLMRealEstateController@processMonthlyPayouts');
 $router->get('/admin/mlm-realestate/salary/diagnostics', 'Admin\MLMRealEstateController@salaryDiagnostics');
 $router->get('/admin/mlm-realestate/rera/status', 'Admin\MLMRealEstateController@reraStatus');
@@ -6981,8 +6981,8 @@ $router->post('/admin/engagement/surveys/create', 'App\\Http\\Controllers\\Admin
 $router->get('/admin/engagement/surveys/edit/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyEdit');
 $router->post('/admin/engagement/surveys/edit/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyEdit');
 $router->post('/admin/engagement/surveys/delete/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyDelete');
-$router->get('/admin/engagement/surveys/activate/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyActivate');
-$router->get('/admin/engagement/surveys/close/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyClose');
+$router->post('/admin/engagement/surveys/activate/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyActivate');
+$router->post('/admin/engagement/surveys/close/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyClose');
 $router->get('/admin/engagement/surveys/analytics/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyAnalytics');
 $router->get('/admin/engagement/surveys/responses/{id}', 'App\\Http\\Controllers\\Admin\\HRController@engagementSurveyResponses');
 

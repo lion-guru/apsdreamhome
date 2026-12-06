@@ -104,6 +104,7 @@ class CommissionController extends AdminController
      */
     public function approve()
     {
+        $this->requireAdmin();
         try {
             $data = [
                 'page_title' => 'Approve Commissions - APS Dream Home',

@@ -358,6 +358,7 @@ class MLMRealEstateController extends \App\Http\Controllers\Admin\AdminControlle
     public function runCron()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         try {
             $bookingService = new BookingComplianceService();
             $tokenResult = $bookingService->enforceTokenRule();

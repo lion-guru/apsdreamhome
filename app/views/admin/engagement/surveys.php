@@ -174,9 +174,9 @@ $filters = $filters ?? [];
                                     <a href="<?= BASE_URL ?>/admin/engagement/surveys/responses/<?= $survey['id'] ?>" class="btn btn-outline-info" title="Responses"><i class="fas fa-list"></i></a>
                                     <a href="<?= BASE_URL ?>/admin/engagement/surveys/edit/<?= $survey['id'] ?>" class="btn btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>
                                     <?php if ($isDraft): ?>
-                                        <a href="<?= BASE_URL ?>/admin/engagement/surveys/activate/<?= $survey['id'] ?>" class="btn btn-outline-success" title="Activate" onclick="return confirm('Activate this survey?')"><i class="fas fa-play"></i></a>
+                                        <form action="<?= BASE_URL ?>/admin/engagement/surveys/activate/<?= $survey['id'] ?>" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-outline-success" title="Activate" onclick="return confirm('Activate this survey?')"><i class="fas fa-play"></i></button></form>
                                     <?php elseif ($isActive): ?>
-                                        <a href="<?= BASE_URL ?>/admin/engagement/surveys/close/<?= $survey['id'] ?>" class="btn btn-outline-warning" title="Close" onclick="return confirm('Close this survey?')"><i class="fas fa-stop"></i></a>
+                                        <form action="<?= BASE_URL ?>/admin/engagement/surveys/close/<?= $survey['id'] ?>" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-outline-warning" title="Close" onclick="return confirm('Close this survey?')"><i class="fas fa-stop"></i></button></form>
                                     <?php endif; ?>
                                     <form action="<?= BASE_URL ?>/admin/engagement/surveys/delete/<?= $survey['id'] ?>" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-outline-danger" title="Delete" onclick="return confirm('Delete this survey?')"><i class="fas fa-trash"></i></button></form>
                                 </div>

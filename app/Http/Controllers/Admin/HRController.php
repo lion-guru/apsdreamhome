@@ -1882,6 +1882,7 @@ public function viewEmployee($id)
     public function engagementSurveyActivate($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $result = (new \App\Services\EngagementSurveyService())->activateSurvey($id);
         $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
         header('Location: ' . BASE_URL . '/admin/engagement/surveys');
@@ -1891,6 +1892,7 @@ public function viewEmployee($id)
     public function engagementSurveyClose($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $result = (new \App\Services\EngagementSurveyService())->closeSurvey($id);
         $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
         header('Location: ' . BASE_URL . '/admin/engagement/surveys');

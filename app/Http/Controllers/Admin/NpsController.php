@@ -139,6 +139,7 @@ class NpsController extends AdminController
     public function processTriggers()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($this->service) {
             $count = $this->service->processTriggers();
             $this->setFlash('success', "Processed $count survey triggers");
