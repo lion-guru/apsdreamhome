@@ -52,6 +52,19 @@ $base = BASE_URL ?? '';
                     <input aria-label="City" type="text" name="city" class="form-control" placeholder="e.g. Lucknow">
                 </div>
                 <div class="col-md-6">
+                    <label class="form-label fw-semibold">Preferred Location</label>
+                    <input aria-label="Location preference" type="text" name="location_preference" class="form-control" placeholder="e.g. Suryoday Colony">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Colony</label>
+                    <select aria-label="Colony" name="colony_id" class="form-select">
+                        <option value="">— Select Colony (optional) —</option>
+                        <?php foreach (($colonies ?? []) as $colony): ?>
+                        <option value="<?= (int)$colony['id'] ?>"><?= htmlspecialchars($colony['name'] ?? '') ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-6">
                     <label class="form-label fw-semibold">Property Interest</label>
                     <input aria-label="Property interest" type="text" name="property_interest" class="form-control" placeholder="e.g. 2BHK Apartment, Plot">
                 </div>

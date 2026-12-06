@@ -608,11 +608,13 @@ return [
                 'status' => 'new',
                 'source' => Security::sanitize($data['source'] ?? 'manual'),
                 'notes' => Security::sanitize($data['notes'] ?? ''),
+                'location_preference' => Security::sanitize($data['location_preference'] ?? ''),
+                'colony_id' => !empty($data['colony_id']) ? (int)$data['colony_id'] : null,
                 'created_at' => date('Y-m-d H:i:s'),
             ];
 
             $this->db->execute(
-                "INSERT INTO leads (assigned_to, name, email, phone, property_interest, budget, status, source, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO leads (assigned_to, name, email, phone, property_interest, budget, status, source, notes, location_preference, colony_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [
                     $leadData['agent_id'],
                     $leadData['name'],
@@ -623,9 +625,16 @@ return [
                     $leadData['status'],
                     $leadData['source'],
                     $leadData['notes'],
+                    $leadData['location_preference'],
+                    $leadData['colony_id'],
                     $leadData['created_at'],
                 ]
             );
+
+            // Gamification: award creator for the new lead (best-effort).
+            try {
+                (new \App\Services\GamificationService())->awardPoints((int)$leadData['agent_id'], 'lead_created', 'Lead #' . (int)$this->db->lastInsertId());
+            } catch (\Throwable $e) { error_log('Agent addLead gamification: ' . $e->getMessage()); }
 
             return $this->jsonResponse([
                 'success' => true,
@@ -1009,13 +1018,17 @@ return [
         $userId = $this->userId;
 
         $sources = [];
+        $colonies = [];
         try {
             $sources = $this->db->fetchAll("SELECT id, name FROM lead_sources ORDER BY name") ?: [];
+            $tid = (int)$this->tenantId();
+            $colonies = $this->db->fetchAll("SELECT id, name FROM colonies WHERE 1=1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name", $tid > 1 ? [$tid] : []) ?: [];
         } catch (\Throwable $e) { error_log("AgentDashboardController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
 
         return $this->render('agent/lead_form', [
             'page_title' => 'Add New Lead',
             'sources' => $sources,
+            'colonies' => $colonies,
             'mode' => 'create',
         ]);
     }
@@ -1045,6 +1058,8 @@ return [
         $city = trim($_POST['city'] ?? '');
         $notes = trim($_POST['notes'] ?? '');
         $propertyInterest = trim($_POST['property_interest'] ?? '');
+        $locationPreference = trim($_POST['location_preference'] ?? '');
+        $colonyId = !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null;
 
         if (empty($name) || empty($phone)) {
             $_SESSION['error'] = 'Name and phone are required';
@@ -1061,11 +1076,16 @@ return [
             }
 
             $this->db->execute(
-                "INSERT INTO leads (name, phone, email, source, budget, city, notes, property_interest, status, assigned_to, created_by, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, NOW(), NOW())",
-                [$name, $phone, $email, $source, $budget > 0 ? $budget : null, $city, $notes, $propertyInterest, $userId, $userId]
+                "INSERT INTO leads (name, phone, email, source, budget, city, notes, property_interest, location_preference, colony_id, status, assigned_to, created_by, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, NOW(), NOW())",
+                [$name, $phone, $email, $source, $budget > 0 ? $budget : null, $city, $notes, $propertyInterest, $locationPreference, $colonyId, $userId, $userId]
             );
             $leadId = $this->db->lastInsertId();
+
+            // Gamification: award creator for the new lead (best-effort).
+            try {
+                (new \App\Services\GamificationService())->awardPoints((int)$userId, 'lead_created', 'Lead #' . $leadId);
+            } catch (\Throwable $e) { error_log('Agent storeLeadForm gamification: ' . $e->getMessage()); }
 
             $this->db->execute(
                 "INSERT INTO lead_activities (lead_id, activity_type, description, created_by, created_at)
