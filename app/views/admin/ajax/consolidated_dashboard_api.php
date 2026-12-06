@@ -241,9 +241,8 @@ function getUsersData($db)
     $params = $search ? ['search' => "%$search%"] : [];
 
     $sql = "SELECT u.id as id, u.name as name, u.email as email, u.role as role,
-                   COALESCE(a.status, 'active') as status, u.created_at as created_at
+                   u.status as status, u.created_at as created_at
             FROM users u
-            LEFT JOIN users a ON u.id = a.user_id
             $where
             ORDER BY u.created_at DESC
             LIMIT $limit OFFSET $offset";
