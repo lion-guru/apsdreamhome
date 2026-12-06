@@ -52,7 +52,7 @@ class ApiAuthService
                  WHERE token = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . "
                  LIMIT 1"
             );
-            $params = [$accessToken];
+            $params = [hash('sha256', $accessToken)];
             if ($tid > 1) $params[] = $tid;
             $stmt->execute($params);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -66,7 +66,7 @@ class ApiAuthService
             }
 
             // A refresh token must be supplied and must match.
-            if ($refreshToken === '' || !hash_equals((string)$row['token'], $refreshToken)) {
+            if ($refreshToken === '' || !hash_equals((string)$row['token'], hash('sha256', $refreshToken))) {
                 return ['success' => false, 'message' => 'Invalid refresh token'];
             }
 
@@ -80,7 +80,7 @@ class ApiAuthService
                 "INSERT INTO api_tokens (user_id, token, expires_at, created_at" . ($tid > 1 ? ", tenant_id" : "") . ")
                  VALUES (?, ?, ?, NOW()" . ($tid > 1 ? ", ?" : "") . ")"
             );
-            $insParams = [(int)$row['user_id'], $newToken, $expiresAt];
+            $insParams = [(int)$row['user_id'], hash('sha256', $newToken), $expiresAt];
             if ($tid > 1) $insParams[] = $tid;
             $ins->execute($insParams);
 
@@ -117,7 +117,7 @@ class ApiAuthService
             $stmt->execute($params);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if (!$user || !Security::verifyPassword($password, $user['password'])) {
+            if (!$user || ($user['status'] ?? 'active') !== 'active' || !Security::verifyPassword($password, $user['password'])) {
                 return ['success' => false, 'message' => 'Invalid credentials'];
             }
 
@@ -129,7 +129,7 @@ class ApiAuthService
                 "INSERT INTO api_tokens (user_id, token, expires_at, created_at" . ($tid > 1 ? ", tenant_id" : "") . ")
                  VALUES (?, ?, ?, NOW()" . ($tid > 1 ? ", ?" : "") . ")"
             );
-            $apiParams = [$user['id'], $token, $expiresAt];
+            $apiParams = [$user['id'], hash('sha256', $token), $expiresAt];
             if ($tid > 1) $apiParams[] = $tid;
             $stmt->execute($apiParams);
 
