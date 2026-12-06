@@ -30,6 +30,7 @@ The project grew for months. Old documents were not deleted — they are point-i
 | `docs/SECURITY.md` | Header says "Last updated 2026-06-05" | Treat its controls as verified current; use `docs/ai-team/SECURITY.md` instead |
 | `docs/API_DOCUMENTATION.md`, `docs/UNIFIED_API_MASTER_DOCUMENTATION.md` | Older/partial API views alongside `docs/API.md` | Assume they contradict `docs/API.md` without checking routes |
 | `docs/legal/` drafts vs `pages` / `legal_pages` CMS rows | Drafts not approved; two CMS stores exist | Publish or overwrite live legal text |
+| `app/views/properties/detail.php:357` "RERA Registered" audit flag | Verified FALSE POSITIVE 2026-12-05 (task A28): badge gated at `:353` (`!empty($property['rera_number'])` and not `PENDING`-prefixed), value escaped at `:358` — conditional display of a stored value, not a blanket claim. Do NOT remove the badge as a fabricated claim; stored-value data quality stays legal-desk territory (OWNER_DECISION_TRACKER row 3) | Treat content-claims needle hits as findings without reading the gate first |
 
 ## Scripts (hundreds under `scripts/`)
 - **Safe, read-only:** `local_offload.php`, `verify_agents_log.php`, `scan_*`, `audit_*`, `health_check.php`, `*_probe.php` (verify a specific script before running).

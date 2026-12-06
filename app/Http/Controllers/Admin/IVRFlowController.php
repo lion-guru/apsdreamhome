@@ -24,7 +24,8 @@ class IVRFlowController extends AdminController
             $flows = $this->db->fetchAll("
                 SELECT f.*, 
                     (SELECT COUNT(*) FROM ivr_flow_steps WHERE flow_id = f.id) as step_count,
-                    (SELECT COUNT(*) FROM ai_call_sessions WHERE ivr_flow_id = f.id) as call_count
+                    /* ai_call_sessions has no ivr_flow_id: report 0, don't fabricate */
+                    (SELECT 0) as call_count
                 FROM ivr_flows f
                 ORDER BY f.created_at DESC
             ");

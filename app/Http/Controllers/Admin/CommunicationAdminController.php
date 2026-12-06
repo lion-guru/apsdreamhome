@@ -33,7 +33,7 @@ class CommunicationAdminController extends AdminController
                 'outbound_today' => (int)($db->query("SELECT COUNT(*) FROM communication_logs WHERE direction='outbound' AND DATE(created_at)=CURDATE()")->fetchColumn() ?? 0),
                 'leads_created_today' => (int)($db->query("SELECT COUNT(*) FROM leads WHERE DATE(created_at)=CURDATE() AND source IN ('whatsapp_inbound','telegram_inbound','sms_inbound')")->fetchColumn() ?? 0),
                 'automated_messages' => (int)($db->query("SELECT COUNT(*) FROM automated_messages_log WHERE DATE(sent_at)=CURDATE()")->fetchColumn() ?? 0),
-                'newsletter_subscribers' => (int)($db->query("SELECT COUNT(*) FROM newsletter_subscribers WHERE status='active'")->fetchColumn() ?? 0),
+                'newsletter_subscribers' => (int)($db->query("SELECT COUNT(*) FROM newsletter_subscribers WHERE is_active = 1")->fetchColumn() ?? 0),
             ];
         } catch (\Throwable $e) {
             $stats = ['total_logs' => 0, 'inbound_today' => 0, 'outbound_today' => 0, 'leads_created_today' => 0, 'automated_messages' => 0, 'newsletter_subscribers' => 0];
