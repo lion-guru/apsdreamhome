@@ -48,10 +48,11 @@ Kept despite zero production references (audit still lists them):
   it nightly is owner territory).
 - **`RoyaltyService`** — referenced by `tests/Unit/Services/SalaryAndRoyaltyTest.php`;
   production royalty runs via the separate `MlmRoyaltyService`.
-- **`EmailTemplateManager`** — dead class *inside* live
-  `app/Services/Communication/TemplateService.php` (sibling `TemplateService`
-  is used by EmailService/LoginNotificationService/EmailTemplateController).
-  Do not archive the file; remove the class only with baseline cleanup.
+- **`EmailTemplateManager`** — was a dead class *inside* live
+  `app/Services/Communication/TemplateService.php` next to the used sibling
+  `TemplateService`. Removed 2026-12-06 (240 lines incl. the inert
+  `container()` top-level-return guard); sibling verified live. Recoverable
+  from git history.
 
 Archived to `_archive/dead_services/` as pure renames after grep showed no
 live callers (only syntax/service checklist strings or docs, entries removed):
