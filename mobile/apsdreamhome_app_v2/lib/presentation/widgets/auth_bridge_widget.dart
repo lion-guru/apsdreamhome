@@ -26,16 +26,20 @@ class _AuthBridgeWidgetState extends ConsumerState<AuthBridgeWidget> {
       if (user != null) {
         AuthBridge.instance.currentUser.value = user;
       }
-
-      ref.listen<User?>(authProvider, (previous, next) {
-        if (AuthBridge.instance.currentUser.value == null && next != null) {
-          return;
-        }
-        AuthBridge.instance.currentUser.value = next;
-      });
     });
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    // ref.listen is only legal during build (Riverpod). Registering it in
+    // initState/post-frame threw a scheduler assertion on every cold start
+    // (found via emulator E2E logcat) and the listener never attached.
+    ref.listen<User?>(authProvider, (previous, next) {
+      if (AuthBridge.instance.currentUser.value == null && next != null) {
+        return;
+      }
+      AuthBridge.instance.currentUser.value = next;
+    });
+    return widget.child;
+  }
 }

@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -21,10 +21,13 @@ import io.flutter.plugin.common.MethodChannel
  *   getInitialLink -> String?  (Dart pulls once on startup)
  *   onLink         -> event    (Dart handler fires on warm taps)
  */
-class MainActivity: FlutterActivity() {
+class MainActivity: FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // S453: opt into edge-to-edge insets. The launch theme is no longer
         // fullscreen, so the app no longer claims the entire display on launch.
+        // FlutterFragmentActivity (not FlutterActivity) is required: it extends
+        // ComponentActivity, which enableEdgeToEdge() needs — casting a plain
+        // FlutterActivity crashes on launch (ClassCastException, found in E2E).
         (this as ComponentActivity).enableEdgeToEdge()
         super.onCreate(savedInstanceState)
     }
