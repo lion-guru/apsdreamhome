@@ -14,9 +14,10 @@ ob_start();
             <p class="text-muted mb-0">Automated lead nurturing email sequences</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= BASE_URL ?>/admin/drip-campaigns/process" class="btn btn-outline-info" data-aps-confirm="Process pending emails now?">
-                <i class="fas fa-cogs me-1"></i> Process Queue
-            </a>
+            <form method="POST" action="<?= BASE_URL ?>/admin/drip-campaigns/process" class="d-inline" data-aps-confirm="Process pending emails now?">
+                <?= \App\Helpers\SecurityHelper::csrfField() ?>
+                <button type="submit" class="btn btn-outline-info"><i class="fas fa-cogs me-1"></i> Process Queue</button>
+            </form>
             <a href="<?= BASE_URL ?>/admin/drip-campaigns/create" class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i> New Campaign
             </a>

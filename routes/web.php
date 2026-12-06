@@ -798,7 +798,7 @@ $router->get('/admin/drip-campaigns', 'App\\Http\\Controllers\\Admin\\DripCampai
 $router->get('/admin/drip-campaigns/create', 'App\\Http\\Controllers\\Admin\\DripCampaignController@create');
 $router->post('/admin/drip-campaigns/store', 'App\\Http\\Controllers\\Admin\\DripCampaignController@store');
 $router->get('/admin/drip-campaigns/show/{id}', 'App\\Http\\Controllers\\Admin\\DripCampaignController@show');
-$router->get('/admin/drip-campaigns/process', 'App\\Http\\Controllers\\Admin\\DripCampaignController@process');
+$router->post('/admin/drip-campaigns/process', 'App\\Http\\Controllers\\Admin\\DripCampaignController@process');
 $router->post('/admin/drip-campaigns/toggle', 'App\\Http\\Controllers\\Admin\\DripCampaignController@toggle');
 $router->post('/admin/drip-campaigns/delete', 'App\\Http\\Controllers\\Admin\\DripCampaignController@delete');
 
@@ -830,7 +830,7 @@ $router->get('/admin/auctions/start/{id}', 'App\\Http\\Controllers\\Admin\\Aucti
 $router->get('/admin/auctions/end/{id}', 'App\\Http\\Controllers\\Admin\\AuctionController@end');
 $router->post('/admin/auctions/cancel', 'App\\Http\\Controllers\\Admin\\AuctionController@cancel');
 $router->post('/admin/auctions/delete/{id}', 'App\\Http\\Controllers\\Admin\\AuctionController@delete');
-$router->get('/admin/auctions/process-ending', 'App\\Http\\Controllers\\Admin\\AuctionController@processEnding');
+$router->post('/admin/auctions/process-ending', 'App\\Http\\Controllers\\Admin\\AuctionController@processEnding');
 
 $router->get('/auctions', 'App\\Http\\Controllers\\Front\\AuctionController@index');
 $router->get('/auctions/{id}', 'App\\Http\\Controllers\\Front\\AuctionController@show');

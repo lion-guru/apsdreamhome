@@ -14,9 +14,10 @@ ob_start();
             <p class="text-muted mb-0">Manage live and scheduled property auctions</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= BASE_URL ?>/admin/auctions/process-ending" class="btn btn-outline-info" data-aps-confirm="End all expired auctions now?">
-                <i class="fas fa-cogs me-1"></i> Process Ending
-            </a>
+            <form method="POST" action="<?= BASE_URL ?>/admin/auctions/process-ending" class="d-inline" data-aps-confirm="End all expired auctions now?">
+                <?= \App\Helpers\SecurityHelper::csrfField() ?>
+                <button type="submit" class="btn btn-outline-info"><i class="fas fa-cogs me-1"></i> Process Ending</button>
+            </form>
             <a href="<?= BASE_URL ?>/admin/auctions/create" class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i> Create Auction
             </a>
