@@ -26,8 +26,8 @@
                         
                         <div class="mb-3">
                             <label class="form-label">API Key Value *</label>
-                            <input aria-label="Key value" type="text" name="key_value" class="form-control" value="<?= htmlspecialchars($api_key['key_value'] ?? '') ?>" required>
-                            <small class="text-muted">Current value shown. Enter new value to update.</small>
+                            <input aria-label="Key value" type="password" name="key_value" class="form-control" value="" placeholder="<?= !empty($api_key['key_value']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$api_key['key_value'], -4)) . ' — leave blank to keep' : 'Enter key value' ?>">
+                            <small class="text-muted">Stored value is never shown. Leave blank to keep it; rotation is done by delete + recreate.</small>
                         </div>
 
                         <div class="row">

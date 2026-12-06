@@ -116,7 +116,7 @@ $extraHead .= '<style>
                                 </td>
                                 <td>
                                     <span class="key-value">
-                                        <?= substr(htmlspecialchars($key['key_value'] ?? ''), 0, 20) . '...' ?>
+                                        <?php $kv = (string)($key['key_value'] ?? ''); echo htmlspecialchars($kv !== '' ? '••••' . substr($kv, -4) : ''); ?>
                                     </span>
                                 </td>
                                 <td>

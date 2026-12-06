@@ -62,7 +62,7 @@ $engine_status = $engine_status ?? [];
                             <span class="engine-status <?= !empty($engine_status['groq']['available']) ? 'active' : 'inactive' ?>"></span>
                             <label class="api-label mb-0">Groq API Key <span class="free-badge">FREE</span></label>
                         </div>
-                        <input aria-label="Groq api key" type="password" name="groq_api_key" class="api-input" value="<?= htmlspecialchars($settings['groq_api_key'] ?? '') ?>" placeholder="gsk_...">
+                        <input aria-label="Groq api key" type="password" name="groq_api_key" class="api-input" value="" placeholder="<?= !empty($settings['groq_api_key']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['groq_api_key'], -4)) . ' — leave blank to keep' : 'gsk_...' ?>">
                         <div class="api-hint">Free: 30 RPM. <a href="https://console.groq.com/keys" target="_blank">Get key →</a> Fastest inference (~500 tok/s)</div>
                         <button type="button" class="btn btn-sm btn-outline-primary test-provider-btn" data-provider="groq" data-endpoint="/admin/ai_settings/test_provider"><i class="fas fa-bolt me-1"></i>Test Connection</button>
                     </div>
@@ -73,7 +73,7 @@ $engine_status = $engine_status ?? [];
                             <span class="engine-status <?= !empty($engine_status['openrouter']['available']) ? 'active' : 'inactive' ?>"></span>
                             <label class="api-label mb-0">OpenRouter API Key <span class="free-badge">FREE</span></label>
                         </div>
-                        <input aria-label="Openrouter api key" type="password" name="openrouter_api_key" class="api-input" value="<?= htmlspecialchars($settings['openrouter_api_key'] ?? '') ?>" placeholder="sk-or-...">
+                        <input aria-label="Openrouter api key" type="password" name="openrouter_api_key" class="api-input" value="" placeholder="<?= !empty($settings['openrouter_api_key']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['openrouter_api_key'], -4)) . ' — leave blank to keep' : 'sk-or-...' ?>">
                         <div class="api-hint">Free models: Llama 3, Mistral, Gemma. <a href="https://openrouter.ai/keys" target="_blank">Get key →</a></div>
                         <button type="button" class="btn btn-sm btn-outline-primary test-provider-btn" data-provider="openrouter" data-endpoint="/admin/ai_settings/test_provider"><i class="fas fa-bolt me-1"></i>Test</button>
                     </div>
@@ -84,7 +84,7 @@ $engine_status = $engine_status ?? [];
                             <span class="engine-status <?= !empty($engine_status['gemini']['available']) ? 'active' : 'inactive' ?>"></span>
                             <label class="api-label mb-0">Google Gemini API Key <span class="free-badge">FREE</span></label>
                         </div>
-                        <input aria-label="Gemini api key" type="password" name="gemini_api_key" class="api-input" value="<?= htmlspecialchars($settings['api_key'] ?? '') ?>" placeholder="AIza...">
+                        <input aria-label="Gemini api key" type="password" name="gemini_api_key" class="api-input" value="" placeholder="<?= !empty($settings['api_key']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$settings['api_key'], -4)) . ' — leave blank to keep' : 'AIza...' ?>">
                         <div class="api-hint">Free: 15 RPM, 1M tokens/day. <a href="https://aistudio.google.com/apikey" target="_blank">Get key →</a></div>
                         <button type="button" class="btn btn-sm btn-outline-primary test-provider-btn" data-provider="gemini" data-endpoint="/admin/ai_settings/test_provider"><i class="fas fa-bolt me-1"></i>Test</button>
                     </div>
@@ -95,7 +95,7 @@ $engine_status = $engine_status ?? [];
                             <span class="engine-status <?= !empty($engine_status['hf']['available'] ?? true) ? 'active' : 'inactive' ?>"></span>
                             <label class="api-label mb-0">Hugging Face API Key (RAG Embeddings) <span class="free-badge">FREE</span></label>
                         </div>
-                        <input aria-label="HF api key" type="password" name="hf_api_key" class="api-input" value="<?= htmlspecialchars($config['hf_api_key'] ?? '') ?>" placeholder="hf_...">
+                        <input aria-label="HF api key" type="password" name="hf_api_key" class="api-input" value="" placeholder="<?= !empty($config['hf_api_key']) ? 'Saved: ••••' . htmlspecialchars(substr((string)$config['hf_api_key'], -4)) . ' — leave blank to keep' : 'hf_...' ?>">
                         <div class="api-hint">Real 384-dim embeddings for RAG (sentence-transformers/all-MiniLM-L6-v2). <a href="https://huggingface.co/settings/tokens" target="_blank">Get key →</a></div>
                         <button type="button" class="btn btn-sm btn-outline-primary test-provider-btn" data-provider="hf" data-endpoint="/admin/ai_settings/test_provider"><i class="fas fa-bolt me-1"></i>Test</button>
                     </div>

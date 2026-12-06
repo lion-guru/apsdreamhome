@@ -45,7 +45,7 @@ ob_start();
             </div>
           </div>
           <div class="col-md-6 text-muted">
-            <small><strong>API Key:</strong> <code><?= htmlspecialchars($key['api_key'] ?? '') ?></code></small><br>
+            <small><strong>API Key:</strong> <code><?= htmlspecialchars('••••' . substr((string)($key['key_value'] ?? ''), -4)) ?></code></small><br>
             <small><strong>Status:</strong> <?= !empty($key['is_active']) ? '<span class="text-success">Active</span>' : '<span class="text-danger">Revoked</span>' ?></small><br>
             <small><strong>Expires:</strong> <?= $key['expires_at'] ? date('M j, Y', strtotime($key['expires_at'])) : 'Never' ?></small>
           </div>

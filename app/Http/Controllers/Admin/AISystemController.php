@@ -310,12 +310,16 @@ class AISystemController extends AdminController
             $geminiKey = trim($_POST['gemini_api_key'] ?? '');
 
             if (!empty($settings['id'])) {
-                $db->prepare("UPDATE ai_settings SET groq_api_key=?, openrouter_api_key=?, ollama_url=?, ollama_model=?, updated_at=NOW() WHERE id=?")
-                    ->execute([$groqKey, $openrouterKey, $ollamaUrl, $ollamaModel, $settings['id']]);
-            }
-            // Also store gemini key in api_key column
-            if (!empty($settings['id'])) {
-                $db->prepare("UPDATE ai_settings SET api_key=? WHERE id=?")->execute([$geminiKey, $settings['id']]);
+                // Blank key fields keep the stored secret (the form never
+                // pre-fills key values); only update keys when provided.
+                $sets = ['ollama_url = ?', 'ollama_model = ?'];
+                $params = [$ollamaUrl, $ollamaModel];
+                if ($groqKey !== '') { $sets[] = 'groq_api_key = ?'; $params[] = $groqKey; }
+                if ($openrouterKey !== '') { $sets[] = 'openrouter_api_key = ?'; $params[] = $openrouterKey; }
+                if ($geminiKey !== '') { $sets[] = 'api_key = ?'; $params[] = $geminiKey; }
+                $sets[] = 'updated_at = NOW()';
+                $params[] = $settings['id'];
+                $db->prepare("UPDATE ai_settings SET " . implode(', ', $sets) . " WHERE id = ?")->execute($params);
             }
 
             $this->setFlash('success', 'AI API settings updated');
