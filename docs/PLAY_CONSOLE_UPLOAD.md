@@ -91,3 +91,52 @@ That makes the copied key useless to anyone but this app. Cannot be done from he
 ## What to send back here if stuck
 - The exact Play error text (it almost always names the problem).
 - Which host/path the live site serves (`https://<host>/apsdreamhome/`) — then the manifest patch + `assetlinks.json` can be written for you in one shot.
+
+## 6. Tester network prerequisites (added 2026-12-06)
+
+Release builds of both apps default to the production API
+(`https://apsdreamhome.com`, via `API_BASE_URL` dart-define with a production
+default in `AppConstants.baseUrl`). **Testers on any network — office WiFi,
+home WiFi, or mobile data, in any city — can use the Play-installed app; they
+do NOT need to be on the developer's WiFi/LAN.** LAN/emulator addresses
+(`10.0.2.2`, `192.168.x.x`, `localhost`) are only ever baked into **dev**
+builds via `--dart-define=API_BASE_URL=...` and must never ship in a release
+build (the new-app line on the `production` branch previously hardcoded a
+developer LAN IP — fixed 2026-12-06 to the same env pattern).
+
+Current blocker is deployment, not app config: `apsdreamhome.com` is not yet
+deployed/reachable, so until the owner deploys (§4/§5), testers will see
+network/empty states. Interim options for pre-launch testing:
+
+1. **Sideload dev APK on the same LAN** — build with
+   `--dart-define=API_BASE_URL=http://<dev-PC-LAN-IP>/apsdreamhome`; tester
+   phone must be on the same WiFi and the dev PC/XAMPP must stay on.
+2. **Sideload dev APK via a public tunnel** — expose the dev server through
+   an HTTPS tunnel (ngrok/cloudflared), build with
+   `--dart-define=API_BASE_URL=https://<tunnel-host>`. Works from any network;
+   tunnel URL changes require a rebuild. Never upload a tunnel-URL build to
+   Play as a release.
+3. **Deploy, then Play-test normally (recommended)** — after §5 step 1 the
+   production-default build works for every tester everywhere.
+
+## 7. Single-app decision (2026-12-06)
+
+There is exactly **one** app line going forward: the mainline app on `main`
+(`mobile/apsdreamhome_app_v2`, applicationId `com.apsdreamhomes.mobileapp`,
+version line 1.2.x — next upload 1.2.13+16). All mobile work, fixes and
+releases happen there.
+
+The separate 2.0.0 rewrite that lived on the old `production` branch
+(`aps_dream_home`, frozen 2026-05-20, never released) was **removed from this
+repository on 2026-12-06**: branch and archive tag deleted locally and on the
+remote after exporting the full tree to
+`C:\Users\abhay\archive-aps-2.0.0-rewrite-2026-05-20` (outside this project;
+commit `a0d537881` incl. the env-based API-URL fix). It contained no unique
+screens (roughly half the mainline codebase) and its Firebase-centric stack
+does not match the PHP API backend, so nothing was merged from it. If anything
+is ever needed from it, re-import deliberately via review — do not resurrect
+a parallel release line.
+
+Rule to prevent recurrence: experiments belong on short-lived feature
+branches merged to `main` after review; release builds are cut only from
+`main`; version bumps only on `main`.
