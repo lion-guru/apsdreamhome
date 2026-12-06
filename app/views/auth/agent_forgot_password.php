@@ -5,7 +5,7 @@
                 <div class="card-body p-4">
                     <h4 class="text-center mb-4"><i class="fas fa-key me-2"></i>Agent Password Reset</h4>
                     <p class="text-muted text-center mb-4">Enter your email to receive a password reset link.</p>
-                    <form method="POST" action="<?= BASE_URL ?>/agent/forgot-password">
+                    <form method="POST" action="<?= BASE_URL ?>/forgot-password">
                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
                         <div class="mb-3">
                             <label class="form-label">Email Address</label>

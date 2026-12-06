@@ -13,7 +13,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-2">
             <li class="breadcrumb-item"><a href="<?= $base ?>/">Home</a></li>
-            <li class="breadcrumb-item"><a href="<?= $base ?>/tools/hub">Tools</a></li>
+            <li class="breadcrumb-item"><a href="<?= $base ?>/tools-hub">Tools</a></li>
             <li class="breadcrumb-item active" aria-current="page">Neighborhood Analysis</li>
         </ol>
     </nav>

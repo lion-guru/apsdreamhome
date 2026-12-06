@@ -1,7 +1,7 @@
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><?= htmlspecialchars($pageTitle ?? 'Marketing Dashboard') ?></h1>
-        <a href="<?= $base ?? BASE_URL ?>/marketing/campaigns" class="btn btn-primary btn-sm"><i class="fas fa-bullhorn me-1"></i>Campaigns</a>
+        <a href="<?= $base ?? BASE_URL ?>/admin/marketing-automation/campaigns" class="btn btn-primary btn-sm"><i class="fas fa-bullhorn me-1"></i>Campaigns</a>
     </div>
     <div class="row g-4 mb-4">
         <div class="col-md-3">

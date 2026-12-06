@@ -91,7 +91,7 @@ class AdminSchedulerController extends AdminController
             
             if (empty($name) || empty($command) || empty($schedule)) {
                 $_SESSION['error'] = 'Name, command and schedule are required';
-                redirect('/admin/scheduler/create');
+                redirect('/admin/scheduler/tasks/create');
                 exit;
             }
             
@@ -106,7 +106,7 @@ class AdminSchedulerController extends AdminController
                 redirect('/admin/scheduler');
             } else {
                 $_SESSION['error'] = $result['error'];
-                redirect('/admin/scheduler/create');
+                redirect('/admin/scheduler/tasks/create');
             }
             exit;
         }

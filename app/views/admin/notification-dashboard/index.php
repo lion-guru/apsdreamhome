@@ -79,7 +79,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                 <h1><i class="fas fa-bell me-2"></i>Notification Dashboard</h1>
                 <p>Monitor notification delivery across all channels</p>
             </div>
-            <a href="<?= $base ?>/admin/notifications/test" class="btn-test"><i class="fas fa-paper-plane me-1"></i>Send Test</a>
+            <a href="<?= $base ?>/admin/notification-management/send-test" class="btn-test"><i class="fas fa-paper-plane me-1"></i>Send Test</a>
         </div>
     </div>
     

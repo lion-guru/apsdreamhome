@@ -4,7 +4,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
                     <h4 class="text-center mb-4"><i class="fas fa-lock me-2"></i>Reset Password</h4>
-                    <form method="POST" action="<?= BASE_URL ?>/agent/reset-password">
+                    <form method="POST" action="<?= BASE_URL ?>/reset-password">
                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
                         <input type="hidden" name="token" value="<?= htmlspecialchars($_GET['token'] ?? '') ?>">
                         <div class="mb-3">

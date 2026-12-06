@@ -193,7 +193,7 @@ $statusColors = [
                         <div class="flex-grow-1">
                             <h6 class="mb-1 text-dark fw-bold">2. Pay Mandatory 25% Balance within 15 Days</h6>
                             <p class="text-muted small mb-2">Pay balance ₹<?= number_format($bal15) ?> within 15 calendar days from booking date to confirm allotment and avoid statutory cancellation.</p>
-                            <button class="btn btn-warning btn-sm text-dark fw-bold" onclick="window.location.href='<?= BASE_URL ?>/payments'">
+                            <button class="btn btn-warning btn-sm text-dark fw-bold" onclick="window.location.href='<?= BASE_URL ?>/user/payments'">
                                 <i class="fas fa-rupee-sign me-1"></i>Pay 25% Balance (&#8377;<?= number_format($bal15) ?>)
                             </button>
                         </div>

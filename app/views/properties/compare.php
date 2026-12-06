@@ -48,9 +48,9 @@
                                             <td><?= $session['property_count'] ?> properties</td>
                                             <td><?= date('M d, Y', strtotime($session['created_at'])) ?></td>
                                             <td>
-                                                <a href="<?= BASE_URL ?>/compare/load/<?= $session['id'] ?>" class="btn btn-sm btn-outline-primary">
+                                                <span class="btn btn-sm btn-outline-primary disabled" title="Saved comparison loading is not available yet">
                                                     <i class="fas fa-eye"></i> View
-                                                </a>
+                                                </span>
                                                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteSession(<?= $session['id'] ?>)">
                                                     <i class="fas fa-trash"></i>
                                                 </button>

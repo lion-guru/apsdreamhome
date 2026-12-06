@@ -151,7 +151,7 @@ function updateStatus(id, status) {
     document.getElementById('notesInput').value = prompt('Admin notes (optional):') || '';
     });
     var form = document.getElementById('statusForm');
-    form.action = '<?= BASE_URL ?>/admin/mlm/withdrawals/update-status/' + id;
+    form.action = '<?= BASE_URL ?>/admin/mlm-rewards/withdrawals/' + id + '/status;
     form.submit();
 }
 </script>

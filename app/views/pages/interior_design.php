@@ -127,7 +127,7 @@
                                 <div class="col-6"><label class="small text-muted">Material Grade</label><select aria-label="Cost material" class="form-select form-select-sm" id="costMaterial"><option value="local">Local</option><option value="mid" selected>Mid-Range</option><option value="imported">Imported</option></select></div>
                             </div>
                             <button class="btn btn-sm btn-primary" onclick="estimateCost()"><i class="fas fa-calculator me-1"></i>Estimate Cost</button>
-                            <button class="btn btn-sm btn-outline-primary ms-2" onclick="estimateCostAI()"><i class="fas fa-robot me-1"></i>AI Estimate</button>
+                            <button class="btn btn-sm btn-outline-primary ms-2" onclick="estimateCost()"><i class="fas fa-robot me-1"></i>AI Estimate</button>
                             <div id="costResult" class="d-none mt-3 p-3 bg-white rounded-2 border">
                                 <h6 class="mb-2">Cost Breakdown</h6>
                                 <div id="costBreakdown"></div>

@@ -8,7 +8,7 @@ $farmer_id = $farmer_id ?? ($farmer['id'] ?? 0);
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0"><i class="fas fa-cart-plus me-2 text-primary"></i>Record Land Purchase</h4>
-        <a href="<?= BASE_URL ?>/farmers_admin/<?= (int)$farmer_id ?>" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= BASE_URL ?>/farmers/<?= (int)$farmer_id ?>" class="btn btn-outline-secondary btn-sm">
             <i class="fas fa-arrow-left me-1"></i> Back to Farmer
         </a>
     </div>
@@ -72,7 +72,7 @@ $farmer_id = $farmer_id ?? ($farmer['id'] ?? 0);
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save me-1"></i> Save Purchase
                     </button>
-                    <a href="<?= BASE_URL ?>/farmers_admin/<?= (int)$farmer_id ?>" class="btn btn-outline-secondary">Cancel</a>
+                    <a href="<?= BASE_URL ?>/farmers/<?= (int)$farmer_id ?>" class="btn btn-outline-secondary">Cancel</a>
                 </div>
             </form>
         </div>

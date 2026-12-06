@@ -67,7 +67,7 @@ function filterByStatus(status) {
 }
 function deleteCampaign(id) {
     if (!confirm('Delete this campaign?')) return;
-    fetch('<?= $base ?? BASE_URL ?>/marketing/campaigns/delete', {
+    fetch('<?= $base ?? BASE_URL ?>/admin/marketing-campaigns/delete', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({id})

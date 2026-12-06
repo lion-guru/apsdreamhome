@@ -119,7 +119,7 @@ $departments = $departments ?? [];
                             <a href="<?= BASE_URL ?>/admin/work-distribution/<?= urlencode($deptCode) ?>" class="btn btn-outline-primary flex-fill">
                                 <i class="fas fa-eye me-1"></i> Manage
                             </a>
-                            <a href="<?= BASE_URL ?>/admin/work-distribution/<?= urlencode($deptCode) ?>/workload" class="btn btn-outline-secondary flex-fill">
+                            <a href="<?= BASE_URL ?>/admin/work-distribution/workload" class="btn btn-outline-secondary flex-fill">
                                 <i class="fas fa-chart-bar me-1"></i> Details
                             </a>
                         </div>

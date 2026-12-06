@@ -262,6 +262,7 @@ $router->post('/api/tools/estimate-value', function () {
 
 // MLM & AI Dashboard Routes
 $router->get('/mlm-dashboard', 'MLM\MLMDashboardController@dashboard');
+$router->get('/mlm', function () { header('Location: ' . BASE_URL . '/mlm-dashboard', true, 301); exit; });
 $router->get('/mlm/register', 'MLM\MLMDashboardController@register');
 $router->post('/mlm/register', 'MLM\MLMDashboardController@register');
 $router->get('/mlm/payouts', 'MLM\MLMDashboardController@payouts');
@@ -911,6 +912,7 @@ $router->get('/r/{code}', function ($code = '') {
 // ============================================================
 $router->get('/user/profile',            'App\\Http\\Controllers\\DashboardController@profile');
 $router->post('/user/profile',           'App\\Http\\Controllers\\DashboardController@updateProfile');
+$router->post('/user/social/unlink',     'App\\Http\\Controllers\\Front\\UserController@unlinkSocialAccount');
 $router->post('/user/claim-sponsor',     'App\\Http\\Controllers\\DashboardController@claimSponsor');
 $router->get('/user/favorites',          'App\\Http\\Controllers\\DashboardController@favorites');
 $router->post('/user/favorites/add',     'App\\Http\\Controllers\\DashboardController@addFavorite');
@@ -2202,9 +2204,11 @@ $router->get('/admin/locations/api/districts/{state_id}', 'App\Http\Controllers\
 $router->get('/admin/news', 'App\\Http\\Controllers\\Admin\\NewsController@index');
 $router->get('/admin/news/create', 'App\\Http\\Controllers\\Admin\\NewsController@create');
 $router->post('/admin/news', 'App\\Http\\Controllers\\Admin\\NewsController@store');
+$router->get('/admin/news/{id}', 'App\\Http\\Controllers\\Admin\\NewsController@show');
 $router->get('/admin/news/{id}/edit', 'App\\Http\\Controllers\\Admin\\NewsController@edit');
 $router->post('/admin/news/{id}/update', 'App\\Http\\Controllers\\Admin\\NewsController@update');
 $router->post('/admin/news/{id}/delete', 'App\\Http\\Controllers\\Admin\\NewsController@delete');
+$router->post('/admin/news/{id}/toggle-status', 'App\\Http\\Controllers\\Admin\\NewsController@toggleStatus');
 
 // Admin Blog Management
 $router->get('/admin/blog', 'App\\Http\\Controllers\\Admin\\BlogController@index');
@@ -2975,6 +2979,7 @@ $router->post('/admin/document-vault/categories', 'App\\Http\\Controllers\\Admin
 $router->get('/admin/document-vault/documents', 'App\\Http\\Controllers\\Admin\\DocumentVaultController@documents');
 $router->post('/admin/document-vault/upload', 'App\\Http\\Controllers\\Admin\\DocumentVaultController@upload');
 $router->get('/admin/document-vault/{id}', 'App\\Http\\Controllers\\Admin\\DocumentVaultController@show');
+$router->get('/admin/document-vault/{id}/download', 'App\\Http\\Controllers\\Admin\\DocumentVaultController@download');
 $router->post('/admin/document-vault/{id}/verify', 'App\\Http\\Controllers\\Admin\\DocumentVaultController@verify');
 $router->get('/admin/document-vault/requests', 'App\\Http\\Controllers\\Admin\\DocumentVaultController@requests');
 $router->post('/admin/document-vault/requests', 'App\\Http\\Controllers\\Admin\\DocumentVaultController@createRequest');
@@ -3663,7 +3668,9 @@ $router->get('/admin/loyalty/tier-benefits', 'App\\Http\\Controllers\\Admin\\Adm
 $router->get('/admin/scheduler', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@index');
 $router->get('/admin/scheduler/tasks/{id}', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@taskDetails');
 $router->get('/admin/scheduler/tasks/create', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@create');
+$router->post('/admin/scheduler/tasks/create', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@create');
 $router->get('/admin/scheduler/tasks/edit/{id}', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@edit');
+$router->post('/admin/scheduler/tasks/edit/{id}', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@edit');
 $router->post('/admin/scheduler/tasks/delete/{id}', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@delete');
 $router->post('/admin/scheduler/tasks/run/{id}', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@runTask');
 $router->get('/admin/scheduler/logs', 'App\\Http\\Controllers\\Admin\\AdminSchedulerController@logs');
@@ -3751,6 +3758,7 @@ $router->get('/admin/mlm-growth-reports/export', 'App\\Http\\Controllers\\Admin\
 $router->get('/admin/mlm-growth-reports/chart-data', 'App\\Http\\Controllers\\Admin\\Reports\\MLMGrowthReportController@apiChartData');
 
 $router->get('/admin/roi-calculator', 'App\\Http\\Controllers\\Admin\\Reports\\ROICalculatorController@index');
+$router->post('/admin/roi-calculator', 'App\\Http\\Controllers\\Admin\\Reports\\ROICalculatorController@index');
 $router->post('/admin/roi-calculator/calculate', 'App\\Http\\Controllers\\Admin\\Reports\\ROICalculatorController@apiCalculate');
 $router->get('/admin/roi-calculator/compare', 'App\\Http\\Controllers\\Admin\\Reports\\ROICalculatorController@compare');
 
@@ -4107,6 +4115,9 @@ $router->get('/admin/ivr-flows/{id}/edit', 'App\\Http\\Controllers\\Admin\\IVRFl
 $router->post('/admin/ivr-flows/{id}/update', 'App\\Http\\Controllers\\Admin\\IVRFlowController@update');
 $router->post('/admin/ivr-flows/{id}/delete', 'App\\Http\\Controllers\\Admin\\IVRFlowController@delete');
 $router->get('/admin/ivr-flows/{id}/steps', 'App\\Http\\Controllers\\Admin\\IVRFlowController@steps');
+$router->post('/admin/ivr-flows/{id}/steps/store', 'App\\Http\\Controllers\\Admin\\IVRFlowController@storeStep');
+$router->post('/admin/ivr-flows/steps/update', 'App\\Http\\Controllers\\Admin\\IVRFlowController@updateStep');
+$router->post('/admin/ivr-flows/steps/{id}/delete', 'App\\Http\\Controllers\\Admin\\IVRFlowController@deleteStep');
 
 // Voice Analytics (S347)
 $router->get('/admin/voice-analytics', 'App\\Http\\Controllers\\Admin\\VoiceAnalyticsController@index');

@@ -11,7 +11,7 @@ ob_start();
             <p class="text-muted mb-0">Visit #<?= $visit['id'] ?? 0 ?></p>
         </div>
         <div class="btn-group">
-            <a href="<?= BASE_URL ?>/admin/visits/edit/<?= $visit['id'] ?? 0 ?>" class="btn btn-primary btn-sm"><i class="fas fa-edit me-1"></i>Edit</a>
+            <a href="<?= BASE_URL ?>/admin/visits/<?= $visit['id'] ?? 0 ?>/edit" class="btn btn-primary btn-sm"><i class="fas fa-edit me-1"></i>Edit</a>
             <a href="<?= BASE_URL ?>/admin/visits" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
         </div>
     </div>

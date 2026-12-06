@@ -236,7 +236,7 @@ $completedCount = count($completedMeetings);
                                     </td>
                                     <td class="text-center">
                                         <div class="btn-group" role="group">
-                                            <a href="<?= BASE_URL ?>/admin/meetings/show/<?= $meeting['id'] ?>" 
+                                            <a href="<?= BASE_URL ?>/admin/meetings/<?= $meeting['id'] ?>" 
                                                 class="btn btn-sm btn-outline-primary" title="View Details">
                                                 <i class="fas fa-eye"></i>
                                             </a>

@@ -156,7 +156,7 @@ $employees = $employees ?? [];
                                 ?></span>
                             </td>
                             <td>
-                                <a href="<?= BASE_URL ?>/admin/onboarding/<?= $emp['id'] ?>" class="btn btn-sm btn-outline-primary">
+                                <a href="<?= BASE_URL ?>/admin/onboarding/assign/<?= $emp['id'] ?>" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-eye me-1"></i> View
                                 </a>
                             </td>

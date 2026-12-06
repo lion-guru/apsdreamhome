@@ -513,6 +513,34 @@ class NewsController extends AdminController
     }
 
     /**
+     * Toggle publish state (the show-page form posted here for years
+     * without a route or method).
+     */
+    public function toggleStatus($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $newsId = (int)$id;
+        try {
+            $stmt = $this->db->prepare("SELECT status FROM news WHERE id = ?");
+            $stmt->execute([$newsId]);
+            $row = $stmt->fetch();
+            if (!$row) {
+                $this->setFlash('error', 'News article not found');
+                return $this->redirect(BASE_URL . '/admin/news');
+            }
+            $newStatus = (($row['status'] ?? 'draft') === 'published') ? 'draft' : 'published';
+            $upd = $this->db->prepare("UPDATE news SET status = ?, updated_at = NOW() WHERE id = ?");
+            $upd->execute([$newStatus, $newsId]);
+            $this->setFlash('success', $newStatus === 'published' ? 'News article published' : 'News article unpublished');
+        } catch (\Throwable $e) {
+            $this->loggingService->error("News ToggleStatus error: " . $e->getMessage());
+            $this->setFlash('error', 'Failed to update news status');
+        }
+        return $this->redirect(BASE_URL . '/admin/news/' . $newsId);
+    }
+
+    /**
      * News categories management
      */
     public function categories()

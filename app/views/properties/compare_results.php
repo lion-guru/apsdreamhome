@@ -15,7 +15,7 @@
                         <i class="fas fa-share-alt me-2"></i>Share
                     </button>
                     <?php if (isset($_SESSION['user_id'])): ?>
-                    <button type="button" class="btn btn-primary" onclick="saveComparison()">
+                    <button type="button" class="btn btn-primary" disabled title="Saving comparisons is not available yet">
                         <i class="fas fa-save me-2"></i>Save
                     </button>
                     <?php endif; ?>

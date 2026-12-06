@@ -15,7 +15,7 @@ $page_title = $page_title ?? 'Referral Leaderboard';
 <div class="container py-5">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h3 class="mb-0"><i class="fas fa-trophy me-2 text-warning"></i>Referral Leaderboard</h3>
-        <a href="<?= $base ?>/user/referrals" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back to Referrals</a>
+        <a href="<?= $base ?>/user/referrals/leaderboard" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back to Referrals</a>
     </div>
 
     <!-- My Rank Card -->
@@ -46,7 +46,7 @@ $page_title = $page_title ?? 'Referral Leaderboard';
                             <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
                             <h4 class="text-muted">Not ranked yet</h4>
                             <p class="text-muted">Make your first referral to enter the leaderboard</p>
-                            <a href="<?= $base ?>/user/referrals" class="btn btn-primary mt-2">Share Your Code</a>
+                            <a href="<?= $base ?>/user/referrals/leaderboard" class="btn btn-primary mt-2">Share Your Code</a>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -187,7 +187,7 @@ $page_title = $page_title ?? 'Referral Leaderboard';
     </div>
 
     <div class="text-center mt-4">
-        <a href="<?= $base ?>/user/referrals" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back to Referrals Dashboard</a>
+        <a href="<?= $base ?>/user/referrals/leaderboard" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back to Referrals Dashboard</a>
     </div>
 </div>
 

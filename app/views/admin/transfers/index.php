@@ -21,9 +21,9 @@ $current_status = $current_status ?? 'all';
             <a href="<?= $base ?>/admin/plots" class="btn btn-outline-secondary btn-sm">
                 <i class="fas fa-th-large me-1"></i>All Plots
             </a>
-            <a href="<?= $base ?>/admin/sales/registry-packet" class="btn btn-outline-primary btn-sm">
+            <span class="btn btn-outline-primary btn-sm disabled" title="Registry packets are generated per booking from the booking page">
                 <i class="fas fa-folder me-1"></i>Registry Packets
-            </a>
+            </span>
         </div>
     </div>
 

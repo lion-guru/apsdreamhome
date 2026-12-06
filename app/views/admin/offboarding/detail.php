@@ -348,13 +348,8 @@ function editItemNotes(itemId) {
 }
 
 function cancelEncashment(id) {
-    if (!confirm('Are you sure you want to cancel this request?')) return;
-    fetch('<?= BASE_URL ?>/employee/self-service/encashment/cancel/' + id, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'csrf_token=' + encodeURIComponent('<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>')
-    })
-    .then(r => r.json())
-    .then(data => { if (data.success) location.reload(); else alert(data.message || 'Failed'); });
+    // No cancel endpoint exists for leave encashment yet (no caller
+    // buttons either) — fail honestly instead of POSTing to a 404.
+    alert('Cancelling encashment requests is not available yet.');
 }
 </script>

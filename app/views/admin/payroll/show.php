@@ -91,7 +91,7 @@ $items = $items ?? [];
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-semibold"><i class="fas fa-list me-2"></i>Payroll Items (<?= count($items) ?>)</h5>
             <?php if ($run['status'] === 'approved'): ?>
-                <a href="<?= BASE_URL ?>/admin/payroll/<?= $run['id'] ?>/export" class="btn btn-sm btn-outline-primary"><i class="fas fa-download me-1"></i> Export CSV</a>
+                <a href="<?= BASE_URL ?>/admin/payroll/payslip/<?= $run['id'] ?>/pdf" class="btn btn-sm btn-outline-primary"><i class="fas fa-download me-1"></i> Export PDF</a>
             <?php endif; ?>
         </div>
         <div class="card-body p-0">

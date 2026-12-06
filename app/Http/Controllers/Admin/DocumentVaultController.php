@@ -126,6 +126,47 @@ class DocumentVaultController extends AdminController
         ]);
     }
 
+    /**
+     * Download the stored file for a vault document. The vault views
+     * linked here for years but no route/method existed; documents.url
+     * holds a web-relative path (e.g. /uploads/documents/doc_1.pdf).
+     */
+    public function download($id)
+    {
+        $this->requireAdmin();
+        $doc = $this->service->getDocument((int)$id);
+        $url = trim((string)($doc['url'] ?? ''));
+        if (!$doc || $url === '') {
+            $this->setFlash('error', 'Document file is not available');
+            $this->redirect(BASE_URL . '/admin/document-vault/documents');
+            return;
+        }
+        if (preg_match('#^https?://#i', $url)) {
+            header('Location: ' . $url);
+            exit;
+        }
+        $path = null;
+        foreach ([APP_ROOT . '/' . ltrim($url, '/'), APP_ROOT . '/public/' . ltrim($url, '/')] as $candidate) {
+            $real = realpath($candidate);
+            if ($real && is_file($real)) {
+                $path = $real;
+                break;
+            }
+        }
+        $root = realpath(APP_ROOT);
+        if ($path === null || $root === false || !str_starts_with($path, $root)) {
+            $this->setFlash('error', 'Document file is missing on the server');
+            $this->redirect(BASE_URL . '/admin/document-vault/' . (int)$id);
+            return;
+        }
+        $mime = mime_content_type($path) ?: 'application/octet-stream';
+        header('Content-Type: ' . $mime);
+        header('Content-Disposition: attachment; filename="' . basename($path) . '"');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+        exit;
+    }
+
     public function verify($id)
     {
         $this->requireAdmin();

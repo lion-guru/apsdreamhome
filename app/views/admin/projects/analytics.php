@@ -7,7 +7,7 @@
                 <ul class="breadcrumb">
                     <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/dashboard">Dashboard</a></li>
                     <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/projects">Projects</a></li>
-                    <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/projects/show/<?= $project['id'] ?? 0 ?>"><?= $project['name'] ?? 'Project' ?></a></li>
+                    <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/projects/manage/show/<?= $project['id'] ?? 0 ?>"><?= $project['name'] ?? 'Project' ?></a></li>
                     <li class="breadcrumb-item active">Analytics</li>
                 </ul>
             </div>

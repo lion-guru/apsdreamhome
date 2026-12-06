@@ -176,7 +176,7 @@ $stats = $stats ?? [];
                                     <?php elseif ($job['status'] === 'published'): ?>
                                         <a href="<?= BASE_URL ?>/admin/recruitment/<?= $job['id'] ?>/applications" class="btn btn-outline-info"><i class="fas fa-users"></i></a>
                                     <?php endif; ?>
-                                    <a href="<?= BASE_URL ?>/admin/recruitment/<?= $job['id'] ?>/delete" class="btn btn-outline-danger" onclick="return confirm('Delete this job?')"><i class="fas fa-trash"></i></a>
+                                    <span class="btn btn-outline-danger disabled" title="Job deletion is not available yet"><i class="fas fa-trash"></i></span>
                                 </div>
                             </td>
                         </tr>

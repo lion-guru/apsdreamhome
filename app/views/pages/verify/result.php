@@ -95,7 +95,7 @@ $id = $id ?? 0;
                                 <a href="<?= BASE_URL ?>/" class="btn btn-primary">
                                     <i class="fas fa-home me-2"></i>Back to Home
                                 </a>
-                                <a href="<?= BASE_URL ?>/verify/document/<?= $type ?>/<?= $id ?>" class="btn btn-outline-secondary">
+                                <a href="<?= BASE_URL ?>/verify/<?= $type ?>/<?= $id ?>" class="btn btn-outline-secondary">
                                     <i class="fas fa-sync me-1"></i>Re-verify
                                 </a>
                             </div>

@@ -127,7 +127,7 @@ function viewResponse(responseId) {
     body.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i></div>';
     modal.show();
     
-    fetch('<?= BASE_URL ?>/admin/engagement/surveys/response/' + responseId)
+    fetch('<?= BASE_URL ?>/admin/engagement/surveys/responses/' + responseId)
         .then(r => r.json())
         .then(data => {
             if (data.success) {

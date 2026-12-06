@@ -14,7 +14,7 @@ $tasks = $tasks ?? [];
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">🔥 Task Scheduler</h1>
         <div>
-            <a href="<?= BASE_URL ?>/admin/scheduler/create" class="btn btn-primary me-2">
+            <a href="<?= BASE_URL ?>/admin/scheduler/tasks/create" class="btn btn-primary me-2">
                 <i class="fas fa-plus"></i> New Task
             </a>
             <a href="<?= BASE_URL ?>/admin/scheduler/health" class="btn btn-info me-2">
@@ -97,7 +97,7 @@ $tasks = $tasks ?? [];
                                 <i class="fas fa-clock fa-3x text-muted mb-3"></i>
                                 <h5 class="text-muted">No scheduled tasks</h5>
                                 <p class="text-muted mb-3">Create your first cron task to automate recurring operations like lead follow-ups, commission calculations, and report generation.</p>
-                                <a href="<?= BASE_URL ?>/admin/scheduler/create" class="btn btn-primary">
+                                <a href="<?= BASE_URL ?>/admin/scheduler/tasks/create" class="btn btn-primary">
                                     <i class="fas fa-plus me-1"></i> Create Task
                                 </a>
                             </td>

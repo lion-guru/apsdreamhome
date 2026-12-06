@@ -48,7 +48,7 @@
             </div>
 
             <div >
-                <a href="<?= $baseUrl ?>/payment/receipt" class="button">Download Receipt</a>
+                <span class="button" title="Receipt download is not available yet">Download Receipt</span>
                 <a href="<?= $baseUrl ?>/dashboard" class="button">View Dashboard</a>
             </div>
 

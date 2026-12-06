@@ -11,7 +11,7 @@ $booking_id = $booking_id ?? 0;
         <h4 class="mb-1"><i class="fas fa-check-double me-2"></i><?= htmlspecialchars($page_title ?? '') ?></h4>
         <span class="text-muted"><?= __('admin_eligibility_subtitle') ?></span>
     </div>
-    <a href="<?= BASE_URL ?>/admin/noc-registry/dashboard" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i><?= __('admin_back_to_dashboard') ?></a>
+    <a href="<?= BASE_URL ?>/admin/noc-registry" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i><?= __('admin_back_to_dashboard') ?></a>
 </div>
 
 <?php if (!empty($_SESSION['flash_success'])): ?>

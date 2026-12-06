@@ -25,7 +25,7 @@ $success = $success ?? '';
             <h6 class="m-0 font-weight-bold text-primary">Booking Details</h6>
         </div>
         <div class="card-body">
-            <form method="POST" action="<?= BASE_URL ?>/admin/mlm-realestate/create-booking/store">
+            <form method="POST" action="<?= BASE_URL ?>/admin/mlm-realestate/bookings/store">
                 <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
 
                 <div class="row mb-3">

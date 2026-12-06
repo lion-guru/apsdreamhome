@@ -201,7 +201,7 @@ $base = BASE_URL;
     <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
         // Fetch wallet balance
         <?php if ($isActivated): ?>
-        fetch('<?= $base ?>/api/wallet/balance')
+        fetch('<?= $base ?>/api/v2/mobile/wallet/balance')
             .then(r => r.json())
             .then(data => {
                 if (data.success) {

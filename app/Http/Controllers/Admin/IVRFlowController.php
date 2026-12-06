@@ -159,4 +159,72 @@ class IVRFlowController extends AdminController
         ];
         $this->render('admin/ivr_flows/steps');
     }
+
+    /**
+     * Step CRUD behind the steps-page modals (forms posted here for
+     * years without routes/methods; ivr_flow_steps already exists).
+     */
+    public function storeStep($flowId)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $flowId = (int)$flowId;
+        $type = $_POST['step_type'] ?? '';
+        if (!in_array($type, ['message', 'menu', 'transfer', 'voicemail', 'hangup'], true)) {
+            $this->setFlash('error', 'Invalid step type');
+            $this->redirect('/admin/ivr-flows/' . $flowId . '/steps');
+            return;
+        }
+        try {
+            $this->db->execute(
+                "INSERT INTO ivr_flow_steps (flow_id, step_order, step_type, config_json) VALUES (?, ?, ?, ?)",
+                [$flowId, max(1, (int)($_POST['step_order'] ?? 1)), $type, json_encode($_POST['config'] ?? [])]
+            );
+            $this->setFlash('success', 'Step added successfully');
+        } catch (\Throwable $e) {
+            $this->setFlash('error', 'Failed to add step: ' . $e->getMessage());
+        }
+        $this->redirect('/admin/ivr-flows/' . $flowId . '/steps');
+    }
+
+    public function updateStep()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $stepId = (int)($_POST['step_id'] ?? 0);
+        $type = $_POST['step_type'] ?? '';
+        if ($stepId <= 0 || !in_array($type, ['message', 'menu', 'transfer', 'voicemail', 'hangup'], true)) {
+            $this->setFlash('error', 'Invalid step data');
+            $this->redirect('/admin/ivr-flows');
+            return;
+        }
+        try {
+            $flowId = (int)($this->db->fetchColumn("SELECT flow_id FROM ivr_flow_steps WHERE id = ?", [$stepId]) ?: 0);
+            $this->db->execute(
+                "UPDATE ivr_flow_steps SET step_order = ?, step_type = ?, config_json = ?, updated_at = NOW() WHERE id = ?",
+                [max(1, (int)($_POST['step_order'] ?? 1)), $type, json_encode($_POST['config'] ?? []), $stepId]
+            );
+            $this->setFlash('success', 'Step updated successfully');
+            $this->redirect('/admin/ivr-flows/' . $flowId . '/steps');
+        } catch (\Throwable $e) {
+            $this->setFlash('error', 'Failed to update step: ' . $e->getMessage());
+            $this->redirect('/admin/ivr-flows');
+        }
+    }
+
+    public function deleteStep($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $stepId = (int)$id;
+        try {
+            $flowId = (int)($this->db->fetchColumn("SELECT flow_id FROM ivr_flow_steps WHERE id = ?", [$stepId]) ?: 0);
+            $this->db->execute("DELETE FROM ivr_flow_steps WHERE id = ?", [$stepId]);
+            $this->setFlash('success', 'Step deleted successfully');
+            $this->redirect($flowId > 0 ? '/admin/ivr-flows/' . $flowId . '/steps' : '/admin/ivr-flows');
+        } catch (\Throwable $e) {
+            $this->setFlash('error', 'Failed to delete step: ' . $e->getMessage());
+            $this->redirect('/admin/ivr-flows');
+        }
+    }
 }

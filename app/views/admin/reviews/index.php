@@ -178,7 +178,7 @@ ob_start();
                                     <i class="fas fa-quote-left fa-3x text-muted mb-3"></i>
                                     <h5 class="text-muted">No testimonials yet</h5>
                                     <p class="text-muted mb-3">Add customer testimonials to build trust and showcase your best property experiences.</p>
-                                    <a href="<?= BASE_URL ?>/admin/testimonials/create" class="btn btn-primary">
+                                    <a href="<?= BASE_URL ?>/admin/testimonials-new/create" class="btn btn-primary">
                                         <i class="fas fa-plus me-1"></i> Add Testimonial
                                     </a>
                                 </td>

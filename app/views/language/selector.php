@@ -23,7 +23,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <p class="text-muted mb-4">Select your preferred language for the APS Dream Home portal.</p>
                     <div class="d-grid gap-3">
                         <?php foreach ($supported_languages as $code => $info): ?>
-                            <a href="<?= $base ?>/language/switch/<?= $code ?>" 
+                            <a href="<?= $base ?>/language/set/<?= $code ?>" 
                                class="btn btn-lg py-3 d-flex align-items-center justify-content-between <?= $code === $current_language ? 'btn-primary' : 'btn-outline-secondary' ?>">
                                 <span class="fs-4"><?= $info['flag'] ?? '🌐' ?></span>
                                 <span class="fw-bold fs-5"><?= htmlspecialchars($info['native'] ?? $info['name'] ?? $code) ?> (<?= htmlspecialchars($info['name'] ?? $code) ?>)</span>

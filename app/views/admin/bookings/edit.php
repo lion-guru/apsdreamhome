@@ -181,9 +181,9 @@ $active_page = 'bookings';
                     <a href="<?= BASE_URL ?>/admin/bookings/<?= $booking['id'] ?>" class="btn btn-secondary ms-2">
                         <i class="fas fa-times"></i> Cancel
                     </a>
-                    <a href="<?= BASE_URL ?>/admin/bookings/<?= $booking['id'] ?>/print" class="btn btn-outline-primary ms-2" target="_blank">
+                    <span class="btn btn-outline-primary ms-2 disabled" title="Booking print is not available yet">
                         <i class="fas fa-print"></i> Print Booking
-                    </a>
+                    </span>
                 </div>
             </div>
         </form>

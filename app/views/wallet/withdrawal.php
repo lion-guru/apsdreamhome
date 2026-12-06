@@ -186,7 +186,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                             <?php else: ?>
                                 <div class="text-center py-3">
                                     <p class="text-muted mb-2">No bank accounts added</p>
-                                    <a href="<?= $base ?>/associate/wallet/bank-accounts" class="btn btn-primary btn-sm">
+                                    <a href="<?= $base ?>/wallet/bank-accounts" class="btn btn-primary btn-sm">
                                         <i class="fas fa-plus me-2"></i>Add Bank Account
                                     </a>
                                 </div>
