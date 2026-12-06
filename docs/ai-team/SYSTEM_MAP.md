@@ -59,6 +59,7 @@
 - `audit_duplicate_routes.php`: 139 identical-handler duplicates (harmless, last-registration-wins); review only if a route behaves oddly.
 - `scan_todos.php`: 2 code comments (`EmailService.php` undefined `$bodyHtml` note, `PayrollService.php` bank-file TODO) — informational.
 - Global `~/.config/opencode/opencode.jsonc` contains a plaintext Gemini `AQ...` key — known, not touched.
+- Live `settings` schema confirmed 2026-12-06 (SELECT-only `information_schema.COLUMNS` via `config/bootstrap.php`): columns `id, key, value, created_at, updated_at` — matches schema_current.sql:27448-27455; `tenant_id` absent, `setting_key` absent, `setting_value` absent. (Security H1 verdict: the key/value settings lookups without a tenant filter match the live schema; the pre-sweep `setting_key`/`setting_value` + `tenant_id` queries could not have worked.)
 
 ### Gate snapshot 2026-12-05 (read-only, docs-only run)
 `php scripts/local_offload.php --master --phpstan` — digest `2026-12-05 18:04:33` (83.5 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
