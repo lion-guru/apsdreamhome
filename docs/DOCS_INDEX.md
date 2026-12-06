@@ -23,6 +23,13 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | AI-team run log | [`ai-team/AUTONOMOUS_LOG.md`](ai-team/AUTONOMOUS_LOG.md) | Exists — compact one-line-per-run autonomous log (no session dumps) |
 | AI-team rules & gates | [`ai-team/RULES.md`](ai-team/RULES.md), [`ai-team/TESTING.md`](ai-team/TESTING.md) | Exists — auto-loaded rules and the ordered verification gates |
 | Owner-only decisions | [`OWNER_DECISION_TRACKER.md`](OWNER_DECISION_TRACKER.md) | Exists — decisions/approvals only the owner can make or execute |
+| Page-wise functional audit | [`PAGE_FUNCTIONAL_AUDIT.md`](PAGE_FUNCTIONAL_AUDIT.md), [`PHASE1_INVENTORY_AUDIT.md`](PHASE1_INVENTORY_AUDIT.md), [`PHASE3_FINANCE_AUDIT.md`](PHASE3_FINANCE_AUDIT.md) | Exists — execution plan + Phase 1 (Inventory & Projects, 28 pages) + Phase 3 (Finance & Collections, 26 pages) verdicts, 2026-12-05 |
+| `DEPLOYMENT.md` | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Exists — canonical deploy guide; Appendix F = manual, owner-gated production path (owner sends you here from `OWNER_DECISION_TRACKER.md` item 6 / `AGENTS.md` item 6); Appendix C = security checklist |
+| `OWNER_RUNBOOK.md` | [`OWNER_RUNBOOK.md`](OWNER_RUNBOOK.md) | Exists — owner one-pager; measured state as of 2026-12-02 (point-in-time, re-measure before quoting) |
+| `PLAY_CONSOLE_UPLOAD.md` | [`PLAY_CONSOLE_UPLOAD.md`](PLAY_CONSOLE_UPLOAD.md) | Exists — AAB upload runbook; local state verified 2026-11-28; owner steps marked |
+| `WINDOWS_TASK_SCHEDULER.md` | [`WINDOWS_TASK_SCHEDULER.md`](WINDOWS_TASK_SCHEDULER.md) | Exists — Windows Task Scheduler setup for `scripts/cron_salary_grants.php` (monthly, 1st) |
+| `MYSQL_REPAIR_RUNBOOK.md` | [`MYSQL_REPAIR_RUNBOOK.md`](MYSQL_REPAIR_RUNBOOK.md) | Exists — MySQL/MariaDB repair **record**, not current truth; its header claims repaired + verified 2026-11-17 → re-verify before relying on it |
+| `DEAD_VIEWS_REGISTER.md` | [`DEAD_VIEWS_REGISTER.md`](DEAD_VIEWS_REGISTER.md) | Exists — dead/orphan view audit; resolution 2026-12-05: 7 zero-reference views, 6 archived to `_archive/dead_views/`, 1 wired |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 

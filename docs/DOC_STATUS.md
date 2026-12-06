@@ -19,6 +19,7 @@ The project grew for months. Old documents were not deleted — they are point-i
 ## Historical — read for context only, do NOT act on numbers/dates
 - `docs/SRS_PART01…PART09*.md` — original specification, pre-implementation.
 - `docs/DATABASE_ANALYSIS_2026-06-07.md`, `docs/ARCHITECT_REVIEW.md`, `docs/CEO_GAP_ANALYSIS.md`, `docs/QA_FINDINGS_*.md`, `docs/DEFECT_REGISTER.md` — point-in-time audits; findings may already be fixed.
+- `docs/PAGE_FUNCTIONAL_AUDIT.md`, `docs/PHASE1_INVENTORY_AUDIT.md`, `docs/PHASE3_FINANCE_AUDIT.md` — 2026-12-05 page-audit programme: execution plan; Phase 1 Inventory & Projects (28 pages); Phase 3 Finance & Collections (26 pages). Verdicts are load/render probes — re-verify before acting on a "WORKS" line; Phases 0/2/4/5/6 still pending per the plan.
 - `docs/FULLSTACK_TECHNICAL_IMPLEMENTATION_PLAN.md`, `docs/FINAL_PROJECT_REPORT.md`, `docs/PROJECT_HANDOVER.md`, `docs/WORKBOOK`-style files — plans/status snapshots.
 - `_archive/AGENTS_full_2026-12-01.md` — 683-session history; search on demand, never restore.
 

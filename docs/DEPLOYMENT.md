@@ -843,6 +843,7 @@ docker stats
 - [ ] Uptime monitoring configured
 - [ ] All admin accounts use 2FA
 - [ ] API keys are scoped (read-only where possible)
+- [ ] `/.git/config` is denied on production (403-or-404 expected — verify with `curl -I https://<domain>/.git/config`); observed 2026-12-05: localhost XAMPP returned 206 despite the `.htaccess:6-9` FilesMatch dotfile rule, because that rule matches basenames starting with a dot and `config` does not — confirm the deployed server denies the `.git` directory itself
 
 ---
 

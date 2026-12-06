@@ -279,3 +279,6 @@ config/vapid_private.key
 
 # Bhulekh fetch evidence (portal HTML/screenshots/uploads — never commit)
 storage/app/bhulekh/
+
+# WhatsApp runtime session/auth state (never commit)
+whatsapp-service/session/

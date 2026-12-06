@@ -33,7 +33,7 @@ class LegalDocumentController extends AdminController
         ];
 
         try {
-            $docs = $db->query("SELECT d.*, u.name as creator_name FROM legal_documents d LEFT JOIN users u ON d.created_by = u.id WHERE d.tenant_id = ? ORDER BY d.created_at DESC LIMIT 20", $tidParams)->fetchAll(\PDO::FETCH_ASSOC);
+            $docs = $db->query("SELECT d.*, u.name as creator_name FROM legal_documents d LEFT JOIN users u ON d.created_by = u.id WHERE d.tenant_id = ? ORDER BY d.created_at DESC LIMIT 20", [$tid])->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $docs = [];
         }
@@ -55,7 +55,7 @@ class LegalDocumentController extends AdminController
         $tidParams = $tid > 1 ? [$tid] : [];
 
         try {
-            $cats = $db->query("SELECT c.*, (SELECT COUNT(*) FROM legal_document_templates WHERE category_id = c.id) as template_count FROM legal_document_categories c WHERE c.tenant_id = ? ORDER BY c.sort_order ASC, c.name ASC", $tidParams)->fetchAll(\PDO::FETCH_ASSOC);
+            $cats = $db->query("SELECT c.*, (SELECT COUNT(*) FROM legal_document_templates WHERE category_id = c.id) as template_count FROM legal_document_categories c WHERE c.tenant_id = ? ORDER BY c.sort_order ASC, c.name ASC", [$tid])->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $cats = [];
         }
@@ -160,7 +160,7 @@ class LegalDocumentController extends AdminController
         }
 
         try {
-            $cats = $db->query("SELECT id, name FROM legal_document_categories WHERE tenant_id = ? ORDER BY name", $tidParams)->fetchAll(\PDO::FETCH_ASSOC);
+            $cats = $db->query("SELECT id, name FROM legal_document_categories WHERE tenant_id = ? ORDER BY name", [$tid])->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $cats = [];
         }
@@ -227,7 +227,7 @@ class LegalDocumentController extends AdminController
         }
 
         try {
-            $cats = $db->query("SELECT id, name FROM legal_document_categories WHERE tenant_id = ? ORDER BY name", $tidParams)->fetchAll(\PDO::FETCH_ASSOC);
+            $cats = $db->query("SELECT id, name FROM legal_document_categories WHERE tenant_id = ? ORDER BY name", [$tid])->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $cats = [];
         }
@@ -423,7 +423,7 @@ class LegalDocumentController extends AdminController
         }
 
         try {
-            $cats = $db->query("SELECT DISTINCT category FROM legal_documents WHERE tenant_id = ? AND category IS NOT NULL ORDER BY category", $tidParams)->fetchAll(\PDO::FETCH_COLUMN);
+            $cats = $db->query("SELECT DISTINCT category FROM legal_documents WHERE tenant_id = ? AND category IS NOT NULL ORDER BY category", [$tid])->fetchAll(\PDO::FETCH_COLUMN);
         } catch (\Throwable $e) {
             $cats = [];
         }
@@ -443,7 +443,7 @@ class LegalDocumentController extends AdminController
         $tidParams = $tid > 1 ? [$tid] : [];
 
         try {
-            $templates = $db->query("SELECT id, name FROM legal_document_templates WHERE tenant_id = ? AND status = 'active' ORDER BY name", $tidParams)->fetchAll(\PDO::FETCH_ASSOC);
+            $templates = $db->query("SELECT id, name FROM legal_document_templates WHERE tenant_id = ? AND status = 'active' ORDER BY name", [$tid])->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $templates = [];
         }
@@ -898,7 +898,7 @@ class LegalDocumentController extends AdminController
             $prompts = [];
         }
         try {
-            $cats = $db->query("SELECT id, name FROM legal_document_categories WHERE tenant_id = ? ORDER BY name", $tidParams)->fetchAll(\PDO::FETCH_ASSOC);
+            $cats = $db->query("SELECT id, name FROM legal_document_categories WHERE tenant_id = ? ORDER BY name", [$tid])->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $cats = [];
         }

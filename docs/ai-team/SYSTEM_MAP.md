@@ -60,15 +60,15 @@
 - `scan_todos.php`: 2 code comments (`EmailService.php` undefined `$bodyHtml` note, `PayrollService.php` bank-file TODO) — informational.
 - Global `~/.config/opencode/opencode.jsonc` contains a plaintext Gemini `AQ...` key — known, not touched.
 
-### Gate snapshot 2026-12-02 (read-only, docs-only run)
-`php scripts/local_offload.php --master --phpstan` — digest `2026-12-01 20:40:41` (58.1 s), `GATES 6/7 ran PASS (0 skipped, 0 env-down)`:
-- **LINT: PASS** — digest `PASS (82 files)`. The earlier `scripts/agentic_loop.php:54` PowerShell `-eq` parse-error note is stale as of this run (stated from the digest alone; no independent claim that the file was edited).
-- **AGENTS: PASS** — `AGENTS.md integrity OK: 56535 bytes, 12 session headings` (HEAD 2900346 bytes / 683).
-- **PHPSTAN:** digest `FAIL | no summary line`; direct `phpstan.bat analyse --error-format=raw` exits **0** with zero errors — raw-format parser artifact, PHPStan itself clean.
-- **MASTER: PASS** — `Smoke Runner (24 Routes) PASS`, `ALL TEST SUITES PASSED (100% HEALTHY)`, 22.9 s (22911.5 ms).
-- **SCHEMA: PASS** — `scan_schema_mismatches.php`: 1135 tables / 14877 columns, `TOTAL MISMATCHES: 0`.
-- **LOG:** 24 crash-class signatures (last 3000 lines) — top `ToolController::calc` SQLSTATE 1054 `p.rate_per_sqft`; 340 expected ADMIN-GATE blocks.
-- **CONFLICT: PASS** — `agents=4 commands=6 dup_agents=0 dup_commands=0 env_shadow=SET (risk)`.
+### Gate snapshot 2026-12-05 (read-only, docs-only run)
+`php scripts/local_offload.php --master --phpstan` — digest `2026-12-05 18:04:33` (83.5 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
+- **LINT: PASS** — digest `PASS (10 files)` (changed PHP files at that run; the parallel actor had just committed the bulk of its sweep as HEAD `475ccb71f`).
+- **AGENTS: PASS** — `AGENTS.md integrity OK: 56535 bytes, 12 session headings` (HEAD copy 56012 bytes / 12 headings).
+- **PHPSTAN: PASS** — digest `PASS | 0 errors`; direct `phpstan.bat analyse --error-format=raw` also exits 0 the same evening.
+- **MASTER: PASS** — digest `Production Smoke Runner (24 Routes) PASS` + `ALL TEST SUITES PASSED (100% HEALTHY)`; standalone `--quick` run the same evening: 12/12 suites (47.17 s).
+- **SCHEMA: PASS** — digest `PASS`; same evening's QA schema pass: 1137 tables / 14932 columns, `TOTAL MISMATCHES: 0`.
+- **LOG:** 45 crash-class signatures (last 3000 lines) — top `EmployeeController::safeFetchAll` SQLSTATE 1054 unknown column `published_at` (verified stale the same evening: current `EmployeeController.php:1567-1570` no longer selects it; the one live caught signature was LegalDocumentController HY093, fixed the same evening); 264 expected ADMIN-GATE blocks.
+- **CONFLICT: PASS** — `agents=6 commands=7 dup_agents=0 dup_commands=0 env_shadow=absent (good)`.
 
 ## 9. Documentation added 2026-12-01 (do not duplicate)
 - Master index: `docs/DOCS_INDEX.md` (maps all 15 requested doc topics to canonical existing files).

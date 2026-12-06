@@ -47,6 +47,7 @@ Legend: P0 = breaks a business flow; P1 = wrong data/silent failure; P2 = cosmet
 | D-033 | Mobile API | `/api/v2/mobile/voice/session/{id}` operator endpoint gated to admin roles (was: any authenticated Bearer; any customer could read any AI-call transcript+PII) | P1 | FIXED+VERIFIED (customer→403, admin→200) | `20ffcdc7d` |
 | D-034 | Config | `config/vapid_private.key` (EC P-256 VAPID private key) tracked in git history — anyone with a clone can sign Web Push as the app. Owner rotation required (see S605) — cannot be fixed by delete alone (History) | P1 | NOT FIXED — owner decision | n/a |
 | D-035 | API | `/api/v2/mobile/legal/documents/{id}` and `/preview` 500 on every call — `LegalApiController` called `LegalDocumentService::getDocumentById()` which did not exist (500s returned as application/json) | P1 | FIXED+VERIFIED (documents 200 []; /1 404; /preview 404) | `7aff52745` |
+| D-036 | Admin / CEO dashboard | `/admin/ceo-dashboard` (route `web.php:3122`, Top Performers block `dashboards/ceo.php:48-53`) observed 2026-12-05 via browser E2E (test_login=2, screenshot `rolewalk_ceo.png`): TOTAL REVENUE ₹0, Top Performers all N/A, "0 Available" of 629 properties — while ERP Overview same evening shows Module 2 Sales 26 bookings / ₹6,81,51,900. Root-cause TBD: cause not yet root-caused (no cause asserted; definition difference vs query gap TBD) | P1 | OPEN | n/a |
 
 ## night-team assignments (2026-11-16)
 

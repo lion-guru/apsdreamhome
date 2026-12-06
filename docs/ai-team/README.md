@@ -24,6 +24,7 @@ The main (`build`) agent still does the implementation. These agents advise and 
 | `/team-review <paths>` | Reviewer only. |
 | `/team-security <paths>` | Security audit only. |
 | `/team-test <paths>` | QA gates only. |
+| `/local-gate` | PC-only deterministic gates (compact digest from `php scripts/local_offload.php`), zero API tokens; optional — use `--master` / `--phpstan` only when the task genuinely needs them. |
 | `/next-task` | Coordinator picks the next safe backlog task; writes only `docs/ai-team/BACKLOG.md`. |
 
 ## One rule before you add anything
