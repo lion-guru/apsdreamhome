@@ -29,8 +29,7 @@
 
             <div class="card">
                 <div class="card-body">
-                    <form method="POST" action="<?= $designation ? '/admin/designations/' . $designation['id'] . '/update' : '/admin/designations/store' ?>
-            <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">">
+                    <form method="POST" action="<?= $designation ? BASE_URL . '/admin/designations/' . $designation['id'] . '/update' : BASE_URL . '/admin/designations/store' ?>">
     <?php echo CSRFProtection::csrfField(); ?>
                         <div class="row">
                             <div class="col-md-5">
