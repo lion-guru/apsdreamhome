@@ -61,6 +61,22 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="location_preference" class="form-label fw-semibold">Preferred Location</label>
+                            <input aria-label="Location preference" type="text" class="form-control" id="location_preference" name="location_preference" placeholder="e.g. Suryoday Colony">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="colony_id" class="form-label fw-semibold">Colony</label>
+                            <select aria-label="Colony" class="form-select" id="colony_id" name="colony_id">
+                                <option value="">-- Select Colony (optional) --</option>
+                                <?php foreach (($colonies ?? []) as $colony): ?>
+                                    <option value="<?php echo (int)$colony['id']; ?>"><?php echo htmlspecialchars($colony['name'] ?? ''); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="mb-4">
                         <label for="message" class="form-label fw-semibold">Message</label>
                         <textarea aria-label="Message" class="form-control" id="message" name="message" rows="3" placeholder="Lead requirements or message..."></textarea>

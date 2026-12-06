@@ -96,6 +96,25 @@ $assignees = $assignees ?? [];
                         </select>
                     </div>
                     
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Preferred Location</label>
+                        <input aria-label="Location preference" type="text" class="form-control" name="location_preference"
+                               value="<?= htmlspecialchars($lead['location_preference'] ?? '') ?>">
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Colony</label>
+                        <select aria-label="Colony" class="form-select" name="colony_id">
+                            <option value="">-- Select Colony (optional) --</option>
+                            <?php foreach (($colonies ?? []) as $colony): ?>
+                                <option value="<?= (int)$colony['id'] ?>"
+                                    <?= ((int)($lead['colony_id'] ?? 0) === (int)$colony['id']) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($colony['name'] ?? '') ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
                     <div class="col-12 mb-3">
                         <label class="form-label fw-bold">Message/Requirements</label>
                         <textarea aria-label="Message" class="form-control" name="message" rows="4"><?= htmlspecialchars($lead['message'] ?? '') ?></textarea>
