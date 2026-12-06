@@ -203,6 +203,123 @@ class LoggingController extends BaseController
     }
 
     /**
+     * Log Exports page: previously generated CSV exports (reports/archive
+     * salvage — exportLogs() already writes the files; this lists them
+     * with create/download/delete instead of the never-built
+     * /logging/reports/* and /logging/archive/* endpoints).
+     */
+    public function showExports($request = null)
+    {
+        $authService = $this->checkAuth('view_logs');
+        if (!$authService) {
+            return null;
+        }
+
+        $data = [
+            'title' => 'Log Exports - APS Dream Home',
+            'user' => $authService->getCurrentUser(),
+            'exports' => $this->loggingService->listExportFiles(),
+            'categories' => $this->loggingService->getExportCategories(),
+            'success' => $_SESSION['success'] ?? '',
+            'errors' => $_SESSION['errors'] ?? []
+        ];
+
+        unset($_SESSION['success'], $_SESSION['errors']);
+
+        return $this->render('logging/exports', $data);
+    }
+
+    private function exportCsrfValid(array $req): bool
+    {
+        $expected = (string)($_SESSION['csrf_token'] ?? '');
+        $given = (string)($req['post']['csrf_token'] ?? '');
+        return $expected !== '' && hash_equals($expected, $given);
+    }
+
+    private function resolveExportFile(string $name): ?string
+    {
+        if (!preg_match('/^export_[A-Za-z0-9_-]+\.csv$/', $name)) {
+            return null;
+        }
+        $dir = $this->loggingService->getExportDirectory();
+        $realDir = realpath($dir);
+        $realFile = realpath($dir . $name);
+        if ($realDir === false || $realFile === false || !is_file($realFile)) {
+            return null;
+        }
+        return str_starts_with($realFile, $realDir . DIRECTORY_SEPARATOR) ? $realFile : null;
+    }
+
+    public function createExport($request = null)
+    {
+        $authService = $this->checkAuth('export_logs');
+        if (!$authService) {
+            return null;
+        }
+        $req = $this->normalizeRequest($request);
+        if (!$this->exportCsrfValid($req)) {
+            $_SESSION['errors'] = ['Invalid CSRF token'];
+            $this->redirect('/logging/exports');
+            return null;
+        }
+
+        $category = trim((string)($req['post']['category'] ?? '')) ?: null;
+        $startDate = trim((string)($req['post']['start_date'] ?? '')) ?: null;
+        $endDate = trim((string)($req['post']['end_date'] ?? '')) ?: null;
+
+        try {
+            $csvFile = $this->loggingService->exportLogs($category, $startDate, $endDate);
+            $_SESSION['success'] = 'Export created: ' . basename($csvFile);
+        } catch (\Throwable $e) {
+            $_SESSION['errors'] = ['Export failed: ' . $e->getMessage()];
+        }
+        $this->redirect('/logging/exports');
+        return null;
+    }
+
+    public function downloadExport($request = null)
+    {
+        $authService = $this->checkAuth('export_logs');
+        if (!$authService) {
+            return null;
+        }
+        $req = $this->normalizeRequest($request);
+        $path = $this->resolveExportFile(basename((string)($req['get']['file'] ?? '')));
+        if ($path === null) {
+            http_response_code(404);
+            echo 'Export not found';
+            return null;
+        }
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="' . basename($path) . '"');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+        exit;
+    }
+
+    public function deleteExport($request = null)
+    {
+        $authService = $this->checkAuth('export_logs');
+        if (!$authService) {
+            return null;
+        }
+        $req = $this->normalizeRequest($request);
+        if (!$this->exportCsrfValid($req)) {
+            $_SESSION['errors'] = ['Invalid CSRF token'];
+            $this->redirect('/logging/exports');
+            return null;
+        }
+        $path = $this->resolveExportFile(basename((string)($req['post']['file'] ?? '')));
+        if ($path !== null && @unlink($path)) {
+            $_SESSION['success'] = 'Export deleted: ' . basename($path);
+        } else {
+            $_SESSION['errors'] = ['Export not found'];
+        }
+        $this->redirect('/logging/exports');
+        return null;
+    }
+
+    /**
      * Clean old logs
      */
     public function cleanLogs($request = null)

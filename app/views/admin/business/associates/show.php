@@ -35,6 +35,27 @@
                     <?php endif; ?>
                 </div>
             </div>
+            <?php if (!empty($monthly_performance)): ?>
+            <div class="aps-cp-card mt-3">
+                <div class="aps-cp-card-header"><i class="fas fa-chart-line me-2"></i>Monthly Performance</div>
+                <div class="aps-cp-card-body">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th scope="col">Month</th><th scope="col">Sales</th><th scope="col">Total Sales Amount</th></tr></thead>
+                        <tbody>
+                            <?php foreach ($monthly_performance as $mp): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($mp['month'] ?? '') ?></td>
+                                    <td><?= (int)($mp['sales_count'] ?? 0) ?></td>
+                                    <td>₹<?= number_format((float)($mp['total_sales'] ?? 0)) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <?php endif; ?>
+                </div>
+            </div>
         </div>
     </div>
 </div>

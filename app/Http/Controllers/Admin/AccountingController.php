@@ -245,6 +245,45 @@ class AccountingController extends AdminController
     }
 
     /**
+     * Add Income form (admin/accounting/add_income). The form and the
+     * store-income endpoint existed for years but nothing rendered the
+     * form and the INSERT omitted NOT-NULL columns (income_number,
+     * payment_method, created_by) — wired together here.
+     */
+    public function createIncome()
+    {
+        $this->requireAdmin();
+        try {
+            $tid = $this->tenantId();
+            $users = [];
+            $projects = [];
+            try {
+                $stmt = $this->db->prepare("SELECT id, name FROM users WHERE role = 'customer' AND tenant_id = ? ORDER BY name");
+                $stmt->execute([$tid]);
+                $users = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+            } catch (\Throwable $e) {
+            }
+            try {
+                $stmt = $this->db->prepare("SELECT id, name AS pname FROM projects WHERE tenant_id = ? ORDER BY name");
+                $stmt->execute([$tid]);
+                $projects = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+            } catch (\Throwable $e) {
+            }
+
+            return $this->render('admin/accounting/add_income', [
+                'page_title' => 'Add Income - APS Dream Home',
+                'active_page' => 'accounting',
+                'users' => $users,
+                'projects' => $projects,
+            ]);
+        } catch (\Throwable $e) {
+            $this->loggingService->error("Accounting Create Income error: " . $e->getMessage());
+            $this->setFlash('error', 'Failed to load income form');
+            return $this->redirect('/admin/accounting');
+        }
+    }
+
+    /**
      * Store a new income record
      */
     public function storeIncome()
@@ -261,32 +300,54 @@ class AccountingController extends AdminController
             $required = ['amount', 'description', 'income_date', 'category'];
             foreach ($required as $field) {
                 if (empty($data[$field])) {
-                    return $this->jsonError(ucfirst(str_replace('_', ' ', $field)) . ' is required', 400);
+                    $this->setFlash('error', ucfirst(str_replace('_', ' ', $field)) . ' is required');
+                    return $this->redirect('/admin/accounting/add-income');
                 }
             }
 
             // Validate amount
             $amount = floatval($data['amount']);
             if ($amount <= 0) {
-                return $this->jsonError('Amount must be greater than 0', 400);
+                $this->setFlash('error', 'Amount must be greater than 0');
+                return $this->redirect('/admin/accounting/add-income');
             }
 
             // Validate date
             if (!strtotime($data['income_date'])) {
-                return $this->jsonError('Invalid income date format', 400);
+                $this->setFlash('error', 'Invalid income date format');
+                return $this->redirect('/admin/accounting/add-income');
             }
 
-            // Insert income record
-            $sql = "INSERT INTO income_records 
-                    (amount, description, income_category, income_date, created_at)
-                    VALUES (?, ?, ?, ?, NOW())";
+            // income_records has NOT-NULL columns the old INSERT omitted
+            // (income_number, payment_method, created_by) — every submit
+            // died with 1364 under strict mode. Fill them all.
+            $tid = $this->tenantId();
+            $paymentMethod = in_array($data['payment_method'] ?? '', ['cash', 'bank_transfer', 'cheque', 'online', 'upi', 'card'], true)
+                ? $data['payment_method'] : 'cash';
+            $customerId = !empty($data['customer_id']) ? (int)$data['customer_id'] : null;
+            $projectId = !empty($data['project_id']) ? (int)$data['project_id'] : null;
+            $createdBy = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0);
+            $year = date('Y', strtotime($data['income_date']));
+            $cntStmt = $this->db->prepare("SELECT COUNT(*) FROM income_records WHERE tenant_id = ? AND income_number LIKE ?");
+            $cntStmt->execute([$tid, "INC-{$year}-%"]);
+            $incomeNumber = sprintf('INC-%s-%03d', $year, ((int)$cntStmt->fetchColumn()) + 1);
+
+            $sql = "INSERT INTO income_records
+                    (tenant_id, income_number, amount, description, income_category, income_date, payment_method, customer_id, project_id, created_by, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
 
             $stmt = $this->db->prepare($sql);
             $result = $stmt->execute([
+                $tid,
+                $incomeNumber,
                 $amount,
                 CoreFunctionsServiceCustom::validateInput($data['description'], 'string'),
                 CoreFunctionsServiceCustom::validateInput($data['category'], 'string'),
-                $data['income_date']
+                $data['income_date'],
+                $paymentMethod,
+                $customerId,
+                $projectId,
+                $createdBy
             ]);
 
             if ($result) {
@@ -299,17 +360,16 @@ class AccountingController extends AdminController
                     'category' => $data['category']
                 ]);
 
-                return $this->jsonResponse([
-                    'success' => true,
-                    'message' => 'Income recorded successfully',
-                    'income_id' => $incomeId
-                ]);
+                $this->setFlash('success', 'Income recorded successfully');
+                return $this->redirect('/admin/accounting/income');
             }
 
-            return $this->jsonError('Failed to record income', 500);
+            $this->setFlash('error', 'Failed to record income');
+            return $this->redirect('/admin/accounting/add-income');
         } catch (\Throwable $e) {
             $this->loggingService->error("Store Income error: " . $e->getMessage());
-            return $this->jsonError('Failed to record income', 500);
+            $this->setFlash('error', 'Failed to record income: ' . $e->getMessage());
+            return $this->redirect('/admin/accounting/add-income');
         }
     }
 

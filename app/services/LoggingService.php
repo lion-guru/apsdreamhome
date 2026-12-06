@@ -704,6 +704,69 @@ class LoggingService
     }
 
     /**
+     * Directory exportLogs() writes into (STORAGE_PATH/logs, logs/ fallback).
+     */
+    public function getExportDirectory(): string
+    {
+        $dir = defined('STORAGE_PATH') ? STORAGE_PATH . '/logs/' : 'logs/';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        return $dir;
+    }
+
+    /**
+     * List previously generated export CSVs (newest first) for the
+     * Log Exports admin page: name, size, entries (data rows), mtime.
+     */
+    public function listExportFiles(): array
+    {
+        $dir = $this->getExportDirectory();
+        $files = glob($dir . 'export_*.csv') ?: [];
+        $out = [];
+        foreach ($files as $path) {
+            $size = (int)@filesize($path);
+            $entries = null;
+            if ($size > 0 && $size <= 50 * 1024 * 1024) {
+                $fh = @fopen($path, 'r');
+                if ($fh) {
+                    $count = -1; // header row
+                    while (fgets($fh) !== false) {
+                        $count++;
+                    }
+                    fclose($fh);
+                    $entries = max($count, 0);
+                }
+            }
+            $out[] = [
+                'name' => basename($path),
+                'size_bytes' => $size,
+                'size' => $size >= 1024 * 1024 ? round($size / 1048576, 2) . ' MB' : round($size / 1024, 1) . ' KB',
+                'entries' => $entries,
+                'modified' => date('Y-m-d H:i:s', (int)@filemtime($path)),
+            ];
+        }
+        usort($out, static fn($a, $b) => strcmp($b['modified'], $a['modified']));
+        return $out;
+    }
+
+    /**
+     * Distinct log actions recorded in system_logs (export category choices).
+     */
+    public function getExportCategories(): array
+    {
+        try {
+            $tid = $this->tenantId();
+            $sql = "SELECT DISTINCT action FROM system_logs" . ($tid > 1 ? " WHERE tenant_id = " . (int)$tid : "") . " ORDER BY action";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute();
+            return array_values(array_filter(array_column($stmt->fetchAll(\PDO::FETCH_ASSOC), 'action')));
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
      * Clean old logs
      */
     public function cleanOldLogs(int $daysToKeep = 30): bool

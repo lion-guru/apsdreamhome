@@ -1,3 +1,7 @@
+<?php $mlSupport = $mlSupport ?? new class { public function translate($s) { return $s; } }; ?>
+<?php $flashSuccess = $this->getFlash('success'); $flashError = $this->getFlash('error'); ?>
+<?php if (!empty($flashSuccess)): ?><div class="alert alert-success alert-dismissible fade show"><?= h($flashSuccess) ?><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div><?php endif; ?>
+<?php if (!empty($flashError)): ?><div class="alert alert-danger alert-dismissible fade show"><?= h($flashError) ?><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div><?php endif; ?>
 <div class="container-fluid">
     <div class="page-header mb-4">
         <div class="row align-items-center">
@@ -81,8 +85,8 @@
                         </div>
 
                         <div class="mb-4">
-                            <label class="form-label"><?= h($mlSupport->translate('Description')) ?></label>
-                            <textarea aria-label="Description" name="description" class="form-control" rows="3"></textarea>
+                            <label class="form-label"><?= h($mlSupport->translate('Description')) ?> <span class="text-danger">*</span></label>
+                            <textarea aria-label="Description" name="description" class="form-control" rows="3" required></textarea>
                         </div>
 
                         <div class="text-end">

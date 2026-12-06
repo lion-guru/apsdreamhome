@@ -1,6 +1,7 @@
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><?= htmlspecialchars($pageTitle ?? 'Logs Dashboard') ?></h1>
+        <a href="<?= $base ?? BASE_URL ?>/logging/exports" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-export me-1"></i>Log Exports</a>
     </div>
     <div class="row g-4 mb-4">
         <div class="col-md-3">
