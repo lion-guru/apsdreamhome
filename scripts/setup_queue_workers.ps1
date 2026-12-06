@@ -100,7 +100,7 @@ Write-Host "`n=== Creating Cron Job Tasks ===" -ForegroundColor Cyan
 # Salary Grants - 1st of month at 02:00
 Create-Task -Name "Cron_SalaryGrants" `
     -Description "Monthly salary grants processing" `
-    -Script "$scriptsDir\cron_salary_grants.php" `
+    -Script "$scriptsDir\..\_archive\dead_services\cron_salary_grants.php" `
     -Schedule "Monthly -DaysOfMonth 1 -At 02:00"
 
 # Maintenance Dues - Daily at 03:00
@@ -130,7 +130,7 @@ Create-Task -Name "Cron_Backup" `
 # Notification Archiving - Daily at 01:00
 Create-Task -Name "Cron_NotificationArchive" `
     -Description "Archive read notifications older than 90 days" `
-    -Script "$scriptsDir\cron_archive_notifications.php" `
+    -Script "$scriptsDir\..\_archive\dead_services\cron_archive_notifications.php" `
     -Schedule "Daily -At 01:00"
 
 # Low Stock Alerts - Daily at 06:00

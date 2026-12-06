@@ -1,7 +1,7 @@
 # APS Dream Home - Salary Grants Monthly Cron Task Setup
 # Run as Administrator
 
-$action = New-ScheduledTaskAction -Execute "C:\xampp\php\php.exe" -Argument "C:\xampp\htdocs\apsdreamhome\scripts\cron_salary_grants.php"
+$action = New-ScheduledTaskAction -Execute "C:\xampp\php\php.exe" -Argument "C:\xampp\htdocs\apsdreamhome\_archive\dead_services\cron_salary_grants.php"
 
 # Create trigger using COM object for monthly schedule (PowerShell 5.1 compatible)
 $taskService = New-Object -ComObject "Schedule.Service"
@@ -11,7 +11,7 @@ $taskDefinition = $taskService.NewTask(0)
 
 $action = $taskDefinition.Actions.Create(0)  # TASK_ACTION_EXEC = 0
 $action.Path = "C:\xampp\php\php.exe"
-$action.Arguments = "C:\xampp\htdocs\apsdreamhome\scripts\cron_salary_grants.php"
+$action.Arguments = "C:\xampp\htdocs\apsdreamhome\_archive\dead_services\cron_salary_grants.php"
 
 $trigger = $taskDefinition.Triggers.Create(4)  # TASK_TRIGGER_MONTHLY = 4
 $trigger.StartBoundary = (Get-Date).ToString("yyyy-MM-dd") + "T02:00:00"
@@ -33,7 +33,7 @@ try {
     $taskFolder.RegisterTaskDefinition("APS_SalaryGrants_Monthly", $taskDefinition, 6, "SYSTEM", $null, 5, $null) | Out-Null
     Write-Host "Task 'APS_SalaryGrants_Monthly' registered successfully!" -ForegroundColor Green
     Write-Host "Run time: 1st of every month at 02:00" -ForegroundColor Cyan
-    Write-Host "To test manually: php C:\xampp\htdocs\apsdreamhome\scripts\cron_salary_grants.php" -ForegroundColor Cyan
+    Write-Host "To test manually: php C:\xampp\htdocs\apsdreamhome\_archive\dead_services\cron_salary_grants.php" -ForegroundColor Cyan
 } catch {
     Write-Host "FAILED to register task: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host "Re-run this script from an elevated PowerShell (Run as Administrator)." -ForegroundColor Yellow

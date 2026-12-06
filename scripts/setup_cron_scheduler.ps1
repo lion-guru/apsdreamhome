@@ -102,7 +102,7 @@ $tasks = @(
     @{
         Name = "APS Salary Grants"
         Path = "\APS Dream Home\Salary Grants"
-        Script = "scripts\cron_salary_grants.php"
+        Script = "_archive\dead_services\cron_salary_grants.php"
         Schedule = "Monthly on 1st at 2:00 AM"
         Trigger = @{
             Monthly = @{ DaysOfMonth = "1"; Months = "1,2,3,4,5,6,7,8,9,10,11,12"; At = "02:00" }

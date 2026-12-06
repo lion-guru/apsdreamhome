@@ -5,14 +5,14 @@ Auto-run `cron_salary_grants.php` on the 1st of every month to process salary gr
 
 ## Script
 ```
-C:\xampp\php\php.exe C:\xampp\htdocs\apsdreamhome\scripts\cron_salary_grants.php
+C:\xampp\php\php.exe C:\xampp\htdocs\apsdreamhome\_archive\dead_services\cron_salary_grants.php
 ```
 
 ## Windows Task Scheduler Setup (PowerShell)
 
 ```powershell
 # Run as Administrator
-$action = New-ScheduledTaskAction -Execute "C:\xampp\php\php.exe" -Argument "C:\xampp\htdocs\apsdreamhome\scripts\cron_salary_grants.php"
+$action = New-ScheduledTaskAction -Execute "C:\xampp\php\php.exe" -Argument "C:\xampp\htdocs\apsdreamhome\_archive\dead_services\cron_salary_grants.php"
 $trigger = New-ScheduledTaskTrigger -Monthly -DaysOfMonth 1 -At 02:00
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -RunOnlyIfNetworkAvailable
 $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
@@ -21,7 +21,7 @@ Register-ScheduledTask -TaskName "APS_SalaryGrants_Monthly" -Action $action -Tri
 
 ## Manual Test
 ```cmd
-C:\xampp\php\php.exe C:\xampp\htdocs\apsdreamhome\scripts\cron_salary_grants.php
+C:\xampp\php\php.exe C:\xampp\htdocs\apsdreamhome\_archive\dead_services\cron_salary_grants.php
 ```
 Expected output: `month=YYYY-MM processed=N amount=X`
 
