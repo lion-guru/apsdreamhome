@@ -23,7 +23,7 @@ class ROICalculatorController extends \App\Http\Controllers\Admin\AdminControlle
      */
     public function index(): void
     {
-        $this->requireLogin();
+        $this->requireAdmin();
         
         $calculations = [];
         
@@ -204,7 +204,7 @@ class ROICalculatorController extends \App\Http\Controllers\Admin\AdminControlle
      */
     public function compare(): void
     {
-        $this->requireLogin();
+        $this->requireAdmin();
         
         $properties = [];
         
