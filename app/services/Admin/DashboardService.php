@@ -293,7 +293,7 @@ class DashboardService
 
         // Error rate
         $result = $this->db->fetchOne(
-            "SELECT COUNT(*) as total FROM system_logs WHERE level = 'ERROR' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)"
+            "SELECT COUNT(*) as total FROM system_logs WHERE LOWER(action) = 'error' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)"
         );
         $totalErrors = (int)($result['total'] ?? 0);
         $totalRequests = 1000; // Placeholder

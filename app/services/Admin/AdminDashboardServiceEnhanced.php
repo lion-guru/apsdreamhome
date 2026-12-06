@@ -313,7 +313,7 @@ class AdminDashboardService
 
         // Recent errors check
         $result = $this->db->fetchOne(
-            "SELECT COUNT(*) as count FROM system_logs WHERE level = 'error' AND created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR)"
+            "SELECT COUNT(*) as count FROM system_logs WHERE LOWER(action) = 'error' AND created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR)"
         );
         $recentErrors = $result['count'] ?? 0;
         $health['checks']['errors'] = [

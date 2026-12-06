@@ -326,7 +326,7 @@ class NetworkController extends AdminController
     private function getCommissionLevels(): array
     {
         try {
-            $sql = "SELECT * FROM commission_levels ORDER BY level ASC";
+            $sql = "SELECT * FROM commission_levels ORDER BY level_number ASC";
             return $this->db->fetchAll($sql) ?: [];
         } catch (\Throwable $e) {
             $this->loggingService->error("Get Commission Levels error: " . $e->getMessage());

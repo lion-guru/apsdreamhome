@@ -397,31 +397,29 @@ class LoggingService
             'security_events' => 0
         ];
         
-        /* Get from database */
+        /* Get from database. system_logs has no `level`/`category` columns:
+           the canonical writer (App\Services\LoggingService::logToDatabase)
+           stores the level string (UPPERCASE) in `action`; category is not
+           persisted, so api/auth/security counts stay 0 honestly. */
         $logs = $this->database->select(
-            "SELECT level, category, COUNT(*) as count 
-             FROM system_logs 
+            "SELECT action AS level, COUNT(*) as count
+             FROM system_logs
              WHERE created_at > DATE_SUB(NOW(), INTERVAL ? HOUR)" . $this->tenantSql() . "
-             GROUP BY level, category",
+             GROUP BY action",
             [$hours]
         );
         
         foreach ($logs as $log) {
             $stats['total_logs'] += $log['count'];
             
-            if ($log['level'] === 'error') {
+            $level = strtolower((string)($log['level'] ?? ''));
+            if ($level === 'error') {
                 $stats['error_count'] += $log['count'];
-            } elseif ($log['level'] === 'warning') {
+            } elseif ($level === 'warning') {
                 $stats['warning_count'] += $log['count'];
             }
-            
-            if ($log['category'] === 'api') {
-                $stats['api_requests'] += $log['count'];
-            } elseif ($log['category'] === 'auth') {
-                $stats['auth_events'] += $log['count'];
-            } elseif ($log['category'] === 'security') {
-                $stats['security_events'] += $log['count'];
-            }
+            // No 'category' persisted in system_logs — api/auth/security
+            // counts remain 0 (honest) instead of faulting on a phantom column.
         }
         
         return $stats;

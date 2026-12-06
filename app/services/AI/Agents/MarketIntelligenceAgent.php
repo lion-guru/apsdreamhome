@@ -136,10 +136,10 @@ class MarketIntelligenceAgent
                         WHEN budget < 2000000 THEN '10L-20L'
                         WHEN budget < 5000000 THEN '20L-50L'
                         ELSE '50L+'
-                    END as range,
+                    END as `range`,
                     COUNT(*) as leads
                  FROM leads WHERE deleted_at IS NULL AND budget > 0" . $tidSql . "
-                 GROUP BY range ORDER BY MIN(budget)",
+                 GROUP BY `range` ORDER BY MIN(budget)",
                 $tidParams
             ) ?: [];
 
