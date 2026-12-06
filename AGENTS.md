@@ -15,7 +15,7 @@
 6. **Production deploy** — `apsdreamhome.com` unreachable from dev machine; owner must deploy via `docs/DEPLOYMENT.md` Appendix F
 7. **MySQL repair closure** — Defender exclusion for `C:\xampp\mysql\data` + register MariaDB as Windows service (admin elevation required)
 8. **Task Scheduler verification** — DAILY tasks 15/16/17 must be confirmed firing (code ready, scheduler is owner's)
-9. **34 dead orphan views** — wire vs archive decision (owner call)
+9. **Dead orphan views — resolved 2026-12-05**: 7 zero-reference views found (the earlier "34" figure was a coarser scan); 6 archived to `_archive/dead_views/`, 1 wired (`components/gamification_widget.php`); see `docs/DEAD_VIEWS_REGISTER.md`
 10. **Analytics v2 widget-grid renderer** — owner spec needed
 11. **`.history` 16MB tree disposition** — owner's call to keep or delete
 12. **`testimonials_s694_pre_verify` table drop** — owner decision
@@ -52,7 +52,7 @@
 ### 📋 Next Autonomous Work Items (When Owner Says "Do Next")
 1. EMI backfill decision (20 historical bookings) — owner per-row sign-off
 2. Visual regression baseline regeneration (owner-approved)
-3. 34 dead orphan views wire-vs-archive decision
+3. Dead orphan views — resolved 2026-12-05 (7 zero-reference: 6 archived, 1 wired; `docs/DEAD_VIEWS_REGISTER.md`)
 4. Task Scheduler verification (DAILY tasks 15/16/17/18)
 5. `testimonials_s694_pre_verify` table drop decision
 6. `backups/orphan_views_s686_pre_delete_*.tar` drop decision
