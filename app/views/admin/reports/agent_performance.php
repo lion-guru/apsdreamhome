@@ -6,7 +6,7 @@
             <h5 class="mb-0">Agent Rankings</h5>
             <div>
                 <button class="btn btn-sm btn-outline-primary" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
-                <a href="<?= BASE_URL ?>/admin/reports/export/agent-performance" class="btn btn-sm btn-outline-success"><i class="fas fa-download me-1"></i>Export</a>
+                <a href="<?= BASE_URL ?>/admin/reports/agent-performance" class="btn btn-sm btn-outline-success"><i class="fas fa-download me-1"></i>Export</a>
             </div>
         </div>
         <div class="card-body aps-cp-card-body">

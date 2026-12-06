@@ -44,8 +44,8 @@
                                     <td><?= htmlspecialchars($c['start_date'] ?? '-') ?></td>
                                     <td><?= htmlspecialchars($c['end_date'] ?? '-') ?></td>
                                     <td>
-                                        <a href="<?= $base ?? BASE_URL ?>/marketing/campaigns/edit?id=<?= (int)($c['id'] ?? 0) ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
-                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteCampaign(<?= (int)($c['id'] ?? 0) ?>)"><i class="fas fa-trash"></i></button>
+                                        <span class="btn btn-sm btn-outline-primary disabled" title="Campaign editing is not available yet"><i class="fas fa-edit"></i></span>
+                                        <form method="post" action="<?= $base ?? BASE_URL ?>/admin/marketing-campaigns/delete" class="d-inline" onsubmit="return confirm('Delete this campaign?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="id" value="<?= (int)($c['id'] ?? 0) ?>"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

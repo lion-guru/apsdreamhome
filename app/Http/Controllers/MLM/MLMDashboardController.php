@@ -270,7 +270,7 @@ class MLMDashboardController extends BaseController
             $associate = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$associate) {
-                header('Location: /mlm/dashboard');
+                header('Location: /mlm-dashboard');
                 exit;
             }
 
@@ -304,7 +304,7 @@ class MLMDashboardController extends BaseController
             $associate = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$associate) {
-                header('Location: /mlm/dashboard');
+                header('Location: /mlm-dashboard');
                 exit;
             }
 
@@ -356,7 +356,7 @@ class MLMDashboardController extends BaseController
             $associate = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$associate) {
-                header('Location: /mlm/dashboard');
+                header('Location: /mlm-dashboard');
                 exit;
             }
 
@@ -531,7 +531,7 @@ class MLMDashboardController extends BaseController
             $stmt->execute([$userId]);
             if ($stmt->fetch()) {
                 $_SESSION['error'] = 'You are already registered as an associate';
-                header('Location: /mlm/dashboard');
+                header('Location: /mlm-dashboard');
                 exit;
             }
 
@@ -590,7 +590,7 @@ class MLMDashboardController extends BaseController
             }
 
             $_SESSION['success'] = 'Registration successful! Welcome to the network.';
-            header('Location: /mlm/dashboard');
+            header('Location: /mlm-dashboard');
             exit;
         } catch (\Throwable $e) {
             $this->logger->error("Associate registration error: " . $e->getMessage());

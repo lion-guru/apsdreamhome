@@ -36,7 +36,7 @@ $agent_name = $_SESSION['user_name'] ?? $_SESSION['agent_name'] ?? 'Agent';
         <div>
             <h6 class="alert-heading fw-bold mb-1">Attention: ₹<?= e($commission_summary['total_missed'] ?? '0.00') ?> in Commissions Pending Activation</h6>
             <p class="mb-0 text-dark small">Your agent tier requires active verification to claim multi-tier network bonuses. 
-                <a href="<?= $base ?>/agent/subscription" class="fw-bold text-danger text-decoration-underline ms-1">Activate Now</a>
+                <a href="<?= $base ?>/agent/wallet/packages" class="fw-bold text-danger text-decoration-underline ms-1">Activate Now</a>
             </p>
         </div>
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -247,7 +247,7 @@ $sc = $statusConfig[$regStatus] ?? $statusConfig['pending'];
             <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
                 <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
                     <h5 class="fw-bold mb-0 text-dark"><i class="fas fa-sitemap text-success me-2"></i>Network Overview</h5>
-                    <a href="<?= $base ?>/agent/network" class="btn btn-sm btn-outline-success rounded-pill px-3">Network Tree</a>
+                    <a href="<?= $base ?>/wallet/referral-network" class="btn btn-sm btn-outline-success rounded-pill px-3">Network Tree</a>
                 </div>
                 <div class="card-body p-4">
                     <div class="row g-3 text-center">

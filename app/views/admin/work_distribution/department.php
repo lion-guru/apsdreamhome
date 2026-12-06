@@ -119,7 +119,7 @@ $department = $department ?? '';
                             </div>
                         </div>
                         <div class="d-flex gap-2">
-                            <a href="<?= BASE_URL ?>/admin/work-distribution/employee/<?= $w['employee_id'] ?>" class="btn btn-sm btn-outline-primary flex-fill">
+                            <a href="<?= BASE_URL ?>/admin/work-distribution/workload" class="btn btn-sm btn-outline-primary flex-fill">
                                 <i class="fas fa-chart-bar me-1"></i> Details
                             </a>
                             <button class="btn btn-sm btn-outline-primary flex-fill" onclick="assignToEmployee(<?= $w['employee_id'] ?>, '<?= addslashes($w['name']) ?>')">
@@ -384,7 +384,7 @@ function reassignTask(taskId) {
 }
 
 function viewTask(taskId) {
-    window.location.href = '<?= BASE_URL ?>/admin/tasks/view/' + taskId;
+    window.location.href = '<?= BASE_URL ?>/admin/work-distribution/workload';
 }
 
 document.getElementById('assignTaskForm').addEventListener('submit', async function(e) {

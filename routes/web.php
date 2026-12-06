@@ -262,6 +262,11 @@ $router->post('/api/tools/estimate-value', function () {
 
 // MLM & AI Dashboard Routes
 $router->get('/mlm-dashboard', 'MLM\MLMDashboardController@dashboard');
+$router->get('/mlm/register', 'MLM\MLMDashboardController@register');
+$router->post('/mlm/register', 'MLM\MLMDashboardController@register');
+$router->get('/mlm/payouts', 'MLM\MLMDashboardController@payouts');
+$router->get('/mlm/commissions', 'MLM\MLMDashboardController@commissions');
+$router->get('/mlm/network-tree', 'MLM\MLMDashboardController@networkTree');
 $router->get('/ai-dashboard', 'App\\Http\\Controllers\\AIDashboardController@index');
 // Career Pages
 $router->get('/careers/apply', 'Front\\CareerController@careerApply');

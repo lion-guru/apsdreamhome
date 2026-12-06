@@ -159,13 +159,13 @@ $arrears = $arrears ?? [];
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm">
-                                    <a href="<?= BASE_URL ?>/admin/salary/view-payment/<?= $a['id'] ?>" class="btn btn-outline-primary" title="View">
+                                    <span class="btn btn-outline-primary disabled" title="Payment detail is not available yet">
                                         <i class="fas fa-eye"></i>
-                                    </a>
+                                    </span>
                                     <?php if (($a['payment_status'] ?? '') === 'pending'): ?>
-                                    <a href="<?= BASE_URL ?>/admin/salary/process-payment/<?= $a['id'] ?>" class="btn btn-outline-success" title="Process">
+                                    <span class="btn btn-outline-success disabled" title="Per-row processing is not available yet">
                                         <i class="fas fa-check"></i>
-                                    </a>
+                                    </span>
                                     <?php endif; ?>
                                 </div>
                             </td>
