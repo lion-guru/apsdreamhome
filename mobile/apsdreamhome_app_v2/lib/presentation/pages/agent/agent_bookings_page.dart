@@ -480,9 +480,8 @@ class AgentBookingsPage extends ConsumerWidget {
 
   void _confirmBooking(BuildContext context, String bookingId) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Booking #$bookingId confirmed'),
-        backgroundColor: AppTheme.successColor,
+      const SnackBar(
+        content: Text('Booking confirmation is not available in the app yet'),
       ),
     );
   }
@@ -500,32 +499,10 @@ final _agentBookingsProvider =
       final bookings = (data is List ? data : data['bookings'] ?? []) as List;
       return List<Map<String, dynamic>>.from(bookings);
     }
-  } catch (_) {}
-  // Mock fallback
-  return [
-    {
-      'id': 1,
-      'title': 'Suryoday Heights - Plot A-101',
-      'location': 'Gorakhpur, UP',
-      'price': '2500000',
-      'status': 'confirmed',
-      'plot_number': 'A-101',
-    },
-    {
-      'id': 2,
-      'title': 'Braj Radha - Plot B-205',
-      'location': 'Mathura, UP',
-      'price': '1800000',
-      'status': 'pending',
-      'plot_number': 'B-205',
-    },
-    {
-      'id': 3,
-      'title': 'Raghunath Nagri - Villa C-303',
-      'location': 'Varanasi, UP',
-      'price': '4500000',
-      'status': 'completed',
-      'plot_number': 'C-303',
-    },
-  ];
+    throw Exception('Could not load bookings');
+  } catch (_) {
+    // No mock fallback: invented bookings on a money pipeline are worse
+    // than an honest load error in the page's error branch.
+    throw Exception('Could not load bookings');
+  }
 });

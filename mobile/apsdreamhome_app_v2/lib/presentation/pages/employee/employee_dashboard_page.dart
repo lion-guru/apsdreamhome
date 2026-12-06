@@ -36,26 +36,10 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _dashboardData = {
-            'attendance': {
-              'punched_in': false,
-              'punched_out': false,
-              'hours_worked': '0h 0m',
-            },
-            'tasks': {
-              'pending': 2,
-              'overdue': 0,
-              'completed': 4,
-            },
-            'announcements': [
-              {
-                'title': 'Township Phase 2 Site Visit Schedule',
-                'date': 'Today',
-                'priority': 'High',
-              }
-            ],
-          };
-          _error = null;
+          // No fabricated fallback counts/announcements: the existing
+          // error + Retry UI below is the honest failure state.
+          _dashboardData = null;
+          _error = 'Could not load dashboard. Please retry.';
         });
       }
     } finally {

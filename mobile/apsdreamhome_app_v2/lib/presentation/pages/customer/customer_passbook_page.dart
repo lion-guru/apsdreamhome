@@ -10,27 +10,12 @@ import '../../widgets/glass_card.dart';
 final passbookProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    final res = await api.get('/api/v2/mobile/passbook');
-    if (res['success'] == true) {
-      return res['data'] as Map<String, dynamic>;
-    }
-  } catch (e) {
-    debugPrint('Error loading passbook: $e');
+  final res = await api.get('/api/v2/mobile/passbook');
+  if (res['success'] == true && res['data'] != null) {
+    return res['data'] as Map<String, dynamic>;
   }
-  return {
-    'summary': {
-      'total_plot_value': 1500000.0,
-      'total_paid': 540000.0,
-      'balance_remaining': 960000.0,
-      'total_installments': 24,
-      'paid_installments': 6,
-      'monthly_emi': 40000.0,
-      'annual_interest_rate_pct': 9.5
-    },
-    'ledger': [],
-    'statement_pdf_url': '/customer/passbook'
-  };
+  // No fabricated fallback: a money screen must never invent balances.
+  throw Exception(res['message']?.toString() ?? 'Could not load passbook');
 });
 
 class CustomerPassbookPage extends ConsumerStatefulWidget {
@@ -86,7 +71,21 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
       body: passbookAsync.when(
         data: (data) => _buildBody(context, data),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 48, color: Colors.red),
+              const SizedBox(height: 12),
+              Text('Could not load passbook.\n$e', textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => ref.invalidate(passbookProvider),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -94,11 +93,11 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
     final summary = (data['summary'] as Map<String, dynamic>?) ?? {};
     final ledger = (data['ledger'] as List<dynamic>?) ?? [];
-    final totalVal = (summary['total_plot_value'] as num?)?.toDouble() ?? 1500000.0;
-    final totalPaid = (summary['total_paid'] as num?)?.toDouble() ?? 540000.0;
-    final balance = (summary['balance_remaining'] as num?)?.toDouble() ?? 960000.0;
-    final monthlyEmi = (summary['monthly_emi'] as num?)?.toDouble() ?? 40000.0;
-    final annualRate = (summary['annual_interest_rate_pct'] as num?)?.toDouble() ?? 9.5;
+    final totalVal = (summary['total_plot_value'] as num?)?.toDouble() ?? 0;
+    final totalPaid = (summary['total_paid'] as num?)?.toDouble() ?? 0;
+    final balance = (summary['balance_remaining'] as num?)?.toDouble() ?? 0;
+    final monthlyEmi = (summary['monthly_emi'] as num?)?.toDouble() ?? 0;
+    final annualRate = (summary['annual_interest_rate_pct'] as num?)?.toDouble() ?? 0;
     final progress = (totalPaid / (totalVal > 0 ? totalVal : 1)).clamp(0.0, 1.0);
 
     return RefreshIndicator(

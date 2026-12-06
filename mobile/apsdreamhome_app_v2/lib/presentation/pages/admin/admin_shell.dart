@@ -555,7 +555,7 @@ class _AdminShellState extends State<AdminShell> {
     final payouts = {
       'icon': Icons.payments_outlined,
       'label': 'Payouts',
-      'route': '/admin/payouts',
+      'route': '/admin/payout-batches',
     };
     final accounts = {
       'icon': Icons.account_balance_outlined,

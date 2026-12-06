@@ -63,11 +63,16 @@ class EmployeeProfilePage extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // Profile Options
-          _buildOption(Icons.person_outline, 'Edit Profile', () {}),
-          _buildOption(Icons.lock_outline, 'Change Password', () {}),
-          _buildOption(Icons.history, 'Attendance History', () {}),
-          _buildOption(Icons.description_outlined, 'Payslips', () {}),
-          _buildOption(Icons.help_outline, 'Help & Support', () {}),
+          _buildOption(Icons.person_outline, 'Edit Profile',
+              () => context.push('/profile')),
+          _buildOption(Icons.lock_outline, 'Change Password',
+              () => context.push('/forgot-password')),
+          _buildOption(Icons.history, 'Attendance History',
+              () => context.push('/employee/check-in')),
+          _buildOption(Icons.description_outlined, 'Payslips',
+              () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payslips are available on the web portal')))),
+          _buildOption(Icons.help_outline, 'Help & Support',
+              () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Help & Support is available on the web portal')))),
           const SizedBox(height: 16),
 
           // Logout

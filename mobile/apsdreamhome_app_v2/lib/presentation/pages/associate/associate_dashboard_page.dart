@@ -459,7 +459,7 @@ class AssociateDashboardPage extends ConsumerWidget {
       {
         'icon': Icons.calendar_month_outlined,
         'label': 'My Bookings',
-        'route': '/agent/bookings',
+        'route': '/associate/bookings',
         'color': AppTheme.infoColor,
       },
       {

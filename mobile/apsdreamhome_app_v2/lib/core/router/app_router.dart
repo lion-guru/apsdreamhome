@@ -1589,6 +1589,10 @@ isDisclaimer ||
       GoRoute(
         path: '/associate/payout',
         builder: (context, state) => const PayoutPage(),
+      ),
+      GoRoute(
+        path: '/associate/bookings',
+        builder: (context, state) => const AgentBookingsPage(),
       ),      // Alias — dashboards may deep-link here; unresolved location panics otherwise.
       GoRoute(
         path: '/associate/my-team',

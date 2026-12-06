@@ -120,52 +120,18 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
         });
       } else {
         setState(() {
-          _leads = _mockLeads();
+          _leads = [];
           _isLoading = false;
         });
       }
     } catch (e) {
+      // Never fall back to invented leads: bulk ops must not act on
+      // fabricated phone numbers.
       setState(() {
-        _leads = _mockLeads();
+        _leads = [];
         _isLoading = false;
       });
     }
-  }
-
-  List<Map<String, dynamic>> _mockLeads() {
-    return List.generate(15, (i) {
-      final statuses = ['new', 'contacted', 'qualified', 'hot', 'cold'];
-      return {
-        'id': i + 1,
-        'name': [
-          'Rahul',
-          'Priya',
-          'Amit',
-          'Sneha',
-          'Vikram',
-          'Neha',
-          'Sanjay',
-          'Kavita',
-          'Rajesh',
-          'Pooja',
-          'Manoj',
-          'Anita',
-          'Deepak',
-          'Meena',
-          'Suresh',
-        ][i],
-        'phone': '9${(9000000000 + i * 111111111)}',
-        'status': statuses[i % 5],
-        'budget': 2500000 + i * 500000,
-        'property_interest': [
-          'Plot',
-          'Apartment',
-          'Villa',
-          'Commercial',
-        ][i % 4],
-        'last_contacted': i < 5 ? '2026-07-${14 - i}' : null,
-      };
-    });
   }
 
   List<Map<String, dynamic>> get _filteredLeads {
