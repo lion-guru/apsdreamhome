@@ -150,8 +150,8 @@ class ManualCallingDeskController extends \App\Http\Controllers\BaseController
 
             // Log the SMS attempt (actual sending via Jio Fiber SMS app is manual)
             $this->db->execute("
-                INSERT INTO sms_queue (phone, message, status, created_at" . ($this->tenantId() > 1 ? ', tenant_id' : '') . ")
-                VALUES (?, ?, 'pending_manual', NOW()" . ($this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")
+                INSERT INTO sms_queue (recipient, message, status, provider, created_at" . ($this->tenantId() > 1 ? ', tenant_id' : '') . ")
+                VALUES (?, ?, 'pending', 'manual_sms_link', NOW()" . ($this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")
             ", [$lead['phone'], $message]);
 
             $this->jsonResponse([

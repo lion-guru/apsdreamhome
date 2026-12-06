@@ -23,9 +23,12 @@ echo "Limit: $limit, Dry-run: " . ($dryRun ? 'YES' : 'NO') . "\n\n";
 $smsProcessed = 0;
 $smsFailed = 0;
 try {
+    // Manual-prep rows (provider='manual_sms_link', logged by the quick-call
+    // desk for sending from the phone's own SMS app) are excluded: they are
+    // audit records, not auto-send work.
     $smsItems = $db->fetchAll("
-        SELECT * FROM sms_queue 
-        WHERE status = 'pending' OR status = 'pending_manual'
+        SELECT * FROM sms_queue
+        WHERE status = 'pending' AND (provider IS NULL OR provider <> 'manual_sms_link')
         ORDER BY created_at ASC
         LIMIT ?
     ", [$limit]);
@@ -34,30 +37,33 @@ try {
 
     foreach ($smsItems as $item) {
         if ($dryRun) {
-            echo "  [DRY] SMS #{$item['id']} to {$item['phone']}\n";
+            echo "  [DRY] SMS #{$item['id']} to {$item['recipient']}\n";
             continue;
         }
         try {
             // Check if SMSService is available and configured
-            if (class_exists('\App\Services\Communication\SMSService')) {
-                $smsService = new \App\Services\Communication\SMSService();
-                $result = $smsService->sendSMS($item['phone'], $item['message']);
-                if ($result) {
+            if (class_exists('\App\Services\Communication\SmsService')) {
+                $smsService = new \App\Services\Communication\SmsService();
+                $result = $smsService->sendSMS($item['recipient'], $item['message']);
+                $smsOk = is_array($result)
+                    ? (!empty($result['success']) || (($result['status'] ?? '') === 'sent'))
+                    : (bool)$result;
+                if ($smsOk) {
                     $db->execute("UPDATE sms_queue SET status = 'sent', sent_at = NOW() WHERE id = ?", [$item['id']]);
                     $smsProcessed++;
-                    echo "  SENT SMS #{$item['id']} to {$item['phone']}\n";
+                    echo "  SENT SMS #{$item['id']} to {$item['recipient']}\n";
                 } else {
-                    $db->execute("UPDATE sms_queue SET status = 'failed', error_message = 'Provider returned false' WHERE id = ?", [$item['id']]);
+                    $db->execute("UPDATE sms_queue SET status = 'failed' WHERE id = ?", [$item['id']]);
                     $smsFailed++;
                     echo "  FAILED SMS #{$item['id']}: provider returned false\n";
                 }
             } else {
-                // No SMS provider configured - mark as queued for manual sending
-                $db->execute("UPDATE sms_queue SET status = 'queued_no_provider' WHERE id = ?", [$item['id']]);
-                echo "  QUEUED SMS #{$item['id']} (no provider configured)\n";
+                // No SMS provider configured - leave pending for a later run
+                // (sms_queue.status ENUM has no 'queued_no_provider' value).
+                echo "  QUEUED SMS #{$item['id']} (no provider configured, left pending)\n";
             }
         } catch (\Throwable $e) {
-            $db->execute("UPDATE sms_queue SET status = 'failed', error_message = ? WHERE id = ?", [$e->getMessage(), $item['id']]);
+            $db->execute("UPDATE sms_queue SET status = 'failed' WHERE id = ?", [$item['id']]);
             $smsFailed++;
             echo "  ERROR SMS #{$item['id']}: " . $e->getMessage() . "\n";
         }
@@ -89,7 +95,7 @@ try {
         try {
             if (class_exists('\App\Services\Communication\EmailSenderService')) {
                 $emailService = new \App\Services\Communication\EmailSenderService();
-                $result = $emailService->send($item['to_email'], $item['subject'], $item['body']);
+                $result = $emailService->send($item['to_email'], $item['subject'], !empty($item['body_html']) ? $item['body_html'] : ($item['body_text'] ?? ''));
                 if ($result) {
                     $db->execute("UPDATE email_queue SET status = 'sent', sent_at = NOW() WHERE id = ?", [$item['id']]);
                     $emailProcessed++;
@@ -100,8 +106,9 @@ try {
                     echo "  FAILED Email #{$item['id']}: provider returned false\n";
                 }
             } else {
-                $db->execute("UPDATE email_queue SET status = 'queued_no_provider' WHERE id = ?", [$item['id']]);
-                echo "  QUEUED Email #{$item['id']} (no provider configured)\n";
+                // Leave pending for a later run (email_queue.status ENUM has
+                // no 'queued_no_provider' value).
+                echo "  QUEUED Email #{$item['id']} (no provider configured, left pending)\n";
             }
         } catch (\Throwable $e) {
             $db->execute("UPDATE email_queue SET status = 'failed', error_message = ? WHERE id = ?", [$e->getMessage(), $item['id']]);

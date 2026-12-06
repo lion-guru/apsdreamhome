@@ -44,8 +44,9 @@ Kept despite zero production references (audit still lists them):
 - **Providers** (`Exotel/Knowlarity/Plivo/TwilioProvider`, `S3RecordingStorage`)
   — factory-instantiated from config (see above).
 - **`RegistrationFollowupService`** — referenced by
-  `scripts/cron_smart_registration_followup.php` (script exists; scheduling
-  it nightly is owner territory).
+  `scripts/cron_smart_registration_followup.php`; wired into
+  `run_all_crons.php` as a live-only task (D-047) — executes only when the
+  owner passes `--live` to the runner (it sends WA/email/SMS).
 - **`RoyaltyService`** — referenced by `tests/Unit/Services/SalaryAndRoyaltyTest.php`;
   production royalty runs via the separate `MlmRoyaltyService`.
 - **`EmailTemplateManager`** — was a dead class *inside* live
@@ -60,6 +61,25 @@ live callers (only syntax/service checklist strings or docs, entries removed):
 `RankPromotionNotificationService`, `MapService`, `SEOManagementService`
 (no current caller of `resolveRedirect`; `url_redirects` table unused),
 `WebhookManager` (documented dead since S467).
+
+## Orphan cron wiring verdicts (2026-12-06, D-047)
+
+38 `scripts/*cron*.php` scripts were never invoked anywhere. Wired into
+`run_all_crons.php` DAILY tasks 21–44: read-only/cache scripts run plain;
+scripts with a real `--dry-run` receive it unless the runner gets `--live`;
+external/money/destructive scripts are skipped unless `--live`. The AI
+autodialer runs plain because it is dry-run inside the script unless
+`--execute` (the runner never passes it — live dialing stays owner-gated).
+Duplicate scripts whose logic already runs inline in the runner were
+archived to `_archive/dead_services/`: cron_agent_auto_deactivate,
+cron_archive_notifications, cron_dead_letter_monitor,
+cron_followup_reminders, cron_investment_maturity, cron_milestone_bonus,
+cron_prune_expired_tokens, cron_salary_grants.
+Deliberately NOT wired: `cron_lead_assignment.php` (auto-assign policy is
+an owner decision), `firebase_sync_cron.php` (external RTDB dependency),
+`cron_agent_orchestrator.php` / `cron_agentic_ai.php` (agent tasks already
+processed via CronController daily + the AI employee worker; wiring both
+would double-run).
 
 ## Automation-critical accounts
 

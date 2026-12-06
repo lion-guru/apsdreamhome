@@ -151,8 +151,8 @@ class QuickCallController extends \App\Http\Controllers\BaseController
             if (strlen($phone) === 10) $phone = '91' . $phone;
 
             $this->db->execute("
-                INSERT INTO sms_queue (phone, message, status, created_at" . ($this->tenantId() > 1 ? ', tenant_id' : '') . ")
-                VALUES (?, ?, 'pending_manual', NOW()" . ($this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")
+                INSERT INTO sms_queue (recipient, message, status, provider, created_at" . ($this->tenantId() > 1 ? ', tenant_id' : '') . ")
+                VALUES (?, ?, 'pending', 'manual_sms_link', NOW()" . ($this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")
             ", [$lead['phone'], $message]);
 
             $this->jsonResponse([
@@ -208,8 +208,8 @@ class QuickCallController extends \App\Http\Controllers\BaseController
                 $lead = $this->db->fetchOne("SELECT phone, name FROM leads WHERE id = ?", [$leadId]);
                 if ($lead && !empty($lead['phone'])) {
                     $this->db->execute("
-                        INSERT INTO sms_queue (phone, message, status, created_at" . ($this->tenantId() > 1 ? ', tenant_id' : '') . ")
-                        VALUES (?, ?, 'pending_manual', NOW()" . ($this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")
+                        INSERT INTO sms_queue (recipient, message, status, provider, created_at" . ($this->tenantId() > 1 ? ', tenant_id' : '') . ")
+                        VALUES (?, ?, 'pending', 'manual_sms_link', NOW()" . ($this->tenantId() > 1 ? ', ' . $this->tenantId() : '') . ")
                     ", [$lead['phone'], $message]);
 
                     $results[] = [

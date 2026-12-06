@@ -31,6 +31,12 @@
  *        any SQL/fatal class is seen)
  *    19. Daily Metrics Refresh (Analytics v2 fact table - honest counts from
  *        live tables; keeps /admin/features/analytics + the forecast API fed)
+ *    20. ERP Daily Digest (yesterday summary; dry-run unless --live)
+ *    21-44. Formerly orphaned scripts, wired 2026-12-06 (D-047): Backup
+ *        Verify + Lead Score Recalc + AI Autodialer (dry inside script) +
+ *        Weight Refit run plain; scripts with a real --dry-run get it
+ *        unless --live; external/money scripts without dry support are
+ *        SKIPPED unless --live is passed to this runner
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -128,6 +134,30 @@ if ($statusOnly || $dryRun) {
         echo "   18. PHP Error Probe (nightly php_error.log signature summary)" . PHP_EOL;
         echo "   19. Daily Metrics Refresh (Analytics v2 fact table)" . PHP_EOL;
         echo "   20. ERP Daily Digest (yesterday summary; dry-run unless --live)" . PHP_EOL;
+        echo "   21. Backup Verify (read-only)" . PHP_EOL;
+        echo "   22. Lead Score Recalc (cache)" . PHP_EOL;
+        echo "   23. Lead Scoring unscored (dry-run unless --live)" . PHP_EOL;
+        echo "   24. Queue Worker email/sms drain (dry-run unless --live)" . PHP_EOL;
+        echo "   25. Process Notifications Queue (live-only)" . PHP_EOL;
+        echo "   26. Push Notification Queue (live-only)" . PHP_EOL;
+        echo "   27. Registration Followup (live-only)" . PHP_EOL;
+        echo "   28. Site Visit Drip (dry-run unless --live)" . PHP_EOL;
+        echo "   29. AI Autodialer (dry-run inside script)" . PHP_EOL;
+        echo "   30. Payment Reconciliation (dry-run unless --live)" . PHP_EOL;
+        echo "   31. Weight Refit Report (read-only)" . PHP_EOL;
+        echo "   32. EMI Dunning (dry-run unless --live)" . PHP_EOL;
+        echo "   33. AMC Contracts (dry-run unless --live)" . PHP_EOL;
+        echo "   34. Scheduled Reports (live-only)" . PHP_EOL;
+        echo "   35. Maintenance Dues (live-only)" . PHP_EOL;
+        echo "   36. Low Stock Alert (live-only)" . PHP_EOL;
+        echo "   37. Overdue Demand Reminders (live-only)" . PHP_EOL;
+        echo "   38. Daily Compliance holds/token (live-only)" . PHP_EOL;
+        echo "   39. Chat Cleanup (live-only)" . PHP_EOL;
+        echo "   40. Duplicate Lead Detect (dry-run unless --live)" . PHP_EOL;
+        echo "   41. Office Autopilot (dry-run unless --live)" . PHP_EOL;
+        echo "   42. Abandoned Registration Cron (live-only)" . PHP_EOL;
+        echo "   43. Monitoring Cron (live-only)" . PHP_EOL;
+        echo "   44. Full Backup BackupRestoreService (live-only)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -721,6 +751,71 @@ try {
             $errors[] = 'erp_digest: ' . $e->getMessage();
         }
         echo PHP_EOL;
+
+        // WIRED ORPHAN SCRIPTS (D-047, tasks 21+): scripts that existed but
+        // were never invoked by this runner. Modes: 'always' = exec plain
+        // (read-only / recomputable cache / dry-by-default in script);
+        // 'dry-unless-live' = pass the script's own --dry-run unless the
+        // runner received --live; 'live-only' = do not exec at all without
+        // --live (external sends / money / destructive scripts).
+        $runScriptTask = function (string $title, string $file, string $mode) use ($root, $argv, &$log, &$errors, &$taskNum) {
+            $taskNum++;
+            echo "===============================================================" . PHP_EOL;
+            echo "{$taskNum}  {$title}" . PHP_EOL;
+            echo "===============================================================" . PHP_EOL;
+            $key = pathinfo($file, PATHINFO_FILENAME);
+            try {
+                $live = in_array('--live', $argv, true);
+                if ($mode === 'live-only' && !$live) {
+                    $log[$key] = ['status' => 'skipped-live-required'];
+                    echo "  [INFO] {$title} skipped (pass --live to enable)" . PHP_EOL . PHP_EOL;
+                    return;
+                }
+                $cmd = 'php ' . escapeshellarg($root . '/scripts/' . $file);
+                if ($mode === 'dry-unless-live' && !$live) {
+                    $cmd .= ' --dry-run';
+                }
+                $cmd .= ' 2>&1';
+                $scriptOut = [];
+                $scriptRc = 0;
+                exec($cmd, $scriptOut, $scriptRc);
+                $effective = $mode === 'always' ? 'run' : ($live ? 'live' : 'dry-run');
+                $log[$key] = ['status' => $effective, 'return_code' => $scriptRc];
+                echo "  [OK] {$title} executed ({$effective}, rc={$scriptRc})" . PHP_EOL;
+                foreach (array_slice($scriptOut, 0, 14) as $line) {
+                    echo '  | ' . $line . PHP_EOL;
+                }
+            } catch (\Throwable $e) {
+                echo '  [FAIL] ' . $e->getMessage() . PHP_EOL;
+                $errors[] = $key . ': ' . $e->getMessage();
+            }
+            echo PHP_EOL;
+        };
+
+        $runScriptTask('Backup Verify (read-only)', 'cron_backup_verify.php', 'always');
+        $runScriptTask('Lead Score Recalc (cache, top 200)', 'cron_lead_score_recalc.php', 'always');
+        $runScriptTask('Lead Scoring (unscored leads)', 'cron_lead_scoring.php', 'dry-unless-live');
+        $runScriptTask('Queue Worker (email/sms drain)', 'cron_queue_worker.php', 'dry-unless-live');
+        $runScriptTask('Process Notifications Queue', 'cron_process_notifications.php', 'live-only');
+        $runScriptTask('Push Notification Queue', 'cron_push_notification_queue.php', 'live-only');
+        $runScriptTask('Registration Followup Reminders', 'cron_smart_registration_followup.php', 'live-only');
+        $runScriptTask('Site Visit Drip (WhatsApp)', 'cron_site_visit_drip.php', 'dry-unless-live');
+        $runScriptTask('AI Autodialer (dry-run in script)', 'cron_ai_autodialer.php', 'always');
+        $runScriptTask('Payment Reconciliation', 'payment_reconciliation_cron.php', 'dry-unless-live');
+        $runScriptTask('Weight Refit Report (read-only)', 'cron_weight_refit.php', 'always');
+        $runScriptTask('EMI Dunning (penalties + reminders)', 'cron_emi_dunning.php', 'dry-unless-live');
+        $runScriptTask('AMC Contracts', 'cron_contracts_amc.php', 'dry-unless-live');
+        $runScriptTask('Scheduled Reports (email)', 'cron_scheduled_reports.php', 'live-only');
+        $runScriptTask('Maintenance Dues Generation', 'cron_maintenance_dues.php', 'live-only');
+        $runScriptTask('Low Stock Alert', 'cron_low_stock_alert.php', 'live-only');
+        $runScriptTask('Overdue Demand Reminders', 'cron_overdue_demand_reminders.php', 'live-only');
+        $runScriptTask('Daily Compliance (holds/token rule)', 'cron_daily_compliance.php', 'live-only');
+        $runScriptTask('Chat Cleanup', 'cron_chat_cleanup.php', 'live-only');
+        $runScriptTask('Duplicate Lead Detect', 'cron_dup_lead_detect.php', 'dry-unless-live');
+        $runScriptTask('Office Autopilot', 'cron_office_autopilot.php', 'dry-unless-live');
+        $runScriptTask('Abandoned Registration Cron', 'abandoned_registration_cron.php', 'live-only');
+        $runScriptTask('Monitoring Cron (health alerts)', 'monitoring_cron.php', 'live-only');
+        $runScriptTask('Full Backup (BackupRestoreService)', 'backup_cron.php', 'live-only');
     }
 
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
