@@ -20,8 +20,8 @@ class LegalDocumentController extends AdminController
         $this->requireAdmin();
         $db = $this->getDb();
         $tid = (int)$this->tenantId();
-        $tidParams = $tid > 1 ? [$tid] : [];
-        $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+        $tidParams = [$tid];
+        $tidSql = ' AND tenant_id = ?';
 
         $stats = [
             'total'       => (int)$db->query("SELECT COUNT(*) FROM legal_documents WHERE 1=1" . $tidSql, $tidParams)->fetchColumn(),
@@ -52,7 +52,6 @@ class LegalDocumentController extends AdminController
         $this->requireAdmin();
         $db = $this->getDb();
         $tid = $this->tenantId();
-        $tidParams = $tid > 1 ? [$tid] : [];
 
         try {
             $cats = $db->query("SELECT c.*, (SELECT COUNT(*) FROM legal_document_templates WHERE category_id = c.id) as template_count FROM legal_document_categories c WHERE c.tenant_id = ? ORDER BY c.sort_order ASC, c.name ASC", [$tid])->fetchAll(\PDO::FETCH_ASSOC);
@@ -141,8 +140,8 @@ class LegalDocumentController extends AdminController
         $this->requireAdmin();
         $db = $this->getDb();
         $tid = (int)$this->tenantId();
-        $tidParams = $tid > 1 ? [$tid] : [];
-        $tidSql = $tid > 1 ? 't.tenant_id = ?' : '1=1';
+        $tidParams = [$tid];
+        $tidSql = 't.tenant_id = ?';
 
         $catFilter = $_GET['category_id'] ?? '';
         $statusFilter = $_GET['status'] ?? '';
@@ -215,7 +214,6 @@ class LegalDocumentController extends AdminController
         $this->requireAdmin();
         $db = $this->getDb();
         $tid = (int)$this->tenantId();
-        $tidParams = $tid > 1 ? [$tid] : [];
         $id = (int)$id;
 
         try {
@@ -405,13 +403,13 @@ class LegalDocumentController extends AdminController
         $this->requireAdmin();
         $db = $this->getDb();
         $tid = (int)$this->tenantId();
-        $tidParams = $tid > 1 ? [$tid] : [];
+        $tidParams = [$tid];
 
         $catFilter = $_GET['category'] ?? '';
         $statusFilter = $_GET['status'] ?? '';
         $search = $_GET['search'] ?? '';
 
-        $where = $tid > 1 ? "WHERE d.tenant_id = ?" : "WHERE 1=1";
+        $where = "WHERE d.tenant_id = ?";
         if ($catFilter !== '') $where .= " AND d.category = " . $db->quote($catFilter);
         if ($statusFilter !== '') $where .= " AND d.status = " . $db->quote($statusFilter);
         if ($search !== '') $where .= " AND (d.title LIKE " . $db->quote("%$search%") . " OR d.description LIKE " . $db->quote("%$search%") . ")";
@@ -440,7 +438,6 @@ class LegalDocumentController extends AdminController
         $this->requireAdmin();
         $db = $this->getDb();
         $tid = (int)$this->tenantId();
-        $tidParams = $tid > 1 ? [$tid] : [];
 
         try {
             $templates = $db->query("SELECT id, name FROM legal_document_templates WHERE tenant_id = ? AND status = 'active' ORDER BY name", [$tid])->fetchAll(\PDO::FETCH_ASSOC);
@@ -890,7 +887,6 @@ class LegalDocumentController extends AdminController
         $this->requireAdmin();
         $db = $this->getDb();
         $tid = (int)$this->tenantId();
-        $tidParams = $tid > 1 ? [$tid] : [];
 
         try {
             $prompts = $db->query("SELECT * FROM legal_ai_prompts WHERE is_active = 1 ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC);

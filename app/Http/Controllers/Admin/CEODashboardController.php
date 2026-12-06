@@ -61,8 +61,8 @@ class CEODashboardController extends AdminController
                     "SELECT
                         COALESCE(SUM(paid_amount), 0) as total_revenue,
                         COUNT(CASE WHEN paid_amount > 0 THEN 1 END) as total_transactions,
-                        COALESCE(SUM(CASE WHEN status IN ('pending','overdue') THEN amount - paid_amount END), 0) as pending_revenue,
-                        COUNT(CASE WHEN status IN ('pending','overdue') THEN 1 END) as pending_transactions
+                        COALESCE(SUM(CASE WHEN status IN ('pending','overdue','partial') THEN amount - paid_amount END), 0) as pending_revenue,
+                        COUNT(CASE WHEN status IN ('pending','overdue','partial') THEN 1 END) as pending_transactions
                     FROM booking_payment_schedules
                     WHERE tenant_id = ?",
                     [$tid]
@@ -127,9 +127,11 @@ class CEODashboardController extends AdminController
 
             // Get recent activities
             $activities = $this->db->fetchAll(
-                "SELECT * FROM activity_logs_unified 
-                ORDER BY created_at DESC 
-                LIMIT 10"
+                "SELECT * FROM activity_logs_unified
+                WHERE tenant_id = ?
+                ORDER BY created_at DESC
+                LIMIT 10",
+                [$tid]
             );
 
             $this->data = [
@@ -194,7 +196,7 @@ class CEODashboardController extends AdminController
                     . "Total Properties: " . ($business_stats['total_properties'] ?? 0) . "\n"
                     . "Sold: " . ($business_stats['sold_properties'] ?? 0) . "\n"
                     . "Available: " . ($business_stats['available_properties'] ?? 0) . "\n"
-                    . "Total Revenue (30d): " . ($revenue_stats['total_revenue'] ?? 0) . "\n"
+                    . "Total Revenue (collected to date): " . ($revenue_stats['total_revenue'] ?? 0) . "\n"
                     . "Transactions: " . ($revenue_stats['total_transactions'] ?? 0) . "\n"
                     . "Total Users: " . ($team_stats['total_users'] ?? 0) . "\n"
                     . "Active Users: " . ($team_stats['active_users'] ?? 0) . "\n"
@@ -244,7 +246,8 @@ class CEODashboardController extends AdminController
                     COUNT(CASE WHEN u.status = 'active' THEN 1 END) as active_count,
                     COALESCE(AVG(CASE WHEN c.status = 'paid' THEN c.amount END), 0) as avg_performance
                 FROM users u
-                LEFT JOIN commissions c ON u.id = c.user_id 
+                LEFT JOIN commissions c ON u.id = c.user_id
+                    AND c.tenant_id = u.tenant_id
                     AND c.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
                 WHERE u.tenant_id = ?
                 GROUP BY u.role

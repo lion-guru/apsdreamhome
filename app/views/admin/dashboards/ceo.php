@@ -176,7 +176,7 @@
                             <?php foreach ($activities as $activity): ?>
                                 <div class="list-group-item">
                                     <div class="d-flex w-100 justify-content-between">
-                                        <h6 class="mb-1"><?php echo htmlspecialchars($activity['activity_type'] ?? ''); ?></h6>
+                                        <h6 class="mb-1"><?php echo htmlspecialchars($activity['action'] ?? $activity['activity_type'] ?? ''); ?></h6>
                                         <small class="text-muted"><?php echo date('M d, Y H:i', strtotime($activity['created_at'])); ?></small>
                                     </div>
                                     <p class="mb-1"><?php echo htmlspecialchars($activity['description'] ?? ''); ?></p>

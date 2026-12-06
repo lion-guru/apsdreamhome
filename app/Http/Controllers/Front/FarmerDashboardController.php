@@ -119,7 +119,7 @@ class FarmerDashboardController extends BaseController
 
         if (!$agreement) {
             $_SESSION['flash_error'] = 'Agreement not found';
-            header('Location: ' . BASE_URL . '/farmer_portal/agreements');
+            header('Location: ' . BASE_URL . '/farmer/agreements');
             exit;
         }
 
