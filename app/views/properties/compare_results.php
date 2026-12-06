@@ -291,7 +291,7 @@
                                         <a href="<?= BASE_URL ?>/properties/<?= $property['id'] ?>" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-eye me-1"></i>View
                                         </a>
-                                        <a href="<?= BASE_URL ?>/enquiry?property_id=<?= $property['id'] ?>" class="btn btn-sm btn-outline-success">
+                                        <a href="<?= BASE_URL ?>/properties/<?= $property['id'] ?>" class="btn btn-sm btn-outline-success">
                                             <i class="fas fa-phone me-1"></i>Enquire
                                         </a>
                                     </td>
@@ -323,7 +323,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="confirmSave()">Save</button>
+                <button type="button" class="btn btn-primary disabled" disabled title="Saving comparisons is not available yet">Save</button>
             </div>
         </div>
     </div>

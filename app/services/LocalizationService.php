@@ -42,7 +42,7 @@ class LocalizationService
         // Check user preference
         if (isset($_SESSION['user_id'])) {
             try {
-                $sql = "SELECT locale FROM users WHERE id = ?";
+                $sql = "SELECT preference_value AS locale FROM user_preferences WHERE user_id = ? AND preference_key = 'locale'";
                 $stmt = $this->db->prepare($sql);
                 $stmt->execute([$_SESSION['user_id']]);
                 $user = $stmt->fetch();

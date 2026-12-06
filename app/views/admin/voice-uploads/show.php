@@ -122,14 +122,10 @@ $error = $error ?? null;
                 <div class="card-body aps-cp-card-body">
                     <div class="d-flex gap-2 flex-wrap">
                         <?php if (($u['status'] ?? '') !== 'processed' && ($u['status'] ?? '') !== 'deleted'): ?>
-                            <a href="<?= BASE_URL ?>/admin/voice-uploads/process/<?= (int)($u['id'] ?? 0) ?>" class="btn btn-success" onclick="return confirm('Mark this upload as processed?')">
-                                <i class="fas fa-check me-1"></i>Mark Processed
-                            </a>
+                            <form method="post" action="<?= BASE_URL ?>/admin/voice-uploads/<?= (int)($u['id'] ?? 0) ?>/process" class="d-inline" onsubmit="return confirm('Mark this upload as processed?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-success"><i class="fas fa-check me-1"></i>Mark Processed</button></form>
                         <?php endif; ?>
                         <?php if (($u['status'] ?? '') !== 'deleted'): ?>
-                            <a href="<?= BASE_URL ?>/admin/voice-uploads/delete/<?= (int)($u['id'] ?? 0) ?>" class="btn btn-danger" onclick="return confirm('Delete this voice upload?')">
-                                <i class="fas fa-trash me-1"></i>Delete
-                            </a>
+                            <form method="post" action="<?= BASE_URL ?>/admin/voice-uploads/<?= (int)($u['id'] ?? 0) ?>/delete" class="d-inline" onsubmit="return confirm('Delete this voice upload?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-danger"><i class="fas fa-trash me-1"></i>Delete</button></form>
                         <?php else: ?>
                             <span class="text-muted"><i class="fas fa-ban me-1"></i>Already deleted</span>
                         <?php endif; ?>

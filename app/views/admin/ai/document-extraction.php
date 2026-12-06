@@ -75,7 +75,7 @@ $total_pages = $total_pages ?? 1;
                     </div>
                 </div>
                 <div class="col-12">
-                    <a href="<?= BASE_URL ?>/admin/ai/document-extraction" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times me-1"></i>Clear Filters</a>
+                    <a href="<?= BASE_URL ?>/admin/tools/document-extraction" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times me-1"></i>Clear Filters</a>
                 </div>
             </form>
         </div>

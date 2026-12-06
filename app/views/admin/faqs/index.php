@@ -26,7 +26,7 @@ $topCat = array_key_first($categories) ?? '';
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <a href="<?= BASE_URL ?>/admin/testimonials" class="btn btn-outline-secondary btn-sm"><i class="fas fa-star me-1"></i>Testimonials</a>
-        <a href="<?= BASE_URL ?>/admin/blogs"         class="btn btn-outline-secondary btn-sm"><i class="fas fa-blog me-1"></i>Blog</a>
+        <a href="<?= BASE_URL ?>/admin/blog"         class="btn btn-outline-secondary btn-sm"><i class="fas fa-blog me-1"></i>Blog</a>
         <a href="<?= BASE_URL ?>/admin/faqs/create"   class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>New FAQ</a>
     </div>
 </div>

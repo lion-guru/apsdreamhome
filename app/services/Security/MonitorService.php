@@ -41,9 +41,9 @@ class SecurityMonitor {
 
             // Check if IP is already blocked
             $sql = "
-                SELECT blocked_until
+                SELECT expires_at AS blocked_until
                 FROM ip_block_list
-                WHERE ip_address = :ip AND blocked_until > NOW()
+                WHERE ip_address = :ip AND expires_at > NOW()
             ";
             $blockData = $db->fetch($sql, ['ip' => $ip]);
 
@@ -87,10 +87,10 @@ class SecurityMonitor {
                 // Block IP
                 $sql = "
                     INSERT INTO ip_block_list
-                    (ip_address, blocked_until, block_reason)
+                    (ip_address, expires_at, reason)
                     VALUES (:ip, DATE_ADD(NOW(), INTERVAL 1 HOUR), 'BRUTE_FORCE')
                     ON DUPLICATE KEY UPDATE
-                    blocked_until = DATE_ADD(NOW(), INTERVAL 1 HOUR)
+                    expires_at = DATE_ADD(NOW(), INTERVAL 1 HOUR)
                 ";
                 $db->execute($sql, ['ip' => $ip]);
 
@@ -307,7 +307,7 @@ class SecurityMonitor {
             $sql = "
                 SELECT COUNT(*) as blocked_ips
                 FROM ip_block_list
-                WHERE blocked_until > NOW()
+                WHERE expires_at > NOW()
             ";
             $blockData = $db->fetch($sql);
 

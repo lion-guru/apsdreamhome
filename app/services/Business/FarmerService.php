@@ -733,12 +733,7 @@ class FarmerService
 
     private function updateLandStatus(string $plotId, string $status): void
     {
-        try {
-            $sql = "UPDATE land_plots SET status = ?, updated_at = NOW() WHERE plot_id = ?";
-            $this->db->execute($sql, [$status, $plotId]);
-        } catch (\Throwable $e) {
-            error_log("FarmerService::updateLandStatus - " . $e->getMessage());
-        }
+        // land_plots is a shell table (no plot_id/status columns) — plot status sync unavailable.
     }
 
     private function sendAllocationNotification(int $farmerId, int $allocationId, array $data): void
