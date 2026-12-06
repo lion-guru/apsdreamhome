@@ -7,7 +7,7 @@ $commColors = ['5' => 'secondary', '7' => 'info', '10' => 'primary', '12' => 'pr
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="m-0"><i class="fas fa-sitemap me-2"></i>MLM Rank Structure Management</h4>
-        <a href="<?= $base ?>/admin/network/royalty" class="btn btn-warning btn-sm">
+        <a href="<?= $base ?>/admin/mlm/royalty-pool" class="btn btn-warning btn-sm">
             <i class="fas fa-coins me-1"></i>Royalty Pool Distribution
         </a>
     </div>
@@ -85,10 +85,9 @@ $commColors = ['5' => 'secondary', '7' => 'info', '10' => 'primary', '12' => 'pr
                                     <?php endif; ?>
                                 </td>
                                 <td class="text-center">
-                                    <a href="<?= $base ?>/admin/network/ranks/<?= (int)$rank['id'] ?>/edit"
-                                       class="btn btn-sm btn-outline-primary">
+                                    <span class="btn btn-sm btn-outline-primary disabled" title="Rank editing is not available yet">
                                         <i class="fas fa-edit"></i>
-                                    </a>
+                                    </span>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

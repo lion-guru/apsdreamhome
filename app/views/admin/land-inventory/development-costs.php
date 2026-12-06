@@ -10,7 +10,7 @@ $colonyId = (int)($colony['id'] ?? 0);
             <h4 class="mb-1"><i class="fas fa-hammer text-primary me-2"></i>Development Costs — <?= htmlspecialchars($colony['name'] ?? 'Colony #'.$colonyId) ?></h4>
             <small class="text-muted">Plot Inventory Development Ledger</small>
         </div>
-        <a href="<?= BASE_URL ?>/admin/colonies/show/<?= $colonyId ?>" class="btn btn-secondary btn-sm">
+        <a href="<?= BASE_URL ?>/admin/colonies/<?= $colonyId ?>" class="btn btn-secondary btn-sm">
             <i class="fas fa-arrow-left me-1"></i>Back to Colony
         </a>
     </div>

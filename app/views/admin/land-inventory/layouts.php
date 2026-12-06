@@ -13,7 +13,7 @@ $colonyId = (int)($colony['id'] ?? 0);
             <a href="<?= BASE_URL ?>/admin/land-inventory/colonies/<?= $colonyId ?>/layouts/create" class="btn btn-primary btn-sm">
                 <i class="fas fa-plus me-1"></i>New Layout
             </a>
-            <a href="<?= BASE_URL ?>/admin/colonies/show/<?= $colonyId ?>" class="btn btn-secondary btn-sm ms-1">
+            <a href="<?= BASE_URL ?>/admin/colonies/<?= $colonyId ?>" class="btn btn-secondary btn-sm ms-1">
                 <i class="fas fa-arrow-left me-1"></i>Back
             </a>
         </div>

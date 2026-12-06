@@ -159,7 +159,7 @@ $byLevel    = (is_array($churnStats) && isset($churnStats['by_level']) && is_arr
                                     <td class="small"><?= htmlspecialchars($p['source'] ?? '') ?></td>
                                     <td><span class="badge bg-<?= ($p['lead_score'] ?? 0) >= 70 ? 'success' : (($p['lead_score'] ?? 0) >= 40 ? 'warning' : 'secondary') ?>"><?= (int)($p['lead_score'] ?? 0) ?></span></td>
                                     <td class="small"><?php if (!empty($p['best_fit_name'])): ?><?= htmlspecialchars($p['best_fit_name']) ?> <span class="text-muted">(<?= htmlspecialchars($p['best_fit_role'] ?? '') ?>) <?= number_format((float)($p['best_fit_score'] ?? 0), 1) ?></span><?php else: ?><span class="text-muted">no candidate ranked</span><?php endif; ?></td>
-                                    <td><a class="btn btn-sm btn-outline-primary" href="<?= $base ?>/admin/leads/show/<?= (int)($p['lead_id'] ?? 0) ?>">Open</a></td>
+                                    <td><a class="btn btn-sm btn-outline-primary" href="<?= $base ?>/admin/leads/<?= (int)($p['lead_id'] ?? 0) ?>">Open</a></td>
                                 </tr>
                                 <?php endforeach; ?>
                                 <?php if (empty($unassigned_preview)): ?><tr><td colspan="5" class="text-center text-muted py-3">No details to show</td></tr><?php endif; ?>

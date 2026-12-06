@@ -77,7 +77,7 @@ $stats = $stats ?? ['total' => 0, 'confirmed' => 0, 'pending' => 0, 'total_value
                     <a href="<?= BASE_URL ?>/downloads/cancellation_settlement_deed_hindi.doc" class="btn btn-sm btn-outline-secondary">
                         <i class="fas fa-file-word me-1"></i> भरणीय विलेख (.DOC Hindi)
                     </a>
-                    <a href="<?= BASE_URL ?>/associate-rules" target="_blank" class="btn btn-sm btn-outline-primary">
+                    <a href="<?= BASE_URL ?>/legal/associate-rules" target="_blank" class="btn btn-sm btn-outline-primary">
                         <i class="fas fa-gavel me-1"></i> आचार संहिता (Code of Conduct)
                     </a>
                 </div>

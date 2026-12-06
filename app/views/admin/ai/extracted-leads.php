@@ -11,7 +11,7 @@ $convertedCount = $convertedCount ?? 0;
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="mb-0"><i class="fas fa-user-plus me-2 text-primary"></i>Extracted Leads from Calls</h2>
         <div>
-            <a href="<?= BASE_URL ?>/admin/voice-agents/sessions" class="btn btn-outline-primary btn-sm"><i class="fas fa-history me-1"></i>Call Sessions</a>
+            <a href="<?= BASE_URL ?>/admin/ai-calling/sessions" class="btn btn-outline-primary btn-sm"><i class="fas fa-history me-1"></i>Call Sessions</a>
             <a href="<?= BASE_URL ?>/admin/leads" class="btn btn-primary btn-sm"><i class="fas fa-list me-1"></i>All Leads</a>
         </div>
     </div>
