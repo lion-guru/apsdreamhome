@@ -117,9 +117,29 @@ class ApiAuthService
             $stmt->execute($params);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+            // Account lockout (mirrors AuthService): 5 failures within
+            // 15 minutes lock the account; failures recorded per attempt.
+            if ($user) {
+                try {
+                    $lockStmt = $this->db->prepare("SELECT COUNT(*) FROM login_attempts WHERE user_id = ? AND success = 0 AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)");
+                    $lockStmt->execute([$user['id']]);
+                    if ((int)$lockStmt->fetchColumn() >= 5) {
+                        return ['success' => false, 'message' => 'Invalid credentials'];
+                    }
+                } catch (\Throwable $e) { /* lockout check is best-effort */ }
+            }
+
             if (!$user || ($user['status'] ?? 'active') !== 'active' || !Security::verifyPassword($password, $user['password'])) {
+                if ($user) {
+                    try {
+                        $this->db->prepare("INSERT INTO login_attempts (identifier, user_id, success, ip_address, user_agent, created_at) VALUES (?, ?, 0, ?, ?, NOW())")
+                            ->execute([$email, $user['id'], $_SERVER['REMOTE_ADDR'] ?? '', substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255)]);
+                    } catch (\Throwable $e) { /* attempt logging is best-effort */ }
+                }
                 return ['success' => false, 'message' => 'Invalid credentials'];
             }
+
+            try { $this->db->prepare("DELETE FROM login_attempts WHERE user_id = ? AND success = 0")->execute([$user['id']]); } catch (\Throwable $e) {}
 
             // Generate token
             $token = Security::generateRandomString(64);

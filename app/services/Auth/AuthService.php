@@ -643,27 +643,15 @@ class AuthService
         $_SESSION['created_at'] = time();
 
         if ($remember) {
-            $token = bin2hex(random_bytes(32));
-            $expires = date('Y-m-d H:i:s', time() + (30 * 24 * 3600)); // 30 days
-            
+            // Delegate to RememberMeService (selector + hashed validator,
+            // rotation on use). The former plain-token write here was never
+            // validated by anything - RememberMeService expects its own
+            // selector:validator cookie format.
             try {
-                $sql = "INSERT INTO remember_tokens (user_id, token, expires_at, created_at) 
-                        VALUES (?, ?, ?, NOW())
-                        ON DUPLICATE KEY UPDATE token = ?, expires_at = ?, created_at = NOW()";
+                (new RememberMeService())->createToken((int)$user['id']);
             } catch (\Throwable $e) {
-            // Gracefully handle dropped table ref
-            error_log($e->getMessage());
+                error_log('[AuthService] remember-me delegation failed: ' . $e->getMessage());
             }
-            
-            $this->db->execute($sql, [$user['id'], $token, $expires, $token, $expires]);
-            
-            setcookie('remember_token', $token, [
-                'expires' => time() + (30 * 24 * 3600),
-                'path' => '/',
-                'secure' => true,
-                'httponly' => true,
-                'samesite' => 'Lax',
-            ]);
         }
     }
 

@@ -86,8 +86,8 @@ class JWTAuthService
             $stmt->execute([
                 (int) $userId,
                 $role,
-                $accessToken,
-                $refreshToken,
+                hash('sha256', $accessToken),
+                hash('sha256', $refreshToken),
                 $_SERVER['HTTP_USER_AGENT'] ?? null,
                 $_SERVER['REMOTE_ADDR'] ?? null,
                 $refreshExpire,
@@ -168,7 +168,7 @@ class JWTAuthService
                     WHERE refresh_token = ?
                     LIMIT 1
                 ");
-                $stmt->execute([$oldToken]);
+                $stmt->execute([hash('sha256', $oldToken)]);
                 $row = $stmt->fetch(\PDO::FETCH_ASSOC);
                 if (!$row) {
                     return null;
