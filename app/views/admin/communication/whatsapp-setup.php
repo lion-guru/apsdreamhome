@@ -14,9 +14,9 @@ $settings = $settings ?? [];
                 <h1 class="h3 mb-1"><i class="fab fa-whatsapp me-2 text-success"></i>WhatsApp Business Setup</h1>
                 <p class="text-muted">Configure WhatsApp Business API for automated messaging and customer communication</p>
             </div>
-            <a href="<?= BASE_URL ?>/docs/COMMUNICATION_SETUP_GUIDE.md#-whatsapp-business-api-setup" target="_blank" class="btn btn-outline-success">
+            <span class="btn btn-outline-success disabled" title="Setup guide lives in the project docs folder (not published on the web)">
                 <i class="fas fa-book me-1"></i> View Setup Guide
-            </a>
+            </span>
         </div>
     </div>
 

@@ -1002,6 +1002,49 @@ class EmployeeController extends BaseController
         $this->redirect('/employee/documents');
     }
 
+    /**
+     * Delete one of the logged-in employee's own uploaded documents.
+     * JS contract (employee_leads/documents.php deleteDoc): POST + CSRF,
+     * JSON {success, message}. Scoped to the session employee + tenant;
+     * both entity_type spellings this controller has written are covered.
+     */
+    public function deleteDocument($id)
+    {
+        header('Content-Type: application/json');
+        $employeeId = (int)($_SESSION['employee_id'] ?? 0);
+        if (!$employeeId) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+            return;
+        }
+        try {
+            [$tidSql, $tidParams] = $this->tenantWhere();
+            $stmt = $this->db->fetchOne(
+                "SELECT id, url FROM documents WHERE id = ? AND entity_id = ? AND entity_type IN ('employee', 'employee_id') $tidSql",
+                array_merge([(int)$id, $employeeId], $tidParams)
+            );
+            if (!$stmt) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Document not found']);
+                return;
+            }
+            $this->db->query(
+                "DELETE FROM documents WHERE id = ? AND entity_id = ? AND entity_type IN ('employee', 'employee_id') $tidSql",
+                array_merge([(int)$id, $employeeId], $tidParams)
+            );
+            if (!empty($stmt['url'])) {
+                $file = __DIR__ . '/../../../../assets/documents/employees/' . basename((string)$stmt['url']);
+                if (is_file($file)) {
+                    @unlink($file);
+                }
+            }
+            echo json_encode(['success' => true, 'message' => 'Document deleted']);
+        } catch (\Throwable $e) {
+            error_log('EmployeeController::deleteDocument failed: ' . $e->getMessage());
+            echo json_encode(['success' => false, 'message' => 'Delete failed']);
+        }
+    }
+
     public function leaves()
     {
         $employeeId = (int)($_SESSION['employee_id'] ?? 0);

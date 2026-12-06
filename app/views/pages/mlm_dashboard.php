@@ -239,7 +239,7 @@ $current_page = 'mlm_dashboard';
                                                 <td><span class="badge bg-<?= ($ph['status'] ?? '') === 'paid' ? 'success' : (($ph['status'] ?? '') === 'pending' ? 'warning' : 'secondary') ?>"><?= ucfirst($ph['status'] ?? '') ?></span></td>
                                                 <td class="text-end">
                                                     <?php if (($ph['status'] ?? '') === 'paid'): ?>
-                                                        <a href="<?= BASE_URL ?>/associate/commissions/view/<?= $ph['id'] ?? '' ?>" class="btn btn-sm btn-outline-primary">View</a>
+                                                        <a href="<?= BASE_URL ?>/associate/commissions" class="btn btn-sm btn-outline-primary">View</a>
                                                     <?php else: ?>
                                                         <span class="text-muted small">Processing</span>
                                                     <?php endif; ?>

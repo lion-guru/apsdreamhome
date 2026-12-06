@@ -15,9 +15,9 @@ $templates = $templates ?? [];
                 <p class="text-muted">Manage email templates for automated communications</p>
             </div>
             <div class="d-flex gap-2">
-                <a href="<?= BASE_URL ?>/docs/COMMUNICATION_SETUP_GUIDE.md#-email-templates-setup" target="_blank" class="btn btn-outline-primary">
+                <span class="btn btn-outline-primary disabled" title="Setup guide lives in the project docs folder (not published on the web)">
                     <i class="fas fa-book me-1"></i> View Setup Guide
-                </a>
+                </span>
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#templateModal">
                     <i class="fas fa-plus me-1"></i> New Template
                 </button>

@@ -1451,6 +1451,7 @@ $router->get('/employee/salary', 'Employee\\EmployeeController@salary');
 $router->get('/employee/payroll', 'Employee\\EmployeeController@salary');
 $router->get('/employee/documents', 'Employee\\EmployeeController@documents');
 $router->post('/employee/documents/upload', 'Employee\\EmployeeController@uploadDocument');
+$router->post('/employee/documents/delete/{id}', 'Employee\\EmployeeController@deleteDocument');
 $router->get('/employee/leaves', 'Employee\\EmployeeController@leaves');
 $router->post('/employee/leaves/apply', 'Employee\\EmployeeController@leaveApply');
 $router->get('/employee/leaves/{id}', 'Employee\\EmployeeController@leaveDetail');

@@ -14,9 +14,9 @@ $settings = $settings ?? [];
                 <h1 class="h3 mb-1"><i class="fas fa-sms me-2 text-warning"></i>SMS Gateway Setup (MSG91)</h1>
                 <p class="text-muted">Configure MSG91 SMS gateway for transactional and promotional messaging</p>
             </div>
-            <a href="<?= BASE_URL ?>/docs/COMMUNICATION_SETUP_GUIDE.md#-sms-gateway-setup-msg91" target="_blank" class="btn btn-outline-warning text-dark">
+            <span class="btn btn-outline-warning text-dark disabled" title="Setup guide lives in the project docs folder (not published on the web)">
                 <i class="fas fa-book me-1"></i> View Setup Guide
-            </a>
+            </span>
         </div>
     </div>
 

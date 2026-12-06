@@ -14,9 +14,9 @@ $settings = $settings ?? [];
                 <h1 class="h3 mb-1"><i class="fab fa-telegram me-2 text-primary"></i>Telegram Bot Setup</h1>
                 <p class="text-muted">Configure Telegram Bot for automated messaging and customer communication</p>
             </div>
-            <a href="<?= BASE_URL ?>/docs/COMMUNICATION_SETUP_GUIDE.md#-telegram-bot-setup" target="_blank" class="btn btn-outline-primary">
+            <span class="btn btn-outline-primary disabled" title="Setup guide lives in the project docs folder (not published on the web)">
                 <i class="fas fa-book me-1"></i> View Setup Guide
-            </a>
+            </span>
         </div>
     </div>
 

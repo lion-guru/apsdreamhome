@@ -135,9 +135,9 @@ function docTypeLabel($type) {
                                     <a href="<?= BASE_URL ?>/assets/documents/employees/<?= htmlspecialchars(basename($d['file_path'] ?? '')) ?>" target="_blank" class="btn btn-sm btn-outline-primary" title="View">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    <span class="btn btn-sm btn-outline-danger disabled" title="Document deletion is not available yet">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Delete document" onclick="deleteDoc(<?= (int)($d['id'] ?? 0) ?>)">
                                         <i class="fas fa-trash"></i>
-                                    </span>
+                                    </button>
                                 </div>
                             </div>
                         </div>

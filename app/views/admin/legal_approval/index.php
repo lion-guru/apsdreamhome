@@ -215,7 +215,7 @@ $badge = static function (string $status) use ($esc): string {
                         <?php endif; ?>
                     </form>
                     <hr>
-                    <div class="small"><a href="<?= $base ?>/docs/legal/GRIEVANCE_OFFICER.md" target="_blank" rel="noopener">Owner-supplied draft source (docs/legal/GRIEVANCE_OFFICER.md)</a></div>
+                    <div class="small text-muted">Owner-supplied draft source: <code>docs/legal/GRIEVANCE_OFFICER.md</code> (repo docs, not published on the web)</div>
                 </div>
             </div>
         </div>
