@@ -38,7 +38,7 @@ $files = $files ?? [];
                                 <td><?= htmlspecialchars($f['uploaded_by'] ?? $f['uploaded_by_name'] ?? 'N/A') ?></td>
                                 <td><?= htmlspecialchars($f['created_at'] ?? '') ?></td>
                                 <td>
-                                    <a href="<?= $base ?>/admin/files/details/<?= $f['uuid'] ?? $f['id'] ?? '' ?>" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+                                    <a href="<?= $base ?>/admin/files/<?= $f['uuid'] ?? $f['id'] ?? '' ?>" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
                                     <a href="<?= $base ?>/admin/files/download/<?= $f['uuid'] ?? $f['id'] ?? '' ?>" class="btn btn-sm btn-success"><i class="fas fa-download"></i></a>
                                 </td>
                             </tr>

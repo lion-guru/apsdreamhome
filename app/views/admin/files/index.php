@@ -178,7 +178,7 @@
                             <td><?= date('Y-m-d H:i', strtotime($file['created_at'])) ?></td>
                             <td><?= number_format($file['download_count']) ?></td>
                             <td>
-                                <a href="<?= BASE_URL ?>/admin/files/details/<?= $file['uuid'] ?>" class="btn btn-sm btn-info">
+                                <a href="<?= BASE_URL ?>/admin/files/<?= $file['uuid'] ?>" class="btn btn-sm btn-info">
                                     <i class="fas fa-eye"></i>
                                 </a>
                                 <a href="<?= BASE_URL ?>/admin/files/download/<?= $file['uuid'] ?>" class="btn btn-sm btn-success">

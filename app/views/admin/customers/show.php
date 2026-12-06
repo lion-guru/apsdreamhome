@@ -346,7 +346,7 @@
                                 <?php if (!empty($customer['sponsor_user_id'])): ?>
                                 <div class="mb-3">
                                     <strong>Sponsored By:</strong> 
-                                    <a href="<?= BASE_URL ?>/admin/associates/<?= $customer['sponsor_user_id'] ?>" class="text-primary">
+                                    <a href="<?= BASE_URL ?>/admin/users/<?= $customer['sponsor_user_id'] ?>" class="text-primary">
                                         <?= htmlspecialchars($customer['sponsor_name'] ?? 'Unknown Sponsor') ?>
                                     </a>
                                     <span class="badge bg-info text-white ms-2">Referral</span>

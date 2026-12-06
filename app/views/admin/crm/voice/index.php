@@ -32,13 +32,13 @@
             </div>
         </div>
         <div class="col-md-6">
-            <div class="card border-0 shadow-sm"><div class="card-header d-flex justify-content-between align-items-center"><h2  class="fs-6 fw-semibold mb-0"><i class="fas fa-history me-1"></i>Recent Voice Activity</h2><a href="<?= BASE_URL ?>/admin/crm/voice/call" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Start Call</a></div>
+            <div class="card border-0 shadow-sm"><div class="card-header d-flex justify-content-between align-items-center"><h2  class="fs-6 fw-semibold mb-0"><i class="fas fa-history me-1"></i>Recent Voice Activity</h2><a href="<?= BASE_URL ?>/admin/voice-bot" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i>Start Call</a></div>
                 <div class="card-body">
                 <?php if (empty($recent)): ?>
                     <div class="text-center py-4">
                         <i class="fas fa-microphone-slash fa-2x text-muted mb-2"></i>
                         <p class="text-muted mb-2">No recent activity</p>
-                        <a href="<?= BASE_URL ?>/admin/crm/voice/call" class="btn btn-sm btn-primary"><i class="fas fa-phone me-1"></i>Start Dictation</a>
+                        <a href="<?= BASE_URL ?>/admin/voice-bot" class="btn btn-sm btn-primary"><i class="fas fa-phone me-1"></i>Start Dictation</a>
                     </div>
                 <?php else: foreach ($recent as $r): ?>
                     <div class="d-flex align-items-center gap-2 mb-2 p-2 bg-light rounded">

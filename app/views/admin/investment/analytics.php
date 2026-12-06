@@ -225,7 +225,7 @@ $csrf_token = $_SESSION['csrf_token'] ?? '';
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
             <h5 class="m-0"><i class="fas fa-history me-2"></i>Recent Investment Activity</h5>
-            <a href="<?= $base ?>/admin/investments" class="btn btn-sm btn-outline-primary">View All</a>
+            <a href="<?= $base ?>/admin/investment/analytics" class="btn btn-sm btn-outline-primary">View All</a>
         </div>
         <div class="card-body p-0">
             <?php if (!empty($recentActivity)): ?>

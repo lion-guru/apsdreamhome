@@ -1,7 +1,7 @@
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><i class="fas fa-file-invoice me-2"></i>GST Invoices</h1>
-        <a href="<?= BASE_URL ?>/admin/gst/create" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New GST Invoice</a>
+        <a href="<?= BASE_URL ?>/admin/gst/invoices/create" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New GST Invoice</a>
     </div>
     <div class="card shadow-sm">
         <div class="card-body p-0">
@@ -27,7 +27,7 @@
                                 <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
                                 <h5>No GST Invoices</h5>
                                 <p class="mb-3">Create your first GST invoice.</p>
-                                <a href="<?= BASE_URL ?>/admin/gst/create" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New GST Invoice</a>
+                                <a href="<?= BASE_URL ?>/admin/gst/invoices/create" class="btn btn-primary"><i class="fas fa-plus me-1"></i>New GST Invoice</a>
                             </td></tr>
                         <?php else: ?>
                             <?php foreach ($invoices as $inv): ?>
@@ -42,7 +42,7 @@
                                     <td><?= htmlspecialchars($inv['e_invoice_number'] ?? '—') ?></td>
                                     <td><?= htmlspecialchars($inv['e_way_bill'] ?? '—') ?></td>
                                     <td>
-                                        <a href="<?= BASE_URL ?>/admin/gst/show/<?= $inv['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
+                                        <a href="<?= BASE_URL ?>/admin/gst/invoices/view/<?= $inv['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
