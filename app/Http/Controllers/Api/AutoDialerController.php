@@ -320,13 +320,13 @@ class AutoDialerController extends BaseController
 
             // Call outcomes
             try {
-                $row = $this->db->fetch(
-                    "SELECT call_outcome, COUNT(*) as total FROM ai_call_sessions 
-                     WHERE DATE(created_at) = ? AND call_outcome IS NOT NULL
-                     GROUP BY call_outcome",
+                $rows = $this->db->fetchAll(
+                    "SELECT outcome AS call_outcome, COUNT(*) as total FROM ai_call_sessions
+                     WHERE DATE(created_at) = ? AND outcome IS NOT NULL
+                     GROUP BY outcome",
                     [$today]
                 );
-                if ($row) {
+                foreach ($rows ?: [] as $row) {
                     $stats[$row['call_outcome']] = intval($row['total']);
                 }
             } catch (\Throwable $e) { error_log("AutoDialerController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }

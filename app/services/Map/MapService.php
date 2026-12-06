@@ -154,22 +154,21 @@ class MapService
                 return ['success' => false, 'error' => 'Invalid coordinates'];
             }
             
-            $sql = "INSERT INTO property_coordinates 
-                (property_id, latitude, longitude, address_formatted, geocoded_at, tenant_id)
-                VALUES (?, ?, ?, ?, NOW(), ?)
+            $sql = "INSERT INTO property_coordinates
+                (property_id, latitude, longitude, address_formatted, geocoded_at)
+                VALUES (?, ?, ?, ?, NOW())
                 ON DUPLICATE KEY UPDATE
                 latitude = VALUES(latitude),
                 longitude = VALUES(longitude),
                 address_formatted = VALUES(address_formatted),
                 geocoded_at = NOW()";
-            
+
             $stmt = $this->database->prepare($sql);
             $stmt->execute([
                 $propertyId,
                 $lat,
                 $lng,
                 $address,
-                $this->tenantId()
             ]);
             
             // Fetch nearby places
@@ -338,13 +337,12 @@ class MapService
      */
     private function saveNearbyPlace(int $propertyId, array $place): void
     {
-$tenantId = $this->tenantId();
-         $sql = "INSERT INTO nearby_places 
-             (property_id, place_type, place_name, distance_meters, rating, walk_time_minutes, drive_time_minutes, tenant_id)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         $sql = "INSERT INTO nearby_places
+             (property_id, place_type, place_name, distance_meters, rating, latitude, longitude, walk_time_minutes, drive_time_minutes)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
              distance_meters = VALUES(distance_meters)";
-         
+
          $stmt = $this->database->prepare($sql);
          $stmt->execute([
              $propertyId,
@@ -352,9 +350,10 @@ $tenantId = $this->tenantId();
              $place['place_name'],
              $place['distance_meters'],
              $place['rating'] ?? null,
+             $place['latitude'] ?? null,
+             $place['longitude'] ?? null,
              $place['walk_time_minutes'] ?? null,
              $place['drive_time_minutes'] ?? null,
-             $tenantId,
          ]);
     }
     

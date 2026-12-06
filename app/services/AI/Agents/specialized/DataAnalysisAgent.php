@@ -57,7 +57,7 @@ class DataAnalysisAgent extends BaseAgent
     private function analyzeLeads(): array
     {
         $pipeline = $this->db->fetchAll(
-            "SELECT status, COUNT(*) AS count, AVG(score) AS avg_score
+            "SELECT status, COUNT(*) AS count, AVG(lead_score) AS avg_score
              FROM leads GROUP BY status ORDER BY count DESC"
         ) ?: [];
 
@@ -69,9 +69,9 @@ class DataAnalysisAgent extends BaseAgent
 
         $scoreDist = $this->db->fetchAll(
             "SELECT
-                COUNT(CASE WHEN score >= 80 THEN 1 END) AS hot,
-                COUNT(CASE WHEN score >= 50 AND score < 80 THEN 1 END) AS warm,
-                COUNT(CASE WHEN score < 50 THEN 1 END) AS cold
+                COUNT(CASE WHEN lead_score >= 80 THEN 1 END) AS hot,
+                COUNT(CASE WHEN lead_score >= 50 AND lead_score < 80 THEN 1 END) AS warm,
+                COUNT(CASE WHEN lead_score < 50 THEN 1 END) AS cold
              FROM leads"
         ) ?: [0 => ['hot' => 0, 'warm' => 0, 'cold' => 0]];
 
@@ -99,14 +99,14 @@ class DataAnalysisAgent extends BaseAgent
     {
         $monthly = $this->db->fetchAll(
             "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
-                    COUNT(*) AS count, SUM(total_amount) AS value
+                    COUNT(*) AS count, SUM(total_plot_value) AS value
              FROM plot_bookings
              WHERE created_at >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
              GROUP BY month ORDER BY month ASC"
         ) ?: [];
 
         $statusDist = $this->db->fetchAll(
-            "SELECT status, COUNT(*) AS count, SUM(total_amount) AS value
+            "SELECT status, COUNT(*) AS count, SUM(total_plot_value) AS value
              FROM plot_bookings GROUP BY status"
         ) ?: [];
 
@@ -129,7 +129,7 @@ class DataAnalysisAgent extends BaseAgent
     private function analyzeRevenue(): array
     {
         $byType = $this->db->fetchAll(
-            "SELECT type, COUNT(*) AS count, SUM(amount) AS total
+            "SELECT commission_type AS type, COUNT(*) AS count, SUM(amount) AS total
              FROM mlm_commission_ledger
              GROUP BY type ORDER BY total DESC"
         ) ?: [];

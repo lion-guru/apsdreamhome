@@ -495,7 +495,7 @@ class LocalizationService
 
             // Total translations by locale
             $localeStats = $this->db->fetchAll(
-                "SELECT locale, COUNT(*) as count FROM translations GROUP BY locale"
+                "SELECT language_code AS locale, COUNT(*) as count FROM translations GROUP BY locale"
             );
             
             $stats['translations_by_locale'] = [];
@@ -505,7 +505,7 @@ class LocalizationService
 
             // Total unique keys
             $uniqueKeys = $this->db->fetchOne(
-                "SELECT COUNT(DISTINCT key_name) as count FROM translations"
+                "SELECT COUNT(DISTINCT translation_key) as count FROM translations"
             );
             $stats['total_unique_keys'] = (int)$uniqueKeys['count'];
 

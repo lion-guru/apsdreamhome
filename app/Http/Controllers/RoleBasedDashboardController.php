@@ -205,7 +205,7 @@ class RoleBasedDashboardController extends AdminController
                 $stats['total_commission'] = '₹' . number_format($safeSum("SELECT COALESCE(SUM(amount),0) as c FROM mlm_commission_ledger WHERE beneficiary_user_id=?", [$userId]) / 100000, 1) . 'L';
                 $stats['rank'] = 'N/A';
                 try {
-                    $r = $db->prepare("SELECT rank FROM associates WHERE user_id=?");
+                    $r = $db->prepare("SELECT level AS rank FROM associates WHERE user_id=?");
                     $r->execute([$userId]);
                     $stats['rank'] = $r->fetch()['rank'] ?? 'associate';
                 } catch (\Throwable $e) { error_log("RoleBasedDashboardController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
@@ -1107,7 +1107,7 @@ class RoleBasedDashboardController extends AdminController
     private function getSearchPatternsData()
     {
         try {
-            $rows = $this->db->fetchAll("SELECT search_term, COUNT(*) as cnt FROM saved_searches WHERE search_term IS NOT NULL GROUP BY search_term ORDER BY cnt DESC LIMIT 10");
+            $rows = $this->db->fetchAll("SELECT name AS search_term, COUNT(*) as cnt FROM saved_searches WHERE name IS NOT NULL GROUP BY search_term ORDER BY cnt DESC LIMIT 10");
             return ['terms' => array_column($rows, 'search_term'), 'counts' => array_column($rows, 'cnt')];
         } catch (\Throwable $e) { return ['terms' => [], 'counts' => []]; }
     }

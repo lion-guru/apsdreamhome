@@ -103,9 +103,9 @@ class AgentOrchestrator
 
     public function updateTaskStatus(int $id, string $status, ?int $executionId = null): array
     {
-        $sql = "UPDATE agent_tasks SET status = :s, completed_at = NOW()" . ($executionId ? ", execution_id = :e" : "") . " WHERE id = :id" . $this->tenantSql();
+        // agent_tasks has no completed_at/execution_id columns — status is the record.
+        $sql = "UPDATE agent_tasks SET status = :s WHERE id = :id" . $this->tenantSql();
         $params = [':s' => $status, ':id' => $id];
-        if ($executionId) $params[':e'] = $executionId;
         if ($this->tenantId() > 1) $params[] = $this->tenantId();
         $st = $this->db->prepare($sql);
         $st->execute($params);

@@ -139,13 +139,18 @@ class LeadScoringService
         $score = 0;
         $factors = [];
 
-        // Email engagement
-        $sql = "SELECT 
+        // Email engagement is attributed by recipient address (notifications_unified
+        // has no lead_id column; recipient holds the email). Open/click timestamps
+        // are the real signals — opened_at/clicked_at, not boolean flags.
+        $leadEmail = (string)$this->db->query("SELECT email FROM leads WHERE id = ? AND tenant_id = " . $this->tenantId(), [$leadId])->fetchColumn();
+        $sql = "SELECT
                     COUNT(*) as total_emails,
-                    SUM(CASE WHEN opened = 1 THEN 1 ELSE 0 END) as opened,
-                    SUM(CASE WHEN clicked = 1 THEN 1 ELSE 0 END) as clicked
-                FROM notifications_unified WHERE lead_id = ? AND tenant_id = " . $this->tenantId();
-        $emailStats = $this->db->query($sql, [$leadId])->fetch(\PDO::FETCH_ASSOC);
+                    SUM(CASE WHEN opened_at IS NOT NULL THEN 1 ELSE 0 END) as opened,
+                    SUM(CASE WHEN clicked_at IS NOT NULL THEN 1 ELSE 0 END) as clicked
+                FROM notifications_unified WHERE recipient = ? AND tenant_id = " . $this->tenantId();
+        $emailStats = $leadEmail !== ''
+            ? $this->db->query($sql, [$leadEmail])->fetch(\PDO::FETCH_ASSOC)
+            : ['total_emails' => 0, 'opened' => 0, 'clicked' => 0];
 
         if ($emailStats && $emailStats['total_emails'] > 0) {
             $openRate = $emailStats['opened'] / $emailStats['total_emails'];
@@ -206,9 +211,10 @@ class LeadScoringService
         $score += min(20, $docs * 10);
         $factors['documents_uploaded'] = $docs;
 
-        // Response time (how quickly they respond)
+        // Response time (how quickly the lead was first responded to) — the real
+        // first-response timestamp lives on the lead row itself.
         $sql = "SELECT AVG(TIMESTAMPDIFF(HOUR, created_at, first_response_at)) as avg_response
-                FROM lead_communications WHERE lead_id = ? AND first_response_at IS NOT NULL AND tenant_id = " . $this->tenantId();
+                FROM leads WHERE id = ? AND first_response_at IS NOT NULL AND tenant_id = " . $this->tenantId();
         $avgResponse = $this->db->query($sql, [$leadId])->fetchColumn();
 
         if ($avgResponse !== null) {

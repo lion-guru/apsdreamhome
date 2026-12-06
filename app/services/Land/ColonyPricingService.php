@@ -958,16 +958,9 @@ class ColonyPricingService
             return (float) $row['total'];
         }
 
-        // Fallback: try the acquisitions table
-        $row = $this->tryFetch(
-            "SELECT COALESCE(SUM(acquisition_cost), 0) AS total
-             FROM acquisitions WHERE colony_id = :cid" . ($tenantId > 1 ? " AND tenant_id = :tid" : ""),
-            array_merge(['cid' => $colonyId], $tenantId > 1 ? ['tid' => $tenantId] : [])
-        );
-
-        if ($row && (float) $row['total'] > 0) {
-            return (float) $row['total'];
-        }
+        // The acquisitions table is a bare shell (id/tenant_id/timestamps) with no
+        // cost columns, so there is nothing to sum there — fall through to the
+        // colony's own land_cost column below.
 
         // Second fallback: check if colony has a land_cost column directly
         $row = $this->tryFetch(
@@ -1348,7 +1341,7 @@ class ColonyPricingService
                 "SELECT pa.*, pp.name as plan_name, pp.version as plan_version, pp.base_price_per_sqft
                  FROM pricing_plan_applications pa
                  JOIN pricing_plans pp ON pa.pricing_plan_id = pp.id
-                 WHERE pa.colony_id = ? AND pa.tenant_id = ?
+                 WHERE pa.colony_id = ? AND pp.tenant_id = ?
                  ORDER BY pa.applied_at DESC",
                 [$colonyId, $tid]
             );

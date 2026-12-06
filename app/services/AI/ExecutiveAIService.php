@@ -199,9 +199,10 @@ Language: Professional English with Hindi business terms where appropriate (e.g.
             ");
             
             $pending = $this->db->fetchOne("
-                SELECT COALESCE(SUM(total_amount - COALESCE(total_paid, 0)), 0) as pending
-                FROM bookings
-                WHERE status IN ('booked', 'pending')
+                SELECT COALESCE(SUM(b.total_amount - COALESCE(p.total_paid, 0)), 0) as pending
+                FROM bookings b
+                LEFT JOIN plots p ON p.id = b.plot_id
+                WHERE b.status IN ('booked', 'pending')
             ")['pending'] ?? 0;
             
             return [

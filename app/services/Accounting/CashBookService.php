@@ -149,9 +149,8 @@ class CashBookService
         }
 
         $pc = [
-            'type'            => 'topup',
+            'transaction_type' => 'topup',
             'amount'          => $amount,
-            'cash_book_id'    => $cbId,
             'narration'       => $data['narration'] ?? 'Petty cash top-up',
             'transaction_date'=> $data['transaction_date'] ?? date('Y-m-d'),
             'tenant_id'       => $tid,
@@ -167,11 +166,10 @@ class CashBookService
         if ($amount <= 0) throw new Exception('Amount must be positive');
 
         $pc = [
-            'type'            => 'expense',
+            'transaction_type' => 'expense',
             'amount'          => $amount,
             'category'        => $data['category'] ?? 'general',
             'narration'       => $data['narration'] ?? '',
-            'receipt_path'    => $data['receipt_path'] ?? null,
             'transaction_date'=> $data['transaction_date'] ?? date('Y-m-d'),
             'tenant_id'       => $tid,
         ];
@@ -182,7 +180,7 @@ class CashBookService
     public function getPettyCashBalance(): float
     {
         $tid = TenantContext::getId();
-        $sql = "SELECT COALESCE(SUM(CASE WHEN type = 'topup' THEN amount ELSE -amount END), 0) AS balance FROM petty_cash WHERE tenant_id = ?";
+        $sql = "SELECT COALESCE(SUM(CASE WHEN transaction_type = 'topup' THEN amount ELSE -amount END), 0) AS balance FROM petty_cash WHERE tenant_id = ?";
         $row = $this->db->fetchOne($sql, [$tid]);
         return $row ? (float)$row['balance'] : 0.0;
     }

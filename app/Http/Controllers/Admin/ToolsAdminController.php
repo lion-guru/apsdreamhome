@@ -274,7 +274,7 @@ class ToolsAdminController extends AdminController
             $colonies = $db->query("SELECT id, latitude, longitude FROM colonies WHERE is_active = 1 AND latitude IS NOT NULL AND longitude IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC);
             foreach ($colonies as $colony) {
                 $distance = $this->haversineDistance($latitude, $longitude, (float)$colony['latitude'], (float)$colony['longitude']);
-                $stmt2 = $db->prepare("INSERT IGNORE INTO colony_landmark_distances (colony_id, landmark_id, distance_km, created_at, tenant_id) VALUES (?, ?, ?, NOW(), ?)");
+                $stmt2 = $db->prepare("INSERT IGNORE INTO colony_landmark_distances (colony_id, landmark_id, distance_km, calculated_at, tenant_id) VALUES (?, ?, ?, NOW(), ?)");
                 $stmt2->execute([$colony['id'], $landmarkId, round($distance, 2), $tid]);
             }
 

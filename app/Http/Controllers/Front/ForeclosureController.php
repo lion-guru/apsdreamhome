@@ -55,7 +55,7 @@ class ForeclosureController extends BaseController
 
         // Verify booking belongs to this customer
         $booking = $this->db->fetchOne(
-            "SELECT id, booking_number, total_amount, customer_id FROM plot_bookings 
+            "SELECT id, booking_number, total_plot_value AS total_amount, customer_id FROM plot_bookings
              WHERE id = ? AND customer_id = ?",
             [$bookingId, $_SESSION['user_id']]
         );

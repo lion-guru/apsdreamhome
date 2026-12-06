@@ -17,17 +17,25 @@ class LayoutManager {
     public function getLayoutSettings() {
         $result = null;
         try {
-            $result = $this->db->fetch("SELECT * FROM layout_settings WHERE id = 1");
+            $tid = $this->tenantId();
+            $result = $this->db->fetchOne("SELECT settings FROM layout_settings WHERE tenant_id = ? ORDER BY id ASC LIMIT 1", [$tid]);
         } catch (\Throwable $e) {
         // Gracefully handle dropped table ref
         error_log($e->getMessage());
         }
-        return $result ? json_decode($result['settings'], true) : $this->getDefaultSettings();
+        $decoded = ($result && !empty($result['settings'])) ? json_decode($result['settings'], true) : null;
+        return is_array($decoded) ? $decoded : $this->getDefaultSettings();
     }
-    
+
     public function updateLayoutSettings($settings) {
         $json = json_encode($settings);
-        $this->db->query("UPDATE layout_settings SET settings = ?, updated_at = NOW() WHERE id = 1", [$json]);
+        $tid = $this->tenantId();
+        $existing = $this->db->fetchOne("SELECT id FROM layout_settings WHERE tenant_id = ? ORDER BY id ASC LIMIT 1", [$tid]);
+        if ($existing) {
+            $this->db->query("UPDATE layout_settings SET settings = ?, updated_at = NOW() WHERE id = ?", [$json, (int)$existing['id']]);
+        } else {
+            $this->db->query("INSERT INTO layout_settings (tenant_id, settings) VALUES (?, ?)", [$tid, $json]);
+        }
         return true;
     }
     

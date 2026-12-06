@@ -711,7 +711,7 @@ class PropertyWorkflowController extends BaseController
     private function processPurchaseCommission(int $userId, int $propertyId): void
     {
         // Get user's referrer
-        $stmt = $this->db->prepare("SELECT referrer_id FROM users WHERE id = :user_id LIMIT 1");
+        $stmt = $this->db->prepare("SELECT referred_by AS referrer_id FROM users WHERE id = :user_id LIMIT 1");
         $stmt->execute(['user_id' => $userId]);
         $user = $stmt->fetch();
 

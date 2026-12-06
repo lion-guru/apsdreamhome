@@ -1026,7 +1026,7 @@ class ColonyPipelineController extends AdminController
             $plots = $this->db->fetchAll(
                 "SELECT id, plot_number, block, area_sqft, width_ft, length_ft,
                         status, price_per_sqft, total_price, corner_plot, park_facing,
-                        road_facing, gata_number, khasra_number
+                        (road_width_ft > 0) AS road_facing, gata_number, khasra_number
                  FROM plots WHERE colony_id = ?
                  ORDER BY block, plot_number",
                 [$id]
@@ -1061,7 +1061,7 @@ class ColonyPipelineController extends AdminController
             $plots = $this->db->fetchAll(
                 "SELECT id, plot_number, block, area_sqft, width_ft, length_ft,
                         status, price_per_sqft, total_price, corner_plot, park_facing,
-                        road_facing, gata_number
+                        (road_width_ft > 0) AS road_facing, gata_number
                  FROM plots WHERE colony_id = ?
                  ORDER BY block, plot_number",
                 [$id]

@@ -522,9 +522,10 @@ class TelecallingController extends AdminController
             
             if (!$vehicle) return null;
             
-            // Find associate for this lead
+            // Find associate for this lead (leads has no associate_id; the assigned
+            // user must be resolved through associates.user_id to get the associate PK)
             $associate = $this->db->fetchOne(
-                "SELECT associate_id FROM leads WHERE id = ?", [$lead['id']]
+                "SELECT a.id AS associate_id FROM leads l LEFT JOIN associates a ON a.user_id = l.assigned_to WHERE l.id = ?", [$lead['id']]
             );
             
             // Create trip
@@ -533,7 +534,7 @@ class TelecallingController extends AdminController
                 'trip_date' => $visitDate,
                 'vehicle_id' => $vehicle['id'],
                 'colony_id' => $lead['colony_id'] ?? null,
-                'associate_id' => $lead['associate_id'] ?? null,
+                'associate_id' => $associate['associate_id'] ?? null,
                 'pickup_point' => 'Customer location',
                 'customers_planned' => 1,
                 'notes' => 'Auto-scheduled from telecaller booking',

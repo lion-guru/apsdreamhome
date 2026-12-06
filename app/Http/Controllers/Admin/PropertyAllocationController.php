@@ -83,10 +83,11 @@ class PropertyAllocationController extends AdminController
             $users = $conn->query("SELECT id, name, email, phone FROM users ORDER BY name ASC")->fetchAll(\PDO::FETCH_ASSOC);
             
             // Get available properties for dropdown
-            $properties = $conn->query("SELECT id, title, location, plot_number, area_sqft, price 
-                                        FROM properties 
-                                        WHERE status = 'available' 
-                                        ORDER BY title ASC")->fetchAll(\PDO::FETCH_ASSOC);
+            $properties = $conn->query("SELECT p.id, p.title, p.location, pl.plot_number, p.area_sqft, p.price
+                                        FROM properties p
+                                        LEFT JOIN plots pl ON pl.id = p.plot_id
+                                        WHERE p.status = 'available'
+                                        ORDER BY p.title ASC")->fetchAll(\PDO::FETCH_ASSOC);
             
             $data = [
                 'page_title' => 'Create Property Allocation',
@@ -276,9 +277,10 @@ class PropertyAllocationController extends AdminController
             $conn = $this->db->getConnection();
             
             // Get all properties with their status
-            $properties = $conn->query("SELECT id, title, location, plot_number, area_sqft, price, status 
-                                       FROM properties 
-                                       ORDER BY location, plot_number")->fetchAll(\PDO::FETCH_ASSOC);
+            $properties = $conn->query("SELECT p.id, p.title, p.location, pl.plot_number, p.area_sqft, p.price, p.status
+                                       FROM properties p
+                                       LEFT JOIN plots pl ON pl.id = p.plot_id
+                                       ORDER BY p.location, pl.plot_number")->fetchAll(\PDO::FETCH_ASSOC);
             
             // Get properties by status
             $available = array_filter($properties, function($p) { return $p['status'] === 'available'; });

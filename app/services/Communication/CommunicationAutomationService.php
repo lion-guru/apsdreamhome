@@ -730,9 +730,11 @@ class CommunicationAutomationService
     {
         // Get latest properties, blogs, offers
         $properties = $this->db->fetchAll(
-            "SELECT id, title, location, price, image, slug 
-             FROM properties 
-             WHERE status = 'available' 
+            "SELECT id, title, location, price,
+                    (SELECT image_path FROM property_images pi WHERE pi.property_id = properties.id ORDER BY pi.is_primary DESC, pi.id ASC LIMIT 1) AS image,
+                    CAST(id AS CHAR) AS slug
+             FROM properties
+             WHERE status = 'available'
              ORDER BY created_at DESC LIMIT 5"
         );
 

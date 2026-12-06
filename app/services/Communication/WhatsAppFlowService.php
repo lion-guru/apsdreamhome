@@ -228,10 +228,10 @@ class WhatsAppFlowService
                  JOIN users u ON u.id = b.customer_id
                  JOIN plots p ON p.id = b.plot_id
                  JOIN colonies c ON c.id = p.colony_id
-                 WHERE (u.phone LIKE ? OR u.whatsapp LIKE ?) AND b.status != 'cancelled'
+                 WHERE (u.phone LIKE ?) AND b.status != 'cancelled'
                  ORDER BY b.id DESC LIMIT 1"
             );
-            $booking->execute([$like, $like]);
+            $booking->execute([$like]);
             $b = $booking->fetch(\PDO::FETCH_ASSOC);
 
             if ($b) {

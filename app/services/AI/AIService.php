@@ -524,7 +524,7 @@ class AIService
     private function getAvailableColonies(): array
     {
         try {
-            $stmt = $this->db->prepare("SELECT name, available_plots, min_price FROM colonies WHERE status = 'active' AND is_active = 1 LIMIT 10");
+            $stmt = $this->db->prepare("SELECT name, available_plots, starting_price AS min_price FROM colonies WHERE status = 'active' AND is_active = 1 LIMIT 10");
             $stmt->execute();
             return $stmt->fetchAll();
         } catch (\Throwable $e) {

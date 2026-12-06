@@ -262,7 +262,7 @@ class PipelineService
             return null;
         }
         $stmt = $this->pdo->prepare("
-            SELECT user_id, telecaller_parent_id, telecaller_percent_rate, telecaller_incentive_rate, telecaller_sqft_rate
+            SELECT user_id, telecaller_parent_id, telecaller_incentive_rate, telecaller_sqft_rate
             FROM associate_profiles WHERE legacy_id = ? LIMIT 1
         ");
         $stmt->execute([$booking['telecaller_id']]);

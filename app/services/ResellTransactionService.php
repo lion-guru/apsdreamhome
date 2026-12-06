@@ -413,11 +413,11 @@ class ResellTransactionService
         try {
             $tid = $this->getTenantId();
             $stmt = $this->pdo->prepare("
-                INSERT INTO platform_revenue 
-                (source_type, transaction_id, amount, tenant_id, created_at)
-                VALUES (?, ?, ?, ?, NOW())
+                INSERT INTO platform_revenue
+                (source_type, source_id, amount, currency, description, tenant_id, recorded_at)
+                VALUES (?, ?, ?, 'INR', ?, ?, NOW())
             ");
-            $stmt->execute([$source, $transactionId, $amount, $tid]);
+            $stmt->execute([$source, $transactionId, $amount, 'Resell platform fee (transaction #' . $transactionId . ')', $tid]);
         } catch (\Throwable $e) {
             error_log("ResellTransactionService::trackPlatformFee error: " . $e->getMessage());
         }

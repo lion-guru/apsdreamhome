@@ -320,7 +320,7 @@ class MarketIntelligenceAgent
 
             // 3. Price stability factor (20%) — volatility of recent booking prices
             $recentBookings = $this->db->fetchAll(
-                "SELECT price FROM plot_bookings
+                "SELECT total_plot_value AS price FROM plot_bookings
                  WHERE status = 'confirmed' AND created_at >= DATE_SUB(NOW(), INTERVAL 90 DAY)" . $tidSql,
                 $tidParams
             );

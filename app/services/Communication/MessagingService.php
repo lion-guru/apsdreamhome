@@ -286,7 +286,7 @@ class MessagingService
     {
         // Verify it's a group
         $isGroup = $this->db->query(
-            "SELECT type FROM conversations WHERE id = ?",
+            "SELECT conversation_type AS type FROM conversations WHERE id = ?",
             [$conversationId]
         )->fetchColumn();
 

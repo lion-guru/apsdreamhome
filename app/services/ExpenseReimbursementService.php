@@ -299,7 +299,7 @@ class ExpenseReimbursementService
             $claim = $this->conn->fetch("SELECT * FROM expense_claims WHERE id = ? AND tenant_id = ?", [$claimId, $this->tenantId()]);
 
             if ($action === 'reject') {
-                $this->conn->execute("UPDATE expense_claims SET status = 'rejected', rejection_reason = ?, rejected_at = NOW(), rejected_by = ? WHERE id = ? AND tenant_id = ?", [$comments, $approverId, $claimId, $this->tenantId()]);
+                $this->conn->execute("UPDATE expense_claims SET status = 'rejected', rejection_reason = ?, reviewed_at = NOW(), reviewed_by = ? WHERE id = ? AND tenant_id = ?", [$comments, $approverId, $claimId, $this->tenantId()]);
             } elseif ($pendingAtLevel['c'] == 0) {
                 // Check next level
                 $nextLevel = $this->conn->fetch("SELECT * FROM expense_approval_workflow WHERE claim_id = ? AND level > ? AND tenant_id = ? ORDER BY level LIMIT 1", [$claimId, $wf['level'], $this->tenantId()]);

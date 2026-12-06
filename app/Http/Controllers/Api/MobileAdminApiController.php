@@ -424,7 +424,7 @@ class MobileAdminApiController extends BaseController
     private function getEmployeeAttendanceData($userId)
     {
         try {
-            $stmt = $this->db->prepare("SELECT id, check_in, check_out, attendance_date as date, status FROM attendance_records WHERE user_id = ? ORDER BY attendance_date DESC LIMIT 30");
+            $stmt = $this->db->prepare("SELECT id, check_in, check_out, date AS attendance_date, status FROM attendance_records WHERE user_id = ? ORDER BY date DESC LIMIT 30");
             $stmt->execute([$userId]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {

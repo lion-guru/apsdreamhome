@@ -60,9 +60,9 @@ class ResearchAgent extends BaseAgent
         $findings = [];
         try {
             $properties = $this->db->fetchAll(
-                "SELECT id, title, price, location, area_sqft, status, property_type
+                "SELECT id, name AS title, price, location, area_sqft, status, property_type
                  FROM user_properties
-                 WHERE title LIKE ? OR description LIKE ? OR location LIKE ?
+                 WHERE name LIKE ? OR description LIKE ? OR location LIKE ?
                  ORDER BY created_at DESC LIMIT 10",
                 ["%{$query}%", "%{$query}%", "%{$query}%"]
             ) ?: [];
@@ -115,7 +115,7 @@ class ResearchAgent extends BaseAgent
         $findings = [];
         try {
             $leads = $this->db->fetchAll(
-                "SELECT source, COUNT(*) AS count, AVG(score) AS avg_score
+                "SELECT source, COUNT(*) AS count, AVG(lead_score) AS avg_score
                  FROM leads GROUP BY source ORDER BY count DESC LIMIT 10"
             ) ?: [];
 
@@ -129,7 +129,7 @@ class ResearchAgent extends BaseAgent
             }
 
             $bookings = $this->db->fetchAll(
-                "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS count, SUM(total_amount) AS value
+                "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS count, SUM(total_plot_value) AS value
                  FROM plot_bookings WHERE status IN ('confirmed','completed')
                  GROUP BY month ORDER BY month DESC LIMIT 6"
             ) ?: [];
@@ -196,8 +196,9 @@ class ResearchAgent extends BaseAgent
         $findings = [];
         try {
             $colonies = $this->db->fetchAll(
-                "SELECT name, location, district, total_plots, available_plots, starting_price
-                 FROM colonies WHERE location LIKE ? OR district LIKE ? OR name LIKE ?",
+                "SELECT c.name, c.location, d.name AS district, c.total_plots, c.available_plots, c.starting_price
+                 FROM colonies c LEFT JOIN districts d ON d.id = c.district_id
+                 WHERE c.location LIKE ? OR d.name LIKE ? OR c.name LIKE ?",
                 ["%{$query}%", "%{$query}%", "%{$query}%"]
             ) ?: [];
 

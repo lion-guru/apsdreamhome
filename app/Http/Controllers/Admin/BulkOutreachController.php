@@ -112,14 +112,14 @@ class BulkOutreachController extends AdminController
                 'created_at'     => date('Y-m-d H:i:s'),
             ]);
 
-            // Store message template
+            // Store message template (crm_interactions has no related_id/message columns;
+            // body holds the text and metadata carries the campaign link)
             $db->insert('crm_interactions', [
                 'interaction_type' => 'campaign_message',
                 'subject'          => $name,
-                'message'          => $message,
-                'related_id'       => $campaignId,
-                'related_type'     => 'campaign',
-                'created_by'       => $adminId,
+                'body'             => $message,
+                'user_id'          => $adminId,
+                'metadata'         => json_encode(['related_id' => (int)$campaignId, 'related_type' => 'campaign']),
                 'created_at'       => date('Y-m-d H:i:s'),
             ]);
 
@@ -180,7 +180,7 @@ class BulkOutreachController extends AdminController
             $leads = $leads->fetchAll(\PDO::FETCH_ASSOC);
 
             // Get message template
-            $msgStmt = $pdo->prepare("SELECT message FROM crm_interactions WHERE related_id = ? AND related_type = 'campaign' LIMIT 1");
+            $msgStmt = $pdo->prepare("SELECT body AS message FROM crm_interactions WHERE interaction_type = 'campaign_message' AND CAST(JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.related_id')) AS UNSIGNED) = ? LIMIT 1");
             $msgStmt->execute([$id]);
             $msgRow = $msgStmt->fetch(\PDO::FETCH_ASSOC);
             $messageTemplate = $msgRow['message'] ?? '';

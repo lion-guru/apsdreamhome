@@ -339,12 +339,9 @@ class GamificationService
             [$userId]
         )->fetchColumn();
 
-        // Login streak
-        $tid = $this->getTenantId();
-        $stats['login_streak'] = $this->db->query(
-            "SELECT login_streak FROM users WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
-            $tid > 1 ? [$userId, $tid] : [$userId]
-        )->fetchColumn() ?: 0;
+        // users has no login_streak column and no per-login history table exists,
+        // so a streak cannot be derived honestly — report 0 instead of querying air.
+        $stats['login_streak'] = 0;
 
         return $stats;
     }
@@ -355,15 +352,11 @@ class GamificationService
     public function getUserRank(int $userId): int
     {
         $tid = $this->getTenantId();
-        return $this->db->query(
-            "SELECT rank FROM (
-                SELECT id, @rank := @rank + 1 as rank
-                FROM users, (SELECT @rank := 0) r
-                WHERE status = 'active'" . ($tid > 1 ? " AND tenant_id = ?" : "") . "
-                ORDER BY total_points DESC
-            ) ranked WHERE id = ?",
-            $tid > 1 ? [$tid, $userId] : [$userId]
-        )->fetchColumn() ?: 0;
+        $sql = "SELECT COUNT(*) + 1 FROM users
+                WHERE status = 'active' AND total_points > COALESCE((SELECT total_points FROM users WHERE id = ?), 0)";
+        $params = [$userId];
+        if ($tid > 1) { $sql .= " AND tenant_id = ?"; $params[] = $tid; }
+        return (int)$this->db->fetchColumn($sql, $params) ?: 0;
     }
 
     /**

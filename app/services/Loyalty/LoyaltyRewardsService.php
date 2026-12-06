@@ -655,13 +655,11 @@ class LoyaltyRewardsService
      */
     private function getReferralStats(int $userId, string $userType): array
     {
-        $tSql = $this->tenantSql();
-        $sql = "SELECT referral_count FROM loyalty_points WHERE user_id = ? AND user_type = ?" . $tSql;
-        $stmt = $this->database->prepare($sql);
-        $params = [$userId, $userType];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
-        $stmt->execute($params);
-        $count = $stmt->fetchColumn();
+        // loyalty_points stores balances, not referral counts; the referral count
+        // is derivable from users.referred_by.
+        $stmt = $this->database->prepare("SELECT COUNT(*) FROM users WHERE referred_by = ?");
+        $stmt->execute([$userId]);
+        $count = (int)$stmt->fetchColumn();
         
         return [
             'total_referrals' => $count ?: 0,

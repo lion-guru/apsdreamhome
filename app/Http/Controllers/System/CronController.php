@@ -118,7 +118,7 @@ class CronController extends BaseController
         } catch (\Throwable $e) { $results['ai_retrain_error'] = $e->getMessage(); }
 
         try {
-            $this->db->query("UPDATE agent_state SET state_value = '{}' WHERE updated_at < DATE_SUB(NOW(), INTERVAL 7 DAY)");
+            $this->db->query("DELETE FROM agent_state WHERE expires_at IS NOT NULL AND expires_at < DATE_SUB(NOW(), INTERVAL 7 DAY)");
             $results['state_cleanup'] = 'done';
         } catch (\Throwable $e) { error_log("CronController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
 

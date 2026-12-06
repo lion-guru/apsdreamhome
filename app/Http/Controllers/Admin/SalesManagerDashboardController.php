@@ -112,7 +112,7 @@ class SalesManagerDashboardController extends AdminController
     private function getPipelineByStage(): array
     {
         try {
-            $stmt = $this->db->prepare("SELECT status, COUNT(*) as count, COALESCE(SUM(score), 0) as value FROM leads GROUP BY status");
+            $stmt = $this->db->prepare("SELECT status, COUNT(*) as count, COALESCE(SUM(estimated_value), 0) as value FROM leads GROUP BY status");
             $stmt->execute();
             $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
             $result = [];

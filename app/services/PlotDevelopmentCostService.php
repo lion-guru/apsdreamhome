@@ -164,11 +164,14 @@ class PlotDevelopmentCostService
     private function getLandCost($colonyId)
     {
         try {
-            $result = $this->db->fetch(
-                "SELECT SUM(plot_price * available_area) as total_land_cost 
-                 FROM plot_master WHERE site_id = ?" . $this->tenantSql(),
-                [$colonyId]
-            );
+            // plot_master is a bare shell (id/tenant_id/timestamps) — the real land
+            // acquisition cost lives in land_acquisitions.
+            $tid = $this->tenantId();
+            $sql = "SELECT COALESCE(SUM(COALESCE(total_consideration, acquisition_cost, 0)), 0) as total_land_cost
+                   FROM land_acquisitions WHERE colony_id = ?";
+            $params = [$colonyId];
+            if ($tid > 1) { $sql .= " AND tenant_id = ?"; $params[] = $tid; }
+            $result = $this->db->fetch($sql, $params);
             return floatval($result['total_land_cost'] ?? 0);
         } catch (\Throwable $e) {
             return 0;

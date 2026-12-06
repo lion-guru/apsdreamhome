@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Core\Database\Database;
+use App\Core\Middleware\TenantContext;
 
 /**
  * Enterprise Associate Commission Advance & Festival Loan Service
@@ -39,11 +40,13 @@ class CommissionAdvanceService
             return ['success' => false, 'message' => 'You already have an active advance under review or repayment. Settle prior advance before requesting a new one.'];
         }
 
+        $tid = 1;
+        try { $tid = TenantContext::getId(); } catch (\Throwable $e) { $tid = 1; }
         $st = $this->pdo->prepare(
             "INSERT INTO commission_advances (tenant_id, associate_id, requested_amount, approved_amount, tenure_months, deduction_pct, recovered_amount, status, purpose, created_at)
-             VALUES (1, ?, ?, 0.00, ?, 25.00, 0.00, 'pending', ?, NOW())"
+             VALUES (?, ?, ?, 0.00, ?, 25.00, 0.00, 'pending', ?, NOW())"
         );
-        $st->execute([$associateId, $amount, max(1, $tenureMonths), trim($purpose)]);
+        $st->execute([$tid, $associateId, $amount, max(1, $tenureMonths), trim($purpose)]);
         $id = (int)$this->pdo->lastInsertId();
 
         return ['success' => true, 'advance_id' => $id, 'message' => "Advance request #{$id} submitted for management review."];

@@ -120,11 +120,11 @@ class AdminLogger
             $db = self::initDb();
 
             // PERFORMANCE: Select only needed columns instead of SELECT *
-            $sql = "SELECT id, admin_id, action, details, ip_address, created_at FROM activity_logs_unified WHERE 1=1";
+            $sql = "SELECT id, user_id AS admin_id, action, details, ip_address, created_at FROM activity_logs_unified WHERE 1=1";
             $params = [];
 
             if (!empty($filters['admin_id'])) {
-                $sql .= " AND admin_id = ?";
+                $sql .= " AND user_id = ?";
                 $params[] = $filters['admin_id'];
             }
 

@@ -486,7 +486,7 @@ public function defectReports($id)
             }
 
             try {
-                $stmt = $this->db->prepare("SELECT booking_id FROM defect_reports WHERE id = ?");
+                $stmt = $this->db->prepare("SELECT property_id AS booking_id FROM defect_reports WHERE id = ?");
             } catch (\Throwable $e) {
             // Gracefully handle dropped table ref
             error_log($e->getMessage());

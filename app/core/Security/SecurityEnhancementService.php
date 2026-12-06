@@ -310,16 +310,13 @@ class SecurityEnhancementService
             $sql = "DELETE FROM rate_limits WHERE window_start < DATE_SUB(NOW(), INTERVAL ? SECOND)";
             $this->database->execute($sql, [$windowDuration]);
 
-            // Check current rate
-            $sql = "SELECT request_count, blocked FROM rate_limits 
-                    WHERE ip_address = ? AND request_type = ? 
+            // Check current rate (rate_limits stores one row per rate_key = "ip:type";
+            // there is no blocked flag column — over-limit is derived from request_count below)
+            $sql = "SELECT request_count FROM rate_limits
+                    WHERE rate_key = ?
                     AND window_start >= DATE_SUB(NOW(), INTERVAL ? SECOND)";
 
-            $result = $this->database->fetchOne($sql, [$ipAddress, $requestType, $windowDuration]);
-
-            if ($result && $result['blocked']) {
-                return false;
-            }
+            $result = $this->database->fetchOne($sql, [$ipAddress . ':' . $requestType, $windowDuration]);
 
             $currentCount = $result['request_count'] ?? 0;
 
@@ -330,9 +327,9 @@ class SecurityEnhancementService
 
             // Increment counter
             if ($result) {
-                $sql = "UPDATE rate_limits SET request_count = request_count + 1 
-                        WHERE ip_address = ? AND request_type = ?";
-                $this->database->execute($sql, [$ipAddress, $requestType]);
+                $sql = "UPDATE rate_limits SET request_count = request_count + 1
+                        WHERE rate_key = ?";
+                $this->database->execute($sql, [$ipAddress . ':' . $requestType]);
             } else {
                 $sql = "INSERT INTO rate_limits (rate_key, request_count, window_start) 
                         VALUES (?, 1, NOW())";

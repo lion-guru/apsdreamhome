@@ -967,7 +967,7 @@ class PdfService
             // Augment with plot data if plot_id is set
             if (!empty($row['plot_id'])) {
                 try {
-                    $p = $this->db->prepare("SELECT title, plot_number, area_sqft FROM plots WHERE id = ? LIMIT 1");
+                    $p = $this->db->prepare("SELECT CONCAT('Plot ', plot_number) AS title, plot_number, area_sqft FROM plots WHERE id = ? LIMIT 1");
                     $p->execute([(int)$row['plot_id']]);
                     if ($plot = $p->fetch(\PDO::FETCH_ASSOC)) {
                         $row['property_title'] = $plot['title'] ?? '';

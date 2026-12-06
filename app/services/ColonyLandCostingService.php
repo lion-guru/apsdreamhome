@@ -398,10 +398,10 @@ class ColonyLandCostingService
         try {
             $stmt = $this->pdo->prepare("
                 UPDATE colony_land_costing
-                SET is_approved = 1, final_price_sqft = ?, approved_by = ?, approved_at = NOW(), updated_at = NOW()
+                SET is_approved = 1, final_price_sqft = ?, updated_at = NOW()
                 WHERE id = ?
             ");
-            $stmt->execute([$finalPrice, $approvedByUserId, $costingId]);
+            $stmt->execute([$finalPrice, $costingId]);
             return $stmt->rowCount() > 0;
         } catch (\Throwable $e) {
             error_log('[ColonyLandCostingService] approveCosting: ' . $e->getMessage());

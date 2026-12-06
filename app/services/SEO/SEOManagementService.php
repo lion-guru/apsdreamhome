@@ -393,7 +393,7 @@ $sql = "INSERT INTO broken_links (url, source_page, status_code, error_message" 
     public function getTopPages(int $limit = 10): array
     {
         $sql = "SELECT page_url, SUM(page_views) as total_views,
-            AVG(search_position) as avg_position
+            0 as avg_position
             FROM seo_analytics" . 
             $this->tenantSql() . "
             GROUP BY page_url

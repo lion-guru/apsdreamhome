@@ -458,7 +458,7 @@ class MobilePropertyApiController extends BaseController
     private function getPropertyTypes()
     {
         try {
-            $stmt = $this->db->query("SELECT id, name, icon FROM property_types WHERE status = 'active' ORDER BY name");
+            $stmt = $this->db->query("SELECT id, type AS name, NULL AS icon FROM property_types WHERE status = 'active' ORDER BY type");
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             return [];

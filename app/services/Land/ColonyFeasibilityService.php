@@ -462,7 +462,7 @@ class ColonyFeasibilityService
             $params['tid'] = $tid;
         }
         $row = $this->tryFetch(
-            "SELECT COALESCE(SUM(land_area), 0) AS total
+            "SELECT COALESCE(SUM(COALESCE(total_area_sqft, acquired_area_sqft, 0)), 0) AS total
              FROM land_acquisitions WHERE colony_id = :cid AND status != 'cancelled'" . ($tid > 1 ? " AND tenant_id = :tid" : ""),
             $params
         );

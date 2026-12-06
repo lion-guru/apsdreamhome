@@ -2277,7 +2277,7 @@ class UserController extends AdminController
             $tagsJson = json_encode($tags);
 
             $this->db->execute(
-                "UPDATE user_admin_notes SET note = ?, tags = ?, is_important = ?, updated_at = NOW() WHERE id = ?",
+                "UPDATE user_admin_notes SET note = ?, tags = ?, is_important = ? WHERE id = ?",
                 [$note, $tagsJson, $isImportant, $noteId]
             );
 

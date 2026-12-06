@@ -41,7 +41,7 @@ class ChequeService
             'bank_account_id'    => $data['bank_account_id'] ?? null,
             'status'             => 'issued',
             'issued_by'          => $data['issued_by'] ?? null,
-            'cleared_date'       => null,
+            'clearance_date'     => null,
             'bounce_reason'      => null,
             'voucher_number'     => $data['voucher_number'] ?? null,
             'tenant_id'          => $tid,
@@ -53,7 +53,7 @@ class ChequeService
     public function markChequeCleared(int $id, string $date): bool
     {
         $tid = TenantContext::getId();
-        $sql = "UPDATE cheque_register SET status = 'cleared', cleared_date = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
+        $sql = "UPDATE cheque_register SET status = 'cleared', clearance_date = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
         return $this->db->execute($sql, array_merge([$date, $id], $tid > 1 ? [$tid] : []));
     }
 

@@ -321,11 +321,11 @@ class PaymentGatewayService
         
         $sql = "SELECT 
             COUNT(*) as total_transactions,
-            SUM(CASE WHEN status = 'captured' THEN amount ELSE 0 END) as total_revenue,
-            SUM(CASE WHEN status = 'refunded' THEN refund_amount ELSE 0 END) as total_refunds,
-            COUNT(CASE WHEN status = 'captured' THEN 1 END) as successful_payments,
-            COUNT(CASE WHEN status = 'failed' THEN 1 END) as failed_payments,
-            AVG(CASE WHEN status = 'captured' THEN amount END) as avg_transaction_value
+            SUM(CASE WHEN payment_status = 'captured' THEN amount ELSE 0 END) as total_revenue,
+            SUM(CASE WHEN payment_status = 'refunded' THEN refund_amount ELSE 0 END) as total_refunds,
+            COUNT(CASE WHEN payment_status = 'captured' THEN 1 END) as successful_payments,
+            COUNT(CASE WHEN payment_status = 'failed' THEN 1 END) as failed_payments,
+            AVG(CASE WHEN payment_status = 'captured' THEN amount END) as avg_transaction_value
             FROM payment_transactions 
             WHERE DATE(created_at) BETWEEN ? AND ?" . $this->tenantSql();
         
@@ -406,25 +406,17 @@ class PaymentGatewayService
      */
     private function recordPayment(array $data): void
     {
-        $columns = "transaction_id, gateway, order_id, user_id, user_type, entity_type, entity_id,
-             amount, currency, status, payment_method, gateway_response, metadata, ip_address, user_agent";
-        $placeholders = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?";
+        $columns = "transaction_id, gateway_transaction_id, user_id, amount, currency, payment_status, payment_method, gateway_response";
+        $placeholders = "?, ?, ?, ?, ?, ?, ?, ?";
         $values = [
             $data['transaction_id'],
-            $data['gateway'],
-            $data['order_id'] ?? null,
+            $data['transaction_id'],
             $data['user_id'] ?? 0,
-            $data['user_type'] ?? 'customer',
-            $data['entity_type'] ?? 'misc',
-            $data['entity_id'] ?? null,
             $data['amount'] ?? 0,
             $data['currency'] ?? 'INR',
             $data['status'],
             $data['payment_method'] ?? null,
             json_encode($data['gateway_response'] ?? []),
-            json_encode($data['metadata'] ?? []),
-            $_SERVER['REMOTE_ADDR'] ?? null,
-            $_SERVER['HTTP_USER_AGENT'] ?? null
         ];
         if ($this->tenantId() > 1) {
             $columns .= ", tenant_id";
@@ -435,7 +427,7 @@ class PaymentGatewayService
             ({$columns})
             VALUES ({$placeholders})
             ON DUPLICATE KEY UPDATE
-            status = VALUES(status),
+            payment_status = VALUES(payment_status),
             gateway_response = VALUES(gateway_response),
             updated_at = NOW()";
         

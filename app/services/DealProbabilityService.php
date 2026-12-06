@@ -22,7 +22,7 @@ class DealProbabilityService
     public function calculateProbability(int $bookingId): array
     {
         $booking = $this->db->fetch("
-            SELECT pb.*, p.name as plot_name, p.base_price, p.colony_id,
+            SELECT pb.*, p.plot_number as plot_name, p.total_price AS base_price, p.colony_id,
                    c.name as colony_name, l.name as lead_name, l.phone, l.email,
                    l.budget, l.source, l.status as lead_status,
                    u.name as associate_name, u.id as associate_id
@@ -287,10 +287,10 @@ class DealProbabilityService
             SELECT 
                 COUNT(*) as total,
                 SUM(CASE WHEN status IN ('registration_done','deed_upload') THEN 1 ELSE 0 END) as won,
-                AVG(paid_amount/total_amount) as avg_payment_ratio
+                AVG(booking_amount / NULLIF(total_plot_value, 0)) as avg_payment_ratio
             FROM plot_bookings
             WHERE colony_id = ? 
-            AND base_price BETWEEN ? AND ?
+            AND total_plot_value BETWEEN ? AND ?
             AND created_at >= DATE_SUB(NOW(), INTERVAL 1 YEAR)
         ", [$colonyId, $price * 0.7, $price * 1.3]);
 

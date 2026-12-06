@@ -1411,7 +1411,7 @@ class Customer extends Model
     public function sendAssociateInvitation($customerId, $sponsorId, $message = null)
     {
         // Check if customer is already an associate
-        $existingAssociate = $this->db->prepare("SELECT associate_id FROM users WHERE user_id = :user_id");
+        $existingAssociate = $this->db->prepare("SELECT id FROM associates WHERE user_id = :user_id LIMIT 1");
         $existingAssociate->execute(['user_id' => $customerId]);
         if ($existingAssociate->fetch()) {
             return [
@@ -1515,7 +1515,7 @@ class Customer extends Model
             // Update invitation status
             $updateSql = "
                 UPDATE associate_invitations
-                SET status = 'accepted', accepted_at = NOW()
+                SET status = 'accepted'
                 WHERE id = :invitation_id
             ";
             $updateStmt = $this->db->prepare($updateSql);

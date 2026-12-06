@@ -328,9 +328,9 @@ class FinancialService
                 SUM(CASE WHEN type = 'commission' THEN amount ELSE 0 END) as total_commissions,
                 SUM(CASE WHEN type = 'refund' THEN amount ELSE 0 END) as total_refunds,
                 SUM(CASE WHEN type = 'bonus' THEN amount ELSE 0 END) as total_bonuses,
-                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_transactions,
-                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_transactions,
-                SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed_transactions,
+                SUM(CASE WHEN COALESCE(reconciliation_status, 'pending') != 'reconciled' THEN 1 ELSE 0 END) as pending_transactions,
+                SUM(CASE WHEN reconciliation_status = 'reconciled' THEN 1 ELSE 0 END) as completed_transactions,
+                0 as failed_transactions,
                 SUM(amount) as total_amount,
                 AVG(amount) as avg_transaction_amount,
                 MAX(amount) as max_transaction_amount,
@@ -354,15 +354,15 @@ class FinancialService
             $year = $year ?? date('Y');
             
             $sql = "SELECT 
-                MONTH(transaction_date) as month,
-                MONTHNAME(transaction_date) as month_name,
+                MONTH(`date`) as month,
+                MONTHNAME(`date`) as month_name,
                 COUNT(*) as transaction_count,
                 SUM(CASE WHEN type = 'payment' THEN amount ELSE 0 END) as payments,
                 SUM(CASE WHEN type = 'commission' THEN amount ELSE 0 END) as commissions,
                 SUM(amount) as total_revenue
                 FROM transactions
-                WHERE YEAR(transaction_date) = ? AND status = 'completed'
-                GROUP BY MONTH(transaction_date), MONTHNAME(transaction_date)
+                WHERE YEAR(`date`) = ?
+                GROUP BY MONTH(`date`), MONTHNAME(`date`)
                 ORDER BY month";
             
             return $this->db->fetchAll($sql, [$year]);

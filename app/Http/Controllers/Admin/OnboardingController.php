@@ -465,10 +465,11 @@ class OnboardingController extends BaseController
         $tParams = $tid > 1 ? [$tid] : [];
         $name = trim((string)($data['name'] ?? ''));
         $desc = trim((string)($data['description'] ?? ''));
-        $category = in_array($data['category'] ?? '', ['general', 'sales', 'hr', 'technical', 'custom'], true) ? (string)$data['category'] : 'general';
+        // onboarding_templates has no category column (name/description only);
+        // a submitted category is accepted by the form but not persisted.
         try {
             $db->beginTransaction();
-            $db->execute("UPDATE onboarding_templates SET name = ?, description = ?, category = ? WHERE id = ?" . $tSql, array_merge([$name, $desc, $category, $id], $tParams));
+            $db->execute("UPDATE onboarding_templates SET name = ?, description = ? WHERE id = ?" . $tSql, array_merge([$name, $desc, $id], $tParams));
             $db->execute("DELETE FROM onboarding_template_items WHERE template_id = ?" . $tSql, array_merge([$id], $tParams));
             if (!empty($data['items'])) {
                 $stmt = $db->prepare("INSERT INTO onboarding_template_items (tenant_id, template_id, item_name, description, category, is_mandatory, assigned_to_role, due_days, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");

@@ -54,7 +54,7 @@ class DataAnalyst
                      FROM user_properties $locationFilter";
             $row = $this->db->fetch($sql, $params) ?: [];
 
-            $sqlBookings = "SELECT COUNT(*) AS total, SUM(total_amount) AS total_value FROM plot_bookings WHERE status IN ('confirmed','completed')";
+            $sqlBookings = "SELECT COUNT(*) AS total, SUM(total_plot_value) AS total_value FROM plot_bookings WHERE status IN ('confirmed','completed')";
             $bookings = $this->db->fetch($sqlBookings, []) ?: [];
 
             $avgPrice = (float)($row['avg_price'] ?? 0);
@@ -114,7 +114,7 @@ class DataAnalyst
                         COUNT(*) AS total_leads,
                         COUNT(CASE WHEN status = 'won' THEN 1 END) AS won,
                         COUNT(CASE WHEN status = 'lost' THEN 1 END) AS lost,
-                        ROUND(AVG(score), 1) AS avg_score,
+                        ROUND(AVG(lead_score), 1) AS avg_score,
                         COUNT(CASE WHEN created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 END) AS last_30d
                     FROM leads
                     GROUP BY source
@@ -140,7 +140,7 @@ class DataAnalyst
         try {
             $sql = "SELECT
                         DATE_FORMAT(created_at, '%Y-%m') AS month,
-                        type,
+                        commission_type AS type,
                         COUNT(*) AS count,
                         SUM(amount) AS total_amount
                     FROM mlm_commission_ledger

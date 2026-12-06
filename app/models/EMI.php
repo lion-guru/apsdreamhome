@@ -789,7 +789,7 @@ class EMI extends Model
         $db = self::getDb()->getConnection();
         $query = "SELECT ei.*, ep.*, u.name as customer_name, u.phone as customer_phone,
                          u.email as customer_email, p.title as property_title,
-                         p.address as property_address, p.location as property_location, py.transaction_id,
+                         p.location as property_address, p.location as property_location, py.transaction_id,
                          py.gateway, py.description as payment_description
                   FROM emi_installments ei
                   JOIN emi_plans ep ON ei.emi_plan_id = ep.id

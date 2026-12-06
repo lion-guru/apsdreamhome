@@ -96,8 +96,8 @@ class SalaryService
         foreach ($defaultSettings as $key => $value) {
             try {
                 $this->db->execute(
-                    "INSERT IGNORE INTO payroll_settings (setting_key, setting_value, description) VALUES (?, ?, ?)",
-                    [$key, $value, "Default setting for {$key}"]
+                    "INSERT IGNORE INTO payroll_settings (tenant_id, setting_key, setting_value, description) VALUES (?, ?, ?, ?)",
+                    [$this->getTenantId(), $key, $value, "Default setting for {$key}"]
                 );
             } catch (\Throwable $e) {
                 $this->logger->warning("Failed to insert default setting", [
@@ -512,7 +512,7 @@ class SalaryService
     public function getPayrollSettings(): array
     {
         try {
-            $settings = $this->db->fetchAll("SELECT * FROM payroll_settings WHERE is_active = TRUE");
+            $settings = $this->db->fetchAll("SELECT * FROM payroll_settings WHERE tenant_id = ? AND is_active = TRUE", [$this->getTenantId()]);
             
             $result = [];
             foreach ($settings as $setting) {
@@ -533,9 +533,9 @@ class SalaryService
     {
         try {
             $this->db->execute(
-                "UPDATE payroll_settings SET setting_value = ?, updated_at = CURRENT_TIMESTAMP 
-                 WHERE setting_key = ?",
-                [$value, $key]
+                "UPDATE payroll_settings SET setting_value = ?, updated_at = CURRENT_TIMESTAMP
+                 WHERE setting_key = ? AND tenant_id = ?",
+                [$value, $key, $this->getTenantId()]
             );
 
             $this->logger->info("Payroll setting updated", ['key' => $key]);

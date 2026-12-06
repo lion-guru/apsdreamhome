@@ -69,7 +69,7 @@ class Farmer extends Model
     public function getFarmerLandHoldings($farmerId)
     {
         $db = \App\Core\Database\Database::getInstance();
-        $sql = "SELECT fh.*, lp.status as purchase_status, lp.purchase_date, lp.price as purchase_price
+        $sql = "SELECT fh.*, CASE WHEN lp.id IS NOT NULL THEN 'purchased' ELSE NULL END as purchase_status, lp.purchase_date, lp.amount as purchase_price
                 FROM farmer_land_holdings fh
                 LEFT JOIN land_purchases lp ON fh.id = lp.land_holding_id
                 WHERE fh.farmer_id = :farmer_id

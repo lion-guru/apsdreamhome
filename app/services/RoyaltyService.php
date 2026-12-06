@@ -19,7 +19,7 @@ class RoyaltyService
     {
         // 2% of all plot sales goes to royalty pool
         $stmt = $this->pdo->prepare("
-            SELECT COALESCE(SUM(total_price), 0) as total_sales
+            SELECT COALESCE(SUM(total_plot_value), 0) as total_sales
             FROM plot_bookings
             WHERE status IN ('booked', 'registered')
             AND DATE_FORMAT(booking_date, '%Y-%m') = ?" . $this->tenantSql() . "

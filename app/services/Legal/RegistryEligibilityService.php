@@ -206,7 +206,7 @@ class RegistryEligibilityService
         try {
             $tid = $this->tenantId;
             $sql = "SELECT id, registration_no, sub_registrar_office,
-                        registration_date, status, rejection_reason
+                        created_at AS registration_date, status, NULL AS rejection_reason
                  FROM registries
                  WHERE booking_id = ?";
             $params = [$bookingId];

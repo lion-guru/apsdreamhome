@@ -110,7 +110,7 @@ class MLMDashboardController extends BaseController
 
             // ── 2. All rank benefits (sorted by volume threshold) ────────────
             $rankRows = $pdo->query("
-                SELECT rank_name, rank_order, direct_sale_pct, min_volume, color_code, badge_icon
+                SELECT rank_name, rank_order, direct_sale_pct, min_qualifying_volume AS min_volume, color_code, badge_icon
                 FROM mlm_rank_benefits
                 ORDER BY rank_order ASC
             ")->fetchAll(\PDO::FETCH_ASSOC) ?: [];

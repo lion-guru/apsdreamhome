@@ -116,7 +116,7 @@ return $this->db->fetchAll(
     {
         // Analyze from interactions, views, inquiries
         $interactions = $this->db->fetchAll(
-            "SELECT content, metadata FROM crm_interactions WHERE lead_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT 20",
+            "SELECT body AS content, metadata FROM crm_interactions WHERE lead_id = ?" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT 20",
             array_merge([$leadId], $this->tenantId() > 1 ? [$this->tenantId()] : [])
         ) ?: [];
 

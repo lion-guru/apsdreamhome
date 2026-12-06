@@ -48,7 +48,7 @@ class PropertyCommissionController extends BaseController
             // Get commission rate from settings (default 2%)
             $rate = 2.0;
             try {
-                $rateRow = $pdo->query("SELECT config_value FROM wallet_configuration WHERE config_key = 'property_commission_rate'")->fetch(\PDO::FETCH_ASSOC);
+                $rateRow = $pdo->query("SELECT setting_value AS config_value FROM wallet_configuration WHERE setting_key = 'property_commission_rate'")->fetch(\PDO::FETCH_ASSOC);
                 if ($rateRow) $rate = (float)$rateRow['config_value'];
             } catch (\Throwable $e) { error_log("PropertyCommissionController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
 

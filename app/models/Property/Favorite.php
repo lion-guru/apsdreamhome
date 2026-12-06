@@ -624,11 +624,11 @@ class PropertyFavorite extends Model {
     public function getRecommendations($user_id, $limit = 10) {
         try {
             // Get user's favorite property types and locations
-            $sql = "SELECT p.property_type, p.city, p.state, COUNT(*) as count
+            $sql = "SELECT p.type AS property_type, p.city, p.state, COUNT(*) as count
                     FROM property_favorites f
                     INNER JOIN properties p ON f.property_id = p.id
                     WHERE f.user_id = ?
-                    GROUP BY p.property_type, p.city, p.state
+                    GROUP BY p.type, p.city, p.state
                     ORDER BY count DESC
                     LIMIT 5";
 
@@ -646,7 +646,7 @@ class PropertyFavorite extends Model {
             $params = [];
 
             foreach ($preferences as $pref) {
-                $conditions[] = "(p.property_type = ? AND p.city = ? AND p.state = ?)";
+                $conditions[] = "(p.type = ? AND p.city = ? AND p.state = ?)";
                 $params[] = $pref['property_type'];
                 $params[] = $pref['city'];
                 $params[] = $pref['state'];

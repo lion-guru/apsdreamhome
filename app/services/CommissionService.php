@@ -127,7 +127,7 @@ class CommissionService
     public function getHybridPlans(int $limit = 50): array
     {
         try {
-            $st = $this->db->prepare("SELECT id, plan_name, '—' AS agent_id, 0 AS fixed_amount, 0 AS variable_rate, 0 AS sales_threshold, effective_from AS valid_from, effective_to AS valid_to, plan_type, level_rates, override_levels, performance_tiers, IF(is_active = 1, 'active', 'inactive') AS status, effective_from, is_active FROM hybrid_commission_plans ORDER BY effective_from DESC LIMIT :lim");
+            $st = $this->db->prepare("SELECT id, CONCAT('Plan #', id) AS plan_name, agent_id, fixed_amount, variable_rate, sales_threshold, valid_from, valid_to, 'hybrid' AS plan_type, NULL AS level_rates, NULL AS override_levels, NULL AS performance_tiers, status, valid_from AS effective_from, NULL AS effective_to, IF(status = 'active', 1, 0) AS is_active FROM hybrid_commission_plans ORDER BY valid_from DESC LIMIT :lim");
             $st->bindValue(':lim', $limit, PDO::PARAM_INT);
             $st->execute();
             return $st->fetchAll(PDO::FETCH_ASSOC);
