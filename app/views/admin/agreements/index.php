@@ -191,7 +191,7 @@ $filters = $filters ?? ['type' => '', 'status' => '', 'search' => '', 'date_from
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/agreements/<?= $a['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                         <?php if ($a['booking_id']): ?>
-                                            <a href="<?= BASE_URL ?>/admin/agreements/preview/<?= $a['booking_id'] ?>/allotment" class="btn btn-outline-success" title="Generate PDF" target="_blank"><i class="fas fa-file-pdf"></i></a>
+                                            <a href="<?= BASE_URL ?>/admin/finance/allotment/<?= $a['booking_id'] ?>" class="btn btn-outline-success" title="Generate PDF" target="_blank"><i class="fas fa-file-pdf"></i></a>
                                         <?php endif; ?>
                                     </div>
                                 </td>

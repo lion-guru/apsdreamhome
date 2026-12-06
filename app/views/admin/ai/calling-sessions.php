@@ -61,7 +61,7 @@ $filterTo = $_GET['to'] ?? '';
                     <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-search me-1"></i>Filter</button>
                 </div>
                 <div class="col-md-2">
-                    <a href="<?= BASE_URL ?>/admin/voice-agents/sessions" class="btn btn-outline-secondary btn-sm w-100"><i class="fas fa-times me-1"></i>Clear</a>
+                    <a href="<?= BASE_URL ?>/admin/ai-calling/sessions" class="btn btn-outline-secondary btn-sm w-100"><i class="fas fa-times me-1"></i>Clear</a>
                 </div>
             </form>
         </div>

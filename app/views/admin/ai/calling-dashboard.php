@@ -19,7 +19,7 @@ $recentCalls = $recentCalls ?? [];
         <h2 class="mb-0"><i class="fas fa-phone-alt me-2 text-primary"></i>AI Calling Dashboard</h2>
         <div>
             <a href="<?= BASE_URL ?>/admin/voice-agents/schedule" class="btn btn-outline-primary btn-sm"><i class="fas fa-calendar me-1"></i>Schedule</a>
-            <a href="<?= BASE_URL ?>/admin/voice-agents/sessions" class="btn btn-outline-primary btn-sm"><i class="fas fa-list me-1"></i>Sessions</a>
+            <a href="<?= BASE_URL ?>/admin/ai-calling/sessions" class="btn btn-outline-primary btn-sm"><i class="fas fa-list me-1"></i>Sessions</a>
             <a href="<?= BASE_URL ?>/admin/voice-agents/extracted-leads" class="btn btn-primary btn-sm"><i class="fas fa-user-plus me-1"></i>Extracted Leads</a>
         </div>
     </div>

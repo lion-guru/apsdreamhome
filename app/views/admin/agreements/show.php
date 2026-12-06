@@ -20,7 +20,7 @@ $nextStatuses = [
     <h1 class="h2"><i class="fas fa-file-contract me-2"></i><?= $a['agreement_number'] ?? 'Agreement' ?></h1>
     <div class="d-flex gap-2">
         <?php if ($a['booking_id']): ?>
-            <a href="<?= BASE_URL ?>/admin/agreements/preview/<?= $a['booking_id'] ?>/allotment" class="btn btn-success" target="_blank"><i class="fas fa-file-pdf me-1"></i>Generate PDF</a>
+            <a href="<?= BASE_URL ?>/admin/finance/allotment/<?= $a['booking_id'] ?>" class="btn btn-success" target="_blank"><i class="fas fa-file-pdf me-1"></i>Generate PDF</a>
             <a href="<?= BASE_URL ?>/admin/agreements/download/<?= $a['booking_id'] ?>" class="btn btn-outline-success"><i class="fas fa-download me-1"></i>Download</a>
         <?php endif; ?>
         <a href="<?= BASE_URL ?>/admin/agreements" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back</a>

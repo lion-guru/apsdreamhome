@@ -146,11 +146,11 @@ $avgRating = $total > 0 ? round($avgRating / $total, 1) : 0;
                         <td class="text-end pe-4">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>/admin/testimonials/show/<?= e($t['id']) ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
-                                <a href="<?= BASE_URL ?>/admin/testimonials/<?= e($t['id']) ?>/edit" class="btn btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
+                                <span class="btn btn-outline-warning disabled" title="Testimonial editing is not available yet"><i class="fas fa-edit"></i></span>
                                 <?php if (($t['status'] ?? '') === 'pending'): ?>
-                                    <a href="<?= BASE_URL ?>/admin/testimonials/<?= e($t['id']) ?>/approve" class="btn btn-outline-success" title="Approve"><i class="fas fa-check"></i></a>
+                                    <form method="post" action="<?= BASE_URL ?>/admin/testimonials/<?= e($t['id']) ?>/status" class="d-inline"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="status" value="approved"><button type="submit" class="btn btn-outline-success" title="Approve"><i class="fas fa-check"></i></button></form>
                                 <?php endif; ?>
-                                <a href="<?= BASE_URL ?>/admin/testimonials/<?= e($t['id']) ?>/delete" class="btn btn-outline-danger" data-aps-confirm="Delete this testimonial?" title="Delete"><i class="fas fa-trash"></i></a>
+                                <form method="post" action="<?= BASE_URL ?>/admin/testimonials/<?= e($t['id']) ?>/delete" class="d-inline" onsubmit="return confirm('Delete this testimonial?')"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="btn btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button></form>
                             </div>
                         </td>
                     </tr>
@@ -161,7 +161,7 @@ $avgRating = $total > 0 ? round($avgRating / $total, 1) : 0;
                             <i class="fas fa-quote-left fa-3x text-muted mb-3 d-block opacity-50"></i>
                             <h5 class="text-muted">No testimonials found</h5>
                             <p class="text-muted small mb-3">Collect customer testimonials to build social proof and trust.</p>
-                            <a href="<?= BASE_URL ?>/admin/testimonials/create" class="btn btn-primary btn-sm">
+                            <a href="<?= BASE_URL ?>/testimonials/submit" class="btn btn-primary btn-sm">
                                 <i class="fas fa-plus me-1"></i>Add First Testimonial
                             </a>
                         </td>

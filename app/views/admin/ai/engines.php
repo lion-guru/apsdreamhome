@@ -23,7 +23,7 @@ $engine_status = $engine_status ?? [];
             <h2 class="mb-1 fw-bold"><i class="fas fa-brain me-2 text-primary"></i>Free AI Engines</h2>
             <p class="text-muted mb-0">Zero-cost AI providers — all free tier. Chain: Groq → xAI → Hugging Face → Ollama → OpenRouter → Gemini</p>
         </div>
-        <a href="<?= BASE_URL ?>/admin/ai/settings" class="btn btn-outline-primary"><i class="fas fa-cog me-1"></i>Configure Keys</a>
+        <a href="<?= BASE_URL ?>/admin/ai-settings" class="btn btn-outline-primary"><i class="fas fa-cog me-1"></i>Configure Keys</a>
     </div>
 
     <!-- Status Summary -->

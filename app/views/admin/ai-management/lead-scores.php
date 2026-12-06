@@ -44,7 +44,7 @@ $scores = $scores ?? [];
                                 </td>
                                 <td><?= date('M j, Y H:i', strtotime($row['scored_at'] ?? 'now')) ?></td>
                                 <td class="text-end">
-                                    <a href="<?= BASE_URL ?>/admin/leads/show/<?= $row['lead_id'] ?>" class="btn btn-sm btn-outline-primary">
+                                    <a href="<?= BASE_URL ?>/admin/leads/<?= $row['lead_id'] ?>" class="btn btn-sm btn-outline-primary">
                                         <i class="fas fa-external-link-alt"></i>
                                     </a>
                                 </td>

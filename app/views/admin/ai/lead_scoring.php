@@ -90,7 +90,7 @@
                                                 <small class="text-muted"><?= h(substr($lead['ai_summary'] ?? '', 0, 100)) ?>...</small>
                                             </td>
                                             <td>
-                                                <a href="<?= BASE_URL ?>/admin/leads/view/<?= $lead['id'] ?>" class="btn btn-sm btn-outline-primary">
+                                                <a href="<?= BASE_URL ?>/admin/leads/<?= $lead['id'] ?>" class="btn btn-sm btn-outline-primary">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
                                             </td>

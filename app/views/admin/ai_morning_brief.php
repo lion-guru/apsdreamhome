@@ -83,7 +83,7 @@ $byLevel    = (is_array($churnStats) && isset($churnStats['by_level']) && is_arr
                                     <td><span class="badge bg-<?= ($l['risk_level'] ?? '') === 'critical' ? 'dark' : 'danger' ?>"><?= htmlspecialchars($l['risk_level'] ?? '') ?></span></td>
                                     <td><?= (int)($l['risk_score'] ?? 0) ?></td>
                                     <td class="small"><?= htmlspecialchars($l['next_action'] ?? '') ?></td>
-                                    <td><a class="btn btn-sm btn-outline-primary" href="<?= $base ?>/admin/leads/show/<?= (int)($l['lead_id'] ?? 0) ?>">Open</a></td>
+                                    <td><a class="btn btn-sm btn-outline-primary" href="<?= $base ?>/admin/leads/<?= (int)($l['lead_id'] ?? 0) ?>">Open</a></td>
                                 </tr>
                                 <?php endforeach; ?>
                             </tbody>

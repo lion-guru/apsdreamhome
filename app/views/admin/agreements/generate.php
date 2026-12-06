@@ -72,15 +72,15 @@ $active_page = 'agreements';
             </div>
             <div class="card-body aps-cp-card-body">
                 <div class="d-grid gap-2">
-                    <a href="<?= BASE_URL ?>/admin/agreements/generate/<?= $booking['id'] ?>/allotment" class="btn btn-primary" data-aps-confirm="Generate Allotment Letter?">
+                    <a href="<?= BASE_URL ?>/admin/finance/allotment/<?= $booking['id'] ?>" class="btn btn-primary" data-aps-confirm="Generate Allotment Letter?">
                         <i class="fas fa-file-alt"></i> Generate Allotment Letter
                     </a>
-                    <a href="<?= BASE_URL ?>/admin/agreements/generate/<?= $booking['id'] ?>/sale_agreement" class="btn btn-success" data-aps-confirm="Generate Sale Agreement?">
+                    <span class="btn btn-success disabled" title="Sale agreement generation is not available yet">
                         <i class="fas fa-file-signature"></i> Generate Sale Agreement
-                    </a>
-                    <a href="<?= BASE_URL ?>/admin/agreements/generate/<?= $booking['id'] ?>/payment_plan" class="btn btn-info text-white" data-aps-confirm="Generate Payment Plan?">
+                    </span>
+                    <span class="btn btn-info text-white disabled" title="Payment plan generation is not available yet">
                         <i class="fas fa-credit-card"></i> Generate Payment Plan
-                    </a>
+                    </span>
                 </div>
             </div>
         </div>

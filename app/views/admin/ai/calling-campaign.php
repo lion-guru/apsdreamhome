@@ -100,7 +100,7 @@ $totalCompleted = $totalCompleted ?? 0;
                             </td>
                             <td><small class="text-muted"><?= date('d M Y', strtotime($c['created_at'] ?? 'now')) ?></small></td>
                             <td>
-                                <a href="<?= BASE_URL ?>/admin/ai-calling/campaign/<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary" title="View Details"><i class="fas fa-eye"></i></a>
+                                <a href="<?= BASE_URL ?>/admin/ai-calling/campaign" class="btn btn-sm btn-outline-primary" title="View Details"><i class="fas fa-eye"></i></a>
                             </td>
                         </tr>
                         <?php endforeach; ?>

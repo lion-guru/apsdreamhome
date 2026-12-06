@@ -13,7 +13,7 @@ $totalPending = $totalPending ?? 0;
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="mb-0"><i class="fas fa-calendar-check me-2 text-primary"></i>Call Scheduling</h2>
         <div>
-            <a href="<?= BASE_URL ?>/admin/voice-agents/sessions" class="btn btn-outline-primary btn-sm"><i class="fas fa-history me-1"></i>All Sessions</a>
+            <a href="<?= BASE_URL ?>/admin/ai-calling/sessions" class="btn btn-outline-primary btn-sm"><i class="fas fa-history me-1"></i>All Sessions</a>
             <a href="<?= BASE_URL ?>/admin/voice-agents" class="btn btn-outline-primary btn-sm"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a>
         </div>
     </div>
