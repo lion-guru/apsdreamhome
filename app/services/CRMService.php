@@ -230,7 +230,7 @@ try {
             $insertData = $this->tenantInsertData();
             $columns = ['lead_number', 'name', 'email', 'phone', 'company', 'address', 'city', 'state', 'pincode',
                 'state_id', 'district_id', 'latitude', 'longitude',
-                'source', 'property_interest', 'budget', 'budget_range', 'location_preference', 'notes', 'tags',
+                'source', 'property_interest', 'budget', 'budget_range', 'location_preference', 'colony_id', 'notes', 'tags',
                 'assigned_to', 'created_by', 'status', 'priority', 'lead_score', 'lead_category'];
             $placeholders = array_fill(0, count($columns), '?');
             
@@ -258,6 +258,7 @@ try {
                 (float)($data['budget'] ?? 0),
                 $s($data['budget_range'] ?? null),
                 $s($data['location_preference'] ?? null),
+                !empty($data['colony_id']) ? (int)$data['colony_id'] : null,
                 $s($data['notes'] ?? null),
                 $s($data['tags'] ?? null),
                 (int)($data['assigned_to'] ?? 0) ?: null,
@@ -276,6 +277,14 @@ try {
             
             $this->db->query($sql, $params);
             $leadId = $this->db->lastInsertId();
+
+            // Gamification: award creator/assignee for the new lead (best-effort).
+            try {
+                $awardUid = (int)($data['assigned_to'] ?? 0) ?: (int)($data['created_by'] ?? 0);
+                if ($awardUid > 0) {
+                    (new \App\Services\GamificationService())->awardPoints($awardUid, 'lead_created', 'Lead #' . $leadId);
+                }
+            } catch (\Throwable $e) { error_log('CRMService gamification award: ' . $e->getMessage()); }
 
             // Log assignment if assigned
             if (!empty($data['assigned_to'])) {
@@ -326,7 +335,7 @@ try {
             $params = [];
             $allowed = ['name','email','phone','company','address','city','state','pincode',
                          'state_id','district_id','latitude','longitude','source',
-                         'property_interest','budget','budget_range','location_preference','notes','tags',
+                         'property_interest','budget','budget_range','location_preference','colony_id','notes','tags',
                          'assigned_to','status','priority','lead_score','lead_category','is_converted',
                          'conversion_probability','total_purchase_value'];
             foreach ($allowed as $f) {
