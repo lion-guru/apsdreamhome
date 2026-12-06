@@ -67,14 +67,14 @@
 - Log triage 2026-12-06 (plain local_offload digest: LOG 40 crash-class signatures in last 3000 lines): (1) `log_type` on user_activity_logs_unified — exactly 2 hits (06-Dec 12:58:58 @12103 and 12:59:22 @12104, SQL `WHERE user_id = ? AND (log_type = 'employee' OR user_id = ?)`) — STALE: both predates fix commit c86fc3672 (2026-12-06T17:35:33+05:30 = 13:05 Berlin); fragment absent from current app/ (EmployeeController::activities now filters `action = ?`), post-fix activities GET 200 with no new hit. (2) `Type of App\Http\Controllers\AdminBaseController::$db must not be defined` — 268 double-logged events 28-Nov-2026 11:34:26–11:42:35 (@9121–9746) — STALE: window-bound incident, current AdminBaseController declares no `$db` (see DEBUGGING.md A09 family row). (3) HY093 invalid parameter number — 18 hits 04-Dec-2026 20:26:50 (@11421) → 05-Dec-2026 09:17:40 (@11795) — STALE for the LegalDocument tenant-param family (fixed by e6f975019, probes clean since); separate site_content mixed-param hits last 06-Dec-2026 06:50:57 predate the Database::update choke-point fix f7ec4cd5b (07:14 Berlin), none since in window.
 - Phase0 audit spot-check 2026-12-06 (fresh-jar GETs under test_login=2): all five claims in `docs/PHASE0_EXECUTIVE_AUDIT.md` REPRODUCED — (a) `99.9` count 0 on `/admin/dashboard/cto` and `/admin/erp`; (b) `DEBUG` count 0 on `/admin/cfo-dashboard` and `/admin/dashboard/cfo`; (c) API Keys 17 listed / 11 active (6 revoked; page 420,047B as documented); (d) five sidebar hrefs (Director/IT/Marketing/Operations/Super Admin dashboards) all resolve to `/admin/erp`; (e) `/admin/dashboard` final URL `/admin/erp`. No divergences found.
 
-### Gate snapshot 2026-12-05 (read-only, docs-only run)
-`php scripts/local_offload.php --master --phpstan` — digest `2026-12-05 18:04:33` (83.5 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
-- **LINT: PASS** — digest `PASS (10 files)` (changed PHP files at that run; the parallel actor had just committed the bulk of its sweep as HEAD `475ccb71f`).
-- **AGENTS: PASS** — `AGENTS.md integrity OK: 56535 bytes, 12 session headings` (HEAD copy 56012 bytes / 12 headings).
-- **PHPSTAN: PASS** — digest `PASS | 0 errors`; direct `phpstan.bat analyse --error-format=raw` also exits 0 the same evening.
-- **MASTER: PASS** — digest `Production Smoke Runner (24 Routes) PASS` + `ALL TEST SUITES PASSED (100% HEALTHY)`; standalone `--quick` run the same evening: 12/12 suites (47.17 s).
-- **SCHEMA: PASS** — digest `PASS`; same evening's QA schema pass: 1137 tables / 14932 columns, `TOTAL MISMATCHES: 0`.
-- **LOG:** 45 crash-class signatures (last 3000 lines) — top `EmployeeController::safeFetchAll` SQLSTATE 1054 unknown column `published_at` (verified stale the same evening: current `EmployeeController.php:1567-1570` no longer selects it; the one live caught signature was LegalDocumentController HY093, fixed the same evening); 264 expected ADMIN-GATE blocks.
+### Gate snapshot 2026-12-06 (read-only, docs-only run)
+`php scripts/local_offload.php --master --phpstan` — digest `2026-12-06 20:11:18` (96.3 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
+- **LINT: PASS** — digest `PASS (12 files)`.
+- **AGENTS: PASS** — `AGENTS.md integrity OK: 56777 bytes, 12 session headings` (HEAD copy 56254 bytes / 12 headings).
+- **PHPSTAN: PASS** — digest `PASS | 0 errors`.
+- **MASTER: PASS** — digest `Production Smoke Runner (24 Routes) PASS` + `ALL TEST SUITES PASSED (100% HEALTHY)`.
+- **SCHEMA: PASS** — digest `PASS` (no summary line printed); same-day QA schema pass: 1139 tables / 15071 columns, `TOTAL MISMATCHES: 0`.
+- **LOG:** 41 crash-class signatures (last 3000 lines) — top displayed `config_group` 1054 (single transient hit 18:19:48, triaged above; see Log triage bullet); 474 expected ADMIN-GATE blocks.
 - **CONFLICT: PASS** — `agents=6 commands=7 dup_agents=0 dup_commands=0 env_shadow=absent (good)`.
 
 ## 9. Documentation added 2026-12-01 (do not duplicate)

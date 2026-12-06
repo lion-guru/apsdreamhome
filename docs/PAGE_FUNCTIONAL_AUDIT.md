@@ -23,7 +23,7 @@ claim a page works without a needle/DB/HTTP check.
 |---|---|---|---|---|
 | 0 | Executive Overview + dashboards | 15 | medium | **done — `docs/PHASE0_EXECUTIVE_AUDIT.md`** |
 | 1 | Inventory & Projects (plots, colonies, land) | 28 | high | **done — `docs/PHASE1_INVENTORY_AUDIT.md`** |
-| 2 | Sales & CRM (leads, bookings, visits) | ~70 | high | pending |
+| 2 | Sales & CRM (leads, bookings, visits) | ~70 | high | **done — `docs/PHASE2_SALES_CRM_AUDIT.md`** |
 | 3 | Finance & Collections (payments, EMI, tax, expenses) | 26 | **critical** | **done — `docs/PHASE3_FINANCE_AUDIT.md`** |
 | 4 | MLM Network & Team | ~45 | high | **done — `docs/PHASE4_MLM_AUDIT.md`** |
 | 5 | System & HR | ~55 | medium | **done — `docs/PHASE5_SYSTEM_HR_AUDIT.md`** |
