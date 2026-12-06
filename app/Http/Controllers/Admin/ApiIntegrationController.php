@@ -118,6 +118,10 @@ class ApiIntegrationController extends AdminController
     {
         $this->requireAdmin();
 
+        // integration_logs has no writer anywhere (and api_integrations is a
+        // bare shell without service_name) — report an honest empty list
+        // instead of leaking an undefined-variable warning into the view.
+        $logs = [];
         try {
             $logs = $this->db->fetchAll("
                 SELECT il.*, ai.service_name 
@@ -125,10 +129,9 @@ class ApiIntegrationController extends AdminController
                 LEFT JOIN api_integrations ai ON il.integration_id = ai.id 
                 ORDER BY il.created_at DESC 
                 LIMIT 200
-            ");
+            ") ?: [];
         } catch (\Throwable $e) {
-        // Gracefully handle dropped table ref
-        error_log($e->getMessage());
+            $logs = [];
         }
 
         return $this->render('admin/api/integration-logs', [

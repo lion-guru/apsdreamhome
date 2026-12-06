@@ -28,6 +28,11 @@ class EngagementService
 
     public function getAssociateMetrics(array $filters = [], int $limit = 50, int $offset = 0): array
     {
+        // mlm_associate_metrics has no writer anywhere in the codebase and
+        // its metric columns were never designed — querying it throws 1146.
+        // Until a metrics pipeline exists, report honestly-empty.
+        $exists = $this->conn->query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'mlm_associate_metrics'")->fetchColumn();
+        if (!$exists) return [];
         [$where, $params] = $this->buildMetricsFilter($filters);
         $sql = 'SELECT am.*, u.name AS user_name, u.email AS user_email FROM mlm_associate_metrics am JOIN users u ON am.user_id = u.id';
         if ($where) $sql .= ' WHERE ' . $where;

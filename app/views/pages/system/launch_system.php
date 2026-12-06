@@ -91,7 +91,7 @@ try {
             "SELECT COUNT(*) as count FROM bookings" => "Total Bookings",
             "SELECT SUM(COALESCE(amount, 0)) as sum FROM bookings WHERE status='confirmed'" => "Confirmed Sales",
             "SELECT COUNT(*) as count FROM plots WHERE status='available'" => "Available Inventory",
-            "SELECT SUM(COALESCE(commission_amount, 0)) as sum FROM commission_transactions" => "Total Commissions",
+            "SELECT SUM(COALESCE(amount, 0)) as sum FROM mlm_commission_ledger" => "Total Commissions",
             "SELECT SUM(COALESCE(amount, 0)) as sum FROM expenses" => "Total Expenses"
         ];
     } catch (\Throwable $e) {
