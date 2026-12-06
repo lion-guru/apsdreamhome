@@ -32,6 +32,10 @@ const VIEWPORTS = [
   { width: 390, height: 844, name: 'mobile' },
 ];
 
+// 2026-12-06 baseline-regeneration pass: '/property-detail/1' no longer exists
+// (real detail route is /properties/{id}); '/user/emi-schedule' never existed
+// (schedule lives on the booking detail page) — both rendered HTTP 404 and
+// gave meaningless captures. Pointed at live routes with real ids.
 const PAGES = [
   { path: '/', name: 'home', roles: ['public'] },
   { path: '/properties', name: 'properties', roles: ['public'] },
@@ -41,8 +45,8 @@ const PAGES = [
   { path: '/user/dashboard', name: 'customer-dashboard', roles: ['customer'] },
   { path: '/associate/dashboard', name: 'associate-dashboard', roles: ['associate'] },
   { path: '/agent/dashboard', name: 'agent-dashboard', roles: ['agent'] },
-  { path: '/property-detail/1', name: 'property-detail', roles: ['public'] },
-  { path: '/user/emi-schedule', name: 'emi-schedule', roles: ['customer'] },
+  { path: '/properties/10710', name: 'property-detail', roles: ['public'] },
+  { path: '/user/bookings', name: 'bookings', roles: ['customer'] },
   { path: '/user/payments', name: 'payment', roles: ['customer'] },
 ];
 
