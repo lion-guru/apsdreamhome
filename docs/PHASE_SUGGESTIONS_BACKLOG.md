@@ -75,12 +75,12 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-1 | DPDP Act 2023 compliance suite (consent, deletion/access requests, privacy notice) | ✅ DONE v1: `consent_logs` migration executed; `/user/privacy` (consent grant/withdraw + history, JSON data export, deletion request → pending manual review, no auto-delete); admin `/admin/dpdp/requests` read-only. Legal review of retention/erasure policy still recommended. |
 | R2-2 | Rent-to-Own (rent credit → down payment) | Missing. Naye columns/tables + agreement generation legal review. |
 | R2-3 | Property insurance marketplace + policies | ✅ DONE v1 `/user/insurance` catalogue (5 live plans) + my-policies list, read-only. Purchase transaction needs provider/payment integration spec. |
-| R2-4 | Construction delay penalty auto-calculator | Tables hain. Penalty rate per agreement data chahiye. |
+| R2-4 | Construction delay penalty auto-calculator | ✅ DONE v1 `/admin/delay-penalty` (overdue days from projects.possession_date; ₹ estimate only when admin enters the agreement per-day rate — no invented rates). |
 | R2-5 | Booking cancellation + auto-refund processor | ✅ DONE v1 request flow: `/user/cancel-booking` records `booking_refunds` pending with paid-to-date amount; charges assessed by admin per agreement (no auto-refund promise). Refund execution workflow baad me. |
 | R2-6 | GST ITC tracker + 2A/2B reconciliation | ✅ DONE v1 `/admin/gst-itc` (invoice register + validated-ITC summary + monthly position + GSTR status fields; entry form computes totals server-side). 2A/2B auto-reconciliation pending (needs vendor invoice data + portal files). |
 | R2-7 | Property lawyer marketplace | ✅ DONE v1 catalogue `/user/legal-services` (6 live legal_services rows). Lawyer onboarding/consultation booking spec pending. |
-| R2-8 | Moving & packing service booking | Vendors/reviews hain; quote/booking flow spec. |
-| R2-9 | Smart home / IoT packages | `iot_*` tables hain; device catalogue + install workflow spec. |
+| R2-8 | Moving & packing service booking | ✅ DONE v1 directory `/user/vendors` (active vendors by type; no transport/mover vendors seeded yet — honest empty filter). Quote/booking flow pending mover onboarding. |
+| R2-9 | Smart home / IoT packages | ✅ DONE v1 `/user/smart-home` (iot_device_catalog by category + devices installed on my plots). Install booking/package pricing pending. |
 | R2-10 | Colony visitor management (QR entry, blacklist) | ✅ DONE v1 `/admin/visitor-register` (new `visitor_entries` table — `visitor_logs` is web analytics, not gate register; entry/checkout desk flow). QR/blacklist pending. |
 | R2-11 | Title/EC due-diligence tracker (auto-fetch + expiry alerts) | ✅ DONE v1 `/admin/legal/ec-tracker` (colony RERA-number flags — all 8 currently PENDING-VERIFICATION, legal-doc counts, deadlines list). Govt-portal auto-fetch unverified — manual/list workflow only for now. |
 | R2-12 | EMI default prediction | ✅ DONE v1 heuristic read-only dashboard `/admin/finance/emi-risk` (overdue/unpaid-share score, segments). Auto SMS/call abhi nahi — dry-run policy baad me. |
@@ -97,7 +97,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-23 | Vendor/supplier management portal | Tables hain; PO/delivery workflow spec. |
 | R2-24 | Referral gamification (points/badges/leaderboard) | ✅ DONE v1 `/user/referral-gamification` (my referrals, points balance, tier ladder: Bronze 0 / Silver 5 / Gold 15 / Platinum 30 with real bonus rates). |
 | R2-25 | Market intelligence dashboard | `market_data` NAHI hai; `marketing_analytics` hai. Competitor data source manual entry se shuru hoga. |
-| R2-26 | Automated legal notice generation | Templates claimed hain; PDF generation + dispatch tracking spec; legal review zaroori. |
+| R2-26 | Automated legal notice generation | ✅ DONE v1 `/admin/legal-notices` (EMI-default/cancellation/possession-delay drafts from live booking data, saved to legal_documents; dispatch manual, nothing auto-sent). Legal review of templates recommended. |
 | R2-27 | Possession snagging module | ✅ DONE v1 `/user/snagging` (customer submits defect per own booking into defect_reports — same semantics as admin possession flow — and tracks status). Photo upload + contractor assign flow pending. |
 | R2-28 | Builder/developer onboarding portal | `developers` table NAHI hai (/`projects` hai). Onboarding docs/KYC spec. |
 | R2-29 | Land bank inventory | `land_parcels/purchases` hain; approval tracker (NOC/CLU) spec. |
