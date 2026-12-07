@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -24,6 +26,8 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
   String? _status;
   String? _distanceFromNearest;
   String? _nearestZoneName;
+  String? _selfieBase64;
+  bool _selfieRequired = false;
 
   @override
   void initState() {
@@ -110,6 +114,33 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
     }
     _distanceFromNearest = best?.round().toString();
     _nearestZoneName = nearest?['name']?.toString();
+    _selfieRequired = _isSelfieRequiredFor(pos);
+  }
+
+  bool _zoneSelfieRequired(Map<String, dynamic> z) {
+    final v = z['selfie_required'];
+    return v == true || v == 1 || v == '1' || v == 'true';
+  }
+
+  double _zoneRadius(Map<String, dynamic> z) {
+    final v = z['radius_m'];
+    if (v is num) return v.toDouble();
+    return double.tryParse('$v') ?? 150;
+  }
+
+  // Mirrors the backend rule: any selfie-required zone within radius + 25m.
+  bool _isSelfieRequiredFor(Position pos) {
+    return _zones.any(
+      (z) =>
+          _zoneSelfieRequired(z) &&
+          _haversineDistance(
+                pos.latitude,
+                pos.longitude,
+                (z['latitude'] as num?)?.toDouble() ?? 0,
+                (z['longitude'] as num?)?.toDouble() ?? 0,
+              ) <=
+              _zoneRadius(z) + 25,
+    );
   }
 
   Future<Position?> _getCurrentPosition({bool silent = false}) async {
@@ -162,6 +193,28 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
 
   double _deg2rad(double deg) => deg * (pi / 180.0);
 
+  Future<void> _captureSelfie() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 70,
+      );
+      if (picked == null) return; // user cancelled — keep any previous capture
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _selfieBase64 = base64Encode(bytes);
+        _error = null;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Could not open camera — please try again');
+      }
+    }
+  }
+
   Future<void> _punchIn() async {
     setState(() {
       _isLoading = true;
@@ -194,19 +247,37 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
         }
       });
 
+      final selfieNeeded = _isSelfieRequiredFor(position);
+      setState(() => _selfieRequired = selfieNeeded);
+      if (selfieNeeded && _selfieBase64 == null) {
+        await _captureSelfie();
+      }
+      if (selfieNeeded && _selfieBase64 == null) {
+        setState(
+          () => _error =
+              'Selfie required for this zone — take a selfie to punch in',
+        );
+        return;
+      }
+
       final api = ref.read(apiServiceProvider);
-      final response = await api.post('/geo-attendance/check-in', data: {
+      final payload = <String, dynamic>{
         'latitude': position.latitude,
         'longitude': position.longitude,
         'accuracy_m': position.accuracy,
         'speed_kmh': (position.speed * 3.6).abs(),
         'altitude_m': position.altitude,
         'is_mock_gps': position.isMocked,
-      });
+      };
+      if (_selfieBase64 != null) {
+        payload['selfie_base64'] = _selfieBase64;
+      }
+      final response = await api.post('/geo-attendance/check-in', data: payload);
 
       if (response['success'] == true) {
         await _refresh();
         if (mounted) {
+          setState(() => _selfieBase64 = null);
           final status = (response['data'] ?? const {})['status'] as String?;
           final msg = (response['data'] ?? const {})['message'] as String?;
           ScaffoldMessenger.of(context).showSnackBar(
@@ -260,12 +331,12 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
   @override
   Widget build(BuildContext context) {
     final office = _zones.firstWhere(
-      (z) => (z['type'] as String?) == 'office',
+      (z) => (z['zone_type'] ?? z['type'])?.toString() == 'office',
       orElse: () => const <String, dynamic>{},
     );
     final officeName = office['name']?.toString() ?? 'Office';
     final officeRadius = office['radius_m']?.toString() ?? '150';
-    final officeSelfie = (office['selfie_required'] as bool?) ?? false;
+    final officeSelfie = _zoneSelfieRequired(office);
 
     if (_zonesLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -355,6 +426,64 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
             ),
           ],
 
+          // Selfie capture — only when the current zone requires one
+          if (_selfieRequired && !_isPunchedIn) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.camera_alt,
+                        color: AppTheme.primaryColor,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _selfieBase64 == null
+                              ? 'Selfie required for this zone'
+                              : 'Selfie captured',
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (_selfieBase64 != null)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.memory(
+                            base64Decode(_selfieBase64!),
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: _isLoading ? null : _captureSelfie,
+                    icon: const Icon(Icons.camera_alt),
+                    label: Text(
+                      _selfieBase64 == null ? 'Take selfie' : 'Retake selfie',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           const SizedBox(height: 24),
 
           // Action button
@@ -421,7 +550,9 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                     style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 12),
                   ),
                   const SizedBox(height: 4),
-                  for (final z in _zones.where((z) => (z['type'] as String?) != 'office'))
+                  for (final z in _zones.where(
+                    (z) => (z['zone_type'] ?? z['type'])?.toString() != 'office',
+                  ))
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Row(
@@ -430,7 +561,7 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              '${z['name']} — ${z['radius_m']}m${((z['selfie_required'] as bool?) ?? false) ? ' · selfie' : ''}',
+                              '${z['name']} — ${z['radius_m']}m${_zoneSelfieRequired(z) ? ' · selfie' : ''}',
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 11,
