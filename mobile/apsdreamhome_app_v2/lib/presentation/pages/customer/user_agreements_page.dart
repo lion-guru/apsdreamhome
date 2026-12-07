@@ -75,7 +75,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                               SizedBox(height: 16),
                               Text(
                                 'Loading your agreements...',
-                                style: TextStyle(color: Colors.white70),
+                                style: TextStyle(color: AppTheme.textSecondaryLight),
                               ),
                             ],
                           ),
@@ -87,11 +87,11 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.error_outline_rounded, size: 48, color: Colors.white54),
+                                  const Icon(Icons.error_outline_rounded, size: 48, color: Color(0xFF9E9E9E)),
                                   const SizedBox(height: 16),
                                   Text(
                                     _error!,
-                                    style: const TextStyle(color: Colors.white70),
+                                    style: const TextStyle(color: AppTheme.textSecondaryLight),
                                     textAlign: TextAlign.center,
                                   ),
                                   const SizedBox(height: 16),
@@ -129,7 +129,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
                                         child: const Icon(
                                           Icons.description_rounded,
                                           size: 40,
-                                          color: Colors.white54,
+                                          color: Color(0xFF9E9E9E),
                                         ),
                                       ),
                                       const SizedBox(height: 16),
@@ -239,7 +239,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
             'View and manage your property agreements',
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
             textAlign: TextAlign.center,
           ),
         ],
@@ -364,7 +364,7 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.calendar_today_rounded, color: Colors.white54, size: 14),
+                const Icon(Icons.calendar_today_rounded, color: Color(0xFF9E9E9E), size: 14),
                 const SizedBox(width: 6),
                 Text(
                   'Created: $formattedDate',

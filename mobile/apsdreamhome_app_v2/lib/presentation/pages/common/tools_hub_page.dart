@@ -297,7 +297,7 @@ class ToolsHubPage extends StatelessWidget {
           'All calculators, converters & utilities in one place',
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
           textAlign: TextAlign.center,
         ),
       ],

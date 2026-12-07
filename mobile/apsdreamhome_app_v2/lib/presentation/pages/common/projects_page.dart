@@ -204,7 +204,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
           'Explore our premium residential and commercial developments',
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
           textAlign: TextAlign.center,
         ),
       ],
@@ -225,10 +225,10 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
             label: Text(filters[index]),
             selected: isSelected,
             onSelected: (_) {},
-            backgroundColor: Colors.white.withValues(alpha: 0.1),
-            selectedColor: AppTheme.primaryColor.withValues(alpha: 0.3),
+            backgroundColor: Colors.black.withValues(alpha: 0.05),
+            selectedColor: AppTheme.primaryColor,
             labelStyle: TextStyle(
-              color: isSelected ? Colors.white : Colors.white70,
+              color: isSelected ? Colors.white : AppTheme.textSecondaryLight,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
             ),
             side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),

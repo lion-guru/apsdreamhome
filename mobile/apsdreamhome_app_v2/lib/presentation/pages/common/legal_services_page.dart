@@ -153,7 +153,7 @@ class LegalServicesPage extends StatelessWidget {
             'Expert legal assistance for all your property needs',
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
             textAlign: TextAlign.center,
           ),
         ],
@@ -254,7 +254,7 @@ class LegalServicesPage extends StatelessWidget {
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: const Color(0xFFE0E0E0),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -303,8 +303,8 @@ class LegalServicesPage extends StatelessWidget {
                         icon: const Icon(Icons.close_rounded),
                         label: const Text('Close'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white70,
-                          side: const BorderSide(color: Colors.white24),
+                          foregroundColor: AppTheme.textSecondaryLight,
+                          side: const BorderSide(color: Color(0xFFE0E0E0)),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                       ),

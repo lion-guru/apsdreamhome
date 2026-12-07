@@ -68,7 +68,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
       body: MeshGradientBackground(
         child: SafeArea(
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Colors.white))
+              ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
               : Column(
                   children: [
                     _buildHeader(),
@@ -131,17 +131,17 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: _currentTab == 0 ? AppTheme.accentColor.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.05),
+                  color: _currentTab == 0 ? AppTheme.accentColor.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: _currentTab == 0 ? AppTheme.accentColor : Colors.white.withValues(alpha: 0.1),
+                    color: _currentTab == 0 ? AppTheme.accentColor : Colors.black.withValues(alpha: 0.12),
                   ),
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text(
                   'Overview',
                   style: TextStyle(
-                    color: _currentTab == 0 ? AppTheme.accentColor : Colors.white.withValues(alpha: 0.7),
+                    color: _currentTab == 0 ? AppTheme.accentColor : AppTheme.textSecondaryLight,
                     fontWeight: _currentTab == 0 ? FontWeight.w600 : FontWeight.normal,
                   ),
                 ),
@@ -155,17 +155,17 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: _currentTab == 1 ? AppTheme.accentColor.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.05),
+                  color: _currentTab == 1 ? AppTheme.accentColor.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: _currentTab == 1 ? AppTheme.accentColor : Colors.white.withValues(alpha: 0.1),
+                    color: _currentTab == 1 ? AppTheme.accentColor : Colors.black.withValues(alpha: 0.12),
                   ),
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text(
                   'Direct Referrals',
                   style: TextStyle(
-                    color: _currentTab == 1 ? AppTheme.accentColor : Colors.white.withValues(alpha: 0.7),
+                    color: _currentTab == 1 ? AppTheme.accentColor : AppTheme.textSecondaryLight,
                     fontWeight: _currentTab == 1 ? FontWeight.w600 : FontWeight.normal,
                   ),
                 ),
@@ -309,12 +309,12 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
               const SizedBox(height: 12),
               Text(
                 stat['value'] as String,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18),
+                style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700, fontSize: 18),
               ),
               const SizedBox(height: 4),
               Text(
                 stat['label'] as String,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
                 textAlign: TextAlign.center,
               ),
             ],

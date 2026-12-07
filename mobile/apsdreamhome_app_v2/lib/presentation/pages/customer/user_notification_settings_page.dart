@@ -92,7 +92,7 @@ class _UserNotificationSettingsPageState extends ConsumerState<UserNotificationS
       body: MeshGradientBackground(
         child: SafeArea(
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Colors.white))
+              ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
               : SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
                   child: Column(
@@ -149,7 +149,7 @@ class _UserNotificationSettingsPageState extends ConsumerState<UserNotificationS
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: Colors.black.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
@@ -202,7 +202,7 @@ class _UserNotificationSettingsPageState extends ConsumerState<UserNotificationS
               const SizedBox(width: 12),
               Text(
                 '$channelName Notifications',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 16),
+                style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 16),
               ),
               const Spacer(),
               Switch(
@@ -216,7 +216,7 @@ class _UserNotificationSettingsPageState extends ConsumerState<UserNotificationS
                 },
                 activeThumbColor: color,
                 inactiveThumbColor: Colors.grey,
-                inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
+                inactiveTrackColor: Colors.black.withValues(alpha: 0.12),
               ),
             ],
           ),
@@ -244,10 +244,10 @@ class _UserNotificationSettingsPageState extends ConsumerState<UserNotificationS
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: ((_settings[key] as bool?) ?? false) ? color.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.05),
+          color: ((_settings[key] as bool?) ?? false) ? color.withValues(alpha: 0.15) : Colors.black.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: ((_settings[key] as bool?) ?? false) ? color.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.1),
+            color: ((_settings[key] as bool?) ?? false) ? color.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.12),
           ),
         ),
         child: Row(
@@ -259,7 +259,7 @@ class _UserNotificationSettingsPageState extends ConsumerState<UserNotificationS
                 shape: BoxShape.circle,
                 color: ((_settings[key] as bool?) ?? false) ? color : Colors.transparent,
                 border: Border.all(
-                  color: ((_settings[key] as bool?) ?? false) ? color : Colors.white.withValues(alpha: 0.3),
+                  color: ((_settings[key] as bool?) ?? false) ? color : const Color(0xFF9E9E9E),
                   width: 2,
                 ),
               ),

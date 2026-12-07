@@ -190,7 +190,7 @@ class HowItWorksPage extends StatelessWidget {
           'Your complete guide to finding and owning your dream property',
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
           textAlign: TextAlign.center,
         ),
       ],

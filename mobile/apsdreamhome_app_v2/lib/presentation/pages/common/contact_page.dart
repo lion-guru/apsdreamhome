@@ -94,7 +94,7 @@ class ContactPage extends StatelessWidget {
           'We\'d love to hear from you. Send us a message and we\'ll respond as soon as possible.',
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
           textAlign: TextAlign.center,
         ),
       ],
@@ -283,11 +283,11 @@ class ContactPage extends StatelessWidget {
   Widget _buildFormField(String label, IconData icon, TextInputType type) {
     return TextField(
       keyboardType: type,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: AppTheme.textPrimaryLight),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
-        prefixIcon: Icon(icon, color: Colors.white54),
+        prefixIcon: Icon(icon, color: const Color(0xFF9E9E9E)),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.05),
         border: OutlineInputBorder(
@@ -309,13 +309,13 @@ class ContactPage extends StatelessWidget {
   Widget _buildTextArea(String label) {
     return TextField(
       maxLines: 5,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: AppTheme.textPrimaryLight),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
         prefixIcon: const Padding(
           padding: EdgeInsets.only(bottom: 60),
-          child: Icon(Icons.message_rounded, color: Colors.white54),
+          child: Icon(Icons.message_rounded, color: Color(0xFF9E9E9E)),
         ),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.05),

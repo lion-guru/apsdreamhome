@@ -55,7 +55,7 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
       body: MeshGradientBackground(
         child: SafeArea(
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator(color: Colors.white))
+              ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
               : Column(
                   children: [
                     _buildHeader(),
@@ -197,7 +197,7 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                      style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
                     ),
                     if (timeAgo.isNotEmpty)
                       Text(

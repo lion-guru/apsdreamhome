@@ -145,7 +145,7 @@ class InsurancePage extends StatelessWidget {
           'Protect your property investment with comprehensive insurance plans',
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
           textAlign: TextAlign.center,
         ),
       ],

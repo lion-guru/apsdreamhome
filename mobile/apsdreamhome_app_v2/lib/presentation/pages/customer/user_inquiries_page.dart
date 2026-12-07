@@ -68,7 +68,7 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
               _buildFilterTabs(),
               Expanded(
                 child: _isLoading
-                    ? const Center(child: CircularProgressIndicator(color: Colors.white))
+                    ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
                     : _inquiries.isEmpty
                         ? _buildEmptyState()
                         : _buildInquiriesList(),
@@ -137,7 +137,7 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
           final isSelected = _selectedFilter == filter['key'];
           return FilterChip(
             label: Text(filter['label']!, style: TextStyle(
-              color: isSelected ? AppTheme.primaryColor : Colors.white,
+              color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimaryLight,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             )),
             selected: isSelected,
@@ -145,11 +145,11 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
               _selectedFilter = filter['key']!;
               _fetchInquiries();
             }),
-            backgroundColor: Colors.white.withValues(alpha: 0.1),
+            backgroundColor: Colors.black.withValues(alpha: 0.05),
             selectedColor: AppTheme.accentColor.withValues(alpha: 0.3),
-            checkmarkColor: Colors.white,
+            checkmarkColor: AppTheme.primaryColor,
             side: BorderSide(
-              color: isSelected ? AppTheme.accentColor : Colors.white.withValues(alpha: 0.2),
+              color: isSelected ? AppTheme.accentColor : Colors.black.withValues(alpha: 0.15),
             ),
           );
         },

@@ -96,7 +96,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
         child: SafeArea(
           child: _loading
               ? const Center(
-                  child: CircularProgressIndicator(color: Colors.white),
+                  child: CircularProgressIndicator(color: AppTheme.primaryColor),
                 )
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(20),
@@ -191,7 +191,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
           'Find verified real estate professionals and services near you',
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
           textAlign: TextAlign.center,
         ),
       ],
@@ -240,7 +240,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
       return const Center(
         child: Text(
           'No categories available',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: AppTheme.textSecondaryLight),
         ),
       );
     }
@@ -310,7 +310,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
         child: Center(
           child: Text(
             'No featured providers yet',
-            style: TextStyle(color: Colors.white70),
+            style: TextStyle(color: AppTheme.textSecondaryLight),
           ),
         ),
       );
@@ -426,7 +426,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
         child: Center(
           child: Text(
             'No jobs available yet',
-            style: TextStyle(color: Colors.white70),
+            style: TextStyle(color: AppTheme.textSecondaryLight),
           ),
         ),
       );
@@ -439,7 +439,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
       child: Column(
         children: [
           for (int i = 0; i < _jobs.length && i < 5; i++) ...[
-            if (i > 0) const Divider(color: Colors.white12, height: 24),
+            if (i > 0) const Divider(color: Color(0xFFEEEEEE), height: 24),
             _buildJobRow(
               '${_jobs[i]['title'] ?? ''}',
               '${_jobs[i]['company'] ?? ''}',

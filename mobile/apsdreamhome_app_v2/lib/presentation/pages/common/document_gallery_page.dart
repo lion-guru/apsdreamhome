@@ -173,15 +173,15 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
             blur: 8,
             child: Row(
               children: [
-                Icon(Icons.search_rounded, color: Colors.white.withValues(alpha: 0.7), size: 22),
+                Icon(Icons.search_rounded, color: Colors.black.withValues(alpha: 0.55), size: 22),
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
                     controller: _searchController,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: AppTheme.textPrimaryLight),
                     decoration: InputDecoration(
                       hintText: 'Search documents...',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                      hintStyle: TextStyle(color: Colors.black.withValues(alpha: 0.5)),
                       border: InputBorder.none,
                     ),
                     onChanged: (_) => setState(() {}),
@@ -189,7 +189,7 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
                 ),
                 if (_searchController.text.isNotEmpty)
                   IconButton(
-                    icon: Icon(Icons.clear_rounded, color: Colors.white.withValues(alpha: 0.5), size: 20),
+                    icon: Icon(Icons.clear_rounded, color: Colors.black.withValues(alpha: 0.5), size: 20),
                     onPressed: () {
                       _searchController.clear();
                       setState(() {});
@@ -274,7 +274,7 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
     final List<Widget> leftColumnChildren = [
       Text(
         docNumber.toString(),
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+        style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -297,7 +297,7 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
             Expanded(
               child: Text(
                 issuedBy.toString(),
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -312,17 +312,17 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
       leftColumnChildren.add(
         Row(
           children: [
-            Icon(Icons.calendar_today_rounded, size: 11, color: Colors.white.withValues(alpha: 0.5)),
+            Icon(Icons.calendar_today_rounded, size: 11, color: Colors.black.withValues(alpha: 0.5)),
             const SizedBox(width: 4),
             Text(
               'Issued: $issueDate',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+              style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
             ),
             if (expiryDate.toString().isNotEmpty) ...[
               const SizedBox(width: 12),
               Text(
                 'Expires: $expiryDate',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
               ),
             ],
           ],

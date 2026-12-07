@@ -407,7 +407,7 @@ class _TeamPageState extends State<TeamPage>
             'Meet the passionate professionals driving APS Dream Home forward',
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 18),

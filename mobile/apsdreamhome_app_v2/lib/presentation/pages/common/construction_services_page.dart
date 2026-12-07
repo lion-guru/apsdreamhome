@@ -183,7 +183,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: Colors.black.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
@@ -248,7 +248,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: Colors.black.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
@@ -313,13 +313,13 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                     const SizedBox(height: 12),
                     Text(
                       svc['title']?.toString() ?? 'Service',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                      style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       svc['description']?.toString() ?? '',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                      style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -460,12 +460,12 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                             const SizedBox(height: 8),
                             Text(
                               p['site_name']?.toString() ?? 'Construction Project',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                              style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               p['location']?.toString() ?? '',
-                              style: const TextStyle(color: Colors.white54, fontSize: 11),
+                              style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 11),
                             ),
                           ],
                         ),
@@ -500,9 +500,9 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Get a Free Quote', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+            Text('Get a Free Quote', style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            const Text('Fill the form and our team will contact you within 24 hours', style: TextStyle(color: Colors.white70, fontSize: 13)),
+            const Text('Fill the form and our team will contact you within 24 hours', style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13)),
             const SizedBox(height: 20),
             Form(
               key: _formKey,
@@ -623,15 +623,15 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
       keyboardType: keyboardType,
       maxLines: maxLines,
       validator: validator,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: AppTheme.textPrimaryLight),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
-        prefixIcon: Icon(icon, color: Colors.white.withValues(alpha: 0.5), size: 20),
+        labelStyle: TextStyle(color: Colors.black.withValues(alpha: 0.6)),
+        prefixIcon: Icon(icon, color: Colors.black.withValues(alpha: 0.5), size: 20),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
+        fillColor: Colors.black.withValues(alpha: 0.05),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.12))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.12))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.accentColor, width: 1.5)),
         errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.errorColor)),
       ),
@@ -641,17 +641,17 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
   Widget _buildDropdown() {
     return DropdownButtonFormField<String>(
       initialValue: _selectedType,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: AppTheme.textPrimaryLight),
       dropdownColor: const Color(0xFF1A1A2E),
-      icon: Icon(Icons.arrow_drop_down_rounded, color: Colors.white.withValues(alpha: 0.5)),
+      icon: Icon(Icons.arrow_drop_down_rounded, color: Colors.black.withValues(alpha: 0.5)),
       decoration: InputDecoration(
         labelText: 'Project Type *',
-        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
-        prefixIcon: Icon(Icons.category_outlined, color: Colors.white.withValues(alpha: 0.5), size: 20),
+        labelStyle: TextStyle(color: Colors.black.withValues(alpha: 0.6)),
+        prefixIcon: Icon(Icons.category_outlined, color: Colors.black.withValues(alpha: 0.5), size: 20),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
+        fillColor: Colors.black.withValues(alpha: 0.05),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.12))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.12))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.accentColor, width: 1.5)),
       ),
       items: [
@@ -663,7 +663,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
       ].map((type) {
         return DropdownMenuItem(
           value: type,
-          child: Text(type.toUpperCase(), style: const TextStyle(color: Colors.white)),
+          child: Text(type.toUpperCase(), style: const TextStyle(color: AppTheme.textPrimaryLight)),
         );
       }).toList(),
       onChanged: (v) => setState(() => _selectedType = v!),
@@ -685,11 +685,11 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
                 Expanded(
                   child: _contactItem(Icons.phone_rounded, 'Call Us', '7007444842', () => _launchPhone()),
                 ),
-                Container(width: 1, height: 40, color: Colors.white.withValues(alpha: 0.1)),
+                Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
                   child: _contactItem(Icons.email_rounded, 'Email', 'info@apsdreamhome.com', () => _launchEmail()),
                 ),
-                Container(width: 1, height: 40, color: Colors.white.withValues(alpha: 0.1)),
+                Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
                   child: _contactItem(Icons.location_on_rounded, 'Office', 'Gorakhpur, UP', null),
                 ),
@@ -726,8 +726,8 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
           children: [
             Icon(icon, color: AppTheme.accentColor, size: 24),
             const SizedBox(height: 6),
-            Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
-            Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+            Text(title, style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 12)),
+            Text(subtitle, style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 10)),
           ],
         ),
       ),

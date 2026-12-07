@@ -118,7 +118,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
       body: MeshGradientBackground(
         child: SafeArea(
           child: _isLoading && _bankDetails == null
-              ? const Center(child: CircularProgressIndicator(color: Colors.white))
+              ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
               : SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
                   child: Column(
@@ -309,13 +309,13 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
       keyboardType: keyboardType,
       validator: validator,
       enabled: enabled,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: AppTheme.textPrimaryLight),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
         prefixIcon: Icon(icon, color: Colors.white.withValues(alpha: 0.5), size: 20),
         filled: true,
-        fillColor: enabled ? Colors.white.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.02),
+        fillColor: enabled ? Colors.black.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.accentColor, width: 1.5)),
@@ -357,7 +357,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
                   children: [
                     const Text(
                       'Secure & Encrypted',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                      style: TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
                     ),
                     Text(
                       'Your bank details are encrypted and never shared with third parties.',

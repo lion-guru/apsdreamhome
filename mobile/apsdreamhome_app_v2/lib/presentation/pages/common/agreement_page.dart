@@ -238,7 +238,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
           'View, sign, and manage all your property agreements digitally',
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
           textAlign: TextAlign.center,
         ),
       ],
@@ -746,7 +746,7 @@ class _SignaturePadSheetState extends State<_SignaturePadSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: const Color(0xFFE0E0E0),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -769,13 +769,13 @@ class _SignaturePadSheetState extends State<_SignaturePadSheet> {
                   onPressed: _clearSignature,
                   child: const Text(
                     'Clear',
-                    style: TextStyle(color: Colors.white54, fontSize: 13),
+                    style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 13),
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(color: Colors.white12, height: 1),
+          const Divider(color: Color(0xFFEEEEEE), height: 1),
           // Signature pad
           Container(
             margin: const EdgeInsets.all(20),
@@ -783,7 +783,7 @@ class _SignaturePadSheetState extends State<_SignaturePadSheet> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white24),
+              border: Border.all(color: const Color(0xFFE0E0E0)),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -815,7 +815,7 @@ class _SignaturePadSheetState extends State<_SignaturePadSheet> {
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white24),
+                      side: const BorderSide(color: Color(0xFFE0E0E0)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -837,7 +837,7 @@ class _SignaturePadSheetState extends State<_SignaturePadSheet> {
                         : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1A237E),
-                      disabledBackgroundColor: Colors.white12,
+                      disabledBackgroundColor: const Color(0xFFEEEEEE),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

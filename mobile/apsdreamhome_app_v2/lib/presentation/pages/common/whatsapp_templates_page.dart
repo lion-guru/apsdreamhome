@@ -89,7 +89,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: Colors.black.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
@@ -170,7 +170,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                   children: [
                     Text(
                       name,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
+                      style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 15),
                     ),
                     const SizedBox(height: 2),
                     Row(
@@ -178,12 +178,12 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
+                            color: Colors.black.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             category,
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 10, fontWeight: FontWeight.w500),
+                            style: TextStyle(color: Colors.black.withValues(alpha: 0.7), fontSize: 10, fontWeight: FontWeight.w500),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -207,12 +207,12 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: Colors.black.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     language.toUpperCase(),
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: AppTheme.textPrimaryLight, fontSize: 10, fontWeight: FontWeight.w600),
                   ),
                 ),
             ],
@@ -221,7 +221,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
           if (body.isNotEmpty)
             Text(
               body.length > 120 ? '${body.substring(0, 120)}...' : body,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.4),
+              style: TextStyle(color: Colors.black.withValues(alpha: 0.75), fontSize: 12, height: 1.4),
             ),
           if (variables.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -232,12 +232,12 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: Colors.black.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     '{{${v.toString()}}}',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 9, fontFamily: 'monospace'),
+                    style: TextStyle(color: Colors.black.withValues(alpha: 0.65), fontSize: 9, fontFamily: 'monospace'),
                   ),
                 );
               }).toList(),
@@ -246,11 +246,11 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Icon(Icons.analytics_rounded, size: 14, color: Colors.white.withValues(alpha: 0.5)),
+              Icon(Icons.analytics_rounded, size: 14, color: Colors.black.withValues(alpha: 0.55)),
               const SizedBox(width: 4),
               Text(
                 '$usageCount uses',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
+                style: TextStyle(color: Colors.black.withValues(alpha: 0.55), fontSize: 11),
               ),
               const Spacer(),
               if (status == 'approved' || status == 'active')
@@ -271,16 +271,16 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: Colors.black.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.12)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: Colors.white.withValues(alpha: 0.7)),
+            Icon(icon, size: 14, color: Colors.black.withValues(alpha: 0.7)),
             const SizedBox(width: 6),
-            Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11, fontWeight: FontWeight.w500)),
+            Text(label, style: TextStyle(color: Colors.black.withValues(alpha: 0.8), fontSize: 11, fontWeight: FontWeight.w500)),
           ],
         ),
       ),
@@ -364,7 +364,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                             children: [
                               const Icon(Icons.smartphone_rounded, color: Color(0xFF25D366), size: 20),
                               const SizedBox(width: 8),
-                              const Text('Preview', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                              const Text('Preview', style: TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13)),
                               const Spacer(),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -395,7 +395,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                     ),
                     if (variables.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      const Text('Variables Used', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                      const Text('Variables Used', style: TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13)),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
@@ -408,11 +408,11 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.code_rounded, size: 14, color: Colors.white70),
+                                const Icon(Icons.code_rounded, size: 14, color: Color(0xFF9E9E9E)),
                                 const SizedBox(width: 6),
                                 Text(
                                   '{{${v.toString()}}}',
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11, fontFamily: 'monospace'),
+                                  style: TextStyle(color: Colors.black.withValues(alpha: 0.85), fontSize: 11, fontFamily: 'monospace'),
                                 ),
                               ],
                             ),

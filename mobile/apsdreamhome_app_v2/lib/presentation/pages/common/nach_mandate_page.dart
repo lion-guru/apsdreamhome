@@ -162,7 +162,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
           'Set up automatic EMI payments directly from your bank account',
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
           textAlign: TextAlign.center,
         ),
       ],
@@ -198,18 +198,18 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                       colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
                     )
                   : null,
-              color: isActive ? null : Colors.white.withValues(alpha: 0.1),
+              color: isActive ? null : Colors.black.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: isCurrent
                     ? AppTheme.accentColor
-                    : Colors.white.withValues(alpha: 0.2),
+                    : Colors.black.withValues(alpha: 0.15),
                 width: isCurrent ? 2 : 1,
               ),
             ),
             child: Icon(
               isActive ? Icons.check : step.icon,
-              color: isActive ? Colors.white : Colors.white54,
+              color: isActive ? Colors.white : const Color(0xFF9E9E9E),
               size: 20,
             ),
           ),
@@ -221,7 +221,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                 Text(
                   step.title,
                   style: TextStyle(
-                    color: isActive ? Colors.white : Colors.white54,
+                    color: isActive ? Colors.white : const Color(0xFF9E9E9E),
                     fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
                     fontSize: 14,
                   ),
@@ -325,7 +325,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                     ),
                     Text(
                       'Set up your first NACH mandate for automatic EMI payments',
-                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                      style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12),
                     ),
                   ],
                 ),

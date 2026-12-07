@@ -157,7 +157,8 @@ class _VastuPageState extends State<VastuPage> {
     );
   }
 
-  Widget _ctaButton(String label, IconData icon, Color bgColor, VoidCallback onTap) {
+  Widget _ctaButton(String label, IconData icon, Color bgColor, VoidCallback onTap,
+      {Color? fgColor}) {
     return Expanded(
       child: SizedBox(
         height: 52,
@@ -167,7 +168,10 @@ class _VastuPageState extends State<VastuPage> {
           label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           style: ElevatedButton.styleFrom(
             backgroundColor: bgColor,
-            foregroundColor: bgColor == Colors.white.withValues(alpha: 0.2) ? Colors.white : AppTheme.primaryColor,
+            foregroundColor: fgColor ??
+                (bgColor == Colors.white.withValues(alpha: 0.2)
+                    ? Colors.white
+                    : AppTheme.primaryColor),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             side: bgColor == Colors.white.withValues(alpha: 0.2)
                 ? BorderSide(color: Colors.white.withValues(alpha: 0.3))
@@ -203,7 +207,7 @@ class _VastuPageState extends State<VastuPage> {
                 Expanded(
                   child: Text(
                     'Why Vastu Matters',
-                    style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                    style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -212,7 +216,7 @@ class _VastuPageState extends State<VastuPage> {
             const Text(
               'Vastu Shastra is the ancient Indian science of architecture that harmonizes buildings with natural forces. '
               'Our colonies are designed with Vastu principles to ensure:',
-              style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.6),
+              style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 14, height: 1.6),
             ),
             const SizedBox(height: 16),
             ...[
@@ -241,11 +245,11 @@ class _VastuPageState extends State<VastuPage> {
                       children: [
                         Text(
                           item['title'] as String,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                          style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                         Text(
                           item['desc'] as String,
-                          style: const TextStyle(color: Colors.white54, fontSize: 11),
+                          style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 11),
                         ),
                       ],
                     ),
@@ -300,13 +304,13 @@ class _VastuPageState extends State<VastuPage> {
                     const SizedBox(height: 12),
                     Text(
                       p['title'] as String,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                      style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 6),
                     Text(
                       p['desc'] as String,
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                      style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -329,11 +333,11 @@ class _VastuPageState extends State<VastuPage> {
           blur: 8,
           child: Column(
             children: [
-              const Icon(Icons.construction_rounded, size: 48, color: Colors.white30),
+              const Icon(Icons.construction_rounded, size: 48, color: Color(0xFFBDBDBD)),
               const SizedBox(height: 12),
-              Text('Vastu-Compliant Colonies', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+              Text('Vastu-Compliant Colonies', style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              const Text('Our Vastu-verified colonies are coming soon. Check back later!', style: TextStyle(color: Colors.white54, fontSize: 13), textAlign: TextAlign.center),
+              const Text('Our Vastu-verified colonies are coming soon. Check back later!', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 13), textAlign: TextAlign.center),
             ],
           ),
         ),
@@ -420,19 +424,19 @@ class _VastuPageState extends State<VastuPage> {
                         children: [
                           Text(
                             colony['name']?.toString() ?? 'Colony',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                            style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const Icon(Icons.location_on_rounded, size: 11, color: Colors.white54),
+                              const Icon(Icons.location_on_rounded, size: 11, color: Color(0xFF9E9E9E)),
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
                                   colony['location']?.toString() ?? '',
-                                  style: const TextStyle(color: Colors.white54, fontSize: 10),
+                                  style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 10),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -493,12 +497,12 @@ class _VastuPageState extends State<VastuPage> {
             const SizedBox(height: 12),
             Text(
               'Need Vastu Consultation?',
-              style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+              style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             const Text(
               'Our Vastu experts can help you choose the perfect plot in our Vastu-compliant colonies.',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+              style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
@@ -506,7 +510,7 @@ class _VastuPageState extends State<VastuPage> {
               children: [
                 Expanded(child: _ctaButton('Call Now', Icons.phone_rounded, AppTheme.warningColor, () => _launchPhone())),
                 const SizedBox(width: 12),
-                Expanded(child: _ctaButton('WhatsApp', Icons.chat_rounded, Colors.white.withValues(alpha: 0.2), () => _launchWhatsApp())),
+                Expanded(child: _ctaButton('WhatsApp', Icons.chat_rounded, AppTheme.primaryColor, () => _launchWhatsApp(), fgColor: Colors.white)),
               ],
             ),
           ],
@@ -536,17 +540,17 @@ class _VastuPageState extends State<VastuPage> {
                 child: ExpansionTile(
                   tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   iconColor: AppTheme.accentColor,
-                  collapsedIconColor: Colors.white70,
+                  collapsedIconColor: const Color(0xFF9E9E9E),
                   title: Text(
                     faq['question']?.toString() ?? '',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                    style: const TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w600, fontSize: 13),
                   ),
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       child: Text(
                         faq['answer']?.toString() ?? '',
-                        style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.5),
+                        style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 12, height: 1.5),
                       ),
                     ),
                   ],
