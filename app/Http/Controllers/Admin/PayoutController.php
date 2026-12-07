@@ -621,8 +621,8 @@ class PayoutController extends AdminController
                     ORDER BY date DESC";
             $analytics['trends'] = $this->db->fetchAll($sql) ?: [];
 
-            // Payout methods distribution
-            $sql = "SELECT status, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
+            // Payout status distribution (commission_payouts has no payment_method column)
+            $sql = "SELECT status AS payment_method, COUNT(*) as count, COALESCE(SUM(amount), 0) as total
                     FROM commission_payouts
                     WHERE payout_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
                     GROUP BY status

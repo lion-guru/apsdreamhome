@@ -208,8 +208,8 @@ class RecruitmentService
             $data['portfolio_url'] ?? null, $data['current_employer'] ?? null, $data['current_designation'] ?? null,
             $data['total_experience_years'] ?? 0, $data['relevant_experience_years'] ?? 0,
             $data['highest_qualification'] ?? null,
-            $data['skills'] ? json_encode($data['skills']) : null,
-            $data['certifications'] ? json_encode($data['certifications']) : null,
+            !empty($data['skills']) ? json_encode($data['skills']) : null,
+            !empty($data['certifications']) ? json_encode($data['certifications']) : null,
             $data['source'] ?? 'careers_page', $data['referral_employee_id'] ?? null,
             'applied', 'applied', date('Y-m-d H:i:s')
         ], array_values($this->tenantInsertData()));
@@ -242,7 +242,7 @@ class RecruitmentService
         }
         if (empty($fields)) return ['success' => false, 'message' => 'No valid fields'];
 
-        if (isset($data['status']) && $data['status'] === 'hired') {
+        if (array_key_exists('current_stage', $data) || (isset($data['status']) && $data['status'] === 'hired')) {
             $fields[] = 'last_stage_change_at = NOW()';
         }
 
@@ -280,7 +280,7 @@ class RecruitmentService
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($values);
 
-        // NOTE: job_applications has no stage columns (S451) — stage lives on interview_schedules/offer_letters.
+        // Stage/status live on job_applications.current_stage/status (see getStats); schedules live here.
 
         return ['success' => true, 'id' => (int)$this->conn->lastInsertId(), 'message' => 'Interview scheduled'];
     }
@@ -296,7 +296,7 @@ class RecruitmentService
         $stmt->execute($params);
 
         $schedule = $this->conn->fetch("SELECT application_id FROM interview_schedules WHERE id = ? AND tenant_id = ?", [$scheduleId, $this->tenantId()]);
-        // (job_applications stage columns do not exist — see S451 note in getStats)
+        // Stage advances via updateApplication(); feedback itself lives on interview_schedules.
 
         return ['success' => $stmt->rowCount() > 0, 'message' => 'Feedback submitted'];
     }
@@ -349,7 +349,7 @@ class RecruitmentService
     {
         $this->conn->execute("UPDATE offer_letters SET status = 'accepted', responded_at = NOW() WHERE id = ? AND tenant_id = ?", [$id, $this->tenantId()]);
         $offer = $this->conn->fetch("SELECT application_id FROM offer_letters WHERE id = ? AND tenant_id = ?", [$id, $this->tenantId()]);
-        // (job_applications stage/status columns do not exist — see S451 note in getStats)
+        // Application stage/status advance via updateApplication().
         return ['success' => true, 'message' => 'Offer accepted'];
     }
 

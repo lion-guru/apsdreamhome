@@ -1052,11 +1052,19 @@ class RoleBasedDashboardController extends AdminController
     }
     private function getTargetAchievementData()
     {
+        // sales_targets is a shell table (id/tenant_id/timestamps only — no
+        // target_amount/target_date): keep its failure isolated so the real
+        // payment_transactions actual still runs instead of zeroing both.
+        $tid = (int)$this->tenantId();
+        $target = 0.0;
         try {
-            $target = (float)($this->db->fetch("SELECT COALESCE(SUM(target_amount),0) c FROM sales_targets WHERE MONTH(target_date)=MONTH(NOW()) AND YEAR(target_date)=YEAR(NOW())")['c'] ?? 0);
-            $actual = (float)($this->db->fetch("SELECT COALESCE(SUM(amount),0) c FROM payment_transactions WHERE MONTH(created_at)=MONTH(NOW()) AND YEAR(created_at)=YEAR(NOW())")['c'] ?? 0);
-            return ['target' => $target, 'actual' => $actual, 'percentage' => $target > 0 ? round(($actual / $target) * 100) : 0];
-        } catch (\Throwable $e) { return ['target' => 0, 'actual' => 0, 'percentage' => 0]; }
+            $target = (float)($this->db->fetch("SELECT COALESCE(SUM(target_amount),0) c FROM sales_targets WHERE MONTH(target_date)=MONTH(NOW()) AND YEAR(target_date)=YEAR(NOW()) AND tenant_id = ?", [$tid])['c'] ?? 0);
+        } catch (\Throwable $e) { error_log('getTargetAchievementData target: ' . $e->getMessage()); }
+        $actual = 0.0;
+        try {
+            $actual = (float)($this->db->fetch("SELECT COALESCE(SUM(amount),0) c FROM payment_transactions WHERE MONTH(created_at)=MONTH(NOW()) AND YEAR(created_at)=YEAR(NOW()) AND tenant_id = ?", [$tid])['c'] ?? 0);
+        } catch (\Throwable $e) { error_log('getTargetAchievementData actual: ' . $e->getMessage()); }
+        return ['target' => $target, 'actual' => $actual, 'percentage' => $target > 0 ? round(($actual / $target) * 100) : 0];
     }
     private function getSalesPerformanceData()
     {

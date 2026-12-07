@@ -45,14 +45,14 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             <div class="col-md-6">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white">
-                        <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payment Methods</h5>
+                        <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Payout Status</h5>
                     </div>
                     <div class="card-body aps-cp-card-body">
                         <?php if (!empty($analytics_data['methods'])): ?>
                             <div class="table-responsive">
                                 <table class="table table-sm">
                                     <thead>
-                                        <tr><th scope="col">Method</th><th scope="col">Count</th><th scope="col">Total</th></tr>
+                                        <tr><th scope="col">Status</th><th scope="col">Count</th><th scope="col">Total</th></tr>
                                     </thead>
                                     <tbody>
                                         <?php foreach ($analytics_data['methods'] as $method): ?>
