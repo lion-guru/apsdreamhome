@@ -399,9 +399,10 @@ class SavedSearchService
      * that match the criteria and that we haven't alerted about before.
      * Returns stats.
      */
-    public function sendAlerts(): array
+    public function sendAlerts(bool $dryRun = false): array
     {
         $stats = [
+            'dry_run' => $dryRun,
             'searches_processed' => 0,
             'alerts_sent' => 0,
             'alerts_skipped_duplicate' => 0,
@@ -410,15 +411,16 @@ class SavedSearchService
         ];
 
         try {
-            $stmt = $this->db->query("
+            $stmt = $this->db->prepare("
                 SELECT s.*, u.email as user_email, u.name as user_name
                 FROM saved_searches s
                 JOIN users u ON s.user_id = u.id
-                WHERE s.email_alerts = 1 AND u.email IS NOT NULL AND u.email != ''
+                WHERE s.email_alerts = 1 AND u.email IS NOT NULL AND u.email != '' AND s.tenant_id = ?
             ");
+            $stmt->execute([$this->getTenantId()]);
             $searches = $stmt->fetchAll();
 
-            $emailService = new \App\Services\Communication\EmailService();
+            $emailService = $dryRun ? null : new \App\Services\Communication\EmailService();
 
             foreach ($searches as $search) {
                 $stats['searches_processed']++;
@@ -441,6 +443,11 @@ class SavedSearchService
                         continue;
                     }
 
+                    if ($dryRun) {
+                        $stats['alerts_sent']++; // dry-run: would-send counter, no email/log write
+                        continue;
+                    }
+
                     $subject = "New property match: " . ($search['name'] ?? 'Your saved search');
                     $body = $this->buildAlertEmailBody($search, $property);
 
@@ -456,7 +463,9 @@ class SavedSearchService
                 }
 
                 // Update last_run_at even if no new matches (mark as "checked")
-                $this->recordRun($search['id'], $this->countMatches($filters));
+                if (!$dryRun) {
+                    $this->recordRun($search['id'], $this->countMatches($filters));
+                }
             }
         } catch (\Throwable $e) {
             $stats['errors'][] = $e->getMessage();
@@ -522,16 +531,20 @@ class SavedSearchService
      * Cron: cleanup old saved searches (no activity in 90+ days).
      * Keeps favorites and public searches.
      */
-    public function cleanup(int $daysOld = 90): int
+    public function cleanup(int $daysOld = 90, bool $dryRun = false): int
     {
-        $stmt = $this->db->prepare("
-            DELETE FROM saved_searches
-            WHERE tenant_id = ?
-              AND is_favorite = 0 
+        $where = "WHERE tenant_id = ?
+              AND is_favorite = 0
               AND is_public = 0
               AND (last_used_at IS NULL OR last_used_at < DATE_SUB(NOW(), INTERVAL ? DAY))
-              AND created_at < DATE_SUB(NOW(), INTERVAL ? DAY)
-        ");
+              AND created_at < DATE_SUB(NOW(), INTERVAL ? DAY)";
+        if ($dryRun) {
+            $stmt = $this->db->prepare("SELECT COUNT(*) AS c FROM saved_searches " . $where);
+            $stmt->execute([$this->getTenantId(), $daysOld, $daysOld]);
+            $row = $stmt->fetch();
+            return (int)($row['c'] ?? 0);
+        }
+        $stmt = $this->db->prepare("DELETE FROM saved_searches " . $where);
         $stmt->execute([$this->getTenantId(), $daysOld, $daysOld]);
         return $stmt->rowCount();
     }
