@@ -207,6 +207,40 @@ class LeadRepository {
     return LeadModel.fromJson(result!);
   }
 
+  /// Update lead details (name/phone/email/source/budget/...).
+  /// Returns 'saved' when the server confirms, 'queued' when stored
+  /// locally for sync (offline or request failed) so callers can tell
+  /// the user honestly instead of pretending a save succeeded.
+  Future<String> updateLeadDetails(
+    String leadId,
+    Map<String, dynamic> data,
+  ) async {
+    await _dbHelper.updateLead(leadId, data);
+
+    if (await _apiService.isConnected()) {
+      try {
+        await _apiService.put('/leads/$leadId', data: data);
+        return 'saved';
+      } catch (_) {
+        await _dbHelper.addToSyncQueue(
+          entityType: 'lead',
+          entityId: leadId,
+          action: 'update',
+          data: data,
+        );
+        return 'queued';
+      }
+    }
+
+    await _dbHelper.addToSyncQueue(
+      entityType: 'lead',
+      entityId: leadId,
+      action: 'update',
+      data: data,
+    );
+    return 'queued';
+  }
+
   /// Add call log
   Future<void> addCallLog(
     String leadId, {
