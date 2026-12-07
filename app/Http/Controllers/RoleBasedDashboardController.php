@@ -15,6 +15,7 @@ use Exception;
 class RoleBasedDashboardController extends AdminController
 {
     use TenantAwareTrait;
+    use \App\Traits\DataScopeTrait;
 
     public function __construct()
     {
@@ -183,9 +184,28 @@ class RoleBasedDashboardController extends AdminController
             $tid = (int)$this->tenantId();
             $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
             $tidParam = $tid > 1 ? [$tid] : [];
+
+            // Role-based user scope: non-admin roles see only their own data
+            $scopeSql = '';
+            $scopeParams = [];
+            $roleLower = strtolower($role);
+            if (!in_array($roleLower, ['super_admin', 'admin', 'ceo', 'cfo', 'cto', 'cmo', 'chro', 'director'], true)) {
+                if (in_array($roleLower, ['telecaller', 'telecalling_executive', 'support_executive', 'agent', 'senior_agent', 'associate', 'senior_associate', 'employee', 'backoffice_staff'], true)) {
+                    $scopeSql = " AND assigned_to = ?";
+                    $scopeParams[] = $userId;
+                } elseif (in_array($roleLower, ['manager', 'team_lead', 'department_manager'], true)) {
+                    $teamIds = $this->getTeamMemberIds($userId);
+                    if (!empty($teamIds)) {
+                        $placeholders = implode(',', array_fill(0, count($teamIds), '?'));
+                        $scopeSql = " AND assigned_to IN ({$placeholders})";
+                        $scopeParams = array_merge($scopeParams, $teamIds);
+                    }
+                }
+            }
+
             $stats['total_users'] = $safeQuery("SELECT COUNT(*) as c FROM users");
-            $stats['total_leads'] = $safeQuery("SELECT COUNT(*) as c FROM leads WHERE 1=1{$tidSql}", $tidParam);
-            $stats['new_leads_today'] = $safeQuery("SELECT COUNT(*) as c FROM leads WHERE DATE(created_at) = CURDATE(){$tidSql}", $tidParam);
+            $stats['total_leads'] = $safeQuery("SELECT COUNT(*) as c FROM leads WHERE 1=1{$tidSql}{$scopeSql}", array_merge($tidParam, $scopeParams));
+            $stats['new_leads_today'] = $safeQuery("SELECT COUNT(*) as c FROM leads WHERE DATE(created_at) = CURDATE(){$tidSql}{$scopeSql}", array_merge($tidParam, $scopeParams));
             $stats['active_properties'] = $safeQuery("SELECT COUNT(*) as c FROM properties WHERE status='active'");
             $stats['total_bookings'] = $safeQuery("SELECT COUNT(*) as c FROM plot_bookings");
             $stats['pending_bookings'] = $safeQuery("SELECT COUNT(*) as c FROM plot_bookings WHERE status='pending'");
@@ -256,6 +276,10 @@ class RoleBasedDashboardController extends AdminController
         $this->data['page_title'] = 'Roles & Permissions';
         $this->render('admin/roles/index');
     }
+
+    // getTeamMemberIds() is provided by DataScopeTrait (used above):
+    // crm_assignments team lookup incl. self, is_active filter, file-cache.
+    // (A duplicate hand-rolled copy previously shadowed the trait method.)
 
     private function loadRoleRecentItems($role, $userId)
     {
