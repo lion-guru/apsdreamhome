@@ -112,7 +112,7 @@ class _TeamMemberTile extends StatelessWidget {
                       name,
                       style: TextStyle(
                         fontWeight: isMe ? FontWeight.bold : FontWeight.w500,
-                        color: Colors.white,
+                        color: AppTheme.textPrimaryLight,
                       ),
                     ),
                     Text(

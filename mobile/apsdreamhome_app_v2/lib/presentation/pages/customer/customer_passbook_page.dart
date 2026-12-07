@@ -191,7 +191,7 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                     ),
                     onPressed: _simulating ? null : () => _runSimulation(balance, monthlyEmi, annualRate),
                     child: _simulating
-                        ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primaryColor))
                         : const Text('Calculate Savings', style: TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ),

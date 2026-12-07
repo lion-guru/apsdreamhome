@@ -269,7 +269,7 @@ class _RegistryAppointmentsPageState
                               'Request Registry Appointment',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: AppTheme.textPrimaryLight,
                               ),
                             ),
                     ),

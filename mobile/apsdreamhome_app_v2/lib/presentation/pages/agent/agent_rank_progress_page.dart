@@ -160,11 +160,11 @@ class AgentRankProgressPage extends ConsumerWidget {
                       children: [
                         const Text('Current Rank',
                             style: TextStyle(
-                                color: Colors.white70, fontSize: 13)),
+                                color: AppTheme.textSecondaryLight, fontSize: 13)),
                         const SizedBox(height: 4),
                         Text(currentRank,
                             style: const TextStyle(
-                                color: Colors.white,
+                                color: AppTheme.textPrimaryLight,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 22)),
                       ],
@@ -224,10 +224,10 @@ class AgentRankProgressPage extends ConsumerWidget {
                   children: [
                     Text('\u20B9${_formatCurrency(currentGbv)} earned',
                         style: const TextStyle(
-                            color: Colors.white70, fontSize: 12)),
+                            color: AppTheme.textSecondaryLight, fontSize: 12)),
                     Text('\u20B9${_formatCurrency(target)} target',
                         style: const TextStyle(
-                            color: Colors.white70, fontSize: 12)),
+                            color: AppTheme.textSecondaryLight, fontSize: 12)),
                   ],
                 ),
                 if (remaining > 0 && target > 0) ...[
@@ -254,7 +254,7 @@ class AgentRankProgressPage extends ConsumerWidget {
                               text:
                                   ' more GBV to reach the next rank',
                               style: TextStyle(
-                                  color: Colors.white70, fontSize: 13)),
+                                  color: AppTheme.textSecondaryLight, fontSize: 13)),
                         ]),
                       ),
                     ),

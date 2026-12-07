@@ -467,7 +467,7 @@ class _DocumentScannerPageState extends ConsumerState<DocumentScannerPage> {
                         child: const Icon(
                           Icons.close,
                           size: 16,
-                          color: Colors.white,
+                          color: AppTheme.textPrimaryLight,
                         ),
                       ),
                     ),

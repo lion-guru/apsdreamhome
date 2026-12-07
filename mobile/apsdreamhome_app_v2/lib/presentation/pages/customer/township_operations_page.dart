@@ -176,7 +176,7 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(Icons.verified_outlined,
-                    color: Colors.white, size: 26),
+                    color: AppTheme.textPrimaryLight, size: 26),
               ),
               const SizedBox(width: 14),
               Expanded(

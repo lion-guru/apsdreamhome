@@ -164,7 +164,7 @@ class _RegistryAppointmentSlipPageState
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(Icons.receipt_long,
-                        color: Colors.white, size: 26),
+                        color: AppTheme.textPrimaryLight, size: 26),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(

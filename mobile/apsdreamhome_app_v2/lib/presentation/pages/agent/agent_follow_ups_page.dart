@@ -440,7 +440,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
                       child: ElevatedButton.icon(
                         onPressed: () => _markCompleted(context, ref, followUp, userId),
                         icon: const Icon(Icons.check_circle_rounded,
-                            size: 16, color: Colors.white),
+                            size: 16, color: AppTheme.primaryColor),
                         label: const Text('Mark Done'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,

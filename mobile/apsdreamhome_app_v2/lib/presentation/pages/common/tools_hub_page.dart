@@ -245,12 +245,12 @@ class ToolsHubPage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: Colors.black.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 size: 22,
               ),
             ),
@@ -313,7 +313,7 @@ class ToolsHubPage extends StatelessWidget {
         children: [
           Icon(
             Icons.search_rounded,
-            color: Colors.white.withValues(alpha: 0.7),
+            color: Colors.black.withValues(alpha: 0.55),
             size: 22,
           ),
           const SizedBox(width: 12),
@@ -321,7 +321,7 @@ class ToolsHubPage extends StatelessWidget {
             child: Text(
               'Search tools... (e.g. "EMI", "Stamp Duty", "Area")',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: Colors.black.withValues(alpha: 0.55),
                 fontSize: 14,
               ),
             ),
@@ -350,7 +350,7 @@ class ToolsHubPage extends StatelessWidget {
             Text(
               category.name,
               style: AppTheme.titleLarge.copyWith(
-                color: Colors.white,
+                color: AppTheme.textPrimaryLight,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -358,7 +358,7 @@ class ToolsHubPage extends StatelessWidget {
             Text(
               '${category.tools.length} tools',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 fontSize: 12,
               ),
             ),
@@ -391,7 +391,7 @@ class ToolsHubPage extends StatelessWidget {
                     Text(
                       tool.title,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppTheme.textPrimaryLight,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -402,7 +402,7 @@ class ToolsHubPage extends StatelessWidget {
                     Text(
                       tool.description,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: Colors.black.withValues(alpha: 0.5),
                         fontSize: 11,
                       ),
                       maxLines: 2,
@@ -414,7 +414,7 @@ class ToolsHubPage extends StatelessWidget {
                         const Spacer(),
                         Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: Colors.white.withValues(alpha: 0.4),
+                          color: Colors.black.withValues(alpha: 0.4),
                           size: 14,
                         ),
                       ],

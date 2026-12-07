@@ -529,7 +529,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                   BoxShadow(color: AppTheme.accentColor.withValues(alpha: 0.3), blurRadius: 12, spreadRadius: 0, offset: const Offset(0, 4)),
                 ],
               ),
-              child: const Icon(Icons.support_agent, color: Colors.white, size: 26),
+              child: const Icon(Icons.support_agent, color: AppTheme.textPrimaryLight, size: 26),
             ),
             const SizedBox(width: 16),
             const Expanded(

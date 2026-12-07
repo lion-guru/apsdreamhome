@@ -371,7 +371,7 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
                         child: Icon(
                           _isListening ? Icons.stop : Icons.mic,
                           size: 40,
-                          color: Colors.white,
+                          color: AppTheme.textPrimaryLight,
                         ),
                       ),
                     ),

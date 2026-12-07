@@ -419,7 +419,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Center(
-                child: Icon(tour.icon, color: Colors.white, size: 28),
+                child: Icon(tour.icon, color: AppTheme.textPrimaryLight, size: 28),
               ),
             ),
             const SizedBox(width: 14),

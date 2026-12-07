@@ -225,7 +225,7 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                         borderRadius: BorderRadius.circular(13),
                       ),
                       child: const Icon(Icons.wb_sunny_outlined,
-                          color: Colors.white, size: 24),
+                          color: AppTheme.textPrimaryLight, size: 24),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -271,7 +271,7 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                       'Calculate Savings',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: AppTheme.textPrimaryLight,
                       ),
                     ),
                   ),

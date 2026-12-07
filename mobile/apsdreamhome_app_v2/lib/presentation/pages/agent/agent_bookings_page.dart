@@ -424,7 +424,7 @@ class AgentBookingsPage extends ConsumerWidget {
                       child: ElevatedButton.icon(
                         onPressed: () => _confirmBooking(context, bookingId),
                         icon: const Icon(Icons.check_circle_rounded,
-                            size: 15, color: Colors.white),
+                            size: 15, color: AppTheme.primaryColor),
                         label: const Text('Confirm'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
