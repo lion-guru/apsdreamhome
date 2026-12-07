@@ -133,6 +133,10 @@ $statusColors = [
                                 </div>
                                 <div>
                                     <strong><?= htmlspecialchars($lead['name'] ?? 'Unknown') ?></strong>
+                                    <?php if (!empty($lead['churn_level'])): ?>
+                                        <?php $churnCls = ['critical' => 'bg-dark', 'high' => 'bg-danger', 'medium' => 'bg-warning text-dark', 'low' => 'bg-secondary'][$lead['churn_level']] ?? 'bg-secondary'; ?>
+                                        <span class="badge <?= $churnCls ?> ms-1" title="AI churn risk (recomputable cache)">Churn: <?= htmlspecialchars(ucfirst($lead['churn_level'])) ?><?= !empty($lead['churn_score']) ? ' (' . (int)$lead['churn_score'] . ')' : '' ?></span>
+                                    <?php endif; ?>
                                     <?php if (!empty($lead['city'])): ?>
                                         <div><small class="text-muted"><?= htmlspecialchars($lead['city'] ?? '') ?></small></div>
                                     <?php endif; ?>

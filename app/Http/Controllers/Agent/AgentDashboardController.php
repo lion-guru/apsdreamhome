@@ -724,6 +724,30 @@ return [
             $leadsParams = [$userId];
             $this->applyDataScope($leadsQuery, $leadsParams, 'leads', 'assigned_to');
             $leads = $this->db->fetchAll($leadsQuery, $leadsParams) ?: [];
+
+            // AI churn-risk badges from the recomputable cache (read-only):
+            // batch-fetch by lead id so a missing/empty cache can never
+            // break the list itself. Leads are already own-scoped above.
+            if (!empty($leads)) {
+                try {
+                    $leadIds = implode(',', array_map(static fn($l) => (int)($l['id'] ?? 0), $leads));
+                    $churnRows = $this->db->fetchAll("SELECT lead_id, risk_level, risk_score FROM lead_churn_predictions WHERE lead_id IN ($leadIds)") ?: [];
+                    $churnMap = [];
+                    foreach ($churnRows as $cr) {
+                        $churnMap[(int)$cr['lead_id']] = $cr;
+                    }
+                    foreach ($leads as &$leadRow) {
+                        $cid = (int)($leadRow['id'] ?? 0);
+                        if (isset($churnMap[$cid])) {
+                            $leadRow['churn_level'] = $churnMap[$cid]['risk_level'] ?? null;
+                            $leadRow['churn_score'] = $churnMap[$cid]['risk_score'] ?? null;
+                        }
+                    }
+                    unset($leadRow);
+                } catch (\Throwable $e) {
+                    error_log('Agent leads churn badge error: ' . $e->getMessage());
+                }
+            }
         } catch (\Throwable $e) { error_log('Agent leads error: ' . $e->getMessage()); }
 
         return $this->render('agent/leads', [
