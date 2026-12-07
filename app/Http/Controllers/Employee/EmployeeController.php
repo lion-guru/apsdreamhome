@@ -124,7 +124,9 @@ class EmployeeController extends BaseController
                 $_SESSION['csrf_token'] = $this->getCsrfToken();
 
                 $this->logLoginAttempt($email, true);
-                $this->redirect('/employee/dashboard');
+                // Telecallers land on their calling desk (employee portal module),
+                // matching RoleBasedDashboardController's telecaller branch.
+                $this->redirect(($employee['role'] ?? '') === 'telecaller' ? '/employee/telecalling-dashboard' : '/employee/dashboard');
             } else {
                 throw new Exception('Invalid email or password');
             }
