@@ -6,6 +6,9 @@
     - Agentic AI Orchestrator (every 5 minutes)
     - AI Auto-Dialer (every 2 minutes during 9AM-8PM)
     - AI Health Check (every 15 minutes)
+    - AI Employee Worker, Office Autopilot, Dup-Lead Detect (dry-run by
+      default, matching run_all_crons.php gating; drop --dry-run to go live)
+    - Lead Score Recalc (hourly, cache only), Weight Refit (weekly, read-only)
 .NOTES
     Run as Administrator
 #>
@@ -52,11 +55,12 @@ function Create-Task {
         [int]$IntervalMinutes,
         [string]$StartTime = "00:00",
         [string]$EndTime = "23:59",
-        [bool]$WorkingHoursOnly = $false
+        [bool]$WorkingHoursOnly = $false,
+        [string]$Arguments = ""
     )
     
     $scriptPath = Join-Path $ProjectPath "scripts\$ScriptName"
-    $action = New-ScheduledTaskAction -Execute $PhpPath -Argument "`"$scriptPath`"" -WorkingDirectory $ProjectPath
+    $action = New-ScheduledTaskAction -Execute $PhpPath -Argument "`"$scriptPath`" $Arguments" -WorkingDirectory $ProjectPath
     
     # Create a daily trigger that repeats every N minutes
     $trigger = New-ScheduledTaskTrigger -Daily -At $StartTime
@@ -88,7 +92,7 @@ function Create-Task {
 Write-Host "Creating scheduled tasks..." -ForegroundColor Cyan
 
 # 1. Agentic AI Orchestrator - Every 5 minutes, 24/7
-Create-Task -TaskName "APS_AgenticAI_Orchestrator" -ScriptName "cron_agentic_ai.php" -IntervalMinutes 5
+Create-Task -TaskName "APS_AgenticAI_Orchestrator" -ScriptName "cron_agentic_ai.php" -IntervalMinutes 5 -Arguments "--dry-run"
 
 # 2. AI Auto-Dialer - Every 2 minutes (we'll handle working hours in the script)
 Create-Task -TaskName "APS_AI_AutoDialer" -ScriptName "cron_ai_autodialer.php" -IntervalMinutes 2
@@ -97,16 +101,16 @@ Create-Task -TaskName "APS_AI_AutoDialer" -ScriptName "cron_ai_autodialer.php" -
 Create-Task -TaskName "APS_AI_HealthCheck" -ScriptName "cron_ai_health.php" -IntervalMinutes 15
 
 # 4. AI Employee Worker - Every 15 minutes (Aira/Vivaan/Sahil tasks)
-Create-Task -TaskName "APS_AI_Employee" -ScriptName "cron_ai_employee.php" -IntervalMinutes 15
+Create-Task -TaskName "APS_AI_Employee" -ScriptName "cron_ai_employee.php" -IntervalMinutes 15 -Arguments "--dry-run"
 
 # 5. Office Autopilot - Every 15 minutes (WA intake + employees + digest + ping)
-Create-Task -TaskName "APS_Office_Autopilot" -ScriptName "cron_office_autopilot.php" -IntervalMinutes 15
+Create-Task -TaskName "APS_Office_Autopilot" -ScriptName "cron_office_autopilot.php" -IntervalMinutes 15 -Arguments "--dry-run"
 
 # 6. Lead Score Recalc - Every 60 minutes (fresh scores)
 Create-Task -TaskName "APS_Lead_Score_Recalc" -ScriptName "cron_lead_score_recalc.php" -IntervalMinutes 60
 
 # 7. Duplicate Lead Detect - Every 360 minutes (audit flags)
-Create-Task -TaskName "APS_DupLead_Detect" -ScriptName "cron_dup_lead_detect.php" -IntervalMinutes 360
+Create-Task -TaskName "APS_DupLead_Detect" -ScriptName "cron_dup_lead_detect.php" -IntervalMinutes 360 -Arguments "--dry-run"
 
 # 8. Weight Refit Report - Weekly (calibration, read-only)
 Create-Task -TaskName "APS_Weight_Refit_Report" -ScriptName "cron_weight_refit.php" -IntervalMinutes 10080
