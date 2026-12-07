@@ -256,4 +256,69 @@ class CustomerCalcController extends BaseController
             'selected_ids' => $ids,
         ]);
     }
+
+    /**
+     * Cancellation request page: my bookings with paid-to-date totals.
+     * Submitting records a refund request only — charges are assessed by
+     * an admin per the booking agreement; nothing is auto-refunded.
+     */
+    public function cancelBooking()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND pb.tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pb.status, pb.created_at,
+                    COALESCE(SUM(s.paid_amount), 0) AS paid_total
+             FROM plot_bookings pb
+             LEFT JOIN booking_payment_schedules s ON s.booking_id = pb.id
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             GROUP BY pb.id, pb.booking_number, pb.status, pb.created_at
+             ORDER BY pb.created_at DESC",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/cancel', [
+            'page_title' => 'Cancel a Booking',
+            'bookings' => $bookings,
+        ]);
+    }
+
+    public function submitCancellation()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+        $tid = (int) TenantContext::getId();
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+
+        $booking = $this->db->fetchOne(
+            "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL LIMIT 1",
+            [$bookingId, (int) $_SESSION['user_id']]
+        );
+        if (!$booking) {
+            $this->setFlash('error', 'Booking not found');
+            $this->redirect('/user/cancel-booking');
+            return;
+        }
+
+        $paidRow = $this->db->fetchOne(
+            "SELECT COALESCE(SUM(paid_amount), 0) AS paid_total FROM booking_payment_schedules WHERE booking_id = ?",
+            [$bookingId]
+        );
+        $paidTotal = round((float) ($paidRow['paid_total'] ?? 0), 2);
+
+        $this->db->insert('booking_refunds', [
+            'tenant_id' => $tid,
+            'booking_id' => $bookingId,
+            'refund_amount' => $paidTotal,
+            'cancellation_charge' => 0,
+            'deduction_reason' => 'Customer portal cancellation request — admin to assess charges per agreement',
+            'refund_mode' => 'bank_transfer',
+            'status' => 'pending',
+        ]);
+
+        $this->setFlash('success', 'Cancellation request recorded (paid-to-date ₹' . number_format($paidTotal) . '). Our team will assess charges per your agreement and confirm the refund amount.');
+        $this->redirect('/user/cancel-booking');
+    }
 }
