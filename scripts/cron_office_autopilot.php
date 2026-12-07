@@ -3,10 +3,10 @@
  * cron_office_autopilot.php — FULL OFFICE AUTOPILOT (single runner).
  *
  * Runs in order:
- *  1. WA intake: unhandled inbound (no linked inquiry) -> inquiry -> lead -> Vivaan qualify
+ *  1. WA intake: unhandled inbound (no linked inquiry) -> inquiry -> lead -> qualify_lead queue
  *  2. Employees: 3 tasks each, all ACTIVE AI employees (chain + followups)
- *  3. Deal ping: prob 0.8+ leads -> Vivaan closing-wave note
- *  4. CEO digest: Ash report -> admin notification (if Ash active)
+ *  3. Deal ping: prob 0.8+ leads -> qualifier closing-wave note
+ *  4. CEO digest: admin notification with live counts
  *  5. Escalation: failed tasks >= 3 -> admin notification
  *
  * Usage: php scripts/cron_office_autopilot.php [--dry-run]
@@ -25,9 +25,10 @@ if ($dryRun) {
 }
 
 // ---- 1. WhatsApp intake -------------------------------------------------
-$aira = $db->fetch("SELECT * FROM ai_employees WHERE name = 'Aira' AND status = 'active' LIMIT 1");
-$vivaan = $db->fetch("SELECT * FROM ai_employees WHERE name = 'Vivaan' AND status = 'active' LIMIT 1");
-if ($aira && $vivaan) {
+// Resolved by role + accepted task type (#13), never by display name.
+$telecaller = $svc->findActiveByRole('telecaller');
+$vivaan = $svc->findActiveForTaskType('qualify_lead', 'qualifier');
+if ($telecaller && $vivaan) {
     $msgs = $db->fetchAll("
         SELECT * FROM whatsapp_messages
         WHERE direction = 'inbound'
@@ -52,7 +53,7 @@ if ($aira && $vivaan) {
         ]);
         if ($leadId) {
             $svc->enqueue((int) $vivaan['id'], 'qualify_lead', (int) $leadId, ['from_role' => 'whatsapp_intake']);
-            echo "WA {$m['id']} -> lead $leadId -> Vivaan queued\n";
+            echo "WA {$m['id']} -> lead $leadId -> {$vivaan['name']} queued\n";
             $done[] = 'wa_intake';
         }
     }
@@ -105,12 +106,11 @@ $hotLead = $db->fetch("
 ");
 if ($hotLead && $vivaan && !$dryRun) {
     $svc->enqueue((int) $vivaan['id'], 'qualify_lead', (int) $hotLead['id'], ['from_role' => 'deal_ping']);
-    echo "deal ping: lead {$hotLead['id']} ({$hotLead['name']}) -> Vivaan closing note\n";
+    echo "deal ping: lead {$hotLead['id']} ({$hotLead['name']}) -> {$vivaan['name']} closing note\n";
     $done[] = 'deal_ping';
 }
 
 // ---- 4. CEO digest --------------------------------------------------------
-$ash = $db->fetch("SELECT * FROM ai_employees WHERE name = 'Ash' LIMIT 1");
 $digest = [
     'date' => date('Y-m-d'),
     'plots' => (int) (($db->fetchOne("SELECT COUNT(*) as n FROM plots")['n'] ?? 0)),

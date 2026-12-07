@@ -29,7 +29,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
 
     <div class="card mb-4"><div class="card-header fw-bold">Employees</div>
         <div class="table-responsive"><table class="table table-hover mb-0">
-            <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Workload</th><th scope="col">Last active</th><th scope="col">Actions</th></tr></thead>
+            <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Workload</th><th scope="col">Last active</th><th scope="col">Task types</th><th scope="col">Actions</th></tr></thead>
             <tbody>
             <?php foreach ($employees as $e): ?>
                 <tr>
@@ -38,6 +38,28 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                     <td><span class="badge bg-<?= ($e['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>"><?= htmlspecialchars($e['status'] ?? '') ?></span></td>
                     <td><?= (int)($e['workload'] ?? 0) ?></td>
                     <td><?= htmlspecialchars($e['last_active'] ?? '-') ?></td>
+                    <td>
+                        <?php
+                        $scope = json_decode((string)($e['scope'] ?? ''), true);
+                        $enabledTypes = (is_array($scope) && isset($scope['enabled_task_types']) && is_array($scope['enabled_task_types']) && $scope['enabled_task_types'] !== []) ? $scope['enabled_task_types'] : null;
+                        $typeLabels = ['qualify_lead' => 'Qualify lead', 'followup_draft' => 'Follow-up draft', 'notify_stale' => 'Notify stale', 'handoff' => 'Handoff', '*_report' => 'Analyst reports'];
+                        ?>
+                        <?php if ($enabledTypes === null): ?>
+                            <span class="badge bg-primary">All types</span> <small class="text-muted">unrestricted</small>
+                        <?php else: foreach ($enabledTypes as $et): ?>
+                            <span class="badge bg-info text-dark"><?= htmlspecialchars($typeLabels[$et] ?? $et) ?></span>
+                        <?php endforeach; endif; ?>
+                        <details class="mt-1"><summary><small>Configure</small></summary>
+                            <form method="POST" action="<?= $base ?>/admin/ai-employee/<?= (int)$e['id'] ?>/task-types" class="mt-1">
+                                <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                <?php foreach ($typeLabels as $tv => $tl): ?>
+                                    <label class="d-block small"><input type="checkbox" name="task_types[]" value="<?= htmlspecialchars($tv) ?>" <?= ($enabledTypes !== null && in_array($tv, $enabledTypes, true)) ? 'checked' : '' ?>> <?= htmlspecialchars($tl) ?> <code><?= htmlspecialchars($tv) ?></code></label>
+                                <?php endforeach; ?>
+                                <small class="text-muted d-block">Tick only the types this employee may accept. No boxes ticked = all types allowed.</small>
+                                <button class="btn btn-sm btn-outline-primary mt-1" type="submit">Save task types</button>
+                            </form>
+                        </details>
+                    </td>
                     <td class="d-flex gap-1">
                         <form method="POST" action="<?= $base ?>/admin/ai-employee/<?= (int)$e['id'] ?>/status">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
@@ -52,7 +74,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($employees)): ?>
-                <tr><td colspan="6" class="text-center text-muted">No AI employees seeded yet.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">No AI employees seeded yet.</td></tr>
             <?php endif; ?>
             </tbody>
         </table></div>

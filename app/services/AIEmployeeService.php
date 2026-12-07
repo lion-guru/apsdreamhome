@@ -35,6 +35,102 @@ class AIEmployeeService
         $this->db->execute("UPDATE ai_employees SET status = ?, last_active = IF(? = 'active', NOW(), NULL) WHERE id = ?", [$status, $status, $id]);
     }
 
+    /** Task types an admin may enable per employee (backlog #13).
+     *  '*_report' is a wildcard entry matching any analyst *_report type. */
+    public const TASK_TYPES = ['qualify_lead', 'followup_draft', 'notify_stale', 'handoff', '*_report'];
+
+    /**
+     * Enabled task types from the employee scope JSON, or null when the
+     * employee is unrestricted. Absent/empty/invalid = allow-all (legacy
+     * behaviour for every pre-existing employee); an empty list is never
+     * stored, it means "no restriction".
+     */
+    public function enabledTaskTypes(?array $employee): ?array
+    {
+        if (!$employee) {
+            return null;
+        }
+        $scope = json_decode((string) ($employee['scope'] ?? ''), true);
+        if (!is_array($scope) || !isset($scope['enabled_task_types']) || !is_array($scope['enabled_task_types'])) {
+            return null;
+        }
+        $types = array_values(array_filter($scope['enabled_task_types'], 'is_string'));
+        return $types === [] ? null : $types;
+    }
+
+    public function employeeAllowsType(array $employee, string $type): bool
+    {
+        $enabled = $this->enabledTaskTypes($employee);
+        if ($enabled === null) {
+            return true;
+        }
+        if (in_array($type, $enabled, true)) {
+            return true;
+        }
+        return str_ends_with($type, '_report') && in_array('*_report', $enabled, true);
+    }
+
+    /**
+     * Set (or clear) an employee's enabled task types inside the existing
+     * scope JSON — zero schema change. Empty selection clears the key
+     * (unrestricted), never stores [].
+     */
+    public function setEnabledTaskTypes(int $id, array $types): bool
+    {
+        $employee = $this->getEmployee($id);
+        if (!$employee) {
+            return false;
+        }
+        $clean = [];
+        foreach ($types as $t) {
+            if (is_string($t) && in_array($t, self::TASK_TYPES, true) && !in_array($t, $clean, true)) {
+                $clean[] = $t;
+            }
+        }
+        $scope = json_decode((string) ($employee['scope'] ?? ''), true);
+        if (!is_array($scope)) {
+            $scope = [];
+        }
+        if ($clean === []) {
+            unset($scope['enabled_task_types']);
+        } else {
+            $scope['enabled_task_types'] = $clean;
+        }
+        $this->db->execute("UPDATE ai_employees SET scope = ? WHERE id = ?", [json_encode($scope), $id]);
+        return true;
+    }
+
+    /** First active employee with the given role, or null. */
+    public function findActiveByRole(string $role): ?array
+    {
+        $row = $this->db->fetch("SELECT * FROM ai_employees WHERE role = ? AND status = 'active' ORDER BY id ASC LIMIT 1", [$role]);
+        return $row ?: null;
+    }
+
+    /**
+     * First active employee allowed to run the given task type, or null.
+     * When $preferredRole is given, role-matching employees win first
+     * (so producers keep their intended chain: qualifier/followup/finance),
+     * falling back to any other active employee who accepts the type.
+     */
+    public function findActiveForTaskType(string $type, ?string $preferredRole = null): ?array
+    {
+        $rows = $this->db->fetchAll("SELECT * FROM ai_employees WHERE status = 'active' ORDER BY id ASC") ?: [];
+        if ($preferredRole !== null && $preferredRole !== '') {
+            foreach ($rows as $row) {
+                if (($row['role'] ?? '') === $preferredRole && $this->employeeAllowsType($row, $type)) {
+                    return $row;
+                }
+            }
+        }
+        foreach ($rows as $row) {
+            if ($this->employeeAllowsType($row, $type)) {
+                return $row;
+            }
+        }
+        return null;
+    }
+
     public function enqueue(int $employeeId, string $type, ?int $leadId, array $payload, bool $needsApproval = false): int
     {
         // Human-in-the-loop gate (2026-12-07): admin-manual enqueues carry
@@ -45,6 +141,14 @@ class AIEmployeeService
         // draft-only with no external sends.
         if ($needsApproval) {
             $payload['_approval'] = ['required' => true, 'status' => 'pending', 'by' => null, 'at' => null];
+        }
+        // Task-type configuration gate (#13): an employee restricted via
+        // scope.enabled_task_types refuses other types at enqueue time.
+        // Returns 0 so callers can tell "queued" from "refused".
+        $employee = $this->getEmployee($employeeId);
+        if (!$employee || !$this->employeeAllowsType($employee, $type)) {
+            error_log("AIEmployeeService::enqueue refused type={$type} for employee_id={$employeeId} (missing or task type disabled)");
+            return 0;
         }
         $this->db->execute(
             "INSERT INTO ai_employee_tasks (employee_id, type, lead_id, payload, status) VALUES (?, ?, ?, ?, 'pending')",
@@ -163,13 +267,18 @@ class AIEmployeeService
         $candidates = $this->db->fetchAll("SELECT * FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending' ORDER BY id ASC LIMIT 10", [$employeeId]) ?: [];
         $task = null;
         foreach ($candidates as $cand) {
+            // Task-type gate (#13): a queued-but-now-disabled type is skipped
+            // (left pending), never executed and never failed.
+            if (!$this->employeeAllowsType($emp, (string) ($cand['type'] ?? ''))) {
+                continue;
+            }
             if ($this->taskIsRunnable($cand)) {
                 $task = $cand;
                 break;
             }
         }
         if (!$task) {
-            return ['success' => false, 'error' => $candidates ? 'No approved pending tasks (awaiting approval)' : 'No pending tasks'];
+            return ['success' => false, 'error' => $candidates ? 'No runnable pending tasks (awaiting approval or task type disabled for this employee)' : 'No pending tasks'];
         }
         $this->db->execute("UPDATE ai_employee_tasks SET status = 'claimed', claimed_at = NOW() WHERE id = ?", [$task['id']]);
         $this->db->execute("UPDATE ai_employees SET workload = workload + 1, last_active = NOW() WHERE id = ?", [$employeeId]);
@@ -232,15 +341,25 @@ class AIEmployeeService
         if ($nextRole === null || $leadId <= 0) {
             return ['handed_off' => false, 'reason' => 'chain end or no lead'];
         }
-        $next = $this->db->fetch("SELECT * FROM ai_employees WHERE role = ? AND status = 'active' ORDER BY id ASC LIMIT 1", [$nextRole]);
-        if (!$next) {
-            return ['handed_off' => false, 'reason' => "no active $nextRole employee"];
-        }
         $nextType = match ($nextRole) {
             'qualifier' => 'qualify_lead',
             'followup' => 'followup_draft',
         };
+        $next = null;
+        $roleRows = $this->db->fetchAll("SELECT * FROM ai_employees WHERE role = ? AND status = 'active' ORDER BY id ASC", [$nextRole]) ?: [];
+        foreach ($roleRows as $row) {
+            if ($this->employeeAllowsType($row, $nextType)) {
+                $next = $row;
+                break;
+            }
+        }
+        if (!$next) {
+            return ['handed_off' => false, 'reason' => "no active $nextRole employee accepting $nextType task"];
+        }
         $queuedId = $this->enqueue((int) $next['id'], $nextType, $leadId, ['from_role' => $fromRole]);
+        if ($queuedId <= 0) {
+            return ['handed_off' => false, 'reason' => "next employee ({$next['name']}) does not accept $nextType task"];
+        }
         return ['handed_off' => true, 'to_employee' => $next['name'], 'task_id' => $queuedId];
     }
 

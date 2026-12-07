@@ -1,7 +1,8 @@
 <?php
 /**
  * cron_ai_employee.php — AI employee worker.
- * Claims up to N pending tasks for the active "Aira" employee.
+ * Claims up to N pending tasks per active AI employee (resolved by role +
+ * accepted task types, never by display name).
  * Usage: php scripts/cron_ai_employee.php [--tasks=3] [--dry-run]
  */
 require_once dirname(__DIR__) . '/config/bootstrap_cli.php';
@@ -22,18 +23,20 @@ foreach ($argv as $arg) {
 $svc = new AIEmployeeService();
 $db = App\Core\Database\Database::getInstance();
 
-// Ecosystem pre-pass: inquiry capture -> lead -> qualifier chain (Aira→Vivaan)
-// + due followup drafts (Sahil). Runs before task execution.
-$aira = $db->fetch("SELECT * FROM ai_employees WHERE name = 'Aira' AND status = 'active' LIMIT 1");
-$vivaan = $db->fetch("SELECT * FROM ai_employees WHERE name = 'Vivaan' AND status = 'active' LIMIT 1");
-$sahil = $db->fetch("SELECT * FROM ai_employees WHERE name = 'Sahil' AND status = 'active' LIMIT 1");
+// Ecosystem pre-pass: inquiry capture -> lead -> qualifier chain
+// (telecaller -> qualifier) + due followup drafts (followup role).
+// Employees are resolved by ROLE + accepted task type (#13), never by
+// display name — renaming staff in the desk must not break the chains.
+$telecaller = $svc->findActiveByRole('telecaller');
+$vivaan = $svc->findActiveForTaskType('qualify_lead', 'qualifier');
+$sahil = $svc->findActiveForTaskType('followup_draft', 'followup');
 
-if ($aira && $vivaan) {
+if ($telecaller && $vivaan) {
     $inqs = $db->fetchAll("SELECT * FROM inquiries WHERE is_read = 0 OR status IN ('new','pending') ORDER BY id ASC LIMIT 5") ?: [];
-    echo "pre-pass (Aira->Vivaan): " . count($inqs) . " unread inquiries\n";
+    echo "pre-pass ({$telecaller['name']}->qualifier): " . count($inqs) . " unread inquiries\n";
     foreach ($inqs as $q) {
         if ($dryRun) {
-            printf("dry-run: would wire inquiry %d (%s) -> lead; queue qualify_lead for Vivaan\n", $q['id'], $q['phone'] ?? 'no phone');
+            printf("dry-run: would wire inquiry %d (%s) -> lead; queue qualify_lead for %s\n", $q['id'], $q['phone'] ?? 'no phone', $vivaan['name']);
             continue;
         }
         $leadId = App\Services\Lead\LeadService::wireFromInquiry([
@@ -44,9 +47,13 @@ if ($aira && $vivaan) {
             'message' => $q['message'] ?? '',
         ]);
         if ($leadId) {
-            $svc->enqueue((int) $vivaan['id'], 'qualify_lead', (int) $leadId, ['from_role' => 'telecaller', 'inquiry_id' => $q['id']]);
+            $queuedId = $svc->enqueue((int) $vivaan['id'], 'qualify_lead', (int) $leadId, ['from_role' => 'telecaller', 'inquiry_id' => $q['id']]);
+            if ($queuedId <= 0) {
+                echo "inquiry {$q['id']} -> lead $leadId created; qualify_lead refused ({$vivaan['name']} task-type config) — inquiry left open\n";
+                continue;
+            }
             $db->execute("UPDATE inquiries SET is_read = 1, status = 'completed' WHERE id = ?", [$q['id']]);
-            echo "inquiry {$q['id']} -> lead $leadId -> Vivaan queued\n";
+            echo "inquiry {$q['id']} -> lead $leadId -> {$vivaan['name']} queued\n";
 
             // Speed-to-lead SLA: inquiry age at capture
             $waitMin = 0;
@@ -68,25 +75,26 @@ if ($sahil) {
     $due = $db->fetchAll("SELECT id, lead_id FROM followups WHERE status = 'pending' AND followup_date <= CURDATE() ORDER BY followup_date ASC LIMIT 3") ?: [];
     foreach ($due as $fu) {
         if ($dryRun) {
-            printf("dry-run: would queue followup_draft for Sahil (followup %d, lead %d)\n", $fu['id'], (int) ($fu['lead_id'] ?? 0));
+            printf("dry-run: would queue followup_draft for %s (followup %d, lead %d)\n", $sahil['name'], $fu['id'], (int) ($fu['lead_id'] ?? 0));
             continue;
         }
         $svc->enqueue((int) $sahil['id'], 'followup_draft', (int) ($fu['lead_id'] ?? 0), ['followup_id' => $fu['id']]);
-        echo "followup {$fu['id']} (lead {$fu['lead_id']}) -> Sahil queued\n";
+        echo "followup {$fu['id']} (lead {$fu['lead_id']}) -> {$sahil['name']} queued\n";
     }
 }
 
-// Zoya EMI nudges (data-ready guard: only overdue WITH user)
-$zoya = $db->fetch("SELECT * FROM ai_employees WHERE name = 'Zoya' AND status = 'active' LIMIT 1");
+// EMI nudges (data-ready guard: only overdue WITH user) — finance-role
+// employee accepting notify_stale tasks (#13), resolved by task type.
+$zoya = $svc->findActiveForTaskType('notify_stale', 'finance');
 if ($zoya) {
     $overdue = $db->fetchAll("SELECT id, user_id, amount FROM emi_payments WHERE status = 'overdue' AND user_id IS NOT NULL ORDER BY due_date ASC LIMIT 3") ?: [];
     foreach ($overdue as $od) {
         if ($dryRun) {
-            printf("dry-run: would queue notify_stale for Zoya (emi_payment %d, user %d, Rs %s)\n", $od['id'], $od['user_id'], $od['amount']);
+            printf("dry-run: would queue notify_stale for %s (emi_payment %d, user %d, Rs %s)\n", $zoya['name'], $od['id'], $od['user_id'], $od['amount']);
             continue;
         }
         $svc->enqueue((int) $zoya['id'], 'notify_stale', 0, ['emi_payment_id' => $od['id'], 'user_id' => $od['user_id'], 'amount' => $od['amount']]);
-        echo "emi overdue {$od['id']} (user {$od['user_id']}, Rs {$od['amount']}) -> Zoya queued\n";
+        echo "emi overdue {$od['id']} (user {$od['user_id']}, Rs {$od['amount']}) -> {$zoya['name']} queued\n";
     }
 }
 
@@ -105,6 +113,8 @@ foreach ($employees as $emp) {
             $pend = $db->fetchAll("SELECT id, type, lead_id, payload FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending' ORDER BY id ASC LIMIT 10", [$emp['id']]) ?: [];
             $next = null;
             foreach ($pend as $cand) {
+                // Mirror runNext(): task types disabled for this employee are skipped.
+                if (!$svc->employeeAllowsType($emp, (string) ($cand['type'] ?? ''))) { continue; }
                 $pl = json_decode((string) ($cand['payload'] ?? ''), true) ?: [];
                 $ap = $pl['_approval'] ?? null;
                 if (empty($ap['required']) || ($ap['status'] ?? '') === 'approved') { $next = $cand; break; }

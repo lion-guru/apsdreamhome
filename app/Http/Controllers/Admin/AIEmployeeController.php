@@ -33,6 +33,7 @@ class AIEmployeeController extends AdminController
     public function setStatus($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $this->service->setStatus((int) $id, $_POST['status'] ?? 'paused');
         if (method_exists($this, 'setFlash')) {
             $this->setFlash('success', 'Employee status updated');
@@ -44,6 +45,7 @@ class AIEmployeeController extends AdminController
     public function enqueueLead()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $employeeId = (int) ($_POST['employee_id'] ?? 0);
         $type = $_POST['type'] ?? 'qualify_lead';
         $leadId = (int) ($_POST['lead_id'] ?? 0);
@@ -53,9 +55,13 @@ class AIEmployeeController extends AdminController
         if ($employeeId > 0 && $leadId > 0) {
             // Human-in-the-loop: desk-enqueued tasks wait for explicit
             // approval before any worker (cron or Run now) may execute them.
-            $this->service->enqueue($employeeId, $type, $leadId, [], true);
+            $taskId = $this->service->enqueue($employeeId, $type, $leadId, [], true);
             if (method_exists($this, 'setFlash')) {
-                $this->setFlash('success', "Task queued for lead #$leadId — awaiting approval");
+                if ($taskId > 0) {
+                    $this->setFlash('success', "Task queued for lead #$leadId — awaiting approval");
+                } else {
+                    $this->setFlash('error', "Not queued: that employee does not accept '$type' tasks (task-type configuration)");
+                }
             }
         }
         header('Location: ' . (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/admin/ai-employee');
@@ -84,9 +90,26 @@ class AIEmployeeController extends AdminController
         exit;
     }
 
+    public function updateTaskTypes($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $types = $_POST['task_types'] ?? [];
+        if (!is_array($types)) {
+            $types = [];
+        }
+        $ok = $this->service->setEnabledTaskTypes((int) $id, $types);
+        $this->setFlash($ok ? 'success' : 'error', $ok
+            ? 'Task-type access updated (no boxes ticked = employee accepts all task types)'
+            : 'Employee not found');
+        header('Location: ' . (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/admin/ai-employee');
+        exit;
+    }
+
     public function runNow($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $r = $this->service->runNext((int) $id);
         if (method_exists($this, 'setFlash')) {
             $this->setFlash($r['success'] ? 'success' : 'error', $r['success'] ? 'Task completed' : ($r['error'] ?? 'Failed'));
