@@ -81,7 +81,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-7 | Property lawyer marketplace | Tables claimed hain; lawyer onboarding/KYC spec chahiye. |
 | R2-8 | Moving & packing service booking | Vendors/reviews hain; quote/booking flow spec. |
 | R2-9 | Smart home / IoT packages | `iot_*` tables hain; device catalogue + install workflow spec. |
-| R2-10 | Colony visitor management (QR entry, blacklist) | `visitor_logs/sessions` hain; gate workflow spec. |
+| R2-10 | Colony visitor management (QR entry, blacklist) | ✅ DONE v1 `/admin/visitor-register` (new `visitor_entries` table — `visitor_logs` is web analytics, not gate register; entry/checkout desk flow). QR/blacklist pending. |
 | R2-11 | Title/EC due-diligence tracker (auto-fetch + expiry alerts) | ✅ DONE v1 `/admin/legal/ec-tracker` (colony RERA-number flags — all 8 currently PENDING-VERIFICATION, legal-doc counts, deadlines list). Govt-portal auto-fetch unverified — manual/list workflow only for now. |
 | R2-12 | EMI default prediction | ✅ DONE v1 heuristic read-only dashboard `/admin/finance/emi-risk` (overdue/unpaid-share score, segments). Auto SMS/call abhi nahi — dry-run policy baad me. |
 | R2-13 | Plot resale secondary marketplace | `resell_*` tables hain. Listing approval + commission split spec. |
@@ -92,7 +92,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-18 | Fraud detection alerts | ✅ DONE v1 rule queues `/admin/security/fraud-alerts` (duplicate phones masked, repeat cancellations, ≥₹5L cash). Read-only review prompts. |
 | R2-19 | Tax automation (capital gains, TDS, Form 16) | Tables hain; read-only calculators pehle, generation baad me. CA review advisable. |
 | R2-20 | Construction-linked disbursement (milestone payments) | Money path — milestone verification + payment release dual-approval spec chahiye. |
-| R2-21 | Post-possession society management | `maintenance_dues` + township_* tables hain; society formation workflow spec. |
+| R2-21 | Post-possession society management | ✅ DONE v1 `/user/society-dues` (own maintenance bills + outstanding/paid totals from maintenance_dues). Billing generation + society formation workflow pending. |
 | R2-22 | Land acquisition pipeline tracker | `land_acquisitions/deals` hain; stage UI spec. |
 | R2-23 | Vendor/supplier management portal | Tables hain; PO/delivery workflow spec. |
 | R2-24 | Referral gamification (points/badges/leaderboard) | ✅ DONE v1 `/user/referral-gamification` (my referrals, points balance, tier ladder: Bronze 0 / Silver 5 / Gold 15 / Platinum 30 with real bonus rates). |
@@ -121,10 +121,10 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-47 | Customer site-visit slot booking + agent confirm | Admin calendar built (this session); customer slot-pick + agent confirm flow missing. |
 | R2-48 | Lead nurture drip automation wiring | Drip tables hain; trigger wiring + send gating (dry-run default) spec. |
 | R2-49 | Agent/telecaller leaderboard transparency | AgentLeaderboardController exists — verify coverage; enhancement only. |
-| R2-50 | Material price tracker | `material_inventory` hain; daily price entry source spec. |
+| R2-50 | Material price tracker | ✅ DONE `/admin/material-prices` (current unit costs by category/supplier + insert-only cost-change audit in new `material_price_history`). |
 | R2-51 | Mutation/khata transfer tracker | ✅ DONE v1 `/admin/mutation-tracker` (registry milestone progress per booking + registry doc counts; municipal portal auto-fetch not available). |
 | R2-52 | Senior-citizen friendly filters | ✅ DONE v1 `/user/senior-friendly` colony ranking by nearest-hospital distance (+market/park). Plot-level ground-floor/lift filters N/A for land plots. |
-| R2-53 | RERA complaint helper | Guide + letter generation feasible; tracking tables claimed. |
+| R2-53 | RERA complaint helper | ✅ DONE v1 `/user/rera-complaint` (filing guide + auto-filled letter draft from own booking; placeholder RERA numbers suppressed in controller, probe-clean). Filing happens on state portal. |
 | R2-54 | Builder financial health score | ✅ DONE v1 `/admin/builder-health` (grouped by projects.developer_name: completion/delayed/progress score; `developers` table missing hai isliye name-grouping use hua). |
 | R2-55 | Construction quality inspection checklist | Tables hain; inspector workflow spec. |
 | R2-56 | Photography/videography booking | Vendors/media hain (`media_gallery` NAHI hai). |
