@@ -42,7 +42,7 @@
 | 9 | Visual workflow builder UI | `workflow_definitions/steps/instances` exist; drag-drop designer is a large build — needs spec. |
 | 10 | Scheduled workflow triggers | Cron firing of workflow instances; trigger definitions need spec. |
 | 11 | True vision AI for property images | No vision model wired (filename inference only). Provider/creds owner-gated. |
-| 12 | RAG ingestion UI (verify) + version control | Subagent reports conflict on upload UI existence — verify `/admin/rag` first. Version history/diff/rollback missing. |
+| 12 | RAG ingestion UI (verify) + version control | Upload UI ✅ done 2026-12-07 (see duplication-audit note below). Version control: schema audited 2026-12-07 — docs in `ai_knowledge_base`, chunks+embeddings in `ai_knowledge_chunks`, delete path exists; snapshot-table design (`ai_knowledge_versions`) is ready to build once the version trigger is decided (explicit edit vs same-title re-upload). Diff/rollback UI needs that decision first. |
 | 13 | AI employee task configuration UI | Desk + approval gate exist; assignment-rule configuration needs spec. |
 | 14 | Voice STT→LLM→TTS pipeline | Provider credentials stored but unproven; live dialing owner-gated. |
 | 15 | AI dynamic pricing | NEVER auto-publish price changes without owner pricing policy + human approval. Needs explicit policy. |
