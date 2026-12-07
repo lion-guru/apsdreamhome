@@ -700,6 +700,102 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Photography/videography booking request (R2-56): customer raises a
+     * shoot request (own booking or general), tracks status; the admin
+     * media desk assigns a crew/vendor. No payment is taken here.
+     */
+    public function mediaBooking()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pl.plot_number, c.name AS colony_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, pl.colony_id)
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $myRequests = $this->db->fetchAll(
+            "SELECT id, service_type, preferred_date, location_text, status, created_at
+             FROM media_service_requests
+             WHERE customer_id = ?{$tidSql}
+             ORDER BY created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/media_booking', [
+            'page_title' => 'Book Photography / Videography',
+            'bookings' => $bookings,
+            'my_requests' => $myRequests,
+        ]);
+    }
+
+    public function submitMediaBooking()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $serviceType = (string) ($_POST['service_type'] ?? '');
+        $preferredDate = trim((string) ($_POST['preferred_date'] ?? ''));
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $locationText = mb_substr(trim((string) ($_POST['location_text'] ?? '')), 0, 255);
+        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
+
+        if (!in_array($serviceType, ['photography', 'videography', 'photo_video'], true)) {
+            $this->setFlash('error', 'Please choose a service type.');
+            $this->redirect('/user/media-booking');
+            return;
+        }
+        $parsedDate = \DateTimeImmutable::createFromFormat('Y-m-d', $preferredDate);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $preferredDate || $preferredDate < date('Y-m-d')) {
+            $this->setFlash('error', 'Please choose a valid future date.');
+            $this->redirect('/user/media-booking');
+            return;
+        }
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+
+        if ($bookingId > 0) {
+            $ownSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $own = $this->db->fetchOne(
+                "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL{$ownSql} LIMIT 1",
+                array_merge([$bookingId, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+            );
+            if (!$own) {
+                $this->setFlash('error', 'Selected booking was not found under your account.');
+                $this->redirect('/user/media-booking');
+                return;
+            }
+        }
+
+        try {
+            $this->db->insert('media_service_requests', [
+                'tenant_id' => $tid,
+                'customer_id' => (int) $_SESSION['user_id'],
+                'booking_id' => $bookingId > 0 ? $bookingId : null,
+                'service_type' => $serviceType,
+                'preferred_date' => $preferredDate,
+                'location_text' => $locationText !== '' ? $locationText : null,
+                'notes' => $notes !== '' ? $notes : null,
+                'status' => 'pending',
+            ]);
+            $this->setFlash('success', 'Media booking request submitted. Our desk will confirm crew and timing.');
+        } catch (\Throwable $e) {
+            error_log('CustomerInsightsController::submitMediaBooking: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not submit the request. Please try again.');
+        }
+        $this->redirect('/user/media-booking');
+    }
+
+    /**
      * Smart-home catalogue (iot_device_catalog) + devices installed on
      * my booked plots. Read-only v1 (no purchase/install transaction).
      */

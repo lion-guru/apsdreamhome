@@ -955,6 +955,8 @@ $router->post('/admin/disbursement/{id}/verify', 'App\\Http\\Controllers\\Admin\
 $router->post('/admin/disbursement/{id}/approve', 'App\\Http\\Controllers\\Admin\\DisbursementController@approve');
 $router->post('/admin/disbursement/{id}/decide', 'App\\Http\\Controllers\\Admin\\DisbursementController@decide');
 $router->post('/admin/disbursement/{id}/release', 'App\\Http\\Controllers\\Admin\\DisbursementController@release');
+$router->get('/admin/media-bookings', 'Admin\\MediaBookingController@index');
+$router->post('/admin/media-bookings/{id}/update', 'Admin\\MediaBookingController@update');
 $router->get('/admin/market-intel', 'Admin\\MarketIntelController@index');
 $router->post('/admin/market-intel/store', 'Admin\\MarketIntelController@store');
 $router->get('/admin/marketing/roi', 'Admin\\MarketingRoiController@index');
@@ -966,7 +968,6 @@ $router->get('/user/referral-gamification', 'Front\\CustomerInsightsController@r
 $router->get('/user/insurance', 'Front\\CustomerInsightsController@insurance');
 $router->get('/user/snagging', 'Front\\CustomerInsightsController@snagging');
 $router->post('/user/snagging/submit', 'Front\\CustomerInsightsController@submitSnagging');
-$router->get('/user/tax-dues', 'App\\Http\\Controllers\\Front\\PropertyTaxController@myDues');
 $router->get('/user/vendors', 'Front\\CustomerInsightsController@vendors');
 $router->get('/user/smart-home', 'Front\\CustomerInsightsController@smartHome');
 $router->get('/user/legal-services', 'Front\\CustomerInsightsController@legalServices');
@@ -979,6 +980,8 @@ $router->post('/user/privacy/delete-request', 'Front\\DpdpController@requestDele
 $router->get('/user/cancel-booking', 'Front\\CustomerCalcController@cancelBooking');
 $router->get('/user/tax-calculator', 'Front\\CustomerCalcController@taxCalculator');
 $router->get('/user/pmay-checker', 'Front\\CustomerCalcController@pmayChecker');
+$router->get('/user/media-booking', 'Front\\CustomerInsightsController@mediaBooking');
+$router->post('/user/media-booking/submit', 'Front\\CustomerInsightsController@submitMediaBooking');
 $router->get('/user/construction-photo/{id}', 'Front\\CustomerCalcController@constructionPhoto');
 $router->post('/user/cancel-booking/submit', 'Front\\CustomerCalcController@submitCancellation');
 $router->get('/user/payment-history',    'Front\\UserController@paymentHistory');

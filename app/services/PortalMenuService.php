@@ -173,6 +173,7 @@ class PortalMenuService
             $this->item('community', 'Resident Services', 'My Colony Community', '/user/community', 'fas fa-users'),
             $this->item('snagging', 'Resident Services', 'Snagging Reports', '/user/snagging', 'fas fa-clipboard-check'),
             $this->item('vendors', 'Resident Services', 'Our Vendors', '/user/vendors', 'fas fa-store'),
+            $this->item('media-booking', 'Resident Services', 'Book Photo/Video Shoot', '/user/media-booking', 'fas fa-camera'),
 
             // Tools & Scores (calculators + colony scores; all read-only guidance)
             $this->item('prepayment-calculator', 'Tools & Scores', 'Prepayment Calculator', '/user/prepayment-calculator', 'fas fa-calculator'),

@@ -127,7 +127,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-53 | RERA complaint helper | ✅ DONE v1 `/user/rera-complaint` (filing guide + auto-filled letter draft from own booking; placeholder RERA numbers suppressed in controller, probe-clean). Filing happens on state portal. |
 | R2-54 | Builder financial health score | ✅ DONE v1 `/admin/builder-health` (grouped by projects.developer_name: completion/delayed/progress score; `developers` table missing hai isliye name-grouping use hua). |
 | R2-55 | Construction quality inspection checklist | ✅ DONE v1 `/admin/quality-inspection` (project progress + recorded stage quality scores; currently no inspection rows — honest empty state). Inspector capture workflow pending. |
-| R2-56 | Photography/videography booking | Vendors/media hain (`media_gallery` NAHI hai). |
+| R2-56 | Photography/videography booking | ✅ DONE v1: customer `/user/media-booking` request (own booking link, photo/video/both, future-date validated, CSRF) → admin desk `/admin/media-bookings` (confirm + assign vendor/crew from vendors register, status trail); new `media_service_requests` table via `scripts/migrate_media_bookings.php` (applied). Live probe PASS 2026-12-07 (customer POST + past-date reject + admin confirm + cleanup). Pricing/advance stays manual desk conversation. `media_gallery` still missing (separate). |
 | R2-57 | Virtual staging (AI furniture) | Needs image-generation provider — creds/cost owner decision. |
 | R2-58 | Total acquisition cost calculator (stamp duty/GST/fees) | ✅ DONE `/user/total-cost-calculator` (live stamp_duty_rates: state/buyer-type/surcharge/cess/registration + labelled 5% GST assumption). |
 
