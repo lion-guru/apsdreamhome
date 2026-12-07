@@ -669,7 +669,7 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         // Token refund specific
         if (/token refund|refund token/.test(m)) return 'Token amount ke terms booking agreement me hote hain — cancellation/refund clarity ke liye legal desk se contact karein: ' + legal;
         // Contact
-        if (/contact|phone|number|address|office/.test(m)) return 'APS Dream Home Pvt Ltd, Opp. Agrasen Chowk, Sipaha Gorakhpur 273001. Sales: ' + phone + ', WhatsApp: +91 70074 44842, Legal: ' + legal + '. Email: info@apsdreamhome.com';
+        if (/contact|phone|number|address|office/.test(m)) return 'APS Dream Home Pvt Ltd, 1st floor, Singhariya Chauraha, Kunraghat, Gorakhpur, UP - 273008. Sales: ' + phone + ', WhatsApp: +91 70074 44842, Legal: ' + legal + '. Email: info@apsdreamhome.com';
         // Fallback
         return 'Aapka interest note ho gaya hai. Humari team jald aapse contact karti hai. Ya direct call karein: ' + phone + '. WhatsApp ya email: info@apsdreamhome.com';
     }

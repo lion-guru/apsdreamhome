@@ -9,25 +9,32 @@ if (!isset($GLOBALS['_site_settings_cache'])) {
     } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
 }
 $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$key] ?? $default; };
+$footerPlotCount = 0; $footerColonyCount = 0; $footerCustomerCount = 0;
+try {
+    $footerPdo = \App\Core\Database\Database::getInstance()->getPdo();
+    $footerPlotCount = (int)$footerPdo->query("SELECT COUNT(*) FROM plots WHERE status = 'available'")->fetchColumn();
+    $footerColonyCount = (int)$footerPdo->query("SELECT COUNT(*) FROM colonies WHERE status = 'active'")->fetchColumn();
+    $footerCustomerCount = (int)$footerPdo->query("SELECT COUNT(DISTINCT customer_id) FROM plot_bookings WHERE customer_id IS NOT NULL")->fetchColumn();
+} catch (\Throwable $e) { }
 ?>
 <!-- Footer Stats Banner -->
 <div class="footer-stats-banner bg-primary bg-gradient text-white py-3">
     <div class="container">
         <div class="row text-center">
             <div class="col-6 col-md-3 mb-2 mb-md-0">
-                <div class="fs-3 fw-bold">4+</div>
+                <div class="fs-3 fw-bold"><?= max(0, (int)date('Y') - 2020) ?>+</div>
                 <div class="small opacity-75"><?= __('years_experience') ?></div>
             </div>
             <div class="col-6 col-md-3 mb-2 mb-md-0">
-                <div class="fs-3 fw-bold">80+</div>
+                <div class="fs-3 fw-bold"><?= number_format($footerCustomerCount) ?></div>
                 <div class="small opacity-75"><?= __('about_stat_families') ?></div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="fs-3 fw-bold">4</div>
+                <div class="fs-3 fw-bold"><?= number_format($footerColonyCount) ?></div>
                 <div class="small opacity-75"><?= __('footer_premium_colonies') ?></div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="fs-3 fw-bold">33+</div>
+                <div class="fs-3 fw-bold"><?= number_format($footerPlotCount) ?></div>
                 <div class="small opacity-75"><?= __('footer_plots_available') ?></div>
             </div>
         </div>

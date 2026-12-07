@@ -64,6 +64,13 @@ class SiteSettingsController extends AdminController
         } catch (\Throwable $e) {
             error_log('SiteSettingsController::appearance(content): ' . $e->getMessage());
         }
+        if (empty($settings['social_json'])) {
+            $social = [];
+            foreach (['social_facebook', 'social_instagram', 'social_youtube', 'social_linkedin', 'social_telegram'] as $sk) {
+                if (!empty($settings[$sk])) $social[substr($sk, 7)] = $settings[$sk];
+            }
+            if ($social) $settings['social_json'] = json_encode($social);
+        }
         $this->render('admin/settings/appearance', [
             'page_title' => 'Appearance Settings',
             'settings' => $settings,
@@ -85,9 +92,20 @@ class SiteSettingsController extends AdminController
 
         try {
             $stmt = $this->db->prepare("SELECT id FROM site_settings WHERE setting_key = ?");
+            $values = [];
             foreach (['brand_name', 'logo_url', 'favicon_url', 'nav_json', 'social_json', 'footer_html'] as $key) {
                 $value = trim((string)($_POST[$key] ?? ''));
-                if ($value === '') continue;
+                if ($value !== '') $values[$key] = $value;
+            }
+            $socialDecoded = json_decode(trim((string)($_POST['social_json'] ?? '')), true);
+            if (is_array($socialDecoded)) {
+                foreach (['facebook' => 'social_facebook', 'instagram' => 'social_instagram', 'youtube' => 'social_youtube', 'linkedin' => 'social_linkedin', 'telegram' => 'social_telegram'] as $jsonKey => $settingKey) {
+                    if (!empty($socialDecoded[$jsonKey]) && is_string($socialDecoded[$jsonKey])) {
+                        $values[$settingKey] = trim($socialDecoded[$jsonKey]);
+                    }
+                }
+            }
+            foreach ($values as $key => $value) {
                 $stmt->execute([$key]);
                 if ($stmt->fetchColumn()) {
                     $this->db->execute("UPDATE site_settings SET setting_value = ?, `value` = ?, updated_at = NOW() WHERE setting_key = ?", [$value, $value, $key]);
