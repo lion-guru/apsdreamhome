@@ -15,6 +15,19 @@ class MobileAdminApiController extends BaseController
         return true;
     }
 
+    private function fireSlaLeadCreated(int $leadId): void
+    {
+        if ($leadId <= 0) return;
+        try {
+            $stmt = $this->db->prepare("SELECT lead_category, priority, lead_score FROM leads WHERE id = ? LIMIT 1");
+            $stmt->execute([$leadId]);
+            $lead = $stmt->fetch() ?: [];
+            (new \App\Services\SLATriggerService())->onLeadCreated($leadId, $lead);
+        } catch (\Throwable $e) {
+            error_log('MobileAdmin SLA onLeadCreated failed: ' . $e->getMessage());
+        }
+    }
+
     public function batchSyncLeads()
     {
         $this->setCorsHeaders();
@@ -32,8 +45,8 @@ class MobileAdminApiController extends BaseController
 
         try {
             $this->db->beginTransaction();
-            $cols = "name, email, phone, source, assigned_to, created_by, status, created_at";
-            $vals = "?, ?, ?, ?, ?, ?, 'new', NOW()";
+            $cols = "name, email, phone, source, assigned_to, created_by, location_preference, colony_id, status, created_at";
+            $vals = "?, ?, ?, ?, ?, ?, ?, ?, 'new', NOW()";
             $insParams = [];
             $insertExtra = $this->tenantInsertData();
             if (!empty($insertExtra)) {
@@ -42,8 +55,16 @@ class MobileAdminApiController extends BaseController
                 $insParams[] = $insertExtra['tenant_id'];
             }
             $stmt = $this->db->prepare("INSERT INTO leads ({$cols}) VALUES ({$vals})");
+            $slaIds = [];
 
             foreach ($leads as $lead) {
+                $colonyId = null;
+                if (!empty($lead['colony_id'])) {
+                    $tidBatch = (int)$this->tenantId();
+                    $cidStmt = $this->db->prepare("SELECT id FROM colonies WHERE id = ?" . ($tidBatch > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1");
+                    $cidStmt->execute($tidBatch > 1 ? [(int)$lead['colony_id'], $tidBatch] : [(int)$lead['colony_id']]);
+                    if ($cidStmt->fetch()) $colonyId = (int)$lead['colony_id'];
+                }
                 $rowParams = [
                     \App\Core\Security::sanitize($lead['name'] ?? ''),
                     filter_var($lead['email'] ?? '', FILTER_SANITIZE_EMAIL),
@@ -51,10 +72,16 @@ class MobileAdminApiController extends BaseController
                     \App\Core\Security::sanitize($lead['source'] ?? 'mobile'),
                     (int)($lead['assigned_to'] ?? 0),
                     $userId,
+                    isset($lead['location_preference']) ? trim((string)$lead['location_preference']) : (isset($lead['location']) ? trim((string)$lead['location']) : null),
+                    $colonyId,
                 ];
                 $stmt->execute(array_merge($rowParams, $insParams));
+                $slaIds[] = (int)$this->db->lastInsertId();
             }
             $this->db->commit();
+            foreach ($slaIds as $slaLeadId) {
+                $this->fireSlaLeadCreated($slaLeadId);
+            }
             return $this->jsonResponse(['success' => true, 'message' => 'Leads synced successfully']);
         } catch (\Throwable $e) {
             $this->db->rollBack();
@@ -2004,6 +2031,8 @@ class MobileAdminApiController extends BaseController
             $colonyId,
             $userId,
         ]);
-        return (int)$this->db->lastInsertId();
+        $leadId = (int)$this->db->lastInsertId();
+        $this->fireSlaLeadCreated($leadId);
+        return $leadId;
     }
 }
