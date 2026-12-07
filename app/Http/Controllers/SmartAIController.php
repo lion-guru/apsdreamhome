@@ -838,7 +838,7 @@ class SmartAIController extends BaseController
             strpos($msg, 'book a visit') !== false
         );
 
-        if ($wantsVisit && $colonies !== null) {
+        if ($wantsVisit && $colonies !== null && !empty($colonies['id'])) {
             if ($userContext['id']) {
                 try {
                     $tomorrow = date('Y-m-d', strtotime('+1 day'));
@@ -900,7 +900,7 @@ class SmartAIController extends BaseController
                     $this->db->query(
                         "INSERT INTO leads (assigned_to, name, phone, source, status, colony_id, location_preference, created_at, notes)
                          VALUES (?, ?, ?, 'ai_chatbot', 'new', ?, ?, NOW(), ?)",
-                        [$userContext['id'], $userContext['name'], $phone, $colonies ? (int)$colonies['id'] : null, $colonies ? $colonies['name'] : null, 'AI Assistant picked up buying signal. Interested in: ' . $colonyName]
+                        [$userContext['id'], $userContext['name'], $phone, $colonies && !empty($colonies['id']) ? (int)$colonies['id'] : null, $colonies ? $colonies['name'] : null, 'AI Assistant picked up buying signal. Interested in: ' . $colonyName]
                     );
                     $result['performed'] = true;
                     // Don't notify — Chat UI may show the message below
@@ -938,7 +938,7 @@ class SmartAIController extends BaseController
                         $row = $this->db->fetch("SELECT id FROM colonies WHERE LOWER(name) LIKE ? LIMIT 1", ['%' . $meta['name'] . '%']);
                         if ($row) return ['id' => (int)$row['id'], 'name' => $meta['name']];
                     } catch (\Throwable $e) {}
-                    return ['id' => 1, 'name' => $meta['name']]; // Fallback id 1 — Suryoday default
+                    return ['id' => null, 'name' => $meta['name']]; // Unverified: name matched a keyword but no colonies row exists - never invent an id (was hardcoded 1, mis-attributing to an unrelated colony)
                 }
             }
         }
