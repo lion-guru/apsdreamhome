@@ -74,7 +74,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 |---|---|---|
 | R2-1 | DPDP Act 2023 compliance suite (consent, deletion/access requests, privacy notice) | ✅ DONE v1: `consent_logs` migration executed; `/user/privacy` (consent grant/withdraw + history, JSON data export, deletion request → pending manual review, no auto-delete); admin `/admin/dpdp/requests` read-only. Legal review of retention/erasure policy still recommended. |
 | R2-2 | Rent-to-Own (rent credit → down payment) | Missing. Naye columns/tables + agreement generation legal review. |
-| R2-3 | Property insurance marketplace + policies | Tables hain (`insurance_plans/policies`). Provider integration/API + purchase flow spec chahiye. |
+| R2-3 | Property insurance marketplace + policies | ✅ DONE v1 `/user/insurance` catalogue (5 live plans) + my-policies list, read-only. Purchase transaction needs provider/payment integration spec. |
 | R2-4 | Construction delay penalty auto-calculator | Tables hain. Penalty rate per agreement data chahiye. |
 | R2-5 | Booking cancellation + auto-refund processor | ✅ DONE v1 request flow: `/user/cancel-booking` records `booking_refunds` pending with paid-to-date amount; charges assessed by admin per agreement (no auto-refund promise). Refund execution workflow baad me. |
 | R2-6 | GST ITC tracker + 2A/2B reconciliation | Tables hain. Vendor invoice data quality pehle verify. |
@@ -95,10 +95,10 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-21 | Post-possession society management | `maintenance_dues` + township_* tables hain; society formation workflow spec. |
 | R2-22 | Land acquisition pipeline tracker | `land_acquisitions/deals` hain; stage UI spec. |
 | R2-23 | Vendor/supplier management portal | Tables hain; PO/delivery workflow spec. |
-| R2-24 | Referral gamification (points/badges/leaderboard) | `loyalty_points`/`referral_tiers` hain; point rules spec. |
+| R2-24 | Referral gamification (points/badges/leaderboard) | ✅ DONE v1 `/user/referral-gamification` (my referrals, points balance, tier ladder: Bronze 0 / Silver 5 / Gold 15 / Platinum 30 with real bonus rates). |
 | R2-25 | Market intelligence dashboard | `market_data` NAHI hai; `marketing_analytics` hai. Competitor data source manual entry se shuru hoga. |
 | R2-26 | Automated legal notice generation | Templates claimed hain; PDF generation + dispatch tracking spec; legal review zaroori. |
-| R2-27 | Possession snagging module | `defect_reports`/`possession_*` hain; checklist workflow spec. |
+| R2-27 | Possession snagging module | ✅ DONE v1 `/user/snagging` (customer submits defect per own booking into defect_reports — same semantics as admin possession flow — and tracks status). Photo upload + contractor assign flow pending. |
 | R2-28 | Builder/developer onboarding portal | `developers` table NAHI hai (/`projects` hai). Onboarding docs/KYC spec. |
 | R2-29 | Land bank inventory | `land_parcels/purchases` hain; approval tracker (NOC/CLU) spec. |
 | R2-30 | Fractional ownership marketplace | `fraction_shares` NAHI hai — naya schema + legal structure (securities risk) — legal review mandatory. |
@@ -122,7 +122,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-48 | Lead nurture drip automation wiring | Drip tables hain; trigger wiring + send gating (dry-run default) spec. |
 | R2-49 | Agent/telecaller leaderboard transparency | AgentLeaderboardController exists — verify coverage; enhancement only. |
 | R2-50 | Material price tracker | `material_inventory` hain; daily price entry source spec. |
-| R2-51 | Mutation/khata transfer tracker | Tables hain; municipal portal links + status tracking spec. |
+| R2-51 | Mutation/khata transfer tracker | ✅ DONE v1 `/admin/mutation-tracker` (registry milestone progress per booking + registry doc counts; municipal portal auto-fetch not available). |
 | R2-52 | Senior-citizen friendly filters | ✅ DONE v1 `/user/senior-friendly` colony ranking by nearest-hospital distance (+market/park). Plot-level ground-floor/lift filters N/A for land plots. |
 | R2-53 | RERA complaint helper | Guide + letter generation feasible; tracking tables claimed. |
 | R2-54 | Builder financial health score | ✅ DONE v1 `/admin/builder-health` (grouped by projects.developer_name: completion/delayed/progress score; `developers` table missing hai isliye name-grouping use hua). |
