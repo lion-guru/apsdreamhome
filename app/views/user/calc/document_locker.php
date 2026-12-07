@@ -74,9 +74,45 @@ $typeLabels = [
                     <td><span class="badge bg-<?= $statusBadge[$d['verification_status'] ?? ''] ?? 'secondary' ?>"><?= htmlspecialchars(ucfirst((string) ($d['verification_status'] ?? 'pending'))) ?></span></td>
                     <td class="text-nowrap">
                         <a class="btn btn-sm btn-outline-primary" href="<?= BASE_URL ?>/user/document-locker/download/<?= (int) $d['id'] ?>"><i class="fas fa-download me-1"></i>Download</a>
+                        <form method="POST" action="<?= BASE_URL ?>/user/document-locker/share/<?= (int) $d['id'] ?>" class="d-inline-flex gap-1 align-items-center">
+                            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                            <select aria-label="Share link expiry" name="expiry_days" class="form-select form-select-sm" style="width:auto">
+                                <option value="1">1 day</option>
+                                <option value="7" selected>7 days</option>
+                                <option value="30">30 days</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-share-alt me-1"></i>Share link</button>
+                        </form>
                         <form method="POST" action="<?= BASE_URL ?>/user/document-locker/delete/<?= (int) $d['id'] ?>" class="d-inline" onsubmit="return confirm('Delete this document? This cannot be undone.')">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div></div>
+
+    <h6 class="mt-4 mb-2">Active share links</h6>
+    <p class="text-muted small">Anyone with a link can download that document until it expires or you revoke it. Links are shown only once at creation — keep them like passwords.</p>
+    <div class="card border-0 shadow-sm"><div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th scope="col">Document</th><th scope="col">Expires</th><th scope="col">Downloads</th><th scope="col">Last accessed</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+            <?php if (empty($shares ?? [])): ?>
+                <tr><td colspan="5" class="text-center text-muted py-3">No active share links.</td></tr>
+            <?php endif; ?>
+            <?php foreach (($shares ?? []) as $s): ?>
+                <tr>
+                    <td><?= htmlspecialchars((string) ($s['document_name'] ?? '')) ?></td>
+                    <td><?= htmlspecialchars((string) ($s['expires_at'] ?? '')) ?></td>
+                    <td><?= (int) ($s['access_count'] ?? 0) ?></td>
+                    <td><?= htmlspecialchars((string) ($s['last_accessed_at'] ?? 'never')) ?></td>
+                    <td>
+                        <form method="POST" action="<?= BASE_URL ?>/user/document-locker/share/<?= (int) $s['id'] ?>/revoke" onsubmit="return confirm('Revoke this share link? Anyone using it will be blocked immediately.')">
+                            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-ban me-1"></i>Revoke</button>
                         </form>
                     </td>
                 </tr>

@@ -828,11 +828,125 @@ class CustomerInsightsController extends BaseController
             $params
         ) ?: [];
 
+        $shareSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $shares = $this->db->fetchAll(
+            "SELECT s.id, s.document_id, s.expires_at, s.access_count, s.last_accessed_at, d.document_name
+             FROM document_share_links s
+             JOIN user_documents d ON d.id = s.document_id
+             WHERE s.user_id = ? AND s.revoked_at IS NULL AND s.expires_at > NOW(){$shareSql}
+             ORDER BY s.expires_at ASC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
         $this->render('user/calc/document_locker', [
             'page_title' => 'My Document Locker',
             'documents' => $documents,
+            'shares' => $shares,
             'tag_filter' => $tagFilter,
         ]);
+    }
+
+    /**
+     * Create an expiring share link for one of my documents (backlog #5).
+     * The raw token is shown to the owner exactly once (flash); only its
+     * SHA-256 hash is stored. Anyone with the link can download until
+     * expiry or revoke — treat it like a password.
+     */
+    public function createShare($id)
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $doc = $this->db->fetchOne(
+            "SELECT id FROM user_documents WHERE id = ? AND user_id = ?{$tidSql} LIMIT 1",
+            array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        if (!$doc) {
+            $this->setFlash('error', 'Document not found.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+
+        $days = (int) ($_POST['expiry_days'] ?? 7);
+        if (!in_array($days, [1, 7, 30], true)) {
+            $days = 7;
+        }
+        $token = bin2hex(random_bytes(32));
+        $this->db->insert('document_share_links', [
+            'tenant_id' => $tid,
+            'document_id' => (int) $id,
+            'user_id' => (int) $_SESSION['user_id'],
+            'token_hash' => hash('sha256', $token),
+            'expires_at' => date('Y-m-d H:i:s', time() + $days * 86400),
+        ]);
+        $shareUrl = rtrim((string) BASE_URL, '/') . '/share/' . $token;
+        $this->setFlash('success', 'Share link created (expires in ' . $days . ' day(s)). Copy it now — it will not be shown again: ' . $shareUrl);
+        $this->redirect('/user/document-locker');
+    }
+
+    public function revokeShare($id)
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $this->db->execute(
+            "UPDATE document_share_links SET revoked_at = NOW() WHERE id = ? AND user_id = ? AND revoked_at IS NULL{$tidSql}",
+            array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        $this->setFlash('success', 'Share link revoked.');
+        $this->redirect('/user/document-locker');
+    }
+
+    /**
+     * Public capability download by token — no login required. Invalid,
+     * expired or revoked tokens all return the same 404 (no oracle).
+     */
+    public function publicShareDownload($token)
+    {
+        $token = strtolower(trim((string) $token));
+        if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+            http_response_code(404);
+            exit('Link invalid or expired');
+        }
+        $link = $this->db->fetchOne(
+            "SELECT s.document_id, s.expires_at, s.revoked_at, d.document_path, d.document_name
+             FROM document_share_links s
+             JOIN user_documents d ON d.id = s.document_id AND d.tenant_id = s.tenant_id
+             WHERE s.token_hash = ? LIMIT 1",
+            [hash('sha256', $token)]
+        );
+        if (!$link || !empty($link['revoked_at']) || strtotime((string) $link['expires_at']) <= time()) {
+            http_response_code(404);
+            exit('Link invalid or expired');
+        }
+        $this->db->execute(
+            "UPDATE document_share_links SET access_count = access_count + 1, last_accessed_at = NOW() WHERE token_hash = ?",
+            [hash('sha256', $token)]
+        );
+        $this->streamDocumentFile((string) $link['document_path'], (string) ($link['document_name'] ?? 'document'));
+    }
+
+    private function streamDocumentFile(string $relativePath, string $downloadName): void
+    {
+        $absolutePath = dirname(__DIR__, 4) . '/storage/app/' . ltrim($relativePath, '/');
+        if (!is_file($absolutePath)) {
+            http_response_code(404);
+            exit('Document not found');
+        }
+        $downloadName = basename($downloadName);
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . str_replace('"', '', $downloadName) . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . filesize($absolutePath));
+        readfile($absolutePath);
+        exit;
     }
 
     public function updateDocumentTags($id)
@@ -947,18 +1061,7 @@ class CustomerInsightsController extends BaseController
             http_response_code(404);
             exit('Document not found');
         }
-        $absolutePath = dirname(__DIR__, 4) . '/storage/app/' . ltrim((string) $row['document_path'], '/');
-        if (!is_file($absolutePath)) {
-            http_response_code(404);
-            exit('Document file missing');
-        }
-        $downloadName = basename((string) ($row['document_name'] ?? 'document'));
-        header('Content-Type: application/octet-stream');
-        header('Content-Disposition: attachment; filename="' . str_replace('"', '', $downloadName) . '"');
-        header('X-Content-Type-Options: nosniff');
-        header('Content-Length: ' . filesize($absolutePath));
-        readfile($absolutePath);
-        exit;
+        $this->streamDocumentFile((string) $row['document_path'], (string) ($row['document_name'] ?? 'document'));
     }
 
     public function deleteDocument($id)
