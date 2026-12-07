@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../widgets/glass_card.dart';
+import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../data/services/property_listing_service.dart';
 import '../../../data/services/referral_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -45,6 +46,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
   String _referralCode = '';
   PropertyListing? _property;
   bool _isLoading = true;
+  bool _notFound = false;
   int _galleryIndex = 0;
   bool _inquiryExpanded = false;
   bool _inquirySubmitting = false;
@@ -60,22 +62,53 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
   }
 
   Future<void> _loadProperty() async {
+    PropertyListing? prop;
     try {
       final service = ref.read(propertyListingServiceProvider);
-      final prop = await service.getPropertyById(widget.propertyId);
-      if (mounted) {
-        setState(() {
-          _property = prop;
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      prop = await service.getPropertyById(widget.propertyId);
+    } catch (_) {
+      prop = null;
     }
+    if (!mounted) return;
+    if (prop != null) {
+      setState(() {
+        _property = prop;
+        _isLoading = false;
+      });
+      return;
+    }
+
+    // No property with this id. Ecosystem links (notifications, deep links,
+    // shares) usually carry PLOT ids — land on the real plot page instead
+    // of rendering a zero-filled shell ("0.0 sqft", Price on request).
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.get('/plots/${widget.propertyId}');
+      final data = res['data'];
+      if (mounted &&
+          res['success'] == true &&
+          data is Map<String, dynamic> &&
+          data['id'] != null) {
+        context.go('/plot-detail/${widget.propertyId}');
+        return;
+      }
+    } catch (_) {}
+    if (!mounted) return;
+
+    // Honest not-found only when the caller also gave us nothing to show.
+    // Marketplace taps pass title/price/area extras — those still render.
+    final hasFallbackData = widget.title.isNotEmpty ||
+        widget.price > 0 ||
+        widget.location.isNotEmpty ||
+        widget.area > 0 ||
+        widget.type.isNotEmpty ||
+        widget.description.isNotEmpty ||
+        widget.images.isNotEmpty ||
+        widget.image.isNotEmpty;
+    setState(() {
+      _isLoading = false;
+      _notFound = !hasFallbackData;
+    });
   }
 
   Future<void> _loadReferralCode() async {
@@ -180,6 +213,9 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
     if (_isLoading) {
       return _buildLoading();
     }
+    if (_notFound) {
+      return _buildNotFound();
+    }
 
     final images = _allImages;
 
@@ -255,6 +291,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                                   size: 14,
                                 ),
                               ),
+                            if (_displayType.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
@@ -399,37 +436,49 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
               // ─── Image Type Grid ───
               if (images.length > 1) _buildImageTypeGrid(images),
 
-              // ─── Features ───
-              const SizedBox(height: 12),
-              GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Features',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+              // ─── Features (only real values — never "0.0 sqft" chips) ───
+              if (_displayArea > 0 ||
+                  _displayType.isNotEmpty ||
+                  _displayLocation.isNotEmpty ||
+                  _isDisplayVerified ||
+                  _property?.purpose != null) ...[
+                const SizedBox(height: 12),
+                GlassCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Features',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _featureChip(Icons.square_foot, '$_displayArea sqft'),
-                        _featureChip(Icons.aspect_ratio, _displayType),
-                        _featureChip(Icons.location_on, _displayLocation),
-                        if (_isDisplayVerified)
-                          _featureChip(Icons.verified, 'Verified'),
-                        if (_property?.purpose != null)
-                          _featureChip(Icons.sell, _property!.purposeLabel),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (_displayArea > 0)
+                            _featureChip(
+                              Icons.square_foot,
+                              '${_displayArea.toStringAsFixed(0)} sqft',
+                            ),
+                          if (_displayType.isNotEmpty)
+                            _featureChip(Icons.aspect_ratio, _displayType),
+                          if (_displayLocation.isNotEmpty)
+                            _featureChip(Icons.location_on, _displayLocation),
+                          if (_isDisplayVerified)
+                            _featureChip(Icons.verified, 'Verified'),
+                          if (_property?.purpose != null)
+                            _featureChip(Icons.sell, _property!.purposeLabel),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
 
               const SizedBox(height: 12),
 
@@ -510,7 +559,8 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                   ),
                 ),
 
-              // ─── Property Stats ───
+              // ─── Property Stats (real counters only) ───
+              if (_property != null)
               GlassCard(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -967,6 +1017,56 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildNotFound() {
+    return GradientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          title: const Text('Property Details'),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.search_off, size: 64, color: Colors.white54),
+                const SizedBox(height: 16),
+                const Text(
+                  'Property not found',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'No property or plot with ID ${widget.propertyId} exists. '
+                  'The listing may have been removed or the link is old.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => context.go('/properties'),
+                  child: const Text('Browse Properties'),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () => context.go('/plots'),
+                  child: const Text('View Plots'),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
