@@ -368,6 +368,52 @@ class CustomerCalcController extends BaseController
     }
 
     /**
+     * Rent-to-own simulator (R2-2): pure arithmetic over user-entered
+     * assumptions (price, rent, credit share, savings, appreciation).
+     * No agreement exists or is offered by this page — any rent-to-own
+     * contract would need legal drafting/review first. All labelled.
+     */
+    public function rentToOwn()
+    {
+        $this->requireCustomerLogin();
+        $price = max(0.0, (float) ($_GET['price'] ?? 0));
+        $monthlyRent = max(0.0, (float) ($_GET['monthly_rent'] ?? 0));
+        $months = max(0, min(360, (int) ($_GET['months'] ?? 0)));
+        $creditPct = max(0.0, min(100.0, (float) ($_GET['credit_pct'] ?? 30)));
+        $savings = max(0.0, (float) ($_GET['savings'] ?? 0));
+        $appreciationPct = max(-20.0, min(50.0, (float) ($_GET['appreciation_pct'] ?? 0)));
+
+        $result = null;
+        if ($price > 0 && $monthlyRent > 0 && $months > 0) {
+            $years = $months / 12;
+            $totalRent = round($monthlyRent * $months, 2);
+            $creditAccumulated = round($monthlyRent * ($creditPct / 100) * $months, 2);
+            $futurePrice = round($price * pow(1 + $appreciationPct / 100, $years), 2);
+            $towardPurchase = round($creditAccumulated + $savings, 2);
+            $gapAtEnd = round($futurePrice - $towardPurchase, 2);
+            $monthlyCredit = $monthlyRent * ($creditPct / 100);
+            $breakevenMonths = null;
+            if ($monthlyCredit > 0) {
+                $remaining = $price - $savings;
+                $breakevenMonths = $remaining <= 0 ? 0 : (int) ceil($remaining / $monthlyCredit);
+            }
+            $result = [
+                'total_rent' => $totalRent,
+                'credit_accumulated' => $creditAccumulated,
+                'future_price' => $futurePrice,
+                'toward_purchase' => $towardPurchase,
+                'gap_at_end' => $gapAtEnd,
+                'breakeven_months' => $breakevenMonths,
+            ];
+        }
+
+        $this->render('user/calc/rent_to_own', [
+            'page_title' => 'Rent-to-Own Simulator',
+            'result' => $result,
+        ]);
+    }
+
+    /**
      * Stream a construction progress photo for one of my bookings' plots/colonies.
      */
     public function constructionPhoto($id)

@@ -177,6 +177,7 @@ class PortalMenuService
             $this->item('document-locker', 'Resident Services', 'Document Locker', '/user/document-locker', 'fas fa-folder-open'),
             $this->item('renovation', 'Resident Services', 'Renovation Enquiry', '/user/renovation', 'fas fa-tools'),
             $this->item('loan-application', 'Tools & Scores', 'Loan Application', '/user/loan-application', 'fas fa-file-contract'),
+            $this->item('rent-to-own', 'Tools & Scores', 'Rent-to-Own Simulator', '/user/rent-to-own', 'fas fa-key'),
 
             // Tools & Scores (calculators + colony scores; all read-only guidance)
             $this->item('prepayment-calculator', 'Tools & Scores', 'Prepayment Calculator', '/user/prepayment-calculator', 'fas fa-calculator'),

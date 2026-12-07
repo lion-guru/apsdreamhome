@@ -988,6 +988,7 @@ $router->post('/user/privacy/delete-request', 'Front\\DpdpController@requestDele
 $router->get('/user/cancel-booking', 'Front\\CustomerCalcController@cancelBooking');
 $router->get('/user/tax-calculator', 'Front\\CustomerCalcController@taxCalculator');
 $router->get('/user/pmay-checker', 'Front\\CustomerCalcController@pmayChecker');
+$router->get('/user/rent-to-own', 'Front\\CustomerCalcController@rentToOwn');
 $router->get('/user/media-booking', 'Front\\CustomerInsightsController@mediaBooking');
 $router->post('/user/media-booking/submit', 'Front\\CustomerInsightsController@submitMediaBooking');
 $router->get('/user/renovation', 'Front\\CustomerInsightsController@renovation');
