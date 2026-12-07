@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:riverpod/legacy.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
@@ -8,6 +9,10 @@ import '../../../core/services/api_service.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/glass_card.dart';
+
+/// Selected filter chip for the bookings list (client-side grouping
+/// over the already-fetched list; chips previously were decorative).
+final agentBookingFilterProvider = StateProvider<String>((ref) => 'All');
 
 /// Agent Bookings Page - View and manage property bookings
 class AgentBookingsPage extends ConsumerWidget {
@@ -49,7 +54,7 @@ class AgentBookingsPage extends ConsumerWidget {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _buildAppBar(context)),
-          SliverToBoxAdapter(child: _buildFilterChips(context)),
+          SliverToBoxAdapter(child: _buildFilterChips(context, ref)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
               title: 'My Bookings',
@@ -63,7 +68,18 @@ class AgentBookingsPage extends ConsumerWidget {
                 if (bookings.isEmpty) {
                   return _buildEmptyState(context);
                 }
-                return _buildBookingsList(context, bookings);
+                final filter = ref.watch(agentBookingFilterProvider);
+                final filtered = _filterBookings(bookings, filter);
+                if (filtered.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(
+                      child: Text('No bookings in this status',
+                          style: TextStyle(color: Colors.grey)),
+                    ),
+                  );
+                }
+                return _buildBookingsList(context, filtered);
               },
               loading: () => const Center(
                 child: Padding(
@@ -133,8 +149,34 @@ class AgentBookingsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildFilterChips(BuildContext context) {
-    final filters = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled'];
+  /// Groups map onto the real plot_bookings.status enum
+  /// (token_paid/agreement_signed/emi_active/partially_paid/fully_paid/
+  /// registration_done/cancelled/defaulted/transferred/pending) — the UI
+  /// previously used 'Confirmed'/'Completed' labels that never occur.
+  List<dynamic> _filterBookings(List<dynamic> bookings, String filter) {
+    if (filter == 'All') return bookings;
+    bool matches(dynamic b) {
+      final s = ((b as Map)['status']?.toString() ?? '').toLowerCase();
+      switch (filter) {
+        case 'Pending':
+          return s == 'pending';
+        case 'Active':
+          return ['token_paid', 'agreement_signed', 'emi_active', 'partially_paid'].contains(s);
+        case 'Paid':
+          return ['fully_paid', 'registration_done'].contains(s);
+        case 'Closed':
+          return ['cancelled', 'defaulted', 'transferred'].contains(s);
+        default:
+          return true;
+      }
+    }
+
+    return bookings.where(matches).toList();
+  }
+
+  Widget _buildFilterChips(BuildContext context, WidgetRef ref) {
+    final filters = ['All', 'Pending', 'Active', 'Paid', 'Closed'];
+    final selected = ref.watch(agentBookingFilterProvider);
     return Container(
       height: 50,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -143,15 +185,17 @@ class AgentBookingsPage extends ConsumerWidget {
         itemCount: filters.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
+          final isSel = filters[index] == selected;
           return FilterChip(
             label: Text(filters[index]),
-            selected: index == 0,
-            onSelected: (_) {},
+            selected: isSel,
+            onSelected: (_) =>
+                ref.read(agentBookingFilterProvider.notifier).state = filters[index],
             selectedColor: AppTheme.primaryColor.withValues(alpha: 0.2),
             checkmarkColor: AppTheme.primaryColor,
             labelStyle: TextStyle(
-              color: index == 0 ? AppTheme.primaryColor : Colors.grey[700],
-              fontWeight: index == 0 ? FontWeight.w600 : FontWeight.w500,
+              color: isSel ? AppTheme.primaryColor : Colors.grey[700],
+              fontWeight: isSel ? FontWeight.w600 : FontWeight.w500,
             ),
           );
         },
@@ -237,18 +281,46 @@ class AgentBookingsPage extends ConsumerWidget {
 
     Color statusColor;
     IconData statusIcon;
+    // Real plot_bookings.status enum values (confirmed/completed legacy
+    // keys kept harmlessly at the end).
     switch (status.toLowerCase()) {
-      case 'confirmed':
-        statusColor = AppTheme.successColor;
-        statusIcon = Icons.check_circle_rounded;
-        break;
       case 'pending':
         statusColor = AppTheme.warningColor;
         statusIcon = Icons.hourglass_empty_rounded;
         break;
+      case 'token_paid':
+        statusColor = AppTheme.successColor;
+        statusIcon = Icons.check_circle_rounded;
+        break;
+      case 'agreement_signed':
+        statusColor = AppTheme.infoColor;
+        statusIcon = Icons.draw_rounded;
+        break;
+      case 'emi_active':
+        statusColor = AppTheme.infoColor;
+        statusIcon = Icons.receipt_long_rounded;
+        break;
+      case 'partially_paid':
+        statusColor = AppTheme.warningColor;
+        statusIcon = Icons.pie_chart_rounded;
+        break;
+      case 'fully_paid':
+      case 'registration_done':
+        statusColor = AppTheme.successColor;
+        statusIcon = Icons.done_all_rounded;
+        break;
       case 'cancelled':
+      case 'defaulted':
         statusColor = Colors.red;
         statusIcon = Icons.cancel_rounded;
+        break;
+      case 'transferred':
+        statusColor = Colors.grey;
+        statusIcon = Icons.swap_horiz_rounded;
+        break;
+      case 'confirmed':
+        statusColor = AppTheme.successColor;
+        statusIcon = Icons.check_circle_rounded;
         break;
       case 'completed':
         statusColor = AppTheme.infoColor;
@@ -479,9 +551,17 @@ class AgentBookingsPage extends ConsumerWidget {
   }
 
   void _confirmBooking(BuildContext context, String bookingId) {
+    // Deliberately NOT wired to a status mutation: real approval is
+    // pending -> token_paid by admin after payment verification (plot
+    // allotment side-effects). The candidate admin endpoint writes to
+    // the wrong table (bookings, not plot_bookings) with no role gate.
+    // Agent confirm semantics need an owner decision + dedicated
+    // agent-scoped endpoint; until then, say exactly that.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Booking confirmation is not available in the app yet'),
+        content: Text(
+            'Approval happens after token-payment verification by the admin. The updated status will appear here automatically.'),
+        duration: Duration(seconds: 4),
       ),
     );
   }
