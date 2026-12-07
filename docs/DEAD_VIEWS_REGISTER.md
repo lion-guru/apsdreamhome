@@ -81,6 +81,23 @@ expected false positives needing per-file checks before any archive:
 No files were moved in this pass (bulk archive >3 files requires
 independent second-pass verification per `docs/ai-team/DO_NOT_DELETE.md`).
 
+### Archive pass 2026-12-07 (second pass + successor probes)
+
+Independent second-pass verification (explore subagent, full PHP-reference
+tracing incl. variable/concatenated renders) reclassified the 57:
+**30 LIVE** (dashboard widgets ×3 via customize.php, collections ×6 via
+variable prefix renders, 9 dot-notation admin views, 5 location SEO views
+via `$map`, partials/layouts/errors/auctions) and **35 DEAD-CANDIDATE**
+with named live successors. All 18 successor routes then HTTP-probed
+(200, no broken view) before any move. **36 files archived** to
+`_archive/dead_views/2026-12-07/` (git mv, reversible): the 35 verified
+dead files (incl. nested `admin/journal_entries/journal_entries/*` set)
+— full list in the commit. **Held for owner decision** (intentional-looking
+partials): `auth/registration/progress.php`,
+`components/language_switcher.php`. Also noted: `emails/payment_confirmation`
+template code is invoked by EmailService but no such file exists
+(`payment_success.php` is the live one) — name-mismatch to fix separately.
+
 ## Rule for future runs
 
 A zero-reference view is not automatically dead. Before wiring or archiving:
