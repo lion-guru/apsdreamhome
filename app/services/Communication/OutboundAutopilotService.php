@@ -39,6 +39,16 @@ class OutboundAutopilotService
     }
 
     /** Default settings for a user who never opted in. Always disabled. */
+    private function tenantIdForUser(int $userId): int
+    {
+        try {
+            $row = $this->db->fetchOne('SELECT tenant_id FROM users WHERE id = ?', [$userId]);
+            if ($row && isset($row['tenant_id'])) return max(1, (int)$row['tenant_id']);
+        } catch (\Throwable $e) {
+        }
+        return 1;
+    }
+
     public function defaults(int $userId): array
     {
         return [
@@ -112,7 +122,7 @@ class OutboundAutopilotService
                 'quiet_start' => $quietStart,
                 'quiet_end' => $quietEnd,
                 'consent_at' => $consentAt,
-                'tenant_id' => 1,
+                'tenant_id' => $this->tenantIdForUser($userId),
                 'user_id' => $userId,
             ];
             if ($existing) {
@@ -167,7 +177,7 @@ class OutboundAutopilotService
 
         try {
             $id = $this->db->insert('autopilot_queue', [
-                'tenant_id' => 1,
+                'tenant_id' => $this->tenantIdForUser($userId),
                 'user_id' => $userId,
                 'lead_id' => $leadId ?: null,
                 'phone' => $phone,
@@ -291,7 +301,7 @@ class OutboundAutopilotService
                 }
 
                 try {
-                    $ref = $this->handOff($channel, $row['phone'], $row['message'], $uid);
+                    $ref = $this->handOff($channel, $row['phone'], $row['message'], $uid, (int)($s['tenant_id'] ?? 1));
                     $this->db->update('autopilot_queue', [
                         'status' => 'sent', 'sent_at' => date('Y-m-d H:i:s'),
                         'provider_ref' => $ref, 'attempts' => (int)$row['attempts'] + 1,
@@ -311,7 +321,7 @@ class OutboundAutopilotService
     }
 
     /** Hand a due item to the EXISTING provider queues — no new carrier API. */
-    private function handOff(string $channel, string $phone, string $message, int $userId): string
+    private function handOff(string $channel, string $phone, string $message, int $userId, int $tenantId = 1): string
     {
         if ($channel === 'sms') {
             $svc = new SmsService();
@@ -321,7 +331,7 @@ class OutboundAutopilotService
         }
         if ($channel === 'whatsapp') {
             $this->db->insert('whatsapp_messages', [
-                'tenant_id' => 1,
+                'tenant_id' => max(1, $tenantId),
                 'phone_number' => $phone,
                 'message' => mb_substr($message, 0, 500),
                 'direction' => 'outbound',

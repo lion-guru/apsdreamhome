@@ -480,7 +480,7 @@ class SavedSearchService
      */
     public function buildAlertEmailBody(array $search, array $property): string
     {
-        $baseUrl = BASE_URL;
+        $baseUrl = rtrim((string)(defined('BASE_URL') ? BASE_URL : (getenv('APS_BASE_URL') ?: 'https://apsdreamhome.com')), '/');
         $link = $baseUrl . '/properties?q=' . urlencode($property['name'] ?? '') . '&type=' . urlencode($property['property_type'] ?? '');
         $propertyUrl = $baseUrl . '/listing/' . (int)($property['id'] ?? 0);
         $image = !empty($property['image']) ? $baseUrl . '/assets/images/properties/' . htmlspecialchars($property['image']) : $baseUrl . '/assets/images/placeholder/property.svg';
