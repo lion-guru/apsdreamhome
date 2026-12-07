@@ -268,7 +268,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                                 ? _displayTitle
                                 : 'Property #${widget.propertyId}',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.textPrimaryLight,
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                             ),
@@ -306,7 +306,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                               child: Text(
                                 _displayType.toUpperCase(),
                                 style: const TextStyle(
-                                  color: Color(0xFFFFD700),
+                                  color: Color(0xFFB45309),
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -322,7 +322,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         children: [
                           const Icon(
                             Icons.location_on,
-                            color: Colors.white54,
+                            color: Color(0xFF9E9E9E),
                             size: 18,
                           ),
                           const SizedBox(width: 4),
@@ -330,7 +330,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                             child: Text(
                               _displayLocation,
                               style: const TextStyle(
-                                color: Colors.white70,
+                                color: AppTheme.textSecondaryLight,
                                 fontSize: 14,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -355,7 +355,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                           const Text(
                             'Price',
                             style: TextStyle(
-                              color: Colors.white54,
+                              color: Color(0xFF9E9E9E),
                               fontSize: 12,
                             ),
                           ),
@@ -364,7 +364,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                                 ? '₹${_displayPrice.toStringAsFixed(0)}'
                                 : 'Price on request',
                             style: const TextStyle(
-                              color: Color(0xFFFFD700),
+                              color: Color(0xFFB45309),
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
@@ -372,7 +372,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         ],
                       ),
                     ),
-                    Container(width: 1, height: 40, color: Colors.white24),
+                    Container(width: 1, height: 40, color: const Color(0xFFE0E0E0)),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
@@ -381,7 +381,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                           const Text(
                             'Area',
                             style: TextStyle(
-                              color: Colors.white54,
+                              color: Color(0xFF9E9E9E),
                               fontSize: 12,
                             ),
                           ),
@@ -390,7 +390,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                                 ? '${_displayArea.toStringAsFixed(0)} sqft'
                                 : 'N/A',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.textPrimaryLight,
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
@@ -413,7 +413,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       const Text(
                         'Description',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppTheme.textPrimaryLight,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -422,7 +422,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       Text(
                         _displayDescription,
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: AppTheme.textSecondaryLight,
                           fontSize: 14,
                           height: 1.5,
                         ),
@@ -450,7 +450,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       const Text(
                         'Features',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppTheme.textPrimaryLight,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -490,7 +490,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     children: [
                       const Icon(
                         Icons.card_giftcard,
-                        color: Color(0xFFFFD700),
+                        color: Color(0xFFB45309),
                         size: 24,
                       ),
                       const SizedBox(width: 12),
@@ -501,14 +501,14 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                             const Text(
                               'Share & Earn Referral Benefits',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: AppTheme.textPrimaryLight,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             Text(
                               'Your code: $_referralCode',
                               style: const TextStyle(
-                                color: Colors.white70,
+                                color: AppTheme.textSecondaryLight,
                                 fontSize: 12,
                               ),
                             ),
@@ -517,7 +517,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       ),
                       const Icon(
                         Icons.arrow_forward_ios,
-                        color: Colors.white54,
+                        color: Color(0xFF9E9E9E),
                         size: 16,
                       ),
                     ],
@@ -602,7 +602,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         children: [
                           Icon(
                             Icons.rocket_launch,
-                            color: Colors.purple.shade300,
+                            color: Colors.purple.shade700,
                             size: 24,
                           ),
                           const SizedBox(width: 12),
@@ -613,7 +613,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                                 Text(
                                   'Want more visibility?',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: AppTheme.textPrimaryLight,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15,
                                   ),
@@ -621,7 +621,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                                 Text(
                                   'Boost your listing to reach more buyers',
                                   style: TextStyle(
-                                    color: Colors.white70,
+                                    color: AppTheme.textSecondaryLight,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -639,8 +639,8 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                           icon: const Icon(Icons.inventory_2, size: 18),
                           label: const Text('View Packages'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.purple.shade300,
-                            side: BorderSide(color: Colors.purple.shade300),
+                            foregroundColor: Colors.purple.shade700,
+                            side: BorderSide(color: Colors.purple.shade700),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -664,7 +664,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     children: [
                       Icon(
                         Icons.notifications_active,
-                        color: Color(0xFFFFD700),
+                        color: Color(0xFFB45309),
                         size: 24,
                       ),
                       SizedBox(width: 12),
@@ -675,14 +675,14 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                             Text(
                               'Set Property Alert',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: AppTheme.textPrimaryLight,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             Text(
                               'Get notified for similar properties',
                               style: TextStyle(
-                                color: Colors.white70,
+                                color: AppTheme.textSecondaryLight,
                                 fontSize: 12,
                               ),
                             ),
@@ -691,7 +691,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       ),
                       Icon(
                         Icons.arrow_forward_ios,
-                        color: Colors.white54,
+                        color: Color(0xFF9E9E9E),
                         size: 16,
                       ),
                     ],
@@ -736,19 +736,19 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
   Widget _statItem(IconData icon, String value, String label) {
     return Column(
       children: [
-        Icon(icon, color: Colors.white54, size: 20),
+        Icon(icon, color: const Color(0xFF9E9E9E), size: 20),
         const SizedBox(height: 4),
         Text(
           value.isNotEmpty ? value : '-',
           style: const TextStyle(
-            color: Colors.white,
+            color: AppTheme.textPrimaryLight,
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
         ),
         Text(
           label,
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
+          style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 11),
         ),
       ],
     );
@@ -777,7 +777,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       Text(
                         'Interested in this property?',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppTheme.textPrimaryLight,
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                         ),
@@ -785,7 +785,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       Text(
                         'Tap to send an inquiry',
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: AppTheme.textSecondaryLight,
                           fontSize: 12,
                         ),
                       ),
@@ -796,7 +796,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                   _inquiryExpanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
-                  color: Colors.white54,
+                  color: const Color(0xFF9E9E9E),
                 ),
               ],
             ),
@@ -813,12 +813,12 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
                       hintText: 'Your Name *',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
                       filled: true,
-                      fillColor: Colors.white10,
+                      fillColor: const Color(0xFFF5F5F5),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide.none,
+                        borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
                       ),
                     ),
                   ),
@@ -829,12 +829,12 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
                       hintText: 'Phone Number *',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
                       filled: true,
-                      fillColor: Colors.white10,
+                      fillColor: const Color(0xFFF5F5F5),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide.none,
+                        borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
                       ),
                     ),
                   ),
@@ -845,12 +845,12 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                     maxLines: 3,
                     decoration: InputDecoration(
                       hintText: 'Message (optional)',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
                       filled: true,
-                      fillColor: Colors.white10,
+                      fillColor: const Color(0xFFF5F5F5),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide.none,
+                        borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
                       ),
                     ),
                   ),
@@ -873,7 +873,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         _inquirySubmitting ? 'Sending...' : 'Send Inquiry',
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFFD700),
+                        backgroundColor: const Color(0xFFB45309),
                         foregroundColor: Colors.black,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -911,7 +911,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
       final url = Uri.parse(
         '${AppConstants.baseUrl}${AppConstants.apiVersion}${AppConstants.propertyInquiryEndpoint}',
       );
-      await http.post(
+      final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
@@ -921,6 +921,11 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
           'message': _inquiryMessageController.text.trim(),
         }),
       );
+      // http.post does not throw on HTTP errors — without this check every
+      // failure (404/500/network-shaped) showed a fake success message.
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception('Server responded ${response.statusCode}');
+      }
       _inquiryNameController.clear();
       _inquiryPhoneController.clear();
       _inquiryMessageController.clear();
@@ -962,7 +967,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
           const Text(
             'Contact Agent',
             style: TextStyle(
-              color: Colors.white,
+              color: AppTheme.textPrimaryLight,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -970,7 +975,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
           const SizedBox(height: 4),
           const Text(
             'Get expert guidance on this property',
-            style: TextStyle(color: Colors.white70, fontSize: 12),
+            style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 12),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -1033,37 +1038,50 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.search_off, size: 64, color: Colors.white54),
-                const SizedBox(height: 16),
-                const Text(
-                  'Property not found',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+            // GlassCard (dark translucent) — the page gradient can render
+            // light, where bare white text would be invisible.
+            child: GlassCard(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.search_off,
+                        size: 64, color: Colors.white54),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Property not found',
+                      style: TextStyle(
+                        color: AppTheme.textPrimaryLight,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'No property or plot with ID ${widget.propertyId} exists. '
+                      'The listing may have been removed or the link is old.',
+                      textAlign: TextAlign.center,
+                      style:
+                          const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13),
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      onPressed: () => context.go('/properties'),
+                      child: const Text('Browse Properties'),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton(
+                      onPressed: () => context.go('/plots'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.primaryColor,
+                        side: const BorderSide(color: AppTheme.primaryColor),
+                      ),
+                      child: const Text('View Plots'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'No property or plot with ID ${widget.propertyId} exists. '
-                  'The listing may have been removed or the link is old.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () => context.go('/properties'),
-                  child: const Text('Browse Properties'),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton(
-                  onPressed: () => context.go('/plots'),
-                  child: const Text('View Plots'),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -1081,7 +1099,9 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
           elevation: 0,
         ),
         body: const Center(
-          child: CircularProgressIndicator(color: Colors.white),
+          // Primary (dark navy) — a white spinner vanishes on the light
+          // gradient that this page renders outside its glass cards.
+          child: CircularProgressIndicator(color: AppTheme.primaryColor),
         ),
       ),
     );
@@ -1118,7 +1138,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                                   ? progress.cumulativeBytesLoaded /
                                         progress.expectedTotalBytes!
                                   : null,
-                              color: Colors.white54,
+                              color: const Color(0xFF9E9E9E),
                               strokeWidth: 2,
                             ),
                           ),
@@ -1133,7 +1153,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         child: const Icon(
                           Icons.broken_image_rounded,
                           size: 64,
-                          color: Colors.white38,
+                          color: Color(0xFF9E9E9E),
                         ),
                       ),
                     ),
@@ -1157,7 +1177,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       child: Text(
                         '${_galleryIndex + 1}/${images.length}',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: AppTheme.textPrimaryLight,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1185,14 +1205,14 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         children: [
                           Icon(
                             Icons.fullscreen,
-                            color: Colors.white70,
+                            color: AppTheme.textSecondaryLight,
                             size: 14,
                           ),
                           SizedBox(width: 4),
                           Text(
                             'Tap for full screen',
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: AppTheme.textSecondaryLight,
                               fontSize: 11,
                             ),
                           ),
@@ -1219,7 +1239,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                 height: 8,
                 decoration: BoxDecoration(
                   color: _galleryIndex == i
-                      ? const Color(0xFFFFD700)
+                      ? const Color(0xFFB45309)
                       : Colors.white38,
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -1261,7 +1281,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
           const Text(
             'Photos',
             style: TextStyle(
-              color: Colors.white,
+              color: AppTheme.textPrimaryLight,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -1283,7 +1303,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isSelected
-                            ? const Color(0xFFFFD700)
+                            ? const Color(0xFFB45309)
                             : Colors.white24,
                         width: isSelected ? 2 : 1,
                       ),
@@ -1296,7 +1316,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
                         color: Colors.white10,
                         child: const Icon(
                           Icons.broken_image,
-                          color: Colors.white38,
+                          color: Color(0xFF9E9E9E),
                           size: 24,
                         ),
                       ),
@@ -1315,18 +1335,18 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white10,
+        color: const Color(0xFFF5F5F5),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white24),
+        border: Border.all(color: const Color(0xFFE0E0E0)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white54, size: 16),
+          Icon(icon, color: const Color(0xFF757575), size: 16),
           const SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: const TextStyle(color: AppTheme.textPrimaryLight, fontSize: 12),
           ),
         ],
       ),
@@ -1399,7 +1419,7 @@ class _PropertyImageViewerState extends State<_PropertyImageViewer> {
                               ? progress.cumulativeBytesLoaded /
                                     progress.expectedTotalBytes!
                               : null,
-                          color: Colors.white,
+                          color: AppTheme.textPrimaryLight,
                         ),
                       );
                     },
@@ -1407,7 +1427,7 @@ class _PropertyImageViewerState extends State<_PropertyImageViewer> {
                       child: Icon(
                         Icons.broken_image_rounded,
                         size: 64,
-                        color: Colors.white38,
+                        color: Color(0xFF9E9E9E),
                       ),
                     ),
                   ),
@@ -1444,7 +1464,7 @@ class _PropertyImageViewerState extends State<_PropertyImageViewer> {
                         color: Colors.grey.shade800,
                         child: const Icon(
                           Icons.broken_image,
-                          color: Colors.white38,
+                          color: Color(0xFF9E9E9E),
                         ),
                       ),
                     ),
