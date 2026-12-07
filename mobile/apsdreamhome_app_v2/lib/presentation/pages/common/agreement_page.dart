@@ -43,27 +43,16 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
     }
   }
 
-  int get _signedCount => _documents
-      .where((d) => (d['status']?.toString() ?? '') == 'signed')
-      .length;
+  int get _signedCount => _documents.where((d) {
+        final s = (d['verification_status'] ?? d['status'] ?? '').toString().toLowerCase();
+        return s == 'signed' || s == 'verified' || s == 'active' || s == 'published';
+      }).length;
 
-  void _showSignaturePad(BuildContext context, String title) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _SignaturePadSheet(
-        documentTitle: title,
-        onSigned: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Document signed successfully!'),
-              backgroundColor: AppTheme.successColor,
-            ),
-          );
-        },
-      ),
-    );
+  String _statusFor(Map<String, dynamic> doc) {
+    final s = (doc['verification_status'] ?? doc['status'] ?? '').toString().toLowerCase();
+    if (s == 'signed' || s == 'verified' || s == 'active' || s == 'published') return 'signed';
+    if (s == 'draft') return 'draft';
+    return 'pending_signature';
   }
 
   void _viewDocument(BuildContext context, String title) {
@@ -102,10 +91,8 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
 
   @override
   Widget build(BuildContext context) {
-    final total = _documents.isNotEmpty
-        ? _documents.length
-        : _agreements.length;
-    final signed = _documents.isNotEmpty ? _signedCount : 2;
+    final total = _documents.length;
+    final signed = _signedCount;
     final pending = total - signed;
 
     return Scaffold(
@@ -130,12 +117,30 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
                   const SizedBox(height: 24),
                   _buildSectionTitle('Your Agreements'),
                   const SizedBox(height: 16),
-                  ..._agreements.asMap().entries.map(
-                    (e) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _buildAgreementCard(e.value, _getDocStatus(e.key)),
+                  if (_documents.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Text(
+                        'No agreements issued yet. Documents issued to you will appear here.',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    )
+                  else
+                    ..._documents.map(
+                      (doc) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _buildAgreementCard(
+                          _AgreementData(
+                            (doc['document_name'] ?? doc['title'] ?? 'Document').toString(),
+                            (doc['document_type'] ?? doc['category_name'] ?? '').toString(),
+                            Icons.description_rounded,
+                            AppTheme.primaryColor,
+                          ),
+                          _statusFor(doc),
+                          doc['id']?.toString() ?? '',
+                        ),
+                      ),
                     ),
-                  ),
                 ],
                 const SizedBox(height: 24),
                 _buildSectionTitle('How E-Sign Works'),
@@ -158,23 +163,6 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
       ),
     );
   }
-
-  String _getDocStatus(int index) {
-    if (_documents.isEmpty) return _defaultStatuses[index];
-    if (index < _documents.length) {
-      final status = _documents[index]['status']?.toString() ?? '';
-      if (status == 'active' || status == 'published') return 'signed';
-    }
-    return 'pending_signature';
-  }
-
-  static const _defaultStatuses = [
-    'pending_signature',
-    'draft',
-    'signed',
-    'pending_signature',
-    'signed',
-  ];
 
   Widget _buildHeader(BuildContext context) {
     return Column(
@@ -322,7 +310,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
     );
   }
 
-  Widget _buildAgreementCard(_AgreementData agreement, String status) {
+  Widget _buildAgreementCard(_AgreementData agreement, String status, [String docId = '']) {
     final statusLabel = switch (status) {
       'signed' => 'Signed',
       'draft' => 'Draft',
@@ -414,8 +402,17 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
                         ),
                       ),
                       child: ElevatedButton(
-                        onPressed: () =>
-                            _showSignaturePad(context, agreement.title),
+                        onPressed: () {
+                          if (docId.isNotEmpty) {
+                            context.push('/document-esign/$docId');
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('E-sign is available for issued documents'),
+                              ),
+                            );
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
@@ -568,39 +565,6 @@ class _AgreementData {
   const _AgreementData(this.title, this.description, this.icon, this.color);
 }
 
-final _agreements = [
-  const _AgreementData(
-    'Plot Sale Agreement',
-    'Standard sale agreement for residential plots with all terms and conditions.',
-    Icons.description_rounded,
-    Color(0xFFFF9800),
-  ),
-  const _AgreementData(
-    'Construction Contract',
-    'Agreement for construction services with material and timeline specifications.',
-    Icons.construction_rounded,
-    Color(0xFF2196F3),
-  ),
-  const _AgreementData(
-    'Allotment Letter',
-    'Official allotment letter confirming your property allocation.',
-    Icons.check_circle_rounded,
-    Color(0xFF4CAF50),
-  ),
-  const _AgreementData(
-    'Maintenance Agreement',
-    'Terms for common area maintenance and society charges.',
-    Icons.handyman_rounded,
-    Color(0xFF9C27B0),
-  ),
-  const _AgreementData(
-    'Rental Agreement',
-    'Leave and license agreement for rental properties.',
-    Icons.real_estate_agent_rounded,
-    Color(0xFF43A047),
-  ),
-];
-
 class _ESignStepData {
   final int number;
   final String text;
@@ -684,201 +648,4 @@ Widget _buildESignDocumentsLink() {
       ),
     ),
   );
-}
-
-// ─── Signature Pad Bottom Sheet ───
-
-class _SignaturePadSheet extends StatefulWidget {
-  final String documentTitle;
-  final VoidCallback onSigned;
-
-  const _SignaturePadSheet({
-    required this.documentTitle,
-    required this.onSigned,
-  });
-
-  @override
-  State<_SignaturePadSheet> createState() => _SignaturePadSheetState();
-}
-
-class _SignaturePadSheetState extends State<_SignaturePadSheet> {
-  final List<Offset?> _points = [];
-  final List<Offset> _currentStroke = [];
-
-  void _onPanStart(DragStartDetails details) {
-    _currentStroke.clear();
-    setState(() {
-      _points.add(details.localPosition);
-      _currentStroke.add(details.localPosition);
-    });
-  }
-
-  void _onPanUpdate(DragUpdateDetails details) {
-    setState(() {
-      _points.add(details.localPosition);
-      _currentStroke.add(details.localPosition);
-    });
-  }
-
-  void _onPanEnd(DragEndDetails details) {
-    setState(() => _points.add(null));
-  }
-
-  void _clearSignature() {
-    setState(() => _points.clear());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isSigned = _points.length > 2;
-
-    return Container(
-      height: 440,
-      decoration: const BoxDecoration(
-        color: Color(0xFF0D1B3E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        children: [
-          // Handle
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE0E0E0),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          // Title
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.documentTitle,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: _clearSignature,
-                  child: const Text(
-                    'Clear',
-                    style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 13),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(color: Color(0xFFEEEEEE), height: 1),
-          // Signature pad
-          Container(
-            margin: const EdgeInsets.all(20),
-            height: 140,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE0E0E0)),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: GestureDetector(
-                onPanStart: _onPanStart,
-                onPanUpdate: _onPanUpdate,
-                onPanEnd: _onPanEnd,
-                child: CustomPaint(
-                  painter: _SignaturePainter(_points),
-                  size: const Size(double.infinity, 140),
-                ),
-              ),
-            ),
-          ),
-          // Hint text
-          const Text(
-            'Sign above using your finger or stylus',
-            style: TextStyle(color: Colors.white38, fontSize: 12),
-          ),
-          const SizedBox(height: 16),
-          // Action buttons
-          Row(
-            children: [
-              const SizedBox(width: 20),
-              Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFE0E0E0)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text('Cancel'),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: isSigned
-                        ? () {
-                            widget.onSigned();
-                            Navigator.pop(context);
-                          }
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A237E),
-                      disabledBackgroundColor: const Color(0xFFEEEEEE),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      'Sign Document',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 20),
-            ],
-          ),
-          const SizedBox(height: 16),
-        ],
-      ),
-    );
-  }
-}
-
-class _SignaturePainter extends CustomPainter {
-  final List<Offset?> points;
-  _SignaturePainter(this.points);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF1A237E)
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    for (int i = 0; i < points.length - 1; i++) {
-      if (points[i] != null && points[i + 1] != null) {
-        canvas.drawLine(points[i]!, points[i + 1]!, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SignaturePainter oldDelegate) => true;
 }
