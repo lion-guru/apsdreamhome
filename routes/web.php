@@ -1139,6 +1139,7 @@ if (file_exists(__DIR__ . '/../app/Http/Controllers/Auth/RegistrationWizardContr
 $router->get('/login', 'Auth\\AuthController@showLogin');
 $router->post('/login', 'Auth\\AuthController@authenticate');
 $router->get('/logout', 'Auth\\AuthController@logout');
+$router->post('/logout', 'Auth\\AuthController@logout');
 
 // Unified Auth aliases (backward compatibility)
 $router->get('/auth/login', 'Auth\\AuthController@showLogin');
@@ -2763,6 +2764,7 @@ $router->get('/admin/jobs/manage/create', 'App\\Http\\Controllers\\Admin\\JobsAd
 $router->post('/admin/jobs/manage/store', 'App\\Http\\Controllers\\Admin\\JobsAdminController@store');
 $router->get('/admin/jobs/manage/{id}/edit', 'App\\Http\\Controllers\\Admin\\JobsAdminController@edit');
 $router->post('/admin/jobs/manage/{id}/update', 'App\\Http\\Controllers\\Admin\\JobsAdminController@update');
+$router->get('/admin/jobs/manage/applications', 'App\\Http\\Controllers\\Admin\\JobsAdminController@applications');
 $router->get('/admin/jobs/manage/applications/{jobId?}', 'App\\Http\\Controllers\\Admin\\JobsAdminController@applications');
 $router->get('/admin/jobs/manage/applications/view/{id}', 'App\\Http\\Controllers\\Admin\\JobsAdminController@viewApplication');
 $router->post('/admin/jobs/manage/applications/{id}/status', 'App\\Http\\Controllers\\Admin\\JobsAdminController@updateApplicationStatus');

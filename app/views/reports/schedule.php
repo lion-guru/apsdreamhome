@@ -7,11 +7,11 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-calendar-plus me-2"></i>Schedule a Report</h5></div>
                 <div class="card-body aps-cp-card-body">
-                    <form method="post" action="<?= BASE_URL ?>/admin/reports-engine/schedule">
+                    <form method="post" action="<?= BASE_URL ?>/admin/reports-engine/store-schedule">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <div class="mb-3">
                             <label class="form-label">Report Type <span class="text-danger">*</span></label>
-                            <select aria-label="Type" class="form-select" name="type" required>
+                            <select aria-label="Type" class="form-select" name="report_type" required>
                                 <option value="">Select type...</option>
                                 <?php foreach ($reportTypes as $k => $v): ?><option value="<?= htmlspecialchars($k, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($v, ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?>
                             </select>

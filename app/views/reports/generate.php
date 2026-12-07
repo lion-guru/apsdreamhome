@@ -7,11 +7,11 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Generate New Report</h5></div>
                 <div class="card-body aps-cp-card-body">
-                    <form method="post" action="<?= BASE_URL ?>/admin/reports-engine/generate">
+                    <form method="post" action="<?= BASE_URL ?>/admin/reports-engine/create">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <div class="mb-3">
                             <label class="form-label">Report Type <span class="text-danger">*</span></label>
-                            <select aria-label="Type" class="form-select" name="type" required>
+                            <select aria-label="Type" class="form-select" name="report_type" required>
                                 <option value="">Select report type...</option>
                                 <?php foreach ($reportTypes as $k => $v): ?>
                                 <option value="<?= htmlspecialchars($k, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($v, ENT_QUOTES, 'UTF-8') ?></option>
@@ -29,11 +29,11 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label">Date From</label>
-                                <input aria-label="Date from" type="date" class="form-control" name="date_from">
+                                <input aria-label="Date from" type="date" class="form-control" name="start_date">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Date To</label>
-                                <input aria-label="Date to" type="date" class="form-control" name="date_to">
+                                <input aria-label="Date to" type="date" class="form-control" name="end_date">
                             </div>
                         </div>
                         <div class="mb-4">

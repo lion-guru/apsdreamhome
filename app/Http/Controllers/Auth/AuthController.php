@@ -247,6 +247,17 @@ class AuthController extends BaseController
     {
         @session_start();
 
+        // This controller skips the global CSRF gate; the POST twin used by
+        // the settings logout form must still be token-checked explicitly.
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $expected = (string)($_SESSION['csrf_token'] ?? '');
+            $provided = (string)($_POST['csrf_token'] ?? '');
+            if ($expected === '' || !hash_equals($expected, $provided)) {
+                http_response_code(403);
+                exit('Forbidden');
+            }
+        }
+
         if (!empty($_SESSION['user_id'])) {
             try {
                 $db = Database::getInstance();

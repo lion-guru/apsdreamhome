@@ -76,7 +76,7 @@ class ReportController extends AdminController
                 'page_title' => 'Generate Report - APS Dream Home',
                 'available_reports' => $availableReports,
                 'available_formats' => $availableFormats,
-                'action' => '/reports/create'
+                'action' => '/admin/reports-engine/create'
             ];
 
             $this->render('reports/generate', $data);
@@ -221,7 +221,7 @@ class ReportController extends AdminController
             $data = [
                 'page_title' => 'Schedule Report - APS Dream Home',
                 'available_reports' => $availableReports,
-                'action' => '/reports/store-schedule'
+                'action' => '/admin/reports-engine/store-schedule'
             ];
 
             $this->render('reports/schedule', $data);
@@ -263,7 +263,7 @@ class ReportController extends AdminController
                 ]);
 
                 if ($result) {
-                    header('Location: /reports/scheduled');
+                    header('Location: ' . BASE_URL . '/admin/reports-engine/scheduled');
                     exit;
                 } else {
                     throw new Exception('Failed to schedule report');
