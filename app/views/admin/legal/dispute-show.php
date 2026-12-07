@@ -76,7 +76,7 @@ $dispute = $dispute ?? [];
                     <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Update Status</h5>
                 </div>
                 <div class="card-body aps-cp-card-body">
-                    <form method="POST" action="<?php echo BASE_URL; ?>/admin/legal/disputes/update/<?php echo $dispute['id'] ?? 0; ?>">
+                    <form method="POST" action="<?php echo BASE_URL; ?>/admin/legal/disputes/<?php echo $dispute['id'] ?? 0; ?>/update">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <div class="mb-3">
                             <label class="form-label">Status</label>
