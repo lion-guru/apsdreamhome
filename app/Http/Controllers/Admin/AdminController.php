@@ -300,7 +300,7 @@ class AdminController extends BaseController
         } catch (\Throwable $e) { $stats['land_active_leads'] = 0; }
 
         try {
-            $stats['land_acquisitions'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM land_acquisitions{$tidSql}", $tidParams)['cnt'] ?? 0);
+            $stats['land_acquisitions'] = (int) ($this->db->fetch("SELECT COUNT(*) AS cnt FROM land_acquisitions WHERE 1=1{$tidSql}", $tidParams)['cnt'] ?? 0);
         } catch (\Throwable $e) { $stats['land_acquisitions'] = 0; }
 
         // Module 2: Sales + Allotment
@@ -322,7 +322,7 @@ class AdminController extends BaseController
         } catch (\Throwable $e) { $stats['money_today_payments'] = 0; }
 
         try {
-            $stats['money_total_cash_flow'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book{$tidSql}", $tidParams)['total'] ?? 0);
+            $stats['money_total_cash_flow'] = (float) ($this->db->fetch("SELECT COALESCE(SUM(amount),0) AS total FROM daily_cash_book WHERE 1=1{$tidSql}", $tidParams)['total'] ?? 0);
         } catch (\Throwable $e) { $stats['money_total_cash_flow'] = 0; }
 
         try {
@@ -437,12 +437,15 @@ class AdminController extends BaseController
         } catch (\Throwable $e) { $stats['dept_overdue'] = 0; }
 
         try {
+            // Both joined tables carry tenant_id — the unqualified fragment
+            // faults 1052 (ambiguous) whenever a tenant scope is active.
+            $drTidSql = str_replace('tenant_id', 'dr.tenant_id', $tidSql);
             $stats['dept_by_department'] = $this->db->fetchAll("
                 SELECT d.name AS department_code, COUNT(*) AS cnt
                 FROM department_requests dr
                 LEFT JOIN departments d ON d.id = dr.department_id
                 WHERE dr.status NOT IN ('closed','resolved','rejected')
-                  {$tidSql}
+                  {$drTidSql}
                 GROUP BY dr.department_id
                 ORDER BY cnt DESC
             ", $tidParams) ?? [];

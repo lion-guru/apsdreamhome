@@ -73,8 +73,21 @@ class LandAcquisitionService
     public function createLead(array $data): array
     {
         return $this->withTransaction(function () use ($data) {
+            // land_owner_name is NOT NULL with no default; str() maps '' to
+            // null, so an empty name faulted 1048 instead of validating.
+            if (trim((string)($data['land_owner_name'] ?? '')) === '') {
+                return ['success' => false, 'error' => 'Land owner name is required'];
+            }
+            $leadSource = $this->str($data['lead_source'] ?? 'direct');
+            if (!in_array($leadSource, ['broker', 'scout', 'direct', 'referral', 'web', 'phone'], true)) {
+                $leadSource = 'direct';
+            }
+            $status = $this->str($data['status'] ?? 'new');
+            if (!in_array($status, array_keys(self::STATUS_FLOW), true)) {
+                $status = 'new';
+            }
             $payload = [
-                'lead_source'    => $this->str($data['lead_source'] ?? 'direct'),
+                'lead_source'    => $leadSource,
                 'broker_id'      => $this->intOrNull($data['broker_id'] ?? null),
                 'land_owner_name'=> $this->str($data['land_owner_name'] ?? ''),
                 'owner_phone'    => $this->str($data['owner_phone'] ?? null),
@@ -90,7 +103,7 @@ class LandAcquisitionService
                 'area_acres'     => $this->decOrNull($data['area_acres'] ?? null),
                 'area_sqft'      => $this->decOrNull($data['area_sqft'] ?? null),
                 'expected_price' => $this->decOrNull($data['expected_price'] ?? null),
-                'status'         => $this->str($data['status'] ?? 'new'),
+                'status'         => $status,
                 'assigned_to'    => $this->intOrNull($data['assigned_to'] ?? null),
                 'notes'          => $this->str($data['notes'] ?? null),
             ];
@@ -119,6 +132,15 @@ class LandAcquisitionService
                             ? $this->decOrNull($data[$f])
                             : $this->str($data[$f]));
                 }
+            }
+            // NOT NULL columns: clearing the owner name or source on edit
+            // must validate here, not fault 1048 at the database.
+            if (array_key_exists('land_owner_name', $payload) && ($payload['land_owner_name'] === null || trim((string)$payload['land_owner_name']) === '')) {
+                return ['success' => false, 'error' => 'Land owner name is required'];
+            }
+            if (array_key_exists('lead_source', $payload)
+                && !in_array($payload['lead_source'], ['broker', 'scout', 'direct', 'referral', 'web', 'phone'], true)) {
+                $payload['lead_source'] = $existing['lead_source'] ?? 'direct';
             }
             if (!empty($payload)) {
                 $this->update('land_leads', $payload, 'id = ?', [$id]);

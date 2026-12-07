@@ -584,6 +584,19 @@ class LeadController extends AdminController
             $colonies = $db->query("SELECT id, name FROM colonies WHERE 1=1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name", $tidParam)->fetchAll(\PDO::FETCH_ASSOC) ?: [];
             $sources = $db->query("SELECT id, name FROM lead_sources ORDER BY name")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) { error_log("LeadController::edit assignees query failed: " . $e->getMessage()); }
+        // Legacy leads carry only the string `source` (source_id NULL) — the
+        // edit select keys off source_id, so preselect by normalized name
+        // match instead of silently showing the placeholder.
+        if (empty($lead['source_id']) && !empty($lead['source']) && !empty($sources)) {
+            $slug = static fn($v) => strtolower(str_replace(' ', '_', trim(preg_replace('/[^a-zA-Z0-9 ]+/', '', (string)$v))));
+            $want = $slug($lead['source']);
+            foreach ($sources as $s) {
+                if ($slug($s['name'] ?? '') === $want) {
+                    $lead['source_id'] = $s['id'];
+                    break;
+                }
+            }
+        }
         return $this->render('admin/leads/edit', ['lead' => $lead, 'assignees' => $assignees, 'colonies' => $colonies, 'sources' => $sources]);
     }
 
