@@ -6,24 +6,33 @@ $grnRecords = $grnRecords ?? [];
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>PO: <?= htmlspecialchars($order['order_number'] ?? '') ?></h1>
-        <div>
-            <?php if (($order['status'] ?? '') === 'pending'): ?>
-            <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/approve/<?= $order['id'] ?? '' ?>" class="d-inline" onsubmit="return confirm('Approve this PO?');"><input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>"><button class="btn btn-success me-2"><i class="fas fa-check me-2"></i>Approve</button></form>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <?php $poStatus = (string) ($order['status'] ?? ''); $poCsrf = htmlspecialchars((string) ($_SESSION['csrf_token'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+            <?php if (in_array($poStatus, ['draft', 'pending'], true)): ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/approve/<?= $order['id'] ?? '' ?>" class="d-inline-flex gap-1" onsubmit="return confirm('Approve this PO? The creator cannot approve their own PO.');"><input type="hidden" name="csrf_token" value="<?= $poCsrf ?>"><input type="text" name="note" class="form-control form-control-sm" style="width:160px" placeholder="Approval note (optional)"><button class="btn btn-success"><i class="fas fa-check me-1"></i>Approve</button></form>
             <?php endif; ?>
-            <?php if (($order['status'] ?? '') === 'approved'): ?>
-            <button class="btn btn-info me-2" data-bs-toggle="modal" data-bs-target="#receiveModal"><i class="fas fa-truck me-2"></i>Receive (GRN)</button>
+            <?php if ($poStatus === 'approved'): ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/order/<?= $order['id'] ?? '' ?>" class="d-inline" onsubmit="return confirm('Mark this PO as ordered (placed with vendor)?');"><input type="hidden" name="csrf_token" value="<?= $poCsrf ?>"><button class="btn btn-primary"><i class="fas fa-paper-plane me-1"></i>Mark ordered</button></form>
+            <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/return/<?= $order['id'] ?? '' ?>" class="d-inline-flex gap-1" onsubmit="return confirm('Return this approved PO to draft? Amounts become editable again.');"><input type="hidden" name="csrf_token" value="<?= $poCsrf ?>"><input type="text" name="note" class="form-control form-control-sm" style="width:160px" placeholder="Return reason (required)" required><button class="btn btn-outline-warning"><i class="fas fa-undo me-1"></i>Return to draft</button></form>
+            <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#receiveModal"><i class="fas fa-truck me-2"></i>Receive (GRN)</button>
             <?php endif; ?>
-            <?php if (in_array($order['status'] ?? '', ['pending','approved'])): ?>
-            <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/cancel/<?= $order['id'] ?? '' ?>" class="d-inline" onsubmit="return confirm('Cancel this PO?');"><input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>"><button class="btn btn-danger"><i class="fas fa-times me-2"></i>Cancel</button></form>
+            <?php if ($poStatus === 'ordered'): ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/received/<?= $order['id'] ?? '' ?>" class="d-inline" onsubmit="return confirm('Mark goods as received (status only, no GRN)?');"><input type="hidden" name="csrf_token" value="<?= $poCsrf ?>"><button class="btn btn-info"><i class="fas fa-box-check me-1"></i>Mark received</button></form>
             <?php endif; ?>
-            <a href="<?= BASE_URL ?>/admin/purchase-orders" class="btn btn-secondary ms-2">Back</a>
+            <?php if ($poStatus === 'received'): ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/close/<?= $order['id'] ?? '' ?>" class="d-inline" onsubmit="return confirm('Close this PO?');"><input type="hidden" name="csrf_token" value="<?= $poCsrf ?>"><button class="btn btn-dark"><i class="fas fa-archive me-1"></i>Close PO</button></form>
+            <?php endif; ?>
+            <?php if (in_array($poStatus, ['draft', 'pending', 'approved', 'ordered'])): ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/cancel/<?= $order['id'] ?? '' ?>" class="d-inline-flex gap-1" onsubmit="return confirm('Cancel this PO? A reason is recorded.');"><input type="hidden" name="csrf_token" value="<?= $poCsrf ?>"><input type="text" name="cancel_reason" class="form-control form-control-sm" style="width:160px" placeholder="Cancel reason (required)" required><button class="btn btn-danger"><i class="fas fa-times me-1"></i>Cancel</button></form>
+            <?php endif; ?>
+            <a href="<?= BASE_URL ?>/admin/purchase-orders" class="btn btn-secondary">Back</a>
         </div>
     </div>
     <div class="row mb-4">
         <div class="col-md-3"><div class="card"><div class="card-body"><h6>Vendor</h6><p class="mb-0 fw-bold"><?= htmlspecialchars($order['vendor_name'] ?? '—') ?></p></div></div></div>
         <div class="col-md-3"><div class="card"><div class="card-body"><h6>Order Date</h6><p class="mb-0"><?= date('M d, Y', strtotime($order['order_date'] ?? $order['created_at'])) ?></p></div></div></div>
         <div class="col-md-3"><div class="card"><div class="card-body"><h6>Expected Delivery</h6><p class="mb-0"><?= $order['expected_delivery'] ? date('M d, Y', strtotime($order['expected_delivery'])) : '—' ?></p></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><h6>Status</h6><p class="mb-0"><span class="badge bg-<?= match($order['status']) { 'approved'=>'success', 'received'=>'info', 'cancelled'=>'danger', default=>'warning' } ?>"><?= ucfirst($order['status'] ?? '') ?></span></p></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6>Status</h6><p class="mb-0"><span class="badge bg-<?= match($order['status'] ?? '') { 'approved'=>'success', 'ordered'=>'primary', 'received'=>'info', 'closed'=>'dark', 'cancelled'=>'danger', default=>'warning' } ?>"><?= ucfirst($order['status'] ?? '') ?></span></p></div></div></div>
         <div class="col-md-3"><div class="card"><div class="card-body"><h6>Payment</h6><p class="mb-0"><span class="badge bg-<?= $order['payment_status']==='paid'?'success':'warning' ?>"><?= ucfirst($order['payment_status'] ?? 'unpaid') ?></span></p></div></div></div>
         <div class="col-md-3"><div class="card"><div class="card-body"><h6>Department</h6><p class="mb-0"><?= htmlspecialchars($order['department_name'] ?? '—') ?></p></div></div></div>
         <div class="col-md-3"><div class="card"><div class="card-body"><h6>Delivery Location</h6><p class="mb-0"><?= htmlspecialchars($order['delivery_location'] ?? '—') ?></p></div></div></div>
@@ -51,7 +60,15 @@ $grnRecords = $grnRecords ?? [];
                 <?php endforeach; ?>
                 </tbody>
             </table></div></div>
-            <div class="card mb-4"><div class="card-header"><strong>GRN History</strong></div><div class="card-body p-0">
+            <div class="card mb-4"><div class="card-header"><strong>Lifecycle Trail</strong></div><div class="card-body p-0">
+                <?php if (empty($transitions ?? [])): ?><div class="p-3 text-muted">No lifecycle events recorded yet</div>
+                <?php else: ?><table class="table mb-0"><thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">From → To</th><th scope="col">Actor</th><th scope="col">Note</th></tr></thead><tbody>
+                    <?php foreach ($transitions as $tr): ?>
+                    <tr><td><?= htmlspecialchars((string) ($tr['created_at'] ?? '')) ?></td><td><?= htmlspecialchars((string) ($tr['action'] ?? '')) ?></td><td><?= htmlspecialchars((string) ($tr['from_status'] ?? '—')) ?> → <?= htmlspecialchars((string) ($tr['to_status'] ?? '')) ?></td><td>User #<?= (int) ($tr['actor_id'] ?? 0) ?><?= !empty($tr['actor_role']) ? ' (' . htmlspecialchars((string) $tr['actor_role']) . ')' : '' ?></td><td><?= htmlspecialchars((string) ($tr['note'] ?? '')) ?></td></tr>
+                    <?php endforeach; ?></tbody></table>
+                <?php endif; ?>
+            </div></div>
+            <div class="card mb-4"><div class="card-header"><strong>GRN History</strong> <span class="text-muted small">(legacy goods-receipt flow, separate from lifecycle status)</span></div><div class="card-body p-0">
                 <?php if (empty($grnRecords)): ?><div class="p-3 text-muted">No GRN records yet</div>
                 <?php else: ?><table class="table mb-0"><thead><tr><th scope="col">GRN #</th><th scope="col">Date</th><th scope="col">Items</th><th scope="col">Qty</th><th scope="col">Status</th></tr></thead><tbody>
                     <?php foreach ($grnRecords as $g): ?>

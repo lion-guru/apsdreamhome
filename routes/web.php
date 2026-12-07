@@ -4045,6 +4045,10 @@ $router->post('/admin/purchase-orders/approve/{id}', 'App\Http\Controllers\Admin
 $router->post('/admin/purchase-orders/cancel/{id}', 'App\Http\Controllers\Admin\PurchaseOrderController@cancel');
 $router->post('/admin/purchase-orders/receive/{id}', 'App\Http\Controllers\Admin\PurchaseOrderController@receive');
 $router->post('/admin/purchase-orders/delete/{id}', 'App\Http\Controllers\Admin\PurchaseOrderController@delete');
+$router->post('/admin/purchase-orders/order/{id}', 'App\Http\Controllers\Admin\PurchaseOrderController@order');
+$router->post('/admin/purchase-orders/received/{id}', 'App\Http\Controllers\Admin\PurchaseOrderController@received');
+$router->post('/admin/purchase-orders/close/{id}', 'App\Http\Controllers\Admin\PurchaseOrderController@close');
+$router->post('/admin/purchase-orders/return/{id}', 'App\Http\Controllers\Admin\PurchaseOrderController@returnDraft');
 
 // (Gap 6 GRN routes moved to routes/gap_builds.php — S308 pattern)
 

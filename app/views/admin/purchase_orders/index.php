@@ -36,9 +36,9 @@ $statuses = $statuses ?? [];
                 <td><?= date('M d, Y', strtotime($o['order_date'] ?? $o['created_at'])) ?></td>
                 <td>₹<?= number_format($o['total_amount'] ?? 0, 2) ?></td>
                 <td><span class="badge bg-<?= $o['payment_status']==='paid'?'success':($o['payment_status']==='partial'?'warning':'secondary') ?>"><?= ucfirst($o['payment_status'] ?? 'unpaid') ?></span></td>
-                <td><span class="badge bg-<?= match($o['status']) { 'approved'=>'success', 'received'=>'info', 'cancelled'=>'danger', default=>'warning' } ?>"><?= ucfirst($o['status']) ?></span></td>
+                <td><span class="badge bg-<?= match($o['status'] ?? '') { 'approved'=>'success', 'ordered'=>'primary', 'received'=>'info', 'closed'=>'dark', 'cancelled'=>'danger', default=>'warning' } ?>"><?= ucfirst($o['status'] ?? '') ?></span></td>
                 <td><a href="<?= BASE_URL ?>/admin/purchase-orders/<?= $o['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
-                <?php if ($o['status'] === 'pending'): ?>
+                <?php if (in_array($o['status'] ?? '', ['draft', 'pending'], true)): ?>
                 <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/approve/<?= $o['id'] ?>" class="d-inline" onsubmit="return confirm('Approve this PO?');"><input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>"><button class="btn btn-sm btn-outline-success" aria-label="Activate"><i class="fas fa-check"></i></button></form>
                 <?php endif; ?>
                 </td>

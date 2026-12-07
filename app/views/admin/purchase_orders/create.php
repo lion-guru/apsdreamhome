@@ -12,11 +12,13 @@ $today = $today ?? date('Y-m-d');
         <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/store" id="poForm">
             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
             <div class="row">
-                <div class="col-md-3"><label>Vendor <span class="text-danger">*</span></label><select aria-label="Vendor id" name="vendor_id" class="form-select" required id="vendorSelect"><option value="">Select Vendor</option><?php foreach ($vendors as $v) { ?><option value="<?= $v['id'] ?>"><?= htmlspecialchars($v['name']) ?></option><?php } ?></select></div>
+                <div class="col-md-3"><label>Vendor <span class="text-danger">*</span></label><select aria-label="Vendor id" name="vendor_id" class="form-select" required id="vendorSelect"><option value="">Select Vendor</option><?php foreach ($vendors as $v) { ?><option value="<?= $v['id'] ?>"><?= htmlspecialchars($v['vendor_name'] ?? '') ?></option><?php } ?></select></div>
                 <div class="col-md-3"><label>Order Number</label><input aria-label="Order number" type="text" name="order_number" class="form-control" value="PO-<?= date('YmdHis') ?>" readonly></div>
                 <div class="col-md-3"><label>Order Date <span class="text-danger">*</span></label><input aria-label="Order date" type="date" name="order_date" class="form-control" value="<?= $today ?>" required></div>
                 <div class="col-md-3"><label>Expected Delivery</label><input aria-label="Expected delivery" type="date" name="expected_delivery" class="form-control"></div>
                 <div class="col-md-4"><label>Department</label><select aria-label="Department id" name="department_id" class="form-select"><option value="">None</option><?php foreach ($departments as $d) { ?><option value="<?= $d['id'] ?>"><?= htmlspecialchars($d['name']) ?></option><?php } ?></select></div>
+                <div class="col-md-4"><label>Colony</label><select aria-label="Colony id" name="colony_id" class="form-select"><option value="">None</option><?php foreach (($colonies ?? []) as $c) { ?><option value="<?= $c['id'] ?>"><?= htmlspecialchars($c['name']) ?></option><?php } ?></select></div>
+                <div class="col-md-4"><label>Project</label><select aria-label="Project id" name="project_id" class="form-select"><option value="">None</option><?php foreach (($projects ?? []) as $p) { ?><option value="<?= $p['id'] ?>"><?= htmlspecialchars($p['name']) ?></option><?php } ?></select></div>
                 <div class="col-md-4"><label>Delivery Location</label><input aria-label="Delivery location" type="text" name="delivery_location" class="form-control"></div>
                 <div class="col-md-4"><label>Payment Terms</label><input aria-label="Payment terms" type="text" name="payment_terms" class="form-control"></div>
             </div>
@@ -42,7 +44,7 @@ $today = $today ?? date('Y-m-d');
                 <div class="col-md-3"><div class="alert alert-info mb-0">Subtotal: <strong id="poSubtotal">0.00</strong></div></div>
                 <div class="col-md-3"><label>Tax (₹)</label><input aria-label="Tax amount" type="number" name="tax_amount" id="poTax" class="form-control" step="0.01" value="0" readonly></div>
                 <div class="col-md-3"><label>Discount (₹)</label><input aria-label="Discount amount" type="number" name="discount_amount" id="poDiscount" class="form-control" step="0.01" value="0"></div>
-                <div class="col-md-3"><div class="alert alert-success mb-0">Total: <strong id="poGrandTotal">0.00</strong><input type="hidden" name="total_amount" id="poTotalInput" value="0"></div></div>
+                <div class="col-md-3"><div class="alert alert-success mb-0">Total: <strong id="poGrandTotal">0.00</strong><input type="hidden" name="total_amount" id="poTotalInput" value="0"><div class="small">Preview only — server recomputes totals on save.</div></div></div>
             </div>
             <div class="row mt-4">
                 <div class="col-md-6"><label>Terms & Conditions</label><textarea aria-label="Terms conditions" name="terms_conditions" class="form-control" rows="2"></textarea></div>
