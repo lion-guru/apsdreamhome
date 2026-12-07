@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Associate;
 
 use App\Http\Controllers\BaseController;
 use App\Traits\TenantAwareTrait;
+use App\Traits\DataScopeTrait;
 use App\Core\Middleware\TenantContext;
 use Exception;
 
@@ -13,7 +14,7 @@ use Exception;
  */
 class BookingController extends BaseController
 {
-    use TenantAwareTrait;
+    use TenantAwareTrait, DataScopeTrait;
 
     public function __construct()
     {
@@ -148,14 +149,17 @@ class BookingController extends BaseController
             }
 
             // Get bookings for this customer
-            $bookings = $db->fetchAll("
+            $custBookingsQuery = "
                 SELECT pb.*, pl.plot_number, col.name as colony_name
                 FROM plot_bookings pb
                 JOIN plots pl ON pl.id = pb.plot_id
                 JOIN colonies col ON col.id = pl.colony_id
                 WHERE pb.customer_id = ? AND pb.associate_id = ?{$tidSql}
                 ORDER BY pb.created_at DESC
-            ", array_merge([$id, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : [])) ?: [];
+            ";
+            $custBookingsParams = array_merge([$id, $userId], TenantContext::getId() > 1 ? [TenantContext::getId()] : []);
+            $this->applyDataScope($custBookingsQuery, $custBookingsParams, 'plot_bookings', 'pb.associate_id');
+            $bookings = $db->fetchAll($custBookingsQuery, $custBookingsParams) ?: [];
 
             $this->render('associate/customer_detail', [
                 'page_title' => 'Customer Detail - Associate Portal',
@@ -183,7 +187,11 @@ class BookingController extends BaseController
             $params = [$userId];
             if (TenantContext::getId() > 1) $params[] = TenantContext::getId();
 
-            $emis = $db->fetchAll("
+            // DataScope pilot #13 (2026-12-07): redundant-safe own-scope layer
+            // (pb.associate_id = current associate) over the manual filter.
+            // myBookings/paymentHistory/bookingReceipt keep their deliberate
+            // "OR associate_id IS NULL" pool and are NOT layered.
+            $emisQuery = "
                 SELECT bps.*, pb.booking_number, u.name as customer_name, pl.plot_number
                 FROM booking_payment_schedules bps
                 JOIN plot_bookings pb ON pb.id = bps.booking_id
@@ -191,7 +199,10 @@ class BookingController extends BaseController
                 JOIN plots pl ON pl.id = pb.plot_id
                 WHERE pb.associate_id = ? AND bps.due_date >= CURDATE() AND bps.status IN ('pending', 'partial')
                 ORDER BY bps.due_date ASC
-            ", $params) ?: [];
+            ";
+            $emisParams = $params;
+            $this->applyDataScope($emisQuery, $emisParams, 'plot_bookings', 'pb.associate_id');
+            $emis = $db->fetchAll($emisQuery, $emisParams) ?: [];
 
             $this->render('associate/emi_tracker', [
                 'page_title' => 'EMI Tracker - Associate Portal',
