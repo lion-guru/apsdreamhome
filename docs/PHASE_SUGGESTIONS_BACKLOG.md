@@ -55,6 +55,82 @@
 | 22 | Marketing ROI dashboard | Spend data source-of-truth missing (no spend ledger); dashboard after spend capture exists. |
 | 23 | Email campaign A/B testing | Drip campaigns exist; A/B split + winner selection missing. Needs open/click tracking plumbing check first. |
 
+## Round 2 suggestions (noted 2026-12-07, deduped + table claims verified)
+
+Table-existence claims verified via information_schema 2026-12-07.
+**Do NOT exist** (plan text galat tha): `consent_logs`, `fraction_shares`,
+`tokens`, `leases`, `rental_payments`, `market_data`, `media_gallery`,
+`nominee_sheet`, `developers`, `developer_packages`.
+Sabse zyada tables asal me hain: insurance_*, iot_*, gst_*, workflow_*,
+legal_*, construction_*, land_*, maintenance_dues, possession_records,
+defect_reports, crm_sla_*, dispute_timeline, approvals, user_documents,
+fraud_alerts, tax_slabs/tds_register/employee_form16, loan_*, referrals/
+referral_tiers/loyalty_points, colony_landmark_distances, nearby_places,
+customer_behavior_analysis, nps_responses, helpdesk_tickets, drip_*,
+booking_refunds, property_tax_assessments, stamp_duty_*, price_history,
+property_valuation_reports, vendor_materials, contractor_bills.
+
+| # | Feature | Status / Blocker |
+|---|---|---|
+| R2-1 | DPDP Act 2023 compliance suite (consent, deletion/access requests, privacy notice) | Missing. `consent_logs` table nahi hai — naya banana hoga. Legal review pehle. |
+| R2-2 | Rent-to-Own (rent credit → down payment) | Missing. Naye columns/tables + agreement generation legal review. |
+| R2-3 | Property insurance marketplace + policies | Tables hain (`insurance_plans/policies`). Provider integration/API + purchase flow spec chahiye. |
+| R2-4 | Construction delay penalty auto-calculator | Tables hain. Penalty rate per agreement data chahiye. |
+| R2-5 | Booking cancellation + auto-refund processor | `booking_refunds` hai. Refund policy (charges %, timeline) owner spec chahiye — money path. |
+| R2-6 | GST ITC tracker + 2A/2B reconciliation | Tables hain. Vendor invoice data quality pehle verify. |
+| R2-7 | Property lawyer marketplace | Tables claimed hain; lawyer onboarding/KYC spec chahiye. |
+| R2-8 | Moving & packing service booking | Vendors/reviews hain; quote/booking flow spec. |
+| R2-9 | Smart home / IoT packages | `iot_*` tables hain; device catalogue + install workflow spec. |
+| R2-10 | Colony visitor management (QR entry, blacklist) | `visitor_logs/sessions` hain; gate workflow spec. |
+| R2-11 | Title/EC due-diligence tracker (auto-fetch + expiry alerts) | Tables hain (`legal_*`, `rera_*`). Govt portal auto-fetch feasibility unverified; manual-entry fallback pehle. |
+| R2-12 | EMI default prediction | `customer_behavior_analysis` + payment history se heuristic score feasible (churn-service pattern). Auto SMS/call = dry-run pehle. |
+| R2-13 | Plot resale secondary marketplace | `resell_*` tables hain. Listing approval + commission split spec. |
+| R2-14 | NRI desk enhancement (timezone, currency, PoA, FEMA, video KYC) | `nri_desk.php` exists (basic). FEMA/legal spec chahiye. |
+| R2-15 | Construction progress photo/geo milestone tracking | Tables hain. Upload workflow + geo capture spec. |
+| R2-16 | Customer health score (composite) | Input tables hain; weights proposed (payment 30/engagement 25/tickets 20/NPS 15/visits 10) — owner confirm. |
+| R2-17 | Channel partner / external referral portal | Referral tables hain; partner KYC/agreement spec. |
+| R2-18 | Fraud detection alerts | `fraud_alerts`/`security_alerts` hain; rule set define karna hai. |
+| R2-19 | Tax automation (capital gains, TDS, Form 16) | Tables hain; read-only calculators pehle, generation baad me. CA review advisable. |
+| R2-20 | Construction-linked disbursement (milestone payments) | Money path — milestone verification + payment release dual-approval spec chahiye. |
+| R2-21 | Post-possession society management | `maintenance_dues` + township_* tables hain; society formation workflow spec. |
+| R2-22 | Land acquisition pipeline tracker | `land_acquisitions/deals` hain; stage UI spec. |
+| R2-23 | Vendor/supplier management portal | Tables hain; PO/delivery workflow spec. |
+| R2-24 | Referral gamification (points/badges/leaderboard) | `loyalty_points`/`referral_tiers` hain; point rules spec. |
+| R2-25 | Market intelligence dashboard | `market_data` NAHI hai; `marketing_analytics` hai. Competitor data source manual entry se shuru hoga. |
+| R2-26 | Automated legal notice generation | Templates claimed hain; PDF generation + dispatch tracking spec; legal review zaroori. |
+| R2-27 | Possession snagging module | `defect_reports`/`possession_*` hain; checklist workflow spec. |
+| R2-28 | Builder/developer onboarding portal | `developers` table NAHI hai (/`projects` hai). Onboarding docs/KYC spec. |
+| R2-29 | Land bank inventory | `land_parcels/purchases` hain; approval tracker (NOC/CLU) spec. |
+| R2-30 | Fractional ownership marketplace | `fraction_shares` NAHI hai — naya schema + legal structure (securities risk) — legal review mandatory. |
+| R2-31 | Smart-contract auto ownership transfer | Tables hain; auto-transfer legal validity + registry process owner/legal decision. |
+| R2-32 | PMAY / govt scheme eligibility checker | Read-only calculator feasible; scheme rules data-time-sensitive — verify before build. |
+| R2-33 | Live construction camera feed | Camera/RTSP infra + privacy; tables hain, hardware owner decision. |
+| R2-34 | Renovation marketplace | Vendors hain; quote workflow spec. |
+| R2-35 | Property tokenization (blockchain) | `tokens` NAHI hai; SEBI/legal risk high — legal review mandatory, low priority. |
+| R2-36 | Green building score calculator | Read-only feasible (colonies/plots data). |
+| R2-37 | Property tax/utility auto-pay | `property_tax_*` hain; payment gateway integration owner decision. |
+| R2-38 | Digital will / succession planning | `nominee_sheet` NAHI hai; legal document validity spec chahiye. |
+| R2-39 | Neighborhood safety/amenity score | `colony_landmark_distances`/`nearby_places` hain; read-only scoring feasible. Data completeness verify first. |
+| R2-40 | Home loan marketplace + eligibility | `loan_*` tables hain; bank/NBFC partner integration + rates data spec. |
+| R2-41 | Rental property management | `leases`/`rental_payments` NAHI hain — naya schema + agreement templates legal review. |
+| R2-42 | Instant AI property valuation | Tables hain (`price_history`, valuations); read-only estimator feasible — label as estimate. |
+| R2-43 | Vastu score + shubh-muhurat calendar | Calculated content; panchang data source decide karna hai (hardcode rules vs library). |
+| R2-44 | Colony community social network | Large build; moderation policy spec chahiye. |
+| R2-45 | Property comparison tool | Read-only, feasible from plots/colonies data. |
+| R2-46 | EMI prepayment savings calculator | Read-only math on existing schedules; feasible. |
+| R2-47 | Customer site-visit slot booking + agent confirm | Admin calendar built (this session); customer slot-pick + agent confirm flow missing. |
+| R2-48 | Lead nurture drip automation wiring | Drip tables hain; trigger wiring + send gating (dry-run default) spec. |
+| R2-49 | Agent/telecaller leaderboard transparency | AgentLeaderboardController exists — verify coverage; enhancement only. |
+| R2-50 | Material price tracker | `material_inventory` hain; daily price entry source spec. |
+| R2-51 | Mutation/khata transfer tracker | Tables hain; municipal portal links + status tracking spec. |
+| R2-52 | Senior-citizen friendly filters | Read-only filters over colonies/landmarks feasible. |
+| R2-53 | RERA complaint helper | Guide + letter generation feasible; tracking tables claimed. |
+| R2-54 | Builder financial health score | Read-only scoring from projects data; `developers` table missing — builder entity decide karna hai. |
+| R2-55 | Construction quality inspection checklist | Tables hain; inspector workflow spec. |
+| R2-56 | Photography/videography booking | Vendors/media hain (`media_gallery` NAHI hai). |
+| R2-57 | Virtual staging (AI furniture) | Needs image-generation provider — creds/cost owner decision. |
+| R2-58 | Total acquisition cost calculator (stamp duty/GST/fees) | `stamp_duty_*` tables hain; state rates data verify karke read-only calculator feasible. |
+
 ## Notes
 
 - Items marked DB-write need explicit owner order per `docs/ai-team/RULES.md`
