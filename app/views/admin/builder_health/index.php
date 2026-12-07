@@ -8,14 +8,16 @@ $segCls = ['Green' => 'success', 'Yellow' => 'warning text-dark', 'Red' => 'dang
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead><tr><th scope="col">Developer</th><th scope="col">Health</th><th scope="col">Projects</th><th scope="col">Completed</th><th scope="col">In progress</th><th scope="col">Delayed</th><th scope="col">Cancelled</th><th scope="col">Avg progress</th><th scope="col">Nearest possession</th></tr></thead>
+            <thead><tr><th scope="col">Developer</th><th scope="col">Contact</th><th scope="col">Register</th><th scope="col">Health</th><th scope="col">Projects</th><th scope="col">Completed</th><th scope="col">In progress</th><th scope="col">Delayed</th><th scope="col">Cancelled</th><th scope="col">Avg progress</th><th scope="col">Nearest possession</th></tr></thead>
             <tbody>
             <?php if (empty($rows)): ?>
-                <tr><td colspan="9" class="text-center text-muted py-4">No projects recorded yet.</td></tr>
+                <tr><td colspan="11" class="text-center text-muted py-4">No projects recorded yet.</td></tr>
             <?php endif; ?>
             <?php foreach ($rows as $r): ?>
                 <tr>
                     <td class="fw-semibold"><?= htmlspecialchars($r['developer_name'] ?? 'Unspecified') ?></td>
+                    <td><small><?= htmlspecialchars($r['developer_contact'] ?? '') ?><?= !empty($r['developer_phone']) ? '<br>' . htmlspecialchars($r['developer_phone']) : '' ?><?= !empty($r['developer_email']) ? '<br>' . htmlspecialchars($r['developer_email']) : '' ?><?= empty($r['developer_contact']) && empty($r['developer_phone']) && empty($r['developer_email']) ? '<span class="text-muted">—</span>' : '' ?></small></td>
+                    <td><?php if (!empty($r['registered_id'])): ?><span class="badge bg-<?= ($r['registered_kyc'] ?? '') === 'verified' ? 'success' : 'warning text-dark' ?>">Registered · KYC <?= htmlspecialchars($r['registered_kyc'] ?? 'pending') ?></span><?php else: ?><span class="badge bg-secondary">Not in register</span><?php endif; ?></td>
                     <td><span class="badge bg-<?= $segCls[$r['segment'] ?? 'Yellow'] ?? 'secondary' ?>"><?= (int)($r['health_score'] ?? 0) ?> · <?= htmlspecialchars($r['segment'] ?? 'Yellow') ?></span></td>
                     <td><?= (int)($r['total'] ?? 0) ?></td>
                     <td><?= (int)($r['completed'] ?? 0) ?> (<?= htmlspecialchars((string)($r['completion_rate'] ?? 0)) ?>%)</td>
