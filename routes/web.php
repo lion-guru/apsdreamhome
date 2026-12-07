@@ -933,6 +933,10 @@ $router->post('/dashboard/settings/update-security', 'Front\\UserController@upda
 // Customer-specific portal pages (route to Front\UserController dedicated handlers and CustomerPassbookController)
 $router->get('/user/bookings',           'Front\\UserController@myBookings');
 $router->get('/user/emi-tracker',        'Front\\UserController@emiTracker');
+$router->get('/user/prepayment-calculator', 'Front\\CustomerCalcController@prepayment');
+$router->get('/user/total-cost-calculator', 'Front\\CustomerCalcController@totalCost');
+$router->get('/user/instant-valuation', 'Front\\CustomerCalcController@valuation');
+$router->get('/user/compare', 'Front\\CustomerCalcController@compare');
 $router->get('/user/payment-history',    'Front\\UserController@paymentHistory');
 $router->get('/user/site-visits',        'Front\\UserController@mySiteVisits');
 $router->post('/user/tickets',           'Front\\UserController@createTicket');
@@ -6022,6 +6026,8 @@ $router->get('/admin/cron-health', 'Admin\\CronHealthController@index');
 $router->post('/admin/cron-health/run', 'Admin\\CronHealthController@run');
 $router->get('/admin/cron-health/status', 'Admin\\CronHealthController@status');
 $router->get('/admin/site-visits/calendar', 'Admin\\SiteVisitCalendarController@index');
+$router->get('/admin/finance/emi-risk', 'Admin\\EmiRiskController@index');
+$router->get('/admin/security/fraud-alerts', 'Admin\\FraudFlagsController@index');
 $router->get('/admin/features/agent-tasks', 'Admin\\NewFeaturesController@agentTasks');
 $router->get('/admin/features/ocr', 'Admin\\NewFeaturesController@ocrCenter');
 $router->get('/admin/features/maintenance', 'Admin\\NewFeaturesController@propertyMaintenance');
