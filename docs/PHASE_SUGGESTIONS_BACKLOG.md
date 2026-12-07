@@ -36,7 +36,7 @@
 | 3 | Customer document upload (locker) | ✅ DONE v1: `/user/document-locker` — customer uploads into existing `user_documents` (type whitelist pan/aadhaar/passport/income/bank/property/other, finfo MIME JPG/PNG/WebP/PDF ≤5MB, random names under storage/app/customer_documents, CSRF, tenant-scoped, status pending for desk verification); own list/download (owner-checked)/delete. Live probe PASS 2026-12-07 (fake-MIME reject, real upload, download, 404 bogus, delete row+file). |
 | 4 | Customer OCR submission | Locker uploads (#3) now land desk-side as pending; OCR extraction on customer submissions still missing (pipeline admin-only today). |
 | 5 | Secure document share links | Token design (expiry, revocation) needs spec. |
-| 6 | Document categorization/tags | Small enhancement after #3. |
+| 6 | Document categorization/tags | ✅ DONE v1: `tags` column on user_documents (migration applied); locker rows carry inline tag editor (own docs only, CSRF, ≤255 chars) + `?tag=` filter. Live probe PASS 2026-12-07 (upload → set tags → filter hit/miss → cleanup). |
 | 7 | Cross-department SLA escalation chain | `crm_sla_*` tables exist; escalation matrix (who at breach+n) needs owner spec. |
 | 8 | CTO/COO/CHRO richer dashboards | Basic inline dashboards exist; richer KPI sets need per-role spec. |
 | 9 | Visual workflow builder UI | `workflow_definitions/steps/instances` exist; drag-drop designer is a large build — needs spec. |

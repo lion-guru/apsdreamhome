@@ -43,17 +43,33 @@ $typeLabels = [
     </div></div>
 
     <h6 class="mt-4 mb-2">My documents</h6>
+    <form method="GET" action="<?= BASE_URL ?>/user/document-locker" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <input type="text" name="tag" class="form-control" maxlength="100" placeholder="Filter by tag…" value="<?= htmlspecialchars((string) ($tag_filter ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Filter</button></div>
+        <?php if (!empty($tag_filter)): ?>
+            <div class="col-md-2"><a class="btn btn-outline-secondary w-100" href="<?= BASE_URL ?>/user/document-locker">Clear</a></div>
+        <?php endif; ?>
+    </form>
     <div class="card border-0 shadow-sm"><div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead><tr><th scope="col">Type</th><th scope="col">File name</th><th scope="col">Uploaded</th><th scope="col">Verification</th><th scope="col">Action</th></tr></thead>
+            <thead><tr><th scope="col">Type</th><th scope="col">File name</th><th scope="col">Tags</th><th scope="col">Uploaded</th><th scope="col">Verification</th><th scope="col">Action</th></tr></thead>
             <tbody>
             <?php if (empty($documents)): ?>
-                <tr><td colspan="5" class="text-center text-muted py-3">No documents uploaded yet.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-3"><?= !empty($tag_filter) ? 'No documents match this tag.' : 'No documents uploaded yet.' ?></td></tr>
             <?php endif; ?>
             <?php foreach ($documents as $d): ?>
                 <tr>
                     <td><?= htmlspecialchars($typeLabels[$d['document_type'] ?? ''] ?? ($d['document_type'] ?? 'Document')) ?></td>
                     <td><?= htmlspecialchars((string) ($d['document_name'] ?? '')) ?></td>
+                    <td>
+                        <form method="POST" action="<?= BASE_URL ?>/user/document-locker/<?= (int) $d['id'] ?>/tags" class="d-flex gap-1">
+                            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                            <input type="text" name="tags" class="form-control form-control-sm" maxlength="255" placeholder="comma, separated, tags" value="<?= htmlspecialchars((string) ($d['tags'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Save</button>
+                        </form>
+                    </td>
                     <td><?= htmlspecialchars((string) ($d['created_at'] ?? '')) ?></td>
                     <td><span class="badge bg-<?= $statusBadge[$d['verification_status'] ?? ''] ?? 'secondary' ?>"><?= htmlspecialchars(ucfirst((string) ($d['verification_status'] ?? 'pending'))) ?></span></td>
                     <td class="text-nowrap">

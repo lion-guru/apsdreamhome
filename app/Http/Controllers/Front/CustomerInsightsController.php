@@ -808,19 +808,49 @@ class CustomerInsightsController extends BaseController
         $this->requireCustomerLogin();
         $tid = (int) TenantContext::getId();
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $tagFilter = mb_substr(trim((string) ($_GET['tag'] ?? '')), 0, 100);
+
+        $where = "user_id = ?{$tidSql}";
+        $params = [(int) $_SESSION['user_id']];
+        if ($tid > 1) {
+            $params[] = $tid;
+        }
+        if ($tagFilter !== '') {
+            $where .= " AND tags LIKE ?";
+            $params[] = '%' . $tagFilter . '%';
+        }
 
         $documents = $this->db->fetchAll(
-            "SELECT id, document_type, document_name, verification_status, created_at
+            "SELECT id, document_type, document_name, tags, verification_status, created_at
              FROM user_documents
-             WHERE user_id = ?{$tidSql}
+             WHERE {$where}
              ORDER BY created_at DESC LIMIT 100",
-            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+            $params
         ) ?: [];
 
         $this->render('user/calc/document_locker', [
             'page_title' => 'My Document Locker',
             'documents' => $documents,
+            'tag_filter' => $tagFilter,
         ]);
+    }
+
+    public function updateDocumentTags($id)
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $tags = mb_substr(trim((string) ($_POST['tags'] ?? '')), 0, 255);
+        $tags = str_replace(['<', '>'], '', $tags);
+
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $this->db->execute(
+            "UPDATE user_documents SET tags = ? WHERE id = ? AND user_id = ?{$tidSql}",
+            array_merge([$tags !== '' ? $tags : null, (int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        $this->setFlash('success', 'Tags updated.');
+        $this->redirect('/user/document-locker');
     }
 
     public function uploadDocument()
