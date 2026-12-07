@@ -57,24 +57,43 @@ class SitemapController extends BaseApiController {
         // Dynamic: colonies/projects from DB
         try {
             $db = Database::getInstance()->getConnection();
-            $stmt = $db->query("SELECT id, slug, updated_at FROM colonies WHERE is_active = 1 ORDER BY name");
+            $tid = 1;
+            try { $tid = (int)\App\Core\Middleware\TenantContext::getId(); } catch (\Throwable $e) { $tid = 1; }
+            $stmt = $db->query("SELECT id, slug, updated_at FROM colonies WHERE is_active = 1 AND tenant_id = " . (int)$tid . " ORDER BY name");
             while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
                 $slug = $row['slug'] ?? 'colony-' . $row['id'];
                 $lastmod = !empty($row['updated_at']) ? date('Y-m-d', strtotime($row['updated_at'])) : '';
                 echo '<url>';
-                echo '<loc>' . htmlspecialchars($base . '/projects/' . $slug) . '</loc>';
+                // Canonical public colony URL is /colony/{slug}; the old
+                // /projects/{slug} form 404s (projects-table slug space).
+                echo '<loc>' . htmlspecialchars($base . '/colony/' . $slug) . '</loc>';
                 echo '<priority>0.7</priority>';
                 echo '<changefreq>weekly</changefreq>';
                 if ($lastmod) echo '<lastmod>' . $lastmod . '</lastmod>';
                 echo '</url>' . "\n";
             }
-            
-            // Dynamic: properties from DB
-            $stmt2 = $db->query("SELECT id, updated_at FROM user_properties WHERE status = 'approved' ORDER BY id DESC LIMIT 200");
+
+            // Dynamic: properties from DB (/properties/{id} reads the
+            // `properties` table — user_properties ids 404 there).
+            $stmt2 = $db->prepare("SELECT id, updated_at FROM properties WHERE status = 'active' AND deleted_at IS NULL AND tenant_id = ? ORDER BY featured DESC, id DESC LIMIT 1000");
+            $stmt2->execute([$tid]);
             while ($row = $stmt2->fetch(\PDO::FETCH_ASSOC)) {
                 $lastmod = $row['updated_at'] ? date('Y-m-d', strtotime($row['updated_at'])) : '';
                 echo '<url>';
                 echo '<loc>' . htmlspecialchars($base . '/properties/' . $row['id']) . '</loc>';
+                echo '<priority>0.6</priority>';
+                echo '<changefreq>weekly</changefreq>';
+                if ($lastmod) echo '<lastmod>' . $lastmod . '</lastmod>';
+                echo '</url>' . "\n";
+            }
+
+            // Dynamic: available plots (/plot/{id} public detail).
+            $stmt3 = $db->prepare("SELECT id, updated_at FROM plots WHERE status = 'available' AND tenant_id = ? ORDER BY id DESC LIMIT 1000");
+            $stmt3->execute([$tid]);
+            while ($row = $stmt3->fetch(\PDO::FETCH_ASSOC)) {
+                $lastmod = !empty($row['updated_at']) ? date('Y-m-d', strtotime($row['updated_at'])) : '';
+                echo '<url>';
+                echo '<loc>' . htmlspecialchars($base . '/plot/' . $row['id']) . '</loc>';
                 echo '<priority>0.6</priority>';
                 echo '<changefreq>weekly</changefreq>';
                 if ($lastmod) echo '<lastmod>' . $lastmod . '</lastmod>';

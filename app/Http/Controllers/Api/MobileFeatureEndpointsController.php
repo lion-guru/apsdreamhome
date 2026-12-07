@@ -2057,8 +2057,26 @@ class MobileFeatureEndpointsController extends BaseController
      */
     public function getEmiReceipt(): void
     {
+        // Receipts carry customer PII (name/phone/amount) behind sequential
+        // ids — every sibling endpoint gates on requireUserId(); this one
+        // didn't, so anyone could enumerate receipts unauthenticated.
+        $userId = $this->requireUserId();
+        $role = $GLOBALS['api_user_role'] ?? null;
+        if ($role === null) {
+            $roleRow = $this->pdo->prepare("SELECT role FROM users WHERE id = ? LIMIT 1");
+            $roleRow->execute([$userId]);
+            $role = $roleRow->fetchColumn() ?: 'customer';
+        }
+
         $installmentId = isset($_GET['installment_id']) ? (int)$_GET['installment_id'] : 0;
         $bookingId = isset($_GET['booking_id']) ? (int)$_GET['booking_id'] : 0;
+
+        $where = "(i.id = ? OR b.id = ?)";
+        $params = [$installmentId, $bookingId];
+        if ($role === 'customer') {
+            $where .= " AND b.customer_id = ?";
+            $params[] = $userId;
+        }
 
         $stmt = $this->pdo->prepare("
             SELECT i.*, b.booking_number AS booking_no, b.customer_id, b.total_amount, p.plot_number, c.name as colony_name,
@@ -2068,10 +2086,10 @@ class MobileFeatureEndpointsController extends BaseController
             JOIN plots p ON b.plot_id = p.id
             JOIN colonies c ON p.colony_id = c.id
             JOIN users u ON b.customer_id = u.id
-            WHERE (i.id = ? OR b.id = ?)
+            WHERE $where
             ORDER BY i.id DESC LIMIT 1
         ");
-        $stmt->execute([$installmentId, $bookingId]);
+        $stmt->execute($params);
         $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$data) {
