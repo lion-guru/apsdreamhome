@@ -240,7 +240,16 @@ class MobilePropertyApiController extends BaseController
             $role = (string)($roleStmt->fetchColumn() ?: '');
             $isStaff = in_array($role, ['admin', 'super_admin', 'ceo', 'director', 'manager'], true);
             $isOwner = (int)($property['created_by'] ?? 0) === $userId;
-            $isAgent = (int)($property['agent_id'] ?? 0) === $userId;
+            // properties.agent_id FKs agents.id, NOT users.id — resolve via
+            // agents.user_id so the assigned agent matches (and a random
+            // low-id user cannot collide with agents.id 1..n).
+            $isAgent = false;
+            $agentId = (int)($property['agent_id'] ?? 0);
+            if ($agentId > 0) {
+                $agentStmt = $this->db->prepare("SELECT id FROM agents WHERE id = ? AND user_id = ? AND tenant_id = ?");
+                $agentStmt->execute([$agentId, $userId, $tid]);
+                $isAgent = (bool)$agentStmt->fetchColumn();
+            }
             if (!$isStaff && !$isOwner && !$isAgent) {
                 http_response_code(403);
                 echo json_encode(['success' => false, 'error' => 'Only the listing owner, its agent, or admin staff can change this status']);

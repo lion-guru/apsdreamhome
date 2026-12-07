@@ -140,18 +140,17 @@ class MobileAgentApiController extends BaseController
                 return $this->jsonError('Unauthorized', 401);
             }
 
-            $tid = $this->tenantId();
-            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
-            $params = $tid > 1 ? [$userId, $tid] : [$userId];
-
+            $tid = (int)$this->tenantId();
             $documents = [];
             try {
+                // Always tenant-scoped (previously tenant 1 listed rows
+                // without the filter — cross-tenant leak by design).
                 $stmt = $this->db->prepare("
                     SELECT * FROM documents
-                    WHERE user_id = ?{$tidSql}
+                    WHERE user_id = ? AND tenant_id = ?
                     ORDER BY uploaded_on DESC
                 ");
-                $stmt->execute($params);
+                $stmt->execute([$userId, $tid]);
                 $documents = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
             } catch (\Throwable $e) {
                 error_log("Agent documents error: " . $e->getMessage());
@@ -159,7 +158,8 @@ class MobileAgentApiController extends BaseController
 
             $this->jsonResponse(['success' => true, 'data' => $documents]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log("Agent documents failed: " . $e->getMessage());
+            $this->jsonError('Server error', 500);
         }
     }
 
@@ -176,6 +176,14 @@ class MobileAgentApiController extends BaseController
             if (!$userId) {
                 return $this->jsonError('Unauthorized', 401);
             }
+            // Agent-portal endpoint: staff roles only (a customer token
+            // must not be able to mint entity_type='agent' documents).
+            $role = (string)($GLOBALS['api_user_role'] ?? '');
+            $roleOk = str_contains($role, 'agent') || str_contains($role, 'associate')
+                || in_array($role, ['admin', 'super_admin', 'ceo', 'director', 'manager'], true);
+            if (!$roleOk) {
+                return $this->jsonError('Forbidden', 403);
+            }
             if (!isset($_FILES['document']) || (($_FILES['document']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE)) {
                 return $this->jsonError('No document file uploaded', 400);
             }
@@ -190,6 +198,9 @@ class MobileAgentApiController extends BaseController
                 return $this->jsonError($validation['error'] ?: 'Invalid file upload', 400);
             }
             $safeName = $validation['sanitized_name'] ?: (\UploadValidator::safeFilename($file['name'] ?? 'document'));
+            // Unguessable stored name (mitigates predictable static URLs
+            // until downloads move behind an authenticated controller).
+            $safeName = preg_replace('/(\.[^.]+)$/', '_' . bin2hex(random_bytes(6)) . '$1', $safeName);
 
             $documentType = \App\Core\Security::sanitize($_POST['document_type'] ?? 'general');
             $allowedDocTypes = ['registry', 'payment_receipt', 'id_proof', 'agreement', 'receipt', 'contract', 'deed', 'general'];
@@ -212,7 +223,7 @@ class MobileAgentApiController extends BaseController
                 "INSERT INTO documents (tenant_id, user_id, entity_type, type, document_type, url, verification_status, uploaded_on)
                  VALUES (?, ?, 'agent', ?, ?, ?, 'pending', NOW())"
             );
-            $stmt->execute([$tid > 0 ? $tid : 1, $userId, $documentType, $documentType, $fileUrl]);
+            $stmt->execute([$tid, $userId, $documentType, $documentType, $fileUrl]);
             $newId = (int)$this->db->lastInsertId();
 
             $this->jsonResponse([
@@ -221,7 +232,8 @@ class MobileAgentApiController extends BaseController
                 'data' => ['id' => $newId, 'url' => $fileUrl, 'document_type' => $documentType],
             ]);
         } catch (\Throwable $e) {
-            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+            error_log("Agent document upload failed: " . $e->getMessage());
+            $this->jsonError('Server error', 500);
         }
     }
 

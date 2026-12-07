@@ -155,20 +155,34 @@ class MobileUserApiController extends BaseController
 
             $uploadDir = 'uploads/documents/' . $userId . '/';
             if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0777, true);
+                mkdir($uploadDir, 0755, true);
             }
 
             $filename = $validation['sanitized_name'] ?: (time() . '_' . basename($file['name']));
+            $filename = preg_replace('/(\.[^.]+)$/', '_' . bin2hex(random_bytes(6)) . '$1', $filename);
             $targetFile = $uploadDir . $filename;
 
             if (move_uploaded_file($file['tmp_name'], $targetFile)) {
                 $fileUrl = '/uploads/documents/' . $userId . '/' . $filename;
                 try {
-                    $lockerService = new \App\Services\DocumentLockerService();
+                    // DocumentLockerService::addDocument() does not exist
+                    // (empty subclass) — every call threw, was swallowed,
+                    // and success was reported for an orphaned file.
+                    // Record into user_documents directly (the table
+                    // getDocuments reads), tenant-scoped; on failure,
+                    // remove the file and report honestly.
                     $title = \App\Core\Security::sanitize($_POST['title'] ?? (ucfirst($documentType) . ' Document'));
-                    $lockerService->addDocument($userId, $title, $documentType, $fileUrl);
+                    $tid = (int)$this->tenantId();
+                    $ins = $this->db->prepare(
+                        "INSERT INTO user_documents (user_id, tenant_id, document_type, document_name, document_path, verification_status) VALUES (?, ?, ?, ?, ?, 'pending')"
+                    );
+                    $ins->execute([$userId, $tid, $documentType, $title, $fileUrl]);
                 } catch (\Throwable $e) {
                     error_log("Failed to record document in locker: " . $e->getMessage());
+                    @unlink($targetFile);
+                    http_response_code(500);
+                    echo json_encode(['success' => false, 'error' => 'Failed to save document']);
+                    return;
                 }
                 echo json_encode(['success' => true, 'message' => 'Document uploaded successfully', 'url' => $fileUrl]);
             } else {
@@ -665,11 +679,19 @@ class MobileUserApiController extends BaseController
 
             $uploadDir = 'uploads/avatars/' . $userId . '/';
             if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0777, true);
+                mkdir($uploadDir, 0755, true);
             }
 
             if (isset($_FILES['avatar'])) {
-                $result = \UploadValidator::validate($_FILES['avatar'], ['types' => 'images', 'max_size' => 10]);
+                // Custom type list excluding SVG (the 'images' preset
+                // allows image/svg+xml — stored same-origin SVG is XSS).
+                $result = \UploadValidator::validate($_FILES['avatar'], [
+                    'types' => [
+                        'mime' => ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+                        'ext'  => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+                    ],
+                    'max_size' => 10,
+                ]);
                 if (!$result['valid']) {
                     http_response_code(400);
                     echo json_encode(['success' => false, 'error' => $result['error']]);
@@ -1565,7 +1587,7 @@ class MobileUserApiController extends BaseController
         $userId = (int)($GLOBALS['api_user_id'] ?? 0);
         if (!$userId) { http_response_code(401); echo json_encode(['success'=>false,'error'=>'Auth required']); return; }
         $input = json_decode(file_get_contents('php://input'), true);
-        $jobId = $input['job_id'] ?? null;
+        $jobId = (int)($input['job_id'] ?? 0);
         $name = \App\Core\Security::sanitize($input['name'] ?? '');
         $email = filter_var($input['email'] ?? '', FILTER_SANITIZE_EMAIL);
         $phone = preg_replace('/[^0-9+\-\s()]/', '', $input['phone'] ?? '');
@@ -1577,6 +1599,13 @@ class MobileUserApiController extends BaseController
         }
         try {
             $tid = (int)$this->tenantId();
+            // Job must exist, be open, and belong to the caller's tenant
+            // (career_id has no FK — unvalidated ids filed junk rows).
+            $jobStmt = $this->db->prepare("SELECT id FROM careers WHERE id = ? AND tenant_id = ? AND status = 'open' LIMIT 1");
+            $jobStmt->execute([$jobId, $tid]);
+            if (!$jobStmt->fetchColumn()) {
+                http_response_code(400); echo json_encode(['success'=>false,'error'=>'Invalid or unavailable job']); return;
+            }
             // career_applications.status enum is pending/reviewing/
             // shortlisted/rejected/hired — 'new' violated it (strict-mode
             // truncation error made every mobile apply fail with 500).
@@ -1584,7 +1613,8 @@ class MobileUserApiController extends BaseController
             $stmt->execute([$jobId, $name, $email, $phone, $coverLetter, $experience, $company, $tid]);
             echo json_encode(['success' => true, 'message' => 'Application submitted successfully']);
         } catch (\Throwable $e) {
-            http_response_code(500); echo json_encode(['success'=>false,'error'=>$e->getMessage()]);
+            error_log("Job application failed: " . $e->getMessage());
+            http_response_code(500); echo json_encode(['success'=>false,'error'=>'Application failed. Please try again.']);
         }
     }
 
