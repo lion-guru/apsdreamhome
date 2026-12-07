@@ -44,6 +44,8 @@
  *        --live - script honors --dry-run: no emails, no deletes)
  *    47. Outbound Autopilot (paced outreach; runner --dry-run forces dry
  *        even if APS_ALLOW_AUTOPILOT_LIVE=1 is set in the environment)
+ *    48. Firebase Block-C Booking Sync (live-only; self-skips without
+ *        databaseURL config; syncing bookings remains owner's --live call)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -168,6 +170,7 @@ if ($statusOnly || $dryRun) {
         echo "   45. SLA Breach Check (overdue pending SLA timers -> breached)" . PHP_EOL;
         echo "   46. Daily Search Alerts (dry-run unless --live)" . PHP_EOL;
         echo "   47. Outbound Autopilot (dry-run unless --live)" . PHP_EOL;
+        echo "   48. Firebase Block-C Booking Sync (live-only)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -849,6 +852,7 @@ try {
 
         $runScriptTask('Daily Search Alerts (dry-run unless --live)', 'daily_alerts_cron.php', 'dry-unless-live');
         $runScriptTask('Outbound Autopilot (dry-run unless --live)', 'cron_autopilot.php', 'dry-unless-live');
+        $runScriptTask('Firebase Block-C Booking Sync', 'firebase_sync_cron.php', 'live-only');
     }
 
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�

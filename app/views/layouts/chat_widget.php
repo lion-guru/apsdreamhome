@@ -639,7 +639,7 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         // EMI / payment
         if (/emi|loan|installment|bhurgta|महीना|किस्त/.test(m)) return 'Humare sales plan me roughly 20% down-payment hota hai, baaki installments 12-60 months mein EMI ke roop se. Exact EMI depends on plot price aur tenure. Dedicated EMI Calculator: <?= BASE_URL ?>/emi-calculator — ya humari team aapko call karegi EMI breakdown ke saath. Call: ' + phone;
         // Pricing
-        if (/price|rate|cost|कितने|कितने में|kitne/.test(m)) return 'Gorakhpur plots ki starting ₹999/sqft se hai (total ₹10 Lakh+ depending on colony aur sized). Townships me price/sqft colony corner hai — live list here: <?= BASE_URL ?>/properties - ya call karein: ' + phone;
+        if (/price|rate|cost|कितने|कितने में|kitne/.test(m)) return 'Gorakhpur plots ki price colony, block aur size par depend karti hai — koi ek starting rate sab listings par lagu nahi hota. Live list yahan: <?= BASE_URL ?>/properties - ya call karein: ' + phone;
         // Visits
         if (/visit|site|dekh|appointment/.test(m)) return 'Site visit 100% free hai — Saturday-Sunday tak. Book karein: ' + phone + ' number ya <?= BASE_URL ?>/schedule-visit. Sunday pe hum free cab pickup arrange karte hain.';
         // Refund / cancellation
@@ -649,23 +649,23 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         // RERA
         if (/rera|certificate|registered|legal/.test(m)) return 'Colony-wise RERA certificate available on request. Aap up-rera.in pe verify kar sakte ho ya hamare legal desk se contact karein: ' + legal;
         // Colonies
-        if (/colony|plot|property|project|sast/.test(m)) return 'Currently live colonies: Suryoday Colony (Gorakhpur), Raghunath Nagri (Motiram Road), Braj Radha Nagri, Budha City Kushinagar, Lakeview Residency, Motiram Township. Price/availability: <?= BASE_URL ?>/properties ya call ' + phone;
+        if (/colony|plot|property|project|sast/.test(m)) return 'Gorakhpur region me humari colonies/projects hain — live list aur availability yahan: <?= BASE_URL ?>/properties ya call ' + phone;
         // Booking
-        if (/book|book\s|token/.test(m)) return 'Plot booking: 1) Visit site, 2) Choose plot, 3) Token (₹11,000) deposit karo, 4) 7-day hold milega, 5) Agreement to sell + balance payment. Booking start: <?= BASE_URL ?>/plots ya call ' + phone;
+        if (/book|book\s|token/.test(m)) return 'Plot booking: 1) Visit site, 2) Choose plot, 3) Token deposit karo (amount booking page par dikhta hai), 4) Hold period agreement me mention hoga, 5) Agreement to sell + balance payment. Booking start: <?= BASE_URL ?>/plots ya call ' + phone;
         // EMI
         if (/how|kaise|kaj /.test(m) || /emi/.test(m)) return 'EMI = (Plot price − 20% down payment) ÷ months. Max 60-month plan typical hai. Numbers personally calculate kijiye EMI calculator pe: <?= BASE_URL ?>/emi-calculator ya team se confirmation lijiye ' + phone;
         // Greeting
         if (/hi|hello|namaste|hii|hey/.test(m)) return 'Namaste! Mein APS Dream Home ka AI assistant hoon. Main aapki plot buying me help kar sakta hoon. Aapka budget? Kaunsi colony dekhna chahoge?';
         // Loan / bank
-        if (/loan|bank|finance|pre.?approved/.test(m)) return 'Bank loan arrange karne ke liye hum ICICI/HDFC/SBI se pre-approved loan arrange karte hain — 100% online process. Documents: PAN, Aadhaar, income proof, booking agreement. Call legal desk: ' + legal + ' ya sales: ' + phone;
+        if (/loan|bank|finance|pre.?approved/.test(m)) return 'Bank loan ke liye hum documentation me madad karte hain — eligibility, rates aur approval bank par depend karte hain, koi pre-approval guarantee nahi di ja sakti. Documents: PAN, Aadhaar, income proof, booking agreement. Call legal desk: ' + legal + ' ya sales: ' + phone;
         // Documents
         if (/document|paperwork|parcha|khatauni|papers/.test(m)) return 'Booking documents: PAN, Aadhaar, latest photo, address proof, khatauni/143 mutation copies, bank statement 6 months. Registry pe: sale deed, stamp paper, witnesses (2), photo ID. Full list: ' + BASE_URL + '/admin/documents ya call ' + phone;
         // Possession / mutation
         if (/possess|mutation|dakhil|khaarij|handover/.test(m)) return 'Possession handover after final payment + registry. Mutation (dakhil-kharij) at Tehsil takes 15-30 days. NOC + possession letter issued. Registry completion timeline: 45-90 days from booking, subject to stamp duty payment.';
         // NRI
-        if (/nri|overseas|abroad|foreign/.test(m)) return 'NRI buyers welcome — property can be booked online with 20% token + PAN/Aadhaar + passport copy. Forex payment accepted via SWIFT. Free site visit cab. Dedicated NRI support: ' + phone + ' (WhatsApp preferred).';
+        if (/nri|overseas|abroad|foreign/.test(m)) return 'NRI buyers welcome — property online book kar sakte hain, PAN/Aadhaar + passport copy se KYC hota hai. Payment options ke liye team se confirm karein. Dedicated NRI support: ' + phone + ' (WhatsApp preferred).';
         // Amenities
-        if (/amenit|park|school|hospital|club|garden/.test(m)) return 'Our colonies feature: gated entry, 24/7 security, paved roads, underground drainage, water supply, electricity, street lighting, parks, school proximity, hospital access. Specific colony amenities: ' + BASE_URL + '/properties. Call ' + phone + ' for a walkthrough.';
+        if (/amenit|park|school|hospital|club|garden/.test(m)) return 'Colony-wise amenities alag hoti hain — specific colony ki facilities properties page par dekhein: ' + BASE_URL + '/properties. Call ' + phone + ' for a walkthrough.';
         // Token refund specific
         if (/token refund|refund token/.test(m)) return 'Token amount is NON-refundable per terms (see booking receipt footer). In case of unavoidable cancellation, apply to admin via /admin/payments with booking ID. Decision within 7 working days.';
         // Contact

@@ -20,7 +20,9 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php
-        $tenantTitleName = class_exists('\App\Core\Middleware\TenantContext') ? \App\Core\Middleware\TenantContext::getName() : 'APS Dream Home';
+        $tenantTitleName = '';
+        if (class_exists('\App\Core\Middleware\TenantContext')) { try { $tenantTitleName = (string)\App\Core\Middleware\TenantContext::getName(); } catch (\Throwable $e) { $tenantTitleName = ''; } }
+        if ($tenantTitleName === '') { $tenantTitleName = trim((string)($GLOBALS['_site_settings_cache']['brand_name'] ?? '')) ?: 'APS Dream Home'; }
         echo $page_title ?? ($tenantTitleName . ' - Admin');
     ?></title>
     <link rel="icon" type="image/jpeg" href="<?= htmlspecialchars($faviconHref) ?>">
