@@ -140,13 +140,52 @@ class _CRMPageState extends ConsumerState<CRMPage>
 
   Future<void> _moveLead(int leadId, String newStage) async {
     final ok = await _crm.moveLeadToStage(leadId, newStage);
+    if (!mounted) return;
     if (ok) {
       _loadData();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lead moved to ${newStage.replaceAll('_', ' ').toUpperCase()}'), backgroundColor: AppTheme.successColor),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lead moved to ${newStage.replaceAll('_', ' ').toUpperCase()}'), backgroundColor: AppTheme.successColor),
+      );
+    } else {
+      // Previously silent: the swiped card vanished with no sign the move
+      // actually failed. Surface it so the admin can retry.
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not move this lead. Please retry.'), backgroundColor: AppTheme.errorColor),
+      );
+      _loadData();
+    }
+  }
+
+  /// The loaded pipeline's lost-stage slug ('lost' or 'closed_lost'
+  /// depending on how crm_pipeline_stages is seeded) — resolved at
+  /// runtime so Mark Lost always lands in a real board column.
+  String? get _lostStageSlug {
+    for (final s in _stages) {
+      if (s.status.toLowerCase().contains('lost')) return s.status;
+    }
+    return null;
+  }
+
+  Future<void> _confirmMarkLost(CRMLead lead) async {
+    final slug = _lostStageSlug;
+    if (slug == null) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Mark lead as lost?'),
+        content: Text('${lead.name} will move to the Lost stage. You can move it back any time with the stage swipe or edit form.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
+            child: const Text('Mark Lost'),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      _moveLead(lead.id, slug);
     }
   }
 
@@ -483,9 +522,55 @@ class _CRMPageState extends ConsumerState<CRMPage>
                     Text(lead.assignedToName!, style: const TextStyle(fontSize: 10, color: Colors.grey)),
                 ],
               ),
+              // Quick actions (same intents as the detail sheet):
+              // call/message without opening the lead, and Mark Lost.
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  if ((lead.phone ?? '').trim().isNotEmpty) ...[
+                    _quickAction(Icons.call, 'Call', Colors.green, () {
+                      launchUrl(Uri(scheme: 'tel', path: lead.phone));
+                    }),
+                    const SizedBox(width: 6),
+                    _quickAction(Icons.sms, 'SMS', Colors.blue, () {
+                      launchUrl(Uri(scheme: 'sms', path: lead.phone));
+                    }),
+                    const SizedBox(width: 6),
+                    _quickAction(Icons.chat, 'WhatsApp', Colors.teal, () {
+                      final digits = lead.phone!.replaceAll(RegExp(r'[^0-9]'), '');
+                      if (digits.isNotEmpty) {
+                        final waNumber = digits.length == 10 ? '91$digits' : digits;
+                        launchUrl(Uri.parse('https://wa.me/$waNumber'));
+                      }
+                    }),
+                    const SizedBox(width: 6),
+                  ],
+                  const Spacer(),
+                  if (_lostStageSlug != null &&
+                      currentStage.toLowerCase() != _lostStageSlug!.toLowerCase())
+                    _quickAction(Icons.cancel_outlined, 'Mark Lost', Colors.red.shade600,
+                        () => _confirmMarkLost(lead)),
+                ],
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _quickAction(IconData icon, String label, Color color, VoidCallback onTap) {
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 14),
+      label: Text(label, style: const TextStyle(fontSize: 11)),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: color,
+        side: BorderSide(color: color.withValues(alpha: 0.5)),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }
