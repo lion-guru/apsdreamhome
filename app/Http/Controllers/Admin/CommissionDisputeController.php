@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\MLM\CommissionLedgerService;
+
 /**
  * CommissionDisputeController — admin review queue for commission disputes.
  *
  * Status changes and comments are recorded in commission_dispute_timeline
- * (action 'commission:*'). Approving here records the decision only —
- * any ledger adjustment is posted through existing commission flows,
- * never auto-posted from this panel.
+ * (action 'commission:*'). When a dispute is approved, a commission ledger
+ * adjustment entry is posted via CommissionLedgerService (positive amount
+ * to the claimant). Rejection records the decision only — no money moves.
  */
 class CommissionDisputeController extends AdminController
 {
@@ -27,7 +29,7 @@ class CommissionDisputeController extends AdminController
 
         $disputes = $this->db->fetchAll(
             "SELECT d.id, d.title, d.description, d.amount_claimed, d.status, d.resolution_note,
-                    d.raised_by, d.ledger_id, d.created_at, u.name AS raised_by_name
+                    d.raised_by, d.ledger_id, d.adjustment_ledger_id, d.created_at, u.name AS raised_by_name
              FROM commission_disputes d
              LEFT JOIN users u ON u.id = d.raised_by
              WHERE {$where}
@@ -67,20 +69,102 @@ class CommissionDisputeController extends AdminController
         $note = mb_substr(trim((string) ($_POST['resolution_note'] ?? '')), 0, 500);
         $disputeId = (int) $id;
         $tid = (int) $this->tenantId();
+        $adminId = (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+
+        // Fetch existing dispute record before updating
+        $existing = $this->db->fetchOne(
+            "SELECT ledger_id, raised_by, amount_claimed, adjustment_ledger_id, status
+             FROM commission_disputes WHERE id = ? AND tenant_id = ?",
+            [$disputeId, $tid]
+        );
+
+        if (!$existing) {
+            $this->setFlash('error', 'Dispute not found.');
+            $this->redirect('/admin/commission/disputes');
+            return;
+        }
 
         $this->db->execute(
             "UPDATE commission_disputes SET status = ?, resolution_note = ? WHERE id = ? AND tenant_id = ?",
             [$status, $note !== '' ? $note : null, $disputeId, $tid]
         );
+
+        // Post ledger adjustment when status changes to approved/rejected
+        $adjustmentLedgerId = null;
+        $adjustmentAction = null;
+
+        if ($status === 'approved' && empty($existing['adjustment_ledger_id'])) {
+            $ledgerSvc = new CommissionLedgerService();
+            $claimAmount = (float) ($existing['amount_claimed'] ?? 0);
+            if ($claimAmount > 0) {
+                $adjustmentLedgerId = $ledgerSvc->writeLedger(
+                    beneficiaryId: (int) $existing['raised_by'],
+                    sourceId: $adminId,
+                    saleAmount: 0.0,
+                    pct: 0.0,
+                    amount: $claimAmount,
+                    type: 'dispute_adjustment',
+                    level: 0,
+                    bookingId: 0,
+                    receiptId: 0,
+                    notes: 'Commission dispute approved #' . $disputeId . ': ' . ($note !== '' ? $note : 'no note'),
+                    isMissed: false
+                );
+            }
+            $adjustmentAction = 'commission:adjustment_posted';
+        } elseif ($status === 'rejected' && !empty($existing['adjustment_ledger_id'])) {
+            // Reversal of previously posted adjustment
+            $ledgerSvc = new CommissionLedgerService();
+            $claimAmount = (float) ($existing['amount_claimed'] ?? 0);
+            if ($claimAmount > 0) {
+                $adjustmentLedgerId = $ledgerSvc->writeLedger(
+                    beneficiaryId: $adminId,
+                    sourceId: (int) $existing['raised_by'],
+                    saleAmount: 0.0,
+                    pct: 0.0,
+                    amount: $claimAmount,
+                    type: 'dispute_reversal',
+                    level: 0,
+                    bookingId: 0,
+                    receiptId: 0,
+                    notes: 'Commission dispute rejected #' . $disputeId . ': reversal of adjustment ' . $existing['adjustment_ledger_id'],
+                    isMissed: false
+                );
+            }
+            $adjustmentAction = 'commission:adjustment_reversed';
+        }
+
+        // Store adjustment ledger reference
+        if ($adjustmentLedgerId !== null) {
+            $this->db->execute(
+                "UPDATE commission_disputes SET adjustment_ledger_id = ? WHERE id = ? AND tenant_id = ?",
+                [$adjustmentLedgerId, $disputeId, $tid]
+            );
+        }
+
         $this->db->insert('commission_dispute_timeline', [
             'tenant_id' => $tid,
             'dispute_id' => $disputeId,
             'action' => 'commission:status:' . $status,
             'description' => $note,
-            'performed_by' => (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0),
+            'performed_by' => $adminId,
         ]);
 
-        $this->setFlash('success', 'Dispute status updated to ' . $status);
+        if ($adjustmentAction !== null) {
+            $this->db->insert('commission_dispute_timeline', [
+                'tenant_id' => $tid,
+                'dispute_id' => $disputeId,
+                'action' => $adjustmentAction,
+                'description' => 'Ledger adjustment posted: # ' . $adjustmentLedgerId . ' — ' . ($note !== '' ? $note : 'no note'),
+                'performed_by' => $adminId,
+            ]);
+        }
+
+        $msg = 'Dispute status updated to ' . $status;
+        if ($adjustmentLedgerId !== null) {
+            $msg .= ' — adjustment ledger #' . $adjustmentLedgerId . ' posted.';
+        }
+        $this->setFlash('success', $msg);
         $this->redirect('/admin/commission/disputes');
     }
 

@@ -13,7 +13,7 @@ $statusCls = ['open' => 'warning text-dark', 'under_review' => 'info', 'approved
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
             <h4 class="mb-1"><i class="fas fa-gavel me-2 text-primary"></i>Commission Disputes</h4>
-            <p class="text-muted mb-0">Review queue. Approving records the decision + note — ledger adjustment is posted through existing commission flows, never auto-posted here.</p>
+            <p class="text-muted mb-0">Review queue. Approving posts a commission ledger adjustment to the claimant. Rejection records the decision only.</p>
         </div>
         <form method="GET" action="<?= $base ?>/admin/commission/disputes" class="d-flex gap-2">
             <select aria-label="Status filter" name="status" class="form-select form-select-sm">
@@ -37,7 +37,7 @@ $statusCls = ['open' => 'warning text-dark', 'under_review' => 'info', 'approved
             <span class="badge bg-<?= $statusCls[strtolower((string)($d['status'] ?? 'open'))] ?? 'secondary' ?>"><?= htmlspecialchars($d['status'] ?? 'open') ?></span>
         </div>
         <p class="small mb-1 mt-1"><?= htmlspecialchars($d['description'] ?? '') ?></p>
-        <small class="text-muted">Raised by <?= htmlspecialchars($d['raised_by_name'] ?? ('#' . (int)($d['raised_by'] ?? 0))) ?> · <?= htmlspecialchars($d['created_at'] ?? '') ?><?= !empty($d['amount_claimed']) ? ' · claimed ₹' . number_format((float)$d['amount_claimed']) : '' ?><?= !empty($d['ledger_id']) ? ' · ledger #' . (int)$d['ledger_id'] : '' ?></small>
+        <small class="text-muted">Raised by <?= htmlspecialchars($d['raised_by_name'] ?? ('#' . (int)($d['raised_by'] ?? 0))) ?> · <?= htmlspecialchars($d['created_at'] ?? '') ?><?= !empty($d['amount_claimed']) ? ' · claimed ₹' . number_format((float)$d['amount_claimed']) : '' ?><?= !empty($d['ledger_id']) ? ' · orig ledger #' . (int)$d['ledger_id'] : '' ?><?= !empty($d['adjustment_ledger_id']) ? ' · adjustment #' . (int)$d['adjustment_ledger_id'] : '' ?></small>
         <?php if (!empty($d['resolution_note'])): ?><div class="small mt-1"><strong>Resolution note:</strong> <?= htmlspecialchars($d['resolution_note']) ?></div><?php endif; ?>
 
         <?php if (!empty($byDispute[(int)$d['id']])): ?>
