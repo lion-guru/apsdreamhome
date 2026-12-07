@@ -27,22 +27,24 @@
         <div class="col-md-3">
             <div class="card aps-cp-card h-100">
                 <div class="card-body text-center">
-                    <div class="fs-2 <?= $cron_status['daily_task'] ? 'text-success' : 'text-warning' ?>">
+                    <div class="fs-2 <?= $cron_status['daily_task'] && !($cron_status['daily_stale'] ?? false) ? 'text-success' : 'text-warning' ?>">
                         <i class="fas fa-sun"></i>
                     </div>
                     <div class="fw-semibold mt-1">Daily Cron</div>
-                    <div class="small text-muted"><?= $cron_status['last_daily_run'] ? 'Last: ' . $cron_status['last_daily_run'] : 'Never run' ?></div>
+                    <div class="small text-muted"><?= $cron_status['last_daily_run'] ? 'Last: ' . htmlspecialchars($cron_status['last_daily_run']) : 'Never run' ?></div>
+                    <?php if (!empty($cron_status['daily_stale'])): ?><div><small class="text-danger fw-semibold">Overdue — daily scheduler may not be firing</small></div><?php endif; ?>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="card aps-cp-card h-100">
                 <div class="card-body text-center">
-                    <div class="fs-2 <?= $cron_status['monthly_task'] ? 'text-success' : 'text-warning' ?>">
+                    <div class="fs-2 <?= $cron_status['monthly_task'] && !($cron_status['monthly_stale'] ?? false) ? 'text-success' : 'text-warning' ?>">
                         <i class="fas fa-calendar-alt"></i>
                     </div>
                     <div class="fw-semibold mt-1">Monthly Cron</div>
-                    <div class="small text-muted"><?= $cron_status['last_monthly_run'] ? 'Last: ' . $cron_status['last_monthly_run'] : 'Never run' ?></div>
+                    <div class="small text-muted"><?= $cron_status['last_monthly_run'] ? 'Last: ' . htmlspecialchars($cron_status['last_monthly_run']) : 'Never run' ?></div>
+                    <?php if (!empty($cron_status['monthly_stale'])): ?><div><small class="text-danger fw-semibold">Overdue — monthly scheduler may not be firing</small></div><?php endif; ?>
                 </div>
             </div>
         </div>

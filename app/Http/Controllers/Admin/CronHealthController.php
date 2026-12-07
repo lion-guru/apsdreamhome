@@ -7,25 +7,7 @@ class CronHealthController extends AdminController
 {
     public function index()
     {
-        $logFile = STORAGE_PATH . '/logs/master_cron.log';
-        $entries = [];
-
-        if (file_exists($logFile)) {
-            $lines = file($logFile);
-            $lines = array_reverse($lines); // newest first
-            foreach (array_slice($lines, 0, 50) as $line) {
-                if (trim($line)) {
-                    $parts = explode(' | ', $line, 4);
-                    if (count($parts) >= 4) {
-                        $entries[] = [
-                            'timestamp' => $parts[0],
-                            'mode' => $parts[1],
-                            'data' => json_decode($parts[3], true) ?: [],
-                        ];
-                    }
-                }
-            }
-        }
+        $entries = $this->parseCronLogEntries(50);
 
         // Check if cron is running (last run time)
         $lastRun = null;
@@ -71,25 +53,7 @@ class CronHealthController extends AdminController
     {
         $this->requireAdmin();
 
-        $logFile = STORAGE_PATH . '/logs/master_cron.log';
-        $entries = [];
-
-        if (file_exists($logFile)) {
-            $lines = file($logFile);
-            $lines = array_reverse($lines);
-            foreach (array_slice($lines, 0, 10) as $line) {
-                if (trim($line)) {
-                    $parts = explode(' | ', $line, 4);
-                    if (count($parts) >= 4) {
-                        $entries[] = [
-                            'timestamp' => $parts[0],
-                            'mode' => $parts[1],
-                            'data' => json_decode($parts[3], true) ?: [],
-                        ];
-                    }
-                }
-            }
-        }
+        $entries = $this->parseCronLogEntries(10);
 
         header('Content-Type: application/json');
         echo json_encode([
@@ -101,40 +65,80 @@ class CronHealthController extends AdminController
         exit;
     }
 
+    /**
+     * Parse master_cron.log newest-first. Current runner format:
+     * "Y-m-d H:i:s | MODE | {json}" (3 segments); legacy 4-segment lines
+     * are tolerated by taking the last segment as the JSON payload.
+     *
+     * @return array<int, array{timestamp: string, mode: string, data: array}>
+     */
+    private function parseCronLogEntries(int $limit): array
+    {
+        $logFile = STORAGE_PATH . '/logs/master_cron.log';
+        if (!file_exists($logFile)) {
+            return [];
+        }
+        $lines = array_reverse(file($logFile) ?: []);
+        $entries = [];
+        foreach (array_slice($lines, 0, $limit) as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            $parts = explode(' | ', $line, 4);
+            if (count($parts) < 3) {
+                continue;
+            }
+            $data = json_decode((string) end($parts), true);
+            $mode = strtoupper($parts[1]);
+            if ($mode === '' && is_array($data) && isset($data['mode'])) {
+                $mode = strtoupper((string) $data['mode']);
+            }
+            $entries[] = [
+                'timestamp' => $parts[0],
+                'mode' => $mode,
+                'data' => is_array($data) ? $data : [],
+            ];
+        }
+        return $entries;
+    }
+
     private function checkCronStatus(): array
     {
         $status = [
             'daily_task' => false,
             'monthly_task' => false,
+            'daily_stale' => false,
+            'monthly_stale' => false,
             'last_daily_run' => null,
             'last_monthly_run' => null,
             'log_file_exists' => file_exists(STORAGE_PATH . '/logs/master_cron.log'),
             'log_file_writable' => is_writable(dirname(STORAGE_PATH . '/logs/master_cron.log')),
         ];
 
-        $logFile = STORAGE_PATH . '/logs/master_cron.log';
-        if (file_exists($logFile)) {
-            $lines = file($logFile);
-            $lines = array_reverse($lines);
-            foreach ($lines as $line) {
-                if (trim($line)) {
-                    $parts = explode(' | ', $line, 4);
-                    if (count($parts) >= 4) {
-                        $data = json_decode($parts[3], true);
-                        if ($data && isset($data['mode'])) {
-                            if ($data['mode'] === 'DAILY' && !$status['last_daily_run']) {
-                                $status['last_daily_run'] = $parts[0];
-                                $status['daily_task'] = true;
-                            }
-                            if ($data['mode'] === 'MONTHLY' && !$status['last_monthly_run']) {
-                                $status['last_monthly_run'] = $parts[0];
-                                $status['monthly_task'] = true;
-                            }
-                        }
-                        if ($status['last_daily_run'] && $status['last_monthly_run']) break;
-                    }
-                }
+        foreach ($this->parseCronLogEntries(500) as $entry) {
+            if ($entry['mode'] === 'DAILY' && !$status['last_daily_run']) {
+                $status['last_daily_run'] = $entry['timestamp'];
+                $status['daily_task'] = true;
             }
+            if ($entry['mode'] === 'MONTHLY' && !$status['last_monthly_run']) {
+                $status['last_monthly_run'] = $entry['timestamp'];
+                $status['monthly_task'] = true;
+            }
+            if ($status['last_daily_run'] && $status['last_monthly_run']) {
+                break;
+            }
+        }
+
+        // Stale = scheduler has demonstrably not fired (conservative
+        // thresholds: daily runs every day, monthly within any month).
+        if ($status['last_daily_run']) {
+            $ts = strtotime((string) $status['last_daily_run']);
+            $status['daily_stale'] = $ts !== false && $ts < time() - 36 * 3600;
+        }
+        if ($status['last_monthly_run']) {
+            $ts = strtotime((string) $status['last_monthly_run']);
+            $status['monthly_stale'] = $ts !== false && $ts < time() - 40 * 86400;
         }
 
         return $status;
