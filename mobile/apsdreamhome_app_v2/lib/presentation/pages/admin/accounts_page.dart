@@ -19,7 +19,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
   @override
   void initState() {
     super.initState();
-    _tabCtrl = TabController(length: 4, vsync: this);
+    _tabCtrl = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -139,7 +139,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                 final s = data['stats'] as Map<String, dynamic>? ?? {};
 
                 return DefaultTabController(
-                  length: 4,
+                  length: 3,
                   child: Column(
                     children: [
                       TabBar(
@@ -150,7 +150,6 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                             text:
                                 'EMI Schedule (${s['active_emi_count'] ?? 0})',
                           ),
-                          const Tab(text: 'Vendors'),
                           const Tab(text: 'Overview'),
                         ],
                       ),
@@ -160,7 +159,6 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
                           children: [
                             _buildCollections(collections),
                             _buildEMISchedule(emiSchedule),
-                            _buildVendors(data),
                             _buildOverview(s),
                           ],
                         ),
@@ -342,28 +340,6 @@ class _AccountsPageState extends ConsumerState<AccountsPage>
           ),
         );
       },
-    );
-  }
-
-  Widget _buildVendors(Map<String, dynamic> data) {
-    final totalVendors = data['stats']?['total_vendors'] ?? 0;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.store, size: 64, color: Colors.grey),
-          const SizedBox(height: 16),
-          Text(
-            'Total Vendors: $totalVendors',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Vendor management available on web portal',
-            style: TextStyle(color: Colors.grey),
-          ),
-        ],
-      ),
     );
   }
 

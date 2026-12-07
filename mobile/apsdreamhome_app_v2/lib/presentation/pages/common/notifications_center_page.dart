@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/services/deep_link_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+
+bool _isReadVal(dynamic v) => v == true || v == 1 || v == '1' || v == 'true';
 
 enum NotificationFilter { all, unread, read }
 
@@ -41,15 +46,30 @@ class _NotificationsCenterPageState
       final data = response['data'];
       if (!mounted) return;
       setState(() {
-        if (data is List) {
-          _notifications = data
-              .map((e) => Map<String, dynamic>.from(e as Map))
-              .toList();
-        } else if (data is Map) {
-          _notifications = (data['notifications'] as List<dynamic>? ?? [])
-              .map((e) => Map<String, dynamic>.from(e as Map))
-              .toList();
-        }
+        final rawList = data is List
+            ? data
+            : data is Map
+                ? (data['notifications'] as List<dynamic>? ?? [])
+                : const [];
+        _notifications = rawList.map((e) {
+          final row = Map<String, dynamic>.from(e as Map);
+          // template_data (JSON payload) may carry action_url/entity ids
+          // the producers wrote — merge without overriding core fields.
+          final td = row['template_data'];
+          if (td is String && td.isNotEmpty) {
+            try {
+              final decoded = jsonDecode(td);
+              if (decoded is Map<String, dynamic>) {
+                for (final entry in decoded.entries) {
+                  row.putIfAbsent(entry.key, () => entry.value);
+                }
+              }
+            } catch (_) {
+              // Malformed payload: ignore, core fields still render.
+            }
+          }
+          return row;
+        }).toList();
         _isLoading = false;
       });
     } catch (e) {
@@ -64,20 +84,121 @@ class _NotificationsCenterPageState
   List<Map<String, dynamic>> get _filteredNotifications {
     switch (_filter) {
       case NotificationFilter.unread:
-        return _notifications
-            .where((n) => !(n['is_read'] as bool? ?? false))
-            .toList();
+        return _notifications.where((n) => !_isReadVal(n['is_read'])).toList();
       case NotificationFilter.read:
-        return _notifications
-            .where((n) => n['is_read'] as bool? ?? false)
-            .toList();
+        return _notifications.where((n) => _isReadVal(n['is_read'])).toList();
       case NotificationFilter.all:
         return _notifications;
     }
   }
 
   int get _unreadCount =>
-      _notifications.where((n) => !(n['is_read'] as bool? ?? false)).length;
+      _notifications.where((n) => !_isReadVal(n['is_read'])).length;
+
+  /// Tap behavior: mark read, then navigate by type — mirroring the FCM
+  /// push handler's switch (kept page-local to avoid coupling to the
+  /// service's navigator-key flow). Entity id comes from related_id /
+  /// template_data / action_url, NEVER the notification row id.
+  /// action_url from producers is a web path; only allowlisted mappings
+  /// are followed, everything else stays (mark-read only).
+  void _handleNotificationTap(Map<String, dynamic> n) {
+    final id = int.tryParse('${n['id'] ?? ''}') ?? 0;
+    if (id > 0 && !_isReadVal(n['is_read'])) {
+      _markAsRead(id);
+    }
+    final type = (n['type'] ?? '').toString();
+    final entityId = (n['related_id'] ?? n['entity_id'] ?? n['property_id'] ?? '').toString();
+    final route = _resolveNotificationRoute(type, entityId, n);
+    if (route != null && route != '/notifications-center' && mounted) {
+      context.push(route);
+    }
+  }
+
+  String? _resolveNotificationRoute(
+      String type, String entityId, Map<String, dynamic> n) {
+    switch (type) {
+      case 'booking':
+      case 'booking_approved':
+      case 'booking_confirmation':
+      case 'booking_confirmed':
+      case 'booking_payment':
+        return '/my-bookings';
+      case 'commission':
+      case 'commission_earned':
+      case 'commission_credit':
+        return '/associate/commission';
+      case 'lead':
+      case 'lead_assigned':
+      case 'lead_assignment':
+      case 'lead_update':
+        return '/agent/leads';
+      case 'payment':
+      case 'payment_received':
+      case 'payment_success':
+      case 'payment_update':
+        return '/payment-history';
+      case 'emi':
+      case 'emi_due':
+      case 'emi_overdue':
+      case 'emi_reminder':
+        return '/emi-schedule';
+      case 'new_plot_available':
+        return '/properties';
+      case 'rank_upgraded':
+      case 'rank_promotion':
+        return '/associate/dashboard';
+      case 'property':
+      case 'price_drop':
+      case 'property_alert':
+        return entityId.isNotEmpty ? '/property-detail/$entityId' : '/properties';
+      case 'kyc':
+      case 'kyc_update':
+      case 'kyc_approved':
+      case 'kyc_rejected':
+        return '/kyc-status';
+      case 'payout':
+      case 'payout_processed':
+      case 'payout_initiated':
+      case 'payout_completed':
+        return '/associate/payout';
+      case 'team':
+      case 'team_update':
+      case 'team_member_added':
+        return '/associate/team';
+      case 'document':
+      case 'document_verified':
+      case 'document_ready':
+      case 'document_signed':
+        return '/documents';
+      case 'support':
+      case 'ticket':
+      case 'ticket_update':
+        return '/support-tickets';
+      case 'welcome':
+      case 'registration_welcome':
+        return '/welcome';
+      case 'security_alert':
+        return '/settings';
+      default:
+        // Validated action_url only (deep-link parser accepts
+        // apsdreamhome:// and trusted https hosts), plus a small
+        // allowlist for producer web paths. Never push raw strings.
+        final actionUrl = (n['action_url']?.toString() ?? '').trim();
+        if (actionUrl.isEmpty) return null;
+        final mapped = DeepLinkService.parseRoute(actionUrl);
+        if (mapped != null) return mapped;
+        final trailing = RegExp(r'/(\d+)$').firstMatch(actionUrl)?.group(1);
+        if (actionUrl.contains('/bookings/') || actionUrl.contains('/booking/')) {
+          return '/my-bookings';
+        }
+        if (actionUrl.contains('/properties/') && trailing != null) {
+          return '/property-detail/$trailing';
+        }
+        if (actionUrl.contains('/leads/')) return '/agent/leads';
+        if (actionUrl.contains('/emi-schedule')) return '/emi-schedule';
+        return null;
+    }
+  }
 
   Future<void> _markAsRead(int id) async {
     try {
@@ -216,9 +337,8 @@ class _NotificationsCenterPageState
                       itemCount: _filteredNotifications.length,
                       itemBuilder: (context, index) {
                         final notification = _filteredNotifications[index];
-                        final id = notification['id'] as int? ?? 0;
-                        final isRead =
-                            notification['is_read'] as bool? ?? false;
+                        final id = int.tryParse('${notification['id'] ?? ''}') ?? 0;
+                        final isRead = _isReadVal(notification['is_read']);
                         final isSelected = _selectedIds.contains(id);
                         return _buildNotificationCard(
                           notification: notification,
@@ -228,7 +348,7 @@ class _NotificationsCenterPageState
                             if (_isSelectionMode) {
                               _toggleSelection(id);
                             } else {
-                              _markAsRead(id);
+                              _handleNotificationTap(notification);
                             }
                           },
                           onLongPress: () {

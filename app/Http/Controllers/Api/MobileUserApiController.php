@@ -1392,15 +1392,49 @@ class MobileUserApiController extends BaseController
         $stmt->execute([$userId]);
         $data['recent_activities'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        // App dashboard shape: bookings{active,total_value,total_paid,pending_emis}.
+        // The app reads these keys; without them the dashboard always showed
+        // 0 bookings / ₹0. Counts merge the legacy `bookings` table with the
+        // canonical `plot_bookings` (+ payment schedules) so plot buyers see
+        // their real numbers.
+        $stmt = $this->db->prepare("SELECT COUNT(*) AS c, COALESCE(SUM(total_price),0) AS v FROM bookings WHERE customer_id = ? AND status IN ('confirmed', 'pending')");
+        $stmt->execute([$userId]);
+        $legacy = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['c' => 0, 'v' => 0];
+
+        $stmt = $this->db->prepare("SELECT COUNT(*) AS c, COALESCE(SUM(total_plot_value),0) AS v FROM plot_bookings WHERE customer_id = ? AND status <> 'cancelled' AND deleted_at IS NULL");
+        $stmt->execute([$userId]);
+        $plot = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['c' => 0, 'v' => 0];
+
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(s.paid_amount),0) AS paid, SUM(CASE WHEN s.status IN ('pending','overdue') THEN 1 ELSE 0 END) AS pending_count FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ?");
+        $stmt->execute([$userId]);
+        $plotSched = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['paid' => 0, 'pending_count' => 0];
+
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.paid_amount),0) AS paid, SUM(CASE WHEN e.status IN ('pending','overdue') THEN 1 ELSE 0 END) AS pending_count FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ?");
+        $stmt->execute([$userId]);
+        $legacySched = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['paid' => 0, 'pending_count' => 0];
+
+        $data['bookings'] = [
+            'active' => (int)$legacy['c'] + (int)$plot['c'],
+            'total_value' => (float)$legacy['v'] + (float)$plot['v'],
+            'total_paid' => (float)$plotSched['paid'] + (float)$legacySched['paid'],
+            'pending_emis' => (int)($plotSched['pending_count'] ?? 0) + (int)($legacySched['pending_count'] ?? 0),
+            'items' => [],
+        ];
+
         return $data;
     }
 
     private function getNotificationsData($userId)
     {
         // NOTE: notifications has no `data` column; template_data (TEXT, JSON payload) is its equivalent.
-        $stmt = $this->db->prepare("SELECT id, title, message, type, is_read, created_at FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50");
+        $stmt = $this->db->prepare("SELECT id, title, message, type, is_read, created_at, template_data, action_url, related_id, related_type, priority, status FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50");
         $stmt->execute([$userId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        foreach ($rows as &$row) {
+            $row['is_read'] = (bool)($row['is_read'] ?? 0);
+        }
+        unset($row);
+        return $rows;
     }
 
     private function getSupportTicketsData($userId)

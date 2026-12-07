@@ -243,19 +243,10 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
-          _buildPaymentMethodTile(
-            icon: Icons.credit_card,
-            name: 'Card / Net Banking',
-            subtitle: 'Razorpay',
-            iconColor: Colors.purple,
-            isSelected:
-                ref.watch(paymentProvider).selectedMethod ==
-                PaymentMethod.razorpay,
-            onTap: () => ref
-                .read(paymentProvider.notifier)
-                .selectMethod(PaymentMethod.razorpay),
-          ),
-          const SizedBox(height: 8),
+          // Razorpay tile removed: no mobile order/verify endpoint exists
+          // for this generic checkout (web flow is session/redirect-based),
+          // and the tile only looped to a 'coming soon' dialog. Re-add
+          // when a Bearer-JSON order+verify API exists.
           _buildPaymentMethodTile(
             icon: Icons.money,
             name: 'Cash Payment',
