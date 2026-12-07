@@ -104,11 +104,10 @@ class _CRMPageState extends ConsumerState<CRMPage>
         }
         _stages = stagesList;
         _pipelineBoard = boardBoard;
-        _tasks = (tasks as List?)
-            ?.map((j) => CRMTask.fromJson(j as Map<String, dynamic>))
-            .toList() ?? [];
+        _tasks = tasks;
         _isLoading = false;
       });
+      _loadLeads();
     } catch (e) {
       setState(() { _error = e.toString(); _isLoading = false; });
     }
@@ -876,6 +875,265 @@ class _CRMPageState extends ConsumerState<CRMPage>
 
   // ─── Dialogs ──────────────────────────────────────────────────────
 
+  void _showEditLead(CRMLead lead) {
+    final nameCtrl = TextEditingController(text: lead.name);
+    final phoneCtrl = TextEditingController(text: lead.phone ?? '');
+    final emailCtrl = TextEditingController(text: lead.email ?? '');
+    final sourceCtrl = TextEditingController(text: lead.source ?? '');
+    final budgetCtrl = TextEditingController(text: lead.budgetRange ?? '');
+    final interestCtrl =
+        TextEditingController(text: lead.propertyInterest ?? '');
+    final locationCtrl =
+        TextEditingController(text: lead.locationPreference ?? '');
+    final formKey = GlobalKey<FormState>();
+    bool saving = false;
+
+    final statusOptions = _stages.isNotEmpty
+        ? _stages.map((s) => MapEntry(s.status, s.label)).toList()
+        : const [
+            MapEntry('new', 'New'),
+            MapEntry('contacted', 'Contacted'),
+            MapEntry('qualified', 'Qualified'),
+            MapEntry('site_visit', 'Site Visit'),
+            MapEntry('closed_won', 'Closed Won'),
+            MapEntry('closed_lost', 'Closed Lost'),
+          ];
+    String status = statusOptions.any((o) => o.key == lead.status)
+        ? lead.status!
+        : statusOptions.first.key;
+    const priorityOptions = ['low', 'medium', 'high'];
+    String priority = priorityOptions.contains(lead.priority)
+        ? lead.priority!
+        : 'medium';
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            Future<void> submit() async {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              setSheetState(() => saving = true);
+              final messenger = ScaffoldMessenger.of(context);
+              final navigator = Navigator.of(ctx);
+              final data = <String, dynamic>{
+                'name': nameCtrl.text.trim(),
+                'phone': phoneCtrl.text.trim(),
+                'status': status,
+                'priority': priority,
+              };
+              void put(String key, TextEditingController c) {
+                final v = c.text.trim();
+                if (v.isNotEmpty) data[key] = v;
+              }
+
+              put('email', emailCtrl);
+              put('source', sourceCtrl);
+              put('budget_range', budgetCtrl);
+              put('property_interest', interestCtrl);
+              put('location_preference', locationCtrl);
+              try {
+                final ok = await _crm.updateLead(lead.id, data);
+                if (!mounted) return;
+                if (ok) {
+                  navigator.pop();
+                  if (context.mounted) Navigator.of(context).pop();
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Lead updated'),
+                      backgroundColor: AppTheme.successColor,
+                    ),
+                  );
+                  _loadData();
+                  _loadLeads();
+                } else {
+                  setSheetState(() => saving = false);
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Failed to update lead. Please try again.'),
+                      backgroundColor: AppTheme.errorColor,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (!mounted) return;
+                setSheetState(() => saving = false);
+                messenger.showSnackBar(
+                  const SnackBar(
+                    content: Text('Failed to update lead. Please try again.'),
+                    backgroundColor: AppTheme.errorColor,
+                  ),
+                );
+              }
+            }
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                MediaQuery.of(ctx).viewInsets.bottom + 20,
+              ),
+              child: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Edit Lead',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimaryLight,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: nameCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Name *',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (v) =>
+                            (v == null || v.trim().isEmpty)
+                                ? 'Name is required'
+                                : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: phoneCtrl,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(
+                          labelText: 'Phone *',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (v) =>
+                            (v == null || v.trim().isEmpty)
+                                ? 'Phone is required'
+                                : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'Email',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: DropdownButtonFormField<String>(
+                              initialValue: status,
+                              decoration: const InputDecoration(
+                                labelText: 'Status',
+                                border: OutlineInputBorder(),
+                              ),
+                              items: statusOptions.map((o) {
+                                return DropdownMenuItem<String>(
+                                  value: o.key,
+                                  child: Text(o.value),
+                                );
+                              }).toList(),
+                              onChanged: (v) {
+                                if (v != null) {
+                                  setSheetState(() => status = v);
+                                }
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: DropdownButtonFormField<String>(
+                              initialValue: priority,
+                              decoration: const InputDecoration(
+                                labelText: 'Priority',
+                                border: OutlineInputBorder(),
+                              ),
+                              items: priorityOptions.map((p) {
+                                return DropdownMenuItem<String>(
+                                  value: p,
+                                  child: Text(
+                                      '${p[0].toUpperCase()}${p.substring(1)}'),
+                                );
+                              }).toList(),
+                              onChanged: (v) {
+                                if (v != null) {
+                                  setSheetState(() => priority = v);
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: sourceCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Source',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: budgetCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Budget Range (e.g. 10-25L)',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: interestCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Property Interest',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: locationCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Location Preference',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: saving ? null : submit,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.primaryColor,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          child: saving
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: Colors.white),
+                                )
+                              : const Text('Save Changes'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _showLeadDetail(CRMLead lead) {
     showModalBottomSheet(
       context: context,
@@ -886,7 +1144,11 @@ class _CRMPageState extends ConsumerState<CRMPage>
         maxChildSize: 0.95,
         minChildSize: 0.4,
         expand: false,
-        builder: (ctx, scrollCtrl) => _LeadDetailSheet(lead: lead, crm: _crm, onRefresh: _loadData),
+        builder: (ctx, scrollCtrl) => _LeadDetailSheet(
+            lead: lead,
+            crm: _crm,
+            onRefresh: _loadData,
+            onEdit: () => _showEditLead(lead)),
       ),
     );
   }
@@ -1059,8 +1321,13 @@ class _LeadDetailSheet extends StatefulWidget {
   final CRMLead lead;
   final CRMService crm;
   final VoidCallback onRefresh;
+  final VoidCallback? onEdit;
 
-  const _LeadDetailSheet({required this.lead, required this.crm, required this.onRefresh});
+  const _LeadDetailSheet(
+      {required this.lead,
+      required this.crm,
+      required this.onRefresh,
+      this.onEdit});
 
   @override
   State<_LeadDetailSheet> createState() => _LeadDetailSheetState();
@@ -1151,6 +1418,10 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
               }),
               _actionBtn(Icons.sms, 'SMS', Colors.blue, () { if (lead.phone != null) { launchUrl(Uri(scheme: 'sms', path: lead.phone)); } }),
               _actionBtn(Icons.chat, 'WhatsApp', Colors.teal, () { final phone = lead.phone; if (phone != null) { final digits = phone.replaceAll(RegExp(r'[^0-9]'), ''); if (digits.isNotEmpty) { final waNumber = digits.length == 10 ? '91$digits' : digits; launchUrl(Uri.parse('https://wa.me/$waNumber')); } } }),
+              _actionBtn(Icons.edit, 'Edit', AppTheme.primaryColor, () {
+                final cb = widget.onEdit;
+                if (cb != null) cb();
+              }),
               _actionBtn(Icons.note_add, 'Note', Colors.orange, () => _showAddInteraction('note')),
               _actionBtn(Icons.calendar_today, 'Follow-up', Colors.purple, () => _showAddInteraction('follow_up')),
             ],
