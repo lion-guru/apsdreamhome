@@ -33,8 +33,8 @@
 |---|---|---|
 | 1 | Document e-sign customer flow | Admin/mobile e-sign exists per scan; customer-portal sign flow missing. Needs sign-provider/legal validity decision. |
 | 2 | Commission dispute workflow | ✅ DONE v1: associate raises (`/associate/commission-disputes`), admin reviews (`/admin/commission/disputes`, status + comment timeline in new `commission_dispute_timeline` — `dispute_timeline` is FK-bound to legal_disputes). Ledger adjustment NOT auto-posted (existing commission flows). |
-| 3 | Customer document upload (locker) | Customer-side upload missing. Needs allowed types/sizes (upload security rules) + storage location decision. |
-| 4 | Customer OCR submission | Depends on #3. OCR pipeline admin-only today. |
+| 3 | Customer document upload (locker) | ✅ DONE v1: `/user/document-locker` — customer uploads into existing `user_documents` (type whitelist pan/aadhaar/passport/income/bank/property/other, finfo MIME JPG/PNG/WebP/PDF ≤5MB, random names under storage/app/customer_documents, CSRF, tenant-scoped, status pending for desk verification); own list/download (owner-checked)/delete. Live probe PASS 2026-12-07 (fake-MIME reject, real upload, download, 404 bogus, delete row+file). |
+| 4 | Customer OCR submission | Locker uploads (#3) now land desk-side as pending; OCR extraction on customer submissions still missing (pipeline admin-only today). |
 | 5 | Secure document share links | Token design (expiry, revocation) needs spec. |
 | 6 | Document categorization/tags | Small enhancement after #3. |
 | 7 | Cross-department SLA escalation chain | `crm_sla_*` tables exist; escalation matrix (who at breach+n) needs owner spec. |
@@ -51,7 +51,7 @@
 | 18 | Scheduled executive briefings | Email send owner-gated (SMTP); dry-run report file feasible later. |
 | 19 | RERA auto-verification | `colonies.rera_number` sab NULL — legal desk NOC required first (owner-only, AGENTS.md). Code alone cannot fix. |
 | 20 | Analytics v2 widget-grid | Owner spec needed: widgets, role mapping, order, refresh model. |
-| 21 | Customer complaint categorization/SLA | Tickets exist; complaint-specific categories + resolve-SLA layer is the gap. |
+| 21 | Customer complaint categorization/SLA | ⚠️ PARTIALLY EXISTS (audited 2026-12-07): `support_tickets.category` already includes `complaint` (+priority), but no SLA deadline/breach fields (employee `helpdesk_tickets` has sla_hours/sla_breached). Resolve-SLA hours per priority/category need an owner decision before building the deadline layer. |
 | 22 | Marketing ROI dashboard | Spend data source-of-truth missing (no spend ledger); dashboard after spend capture exists. |
 | 23 | Email campaign A/B testing | Drip campaigns exist; A/B split + winner selection missing. Needs open/click tracking plumbing check first. |
 

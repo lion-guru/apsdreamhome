@@ -982,6 +982,10 @@ $router->get('/user/tax-calculator', 'Front\\CustomerCalcController@taxCalculato
 $router->get('/user/pmay-checker', 'Front\\CustomerCalcController@pmayChecker');
 $router->get('/user/media-booking', 'Front\\CustomerInsightsController@mediaBooking');
 $router->post('/user/media-booking/submit', 'Front\\CustomerInsightsController@submitMediaBooking');
+$router->get('/user/document-locker', 'Front\\CustomerInsightsController@documentLocker');
+$router->post('/user/document-locker/upload', 'Front\\CustomerInsightsController@uploadDocument');
+$router->get('/user/document-locker/download/{id}', 'Front\\CustomerInsightsController@downloadDocument');
+$router->post('/user/document-locker/delete/{id}', 'Front\\CustomerInsightsController@deleteDocument');
 $router->get('/user/construction-photo/{id}', 'Front\\CustomerCalcController@constructionPhoto');
 $router->post('/user/cancel-booking/submit', 'Front\\CustomerCalcController@submitCancellation');
 $router->get('/user/payment-history',    'Front\\UserController@paymentHistory');

@@ -1,0 +1,71 @@
+<?php
+$documents = $documents ?? [];
+$csrf = htmlspecialchars((string) ($_SESSION['csrf_token'] ?? ''), ENT_QUOTES, 'UTF-8');
+$flashSuccess = $this->getFlash('success');
+$flashError = $this->getFlash('error');
+$statusBadge = ['pending' => 'warning', 'verified' => 'success', 'rejected' => 'danger'];
+$typeLabels = [
+    'pan' => 'PAN Card', 'aadhaar' => 'Aadhaar', 'passport' => 'Passport',
+    'income_proof' => 'Income Proof', 'bank_statement' => 'Bank Statement',
+    'property_doc' => 'Property Document', 'other' => 'Other',
+];
+?>
+<div class="container-fluid px-4 py-4">
+    <h4 class="mb-1">My Document Locker</h4>
+    <p class="text-muted">Upload your KYC and property documents for desk verification (JPG, PNG, WebP or PDF up to 5 MB). Files stay private to your account; verification status updates here.</p>
+
+    <?php if ($flashSuccess): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?= htmlspecialchars((string) $flashSuccess, ENT_QUOTES, 'UTF-8') ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if ($flashError): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?= htmlspecialchars((string) $flashError, ENT_QUOTES, 'UTF-8') ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+
+    <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+        <form method="POST" action="<?= BASE_URL ?>/user/document-locker/upload" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label" for="dl_type">Document type</label>
+                    <select id="dl_type" name="document_type" class="form-select" required>
+                        <?php foreach ($typeLabels as $value => $label): ?>
+                            <option value="<?= htmlspecialchars($value) ?>"><?= htmlspecialchars($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" for="dl_file">File (JPG / PNG / WebP / PDF, max 5 MB)</label>
+                    <input id="dl_file" type="file" name="document" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
+                </div>
+                <div class="col-md-3"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-upload me-1"></i>Upload document</button></div>
+            </div>
+        </form>
+    </div></div>
+
+    <h6 class="mt-4 mb-2">My documents</h6>
+    <div class="card border-0 shadow-sm"><div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th scope="col">Type</th><th scope="col">File name</th><th scope="col">Uploaded</th><th scope="col">Verification</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+            <?php if (empty($documents)): ?>
+                <tr><td colspan="5" class="text-center text-muted py-3">No documents uploaded yet.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($documents as $d): ?>
+                <tr>
+                    <td><?= htmlspecialchars($typeLabels[$d['document_type'] ?? ''] ?? ($d['document_type'] ?? 'Document')) ?></td>
+                    <td><?= htmlspecialchars((string) ($d['document_name'] ?? '')) ?></td>
+                    <td><?= htmlspecialchars((string) ($d['created_at'] ?? '')) ?></td>
+                    <td><span class="badge bg-<?= $statusBadge[$d['verification_status'] ?? ''] ?? 'secondary' ?>"><?= htmlspecialchars(ucfirst((string) ($d['verification_status'] ?? 'pending'))) ?></span></td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="<?= BASE_URL ?>/user/document-locker/download/<?= (int) $d['id'] ?>"><i class="fas fa-download me-1"></i>Download</a>
+                        <form method="POST" action="<?= BASE_URL ?>/user/document-locker/delete/<?= (int) $d['id'] ?>" class="d-inline" onsubmit="return confirm('Delete this document? This cannot be undone.')">
+                            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div></div>
+</div>

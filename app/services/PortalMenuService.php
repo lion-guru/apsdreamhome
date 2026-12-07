@@ -174,6 +174,7 @@ class PortalMenuService
             $this->item('snagging', 'Resident Services', 'Snagging Reports', '/user/snagging', 'fas fa-clipboard-check'),
             $this->item('vendors', 'Resident Services', 'Our Vendors', '/user/vendors', 'fas fa-store'),
             $this->item('media-booking', 'Resident Services', 'Book Photo/Video Shoot', '/user/media-booking', 'fas fa-camera'),
+            $this->item('document-locker', 'Resident Services', 'Document Locker', '/user/document-locker', 'fas fa-folder-open'),
 
             // Tools & Scores (calculators + colony scores; all read-only guidance)
             $this->item('prepayment-calculator', 'Tools & Scores', 'Prepayment Calculator', '/user/prepayment-calculator', 'fas fa-calculator'),

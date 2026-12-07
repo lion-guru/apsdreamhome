@@ -796,6 +796,171 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Customer document locker (backlog #3): upload own KYC/property
+     * documents into user_documents (verification_status starts pending for
+     * the desk), list/download/delete own files only. Uploads follow the
+     * construction-capture rules: finfo MIME whitelist (JPG/PNG/WebP/PDF),
+     * max 5MB, server-generated random names under storage/app (outside web
+     * root); client filenames are never trusted.
+     */
+    public function documentLocker()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $documents = $this->db->fetchAll(
+            "SELECT id, document_type, document_name, verification_status, created_at
+             FROM user_documents
+             WHERE user_id = ?{$tidSql}
+             ORDER BY created_at DESC LIMIT 100",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/document_locker', [
+            'page_title' => 'My Document Locker',
+            'documents' => $documents,
+        ]);
+    }
+
+    public function uploadDocument()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $allowedTypes = ['pan', 'aadhaar', 'passport', 'income_proof', 'bank_statement', 'property_doc', 'other'];
+        $docType = (string) ($_POST['document_type'] ?? '');
+        if (!in_array($docType, $allowedTypes, true)) {
+            $this->setFlash('error', 'Please choose a document type.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+
+        if (empty($_FILES['document']) || !is_uploaded_file($_FILES['document']['tmp_name'] ?? '')) {
+            $this->setFlash('error', 'Please choose a file to upload.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+        $file = $_FILES['document'];
+        if ((int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $this->setFlash('error', 'Upload failed. Please try again.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+        if ((int) ($file['size'] ?? 0) <= 0 || (int) $file['size'] > 5 * 1024 * 1024) {
+            $this->setFlash('error', 'File must be between 1 byte and 5 MB.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+
+        $mimeMap = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'application/pdf' => 'pdf',
+        ];
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string) $finfo->file($file['tmp_name']);
+        if (!isset($mimeMap[$mime])) {
+            $this->setFlash('error', 'Only JPG, PNG, WebP or PDF files are accepted.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+
+        $relativeDir = 'customer_documents/' . date('Y/m');
+        $absoluteDir = dirname(__DIR__, 4) . '/storage/app/' . $relativeDir;
+        if (!is_dir($absoluteDir)) {
+            mkdir($absoluteDir, 0775, true);
+        }
+        $storedName = bin2hex(random_bytes(16)) . '.' . $mimeMap[$mime];
+        $absolutePath = $absoluteDir . '/' . $storedName;
+        if (!move_uploaded_file($file['tmp_name'], $absolutePath)) {
+            $this->setFlash('error', 'Could not store the file. Please try again.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+
+        $originalName = mb_substr(basename((string) ($file['name'] ?? 'document')), 0, 200);
+        try {
+            $this->db->insert('user_documents', [
+                'tenant_id' => $tid,
+                'user_id' => (int) $_SESSION['user_id'],
+                'document_type' => $docType,
+                'document_name' => $originalName !== '' ? $originalName : 'document',
+                'document_path' => $relativeDir . '/' . $storedName,
+                'verification_status' => 'pending',
+            ]);
+            $this->setFlash('success', 'Document uploaded. Our team will verify it and update the status here.');
+        } catch (\Throwable $e) {
+            @unlink($absolutePath);
+            error_log('CustomerInsightsController::uploadDocument: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not save the document. Please try again.');
+        }
+        $this->redirect('/user/document-locker');
+    }
+
+    public function downloadDocument($id)
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $row = $this->db->fetchOne(
+            "SELECT document_path, document_name FROM user_documents WHERE id = ? AND user_id = ?{$tidSql} LIMIT 1",
+            array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        if (!$row || empty($row['document_path'])) {
+            http_response_code(404);
+            exit('Document not found');
+        }
+        $absolutePath = dirname(__DIR__, 4) . '/storage/app/' . ltrim((string) $row['document_path'], '/');
+        if (!is_file($absolutePath)) {
+            http_response_code(404);
+            exit('Document file missing');
+        }
+        $downloadName = basename((string) ($row['document_name'] ?? 'document'));
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . str_replace('"', '', $downloadName) . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . filesize($absolutePath));
+        readfile($absolutePath);
+        exit;
+    }
+
+    public function deleteDocument($id)
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $row = $this->db->fetchOne(
+            "SELECT document_path FROM user_documents WHERE id = ? AND user_id = ?{$tidSql} LIMIT 1",
+            array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        if (!$row) {
+            $this->setFlash('error', 'Document not found.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+        $this->db->execute(
+            "DELETE FROM user_documents WHERE id = ? AND user_id = ?{$tidSql}",
+            array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        if (!empty($row['document_path'])) {
+            $absolutePath = dirname(__DIR__, 4) . '/storage/app/' . ltrim((string) $row['document_path'], '/');
+            if (is_file($absolutePath)) {
+                @unlink($absolutePath);
+            }
+        }
+        $this->setFlash('success', 'Document deleted.');
+        $this->redirect('/user/document-locker');
+    }
+
+    /**
      * Smart-home catalogue (iot_device_catalog) + devices installed on
      * my booked plots. Read-only v1 (no purchase/install transaction).
      */
