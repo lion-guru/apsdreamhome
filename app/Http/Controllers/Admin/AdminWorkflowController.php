@@ -144,16 +144,29 @@ class AdminWorkflowController extends AdminController
         $steps = $this->workflowService->getWorkflowSteps($workflowId);
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') { $this->validateCsrfOrFail();
-            $this->workflowService->addWorkflowStep(
+            if (($_POST['action'] ?? '') === 'reorder') {
+                $result = $this->workflowService->reorderStep(
+                    $workflowId,
+                    (int)($_POST['step_id'] ?? 0),
+                    (string)($_POST['direction'] ?? '')
+                );
+                $this->flashMessage(!empty($result['success']) ? 'Step moved' : ('Error: ' . ($result['error'] ?? 'reorder failed')), !empty($result['success']) ? 'success' : 'error');
+                redirect("/admin/workflows/{$workflowId}/steps");
+                exit;
+            }
+            $added = $this->workflowService->addWorkflowStep(
                 $workflowId,
-                (int)$_POST['step_order'],
-                $_POST['step_name'],
-                $_POST['approver_type'],
-                $_POST['approver_id'] ?? null,
-                $_POST['approver_role'] ?? null
+                (int)($_POST['step_order'] ?? 0),
+                trim((string)($_POST['step_name'] ?? '')),
+                (string)($_POST['approver_type'] ?? 'role'),
+                !empty($_POST['approver_id']) ? (int)$_POST['approver_id'] : null,
+                !empty($_POST['approver_role']) ? trim((string)$_POST['approver_role']) : null
             );
-            
-            $this->flashMessage('Step added successfully', 'success');
+
+            // addWorkflowStep swallows DB errors into false — surface that
+            // honestly instead of a false success (FK mismatches exist
+            // between workflow_definitions and workflow_steps today).
+            $this->flashMessage($added ? 'Step added successfully' : 'Failed to add step — please check the workflow and retry', $added ? 'success' : 'error');
             redirect("/admin/workflows/{$workflowId}/steps");
             exit;
         }

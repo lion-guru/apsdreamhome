@@ -22,6 +22,18 @@
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-white py-3"><h5 class="mb-0"><i class="fas fa-diagram-project me-2"></i><?= $workflow['name'] ?> <small class="text-muted">(<?= $workflow['type'] ?? 'General' ?>)</small></h5></div>
         <div class="card-body aps-cp-card-body">
+            <form method="POST" action="<?= BASE_URL ?>/admin/workflows/<?= (int)($workflow['id'] ?? 0) ?>/steps" class="row g-2 mb-4 align-items-end">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <div class="col-md-2"><label class="form-label small mb-0" for="wf_step_order">Step order</label><input id="wf_step_order" type="number" name="step_order" class="form-control form-control-sm" value="<?= count($steps ?? []) + 1 ?>" min="1" required></div>
+                <div class="col-md-3"><label class="form-label small mb-0" for="wf_step_name">Step name</label><input id="wf_step_name" type="text" name="step_name" class="form-control form-control-sm" maxlength="100" required></div>
+                <div class="col-md-2"><label class="form-label small mb-0" for="wf_approver_type">Approver type</label>
+                    <select id="wf_approver_type" name="approver_type" class="form-select form-select-sm" required>
+                        <option value="role">Role</option><option value="user">User</option><option value="department">Department</option><option value="auto">Auto</option>
+                    </select></div>
+                <div class="col-md-2"><label class="form-label small mb-0" for="wf_approver_role">Approver role</label><input id="wf_approver_role" type="text" name="approver_role" class="form-control form-control-sm" maxlength="50" placeholder="e.g. finance_manager"></div>
+                <div class="col-md-1"><label class="form-label small mb-0" for="wf_approver_id">Approver user #</label><input id="wf_approver_id" type="number" name="approver_id" class="form-control form-control-sm" min="1"></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-plus me-1"></i>Add step</button></div>
+            </form>
             <div class="row g-4">
                 <?php if (empty($steps)): ?>
                     <div class="col-12 text-center py-4 text-muted"><i class="fas fa-list-check fa-3x d-block mb-3"></i>No steps defined for this workflow</div>
@@ -40,6 +52,22 @@
                                 <div class="mt-2 small text-muted">
                                     <i class="fas fa-user me-1"></i><?= htmlspecialchars($step['assigned_to_name'] ?? $step['approver_role'] ?? 'Unassigned') ?>
                                     <?php if ($step['due_date']): ?> | <i class="fas fa-calendar me-1"></i><?= date('d M Y', strtotime($step['due_date'])) ?><?php endif; ?>
+                                </div>
+                                <div class="mt-2 d-flex gap-1">
+                                    <form method="POST" action="<?= BASE_URL ?>/admin/workflows/<?= (int)($workflow['id'] ?? 0) ?>/steps" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="action" value="reorder">
+                                        <input type="hidden" name="step_id" value="<?= (int)($step['id'] ?? 0) ?>">
+                                        <input type="hidden" name="direction" value="up">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" <?= $i === 0 ? 'disabled' : '' ?>><i class="fas fa-arrow-up"></i></button>
+                                    </form>
+                                    <form method="POST" action="<?= BASE_URL ?>/admin/workflows/<?= (int)($workflow['id'] ?? 0) ?>/steps" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="action" value="reorder">
+                                        <input type="hidden" name="step_id" value="<?= (int)($step['id'] ?? 0) ?>">
+                                        <input type="hidden" name="direction" value="down">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" <?= $i === count($steps) - 1 ? 'disabled' : '' ?>><i class="fas fa-arrow-down"></i></button>
+                                    </form>
                                 </div>
                             </div>
                         </div>
