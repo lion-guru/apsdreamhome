@@ -3,7 +3,9 @@ import '../leads/lead_details_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/lead_repository.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/models/lead_model.dart';
@@ -459,9 +461,10 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                         color: Colors.blue,
                       ),
                       IconButton(
-                        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lead editing is not available yet'))),
+                        onPressed: () => _showEditLeadSheet(lead),
                         icon: const Icon(Icons.edit, size: 20),
                         color: Colors.orange,
+                        tooltip: 'Edit lead',
                       ),
                     ],
                   ),
@@ -834,14 +837,159 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   }
 
   void _callLead(String phone) {
-    // Launch phone dialer
-    AppWidgets.showSuccessSnackBar(context, 'Calling $phone...');
-    // In a real app, you would use url_launcher or similar
+    final number = phone.trim();
+    if (number.isEmpty) {
+      AppWidgets.showErrorSnackBar(context, 'No phone number on this lead');
+      return;
+    }
+    launchUrl(Uri(scheme: 'tel', path: number));
   }
 
   void _emailLead(String email) {
-    // Launch email app
-    AppWidgets.showSuccessSnackBar(context, 'Opening email app...');
-    // In a real app, you would use url_launcher or similar
+    final address = email.trim();
+    if (address.isEmpty) {
+      AppWidgets.showErrorSnackBar(context, 'No email on this lead');
+      return;
+    }
+    launchUrl(Uri(
+      scheme: 'mailto',
+      path: address,
+      queryParameters: {'subject': 'APS Dream Home — regarding your enquiry'},
+    ));
+  }
+
+  void _invalidateLeadLists(Lead lead) {
+    // Mirror _buildLeadsList's filter construction for the two keys this
+    // lead can appear under (its own status tab and the unfiltered tab).
+    for (final status in {lead.status, null}) {
+      ref.invalidate(myLeadsProvider({
+        'status': status,
+        'source': _selectedSource == 'all' ? null : _selectedSource,
+        'priority': _selectedPriority == 'all' ? null : _selectedPriority,
+        'search': _searchController.text.isNotEmpty ? _searchController.text : null,
+      }));
+    }
+  }
+
+  void _showEditLeadSheet(Lead lead) {
+    final nameCtrl = TextEditingController(text: lead.name);
+    final phoneCtrl = TextEditingController(text: lead.phone);
+    final emailCtrl = TextEditingController(text: lead.email ?? '');
+    final sourceCtrl = TextEditingController(text: lead.source ?? '');
+    final addressCtrl = TextEditingController(text: lead.address ?? '');
+    final interestCtrl = TextEditingController(text: lead.interestedIn ?? '');
+    final locationCtrl = TextEditingController(text: lead.preferredLocation ?? '');
+    final budgetMinCtrl =
+        TextEditingController(text: lead.budgetMin != null && lead.budgetMin! > 0 ? lead.budgetMin!.toStringAsFixed(0) : '');
+    final budgetMaxCtrl =
+        TextEditingController(text: lead.budgetMax != null && lead.budgetMax! > 0 ? lead.budgetMax!.toStringAsFixed(0) : '');
+    final formKey = GlobalKey<FormState>();
+    bool saving = false;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            Widget field(TextEditingController c, String label, IconData icon, {TextInputType? keyboard, String? Function(String?)? validator}) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextFormField(
+                  controller: c,
+                  keyboardType: keyboard,
+                  validator: validator,
+                  decoration: InputDecoration(
+                    labelText: label,
+                    prefixIcon: Icon(icon),
+                    border: const OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+              );
+            }
+
+            Future<void> submit() async {
+              if (!(formKey.currentState?.validate() ?? false)) return;
+              setSheetState(() => saving = true);
+              final messenger = ScaffoldMessenger.of(context);
+              final navigator = Navigator.of(ctx);
+              String? emptyToNull(String v) => v.trim().isEmpty ? null : v.trim();
+              final data = <String, dynamic>{
+                'name': nameCtrl.text.trim(),
+                'phone': phoneCtrl.text.trim(),
+                'email': emptyToNull(emailCtrl.text),
+                'source': emptyToNull(sourceCtrl.text),
+                'address': emptyToNull(addressCtrl.text),
+                'interested_in': emptyToNull(interestCtrl.text),
+                'preferred_location': emptyToNull(locationCtrl.text),
+                'budget_min': double.tryParse(budgetMinCtrl.text.trim()),
+                'budget_max': double.tryParse(budgetMaxCtrl.text.trim()),
+              };
+              try {
+                final result = await ref.read(leadRepositoryProvider).updateLeadDetails(lead.id, data);
+                navigator.pop();
+                messenger.showSnackBar(SnackBar(
+                  content: Text(result == 'saved'
+                      ? 'Lead updated'
+                      : 'Saved on this device — will sync when you are back online'),
+                  backgroundColor: result == 'saved' ? AppTheme.successColor : AppTheme.warningColor,
+                ));
+                _invalidateLeadLists(lead);
+                if (mounted) setState(() {});
+              } catch (e) {
+                setSheetState(() => saving = false);
+                messenger.showSnackBar(SnackBar(
+                  content: Text('Could not save: $e'),
+                  backgroundColor: AppTheme.errorColor,
+                ));
+              }
+            }
+
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 16,
+                  right: 16,
+                  top: 16,
+                  bottom: 16 + MediaQuery.of(ctx).viewInsets.bottom,
+                ),
+                child: Form(
+                  key: formKey,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text('Edit Lead', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 16),
+                        field(nameCtrl, 'Name *', Icons.person,
+                            validator: (v) => (v == null || v.trim().isEmpty) ? 'Name is required' : null),
+                        field(phoneCtrl, 'Phone *', Icons.phone,
+                            keyboard: TextInputType.phone,
+                            validator: (v) => (v == null || v.trim().length < 10) ? 'Enter a valid phone number' : null),
+                        field(emailCtrl, 'Email', Icons.email,
+                            keyboard: TextInputType.emailAddress,
+                            validator: (v) => (v != null && v.trim().isNotEmpty && !v.contains('@')) ? 'Enter a valid email' : null),
+                        field(sourceCtrl, 'Source', Icons.source),
+                        field(interestCtrl, 'Property interest', Icons.home),
+                        field(locationCtrl, 'Preferred location', Icons.location_on),
+                        field(addressCtrl, 'Address', Icons.place),
+                        field(budgetMinCtrl, 'Budget min (₹)', Icons.currency_rupee, keyboard: TextInputType.number),
+                        field(budgetMaxCtrl, 'Budget max (₹)', Icons.currency_rupee, keyboard: TextInputType.number),
+                        ElevatedButton(
+                          onPressed: saving ? null : submit,
+                          child: Text(saving ? 'Saving…' : 'Save changes'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }
