@@ -88,17 +88,27 @@ class PropertyController extends BaseController
             $this->redirect('/properties-workflow');
             return;
         }
+        $related = [];
+        try {
+            $rows = $this->db->fetchAll(
+                "SELECT * FROM properties WHERE status = 'active' AND deleted_at IS NULL AND tenant_id = ? AND id <> ? ORDER BY featured DESC, id DESC LIMIT 4",
+                [TenantContext::getId(), (int)$id]
+            ) ?: [];
+            $related = array_map(fn($r) => $this->mapProperty($r), $rows);
+        } catch (\Throwable $e) {
+            error_log('PropertyController::show related failed: ' . $e->getMessage());
+        }
         $data = [
             'page_title' => 'Property Details - APS Dream Home',
             'page_description' => 'View detailed information about this property including features, amenities, and contact details.',
             'property' => $this->mapProperty($row),
-            'related' => [],
+            'related_properties' => $related,
         ];
 
         return $this->render('properties/detail', $data);
     }
 
     public function sell() { return $this->render('pages/list_property', ['mode' => 'sell']); }
-    public function buy($id = null) { return $id !== null ? $this->show((int)$id) : $this->render('properties/detail', ['page_title' => 'Buy Property', 'property' => null, 'related' => []]); }
+    public function buy($id = null) { return $id !== null ? $this->show((int)$id) : $this->render('properties/detail', ['page_title' => 'Buy Property', 'property' => null, 'related_properties' => []]); }
     public function scheduleVisit($id) { $this->setFlash('info', 'Please share your preferred date and time — our team will confirm your visit.'); return $this->redirect('/contact?plot=' . (int)$id . '&subject=' . urlencode('I want to schedule a site visit')); }
 }
