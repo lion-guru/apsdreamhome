@@ -183,6 +183,12 @@ class DeepLinkService {
         return '/employee/dashboard';
       case 'marketing-hub':
         return '/associate/marketing-hub';
+      case 'careers':
+        if (segs.length >= 2) {
+          final id = strictId(segs[1]);
+          return id == null ? '/careers' : '/careers/$id';
+        }
+        return '/careers';
       default:
         return null;
     }
