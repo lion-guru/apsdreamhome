@@ -169,6 +169,7 @@ class AdminSchedulerController extends AdminController
     public function delete(int $taskId): void
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $this->schedulerService->deleteTask($taskId);
         $_SESSION['success'] = 'Task deleted successfully';
         redirect('/admin/scheduler');
@@ -181,6 +182,7 @@ class AdminSchedulerController extends AdminController
     public function runTask(int $taskId): void
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $result = $this->schedulerService->executeTask($taskId);
         
         if ($result['success']) {

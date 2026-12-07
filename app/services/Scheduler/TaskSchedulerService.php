@@ -593,7 +593,11 @@ private function getTenantId(): int
     {
         try {
             $tid = $this->getTenantId();
-            $sql = "UPDATE scheduled_tasks SET status = ? WHERE id = ?";
+            // Live schema: status ENUM(active,inactive,failed) vs
+            // last_status ENUM(success,failed,running). Run-state values
+            // belong in last_status — writing 'running' to status 1265s.
+            $column = ($status === 'running' || $status === 'success') ? 'last_status' : 'status';
+            $sql = "UPDATE scheduled_tasks SET {$column} = ? WHERE id = ?";
             $params = [$status, $taskId];
             if ($tid > 1) {
                 $sql .= " AND tenant_id = ?";
@@ -614,11 +618,18 @@ private function getTenantId(): int
     {
         try {
             $tid = $this->getTenantId();
-            $sql = "UPDATE scheduled_tasks SET 
+            // Live schema: last_status holds success/failed; status stays
+            // active/inactive/failed. Persist output/error + counters too
+            // (previously dropped — every after-run update 1265'd silently).
+            $sql = "UPDATE scheduled_tasks SET
                 last_run_at = NOW(),
-                status = ?
+                last_status = ?,
+                last_output = ?,
+                last_error = ?,
+                run_count = run_count + 1,
+                fail_count = fail_count + ?
                 WHERE id = ?";
-            $params = [$status, $taskId];
+            $params = [$status, $output, $error, $status === 'failed' ? 1 : 0, $taskId];
             if ($tid > 1) {
                 $sql .= " AND tenant_id = ?";
                 $params[] = $tid;
@@ -674,19 +685,30 @@ private function getTenantId(): int
      */
     private function logExecutionStart(int $taskId): int
     {
-        $tid = $this->getTenantId();
-        $sql = "INSERT INTO task_execution_logs (task_id, tenant_id) VALUES (?, ?)";
-        $stmt = $this->database->prepare($sql);
-        $stmt->execute([$taskId, $tid]);
-        return $this->database->lastInsertId();
+        try {
+            $tid = $this->getTenantId();
+            $sql = "INSERT INTO task_execution_logs (task_id, tenant_id) VALUES (?, ?)";
+            $stmt = $this->database->prepare($sql);
+            $stmt->execute([$taskId, $tid]);
+            return $this->database->lastInsertId();
+        } catch (\Throwable $e) {
+            // Logging must never break execution (e.g. FK pointing at the
+            // legacy `tasks` table instead of scheduled_tasks).
+            error_log('TaskSchedulerService logExecutionStart: ' . $e->getMessage());
+            return 0;
+        }
     }
     
     /**
      * Log execution complete
      */
-    private function logExecutionComplete(int $logId, string $status, ?string $output, 
+    private function logExecutionComplete(int $logId, string $status, ?string $output,
         ?string $error, int $executionTime, int $memoryUsage): void
     {
+        if ($logId <= 0) {
+            return;
+        }
+        try {
         $tid = $this->getTenantId();
         $sql = "UPDATE task_execution_logs SET 
             finished_at = NOW(),
@@ -701,9 +723,12 @@ private function getTenantId(): int
             $sql .= " AND tenant_id = ?";
             $params[] = $tid;
         }
-        
+
         $stmt = $this->database->prepare($sql);
         $stmt->execute($params);
+        } catch (\Throwable $e) {
+            error_log('TaskSchedulerService logExecutionComplete: ' . $e->getMessage());
+        }
     }
     
     /**
