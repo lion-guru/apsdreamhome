@@ -130,7 +130,7 @@
                         <a href="<?= BASE_URL ?>/contact?plot=<?= $plot['id'] ?>&subject=I%27m%20interested%20in%20Plot%20<?= urlencode($plot['plot_number'] ?? '') ?>" class="btn btn-primary">
                             <i class="fas fa-phone"></i> <?= __('colony_enquire_now') ?>
                         </a>
-                        <a href="<?= BASE_URL ?>/properties-workflow/<?= $plot['id'] ?>/schedule-visit" class="btn btn-outline-primary">
+                        <a href="<?= BASE_URL ?>/contact?plot=<?= $plot['id'] ?>&subject=I%20want%20to%20schedule%20a%20site%20visit%20for%20Plot%20<?= urlencode($plot['plot_number'] ?? '') ?>" class="btn btn-outline-primary">
                             <i class="fas fa-calendar-check"></i> <?= __('plot_detail_schedule_visit') ?>
                         </a>
                         <button type="button" class="btn btn-outline-info" id="addCompareBtn" onclick="addToCompare(<?= $plot['id'] ?? 0 ?>)">
