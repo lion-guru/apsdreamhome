@@ -1572,6 +1572,10 @@ class LeadService
                     $updates[] = "notes = CONCAT(COALESCE(notes,''), CHAR(10), CHAR(10), '[', NOW(), '] Inquiry: ', ?)";
                     $params[] = mb_substr($data['message'], 0, 500);
                 }
+                if (array_key_exists('colony_id', $data)) {
+                    $updates[] = "colony_id = ?";
+                    $params[] = self::validColonyId($data['colony_id'] ?? null);
+                }
                 $updates[] = "last_activity_date = NOW()";
                 $updates[] = "updated_at = NOW()";
 
@@ -1591,15 +1595,17 @@ class LeadService
             }
 
             $leadNumber = 'CR-' . date('Ymd') . '-' . str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            $colonyId = self::validColonyId($data['colony_id'] ?? null);
             $db->query(
                 "INSERT INTO leads (lead_number, name, email, phone, source, status, priority, property_interest,
-                    location_preference, notes, budget, budget_range, assigned_to, created_by, created_at, updated_at" . ($tid > 1 ? ", tenant_id" : "") . ")
+                    location_preference, colony_id, notes, budget, budget_range, assigned_to, created_by, created_at, updated_at" . ($tid > 1 ? ", tenant_id" : "") . ")
                  VALUES (?, ?, ?, ?, ?, 'new', 'medium', ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()" . ($tid > 1 ? ", ?" : "") . ")",
                 $tid > 1
                     ? [
                         $leadNumber, $name, $email ?: null, $phone, $source,
                         $data['property_interest'] ?? $data['property_name'] ?? null,
                         $data['location_preference'] ?? $data['location'] ?? null,
+                        $colonyId,
                         mb_substr($data['message'] ?? '', 0, 500),
                         $data['budget'] ?? null,
                         $data['budget_range'] ?? null,
@@ -1611,6 +1617,7 @@ class LeadService
                         $leadNumber, $name, $email ?: null, $phone, $source,
                         $data['property_interest'] ?? $data['property_name'] ?? null,
                         $data['location_preference'] ?? $data['location'] ?? null,
+                        $colonyId,
                         mb_substr($data['message'] ?? '', 0, 500),
                         $data['budget'] ?? null,
                         $data['budget_range'] ?? null,

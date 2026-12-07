@@ -898,9 +898,9 @@ class SmartAIController extends BaseController
                 try {
                     $colonyName = $colonies ? $colonies['name'] : 'general inquiry';
                     $this->db->query(
-                        "INSERT INTO leads (assigned_to, name, phone, source, status, created_at, notes)
-                         VALUES (?, ?, ?, 'ai_chatbot', 'new', NOW(), ?)",
-                        [$userContext['id'], $userContext['name'], $phone, 'AI Assistant picked up buying signal. Interested in: ' . $colonyName]
+                        "INSERT INTO leads (assigned_to, name, phone, source, status, colony_id, location_preference, created_at, notes)
+                         VALUES (?, ?, ?, 'ai_chatbot', 'new', ?, ?, NOW(), ?)",
+                        [$userContext['id'], $userContext['name'], $phone, $colonies ? (int)$colonies['id'] : null, $colonies ? $colonies['name'] : null, 'AI Assistant picked up buying signal. Interested in: ' . $colonyName]
                     );
                     $result['performed'] = true;
                     // Don't notify — Chat UI may show the message below

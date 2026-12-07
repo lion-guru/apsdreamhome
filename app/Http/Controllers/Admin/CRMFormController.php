@@ -347,9 +347,14 @@ class CRMFormController extends AdminController
                 }
                 $leadName = $name !== '' ? $name : ($email !== '' ? $email : $phone);
                 $assignTo = !empty($form['default_assign_to']) ? (int)$form['default_assign_to'] : null;
+                $colonyId = null;
+                if (!empty($data['colony_id'])) {
+                    $cRow = $db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tenantId > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tenantId > 1 ? [(int)$data['colony_id'], $tenantId] : [(int)$data['colony_id']]);
+                    $colonyId = $cRow ? (int)$data['colony_id'] : null;
+                }
                 $stmt = $db->prepare(
-                    "INSERT INTO leads (tenant_id, name, phone, email, source, status, assigned_to, message, created_at, updated_at)
-                     VALUES (?, ?, ?, ?, ?, 'new', ?, ?, NOW(), NOW())"
+                    "INSERT INTO leads (tenant_id, name, phone, email, source, status, assigned_to, message, location_preference, colony_id, created_at, updated_at)
+                     VALUES (?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, NOW(), NOW())"
                 );
                 $stmt->execute([
                     $tenantId,
@@ -359,6 +364,8 @@ class CRMFormController extends AdminController
                     mb_substr((string)($form['source_tag'] ?: $form['form_code']), 0, 100),
                     $assignTo,
                     mb_substr(implode("\n", $extra), 0, 2000) ?: null,
+                    $data['location_preference'] ?? $data['location'] ?? null,
+                    $colonyId,
                 ]);
                 $leadId = (int)$db->lastInsertId() ?: null;
             }

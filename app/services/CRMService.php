@@ -1278,6 +1278,17 @@ try {
             $source = trim($row['source'] ?? $row['Source'] ?? 'csv_import');
             $budget = (float)($row['budget'] ?? $row['Budget'] ?? 0);
             $notes = trim($row['notes'] ?? $row['Notes'] ?? '');
+            $location = trim($row['location_preference'] ?? $row['location'] ?? $row['Location'] ?? '');
+            $colonyId = null;
+            $colRaw = trim((string)($row['colony_id'] ?? $row['colony'] ?? $row['Colony'] ?? ''));
+            if ($colRaw !== '') {
+                if (is_numeric($colRaw)) {
+                    $cRow = $this->db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid ? [(int)$colRaw, $tid] : [(int)$colRaw]);
+                } else {
+                    $cRow = $this->db->fetchOne("SELECT id FROM colonies WHERE name = ?" . ($tid ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid ? [$colRaw, $tid] : [$colRaw]);
+                }
+                $colonyId = $cRow ? (int)$cRow['id'] : null;
+            }
 
             if (!$name && !$phone && !$email) {
                 $skipped++;
@@ -1297,9 +1308,9 @@ try {
                 }
 
                 $this->db->query(
-                    "INSERT INTO leads (lead_number, name, phone, email, source, budget, status, assigned_to, created_by, lead_score, created_at, updated_at" . ($tid ? ", tenant_id" : "") . ")
-                     VALUES (?, ?, ?, ?, ?, ?, 'new', ?, ?, 0, NOW(), NOW()" . ($tid ? ", ?" : "") . ")",
-                    array_merge([$leadNum, $name, $phone, $email, $source, $budget, $userId, $userId], $tid ? [$tid] : [])
+                    "INSERT INTO leads (lead_number, name, phone, email, source, budget, location_preference, colony_id, status, assigned_to, created_by, lead_score, created_at, updated_at" . ($tid ? ", tenant_id" : "") . ")
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, 0, NOW(), NOW()" . ($tid ? ", ?" : "") . ")",
+                    array_merge([$leadNum, $name, $phone, $email, $source, $budget, $location ?: null, $colonyId, $userId, $userId], $tid ? [$tid] : [])
                 );
                 $imported++;
             } catch (\Throwable $e) {

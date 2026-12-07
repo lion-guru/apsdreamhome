@@ -67,6 +67,12 @@ class InquiryToLeadService extends UnifiedLeadService
             $existingLead = $db->fetchOne("SELECT id FROM leads WHERE email = ? AND deleted_at IS NULL" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY created_at DESC LIMIT 1", $tid > 1 ? [$email, $tid] : [$email]);
         }
 
+        $colonyId = null;
+        if (!empty($data['colony_id'])) {
+            $cRow = $db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [(int)$data['colony_id'], $tid] : [(int)$data['colony_id']]);
+            $colonyId = $cRow ? (int)$data['colony_id'] : null;
+        }
+
         if ($existingLead) {
             $leadId = $existingLead['id'];
             $updates = [];
@@ -91,6 +97,10 @@ class InquiryToLeadService extends UnifiedLeadService
                 $updates[] = "notes = CONCAT(COALESCE(notes,''), CHAR(10), CHAR(10), '[', NOW(), '] Inquiry: ', ?)";
                 $params[] = mb_substr($data['message'], 0, 500);
             }
+            if (array_key_exists('colony_id', $data)) {
+                $updates[] = "colony_id = ?";
+                $params[] = $colonyId;
+            }
             $updates[] = "last_activity_date = NOW()";
             $updates[] = "updated_at = NOW()";
 
@@ -112,13 +122,14 @@ class InquiryToLeadService extends UnifiedLeadService
         $leadNumber = 'CR-' . date('Ymd') . '-' . str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
         $db->query(
             "INSERT INTO leads (lead_number, name, email, phone, source, status, priority, property_interest,
-                location_preference, notes, budget, budget_range, assigned_to, created_by, created_at, updated_at" . ($tid > 1 ? ", tenant_id" : "") . ")
+                location_preference, colony_id, notes, budget, budget_range, assigned_to, created_by, created_at, updated_at" . ($tid > 1 ? ", tenant_id" : "") . ")
              VALUES (?, ?, ?, ?, ?, 'new', 'medium', ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()" . ($tid > 1 ? ", ?" : "") . ")",
             $tid > 1
                 ? [
                     $leadNumber, $name, $email ?: null, $phone, $source,
                     $data['property_interest'] ?? $data['property_name'] ?? null,
                     $data['location_preference'] ?? $data['location'] ?? null,
+                    $colonyId,
                     mb_substr($data['message'] ?? '', 0, 500),
                     $data['budget'] ?? null,
                     $data['budget_range'] ?? null,
@@ -130,6 +141,7 @@ class InquiryToLeadService extends UnifiedLeadService
                     $leadNumber, $name, $email ?: null, $phone, $source,
                     $data['property_interest'] ?? $data['property_name'] ?? null,
                     $data['location_preference'] ?? $data['location'] ?? null,
+                    $colonyId,
                     mb_substr($data['message'] ?? '', 0, 500),
                     $data['budget'] ?? null,
                     $data['budget_range'] ?? null,
