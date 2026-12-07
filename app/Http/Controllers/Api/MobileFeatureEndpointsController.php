@@ -206,13 +206,24 @@ class MobileFeatureEndpointsController extends BaseController
         $raw = file_get_contents('php://input');
         $data = json_decode($raw, true) ?: $_POST;
 
-        $prepayAmount = (float)($data['prepay_amount'] ?? 50000);
-        $balance = (float)($data['balance_remaining'] ?? 960000);
-        $currentEmi = (float)($data['monthly_emi'] ?? 40000);
-        $annualRate = (float)($data['annual_rate'] ?? 9.5);
+        // No invented defaults: missing inputs previously simulated a
+        // fictional ₹9.6L loan and presented it as the caller's numbers.
+        $missing = [];
+        foreach (['prepay_amount', 'balance_remaining', 'monthly_emi', 'annual_rate'] as $k) {
+            if (!isset($data[$k]) || $data[$k] === '') $missing[] = $k;
+        }
+        if ($missing) {
+            $this->jsonResponse(['success' => false, 'message' => 'Missing required inputs: ' . implode(', ', $missing)], 422);
+            return;
+        }
 
-        if ($prepayAmount <= 0) {
-            $this->jsonResponse(['success' => false, 'message' => 'Enter a valid prepayment amount'], 422);
+        $prepayAmount = (float)$data['prepay_amount'];
+        $balance = (float)$data['balance_remaining'];
+        $currentEmi = (float)$data['monthly_emi'];
+        $annualRate = (float)$data['annual_rate'];
+
+        if ($prepayAmount <= 0 || $balance <= 0 || $currentEmi <= 0 || $annualRate < 0) {
+            $this->jsonResponse(['success' => false, 'message' => 'Enter valid positive loan numbers'], 422);
             return;
         }
 
@@ -533,63 +544,77 @@ class MobileFeatureEndpointsController extends BaseController
             return;
         }
 
+        // Stages derived from the real booking status flow
+        // (pending -> token_paid -> agreement_signed -> emi_active/
+        // partially_paid -> fully_paid -> registration_done). Dates are
+        // only reported where a real column backs them (booking_date);
+        // demarcation/possession have no data source and stay upcoming
+        // instead of the previously hardcoded demo dates/progress.
+        $bs = (string)($booking['status'] ?? 'pending');
+        $cancelled = in_array($bs, ['cancelled', 'defaulted', 'transferred'], true);
+        $stageAtLeast = static function (array $flow, string $status): bool {
+            return in_array($status, $flow, true);
+        };
+        $afterToken = !$cancelled && $stageAtLeast(['token_paid', 'agreement_signed', 'emi_active', 'partially_paid', 'fully_paid', 'registration_done'], $bs);
+        $afterAgreement = !$cancelled && $stageAtLeast(['agreement_signed', 'emi_active', 'partially_paid', 'fully_paid', 'registration_done'], $bs);
+        $registered = !$cancelled && $bs === 'registration_done';
+
+        $mkStage = static function (int $n, string $name, string $status, ?string $on, string $desc, ?string $doc) {
+            return [
+                'stage_number' => $n,
+                'name' => $name,
+                'status' => $status,
+                'completed_on' => $status === 'completed' ? $on : null,
+                'description' => $desc,
+                'doc_url' => $doc,
+            ];
+        };
+
         $stages = [
-            [
-                'stage_number' => 1,
-                'name' => 'Booking & Token Confirmed',
-                'status' => 'completed',
-                'completed_on' => $booking['booking_date'] ?? '2026-05-15',
-                'description' => 'Plot allotment token received and booking letter generated.',
-                'doc_url' => '/customer/documents/download/allotment/' . ($booking['id'] ?? 1)
-            ],
-            [
-                'stage_number' => 2,
-                'name' => '25% Down Payment & Agreement to Sell',
-                'status' => 'completed',
-                'completed_on' => '2026-06-20',
-                'description' => 'Legal notarized agreement to sell executed with clear boundaries.',
-                'doc_url' => '/customer/documents/download/agreement/' . ($booking['id'] ?? 1)
-            ],
-            [
-                'stage_number' => 3,
-                'name' => 'Site Demarcation & Boundary Pillars',
-                'status' => 'completed',
-                'completed_on' => '2026-08-10',
-                'description' => 'Physical 4-corner boundary pillars erected on plot location.',
-                'doc_url' => null
-            ],
-            [
-                'stage_number' => 4,
-                'name' => 'Registry Appointment Scheduled',
-                'status' => 'in_progress',
-                'completed_on' => null,
-                'description' => 'Sub-registrar Gorakhpur slot booking & stamp duty calculations ready.',
-                'doc_url' => '/customer/registry-appointments'
-            ],
-            [
-                'stage_number' => 5,
-                'name' => 'Sale Deed Registry Execution',
-                'status' => 'upcoming',
-                'completed_on' => null,
-                'description' => 'Biometric fingerprinting and official title registration at Tehsil.',
-                'doc_url' => null
-            ],
-            [
-                'stage_number' => 6,
-                'name' => 'Physical Possession & Dakhil Kharij',
-                'status' => 'upcoming',
-                'completed_on' => null,
-                'description' => 'Handover certificate, possession keys, and mutation in government records.',
-                'doc_url' => null
-            ]
+            $mkStage(1, 'Booking & Token Confirmed',
+                $cancelled ? 'upcoming' : ($afterToken ? 'completed' : 'in_progress'),
+                !empty($booking['booking_date']) ? (string)$booking['booking_date'] : null,
+                'Plot allotment token received and booking letter generated.',
+                '/customer/documents/download/allotment/' . ($booking['id'] ?? 1)),
+            $mkStage(2, '25% Down Payment & Agreement to Sell',
+                $afterAgreement ? 'completed' : ($afterToken ? 'in_progress' : 'upcoming'),
+                null,
+                'Legal notarized agreement to sell executed with clear boundaries.',
+                $afterAgreement ? '/customer/documents/download/agreement/' . ($booking['id'] ?? 1) : null),
+            $mkStage(3, 'Site Demarcation & Boundary Pillars',
+                'upcoming',
+                null,
+                'Physical 4-corner boundary pillars erected on plot location.',
+                null),
+            $mkStage(4, 'Registry Appointment Scheduled',
+                $registered ? 'completed' : ($afterAgreement ? 'in_progress' : 'upcoming'),
+                null,
+                'Sub-registrar slot booking & stamp duty calculations.',
+                $afterAgreement ? '/customer/registry-appointments' : null),
+            $mkStage(5, 'Sale Deed Registry Execution',
+                $registered ? 'completed' : 'upcoming',
+                null,
+                'Biometric fingerprinting and official title registration.',
+                null),
+            $mkStage(6, 'Physical Possession & Dakhil Kharij',
+                'upcoming',
+                null,
+                'Handover certificate, possession keys, and mutation in government records.',
+                null),
         ];
+
+        $completedCount = count(array_filter($stages, static fn($s) => $s['status'] === 'completed'));
+        $currentStage = 6;
+        foreach ($stages as $s) {
+            if ($s['status'] !== 'completed') { $currentStage = (int)$s['stage_number']; break; }
+        }
 
         $this->jsonResponse([
             'success' => true,
             'data' => [
                 'booking' => $booking,
-                'overall_progress_pct' => 58,
-                'current_stage_number' => 4,
+                'overall_progress_pct' => (int)round($completedCount / count($stages) * 100),
+                'current_stage_number' => $currentStage,
                 'stages' => $stages
             ]
         ]);
