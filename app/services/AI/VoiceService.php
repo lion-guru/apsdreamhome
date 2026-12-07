@@ -551,78 +551,6 @@ class VoiceService
         return ['success' => false, 'error' => "Kaleyra HTTP $httpCode: $response"];
     }
 
-    // ========================================================================
-    // QUEUE MANAGEMENT (merged from Communication\QueueProcessorService)
-    // ========================================================================
-
-    public function processQueue(int $limit = 100): array
-    {
-        $stats = ['processed' => 0, 'sent' => 0, 'failed' => 0, 'completed' => 0];
-        $tid = $this->tenantId();
-        try {
-            $sql = "SELECT e.*, c.status as campaign_status FROM drip_enrollments e
-                JOIN drip_campaigns c ON c.id = e.campaign_id
-                WHERE e.status = 'active' AND c.status = 'active' AND e.next_send_at <= NOW()" . ($tid > 1 ? " AND e.tenant_id = ? AND c.tenant_id = ?" : "") . "
-                ORDER BY e.next_send_at ASC LIMIT ?";
-            $stmt = $this->db->prepare($sql);
-            $params = $tid > 1 ? [$tid, $tid, $limit] : [$limit];
-            $stmt->execute($params);
-            $enrollments = $stmt->fetchAll();
-            foreach ($enrollments as $enr) {
-                $stats['processed']++;
-                $emails = $this->getDripEmails((int)$enr['campaign_id']);
-                if (empty($emails)) continue;
-                $nextStep = (int)$enr['current_step'];
-                if ($nextStep >= count($emails)) {
-                    $this->markDripCompleted((int)$enr['id']);
-                    $stats['completed']++;
-                    continue;
-                }
-                $email = $emails[$nextStep];
-                $vars = ['name' => $enr['name'] ?? 'Customer', 'link' => \BASE_URL . '/properties', 'phone' => '+91 92771 21112'];
-                $renderedSubject = $this->renderDripTemplate($email['subject'], $vars);
-                $renderedBody = $this->renderDripTemplate($email['body'], $vars);
-                $channel = $email['channel'] ?? 'email';
-                $sent = false;
-                $sendErr = 'channel-not-supported';
-                if ($channel === 'email') {
-                    if (empty($_ENV['SMTP_USER'])) {
-                        $sendErr = 'smtp-unconfigured';
-                    } else {
-                        try {
-                            $gw = new CommunicationGateway();
-                            $res = $gw->sendEmail($enr['email'], $renderedSubject, $renderedBody);
-                            $sent = !empty($res['success']);
-                            $sendErr = $sent ? null : substr((string)($res['error'] ?? 'send-failed'), 0, 400);
-                        } catch (\Throwable $e) {
-                            $sendErr = substr($e->getMessage(), 0, 400);
-                        }
-                    }
-                }
-                $logId = $this->logEnrollment((int)$enr['id'], (int)$enr['campaign_id'], $sent ? 'sent' : 'failed', $sent ? $renderedSubject : $sendErr, (int)$email['id']);
-                if ($sent) {
-                    $this->db->prepare("UPDATE drip_email_log SET status = 'sent', sent_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))->execute($tid > 1 ? [$logId, $tid] : [$logId]);
-                }
-                $nextEmail = $emails[$nextStep + 1] ?? null;
-                $nextSend = null;
-                if ($nextEmail) {
-                    $delay = ((int)$nextEmail['delay_days'] * 86400) + ((int)$nextEmail['delay_hours'] * 3600);
-                    $nextSend = date('Y-m-d H:i:s', time() + $delay);
-                }
-                $this->db->prepare("UPDATE drip_enrollments SET current_step = current_step + 1, total_sent = total_sent + ?, last_sent_at = NOW(), next_send_at = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))
-                    ->execute($tid > 1 ? [$sent ? 1 : 0, $nextSend, $enr['id'], $tid] : [$sent ? 1 : 0, $nextSend, $enr['id']]);
-                if ($sent) {
-                    $this->db->prepare("UPDATE drip_campaigns SET emails_sent = emails_sent + 1 WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))->execute($tid > 1 ? [$enr['campaign_id'], $tid] : [$enr['campaign_id']]);
-                    $stats['sent']++;
-                } else {
-                    $stats['failed']++;
-                }
-            }
-        } catch (\Throwable $e) {
-            $stats['error'] = $e->getMessage();
-        }
-        return $stats;
-    }
 
     public function processFromQueue(int $queueId): bool
     {
@@ -1144,39 +1072,4 @@ class VoiceService
         }
     }
 
-    private function getDripEmails(int $campaignId): array
-    {
-        $tid = $this->tenantId();
-        $sql = "SELECT * FROM drip_emails WHERE campaign_id = ? AND is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY sequence_order ASC";
-        $params = $tid > 1 ? [$campaignId, $tid] : [$campaignId];
-        return $this->db->fetchAll($sql, $params) ?: [];
-    }
-
-    private function markDripCompleted(int $enrollmentId): void
-    {
-        $tid = $this->tenantId();
-        $sql = "UPDATE drip_enrollments SET status = 'completed', completed_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
-        $params = $tid > 1 ? [$enrollmentId, $tid] : [$enrollmentId];
-        $this->db->execute($sql, $params);
-    }
-
-    private function renderDripTemplate(string $template, array $vars): string
-    {
-        $replace = [];
-        foreach ($vars as $k => $v) {
-            $replace['{{' . $k . '}}'] = (string)$v;
-        }
-        return strtr($template, $replace);
-    }
-
-    private function logEnrollment(int $enrollmentId, int $campaignId, string $status, ?string $message = null, ?int $emailId = null): int
-    {
-        $tid = $this->tenantId();
-        $safeStatus = in_array($status, ['queued', 'sent', 'failed', 'bounced'], true) ? $status : 'queued';
-        $this->db->execute(
-            "INSERT INTO drip_email_log (tenant_id, enrollment_id, campaign_id, email_id, status, error_message, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())",
-            [$tid > 1 ? $tid : 1, $enrollmentId, $campaignId, $emailId, $safeStatus, $safeStatus === 'failed' ? $message : null]
-        );
-        return (int)$this->db->lastInsertId();
-    }
 }
