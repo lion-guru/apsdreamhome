@@ -163,4 +163,43 @@ class AuditLogController extends AdminController
         ]);
         exit;
     }
+
+    /**
+     * CSV export of the filtered audit trail (same filters as index()).
+     */
+    public function export()
+    {
+        $this->requireAdmin();
+
+        $filters = [
+            'user_id' => $_GET['user_id'] ?? null,
+            'user_role' => $_GET['user_role'] ?? null,
+            'action' => $_GET['action'] ?? null,
+            'entity_type' => $_GET['entity_type'] ?? null,
+            'entity_id' => $_GET['entity_id'] ?? null,
+            'date_from' => $_GET['date_from'] ?? null,
+            'date_to' => $_GET['date_to'] ?? null,
+            'status' => $_GET['status'] ?? null,
+        ];
+
+        $result = $this->auditLogService->getLogs($filters, 5000, 0);
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="audit-logs.csv"');
+        $out = fopen('php://output', 'w');
+        if ($out === false) {
+            exit;
+        }
+        fputcsv($out, ['id', 'created_at', 'user_id', 'user_role', 'action', 'action_type', 'entity_type', 'entity_id', 'description', 'status', 'ip_address', 'request_method', 'request_url']);
+        foreach (($result['logs'] ?? []) as $row) {
+            fputcsv($out, [
+                $row['id'] ?? '', $row['created_at'] ?? '', $row['user_id'] ?? '', $row['user_role'] ?? '',
+                $row['action'] ?? '', $row['action_type'] ?? '', $row['entity_type'] ?? '', $row['entity_id'] ?? '',
+                $row['description'] ?? '', $row['status'] ?? '', $row['ip_address'] ?? '',
+                $row['request_method'] ?? '', $row['request_url'] ?? '',
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
 }

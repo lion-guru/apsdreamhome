@@ -334,6 +334,15 @@ class LeadController extends AdminController
             }
         } catch (\Throwable $e) { error_log("LeadController::show assign recommendations failed: " . $e->getMessage()); }
 
+        // Department handoff stage (read-only trail read; POST advances it).
+        $handoffStage = null;
+        $handoffNext = null;
+        try {
+            $handoffSvc = new \App\Services\DepartmentHandoffService(\App\Core\Database\Database::getInstance());
+            $handoffStage = $handoffSvc->currentStage((int)$id, (int)$this->tenantId());
+            $handoffNext = $handoffSvc->nextStage($handoffStage);
+        } catch (\Throwable $e) { error_log("LeadController::show handoff state failed: " . $e->getMessage()); }
+
         // Available agents for reassignment
         $agents = [];
         try {
@@ -357,6 +366,9 @@ class LeadController extends AdminController
             'agents' => $agents,
             'churn_prediction' => $churnPrediction,
             'assign_recommendations' => $assignRecommendations,
+            'handoff_stage' => $handoffStage,
+            'handoff_next' => $handoffNext,
+            'handoff_stages' => \App\Services\DepartmentHandoffService::STAGES,
             'page_title' => 'Lead: ' . ($lead['name'] ?? ''),
         ]);
     }
@@ -385,7 +397,33 @@ class LeadController extends AdminController
         }
         $this->redirect('/admin/leads/' . (int)$id);
     }
-    
+
+    /**
+     * POST /admin/leads/{id}/handoff - advance one department stage.
+     * Writes ONE department_handoffs trail row + lead_activities note.
+     * Notifications are dry-run (recorded in the note, never sent).
+     */
+    public function handoffLead($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        try {
+            $svc = new \App\Services\DepartmentHandoffService(\App\Core\Database\Database::getInstance());
+            $adminId = (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $result = $svc->advance((int)$id, $adminId, (int)$this->tenantId(), trim((string)($_POST['note'] ?? '')));
+            if (($result['success'] ?? false)) {
+                $this->setFlash('success', 'Handoff advanced: ' . ($result['from'] ?? '?') . ' -> ' . ($result['to'] ?? '?') . ' (dry-run notification)');
+            } else {
+                $this->setFlash('error', 'Handoff failed: ' . ($result['error'] ?? 'unknown'));
+            }
+        } catch (\Throwable $e) {
+            error_log("LeadController::handoffLead: " . $e->getMessage());
+            $this->setFlash('error', 'Handoff failed - see error log.');
+        }
+        $this->redirect('/admin/leads/' . (int)$id);
+    }
+
     /**
      * Lead sources
      */

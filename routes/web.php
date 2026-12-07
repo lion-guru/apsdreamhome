@@ -1922,6 +1922,7 @@ $router->post('/admin/leads/{id}/note', 'App\\Http\\Controllers\\Admin\\LeadCont
 $router->post('/admin/leads/{id}/status', 'App\\Http\\Controllers\\Admin\\LeadController@updateStatus');
 $router->post('/admin/leads/{id}/assign', 'App\\Http\\Controllers\\Admin\\LeadController@assign');
 $router->post('/admin/leads/{id}/score-churn', 'App\\Http\\Controllers\\Admin\\LeadController@scoreChurn');
+$router->post('/admin/leads/{id}/handoff', 'App\\Http\\Controllers\\Admin\\LeadController@handoffLead');
 
 // Lead AJAX (inline interactions & tasks)
 $router->post('/admin/leads/{id}/log-interaction', 'App\\Http\\Controllers\\Admin\\LeadController@logInteraction');
@@ -5953,6 +5954,7 @@ $router->get('/admin/audit-log/entity', 'Admin\\AuditLogController@entityTimelin
 $router->get('/admin/audit-log/stats', 'Admin\\AuditLogController@stats');
 // Plural aliases (views link /admin/audit-logs)
 $router->get('/admin/audit-logs', 'Admin\\AuditLogController@index');
+$router->get('/admin/audit-logs/export', 'Admin\\AuditLogController@export');
 $router->get('/admin/audit-logs/{id}', 'Admin\\AuditLogController@detail');
 $router->get('/admin/audit-logs/user/{userId}', 'Admin\\AuditLogController@userTimeline');
 $router->get('/admin/audit-logs/entity', 'Admin\\AuditLogController@entityTimeline');
@@ -6019,7 +6021,6 @@ $router->get('/api/v2/system/health', 'Admin\\SystemHealthController@api');
 $router->get('/admin/cron-health', 'Admin\\CronHealthController@index');
 $router->post('/admin/cron-health/run', 'Admin\\CronHealthController@run');
 $router->get('/admin/cron-health/status', 'Admin\\CronHealthController@status');
-$router->get('/admin/audit-logs', 'Admin\\AuditLogController@index');
 $router->get('/admin/site-visits/calendar', 'Admin\\SiteVisitCalendarController@index');
 $router->get('/admin/features/agent-tasks', 'Admin\\NewFeaturesController@agentTasks');
 $router->get('/admin/features/ocr', 'Admin\\NewFeaturesController@ocrCenter');

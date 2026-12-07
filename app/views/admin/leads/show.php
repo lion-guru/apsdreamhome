@@ -264,6 +264,27 @@ $flashInfo = $this->getFlash('info');
         <?php endif; ?>
     </div>
 
+    <!-- Department Handoff — Sales -> Legal -> Finance -> Registration -->
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body py-2 px-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <small class="text-muted fw-bold text-uppercase"><i class="fas fa-exchange-alt text-primary me-1"></i>Department Handoff</small>
+                <?php if (!empty($handoff_next)): ?>
+                <form method="POST" action="<?= BASE_URL ?>/admin/leads/<?= (int)$lead['id'] ?>/handoff" class="mb-0">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($this_csrf, ENT_QUOTES, 'UTF-8'); ?>">
+                    <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-arrow-right me-1"></i>Advance to <?= htmlspecialchars(ucwords(str_replace('_', ' ', $handoff_next))) ?></button>
+                </form>
+                <?php endif; ?>
+            </div>
+            <div class="d-flex flex-wrap gap-1 mt-2">
+                <?php foreach (($handoff_stages ?? []) as $stage): ?>
+                    <span class="badge <?= ($handoff_stage ?? null) === $stage ? 'bg-primary' : 'bg-light text-dark border' ?>"><?= htmlspecialchars(ucwords(str_replace('_', ' ', $stage))) ?></span>
+                <?php endforeach; ?>
+            </div>
+            <small class="text-muted d-block mt-1">Dry-run notifications only — advancing records the trail; no email/SMS is sent. Current: <?= htmlspecialchars($handoff_stage ?? 'unassigned') ?></small>
+        </div>
+    </div>
+
     <!-- AI Council — advisory only. The human decides. -->
     <div class="row g-2 mb-3">
         <!-- Churn Risk -->
