@@ -149,26 +149,9 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _showImportDialog(),
-                  icon: const Icon(Icons.upload_file),
-                  label: const Text('Import'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _showExportDialog(),
-                  icon: const Icon(Icons.download),
-                  label: const Text('Export'),
-                ),
-              ),
-            ],
-          ),
+          // Import/Export buttons removed: no colony import/export API
+          // exists; they only showed a redirect SnackBar. Data management
+          // stays in the web admin panel.
         ],
       ),
     );
@@ -667,21 +650,4 @@ class _ColonyManagementPageState extends ConsumerState<ColonyManagementPage> {
     );
   }
 
-  void _showImportDialog() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Use the web admin panel to import colony data (CSV format)',
-        ),
-      ),
-    );
-  }
-
-  void _showExportDialog() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Use the web admin panel to export colony data'),
-      ),
-    );
-  }
 }

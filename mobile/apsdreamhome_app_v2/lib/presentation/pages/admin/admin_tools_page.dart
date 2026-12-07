@@ -195,21 +195,6 @@ class AdminToolsPage extends ConsumerWidget {
               ),
             ),
 
-            const SizedBox(height: 24),
-
-            // Recent Activity Log
-            Text(
-              'Recent Activity',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: 16),
-
-            GlassCard(
-              child: _buildActivityLog(context),
-            ),
-
             const SizedBox(height: 20),
           ],
         ),
@@ -370,66 +355,6 @@ class AdminToolsPage extends ConsumerWidget {
           ? Icon(Icons.arrow_forward_ios, color: Colors.grey.shade400)
           : null,
       onTap: onTap,
-    );
-  }
-
-  Widget _buildActivityLog(BuildContext context) {
-    final activities = [
-      {
-        'action': 'Property A-12 status changed to Sold',
-        'time': '2 mins ago',
-        'type': 'success'
-      },
-      {
-        'action': 'Bulk update: 5 properties marked as Available',
-        'time': '1 hour ago',
-        'type': 'info'
-      },
-      {
-        'action': 'New property added: Plot B-05',
-        'time': '3 hours ago',
-        'type': 'success'
-      },
-      {
-        'action': 'Sync completed for 23 items',
-        'time': '5 hours ago',
-        'type': 'info'
-      },
-    ];
-
-    return Column(
-      children: activities.map((activity) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: activity['type'] == 'success'
-                      ? Colors.green
-                      : Colors.blue,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  activity['action'] as String,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-              Text(
-                activity['time'] as String,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey.shade500,
-                    ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
     );
   }
 

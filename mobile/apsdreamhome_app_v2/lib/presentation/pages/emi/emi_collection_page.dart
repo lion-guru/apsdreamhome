@@ -412,19 +412,10 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
             padding: const EdgeInsets.all(8),
             child: Row(
               children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _showCollectDialog(due),
-                    icon: const Icon(Icons.check_circle, size: 18),
-                    label: const Text('Collect'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
+                // Collect button removed: recording a collection has no
+                // backend endpoint yet, and the dialog discarded the
+                // entered amount/mode before refusing. Recording stays
+                // in the back-office until an endpoint exists.
                 IconButton(
                   onPressed: () => _launchPhone(phone),
                   icon: const Icon(Icons.call),
@@ -684,78 +675,6 @@ class _EMICollectionPageState extends ConsumerState<EMICollectionPage> {
         ],
       ),
     );
-  }
-
-  void _showCollectDialog(Map<String, dynamic> due) {
-    final emiAmount = double.tryParse((due['emi_amount'] ?? 0).toString()) ?? 0;
-    final amountController =
-        TextEditingController(text: emiAmount.toStringAsFixed(0));
-    String paymentMode = 'Cash';
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Collect - ${due['customer_name']}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('EMI Amount: ₹${NumberFormat('#,##0').format(emiAmount)}'),
-            const SizedBox(height: 16),
-            TextField(
-              decoration: const InputDecoration(
-                labelText: 'Amount Collected',
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.number,
-              controller: amountController,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: 'Cash',
-              decoration: const InputDecoration(
-                labelText: 'Payment Mode',
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                'Cash',
-                'UPI',
-                'Cheque',
-                'Online',
-              ].map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-              onChanged: (v) => paymentMode = v ?? paymentMode,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final amount =
-                  double.tryParse(amountController.text.trim()) ?? 0;
-              if (amount <= 0) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Enter a valid amount collected'),
-                  ),
-                );
-                return;
-              }
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content:
-                      Text('Collection recording is not available in the app yet'),
-                ),
-              );
-            },
-            child: const Text('Record Collection'),
-          ),
-        ],
-      ),
-    ).then((_) => amountController.dispose());
   }
 
   void _launchPhone(String phone) async {

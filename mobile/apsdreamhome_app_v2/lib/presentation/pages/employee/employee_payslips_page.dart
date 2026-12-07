@@ -242,15 +242,10 @@ class _EmployeePayslipsPageState extends ConsumerState<EmployeePayslipsPage> {
                   ),
                 ),
                 // Payroll-run slips (source=payroll_items) have no PDF on
-                // file yet — downloading would 404, so show an honest
-                // unavailable state instead of a doomed button.
+                // file yet — hide the download affordance entirely
+                // rather than showing a permanently disabled button.
                 if ((s['source'] ?? '').toString() == 'payroll_items')
-                  const IconButton(
-                    onPressed: null,
-                    icon: Icon(Icons.picture_as_pdf_outlined,
-                        color: Color(0xFFAAAAAA)),
-                    tooltip: 'PDF not available for this slip yet',
-                  )
+                  const SizedBox.shrink()
                 else
                 IconButton(
                   onPressed: busy ? null : () => _download(s),
