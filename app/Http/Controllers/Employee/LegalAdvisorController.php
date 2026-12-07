@@ -725,6 +725,11 @@ class LegalAdvisorController extends BaseController
         // a stale/forged id used to surface as a raw 1452 500. The EXISTS
         // predicate makes the insert a no-op (logged) instead of an error.
         try {
+            $parent = $this->db->fetchOne("SELECT id FROM legal_disputes WHERE id = ? LIMIT 1", [$disputeId]);
+            if (!$parent) {
+                error_log('[LegalAdvisorController::addToDisputeTimeline] skipped: dispute ' . $disputeId . ' not found');
+                return;
+            }
             $query = "INSERT INTO dispute_timeline (
                         dispute_id, action, description, performed_by, created_at
                     )

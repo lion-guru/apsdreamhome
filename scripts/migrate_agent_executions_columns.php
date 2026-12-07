@@ -42,3 +42,20 @@ if ($resultCol !== null && stripos((string) $resultCol['Type'], 'text') === fals
 }
 
 echo "agent_executions columns ready\n";
+
+// Tenant scoping (security audit 2026-12-07): AgentOrchestrator inserts
+// tenant_id for tenant>1 and listExecutions filters on it, but neither
+// agent_executions nor agent_state had the column — scoped writes 1054'd.
+foreach (['agent_executions', 'agent_state'] as $tbl) {
+    $exists = (int) ($db->fetchOne(
+        "SELECT COUNT(*) c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'tenant_id'",
+        [$tbl]
+    )['c'] ?? 0) > 0;
+    if ($exists) {
+        echo "SKIP $tbl.tenant_id exists\n";
+    } else {
+        $pdo->exec("ALTER TABLE $tbl ADD COLUMN tenant_id INT UNSIGNED NOT NULL DEFAULT 1 AFTER id");
+        echo "ADDED $tbl.tenant_id\n";
+    }
+}
+echo "agent tenant columns ready\n";

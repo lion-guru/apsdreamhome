@@ -19,12 +19,11 @@ class AgentOrchestrator
     public function listTasks(int $agentId = 0, string $status = ''): array
     {
         try {
-            $sql = "SELECT t.* FROM agent_tasks t WHERE 1=1" . $this->tenantSql();
-            $params = [];
+            [$frag, $params] = $this->tenantNamedSql();
+            $sql = "SELECT t.* FROM agent_tasks t WHERE 1=1" . $frag;
             if ($status) { $sql .= " AND t.status = :s"; $params[':s'] = $status; }
-            $sql .= " ORDER BY t.assigned_at DESC LIMIT 200";
+            $sql .= " ORDER BY t.id DESC LIMIT 200";
             $st = $this->db->prepare($sql);
-            if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
             $st->execute($params);
             return $st->fetchAll(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
@@ -39,9 +38,10 @@ class AgentOrchestrator
         // 'queued' insert violated the ENUM and the gate rejected every row.
         // Priority is an ENUM(low/medium/high) column — map the int API onto it.
         $priorityEnum = $priority >= 8 ? 'high' : ($priority >= 4 ? 'medium' : 'low');
-        $st = $this->db->prepare("INSERT INTO agent_tasks (agent_id, task_type, task_payload, priority, status" . (count($this->tenantInsertData()) > 0 ? ', tenant_id' : '') . ") VALUES (:a, :t, :p, :pr, 'pending'" . (count($this->tenantInsertData()) > 0 ? ', :tid' : '') . ")");
+        $scoped = $this->tenantId() > 1;
+        $st = $this->db->prepare("INSERT INTO agent_tasks (agent_id, task_type, task_payload, priority, status" . ($scoped ? ', tenant_id' : '') . ") VALUES (:a, :t, :p, :pr, 'pending'" . ($scoped ? ', :tid' : '') . ")");
         $params = [':a' => $agentId, ':t' => $type, ':p' => json_encode($payload, JSON_UNESCAPED_UNICODE), ':pr' => $priorityEnum];
-        if (!empty($insertData = $this->tenantInsertData())) $params = array_merge($params, $insertData);
+        if ($scoped) $params[':tid'] = $this->tenantId();
         $st->execute($params);
         return ['ok' => true, 'id' => (int)$this->db->lastInsertId()];
     }
@@ -61,9 +61,10 @@ class AgentOrchestrator
             $result = $this->runTaskLogic($task);
             $duration = (int)((microtime(true) - $startTime) * 1000);
 
-            $st = $this->db->prepare("INSERT INTO agent_executions (task_id, agent_id, status, result, duration_ms, completed_at" . (count($this->tenantInsertData()) > 0 ? ', tenant_id' : '') . ") VALUES (:t, :a, 'success', :r, :d, NOW()" . (count($this->tenantInsertData()) > 0 ? ', :tid' : '') . ")");
+            $scoped = $this->tenantId() > 1;
+            $st = $this->db->prepare("INSERT INTO agent_executions (task_id, agent_id, status, result, duration_ms, completed_at" . ($scoped ? ', tenant_id' : '') . ") VALUES (:t, :a, 'success', :r, :d, NOW()" . ($scoped ? ', :tid' : '') . ")");
             $eparams = [':t' => $taskId, ':a' => $task['agent_id'], ':r' => json_encode($result, JSON_UNESCAPED_UNICODE), ':d' => $duration];
-            if (!empty($insertData = $this->tenantInsertData())) $eparams = array_merge($eparams, $insertData);
+            if ($scoped) $eparams[':tid'] = $this->tenantId();
             $st->execute($eparams);
             $execId = (int)$this->db->lastInsertId();
 
@@ -72,9 +73,10 @@ class AgentOrchestrator
 
             return ['ok' => true, 'execution_id' => $execId, 'result' => $result, 'duration_ms' => $duration];
         } catch (\Throwable $e) {
-            $st = $this->db->prepare("INSERT INTO agent_executions (task_id, agent_id, status, error_message, duration_ms, completed_at" . (count($this->tenantInsertData()) > 0 ? ', tenant_id' : '') . ") VALUES (:t, :a, 'failed', :e, :d, NOW()" . (count($this->tenantInsertData()) > 0 ? ', :tid' : '') . ")");
+            $scoped = $this->tenantId() > 1;
+            $st = $this->db->prepare("INSERT INTO agent_executions (task_id, agent_id, status, error_message, duration_ms, completed_at" . ($scoped ? ', tenant_id' : '') . ") VALUES (:t, :a, 'failed', :e, :d, NOW()" . ($scoped ? ', :tid' : '') . ")");
             $eparams = [':t' => $taskId, ':a' => $task['agent_id'], ':e' => $e->getMessage(), ':d' => (int)((microtime(true) - $startTime) * 1000)];
-            if (!empty($insertData = $this->tenantInsertData())) $eparams = array_merge($eparams, $insertData);
+            if ($scoped) $eparams[':tid'] = $this->tenantId();
             $st->execute($eparams);
             $this->updateTaskStatus($taskId, 'failed');
             return ['ok' => false, 'error' => $e->getMessage()];
@@ -103,16 +105,18 @@ class AgentOrchestrator
                 $an = new AnalyticsService($this->db);
                 return $an->generateForecast($payload['metric'] ?? 'revenue', (int)($payload['periods'] ?? 6));
             default:
-                return ['status' => 'noop', 'message' => 'Unknown task type: ' . $task['task_type']];
+                // Honest failure: previously returned a noop array that the
+                // caller recorded as a successful execution + completed task.
+                throw new \RuntimeException('Unknown task type: ' . $task['task_type']);
         }
     }
 
     public function updateTaskStatus(int $id, string $status, ?int $executionId = null): array
     {
         // agent_tasks has no completed_at/execution_id columns — status is the record.
-        $sql = "UPDATE agent_tasks SET status = :s WHERE id = :id" . $this->tenantSql();
-        $params = [':s' => $status, ':id' => $id];
-        if ($this->tenantId() > 1) $params[] = $this->tenantId();
+        [$frag, $tparams] = $this->tenantNamedSql();
+        $sql = "UPDATE agent_tasks SET status = :s WHERE id = :id" . $frag;
+        $params = array_merge([':s' => $status, ':id' => $id], $tparams);
         $st = $this->db->prepare($sql);
         $st->execute($params);
         return ['ok' => true];
@@ -120,9 +124,9 @@ class AgentOrchestrator
 
     public function getTask(int $id): ?array
     {
-        $st = $this->db->prepare("SELECT * FROM agent_tasks WHERE id = :id" . $this->tenantSql());
-        $sparams = [':id' => $id];
-        if ($this->tenantId() > 1) $sparams[] = $this->tenantId();
+        [$frag, $tparams] = $this->tenantNamedSql();
+        $st = $this->db->prepare("SELECT * FROM agent_tasks WHERE id = :id" . $frag);
+        $sparams = array_merge([':id' => $id], $tparams);
         $st->execute($sparams);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         return $r ?: null;
@@ -131,11 +135,10 @@ class AgentOrchestrator
     public function listExecutions(int $taskId = 0, int $limit = 100): array
     {
         try {
-            $sql = "SELECT e.* FROM agent_executions e WHERE 1=1" . $this->tenantSql();
-            $params = [];
-            $sql .= " ORDER BY e.execution_end DESC LIMIT :lim";
+            [$frag, $params] = $this->tenantNamedSql();
+            $sql = "SELECT e.* FROM agent_executions e WHERE 1=1" . $frag;
+            $sql .= " ORDER BY e.id DESC LIMIT :lim";
             $st = $this->db->prepare($sql);
-            if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
             foreach ($params as $k => $v) $st->bindValue($k, $v);
             $st->bindValue(':lim', $limit, PDO::PARAM_INT);
             $st->execute();
@@ -149,19 +152,20 @@ class AgentOrchestrator
     public function updateState(int $agentId, string $context, array $data, int $ttl = 3600): array
     {
         $expires = date('Y-m-d H:i:s', time() + $ttl);
-$st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data, expires_at, updated_at" . (count($this->tenantInsertData()) > 0 ? ', tenant_id' : '') . ") VALUES (:a, :c, :d, :e, NOW()" . (count($this->tenantInsertData()) > 0 ? ', :tid' : '') . ")
+$scoped = $this->tenantId() > 1;
+$st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data, expires_at, updated_at" . ($scoped ? ', tenant_id' : '') . ") VALUES (:a, :c, :d, :e, NOW()" . ($scoped ? ', :tid' : '') . ")
                                    ON DUPLICATE KEY UPDATE state_data = VALUES(state_data), expires_at = VALUES(expires_at), updated_at = NOW()");
         $sparams = [':a' => $agentId, ':c' => $context, ':d' => json_encode($data, JSON_UNESCAPED_UNICODE), ':e' => $expires];
-        if (!empty($insertData = $this->tenantInsertData())) $sparams = array_merge($sparams, $insertData);
+        if ($scoped) $sparams[':tid'] = $this->tenantId();
         $st->execute($sparams);
         return ['ok' => true];
     }
 
     public function getState(int $agentId, string $context): ?array
     {
-        $st = $this->db->prepare("SELECT * FROM agent_state WHERE agent_id = :a AND context = :c AND (expires_at IS NULL OR expires_at > NOW())" . $this->tenantSql() . " ORDER BY updated_at DESC LIMIT 1");
-        $sparams = [':a' => $agentId, ':c' => $context];
-        if ($this->tenantId() > 1) $sparams[] = $this->tenantId();
+        [$frag, $tparams] = $this->tenantNamedSql();
+        $st = $this->db->prepare("SELECT * FROM agent_state WHERE agent_id = :a AND context = :c AND (expires_at IS NULL OR expires_at > NOW())" . $frag . " ORDER BY updated_at DESC LIMIT 1");
+        $sparams = array_merge([':a' => $agentId, ':c' => $context], $tparams);
         $st->execute($sparams);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         if (!$r) return null;
@@ -178,9 +182,10 @@ $st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data
     public function listWorkflows(int $limit = 50): array
     {
         try {
-            $st = $this->db->prepare("SELECT * FROM workflow_automations WHERE 1=1" . $this->tenantSql() . " ORDER BY id DESC LIMIT :lim");
+            [$frag, $tparams] = $this->tenantNamedSql();
+            $st = $this->db->prepare("SELECT * FROM workflow_automations WHERE 1=1" . $frag . " ORDER BY id DESC LIMIT :lim");
+            foreach ($tparams as $k => $v) $st->bindValue($k, $v);
             $st->bindValue(':lim', $limit, PDO::PARAM_INT);
-            if ($this->tenantId() > 1) $st->bindValue(':stid', $this->tenantId(), PDO::PARAM_INT);
             $st->execute();
             return $st->fetchAll(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
@@ -191,18 +196,19 @@ $st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data
 
     public function createWorkflow(string $name, string $trigger, array $steps, ?int $createdBy = null): array
     {
-        $st = $this->db->prepare("INSERT INTO workflow_automations (automation_name, trigger_event, actions, is_active" . (count($this->tenantInsertData()) > 0 ? ', tenant_id' : '') . ") VALUES (:n, :t, :s, 1" . (count($this->tenantInsertData()) > 0 ? ', :tid' : '') . ")");
+        $scoped = $this->tenantId() > 1;
+        $st = $this->db->prepare("INSERT INTO workflow_automations (automation_name, trigger_event, actions, is_active" . ($scoped ? ', tenant_id' : '') . ") VALUES (:n, :t, :s, 1" . ($scoped ? ', :tid' : '') . ")");
         $wparams = [':n' => $name, ':t' => $trigger, ':s' => json_encode($steps, JSON_UNESCAPED_UNICODE)];
-        if (!empty($insertData = $this->tenantInsertData())) $wparams = array_merge($wparams, $insertData);
+        if ($scoped) $wparams[':tid'] = $this->tenantId();
         $st->execute($wparams);
         return ['ok' => true, 'id' => (int)$this->db->lastInsertId()];
     }
 
     public function triggerWorkflow(string $trigger, array $context): array
     {
-        $st = $this->db->prepare("SELECT * FROM workflow_automations WHERE trigger_event = :t AND is_active = 1" . $this->tenantSql());
-        $wparams = [':t' => $trigger];
-        if ($this->tenantId() > 1) $wparams[':stid'] = $this->tenantId();
+        [$frag, $tparams] = $this->tenantNamedSql();
+        $st = $this->db->prepare("SELECT * FROM workflow_automations WHERE trigger_event = :t AND is_active = 1" . $frag);
+        $wparams = array_merge([':t' => $trigger], $tparams);
         $st->execute($wparams);
         $workflows = $st->fetchAll(PDO::FETCH_ASSOC);
 
@@ -253,8 +259,9 @@ $st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data
                     return $this->createTask((int)($step['agent_id'] ?? 1), $step['task_type'] ?? 'lead_score', $payload, (int)($step['priority'] ?? 5));
                 case 'create_lead':
                     $leadParams = [':n' => $context['name'] ?? '', ':e' => $context['email'] ?? '', ':p' => $context['phone'] ?? '', ':s' => $context['source'] ?? 'workflow', ':num' => 'WF-' . date('Ymd') . '-' . substr(uniqid(), -4)];
-                    $leadSql = "INSERT INTO leads (name, email, phone, source, lead_number" . (count($this->tenantInsertData()) > 0 ? ', tenant_id' : '') . ") VALUES (:n, :e, :p, :s, :num" . (count($this->tenantInsertData()) > 0 ? ', :tid' : '') . ")";
-                    if (!empty($insertData = $this->tenantInsertData())) $leadParams = array_merge($leadParams, $insertData);
+                    $scoped = $this->tenantId() > 1;
+                    $leadSql = "INSERT INTO leads (name, email, phone, source, lead_number" . ($scoped ? ', tenant_id' : '') . ") VALUES (:n, :e, :p, :s, :num" . ($scoped ? ', :tid' : '') . ")";
+                    if ($scoped) $leadParams[':tid'] = $this->tenantId();
                     $st = $this->db->prepare($leadSql);
                     $st->execute($leadParams);
                     return ['ok' => true, 'lead_id' => (int)$this->db->lastInsertId()];
@@ -268,11 +275,10 @@ $st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data
 
     public function processPendingTasks(int $maxTasks = 50): array
     {
-        $sql = "SELECT id FROM agent_tasks WHERE status IN ('pending', 'queued')" . $this->tenantSql() . " ORDER BY priority DESC, id ASC LIMIT :lim";
+        [$frag, $tparams] = $this->tenantNamedSql();
+        $sql = "SELECT id FROM agent_tasks WHERE status IN ('pending', 'queued')" . $frag . " ORDER BY priority DESC, id ASC LIMIT :lim";
         $st = $this->db->prepare($sql);
-        $params = [];
-        if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();
-        foreach ($params as $k => $v) $st->bindValue($k, $v);
+        foreach ($tparams as $k => $v) $st->bindValue($k, $v);
         $st->bindValue(':lim', $maxTasks, PDO::PARAM_INT);
         $st->execute();
         $ids = $st->fetchAll(PDO::FETCH_COLUMN);

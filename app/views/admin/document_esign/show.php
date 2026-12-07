@@ -63,11 +63,35 @@
                 <div class="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                     <h4 class="font-medium text-yellow-800 mb-2">Pending Actions</h4>
                     <p class="text-sm text-yellow-700">This document requires a digital signature to proceed.</p>
-                    <form method="POST" action="<?= BASE_URL ?>/admin/document-esign/<?= (int)$document['id'] ?>/sign" class="mt-2">
+                    <form method="POST" action="<?= BASE_URL ?>/admin/document-esign/<?= (int)$document['id'] ?>/sign" class="mt-2" onsubmit="return document.getElementById('sigData').value !== '' || (alert('Please draw your signature on the pad first.'), false);">
                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
-                        <input type="hidden" name="signature_data" value="">
-                        <button type="submit" class="btn btn-success"><i class="fas fa-signature"></i> Sign Document</button>
+                        <input type="hidden" name="signature_data" id="sigData" value="">
+                        <canvas id="sigPad" width="520" height="160" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;touch-action:none;max-width:100%"></canvas>
+                        <div class="mt-1 d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('sigPad').getContext('2d').clearRect(0,0,520,160);document.getElementById('sigData').value='';">Clear signature</button>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-signature"></i> Sign Document</button>
+                        </div>
+                        <small class="text-muted">Draw your signature above, then Sign. An unsigned/empty pad cannot be submitted.</small>
                     </form>
+                    <script>
+                    (function () {
+                        var c = document.getElementById('sigPad');
+                        if (!c) return;
+                        var ctx = c.getContext('2d');
+                        ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#1e3a5f';
+                        var drawing = false, last = null;
+                        function pos(e) { var r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) }; }
+                        c.addEventListener('pointerdown', function (e) { drawing = true; last = pos(e); c.setPointerCapture(e.pointerId); });
+                        c.addEventListener('pointermove', function (e) {
+                            if (!drawing) return;
+                            var p = pos(e);
+                            ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+                            last = p;
+                            document.getElementById('sigData').value = c.toDataURL('image/png').split(',')[1] || '';
+                        });
+                        c.addEventListener('pointerup', function () { drawing = false; });
+                    })();
+                    </script>
                 </div>
                 <?php endif; ?>
 

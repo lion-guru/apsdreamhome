@@ -52,7 +52,8 @@ class CampaignOptimizerController extends AdminController
                 'clicked' => (int) ($row['clicked'] ?? 0),
             ];
         } catch (\Throwable $e) {
-            $errors['totals'] = $e->getMessage();
+            // Generic message in UI; detail stays in the server log only.
+            $errors['totals'] = 'Data unavailable right now.';
             error_log('CampaignOptimizer::totals: ' . $e->getMessage());
         }
 
@@ -77,7 +78,7 @@ class CampaignOptimizerController extends AdminController
             }
             unset($row);
         } catch (\Throwable $e) {
-            $errors['leaderboard'] = $e->getMessage();
+            $errors['leaderboard'] = 'Data unavailable right now.';
             error_log('CampaignOptimizer::leaderboard: ' . $e->getMessage());
         }
 
@@ -100,7 +101,7 @@ class CampaignOptimizerController extends AdminController
             }
             unset($row);
         } catch (\Throwable $e) {
-            $errors['subjects'] = $e->getMessage();
+            $errors['subjects'] = 'Data unavailable right now.';
             error_log('CampaignOptimizer::subjects: ' . $e->getMessage());
         }
 
@@ -126,7 +127,7 @@ class CampaignOptimizerController extends AdminController
                 $byWeekday[(int) $r['bucket']] = ['sent' => (int) $r['sent'], 'opened' => (int) ($r['opened'] ?? 0)];
             }
         } catch (\Throwable $e) {
-            $errors['sendtime'] = $e->getMessage();
+            $errors['sendtime'] = 'Data unavailable right now.';
             error_log('CampaignOptimizer::sendtime: ' . $e->getMessage());
         }
 
@@ -148,7 +149,7 @@ class CampaignOptimizerController extends AdminController
             }
             unset($row);
         } catch (\Throwable $e) {
-            $errors['drip_steps'] = $e->getMessage();
+            $errors['drip_steps'] = 'Data unavailable right now.';
             error_log('CampaignOptimizer::dripSteps: ' . $e->getMessage());
         }
 
@@ -185,7 +186,7 @@ class CampaignOptimizerController extends AdminController
                 ];
             }
         } catch (\Throwable $e) {
-            $errors['variants'] = $e->getMessage();
+            $errors['variants'] = 'Data unavailable right now.';
             error_log('CampaignOptimizer::variants: ' . $e->getMessage());
         }
 

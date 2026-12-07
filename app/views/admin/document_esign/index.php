@@ -52,11 +52,7 @@
                                     <div class="flex gap-1">
                                         <a href="<?= BASE_URL ?>/admin/document-esign/<?= (int)$doc['id'] ?>" class="btn btn-sm btn-info" title="View" aria-label="View"><i class="fas fa-eye"></i></a>
                                         <?php if ($docStatus === 'pending'): ?>
-                                        <form method="POST" action="<?= BASE_URL ?>/admin/document-esign/<?= (int)$doc['id'] ?>/sign" class="inline-form">
-                                            <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
-                                            <input type="hidden" name="signature_data" value="">
-                                            <button type="submit" class="btn btn-sm btn-success" title="Sign" aria-label="Sign"><i class="fas fa-signature"></i></button>
-                                        </form>
+                                        <a href="<?= BASE_URL ?>/admin/document-esign/<?= (int)$doc['id'] ?>" class="btn btn-sm btn-success" title="Open to sign (signature pad on detail page)" aria-label="Sign"><i class="fas fa-signature"></i></a>
                                         <form method="POST" action="<?= BASE_URL ?>/admin/document-esign/<?= (int)$doc['id'] ?>/cancel" class="inline-form" onsubmit="return confirm('Cancel this document?')">
                                             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
                                             <button type="submit" class="btn btn-sm btn-error" title="Cancel" aria-label="Cancel"><i class="fas fa-times"></i></button>

@@ -596,6 +596,24 @@ class DocumentService
                 return ['success' => false, 'error' => 'Signature data is required'];
             }
 
+            // "Signed and verified" UI claims a verification code — mint one
+            // when the caller didn't supply it instead of storing null.
+            $verificationCode = (string) ($data['verification_code'] ?? '');
+            if (trim($verificationCode) === '') {
+                $verificationCode = bin2hex(random_bytes(16));
+            }
+            $updParams = [
+                $signature,
+                (int) ($data['signed_by'] ?? 0),
+                $data['signed_at'] ?? date('Y-m-d H:i:s'),
+                $verificationCode,
+                $id,
+            ];
+            $tenantClause = '';
+            if ($tid > 1) {
+                $tenantClause = " AND tenant_id = ?";
+                $updParams[] = $tid;
+            }
             $upd = $this->db->prepare("
                 UPDATE document_esign
                 SET status = 'signed',
@@ -604,15 +622,9 @@ class DocumentService
                     signed_at = ?,
                     verification_code = ?,
                     updated_at = NOW()
-                WHERE id = ?
+                WHERE id = ?{$tenantClause}
             ");
-            $upd->execute([
-                $signature,
-                (int)($data['signed_by'] ?? 0),
-                $data['signed_at'] ?? date('Y-m-d H:i:s'),
-                $data['verification_code'] ?? null,
-                $id,
-            ]);
+            $upd->execute($updParams);
 
             return ['success' => true, 'id' => $id, 'status' => 'signed'];
         } catch (\Throwable $e) {

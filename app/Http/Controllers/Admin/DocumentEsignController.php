@@ -33,8 +33,9 @@ class DocumentEsignController extends AdminController
         $names = [];
         if (!empty($ids)) {
             try {
-                $in = implode(',', array_keys($ids));
-                foreach ($this->db->fetchAll("SELECT id, name FROM users WHERE id IN ($in)") ?: [] as $u) {
+                $idList = array_values(array_map('intval', array_keys($ids)));
+                $placeholders = implode(',', array_fill(0, count($idList), '?'));
+                foreach ($this->db->fetchAll("SELECT id, name FROM users WHERE id IN ($placeholders)", $idList) ?: [] as $u) {
                     $names[(int)$u['id']] = $u['name'];
                 }
             } catch (\Throwable $e) {
@@ -82,19 +83,32 @@ class DocumentEsignController extends AdminController
         ]);
     }
 
+    /** Resolved acting admin id; 0 = unresolvable (never guess user 1). */
+    private function actorId(): int
+    {
+        return (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+    }
+
     public function store()
     {
         $this->requireAdmin();
         $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/admin/document-esign');
+            return;
+        }
+        $actorId = $this->actorId();
+        if ($actorId <= 0) {
+            $this->setFlash('error', 'Could not resolve acting admin — sign in again.');
+            $this->redirect('/admin/document-esign');
+            return;
         }
         $result = $this->service->createDocument([
             'document_type' => trim($_POST['document_type'] ?? 'other'),
             'title' => trim($_POST['title'] ?? ''),
             'content' => trim($_POST['content'] ?? ''),
             'status' => 'pending',
-            'created_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 1),
+            'created_by' => $actorId,
         ]);
 
         return $result['success']
@@ -108,12 +122,30 @@ class DocumentEsignController extends AdminController
         $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/admin/document-esign');
+            return;
         }
-        $this->service->signDocument((int)$id, [
-            'signature_data' => trim($_POST['signature_data'] ?? '') ?: 'admin-unsigned-placeholder',
-            'signed_by' => (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 1),
+        $actorId = $this->actorId();
+        $signatureData = trim((string) ($_POST['signature_data'] ?? ''));
+        // Honest signing: an empty/placeholder signature must never mark a
+        // document signed. The detail page pad supplies real base64 PNG data.
+        if ($actorId <= 0) {
+            $this->setFlash('error', 'Could not resolve acting admin — sign in again.');
+            $this->redirect('/admin/document-esign/' . (int) $id);
+            return;
+        }
+        if ($signatureData === '' || $signatureData === 'admin-unsigned-placeholder') {
+            $this->setFlash('error', 'Signature required — draw your signature on the pad before signing.');
+            $this->redirect('/admin/document-esign/' . (int) $id);
+            return;
+        }
+        $result = $this->service->signDocument((int) $id, [
+            'signature_data' => $signatureData,
+            'signed_by' => $actorId,
         ]);
-        return $this->redirect('/admin/document-esign/' . (int)$id);
+        $this->setFlash(!empty($result['success']) ? 'success' : 'error', !empty($result['success'])
+            ? 'Document signed.'
+            : ('Could not sign: ' . (string) ($result['error'] ?? 'unknown error')));
+        return $this->redirect('/admin/document-esign/' . (int) $id);
     }
 
     public function cancel($id)
@@ -122,8 +154,18 @@ class DocumentEsignController extends AdminController
         $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/admin/document-esign');
+            return;
         }
-        $this->service->cancelDocument((int)$id, (int)($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 1));
+        $actorId = $this->actorId();
+        if ($actorId <= 0) {
+            $this->setFlash('error', 'Could not resolve acting admin — sign in again.');
+            $this->redirect('/admin/document-esign');
+            return;
+        }
+        $result = $this->service->cancelDocument((int) $id, $actorId);
+        $this->setFlash(!empty($result['success']) ? 'success' : 'error', !empty($result['success'])
+            ? 'Document cancelled.'
+            : ('Could not cancel: ' . (string) ($result['error'] ?? 'unknown error')));
         return $this->redirect('/admin/document-esign');
     }
 }

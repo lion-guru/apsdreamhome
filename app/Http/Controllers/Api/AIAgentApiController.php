@@ -435,6 +435,11 @@ class AIAgentApiController extends BaseController
             $timestamp = $input['timestamp'] ?? date('c');
 
             $userId = $_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? null;
+            $tenantId = (int) \App\Core\Middleware\TenantContext::getId();
+            if ($tenantId <= 0) {
+                $tenantId = 1;
+            }
+            $recorded = false;
 
             // Store feedback
             try {
@@ -442,6 +447,7 @@ class AIAgentApiController extends BaseController
                     "INSERT INTO ai_feedback (user_id, agent_id, feedback, rating, created_at) VALUES (?, ?, ?, ?, NOW())",
                     [$userId, $agentId, $feedback, $rating]
                 );
+                $recorded = true;
             } catch (\Throwable $e) {
                 // Table might not exist — log to ai_api_logs instead
                 try {
@@ -452,12 +458,19 @@ class AIAgentApiController extends BaseController
                     $resJson = json_encode(['recorded' => true, 'rating' => $rating]);
                     $this->db->execute(
                         "INSERT INTO ai_api_logs (tenant_id, user_id, service, endpoint, request_data, response_data, response_time_ms, status_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 200, NOW())",
-                        [1, $userId, 'feedback', $agentId, $reqJson !== false ? $reqJson : '{"truncated":true}', $resJson !== false ? $resJson : '{"truncated":true}', 0]
+                        [$tenantId, $userId, 'feedback', $agentId, $reqJson !== false ? $reqJson : '{"truncated":true}', $resJson !== false ? $resJson : '{"truncated":true}', 0]
                     );
+                    $recorded = true;
                 } catch (\Throwable $e2) {
-                // Silently fail — feedback is non-critical
                 error_log($e2->getMessage());
                 }
+            }
+
+            if (!$recorded) {
+                return $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'Feedback could not be recorded',
+                ], 500);
             }
 
             return $this->jsonResponse([
@@ -465,10 +478,11 @@ class AIAgentApiController extends BaseController
                 'message' => 'Feedback recorded',
             ]);
         } catch (\Throwable $e) {
+            error_log($e->getMessage());
             return $this->jsonResponse([
-                'success' => true,
-                'message' => 'Feedback recorded',
-            ]);
+                'success' => false,
+                'message' => 'Feedback could not be recorded',
+            ], 500);
         }
     }
 
@@ -692,10 +706,11 @@ class AIAgentApiController extends BaseController
             // is stored). Encode; fall back to a truncated marker on failure.
             $reqJson = json_encode(['input' => mb_substr($input, 0, 500)], JSON_INVALID_UTF8_SUBSTITUTE);
             $resJson = json_encode(['output' => mb_substr($output, 0, 500)], JSON_INVALID_UTF8_SUBSTITUTE);
+            $tenantId = (int) \App\Core\Middleware\TenantContext::getId();
             $this->db->execute(
                 "INSERT INTO ai_api_logs (tenant_id, user_id, service, endpoint, request_data, response_data, response_time_ms, status_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 200, NOW())",
                 [
-                    1,
+                    $tenantId > 0 ? $tenantId : 1,
                     $userId,
                     $engine,
                     $task,
