@@ -200,12 +200,12 @@ $stored = $health['stored_models'] ?? [];
                 <thead>
                     <tr>
                         <th scope="col">#</th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Source</th>
-                        <th scope="col" class="text-center">Chunks</th><th scope="col">Status</th>
+                        <th scope="col" class="text-center">Chunks</th><th scope="col">Status</th><th scope="col" class="text-center">Versions</th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php if (!$documents): ?>
-                    <tr><td colspan="6" class="text-center text-muted py-4">No knowledge-base documents yet.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">No knowledge-base documents yet.</td></tr>
                 <?php else: foreach ($documents as $doc): ?>
                     <tr>
                         <td><?= (int)$doc['id'] ?></td>
@@ -219,6 +219,11 @@ $stored = $health['stored_models'] ?? [];
                             <?php else: ?>
                                 <span class="badge bg-secondary">off</span>
                             <?php endif; ?>
+                        </td>
+                        <td class="text-center">
+                            <a href="<?= $base ?>/admin/rag/documents/<?= (int)$doc['id'] ?>/versions" class="text-decoration-none">
+                                <span class="badge bg-secondary"><?= (int)($doc['version_count'] ?? 0) ?></span> History
+                            </a>
                         </td>
                     </tr>
                 <?php endforeach; endif; ?>

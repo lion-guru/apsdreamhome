@@ -29,7 +29,8 @@ class RAGAdminController extends \App\Http\Controllers\Admin\AdminController
             // is_active, created_at, updated_at. `tags` is the classification field.
             $documents = $this->db->fetchAll(
                 "SELECT kb.id, kb.title, kb.tags, kb.source, kb.is_active,
-                        COUNT(kc.id) AS chunk_count
+                        COUNT(kc.id) AS chunk_count,
+                        (SELECT COUNT(*) FROM ai_knowledge_versions v WHERE v.knowledge_base_id = kb.id AND v.tenant_id = kb.tenant_id) AS version_count
                  FROM ai_knowledge_base kb
                  LEFT JOIN ai_knowledge_chunks kc ON kc.knowledge_base_id = kb.id
                  WHERE kb.tenant_id = ?
@@ -253,20 +254,59 @@ class RAGAdminController extends \App\Http\Controllers\Admin\AdminController
             return;
         }
 
+        $svc = RAGService::getInstance();
+        $uploadMeta = [
+            'uploaded_file' => $storedName,
+            'original_name' => $clientName,
+            'mime' => $mime,
+            'size' => strlen($content),
+        ];
+        $flashPrefix = null;
+        $docId = 0;
         try {
-            $docId = RAGService::getInstance()->addDocument([
-                'title' => $title,
-                'content' => $content,
-                'source' => 'admin-upload',
-                'tags' => ['upload'],
-                'metadata' => [
-                    'uploaded_file' => $storedName,
-                    'original_name' => $clientName,
-                    'mime' => $mime,
-                    'size' => strlen($content),
-                ],
-                'visibility' => 'admin',
-            ]);
+            // Same-title re-upload replaces in place after snapshotting the
+            // previous content (version control, backlog #12). Identical
+            // content is a no-op (stored file removed, nothing written).
+            $existing = $svc->findActiveByTitle($title);
+            if ($existing && hash_equals(hash('sha256', (string) ($existing['content'] ?? '')), hash('sha256', $content))) {
+                @unlink($dest);
+                $this->setFlash('success', sprintf(
+                    'Document "%s" is unchanged (document #%d) — no new version created.',
+                    $title,
+                    (int) $existing['id']
+                ));
+                $this->redirect('/admin/rag');
+                return;
+            }
+            if ($existing) {
+                $existingId = (int) $existing['id'];
+                $snap = $svc->snapshotVersion($existingId, $this->getUserId(), 'pre_replace');
+                if (empty($snap['success'])) {
+                    @unlink($dest);
+                    $fail('Could not snapshot the previous version before replacing: ' . (string) ($snap['error'] ?? 'unknown error'));
+                    return;
+                }
+                $svc->replaceDocumentContent(
+                    $existingId,
+                    $content,
+                    $title,
+                    'admin-upload',
+                    json_encode(['upload']),
+                    json_encode($uploadMeta),
+                    'admin'
+                );
+                $docId = $existingId;
+                $flashPrefix = sprintf('Document "%s" updated — previous version saved as v%d (rollback available). ', $title, (int) ($snap['version_no'] ?? 0));
+            } else {
+                $docId = $svc->addDocument([
+                    'title' => $title,
+                    'content' => $content,
+                    'source' => 'admin-upload',
+                    'tags' => ['upload'],
+                    'metadata' => $uploadMeta,
+                    'visibility' => 'admin',
+                ]);
+            }
         } catch (\Throwable $e) {
             @unlink($dest);
             error_log('RAG upload ingestion failed: ' . $e->getMessage());
@@ -281,9 +321,8 @@ class RAGAdminController extends \App\Http\Controllers\Admin\AdminController
         $chunkCount = (int) ($row['c'] ?? 0);
 
         if ($chunkCount > 0) {
-            $this->setFlash('success', sprintf(
-                'Document "%s" indexed: %d chunk(s) created (document #%d).',
-                $title,
+            $this->setFlash('success', ($flashPrefix ?? '') . sprintf(
+                'Indexed: %d chunk(s) created (document #%d).',
                 $chunkCount,
                 $docId
             ));
@@ -295,5 +334,94 @@ class RAGAdminController extends \App\Http\Controllers\Admin\AdminController
             ));
         }
         $this->redirect('/admin/rag');
+    }
+
+    /**
+     * Version history for one document: snapshot list + optional summary
+     * diff (?diff={versionId}) against current content.
+     */
+    public function versions($id)
+    {
+        $this->requireAdmin();
+        $svc = RAGService::getInstance();
+        $docId = (int) $id;
+
+        $doc = null;
+        try {
+            $doc = $this->db->fetchOne(
+                'SELECT id, title, source, visibility, is_active, created_at, updated_at FROM ai_knowledge_base WHERE id = ? AND tenant_id = ? LIMIT 1',
+                [$docId, \App\Core\Middleware\TenantContext::getId()]
+            );
+        } catch (\Throwable $e) {
+            error_log('RAG versions doc lookup failed: ' . $e->getMessage());
+        }
+        if (!$doc) {
+            $this->setFlash('error', 'Document not found.');
+            $this->redirect('/admin/rag');
+            return;
+        }
+
+        $versions = [];
+        try {
+            $versions = $svc->listVersions($docId);
+        } catch (\Throwable $e) {
+            error_log('RAG versions list failed: ' . $e->getMessage());
+        }
+
+        $diff = null;
+        $diffVersionId = (int) ($_GET['diff'] ?? 0);
+        if ($diffVersionId > 0) {
+            $diffResult = $svc->versionDiff($docId, $diffVersionId);
+            if (!empty($diffResult['success'])) {
+                $diff = $diffResult;
+            }
+        }
+
+        return $this->render('admin/rag/versions', [
+            'page_title' => 'Document Versions - APS Dream Home',
+            'active_page' => 'rag',
+            'doc' => $doc,
+            'versions' => $versions,
+            'diff' => $diff,
+            'csrf' => $_SESSION['csrf_token'] ?? '',
+        ]);
+    }
+
+    /** Manual snapshot of the current content (reason: manual). */
+    public function snapshot($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $result = RAGService::getInstance()->snapshotVersion((int) $id, $this->getUserId(), 'manual');
+        if (!empty($result['success'])) {
+            $this->setFlash('success', !empty($result['deduped'])
+                ? 'Current content already matches the latest snapshot — no new version needed.'
+                : 'Snapshot saved as v' . (int) ($result['version_no'] ?? 0) . '.');
+        } else {
+            $this->setFlash('error', 'Snapshot failed: ' . (string) ($result['error'] ?? 'unknown error'));
+        }
+        $this->redirect('/admin/rag/documents/' . (int) $id . '/versions');
+    }
+
+    /** Roll back to a snapshot. Current content is snapshotted first (pre_rollback). */
+    public function rollback($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $versionId = (int) ($_POST['version_id'] ?? 0);
+        $result = RAGService::getInstance()->rollbackVersion((int) $id, $versionId, $this->getUserId());
+        if (!empty($result['success'])) {
+            $msg = 'Rolled back. The replaced content was saved as v' . (int) ($result['version_no'] ?? 0) . ' (pre-rollback snapshot).';
+            $msg .= ' Re-indexed into ' . (int) ($result['chunk_count'] ?? 0) . ' chunk(s).';
+            if ((int) ($result['chunk_count'] ?? 0) === 0) {
+                $msg .= ' Warning: 0 chunks — check the document text or provider health.';
+            }
+            $this->setFlash('success', $msg);
+        } else {
+            $this->setFlash('error', 'Rollback failed: ' . (string) ($result['error'] ?? 'unknown error'));
+        }
+        $this->redirect('/admin/rag/documents/' . (int) $id . '/versions');
     }
 }

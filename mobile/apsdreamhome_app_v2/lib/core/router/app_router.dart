@@ -8,7 +8,6 @@ import '../../core/services/deep_link_service.dart';
 import '../../presentation/pages/auth/login_page.dart';
 import '../../presentation/pages/auth/register_page.dart';
 import '../../presentation/pages/auth/forgot_password_page.dart';
-import '../../presentation/pages/auth/otp_page.dart';
 
 // Customer
 import '../../presentation/pages/customer/home_page.dart';
@@ -724,7 +723,11 @@ isDisclaimer ||
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordPage(),
       ),
-      GoRoute(path: '/otp', builder: (context, state) => const OTPPage()),
+      // Legacy /otp deep links: the real 3-step OTP flow lives in
+      // ForgotPasswordPage (send/verify/resend/reset all wired). The old
+      // standalone OTPPage was a fake duplicate (verify showed
+      // 'under development', resend only reset its timer) — archived.
+      GoRoute(path: '/otp', redirect: (_, __) => '/forgot-password'),
       GoRoute(
         path: '/welcome',
         builder: (context, state) {

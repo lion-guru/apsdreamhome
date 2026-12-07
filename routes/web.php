@@ -6962,6 +6962,9 @@ $router->post('/admin/rag/set-model', 'App\\Http\\Controllers\\Admin\\RAGAdminCo
 $router->post('/admin/rag/test-provider', 'App\\Http\\Controllers\\Admin\\RAGAdminController@testProvider');
 $router->post('/admin/rag/reembed', 'App\\Http\\Controllers\\Admin\\RAGAdminController@reembed');
 $router->post('/admin/rag/upload', 'App\\Http\\Controllers\\Admin\\RAGAdminController@upload');
+$router->get('/admin/rag/documents/{id}/versions', 'App\\Http\\Controllers\\Admin\\RAGAdminController@versions');
+$router->post('/admin/rag/documents/{id}/snapshot', 'App\\Http\\Controllers\\Admin\\RAGAdminController@snapshot');
+$router->post('/admin/rag/documents/{id}/rollback', 'App\\Http\\Controllers\\Admin\\RAGAdminController@rollback');
 $router->post('/admin/service-configs/test/{service}', 'App\\Http\\Controllers\\Admin\\ServiceConfigController@testConnection');
 $router->post('/admin/service-configs/reset/{service}', 'App\\Http\\Controllers\\Admin\\ServiceConfigController@resetService');
 $router->post('/admin/coding-challenges/update/{id}', 'App\\Http\\Controllers\\Admin\\CodingChallengeController@update');

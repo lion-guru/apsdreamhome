@@ -755,6 +755,252 @@ class RAGService
         return true;
     }
 
+    // ========================================================================
+    // VERSION CONTROL (backlog #12): immutable content snapshots per doc.
+    // Snapshot-on-replace (same-title upload) + manual snapshot; rollback
+    // snapshots current content first (pre_rollback) then re-chunks through
+    // the existing chunkAndEmbedDocument() path — never a parallel embedder.
+    // ========================================================================
+
+    private function storedTenantId(): int
+    {
+        $tid = $this->tenantId();
+        return $tid > 1 ? (int) $tid : 1;
+    }
+
+    public function findActiveByTitle(string $title): ?array
+    {
+        $row = $this->db->fetchOne(
+            "SELECT id, title, content, source, tags, metadata, visibility
+             FROM ai_knowledge_base
+             WHERE tenant_id = ? AND is_active = 1 AND LOWER(TRIM(title)) = LOWER(TRIM(?))
+             ORDER BY id DESC LIMIT 1",
+            [$this->storedTenantId(), $title]
+        );
+        return $row ?: null;
+    }
+
+    /** @return array{success:bool,error?:string,version_no?:int,deduped?:bool} */
+    public function snapshotVersion(int $docId, int $actorId, string $reason): array
+    {
+        $tid = $this->storedTenantId();
+        $doc = $this->db->fetchOne(
+            "SELECT * FROM ai_knowledge_base WHERE id = ? AND tenant_id = ? LIMIT 1",
+            [$docId, $tid]
+        );
+        if (!$doc) {
+            return ['success' => false, 'error' => 'Document not found.'];
+        }
+        $content = (string) ($doc['content'] ?? '');
+        $hash = hash('sha256', $content);
+
+        $latest = $this->db->fetchOne(
+            "SELECT version_no, content_hash FROM ai_knowledge_versions
+             WHERE tenant_id = ? AND knowledge_base_id = ? ORDER BY version_no DESC LIMIT 1",
+            [$tid, $docId]
+        );
+        if ($latest && hash_equals((string) $latest['content_hash'], $hash)) {
+            return ['success' => true, 'version_no' => (int) $latest['version_no'], 'deduped' => true];
+        }
+
+        $chunkRow = $this->db->fetchOne(
+            "SELECT COUNT(*) AS c FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ?",
+            [$docId, $tid]
+        );
+        $embeddingModel = null;
+        $firstChunk = $this->db->fetchOne(
+            "SELECT embedding FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ? ORDER BY chunk_index ASC LIMIT 1",
+            [$docId, $tid]
+        );
+        if ($firstChunk && !empty($firstChunk['embedding'])) {
+            $decoded = json_decode((string) $firstChunk['embedding'], true);
+            if (is_array($decoded) && isset($decoded['model']) && is_string($decoded['model'])) {
+                $embeddingModel = $decoded['model'];
+            }
+        }
+
+        $maxRow = $this->db->fetchOne(
+            "SELECT COALESCE(MAX(version_no), 0) AS m FROM ai_knowledge_versions WHERE tenant_id = ? AND knowledge_base_id = ?",
+            [$tid, $docId]
+        );
+        $versionNo = (int) ($maxRow['m'] ?? 0) + 1;
+
+        $this->db->execute(
+            "INSERT INTO ai_knowledge_versions
+             (tenant_id, knowledge_base_id, version_no, title, content, source, tags, metadata, visibility,
+              content_hash, char_count, word_count, chunk_count, embedding_model, reason, created_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                $tid,
+                $docId,
+                $versionNo,
+                (string) ($doc['title'] ?? ''),
+                $content,
+                $doc['source'] ?? null,
+                $doc['tags'] ?? null,
+                $doc['metadata'] ?? null,
+                in_array((string) ($doc['visibility'] ?? 'admin'), ['public', 'staff', 'admin'], true) ? (string) $doc['visibility'] : 'admin',
+                $hash,
+                mb_strlen($content),
+                (int) (preg_match_all('/\S+/u', $content) ?: 0),
+                (int) ($chunkRow['c'] ?? 0),
+                $embeddingModel,
+                $reason,
+                $actorId > 0 ? $actorId : null,
+            ]
+        );
+
+        return ['success' => true, 'version_no' => $versionNo];
+    }
+
+    /** Summary rows only (no content blobs) for the versions desk. */
+    public function listVersions(int $docId): array
+    {
+        return $this->db->fetchAll(
+            "SELECT id, version_no, title, source, visibility, content_hash, char_count, word_count,
+                    chunk_count, embedding_model, reason, created_by, created_at
+             FROM ai_knowledge_versions
+             WHERE tenant_id = ? AND knowledge_base_id = ?
+             ORDER BY version_no DESC",
+            [$this->storedTenantId(), $docId]
+        ) ?: [];
+    }
+
+    /**
+     * Honest v1 diff: field-level equality + counts + multiset line
+     * added/removed counts. Explicitly NOT an aligned/word diff.
+     *
+     * @return array{success:bool,error?:string,fields?:array,lines_added?:int,lines_removed?:int,current?:array,version?:array}
+     */
+    public function versionDiff(int $docId, int $versionId): array
+    {
+        $tid = $this->storedTenantId();
+        $doc = $this->db->fetchOne("SELECT id, title, content, source, tags, visibility FROM ai_knowledge_base WHERE id = ? AND tenant_id = ? LIMIT 1", [$docId, $tid]);
+        $ver = $this->db->fetchOne("SELECT * FROM ai_knowledge_versions WHERE id = ? AND knowledge_base_id = ? AND tenant_id = ? LIMIT 1", [$versionId, $docId, $tid]);
+        if (!$doc || !$ver) {
+            return ['success' => false, 'error' => 'Document or version not found.'];
+        }
+
+        $currentContent = (string) ($doc['content'] ?? '');
+        $versionContent = (string) ($ver['content'] ?? '');
+        $lineCounts = static function (string $text): array {
+            $counts = [];
+            foreach (preg_split('/\r\n|\r|\n/', $text) ?: [] as $line) {
+                $counts[$line] = ($counts[$line] ?? 0) + 1;
+            }
+            return $counts;
+        };
+        $curLines = $lineCounts($currentContent);
+        $verLines = $lineCounts($versionContent);
+        $added = 0;
+        foreach ($curLines as $line => $n) {
+            $added += max(0, $n - ($verLines[$line] ?? 0));
+        }
+        $removed = 0;
+        foreach ($verLines as $line => $n) {
+            $removed += max(0, $n - ($curLines[$line] ?? 0));
+        }
+
+        $chunkRow = $this->db->fetchOne(
+            "SELECT COUNT(*) AS c FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ?",
+            [$docId, $tid]
+        );
+
+        return [
+            'success' => true,
+            'fields' => [
+                'title' => (string) ($doc['title'] ?? '') === (string) ($ver['title'] ?? ''),
+                'source' => (string) ($doc['source'] ?? '') === (string) ($ver['source'] ?? ''),
+                'visibility' => (string) ($doc['visibility'] ?? '') === (string) ($ver['visibility'] ?? ''),
+                'tags' => (string) ($doc['tags'] ?? '') === (string) ($ver['tags'] ?? ''),
+            ],
+            'lines_added' => $added,
+            'lines_removed' => $removed,
+            'current' => [
+                'char_count' => mb_strlen($currentContent),
+                'word_count' => (int) (preg_match_all('/\S+/u', $currentContent) ?: 0),
+                'chunk_count' => (int) ($chunkRow['c'] ?? 0),
+                'content_hash' => hash('sha256', $currentContent),
+            ],
+            'version' => [
+                'version_no' => (int) $ver['version_no'],
+                'char_count' => (int) $ver['char_count'],
+                'word_count' => (int) $ver['word_count'],
+                'chunk_count' => (int) $ver['chunk_count'],
+                'content_hash' => (string) $ver['content_hash'],
+                'reason' => (string) $ver['reason'],
+                'created_at' => (string) $ver['created_at'],
+                'embedding_model' => $ver['embedding_model'] ?? null,
+            ],
+            'content_preview' => mb_substr($versionContent, 0, 4000),
+        ];
+    }
+
+    /**
+     * Replace a document's content in place and re-chunk/re-embed through
+     * the existing pipeline. Embedding provider calls happen here (outside
+     * any DB transaction by design); callers snapshot first where needed.
+     */
+    public function replaceDocumentContent(int $docId, string $content, ?string $title = null, ?string $source = null, ?string $tagsJson = null, ?string $metadataJson = null, ?string $visibility = null): bool
+    {
+        $tid = $this->storedTenantId();
+        $sets = ['content = ?', 'updated_at = NOW()'];
+        $params = [$content];
+        if ($title !== null) { $sets[] = 'title = ?'; $params[] = $title; }
+        if ($source !== null) { $sets[] = 'source = ?'; $params[] = $source; }
+        if ($tagsJson !== null) { $sets[] = 'tags = ?'; $params[] = $tagsJson; }
+        if ($metadataJson !== null) { $sets[] = 'metadata = ?'; $params[] = $metadataJson; }
+        if ($visibility !== null && in_array($visibility, ['public', 'staff', 'admin'], true)) { $sets[] = 'visibility = ?'; $params[] = $visibility; }
+        $params[] = $docId;
+        $params[] = $tid;
+
+        $this->db->execute(
+            "UPDATE ai_knowledge_base SET " . implode(', ', $sets) . " WHERE id = ? AND tenant_id = ?",
+            $params
+        );
+        $this->db->execute(
+            "DELETE FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ?",
+            [$docId, $tid]
+        );
+        $this->chunkAndEmbedDocument($docId, $content);
+        return true;
+    }
+
+    /** @return array{success:bool,error?:string,version_no?:int,chunk_count?:int} */
+    public function rollbackVersion(int $docId, int $versionId, int $actorId): array
+    {
+        $tid = $this->storedTenantId();
+        $ver = $this->db->fetchOne(
+            "SELECT * FROM ai_knowledge_versions WHERE id = ? AND knowledge_base_id = ? AND tenant_id = ? LIMIT 1",
+            [$versionId, $docId, $tid]
+        );
+        if (!$ver) {
+            return ['success' => false, 'error' => 'Version not found.'];
+        }
+        $snap = $this->snapshotVersion($docId, $actorId, 'pre_rollback');
+        if (empty($snap['success'])) {
+            return ['success' => false, 'error' => (string) ($snap['error'] ?? 'Could not snapshot current content before rollback.')];
+        }
+        $this->replaceDocumentContent(
+            $docId,
+            (string) $ver['content'],
+            (string) ($ver['title'] ?? null),
+            $ver['source'] ?? null,
+            $ver['tags'] ?? null,
+            $ver['metadata'] ?? null,
+            (string) ($ver['visibility'] ?? 'admin')
+        );
+        $chunkRow = $this->db->fetchOne(
+            "SELECT COUNT(*) AS c FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ?",
+            [$docId, $tid]
+        );
+        return [
+            'success' => true,
+            'version_no' => (int) ($snap['version_no'] ?? 0),
+            'chunk_count' => (int) ($chunkRow['c'] ?? 0),
+        ];
+    }
+
     /**
      * Re-index all documents (rebuild embeddings)
      */
