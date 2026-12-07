@@ -402,9 +402,15 @@ if ($jsonLd) { $seo = is_array($seo ?? null) ? $seo : []; $seo['json_ld'] = $jso
                     </a>
                 </div>
                 <?php if (!empty($property['price'])): ?>
-                <a href="<?= BASE_URL ?>/payment/initiate?property_id=<?= $property['id'] ?? 0 ?>&amount=<?= $property['price'] ?>" class="btn btn-buy w-100 mt-2">
-                    <i class="fas fa-credit-card me-1"></i> Buy Now — ₹<?= number_format($property['price']) ?>
+                <?php if (!empty($property['plot_id'])): ?>
+                <a href="<?= BASE_URL ?>/plots/<?= (int)$property['plot_id'] ?>/book" class="btn btn-buy w-100 mt-2">
+                    <i class="fas fa-credit-card me-1"></i> Book Now — ₹<?= number_format($property['price']) ?>
                 </a>
+                <?php else: ?>
+                <a href="#enquiryForm" class="btn btn-buy w-100 mt-2">
+                    <i class="fas fa-credit-card me-1"></i> Enquire to Book — ₹<?= number_format($property['price']) ?>
+                </a>
+                <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>

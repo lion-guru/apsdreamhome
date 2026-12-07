@@ -138,33 +138,16 @@ class LocalizationService
 
     /**
      * Create localization tables
+     *
+     * The live translations / localization_config / translation_sources
+     * tables are owned by the schema deploy (merged canonical schema);
+     * this service must not CREATE parallel shapes. The previous body
+     * executed only the "ENGINE=InnoDB ..." tail of a CREATE statement,
+     * faulting 1064 on every instantiation. Downstream readers are
+     * already guarded, so verification is now a no-op beyond defaults.
      */
     private function createLocalizationTables(): void
     {
-        $tables = [
-            'translations' => "
-                ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-            ",
-            'localization_config' => "
-                ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-            ",
-            'translation_sources' => "
-                ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-            "
-        ];
-
-        foreach ($tables as $tableName => $sql) {
-            try {
-                $this->db->execute($sql);
-                $this->logger->info("Localization table created or verified", ['table' => $tableName]);
-            } catch (\Throwable $e) {
-                $this->logger->error("Failed to create localization table", [
-                    'table' => $tableName,
-                    'error' => $e->getMessage()
-                ]);
-            }
-        }
-
         $this->insertDefaultConfiguration();
     }
 
@@ -222,8 +205,10 @@ class LocalizationService
     private function loadTranslationSources(): void
     {
         try {
+            // Live translation_sources is a merged stub (id/tenant_id/
+            // timestamps only, 0 rows) — is_active/priority don't exist.
             $sources = $this->db->fetchAll(
-                "SELECT * FROM translation_sources WHERE is_active = TRUE ORDER BY priority DESC"
+                "SELECT * FROM translation_sources ORDER BY id ASC"
             );
             
             $this->translationSources = $sources ?: [];

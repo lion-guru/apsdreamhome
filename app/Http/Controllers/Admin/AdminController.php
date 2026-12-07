@@ -389,7 +389,7 @@ class AdminController extends BaseController
                 WHERE 1=1{$tidSql}
                 ORDER BY activity_date DESC
                 LIMIT 10
-            ", $tidParams) ?? [];
+            ", array_merge($tidParams, $tidParams)) ?? [];
         } catch (\Throwable $e) { $recentActivity = []; }
 
         // Cash flow chart data (last N days from daily_cash_book; receipts vs payments)
