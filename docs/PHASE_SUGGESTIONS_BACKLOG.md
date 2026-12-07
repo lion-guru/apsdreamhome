@@ -88,19 +88,19 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-14 | NRI desk enhancement (timezone, currency, PoA, FEMA, video KYC) | `nri_desk.php` exists (basic). FEMA/legal spec chahiye. |
 | R2-15 | Construction progress photo/geo milestone tracking | ✅ DONE v1 `/user/construction-track` (customer sees stage-wise progress for own bookings; construction_progress currently 0 rows so honest empty states; photo upload workflow pending site-team process). |
 | R2-16 | Customer health score (composite) | ✅ DONE v1 `/admin/customers/health` (paid share 50 + overdue behaviour 30 + tickets 20; Green/Yellow/Red). Support-tickets data currently sparse — component defaults full marks, disclosed in UI. |
-| R2-17 | Channel partner / external referral portal | Referral tables hain; partner KYC/agreement spec. |
+| R2-17 | Channel partner / external referral portal | ✅ DONE v1 `/admin/channel-partners` (referrer leaderboard from referrals register). External partner onboarding/KYC/portal pending product decision. |
 | R2-18 | Fraud detection alerts | ✅ DONE v1 rule queues `/admin/security/fraud-alerts` (duplicate phones masked, repeat cancellations, ≥₹5L cash). Read-only review prompts. |
 | R2-19 | Tax automation (capital gains, TDS, Form 16) | Tables hain; read-only calculators pehle, generation baad me. CA review advisable. |
 | R2-20 | Construction-linked disbursement (milestone payments) | Money path — milestone verification + payment release dual-approval spec chahiye. |
 | R2-21 | Post-possession society management | ✅ DONE v1 `/user/society-dues` + admin billing generation `/admin/society/billing` (idempotent per booking+month, preview count). Society formation workflow pending. |
-| R2-22 | Land acquisition pipeline tracker | `land_acquisitions/deals` hain; stage UI spec. |
+| R2-22 | Land acquisition pipeline tracker | ✅ DONE v1 `/admin/land-pipeline` (8 live deals, guarded stage advance in_progress→registered→mutated→closed). |
 | R2-23 | Vendor/supplier management portal | Tables hain; PO/delivery workflow spec. |
 | R2-24 | Referral gamification (points/badges/leaderboard) | ✅ DONE v1 `/user/referral-gamification` (my referrals, points balance, tier ladder: Bronze 0 / Silver 5 / Gold 15 / Platinum 30 with real bonus rates). |
 | R2-25 | Market intelligence dashboard | `market_data` NAHI hai; `marketing_analytics` hai. Competitor data source manual entry se shuru hoga. |
 | R2-26 | Automated legal notice generation | ✅ DONE v1 `/admin/legal-notices` (EMI-default/cancellation/possession-delay drafts from live booking data, saved to legal_documents; dispatch manual, nothing auto-sent). Legal review of templates recommended. |
 | R2-27 | Possession snagging module | ✅ DONE v1 `/user/snagging` (customer submits defect per own booking into defect_reports — same semantics as admin possession flow — and tracks status). Photo upload + contractor assign flow pending. |
 | R2-28 | Builder/developer onboarding portal | `developers` table NAHI hai (/`projects` hai). Onboarding docs/KYC spec. |
-| R2-29 | Land bank inventory | `land_parcels/purchases` hain; approval tracker (NOC/CLU) spec. |
+| R2-29 | Land bank inventory | ✅ DONE v1 `/admin/land-bank` (22 parcels, mutation states, purchase totals; NOC/CLU approval tracker pending in land workflows). |
 | R2-30 | Fractional ownership marketplace | `fraction_shares` NAHI hai — naya schema + legal structure (securities risk) — legal review mandatory. |
 | R2-31 | Smart-contract auto ownership transfer | Tables hain; auto-transfer legal validity + registry process owner/legal decision. |
 | R2-32 | PMAY / govt scheme eligibility checker | Read-only calculator feasible; scheme rules data-time-sensitive — verify before build. |
@@ -109,12 +109,12 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-35 | Property tokenization (blockchain) | `tokens` NAHI hai; SEBI/legal risk high — legal review mandatory, low priority. |
 | R2-36 | Green building score calculator | ✅ DONE `/user/green-score` (amenity keywords 40 + park-facing share 30 + road width 15 + data completeness 15; breakup shown). |
 | R2-37 | Property tax/utility auto-pay | `property_tax_*` hain; payment gateway integration owner decision. |
-| R2-38 | Digital will / succession planning | `nominee_sheet` NAHI hai; legal document validity spec chahiye. |
+| R2-38 | Digital will / succession planning | ⚠️ MOSTLY EXISTS (verified 2026-12-07): CustomerPassbookController nominee update (POST /customer/bookings/{id}/nominee) + printable succession sheet exist on bookings nominee_* columns. Full legal will generation still pending legal review. |
 | R2-39 | Neighborhood safety/amenity score | ✅ DONE `/user/neighborhood-score` (nearest hospital/school/market/police/park distances from 205 landmark-distance records, 20pts/category). |
-| R2-40 | Home loan marketplace + eligibility | `loan_*` tables hain; bank/NBFC partner integration + rates data spec. |
+| R2-40 | Home loan marketplace + eligibility | ⚠️ PARTIALLY EXISTS (verified): public eligibility tool `Front\ToolController@homeLoanEligibility` (/home-loan-eligibility) + admin services page exist. Bank/NBFC marketplace comparison + application tracking still missing (partner integration spec). |
 | R2-41 | Rental property management | `leases`/`rental_payments` NAHI hain — naya schema + agreement templates legal review. |
 | R2-42 | Instant AI property valuation | ✅ DONE `/user/instant-valuation` (colony listed ₹/sqft average ±10% range + recent price_history comparables; labelled estimate). |
-| R2-43 | Vastu score + shubh-muhurat calendar | Calculated content; panchang data source decide karna hai (hardcode rules vs library). |
+| R2-43 | Vastu score + shubh-muhurat calendar | ⚠️ PARTIALLY EXISTS (verified): public vastu page `Front\PageController@vastu` (/vastu) exists. Per-plot vastu score + muhurat calendar are the missing enhancements; panchang data source decide karna hai. |
 | R2-44 | Colony community social network | Large build; moderation policy spec chahiye. |
 | R2-45 | Property comparison tool | ✅ DONE `/user/compare` (max 4 plots, factual lowest-₹/sqft badge). |
 | R2-46 | EMI prepayment savings calculator | ✅ DONE `/user/prepayment-calculator` (tenure/EMI modes, interest-saved math). |
@@ -126,7 +126,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-52 | Senior-citizen friendly filters | ✅ DONE v1 `/user/senior-friendly` colony ranking by nearest-hospital distance (+market/park). Plot-level ground-floor/lift filters N/A for land plots. |
 | R2-53 | RERA complaint helper | ✅ DONE v1 `/user/rera-complaint` (filing guide + auto-filled letter draft from own booking; placeholder RERA numbers suppressed in controller, probe-clean). Filing happens on state portal. |
 | R2-54 | Builder financial health score | ✅ DONE v1 `/admin/builder-health` (grouped by projects.developer_name: completion/delayed/progress score; `developers` table missing hai isliye name-grouping use hua). |
-| R2-55 | Construction quality inspection checklist | Tables hain; inspector workflow spec. |
+| R2-55 | Construction quality inspection checklist | ✅ DONE v1 `/admin/quality-inspection` (project progress + recorded stage quality scores; currently no inspection rows — honest empty state). Inspector capture workflow pending. |
 | R2-56 | Photography/videography booking | Vendors/media hain (`media_gallery` NAHI hai). |
 | R2-57 | Virtual staging (AI furniture) | Needs image-generation provider — creds/cost owner decision. |
 | R2-58 | Total acquisition cost calculator (stamp duty/GST/fees) | ✅ DONE `/user/total-cost-calculator` (live stamp_duty_rates: state/buyer-type/surcharge/cess/registration + labelled 5% GST assumption). |
