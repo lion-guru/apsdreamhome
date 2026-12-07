@@ -925,7 +925,9 @@ $router->post('/user/favorites/remove',  'App\\Http\\Controllers\\DashboardContr
 $router->get('/user/inquiries',          'App\\Http\\Controllers\\DashboardController@inquiries');
 $router->post('/user/inquiries/submit',  'App\\Http\\Controllers\\DashboardController@submitInquiry');
 $router->get('/user/settings',           'Front\\UserController@profile');
+$router->post('/user/settings',          'Front\\UserController@profile');
 $router->get('/user/change-password',    'Front\\UserController@profile');
+$router->post('/user/change-password',   'Front\\UserController@profile');
 $router->post('/dashboard/settings/update-security', 'Front\\UserController@updateSecurity');
 
 // Customer-specific portal pages (route to Front\UserController dedicated handlers and CustomerPassbookController)
