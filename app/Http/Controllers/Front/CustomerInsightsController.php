@@ -132,6 +132,102 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Per-plot Vastu guidance score (0-100) from recorded plot data:
+     * facing (50, traditional guidance table disclosed in the view),
+     * shape regularity from width/length (20), corner + road width (15),
+     * park-facing aspect (15). Guidance only — not a factual/certified claim;
+     * unknown inputs score 0 for that component and are labelled as such.
+     */
+    public function vastuScore()
+    {
+        $this->requireCustomerLogin();
+        $colonyId = (int) ($_GET['colony_id'] ?? 0);
+        $colony = $this->colonyOrNull($colonyId);
+        $result = null;
+
+        if ($colony) {
+            $tid = (int) TenantContext::getId();
+            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $rows = $this->db->fetchAll(
+                "SELECT id, plot_number, facing, corner_plot, park_facing, road_width_ft, width_ft, length_ft
+                 FROM plots WHERE colony_id = ? AND deleted_at IS NULL{$tidSql}
+                 ORDER BY id ASC LIMIT 500",
+                array_merge([$colonyId], $tid > 1 ? [$tid] : [])
+            ) ?: [];
+
+            $facingTable = [
+                'northeast' => 50, 'north' => 45, 'east' => 45,
+                'southeast' => 35, 'northwest' => 35,
+                'west' => 25, 'south' => 25, 'southwest' => 20,
+            ];
+            $normalizeFacing = static function ($facing): string {
+                $f = strtolower(preg_replace('/[^a-z]/', '', (string) $facing) ?? '');
+                $aliases = ['ne' => 'northeast', 'nw' => 'northwest', 'se' => 'southeast', 'sw' => 'southwest', 'n' => 'north', 's' => 'south', 'e' => 'east', 'w' => 'west'];
+                return $aliases[$f] ?? $f;
+            };
+
+            $scored = [];
+            $facingRecorded = 0;
+            foreach ($rows as $p) {
+                $facingKey = $normalizeFacing($p['facing'] ?? '');
+                $facingPts = $facingTable[$facingKey] ?? 0;
+                if ($facingKey !== '') {
+                    $facingRecorded++;
+                }
+
+                $w = (float) ($p['width_ft'] ?? 0);
+                $l = (float) ($p['length_ft'] ?? 0);
+                if ($w > 0 && $l > 0) {
+                    $ratio = min($w, $l) / max($w, $l);
+                    $shapePts = $ratio >= 0.8 ? 20 : ($ratio >= 0.6 ? 14 : ($ratio >= 0.4 ? 8 : 4));
+                    $shapeNote = round($w, 1) . ' × ' . round($l, 1) . ' ft';
+                } else {
+                    $shapePts = 0;
+                    $shapeNote = 'dimensions not recorded';
+                }
+
+                $cornerRoadPts = 0;
+                if ((int) ($p['corner_plot'] ?? 0) === 1) {
+                    $cornerRoadPts += 10;
+                }
+                $road = (float) ($p['road_width_ft'] ?? 0);
+                $cornerRoadPts += $road >= 30 ? 5 : ($road >= 20 ? 3 : 0);
+
+                $parkPts = (int) ($p['park_facing'] ?? 0) === 1 ? 15 : 0;
+
+                $scored[] = [
+                    'plot_number' => (string) ($p['plot_number'] ?? ('#' . (int) $p['id'])),
+                    'facing' => $facingKey !== '' ? ucfirst($facingKey) : 'not recorded',
+                    'shape_note' => $shapeNote,
+                    'score' => $facingPts + $shapePts + $cornerRoadPts + $parkPts,
+                    'breakup' => [
+                        ['label' => 'Facing (' . ($facingKey !== '' ? ucfirst($facingKey) : 'not recorded') . ')', 'points' => $facingPts, 'max' => 50],
+                        ['label' => 'Shape regularity (' . $shapeNote . ')', 'points' => $shapePts, 'max' => 20],
+                        ['label' => 'Corner plot + road width (' . ($road ? round($road, 1) . ' ft road' : 'road width not recorded') . ')', 'points' => $cornerRoadPts, 'max' => 15],
+                        ['label' => 'Park-facing aspect', 'points' => $parkPts, 'max' => 15],
+                    ],
+                ];
+            }
+
+            usort($scored, static fn ($a, $b) => $b['score'] <=> $a['score']);
+            $totalScore = array_sum(array_column($scored, 'score'));
+            $result = [
+                'count' => count($scored),
+                'facing_recorded' => $facingRecorded,
+                'average' => $scored !== [] ? (int) round($totalScore / count($scored)) : 0,
+                'top' => array_slice($scored, 0, 10),
+            ];
+        }
+
+        $this->render('user/calc/vastu', [
+            'page_title' => 'Vastu Guidance Score',
+            'colonies' => $this->colonyList(),
+            'colony' => $colony,
+            'result' => $result,
+        ]);
+    }
+
+    /**
      * Neighborhood score (0-100) from nearest landmark distance per category
      * (hospital, school, market/mall, police, park), 20 points each.
      */

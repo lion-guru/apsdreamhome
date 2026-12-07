@@ -938,6 +938,7 @@ $router->get('/user/total-cost-calculator', 'Front\\CustomerCalcController@total
 $router->get('/user/instant-valuation', 'Front\\CustomerCalcController@valuation');
 $router->get('/user/compare', 'Front\\CustomerCalcController@compare');
 $router->get('/user/green-score', 'Front\\CustomerInsightsController@greenScore');
+$router->get('/user/vastu-score', 'Front\\CustomerInsightsController@vastuScore');
 $router->get('/user/neighborhood-score', 'Front\\CustomerInsightsController@neighborhoodScore');
 $router->get('/user/senior-friendly', 'Front\\CustomerInsightsController@seniorFriendly');
 $router->get('/user/construction-track', 'Front\\CustomerInsightsController@constructionTrack');

@@ -1321,6 +1321,7 @@ class UserController extends BaseController
             $db = \App\Core\Database\Database::getInstance()->getConnection();
             
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                $this->validateCsrfOrFail();
                 $stmt = $db->prepare("INSERT INTO site_visit_requests (user_id, user_name, user_email, user_phone, property_id, preferred_date, preferred_time, notes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', NOW())");
                 $stmt->execute([
                     $_SESSION['user_id'],
@@ -3455,22 +3456,35 @@ class UserController extends BaseController
     public function bookSiteVisitAction()
     {
         $this->requireCustomerLogin();
-        $userId = $_SESSION['user_id'];
+        $this->validateCsrfOrFail();
+        $userId = (int) ($_SESSION['user_id'] ?? 0);
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/user/site-visits');
             return;
         }
 
-        $visitorName = trim($_POST['visitor_name'] ?? '');
-        $visitorPhone = trim($_POST['visitor_phone'] ?? '');
-        $visitDate = $_POST['visit_date'] ?? '';
-        $visitTime = $_POST['visit_time'] ?? '';
+        $visitorName = mb_substr(trim((string) ($_POST['visitor_name'] ?? '')), 0, 150);
+        $visitorPhone = mb_substr(trim((string) ($_POST['visitor_phone'] ?? '')), 0, 20);
+        $visitDate = trim((string) ($_POST['visit_date'] ?? ''));
+        $visitTime = trim((string) ($_POST['visit_time'] ?? ''));
         $colonyId = (int)($_POST['colony_id'] ?? 0);
-        $notes = trim($_POST['notes'] ?? '');
+        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
 
         if (empty($visitorName) || empty($visitorPhone) || empty($visitDate) || empty($visitTime)) {
             $_SESSION['error'] = 'Please fill all required fields.';
+            $this->redirect('/user/site-visits');
+            return;
+        }
+
+        $parsedDate = \DateTimeImmutable::createFromFormat('Y-m-d', $visitDate);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $visitDate || $visitDate < date('Y-m-d')) {
+            $_SESSION['error'] = 'Please choose a valid future visit date.';
+            $this->redirect('/user/site-visits');
+            return;
+        }
+        if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $visitTime)) {
+            $_SESSION['error'] = 'Please choose a valid visit time.';
             $this->redirect('/user/site-visits');
             return;
         }
@@ -3479,11 +3493,28 @@ class UserController extends BaseController
             $db = \App\Core\Database\Database::getInstance();
             $pdo = $db->getConnection();
 
+            $tenantId = (int) \App\Core\Middleware\TenantContext::getId();
+            if ($tenantId <= 0) {
+                $tenantId = 1;
+            }
+            if ($colonyId > 0) {
+                $colonySql = $tenantId > 1
+                    ? "SELECT id FROM colonies WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL LIMIT 1"
+                    : "SELECT id FROM colonies WHERE id = ? AND deleted_at IS NULL LIMIT 1";
+                $colonyStmt = $pdo->prepare($colonySql);
+                $colonyStmt->execute($tenantId > 1 ? [$colonyId, $tenantId] : [$colonyId]);
+                if ($colonyStmt->fetchColumn() === false) {
+                    $_SESSION['error'] = 'Selected colony was not found. Please choose again.';
+                    $this->redirect('/user/site-visits');
+                    return;
+                }
+            }
+
             $st = $pdo->prepare("
-                INSERT INTO site_visits (colony_id, user_id, visitor_name, visitor_phone, visit_date, visit_time, status, notes, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, 'scheduled', ?, NOW())
+                INSERT INTO site_visits (tenant_id, colony_id, user_id, visitor_name, visitor_phone, visit_date, visit_time, status, notes, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, NOW())
             ");
-            $st->execute([$colonyId ?: null, $userId, $visitorName, $visitorPhone, $visitDate, $visitTime, $notes]);
+            $st->execute([$tenantId, $colonyId ?: null, $userId, $visitorName, $visitorPhone, $visitDate, $visitTime, $notes]);
 
             $_SESSION['success'] = 'Site visit scheduled for ' . date('M d, Y', strtotime($visitDate)) . ' at ' . date('h:i A', strtotime($visitTime)) . '!';
         } catch (\Throwable $e) {

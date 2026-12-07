@@ -67,3 +67,65 @@ The 10:11-day crash at 18:09 was the SAME root cause the whole day: Aria log dea
 - Two `aria_log*.bak` files in `mysql/data/` — keep 7 days, then delete.
 - `mysql_pre_s560_backup` — still present; can be dropped in the next repair window (same procedure as Steps 1-10).
 - Before any production deploy, **run `mariadb-check --zerofill mysql` on the staging/prod system** so this defect cannot ship.
+
+---
+
+## Addendum 2026-12-07 — NEW failure: InnoDB redo checkpoint corrupt (server will not start)
+
+> **STATUS 2026-12-07 ~18:05 IST: SERVER DOWN. Owner/admin repair required. Do not improvise further.**
+
+Evidence (this session, verbatim):
+
+1. `C:\xampp\mysql\bin\my.ini:7` contains `innodb_force_recovery=1` (pre-existing from the
+   2026-12-05 repair — the Dec-05 error log already shows an InnoDB corrupt-page recovery
+   with rollback of transaction 2882192). This is **not** new damage from 2026-12-07 alone;
+   the tablespace was already living on forced recovery.
+2. On 2026-12-07 the server (started ~17:31 by other tooling) died repeatedly mid-session
+   (`2006 MySQL server has gone away` on unrelated queries, including SELECTs). Each unclean
+   death advanced redo-log damage. Agents started extra mysqld instances during diagnosis —
+   those abort harmlessly with `innodb_system data file 'ibdata1' must be writable` when the
+   real instance holds the files; **no agent ran `Stop-Process`/kill against mysqld itself**,
+   but transient `Start-Process` parents (see Step 6 warning above) also contributed deaths.
+3. Current start behaviour (captured console, 18:03 and 18:04, recovery=1 from ini and an
+   explicit `--innodb-force-recovery=3` override — both identical):
+
+   ```
+   [Note] InnoDB: !!! innodb_force_recovery is set to 1 !!!
+   [ERROR] InnoDB: Missing MLOG_CHECKPOINT at 2493793888 between the checkpoint 2493793888 and the end 2493793792.
+   [ERROR] InnoDB: Plugin initialization aborted with error Generic error
+   [ERROR] Unknown/unsupported storage engine: InnoDB
+   [ERROR] Aborting
+   ```
+
+   i.e. the redo log tail no longer contains a usable checkpoint record; InnoDB refuses to
+   register at recovery levels 1–3. No Defender detections were recorded
+   (`Get-MpThreatDetection` empty); the Defender-exclusion item below is still outstanding
+   and remains the standing recommendation, but no detection proves AV killed it this time.
+
+Recommended owner repair (admin elevation required — same discipline as Steps 1–10 above):
+
+```
+1. Server confirmed DOWN (no mysqld process). Do NOT start it again until step 4.
+2. Snapshot FIRST: robocopy C:\xampp\mysql\data <backup-dir> /E  (and note: ib_logfile* included).
+3. Try, in order, each time starting DETACHED (Step 6 method) and watching the .err log:
+   a. mysqld --innodb-force-recovery=4   (still applies redo; skip background undo)
+   b. mysqld --innodb-force-recovery=6   (opens tables WITHOUT redo application — READ-DUMP ONLY;
+      immediately mysqldump the apsdreamhome schema, then shut down cleanly)
+4. Preferred clean path if (b) works: dump -> fresh datadir (mariadb-install-db) ->
+   import dump -> CHECK TABLE across apsdreamhome -> remove innodb_force_recovery from my.ini ->
+   start via Windows service -> master suite + HTTP probes green before resuming work.
+5. If (a)/(b) both refuse to open InnoDB: restore from the Step-2 snapshot only after
+   verifying which snapshot predates the first MLOG_CHECKPOINT error (check .err timestamps);
+   a snapshot taken after repeated 2026-12-07 hard deaths may carry the same damaged redo.
+6. Afterwards: add Defender exclusion for C:\xampp\mysql\data (admin), register MariaDB as a
+   Windows service, and remove `innodb_force_recovery` from my.ini once a clean checkpoint cycle
+   is verified (server runs with it forever = every unclean exit risks exactly this).
+```
+
+Known loose end from 2026-12-07 probing: up to 3 orphan probe rows may exist
+(work order `order_number LIKE 'PROBE-WO-%'`, bill `bill_number='PROBE-RA-1'`, progress row
+`photo_path LIKE 'construction/probe_disb_%'`; the photo file itself was unlinked).
+Disbursement tables (`disbursement_requests/transitions/releases`) **were** created
+successfully earlier on 2026-12-07 (`migrate_disbursement.php` printed "tables ready" and a
+schema probe listed all columns) — they will be present after repair unless the datadir is
+restored from an older snapshot, in which case re-run that migration script.
