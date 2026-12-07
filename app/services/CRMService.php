@@ -1194,6 +1194,7 @@ try {
                 'budget' => $data['budget'] ?? 0,
                 'budget_range' => $data['budget_range'] ?? null,
                 'location_preference' => $data['location'] ?? $data['location_preference'] ?? null,
+                'colony_id' => $data['colony_id'] ?? $data['colony'] ?? null,
                 'property_interest' => $data['property_type'] ?? $data['property_interest'] ?? null,
                 'notes' => $data['message'] ?? $data['notes'] ?? null,
                 'source' => $form['source_tag'] ?? 'website',

@@ -32,6 +32,7 @@
           </select></div>
           <div class="col-md-4"><label class="form-label"><?= __('bko_follow_up_date') ?></label><input aria-label="Follow up date" type="date" name="follow_up_date" class="form-control"></div>
           <div class="col-12"><label class="form-label"><?= __('bko_preferred_location') ?></label><input aria-label="Preferred location" type="text" name="preferred_location" class="form-control"></div>
+          <div class="col-md-4"><label class="form-label"><?= __('bko_colony') ?></label><select aria-label="Colony" name="colony_id" class="form-select"><option value="">--</option><?php foreach (($colonies ?? []) as $c): ?><option value="<?= (int)$c['id'] ?>"><?= htmlspecialchars($c['name'] ?? '') ?></option><?php endforeach; ?></select></div>
           <div class="col-12"><label class="form-label"><?= __('bko_requirement_details') ?></label><textarea aria-label="Requirement details" name="requirement_details" class="form-control" rows="3"></textarea></div>
           <div class="col-12"><button class="btn btn-primary"><i class="fas fa-save me-1"></i><?= __('bko_save_lead') ?></button></div>
         </div>

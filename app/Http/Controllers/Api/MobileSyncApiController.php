@@ -276,9 +276,15 @@ class MobileSyncApiController extends BaseController
     {
         $tid = (int)$this->tenantId();
         $userId = (int)($GLOBALS['api_user_id'] ?? 0) ?: null;
+        $colonyId = null;
+        if (!empty($data['colony_id'])) {
+            $cidStmt = $this->db->prepare("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1");
+            $cidStmt->execute($tid > 1 ? [(int)$data['colony_id'], $tid] : [(int)$data['colony_id']]);
+            if ($cidStmt->fetch()) $colonyId = (int)$data['colony_id'];
+        }
         $stmt = $this->db->prepare(
-            "INSERT INTO leads (tenant_id, name, email, phone, source, notes, status, created_by, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, 'new', ?, NOW())"
+            "INSERT INTO leads (tenant_id, name, email, phone, source, notes, location_preference, colony_id, status, created_by, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, NOW())"
         );
         $stmt->execute([
             $tid,
@@ -287,6 +293,8 @@ class MobileSyncApiController extends BaseController
             isset($data['phone']) ? trim((string)$data['phone']) : null,
             trim((string)($data['source'] ?? 'mobile_sync')),
             isset($data['notes']) ? trim((string)$data['notes']) : null,
+            isset($data['location_preference']) ? trim((string)$data['location_preference']) : (isset($data['location']) ? trim((string)$data['location']) : null),
+            $colonyId,
             $userId,
         ]);
         return (int)$this->db->lastInsertId();

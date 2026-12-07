@@ -244,7 +244,8 @@ class BackofficeController extends AdminController
         $employees = $this->svc->getEmployees();
         $this->render('admin/backoffice/lead-create', [
             'page_title' => 'New Lead',
-            'employees' => $employees
+            'employees' => $employees,
+            'colonies' => $this->svc->getColonies()
         ]);
     }
 
@@ -295,7 +296,8 @@ class BackofficeController extends AdminController
         $this->render('admin/backoffice/lead-edit', [
             'page_title' => 'Edit Lead',
             'lead' => $lead,
-            'employees' => $employees
+            'employees' => $employees,
+            'colonies' => $this->svc->getColonies()
         ]);
     }
 
