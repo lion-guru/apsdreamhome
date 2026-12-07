@@ -83,13 +83,13 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-9 | Smart home / IoT packages | `iot_*` tables hain; device catalogue + install workflow spec. |
 | R2-10 | Colony visitor management (QR entry, blacklist) | `visitor_logs/sessions` hain; gate workflow spec. |
 | R2-11 | Title/EC due-diligence tracker (auto-fetch + expiry alerts) | Tables hain (`legal_*`, `rera_*`). Govt portal auto-fetch feasibility unverified; manual-entry fallback pehle. |
-| R2-12 | EMI default prediction | `customer_behavior_analysis` + payment history se heuristic score feasible (churn-service pattern). Auto SMS/call = dry-run pehle. |
+| R2-12 | EMI default prediction | ✅ DONE v1 heuristic read-only dashboard `/admin/finance/emi-risk` (overdue/unpaid-share score, segments). Auto SMS/call abhi nahi — dry-run policy baad me. |
 | R2-13 | Plot resale secondary marketplace | `resell_*` tables hain. Listing approval + commission split spec. |
 | R2-14 | NRI desk enhancement (timezone, currency, PoA, FEMA, video KYC) | `nri_desk.php` exists (basic). FEMA/legal spec chahiye. |
 | R2-15 | Construction progress photo/geo milestone tracking | Tables hain. Upload workflow + geo capture spec. |
 | R2-16 | Customer health score (composite) | Input tables hain; weights proposed (payment 30/engagement 25/tickets 20/NPS 15/visits 10) — owner confirm. |
 | R2-17 | Channel partner / external referral portal | Referral tables hain; partner KYC/agreement spec. |
-| R2-18 | Fraud detection alerts | `fraud_alerts`/`security_alerts` hain; rule set define karna hai. |
+| R2-18 | Fraud detection alerts | ✅ DONE v1 rule queues `/admin/security/fraud-alerts` (duplicate phones masked, repeat cancellations, ≥₹5L cash). Read-only review prompts. |
 | R2-19 | Tax automation (capital gains, TDS, Form 16) | Tables hain; read-only calculators pehle, generation baad me. CA review advisable. |
 | R2-20 | Construction-linked disbursement (milestone payments) | Money path — milestone verification + payment release dual-approval spec chahiye. |
 | R2-21 | Post-possession society management | `maintenance_dues` + township_* tables hain; society formation workflow spec. |
@@ -113,11 +113,11 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-39 | Neighborhood safety/amenity score | `colony_landmark_distances`/`nearby_places` hain; read-only scoring feasible. Data completeness verify first. |
 | R2-40 | Home loan marketplace + eligibility | `loan_*` tables hain; bank/NBFC partner integration + rates data spec. |
 | R2-41 | Rental property management | `leases`/`rental_payments` NAHI hain — naya schema + agreement templates legal review. |
-| R2-42 | Instant AI property valuation | Tables hain (`price_history`, valuations); read-only estimator feasible — label as estimate. |
+| R2-42 | Instant AI property valuation | ✅ DONE `/user/instant-valuation` (colony listed ₹/sqft average ±10% range + recent price_history comparables; labelled estimate). |
 | R2-43 | Vastu score + shubh-muhurat calendar | Calculated content; panchang data source decide karna hai (hardcode rules vs library). |
 | R2-44 | Colony community social network | Large build; moderation policy spec chahiye. |
-| R2-45 | Property comparison tool | Read-only, feasible from plots/colonies data. |
-| R2-46 | EMI prepayment savings calculator | Read-only math on existing schedules; feasible. |
+| R2-45 | Property comparison tool | ✅ DONE `/user/compare` (max 4 plots, factual lowest-₹/sqft badge). |
+| R2-46 | EMI prepayment savings calculator | ✅ DONE `/user/prepayment-calculator` (tenure/EMI modes, interest-saved math). |
 | R2-47 | Customer site-visit slot booking + agent confirm | Admin calendar built (this session); customer slot-pick + agent confirm flow missing. |
 | R2-48 | Lead nurture drip automation wiring | Drip tables hain; trigger wiring + send gating (dry-run default) spec. |
 | R2-49 | Agent/telecaller leaderboard transparency | AgentLeaderboardController exists — verify coverage; enhancement only. |
@@ -129,7 +129,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-55 | Construction quality inspection checklist | Tables hain; inspector workflow spec. |
 | R2-56 | Photography/videography booking | Vendors/media hain (`media_gallery` NAHI hai). |
 | R2-57 | Virtual staging (AI furniture) | Needs image-generation provider — creds/cost owner decision. |
-| R2-58 | Total acquisition cost calculator (stamp duty/GST/fees) | `stamp_duty_*` tables hain; state rates data verify karke read-only calculator feasible. |
+| R2-58 | Total acquisition cost calculator (stamp duty/GST/fees) | ✅ DONE `/user/total-cost-calculator` (live stamp_duty_rates: state/buyer-type/surcharge/cess/registration + labelled 5% GST assumption). |
 
 ## Notes
 
