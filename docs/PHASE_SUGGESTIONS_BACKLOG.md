@@ -108,7 +108,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-34 | Renovation marketplace | Vendors hain; quote workflow spec. |
 | R2-35 | Property tokenization (blockchain) | `tokens` NAHI hai; SEBI/legal risk high — legal review mandatory, low priority. |
 | R2-36 | Green building score calculator | ✅ DONE `/user/green-score` (amenity keywords 40 + park-facing share 30 + road width 15 + data completeness 15; breakup shown). |
-| R2-37 | Property tax/utility auto-pay | `property_tax_*` hain; payment gateway integration owner decision. |
+| R2-37 | Property tax/utility auto-pay | ✅ DONE v1 visibility: customer `/user/tax-dues` (own assessments via plot linkage + separate payments ledger, honest totals) over existing admin tax desk. Gateway/auto-debit still owner decision. |
 | R2-38 | Digital will / succession planning | ⚠️ MOSTLY EXISTS (verified 2026-12-07): CustomerPassbookController nominee update (POST /customer/bookings/{id}/nominee) + printable succession sheet exist on bookings nominee_* columns. Full legal will generation still pending legal review. |
 | R2-39 | Neighborhood safety/amenity score | ✅ DONE `/user/neighborhood-score` (nearest hospital/school/market/police/park distances from 205 landmark-distance records, 20pts/category). |
 | R2-40 | Home loan marketplace + eligibility | ⚠️ PARTIALLY EXISTS (verified): public eligibility tool `Front\ToolController@homeLoanEligibility` (/home-loan-eligibility) + admin services page exist. Bank/NBFC marketplace comparison + application tracking still missing (partner integration spec). |
@@ -130,6 +130,39 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-56 | Photography/videography booking | Vendors/media hain (`media_gallery` NAHI hai). |
 | R2-57 | Virtual staging (AI furniture) | Needs image-generation provider — creds/cost owner decision. |
 | R2-58 | Total acquisition cost calculator (stamp duty/GST/fees) | ✅ DONE `/user/total-cost-calculator` (live stamp_duty_rates: state/buyer-type/surcharge/cess/registration + labelled 5% GST assumption). |
+
+## Duplication audit corrections (2026-12-07, explore subagent, verified)
+
+Inke against "missing" claim galat tha — pehle se kuch na kuch built hai,
+dobara mat banana; sirf gap bharna hai:
+
+- **Fractional ownership:** PARTIAL — joint co-ownership on whole booking exists
+  (`BookingLifecycleController::addCoOwner`, `booking_co_owners.share_percentage`,
+  admin booking-detail Joint Owners tab). Tradable fractional shares/marketplace missing.
+- **Smart-contract auto-transfer:** MISSING live — sirf archived dead code hai.
+  Manual plot-transfer execute flow exists (`PlotTransferController`), automatic nahi.
+- **Live camera feed:** MISSING live; CCTV uptime audit log + colony timelapse exist
+  (`TownshipCctvController`, `ColonyTimelapseController`) — video stream kahin nahi.
+- **Renovation marketplace:** PARTIAL — static interior-design page + construction
+  inquiry form + admin inbox exist; directory/quotes/hiring missing.
+- **Property tax payments:** PARTIAL — full admin tax desk exists
+  (`PropertyTaxController` + `PropertyTaxService`, demand register/rebate/receipt),
+  lekin manual ledger entry hai — gateway/auto-debit/BBPS nahi. Utility bills nahi hain.
+- **Workflow builder:** PARTIAL — form-based approval-chain CRUD exists
+  (`/admin/workflows`, `WorkflowEngineService`) lekin create-form fields handler
+  se mismatch hain (`create.php` name/type vs handler code/entity_type) — fix candidate.
+  Drag-drop designer nahi hai; cron triggers nahi hain (event-based lead triggers hain).
+- **Vision AI:** layout-map extraction me true vision hai (`PlotAILayoutController`),
+  property photos par filename inference hi hai (`AIImageTagger`).
+- **RAG upload UI:** admin desk hai lekin **upload form/method missing** — corpus
+  scripts/migrations se seed hota hai. (R2-12 ka asal gap yahi hai.)
+- **Email A/B:** email par nahi hai; generic A/B engine web/pricing ke liye unwired pada hai.
+- **Marketing ROI:** orphan view + stub endpoint hai, spend→conversion join kahin nahi;
+  `marketing_campaigns` me converted_count column hi nahi.
+- **Executive briefing:** scheduled ERP digest email EXISTS (`cron_erp_digest.php`,
+  runner task 20, dry-run unless `--live`, needs `erp.digest_email` config);
+  scheduled AI Morning Brief email missing.
+- **Community network / tokenization / email A/B:** genuinely missing (upar wale confirm).
 
 ## Notes
 
