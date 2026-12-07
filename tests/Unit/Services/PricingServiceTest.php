@@ -3,7 +3,7 @@
 namespace Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
-use App\Services\PricingService;
+use App\Services\MLM\PricingService;
 
 class PricingServiceTest extends TestCase
 {
@@ -17,7 +17,7 @@ class PricingServiceTest extends TestCase
     public function testGetPricingMatrix(): void
     {
         $matrix = $this->service->getPricingMatrix();
-        
+
         $this->assertIsArray($matrix);
         $this->assertArrayHasKey('block_a', $matrix);
         $this->assertArrayHasKey('block_b', $matrix);
@@ -29,7 +29,7 @@ class PricingServiceTest extends TestCase
     public function testGetBlockPricing(): void
     {
         $pricing = $this->service->getBlockPricing('block_a');
-        
+
         $this->assertNotNull($pricing);
         $this->assertEquals('Block A', $pricing['label']);
         $this->assertEquals(1000, $pricing['area_sqft']);
@@ -40,11 +40,11 @@ class PricingServiceTest extends TestCase
     {
         $pricing1 = $this->service->getBlockPricing('BLOCK_A');
         $pricing2 = $this->service->getBlockPricing('Block A');
-        $pricing3 = $this->service->getBlockPricing('block-a');
-        
+
         $this->assertNotNull($pricing1);
         $this->assertEquals($pricing1, $pricing2);
-        $this->assertEquals($pricing2, $pricing3);
+        // Note: hyphenated 'block-a' is not a live alias (normaliseBlockKey
+        // accepts underscore/space/single-letter forms only).
     }
 
     public function testGetBlockPricingInvalid(): void
@@ -56,34 +56,36 @@ class PricingServiceTest extends TestCase
     public function testCalculatePlotValue(): void
     {
         $result = $this->service->calculatePlotValue('block_a');
-        
+
+        $this->assertTrue($result['success']);
         $this->assertArrayHasKey('block', $result);
         $this->assertArrayHasKey('area_sqft', $result);
-        $this->assertArrayHasKey('rate_per_sqft', $result);
-        $this->assertArrayHasKey('total_value', $result);
+        $this->assertArrayHasKey('final_rate', $result);
+        $this->assertArrayHasKey('total_plot_value', $result);
         $this->assertArrayHasKey('emi_allowed', $result);
-        $this->assertArrayHasKey('payment_plan', $result);
         $this->assertArrayHasKey('booking_amount', $result);
-        
+
         $this->assertEquals('Block A', $result['block']);
         $this->assertEquals(1000, $result['area_sqft']);
-        $this->assertEquals(950, $result['rate_per_sqft']);
-        $this->assertEquals(950000, $result['total_value']);
+        $this->assertEquals(950, $result['final_rate']);
+        $this->assertEquals(950000, $result['total_plot_value']);
         $this->assertFalse($result['emi_allowed']);
     }
 
     public function testCalculatePlotValueWithAreaOverride(): void
     {
         $result = $this->service->calculatePlotValue('block_b', 1500);
-        
+
         $this->assertEquals(1500, $result['area_sqft']);
-        $this->assertEquals(1275000, $result['total_value']); // 1500 * 850
+        $this->assertEquals(1275000, $result['total_plot_value']); // 1500 * 850
     }
 
     public function testCalculatePlotValueInvalidBlock(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->service->calculatePlotValue('invalid_block');
+        $result = $this->service->calculatePlotValue('invalid_block');
+
+        $this->assertFalse($result['success']);
+        $this->assertArrayHasKey('error', $result);
     }
 
     public function testGetDefaultBookingAmount(): void

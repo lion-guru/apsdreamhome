@@ -3,57 +3,53 @@
 namespace Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
-use App\Services\TrackAService;
-use App\Services\TrackBService;
-use App\Services\TrackCService;
+use App\Services\MLM\TrackACommissionService;
+use App\Services\MLM\TrackBCommissionService;
+use App\Services\MLM\TrackCCommissionService;
 
 class TrackServicesTest extends TestCase
 {
-    private TrackAService $trackA;
-    private TrackBService $trackB;
-    private TrackCService $trackC;
+    private TrackACommissionService $trackA;
+    private TrackBCommissionService $trackB;
+    private TrackCCommissionService $trackC;
 
     protected function setUp(): void
     {
-        // We need to mock the database for these tests
-        // For now, test that the classes can be instantiated
-        $this->trackA = new TrackAService();
-        $this->trackB = new TrackBService();
-        $this->trackC = new TrackCService();
+        $this->trackA = new TrackACommissionService();
+        $this->trackB = new TrackBCommissionService();
+        $this->trackC = new TrackCCommissionService();
     }
 
     public function testTrackAServiceInstantiation(): void
     {
-        $this->assertInstanceOf(TrackAService::class, $this->trackA);
+        $this->assertInstanceOf(TrackACommissionService::class, $this->trackA);
     }
 
     public function testTrackBServiceInstantiation(): void
     {
-        $this->assertInstanceOf(TrackBService::class, $this->trackB);
+        $this->assertInstanceOf(TrackBCommissionService::class, $this->trackB);
     }
 
     public function testTrackCServiceInstantiation(): void
     {
-        $this->assertInstanceOf(TrackCService::class, $this->trackC);
+        $this->assertInstanceOf(TrackCCommissionService::class, $this->trackC);
     }
 
-    public function testTrackAHasCalculateMethod(): void
+    public function testTrackAHasComputeMethod(): void
     {
-        $this->assertTrue(method_exists($this->trackA, 'calculateTrackA'));
+        $this->assertTrue(method_exists($this->trackA, 'compute'));
     }
 
-    public function testTrackBHasCalculateMethod(): void
+    public function testTrackBHasComputeMethod(): void
     {
-        $this->assertTrue(method_exists($this->trackB, 'calculateTrackB'));
+        $this->assertTrue(method_exists($this->trackB, 'compute'));
     }
 
-    public function testTrackCHasCalculateMethod(): void
+    public function testTrackCHasComputeMethod(): void
     {
-        $this->assertTrue(method_exists($this->trackC, 'calculateTrackC'));
+        $this->assertTrue(method_exists($this->trackC, 'compute'));
     }
 
-    public function testTrackCHasReleaseEscrowMethod(): void
-    {
-        $this->assertTrue(method_exists($this->trackC, 'releaseEscrow'));
-    }
+    // releaseEscrow assertion from the archived TrackCService removed:
+    // escrow crediting is integrated into TrackCCommissionService::compute().
 }

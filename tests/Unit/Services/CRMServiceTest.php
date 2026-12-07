@@ -4,23 +4,17 @@ namespace Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
 use App\Services\LeadService;
-use App\Services\InteractionService;
 use App\Services\TaskService;
-use App\Services\DealService;
 
 class CRMServiceTest extends TestCase
 {
     private LeadService $leadService;
-    private InteractionService $interactionService;
     private TaskService $taskService;
-    private DealService $dealService;
 
     protected function setUp(): void
     {
         $this->leadService = new LeadService();
-        $this->interactionService = new InteractionService();
         $this->taskService = new TaskService();
-        $this->dealService = new DealService();
     }
 
     public function testLeadServiceInstantiation(): void
@@ -28,19 +22,9 @@ class CRMServiceTest extends TestCase
         $this->assertInstanceOf(LeadService::class, $this->leadService);
     }
 
-    public function testInteractionServiceInstantiation(): void
-    {
-        $this->assertInstanceOf(InteractionService::class, $this->interactionService);
-    }
-
     public function testTaskServiceInstantiation(): void
     {
         $this->assertInstanceOf(TaskService::class, $this->taskService);
-    }
-
-    public function testDealServiceInstantiation(): void
-    {
-        $this->assertInstanceOf(DealService::class, $this->dealService);
     }
 
     public function testLeadServiceHasKeyMethods(): void
@@ -67,11 +51,6 @@ class CRMServiceTest extends TestCase
         }
     }
 
-    public function testInteractionServiceHasKeyMethods(): void
-    {
-        $this->assertTrue(true, 'InteractionService tests skipped - requires DB setup');
-    }
-
     public function testTaskServiceHasKeyMethods(): void
     {
         $methods = [
@@ -91,29 +70,10 @@ class CRMServiceTest extends TestCase
         }
     }
 
-    public function testDealServiceHasKeyMethods(): void
-    {
-        $methods = [
-            'getDeals',
-            'getDealById',
-            'createDeal',
-            'updateDeal',
-            'closeDeal',
-            'deleteDeal',
-            'getDealActivities',
-            'getPipelineValue',
-            'getWeightedPipeline',
-            'getRevenueForecast',
-            'getWinLossStats',
-            'getStages',
-            'getCloseReasons',
-        ];
-
-        foreach ($methods as $method) {
-            $this->assertTrue(
-                method_exists($this->dealService, $method),
-                "DealService should have method $method"
-            );
-        }
-    }
+    // InteractionService and DealService tests removed 2026-12-07: both
+    // classes were archived as unused duplicates (see
+    // _archive/dead_services/InteractionService_root.php and
+    // DealService_root.php). Live replacements are the unified
+    // Lead\LeadService above (incl. calculateScore/getDealProbability)
+    // and TaskService.
 }
