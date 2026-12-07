@@ -256,7 +256,7 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
                               // Upload to Google Drive
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Uploading to Google Drive...'),
+                                  content: Text('Saving to Google Drive is not available yet'),
                                 ),
                               );
                             },
@@ -322,7 +322,7 @@ class BluetoothPrinterDialog extends StatelessWidget {
             onTap: () {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Printing to EPSON TM-T82...')),
+                const SnackBar(content: Text('Printing is not available yet')),
               );
             },
           ),
@@ -333,7 +333,7 @@ class BluetoothPrinterDialog extends StatelessWidget {
             onTap: () {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Connecting to Xprinter...')),
+                const SnackBar(content: Text('Printer connection is not available yet')),
               );
             },
           ),

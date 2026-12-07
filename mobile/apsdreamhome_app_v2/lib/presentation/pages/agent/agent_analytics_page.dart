@@ -417,7 +417,8 @@ final _agentAnalyticsProvider =
     if (response['success'] == true && response['data'] is Map) {
       return Map<String, dynamic>.from(response['data'] as Map);
     }
-  } catch (_) {}
-  // Mock fallback
-  return {'total_leads': 156, 'converted': 42, 'avg_deal_value': 2500000};
+  } catch (_) {
+    throw Exception('Could not load analytics');
+  }
+  throw Exception('Could not load analytics');
 });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/payment_provider.dart';
+import '../../../core/providers/auth_provider.dart';
 
 /// Payment Page - UPI & PhonePe Payment Integration
 /// Supports: GPay, PhonePe, Paytm, Amazon Pay, BHIM
@@ -451,9 +452,13 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
   }
 
   Future<void> _processPayment(PaymentMethod method) async {
-    // Get user info from auth provider (implement as needed)
-    const userId = 'current_user_id';
-    const userType = 'customer';
+    final user = ref.read(authProvider);
+    final userId = user?.userId ?? '';
+    final userType = user?.isAssociate == true
+        ? 'associate'
+        : user?.isAdmin == true
+            ? 'admin'
+            : 'customer';
 
     bool success = false;
 
@@ -547,7 +552,13 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
           ),
           ElevatedButton(
             onPressed: () {
+              final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(context);
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('Please complete the cash payment at the office'),
+                ),
+              );
               context.go('/my-bookings');
             },
             child: const Text('Confirm'),

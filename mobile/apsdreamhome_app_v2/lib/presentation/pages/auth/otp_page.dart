@@ -70,7 +70,7 @@ class _OTPPageState extends ConsumerState<OTPPage> {
       _canResend = false;
     });
     _startResendTimer();
-    AppWidgets.showSuccessSnackBar(context, 'OTP resent!');
+    AppWidgets.showErrorSnackBar(context, 'OTP resend is not available yet');
   }
 
   @override

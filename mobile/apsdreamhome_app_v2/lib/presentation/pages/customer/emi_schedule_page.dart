@@ -362,7 +362,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
             TextField(
               controller: controller,
               decoration: const InputDecoration(
-                labelText: '12-digit UPI UTR / Ref No.',
+                labelText: 'UPI UTR / Ref No.',
                 hintText: 'e.g. 432156789012',
                 border: OutlineInputBorder(),
               ),
@@ -405,7 +405,15 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                 }
               } catch (e) {
                 AppLogger.error('Error submitting UTR', e);
-                if (mounted) setState(() => _isLoading = false);
+                if (mounted) {
+                  setState(() => _isLoading = false);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Could not submit UTR. Please try again.'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
               }
             },
             child: const Text('Submit UTR'),
