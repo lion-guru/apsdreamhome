@@ -121,7 +121,9 @@ class AutoDialerService {
       return [];
     } on DioException catch (e) {
       developer.log('GetSchedule error: ${e.message}', name: 'AutoDialer');
-      return _mockSchedule();
+      // Honest empty on failure — previously invented fake calls
+      // (real-looking names/numbers) were returned as if scheduled.
+      return [];
     }
   }
 
@@ -170,7 +172,8 @@ class AutoDialerService {
       return _handleResponse(response);
     } on DioException catch (e) {
       developer.log('Stats error: ${e.message}', name: 'AutoDialer');
-      return _mockStats();
+      // Honest empty on failure — previously invented stats numbers.
+      return {};
     }
   }
 

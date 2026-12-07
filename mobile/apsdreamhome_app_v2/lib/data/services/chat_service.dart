@@ -109,11 +109,12 @@ class ChatSession {
   }
 }
 
-/// Chat service — connects to backend live chat API
-/// Falls back gracefully to mock data when API is unavailable.
+/// Chat service — connects to backend live chat API.
+/// No mock fallback: previously the first API failure permanently
+/// switched the session to a scripted fake agent (canned replies,
+/// sendMessage reporting success while dropping the user's message).
 class ChatService {
   final Dio _dio;
-  bool _useMock = false;
 
   ChatService()
     : _dio = Dio(
@@ -136,8 +137,6 @@ class ChatService {
     String message = '',
     String subject = '',
   }) async {
-    if (_useMock) return _mockStartSession();
-
     try {
       final response = await _dio.post(
         AppConstants.chatStartEndpoint,
@@ -161,17 +160,12 @@ class ChatService {
       }
       return null;
     } catch (e) {
-      _useMock = true;
-      return _mockStartSession();
+      return null;
     }
   }
 
   /// Send a message in an existing session
   Future<bool> sendMessage(String token, String message) async {
-    if (_useMock) {
-      return true;
-    }
-
     try {
       final response = await _dio.post(
         AppConstants.chatSendEndpoint,
@@ -180,15 +174,12 @@ class ChatService {
       final data = response.data;
       return data is Map<String, dynamic> && data['success'] == true;
     } catch (e) {
-      _useMock = true;
-      return true;
+      return false;
     }
   }
 
   /// Fetch chat history for a session
   Future<List<Map<String, dynamic>>> getChatHistory(String sessionId) async {
-    if (_useMock) return [];
-
     try {
       final response = await _dio.get(
         AppConstants.chatHistoryEndpoint,
@@ -213,10 +204,6 @@ class ChatService {
     String token, {
     int lastId = 0,
   }) async {
-    if (_useMock) {
-      return _mockPoll(lastId);
-    }
-
     try {
       final response = await _dio.get(
         AppConstants.chatPollEndpoint,
@@ -228,51 +215,8 @@ class ChatService {
       }
       return {'messages': [], 'last_id': lastId, 'status': 'open'};
     } catch (e) {
-      _useMock = true;
-      return _mockPoll(lastId);
-    }
-  }
-
-  // ─── Mock Fallback ───
-
-  int _mockMsgId = 100;
-
-  ChatSession _mockStartSession() {
-    _mockMsgId = 100;
-    return ChatSession(
-      id: 1,
-      token: 'mock_token_${DateTime.now().millisecondsSinceEpoch}',
-      status: 'open',
-      agentName: 'APS Support',
-    );
-  }
-
-  Map<String, dynamic> _mockPoll(int lastId) {
-    if (lastId >= _mockMsgId) {
       return {'messages': [], 'last_id': lastId, 'status': 'open'};
     }
-
-    _mockMsgId++;
-    final msgId = _mockMsgId;
-
-    final messages = [
-      {
-        'id': msgId,
-        'message': msgId == 101
-            ? 'Hello! Welcome to APS Dream Home. How can I assist you today?'
-            : msgId == 102
-            ? 'Great choice! We have premium plots available.'
-            : msgId == 103
-            ? 'Would you like to schedule a site visit?'
-            : 'Thank you for your message! Our team will get back to you shortly.',
-        'sender_type': 'agent',
-        'sender_name': 'APS Support',
-        'created_at': DateTime.now().toIso8601String(),
-        'message_type': 'text',
-      },
-    ];
-
-    return {'messages': messages, 'last_id': msgId, 'status': 'open'};
   }
 }
 

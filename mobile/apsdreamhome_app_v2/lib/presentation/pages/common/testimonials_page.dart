@@ -39,56 +39,14 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
         });
       }
     } catch (e) {
+      // No fabricated fallback: previously five invented reviews were
+      // injected on any load failure (and since no testimonials API
+      // exists, they were effectively always shown as real).
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _testimonials = [
-            {
-              'name': 'Rahul Sharma',
-              'location': 'Gorakhpur',
-              'rating': 5,
-              'text':
-                  'APS Dream Home made my dream of owning a plot come true. The process was smooth and transparent.',
-              'date': '2026-03-15',
-              'avatar': '',
-            },
-            {
-              'name': 'Priya Gupta',
-              'location': 'Lucknow',
-              'rating': 5,
-              'text':
-                  'Excellent service! The team helped me through every step of the booking and registration process.',
-              'date': '2026-02-20',
-              'avatar': '',
-            },
-            {
-              'name': 'Amit Singh',
-              'location': 'Kushinagar',
-              'rating': 4,
-              'text':
-                  'Great experience with the EMI options. The flexible payment plans made it very convenient.',
-              'date': '2026-01-10',
-              'avatar': '',
-            },
-            {
-              'name': 'Sunita Devi',
-              'location': 'Varanasi',
-              'rating': 5,
-              'text':
-                  'The colony infrastructure is top-notch. Roads, drainage, and electricity all provided on time.',
-              'date': '2025-12-05',
-              'avatar': '',
-            },
-            {
-              'name': 'Vikram Patel',
-              'location': 'Gorakhpur',
-              'rating': 4,
-              'text':
-                  'The referral program is fantastic. I earned good rewards by referring my friends and family.',
-              'date': '2025-11-18',
-              'avatar': '',
-            },
-          ];
+          _testimonials = [];
+          _error = 'Could not load testimonials right now. Please retry.';
         });
       }
     }
