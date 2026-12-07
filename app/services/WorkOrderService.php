@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Core\Database\Database;
+use App\Traits\ServiceTenantTrait;
 
 /**
  * Enterprise Township Civil Infrastructure & Contractor Work Order Service
@@ -11,6 +12,8 @@ use App\Core\Database\Database;
  */
 class WorkOrderService
 {
+    use ServiceTenantTrait;
+
     private \PDO $pdo;
 
     public function __construct()
@@ -48,9 +51,10 @@ class WorkOrderService
                 tenant_id, colony_id, order_number, contractor_name, contractor_phone, contractor_pan, contractor_gstin,
                 work_title, work_category, contract_amount, retention_pct, tds_pct, start_date, completion_deadline,
                 status, scope_description, created_by, created_at
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, NOW())"
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, NOW())"
         );
         $st->execute([
+            $this->tenantId(),
             $colonyId,
             $orderNumber,
             $contractor,
@@ -114,9 +118,10 @@ class WorkOrderService
                 tenant_id, work_order_id, bill_number, measurement_ref, measurement_notes,
                 gross_amount, retention_amount, tds_amount, net_payable_amount, paid_amount,
                 status, bill_date, created_at
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, 'submitted', ?, NOW())"
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, 'submitted', ?, NOW())"
         );
         $st->execute([
+            $this->tenantId(),
             $workOrderId,
             $billNumber,
             trim((string)($data['measurement_ref'] ?? '')),

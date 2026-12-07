@@ -731,6 +731,48 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Will-draft helper: printable succession draft from my booking's
+     * nominee details (nominee fields live on plot_bookings and are
+     * maintained via the passbook nominee flow). Draft only — a legally
+     * valid will needs advocate review/notarisation; nothing is filed.
+     */
+    public function willDraft()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND pb.tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pb.nominee_name, pb.nominee_relation, pb.guardian_name,
+                    pl.plot_number, c.name AS colony_name, u.name AS customer_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, pl.colony_id)
+             LEFT JOIN users u ON u.id = pb.customer_id
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $selected = null;
+        $wantId = (int) ($_GET['booking_id'] ?? 0);
+        if ($wantId > 0) {
+            foreach ($bookings as $b) {
+                if ((int) $b['id'] === $wantId) {
+                    $selected = $b;
+                    break;
+                }
+            }
+        }
+
+        $this->render('user/calc/will_draft', [
+            'page_title' => 'Will Draft Helper',
+            'bookings' => $bookings,
+            'selected' => $selected,
+        ]);
+    }
+
+    /**
      * Construction progress for the logged-in customer's booked plots:
      * stage-wise rows from construction_progress (photo/geo data is
      * recorded by site teams elsewhere; this page only displays it).
