@@ -676,6 +676,27 @@ class LandController extends AdminController
         $this->redirect('/admin/land/acquisitions');
     }
 
+    public function updateAcquisition($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $id = (int)$id;
+        $validStatuses = ['in_progress', 'registered', 'mutated', 'closed', 'cancelled'];
+        $validMutationStatuses = ['not_started', 'applied', 'in_progress', 'completed', 'rejected'];
+        $status = $_POST['status'] ?? 'in_progress';
+        $mutationStatus = $_POST['mutation_status'] ?? 'not_started';
+        if (!in_array($status, $validStatuses, true)) $status = 'in_progress';
+        if (!in_array($mutationStatus, $validMutationStatuses, true)) $mutationStatus = 'not_started';
+        try {
+            $stmt = $this->db->prepare("UPDATE land_acquisitions SET mutation_status = ?, status = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?");
+            $stmt->execute([$mutationStatus, $status, $id, $this->tenantId()]);
+            $this->setFlash('success', 'Acquisition updated successfully');
+        } catch (\Throwable $e) {
+            $this->setFlash('error', 'Failed to update acquisition: ' . $e->getMessage());
+        }
+        $this->redirect('/admin/land/acquisitions/' . $id);
+    }
+
     /**
      * Display land records list
      */

@@ -92,6 +92,15 @@ $extraHead = '<style>
                 <div class="card-body aps-cp-card-body">
                     <h5 class="mb-3"><i class="fas fa-shield-alt me-2 text-danger"></i><?= __('user_profile_security_heading') ?></h5>
                     <p class="text-muted"><?= __('user_profile_security_desc') ?></p>
+                    <form method="POST" action="<?= BASE_URL ?>/dashboard/settings/update-security" class="mb-3">
+                        <?= \App\Helpers\SecurityHelper::csrfField() ?>
+                        <div class="form-check form-switch mb-2">
+                            <input type="checkbox" class="form-check-input" id="emailNotif" name="email_notifications" value="1" <?= !empty($emailNotifOn) ? 'checked' : '' ?>>
+                            <label class="form-check-label" for="emailNotif"><?= __('user_profile_email_notif', [], 'Email notifications') ?></label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        <a href="<?= BASE_URL ?>/user/two-factor" class="btn btn-outline-primary btn-sm ms-2"><i class="fas fa-shield-alt me-1"></i><?= __('user_profile_2fa', [], 'Two-Factor Authentication') ?></a>
+                    </form>
                     <a href="<?php echo BASE_URL; ?>/user/logout" class="btn btn-outline-danger">
                         <i class="fas fa-sign-out-alt me-2"></i><?= __('user_profile_button_logout') ?>
                     </a>

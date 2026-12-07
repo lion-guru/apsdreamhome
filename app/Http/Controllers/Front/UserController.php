@@ -1042,6 +1042,12 @@ class UserController extends BaseController
         $user = $this->getUser();
         $error = '';
         $success = false;
+        if (!empty($_SESSION['success'])) { $success = $_SESSION['success']; unset($_SESSION['success']); }
+        if (!empty($_SESSION['error'])) { $error = $_SESSION['error']; unset($_SESSION['error']); }
+        $emailNotifOn = true;
+        try {
+            $emailNotifOn = (new NotificationService())->isChannelEnabled((int)$user['id'], 'general', 'email');
+        } catch (\Throwable $e) { $emailNotifOn = true; }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $name = trim($_POST['name'] ?? '');
@@ -1112,6 +1118,7 @@ class UserController extends BaseController
             'social_accounts' => $social_accounts,
             'error' => $error,
             'success' => $success,
+            'emailNotifOn' => $emailNotifOn,
             'current_page' => 'profile'
         ]);
     }
@@ -1491,6 +1498,24 @@ class UserController extends BaseController
         header('Content-Type: application/json');
         echo json_encode(['success' => true]);
         exit;
+    }
+
+    public function updateSecurity()
+    {
+        $this->requireLogin();
+        $this->validateCsrfOrFail();
+        $user = $this->getUser();
+        $enabled = isset($_POST['email_notifications']) ? 1 : 0;
+        try {
+            $svc = new \App\Services\NotificationService($this->db);
+            $svc->updateSetting((int)$user['id'], 'email', (bool)$enabled);
+            $stmt = $this->db->prepare("INSERT INTO user_notification_preferences (tenant_id, user_id, user_type, notification_type, email_enabled, frequency, updated_at) VALUES (?, ?, ?, 'general', ?, 'immediate', NOW()) ON DUPLICATE KEY UPDATE email_enabled = VALUES(email_enabled), updated_at = NOW()");
+            $stmt->execute([(int)$this->tenantId(), (int)$user['id'], (string)($_SESSION['role'] ?? 'customer'), $enabled]);
+            $_SESSION['success'] = 'Security settings saved.';
+        } catch (\Throwable $e) {
+            $_SESSION['error'] = 'Failed to save security settings: ' . $e->getMessage();
+        }
+        $this->redirect('/user/settings');
     }
 
     public function apiUnreadCount()

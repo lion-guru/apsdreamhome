@@ -173,7 +173,7 @@ $acquisition = $acquisition ?? [];
                     <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Update Status</h5>
                 </div>
                 <div class="card-body aps-cp-card-body">
-                    <form method="POST" action="<?php echo BASE_URL; ?>/admin/land/acquisitions/store">
+                    <form method="POST" action="<?php echo BASE_URL; ?>/admin/land/acquisitions/<?php echo e($acquisition['id'] ?? 0); ?>/update">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <input type="hidden" name="acquisition_id" value="<?php echo $acquisition['id'] ?? 0; ?>">
                         <div class="mb-3">
@@ -195,10 +195,6 @@ $acquisition = $acquisition ?? [];
                                 <option value="closed" <?php echo ($acquisition['status'] ?? '') === 'closed' ? 'selected' : ''; ?>>Closed</option>
                                 <option value="cancelled" <?php echo ($acquisition['status'] ?? '') === 'cancelled' ? 'selected' : ''; ?>>Cancelled</option>
                             </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Remarks</label>
-                            <textarea aria-label="Remarks" name="remarks" class="form-control" rows="3"><?php echo $acquisition['remarks'] ?? ''; ?></textarea>
                         </div>
                         <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save me-1"></i>Update</button>
                     </form>

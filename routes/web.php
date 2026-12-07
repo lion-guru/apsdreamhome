@@ -926,6 +926,7 @@ $router->get('/user/inquiries',          'App\\Http\\Controllers\\DashboardContr
 $router->post('/user/inquiries/submit',  'App\\Http\\Controllers\\DashboardController@submitInquiry');
 $router->get('/user/settings',           'Front\\UserController@profile');
 $router->get('/user/change-password',    'Front\\UserController@profile');
+$router->post('/dashboard/settings/update-security', 'Front\\UserController@updateSecurity');
 
 // Customer-specific portal pages (route to Front\UserController dedicated handlers and CustomerPassbookController)
 $router->get('/user/bookings',           'Front\\UserController@myBookings');
@@ -3652,6 +3653,8 @@ $router->get('/admin/land/{id}/edit', 'App\\Http\\Controllers\\Admin\\LandContro
 $router->post('/admin/land/{id}/update', 'App\\Http\\Controllers\\Admin\\LandController@update');
 $router->post('/admin/land/{id}/destroy', 'App\\Http\\Controllers\\Admin\\LandController@destroy');
 $router->get('/admin/land/acquisitions/{id}', 'App\\Http\\Controllers\\Admin\\LandController@showAcquisition');
+$router->post('/admin/land/acquisitions/store', 'App\\Http\\Controllers\\Admin\\LandController@storeAcquisition');
+$router->post('/admin/land/acquisitions/{id}/update', 'App\\Http\\Controllers\\Admin\\LandController@updateAcquisition');
 
 // ============================================================
 // ADMIN LOYALTY PROGRAM
