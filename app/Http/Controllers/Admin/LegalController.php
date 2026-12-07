@@ -12,7 +12,7 @@ class LegalController extends AdminController
     {
         $this->requireAdmin();
         try {
-            $stmt = $this->db->query("SELECT * FROM legal_services ORDER BY display_order ASC, created_at DESC");
+            $stmt = $this->db->query("SELECT * FROM legal_services ORDER BY sort_order ASC, created_at DESC");
             $services = $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             $services = [];
