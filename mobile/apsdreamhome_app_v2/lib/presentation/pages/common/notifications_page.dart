@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/services/deep_link_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -23,6 +25,7 @@ class AppNotification {
   final bool isRead;
   final DateTime createdAt;
   final String? referenceId;
+  final String? actionUrl;
 
   const AppNotification({
     required this.id,
@@ -32,19 +35,36 @@ class AppNotification {
     required this.isRead,
     required this.createdAt,
     this.referenceId,
+    this.actionUrl,
   });
 
-  factory AppNotification.fromJson(Map<String, dynamic> json) {
+  factory AppNotification.fromJson(Map<String, dynamic> raw) {
+    // Merge template_data payload (producers store action_url/entity ids
+    // there) without overriding core fields. Backend sends `message`
+    // (not `body`) and `related_id` (not `reference_id`).
+    final json = Map<String, dynamic>.from(raw);
+    final td = json['template_data'];
+    if (td is String && td.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(td);
+        if (decoded is Map<String, dynamic>) {
+          for (final e in decoded.entries) {
+            json.putIfAbsent(e.key, () => e.value);
+          }
+        }
+      } catch (_) {}
+    }
     return AppNotification(
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
-      body: json['body']?.toString() ?? '',
+      body: json['body']?.toString() ?? json['message']?.toString() ?? '',
       type: json['type']?.toString() ?? 'system',
-      isRead: json['is_read'] == true || json['is_read'] == 1,
+      isRead: json['is_read'] == true || json['is_read'] == 1 || json['is_read'] == '1',
       createdAt:
           DateTime.tryParse(json['created_at']?.toString() ?? '') ??
           DateTime.now(),
-      referenceId: json['reference_id']?.toString(),
+      referenceId: (json['reference_id'] ?? json['related_id'])?.toString(),
+      actionUrl: json['action_url']?.toString(),
     );
   }
 
@@ -57,6 +77,7 @@ class AppNotification {
       isRead: isRead ?? this.isRead,
       createdAt: createdAt,
       referenceId: referenceId,
+      actionUrl: actionUrl,
     );
   }
 }
@@ -245,36 +266,101 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
       markAsRead(notification.id);
     }
 
-    // Navigate based on type
+    // Navigate by type — mirrors the push handler's switch (incl.
+    // producer type aliases). Booking deep-link only when the reference
+    // is a numeric booking id (route builder otherwise falls back to
+    // booking 1 silently).
     final refId = notification.referenceId;
+    final refIsBookingId =
+        refId != null && int.tryParse(refId) != null;
     switch (notification.type.toLowerCase()) {
       case 'booking':
-        if (refId != null && refId.isNotEmpty) {
-          context.push('/customer-journey/$refId');
-        } else {
-          context.push('/my-bookings');
-        }
+      case 'booking_approved':
+      case 'booking_confirmed':
+      case 'booking_payment':
+      case 'booking_confirmation':
+        context.push(refIsBookingId ? '/customer-journey/$refId' : '/my-bookings');
         break;
-      case 'payment':
-        if (refId != null && refId.isNotEmpty) {
-          context.push('/payment-history');
-        } else {
-          context.push('/payment-history');
-        }
+      case 'commission':
+      case 'commission_earned':
+      case 'commission_credit':
+        context.push('/associate/commission');
         break;
       case 'lead':
-        if (refId != null && refId.isNotEmpty) {
-          context.push('/leads');
-        } else {
-          context.push('/leads');
-        }
+      case 'lead_assigned':
+      case 'lead_assignment':
+      case 'lead_update':
+        context.push('/agent/leads');
+        break;
+      case 'payment':
+      case 'payment_received':
+      case 'payment_success':
+      case 'payment_update':
+        context.push('/payment-history');
+        break;
+      case 'emi':
+      case 'emi_due':
+      case 'emi_overdue':
+      case 'emi_reminder':
+        context.push('/emi-schedule');
+        break;
+      case 'new_plot_available':
+        context.push('/properties');
+        break;
+      case 'rank_upgraded':
+      case 'rank_promotion':
+        context.push('/associate/dashboard');
+        break;
+      case 'property':
+      case 'price_drop':
+      case 'property_alert':
+        context.push(
+            (refId != null && refId.isNotEmpty) ? '/property-detail/$refId' : '/properties');
+        break;
+      case 'kyc':
+      case 'kyc_update':
+      case 'kyc_approved':
+      case 'kyc_rejected':
+        context.push('/kyc-status');
+        break;
+      case 'payout':
+      case 'payout_processed':
+      case 'payout_initiated':
+      case 'payout_completed':
+        context.push('/associate/payout');
+        break;
+      case 'document':
+      case 'document_verified':
+      case 'document_ready':
+      case 'document_signed':
+        context.push('/documents');
+        break;
+      case 'support':
+      case 'ticket':
+      case 'ticket_update':
+        context.push('/support-tickets');
+        break;
+      case 'welcome':
+      case 'registration_welcome':
+        context.push('/welcome');
+        break;
+      case 'security_alert':
+        context.push('/settings');
         break;
       case 'alert':
         context.push('/notifications-center');
         break;
       case 'system':
-      default:
         // Stay on notifications page for system messages
+        break;
+      default:
+        final mapped = notification.actionUrl != null &&
+                notification.actionUrl!.isNotEmpty
+            ? DeepLinkService.parseRoute(notification.actionUrl!)
+            : null;
+        if (mapped != null) {
+          context.push(mapped);
+        }
         break;
     }
   }
