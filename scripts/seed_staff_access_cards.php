@@ -55,6 +55,10 @@ $base = [
     ['quick_send', 'Quick Send', '/quick-send', 'sms', 3],
     ['ai_assistant', 'AI Assistant', '/ai-agent', 'smart_toy', 4],
     ['support', 'Support Tickets', '/support-tickets', 'support_agent', 5],
+    ['leave', 'Leave', '/employee/leave', 'event_available', 6],
+];
+$teamAttendance = [
+    ['team_attendance', 'Team Attendance', '/employee/team-attendance', 'groups', 10],
 ];
 $crm = [
     ['crm', 'Leads & CRM', '/employee/crm', 'groups', 10],
@@ -102,9 +106,10 @@ $bySubRole = [
     'employee_marketing_manager' => $marketing,
     'employee_finance_executive' => $finance,
     'employee_finance_manager' => $finance,
-    // HR has no dedicated mobile pages yet — base cards only (documented gap).
+    // HR executives: base only (leave included via BASE). HR managers also
+    // get the team attendance view (backend geo team endpoint allows them).
     'employee_hr_executive' => [],
-    'employee_hr_manager' => [],
+    'employee_hr_manager' => $teamAttendance,
     'employee_legal_executive' => $legal,
     'employee_legal_advisor' => $legal,
     'employee_land_executive' => $site,
@@ -116,11 +121,11 @@ $bySubRole = [
     'employee_cs_executive' => $cs,
     'employee_cs_manager' => $cs,
     'employee_ops_executive' => array_merge($site, $tools),
-    'employee_ops_manager' => array_merge($site, $tools),
+    'employee_ops_manager' => array_merge($site, $tools, $teamAttendance),
     'employee_general' => [],
-    'director' => $adminCard,
-    'admin' => $adminCard,
-    'super_admin' => $adminCard,
+    'director' => array_merge($adminCard, $teamAttendance),
+    'admin' => array_merge($adminCard, $teamAttendance),
+    'super_admin' => array_merge($adminCard, $teamAttendance),
 ];
 
 $ins = $pdo->prepare(

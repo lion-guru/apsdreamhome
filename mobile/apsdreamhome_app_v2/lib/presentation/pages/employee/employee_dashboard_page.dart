@@ -407,6 +407,10 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
         return Icons.build_outlined;
       case 'admin':
         return Icons.admin_panel_settings_outlined;
+      case 'leave':
+        return Icons.event_available_outlined;
+      case 'team_attendance':
+        return Icons.people_alt_outlined;
       default:
         return Icons.work_outline;
     }
