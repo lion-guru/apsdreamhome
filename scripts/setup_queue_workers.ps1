@@ -85,14 +85,13 @@ function Create-Task {
 # Queue Workers (run every 5 minutes)
 Write-Host "`n=== Creating Queue Worker Tasks ===" -ForegroundColor Cyan
 
-$queueTransports = @('notifications', 'emails', 'sms', 'pdf', 'reports')
-foreach ($transport in $queueTransports) {
-    Create-Task -Name "Queue_$transport" `
-        -Description "Queue worker for $transport transport" `
-        -Script "$scriptsDir\queue_worker.php" `
-        -Schedule "Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration ([TimeSpan]::MaxValue)" `
-        -Arguments $transport
-}
+# Queue transport workers are NOT registered here: queue_worker.php is a
+# retired stub (it never consumed Messenger transports). Real delivery
+# happens inline via QueueDispatcher handlers at dispatch time, and the
+# email_queue/sms_queue tables drain via run_all_crons.php task 24
+# (cron_queue_worker.php, --live gated). If APS_Queue_* tasks were
+# registered by an older version of this script, remove them:
+#   Get-ScheduledTask -TaskName "APS_Queue_*" | Unregister-ScheduledTask -Confirm:$false
 
 # Cron Jobs
 Write-Host "`n=== Creating Cron Job Tasks ===" -ForegroundColor Cyan
@@ -105,11 +104,10 @@ Create-Task -Name "Cron_SalaryGrants" `
     -Arguments "--mode=monthly" `
     -Schedule "Monthly -DaysOfMonth 1 -At 02:00"
 
-# Maintenance Dues - Daily at 03:00
-Create-Task -Name "Cron_MaintenanceDues" `
-    -Description "Generate monthly maintenance dues" `
-    -Script "$scriptsDir\cron_maintenance_dues.php" `
-    -Schedule "Daily -At 03:00"
+# Maintenance Dues are covered by run_all_crons.php (live-only task) -
+# no separate task. If APS_Cron_MaintenanceDues was registered by an
+# older version of this script, remove it:
+#   Unregister-ScheduledTask -TaskName "APS_Cron_MaintenanceDues" -Confirm:$false
 
 # AI Health Check - Every 15 minutes
 Create-Task -Name "Cron_AIHealth" `
@@ -135,17 +133,15 @@ Create-Task -Name "Cron_Backup" `
 # older version of this script, remove it:
 #   Unregister-ScheduledTask -TaskName "APS_Cron_NotificationArchive" -Confirm:$false
 
-# Low Stock Alerts - Daily at 06:00
-Create-Task -Name "Cron_LowStock" `
-    -Description "Check for low stock alerts" `
-    -Script "$scriptsDir\cron_low_stock_alert.php" `
-    -Schedule "Daily -At 06:00"
+# Low Stock Alerts are covered by run_all_crons.php (live-only task) -
+# no separate task. If APS_Cron_LowStock was registered by an older
+# version of this script, remove it:
+#   Unregister-ScheduledTask -TaskName "APS_Cron_LowStock" -Confirm:$false
 
-# Overdue Demand Reminders - Daily at 07:00
-Create-Task -Name "Cron_OverdueDemands" `
-    -Description "Send overdue demand reminders" `
-    -Script "$scriptsDir\cron_overdue_demand_reminders.php" `
-    -Schedule "Daily -At 07:00"
+# Overdue Demand Reminders are covered by run_all_crons.php (live-only
+# task) - no separate task. If APS_Cron_OverdueDemands was registered by
+# an older version of this script, remove it:
+#   Unregister-ScheduledTask -TaskName "APS_Cron_OverdueDemands" -Confirm:$false
 
 Write-Host "`n=== Task Scheduler Setup Complete ===" -ForegroundColor Cyan
 Write-Host "All tasks created. View with: schtasks /query /fo TABLE" -ForegroundColor Green

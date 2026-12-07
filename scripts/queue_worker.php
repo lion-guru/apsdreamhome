@@ -71,41 +71,13 @@ require_once __DIR__ . '/../config/bootstrap.php';
 // Load messenger configuration
 $config = require __DIR__ . '/../config/messenger.yaml';
 
-// Create a simple worker using Symfony Messenger
-// For now, we'll use a simple polling approach
-echo "Starting queue workers for: " . implode(', ', $selectedTransports) . "\n";
-echo "Memory limit: $memoryLimit, Time limit: ${timeLimit}s, Max messages: $maxMessages\n";
-
-$messageCount = 0;
-$startTime = time();
-
-while (true) {
-    if ($timeLimit > 0 && (time() - $startTime) > $timeLimit) {
-        echo "Time limit reached. Stopping.\n";
-        break;
-    }
-    
-    if ($messageCount >= $maxMessages) {
-        echo "Max messages reached. Stopping.\n";
-        break;
-    }
-    
-    $processed = false;
-    
-    foreach ($selectedTransports as $transport) {
-        // In a real implementation, this would use Symfony Messenger's Worker
-        // For now, we'll simulate with a simple sleep
-        $processed = true;
-        $messageCount++;
-    }
-    
-    if (!$processed) {
-        echo "No messages processed. Sleeping...\n";
-        usleep($sleepDelay * 1000);
-    } else {
-        // Small delay between batches
-        usleep(100000); // 100ms
-    }
-}
-
-echo "Queue worker stopped. Processed $messageCount messages.\n";
+// Messenger transport consumption is NOT implemented here (this script
+// previously simulated processing with a sleep loop and logged fake
+// success counts). Real delivery in this codebase happens inline:
+// QueueDispatcher handlers execute at dispatch time, and the
+// email_queue/sms_queue tables are drained by cron_queue_worker.php
+// (run_all_crons.php task 24, --live gated). Fail loudly instead of
+// pretending to process messages.
+fwrite(STDERR, "Queue transport consumption is not implemented in queue_worker.php.\n");
+fwrite(STDERR, "Dispatch executes handlers inline (QueueDispatcher); table queues drain via cron_queue_worker.php.\n");
+exit(1);
