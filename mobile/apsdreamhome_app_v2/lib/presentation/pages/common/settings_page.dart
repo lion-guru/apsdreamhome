@@ -427,7 +427,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 value: _twoFactorEnabled,
                 onChanged: (val) {
                   if (val) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Two-factor authentication is not available yet')));
+                    // Mobile login does not enforce a 2FA code yet, so
+                    // enabling it here would be theatre. Web portal has
+                    // the real setup flow.
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Two-factor authentication can be set up from the web portal (My Account → Two-Factor). Mobile setup is not supported yet.')));
                   } else {
                     setState(() => _twoFactorEnabled = false);
                     _savePref('pref_two_factor', false);
