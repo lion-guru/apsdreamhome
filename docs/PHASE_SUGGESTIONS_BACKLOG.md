@@ -72,11 +72,11 @@ property_valuation_reports, vendor_materials, contractor_bills.
 
 | # | Feature | Status / Blocker |
 |---|---|---|
-| R2-1 | DPDP Act 2023 compliance suite (consent, deletion/access requests, privacy notice) | Missing. `consent_logs` table nahi hai — naya banana hoga. Legal review pehle. |
+| R2-1 | DPDP Act 2023 compliance suite (consent, deletion/access requests, privacy notice) | ✅ DONE v1: `consent_logs` migration executed; `/user/privacy` (consent grant/withdraw + history, JSON data export, deletion request → pending manual review, no auto-delete); admin `/admin/dpdp/requests` read-only. Legal review of retention/erasure policy still recommended. |
 | R2-2 | Rent-to-Own (rent credit → down payment) | Missing. Naye columns/tables + agreement generation legal review. |
 | R2-3 | Property insurance marketplace + policies | Tables hain (`insurance_plans/policies`). Provider integration/API + purchase flow spec chahiye. |
 | R2-4 | Construction delay penalty auto-calculator | Tables hain. Penalty rate per agreement data chahiye. |
-| R2-5 | Booking cancellation + auto-refund processor | `booking_refunds` hai. Refund policy (charges %, timeline) owner spec chahiye — money path. |
+| R2-5 | Booking cancellation + auto-refund processor | ✅ DONE v1 request flow: `/user/cancel-booking` records `booking_refunds` pending with paid-to-date amount; charges assessed by admin per agreement (no auto-refund promise). Refund execution workflow baad me. |
 | R2-6 | GST ITC tracker + 2A/2B reconciliation | Tables hain. Vendor invoice data quality pehle verify. |
 | R2-7 | Property lawyer marketplace | Tables claimed hain; lawyer onboarding/KYC spec chahiye. |
 | R2-8 | Moving & packing service booking | Vendors/reviews hain; quote/booking flow spec. |
@@ -87,7 +87,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-13 | Plot resale secondary marketplace | `resell_*` tables hain. Listing approval + commission split spec. |
 | R2-14 | NRI desk enhancement (timezone, currency, PoA, FEMA, video KYC) | `nri_desk.php` exists (basic). FEMA/legal spec chahiye. |
 | R2-15 | Construction progress photo/geo milestone tracking | Tables hain. Upload workflow + geo capture spec. |
-| R2-16 | Customer health score (composite) | Input tables hain; weights proposed (payment 30/engagement 25/tickets 20/NPS 15/visits 10) — owner confirm. |
+| R2-16 | Customer health score (composite) | ✅ DONE v1 `/admin/customers/health` (paid share 50 + overdue behaviour 30 + tickets 20; Green/Yellow/Red). Support-tickets data currently sparse — component defaults full marks, disclosed in UI. |
 | R2-17 | Channel partner / external referral portal | Referral tables hain; partner KYC/agreement spec. |
 | R2-18 | Fraud detection alerts | ✅ DONE v1 rule queues `/admin/security/fraud-alerts` (duplicate phones masked, repeat cancellations, ≥₹5L cash). Read-only review prompts. |
 | R2-19 | Tax automation (capital gains, TDS, Form 16) | Tables hain; read-only calculators pehle, generation baad me. CA review advisable. |
@@ -107,10 +107,10 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-33 | Live construction camera feed | Camera/RTSP infra + privacy; tables hain, hardware owner decision. |
 | R2-34 | Renovation marketplace | Vendors hain; quote workflow spec. |
 | R2-35 | Property tokenization (blockchain) | `tokens` NAHI hai; SEBI/legal risk high — legal review mandatory, low priority. |
-| R2-36 | Green building score calculator | Read-only feasible (colonies/plots data). |
+| R2-36 | Green building score calculator | ✅ DONE `/user/green-score` (amenity keywords 40 + park-facing share 30 + road width 15 + data completeness 15; breakup shown). |
 | R2-37 | Property tax/utility auto-pay | `property_tax_*` hain; payment gateway integration owner decision. |
 | R2-38 | Digital will / succession planning | `nominee_sheet` NAHI hai; legal document validity spec chahiye. |
-| R2-39 | Neighborhood safety/amenity score | `colony_landmark_distances`/`nearby_places` hain; read-only scoring feasible. Data completeness verify first. |
+| R2-39 | Neighborhood safety/amenity score | ✅ DONE `/user/neighborhood-score` (nearest hospital/school/market/police/park distances from 205 landmark-distance records, 20pts/category). |
 | R2-40 | Home loan marketplace + eligibility | `loan_*` tables hain; bank/NBFC partner integration + rates data spec. |
 | R2-41 | Rental property management | `leases`/`rental_payments` NAHI hain — naya schema + agreement templates legal review. |
 | R2-42 | Instant AI property valuation | ✅ DONE `/user/instant-valuation` (colony listed ₹/sqft average ±10% range + recent price_history comparables; labelled estimate). |
@@ -123,7 +123,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-49 | Agent/telecaller leaderboard transparency | AgentLeaderboardController exists — verify coverage; enhancement only. |
 | R2-50 | Material price tracker | `material_inventory` hain; daily price entry source spec. |
 | R2-51 | Mutation/khata transfer tracker | Tables hain; municipal portal links + status tracking spec. |
-| R2-52 | Senior-citizen friendly filters | Read-only filters over colonies/landmarks feasible. |
+| R2-52 | Senior-citizen friendly filters | ✅ DONE v1 `/user/senior-friendly` colony ranking by nearest-hospital distance (+market/park). Plot-level ground-floor/lift filters N/A for land plots. |
 | R2-53 | RERA complaint helper | Guide + letter generation feasible; tracking tables claimed. |
 | R2-54 | Builder financial health score | Read-only scoring from projects data; `developers` table missing — builder entity decide karna hai. |
 | R2-55 | Construction quality inspection checklist | Tables hain; inspector workflow spec. |
