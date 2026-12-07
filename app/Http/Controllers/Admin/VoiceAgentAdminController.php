@@ -467,12 +467,14 @@ class VoiceAgentAdminController extends AdminController
             if ($existingLead) {
                 $leadId = $existingLead['id'];
             } else {
-                $this->db->execute("INSERT INTO leads (name, phone, email, budget_range, location_preference, property_interest, status, source, notes, created_at, updated_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?, 'new', 'voice_agent', ?, NOW(), NOW(), ?)", [
+                $detectedColony = \App\Services\Lead\LeadService::detectColonyInText(($extracted['extracted_location'] ?? '') . ' ' . ($extracted['extracted_requirements'] ?? ''));
+                $this->db->execute("INSERT INTO leads (name, phone, email, budget_range, location_preference, colony_id, property_interest, status, source, notes, created_at, updated_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', 'voice_agent', ?, NOW(), NOW(), ?)", [
                     $extracted['extracted_name'],
                     $extracted['extracted_phone'],
                     $extracted['extracted_email'] ?? '',
                     $extracted['extracted_budget'] ?? '',
                     $extracted['extracted_location'] ?? '',
+                    $detectedColony['id'] ?? null,
                     $extracted['property_type_interest'] ?? '',
                     $extracted['extracted_requirements'] ?? '',
                     $tid,

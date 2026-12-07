@@ -1721,6 +1721,44 @@ class LeadService
     }
 
     /**
+     * Detect a colony mentioned in free text (WhatsApp/chat/voice transcripts).
+     * Pass 1: full colony name substring. Pass 2: distinctive first word when
+     * it maps to exactly one colony of the caller's tenant (tenant > 1 scoped;
+     * tenant 1 aggregates all, per convention). Returns ['id','name'] or null.
+     * Read-only; deterministic (no AI guesswork).
+     */
+    public static function detectColonyInText(string $text): ?array
+    {
+        $text = trim($text);
+        if ($text === '') return null;
+        try {
+            $svc = new self();
+            $tid = $svc->tenantId();
+            $rows = $svc->db->fetchAll("SELECT id, name FROM colonies" . ($tid > 1 ? " WHERE tenant_id = ?" : "") . " ORDER BY name", $tid > 1 ? [$tid] : []) ?: [];
+            $low = strtolower($text);
+            foreach ($rows as $r) {
+                if (stripos($low, strtolower((string)$r['name'])) !== false) {
+                    return ['id' => (int)$r['id'], 'name' => $r['name']];
+                }
+            }
+            foreach ($rows as $r) {
+                $first = strtolower(strtok((string)$r['name'], " \t"));
+                if (strlen($first) < 5) continue;
+                $hits = 0;
+                foreach ($rows as $r2) {
+                    if (strtolower(strtok((string)$r2['name'], " \t")) === $first) $hits++;
+                }
+                if ($hits === 1 && strpos($low, $first) !== false) {
+                    return ['id' => (int)$r['id'], 'name' => $r['name']];
+                }
+            }
+            return null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
      * Best-effort gamification award for the lead's owner (assignee, else
      * creator). The points writer (GamificationService::awardPoints) existed
      * with no callers, leaving gamification_user_stats permanently empty.

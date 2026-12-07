@@ -454,6 +454,7 @@ class VoiceAgentController extends \App\Http\Controllers\BaseController
             }
 
             $source = $extracted['source'] ?? 'voice_call';
+            $detectedColony = \App\Services\Lead\LeadService::detectColonyInText(($extracted['extracted_location'] ?? '') . ' ' . ($extracted['summary'] ?? ''));
             $leadData = [
                 'name' => $extracted['name'],
                 'phone' => $extracted['phone'],
@@ -463,6 +464,7 @@ class VoiceAgentController extends \App\Http\Controllers\BaseController
                 'city' => $extracted['city'],
                 'state' => $extracted['state'],
                 'location_preference' => $extracted['extracted_location'] ?? $extracted['location_preference'] ?? null,
+                'colony_id' => $detectedColony['id'] ?? null,
                 'source' => $source,
                 'status' => 'interested',
                 'notes' => "Extracted from voice call session: {$extracted['session_id']}\nSummary: {$extracted['summary']}",

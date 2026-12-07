@@ -178,9 +178,10 @@ class AIBotController extends BaseController
                 if (!$this->tenantEnforce('create_lead')) {
                     return;
                 }
-                $cols = "name, phone, message, source, status, created_at";
-                $vals = "?, ?, ?, 'whatsapp', 'new', NOW()";
-                $params = ['WhatsApp User', $phone, $message];
+                $detected = \App\Services\Lead\LeadService::detectColonyInText($message);
+                $cols = "name, phone, message, source, status, colony_id, location_preference, created_at";
+                $vals = "?, ?, ?, 'whatsapp', 'new', ?, ?, NOW()";
+                $params = ['WhatsApp User', $phone, $message, $detected['id'] ?? null, $detected['name'] ?? null];
                 $insertExtra = $this->tenantInsertData();
                 if (!empty($insertExtra)) {
                     $cols .= ", tenant_id";

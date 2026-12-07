@@ -521,11 +521,12 @@ class WhatsAppService
             $like = '%' . substr($digits, -10);
             $chk->execute([$like, $like]);
             if ($chk->fetchColumn()) return;
+            $detected = \App\Services\Lead\LeadService::detectColonyInText($text);
             $ins = $db->prepare(
-                "INSERT INTO leads (name, phone, whatsapp_number, source, property_interest, status, notes, created_at)
-                 VALUES ('WhatsApp User', ?, ?, 'whatsapp', ?, 'new', ?, NOW())"
+                "INSERT INTO leads (name, phone, whatsapp_number, source, property_interest, colony_id, location_preference, status, notes, created_at)
+                 VALUES ('WhatsApp User', ?, ?, 'whatsapp', ?, ?, ?, 'new', ?, NOW())"
             );
-            $ins->execute([$digits, $digits, $interest, mb_substr($text, 0, 500)]);
+            $ins->execute([$digits, $digits, $interest, $detected['id'] ?? null, $detected['name'] ?? null, mb_substr($text, 0, 500)]);
         } catch (\Throwable $e) {
             error_log('[WhatsAppService] inbound lead failed: ' . $e->getMessage());
         }
