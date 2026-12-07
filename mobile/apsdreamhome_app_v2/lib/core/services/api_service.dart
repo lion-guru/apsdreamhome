@@ -352,6 +352,25 @@ class ApiService {
     return response;
   }
 
+  /// Agent document upload — lands in the same `documents` table the
+  /// Agent Documents page lists (`/agent/documents`), unlike
+  /// [uploadDocument] which records into the customer locker.
+  Future<Map<String, dynamic>> uploadAgentDocument(
+    String filePath,
+    String documentType,
+  ) async {
+    final fileName = filePath.split('/').last;
+    final formData = FormData.fromMap({
+      'document_type': documentType,
+      'document': await MultipartFile.fromFile(filePath, filename: fileName),
+    });
+    final response = await post(
+      '${AppConstants.apiVersion}/agent/documents/upload',
+      data: formData,
+    );
+    return response;
+  }
+
   Future<Map<String, dynamic>> getProfile() async {
     return get(AppConstants.profileEndpoint);
   }

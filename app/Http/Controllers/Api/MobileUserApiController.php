@@ -137,10 +137,19 @@ class MobileUserApiController extends BaseController
             $file = $_FILES['document'];
             $documentType = \App\Core\Security::sanitize($_POST['document_type'] ?? 'general');
             
-            $validator = new \App\Helpers\UploadValidator();
-            if (!$validator->validate($file, 25 * 1024 * 1024)) {
+            // UploadValidator is a global class (Autoloader classmap) with a
+            // static validate() — the previous namespaced instance call
+            // fataled on every upload.
+            $validation = \UploadValidator::validate($file, [
+                'types' => [
+                    'mime' => ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+                    'ext'  => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx'],
+                ],
+                'max_size' => 25,
+            ]);
+            if (!$validation['valid']) {
                 http_response_code(400);
-                echo json_encode(['success' => false, 'error' => 'Invalid file upload']);
+                echo json_encode(['success' => false, 'error' => $validation['error'] ?: 'Invalid file upload']);
                 return;
             }
 
@@ -149,7 +158,7 @@ class MobileUserApiController extends BaseController
                 mkdir($uploadDir, 0777, true);
             }
 
-            $filename = time() . '_' . basename($file['name']);
+            $filename = $validation['sanitized_name'] ?: (time() . '_' . basename($file['name']));
             $targetFile = $uploadDir . $filename;
 
             if (move_uploaded_file($file['tmp_name'], $targetFile)) {
@@ -660,8 +669,7 @@ class MobileUserApiController extends BaseController
             }
 
             if (isset($_FILES['avatar'])) {
-                $validator = new \App\Helpers\UploadValidator();
-                $result = $validator->validate($_FILES['avatar'], ['types' => 'images', 'max_size' => 10]);
+                $result = \UploadValidator::validate($_FILES['avatar'], ['types' => 'images', 'max_size' => 10]);
                 if (!$result['valid']) {
                     http_response_code(400);
                     echo json_encode(['success' => false, 'error' => $result['error']]);

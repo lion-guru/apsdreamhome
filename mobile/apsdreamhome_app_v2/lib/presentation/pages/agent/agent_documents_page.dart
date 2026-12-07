@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -50,7 +51,7 @@ class AgentDocumentsPage extends ConsumerWidget {
       color: AppTheme.primaryColor,
       child: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _buildAppBar(context)),
+          SliverToBoxAdapter(child: _buildAppBar(context, ref, userId)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
               title: 'My Documents',
@@ -62,7 +63,7 @@ class AgentDocumentsPage extends ConsumerWidget {
             child: documentsAsync.when(
               data: (documents) {
                 if (documents.isEmpty) {
-                  return _buildEmptyState(context);
+                  return _buildEmptyState(context, ref, userId);
                 }
                 return _buildDocumentsList(context, documents);
               },
@@ -84,7 +85,7 @@ class AgentDocumentsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildAppBar(BuildContext context) {
+  Widget _buildAppBar(BuildContext context, WidgetRef ref, int userId) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -132,6 +133,11 @@ class AgentDocumentsPage extends ConsumerWidget {
                     ],
                   ),
                 ),
+                IconButton(
+                  onPressed: () => _showUploadOptions(context, ref, userId),
+                  icon: const Icon(Icons.upload_file_rounded, color: Colors.white),
+                  tooltip: 'Upload document',
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -141,7 +147,7 @@ class AgentDocumentsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context) {
+  Widget _buildEmptyState(BuildContext context, WidgetRef ref, int userId) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -182,7 +188,7 @@ class AgentDocumentsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 32),
             ElevatedButton.icon(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Document upload is not available yet'))),
+              onPressed: () => _showUploadOptions(context, ref, userId),
               icon: const Icon(Icons.upload_rounded),
               label: const Text('Upload Document'),
               style: ElevatedButton.styleFrom(
@@ -192,6 +198,118 @@ class AgentDocumentsPage extends ConsumerWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showUploadOptions(BuildContext context, WidgetRef ref, int userId) {
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.camera_alt)),
+              title: const Text('Take Photo'),
+              subtitle: const Text('Capture document using camera'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndUpload(context, ref, userId, ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.photo_library)),
+              title: const Text('Choose from Gallery'),
+              subtitle: const Text('Select an existing document image'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndUpload(context, ref, userId, ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAndUpload(
+    BuildContext context,
+    WidgetRef ref,
+    int userId,
+    ImageSource source,
+  ) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: source, maxWidth: 2048);
+    if (picked == null || !context.mounted) return;
+
+    final type = await _selectDocumentType(context);
+    if (type == null || !context.mounted) return;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
+    );
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final response = await api.uploadAgentDocument(picked.path, type);
+      if (context.mounted) Navigator.of(context).pop(); // progress dialog
+      if (response['success'] == true) {
+        ref.invalidate(_agentDocumentsProvider(userId));
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Document uploaded — it will appear here after verification'),
+              backgroundColor: AppTheme.successColor,
+            ),
+          );
+        }
+      } else if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text((response['message'] ?? response['error'] ?? 'Upload failed').toString()),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Upload failed: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  Future<String?> _selectDocumentType(BuildContext context) {
+    const types = <(String, String, IconData)>[
+      ('registry', 'Registry', Icons.assignment),
+      ('payment_receipt', 'Payment Receipt', Icons.receipt_long),
+      ('id_proof', 'ID Proof', Icons.badge),
+      ('agreement', 'Agreement', Icons.description),
+      ('general', 'General', Icons.folder),
+    ];
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Document Type'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (value, label, icon) in types)
+              ListTile(
+                leading: Icon(icon),
+                title: Text(label),
+                onTap: () => Navigator.pop(ctx, value),
+              ),
           ],
         ),
       ),
@@ -213,10 +331,12 @@ class AgentDocumentsPage extends ConsumerWidget {
   }
 
   Widget _buildDocumentCard(BuildContext context, Map<String, dynamic> doc) {
-    final title = doc['title']?.toString() ?? 'Untitled Document';
-    final type = doc['document_type']?.toString() ?? 'Document';
-    final status = doc['status']?.toString() ?? 'draft';
-    final createdAt = doc['created_at']?.toString() ?? '';
+    // `documents` table has no title/status/created_at columns — map the
+    // real ones (document_number/type, verification_status, uploaded_on).
+    final title = (doc['title'] ?? doc['document_number'] ?? doc['type'] ?? 'Untitled Document').toString();
+    final type = (doc['document_type'] ?? doc['type'] ?? 'Document').toString();
+    final status = (doc['status'] ?? doc['verification_status'] ?? 'draft').toString();
+    final createdAt = (doc['created_at'] ?? doc['uploaded_on'] ?? '').toString();
     final fileSize = doc['file_size']?.toString() ?? '';
 
     IconData typeIcon;
@@ -253,6 +373,14 @@ class AgentDocumentsPage extends ConsumerWidget {
       case 'pending':
         statusColor = AppTheme.warningColor;
         statusLabel = 'Pending';
+        break;
+      case 'verified':
+        statusColor = AppTheme.successColor;
+        statusLabel = 'Verified';
+        break;
+      case 'rejected':
+        statusColor = Colors.red;
+        statusLabel = 'Rejected';
         break;
       case 'expired':
         statusColor = Colors.red;
@@ -483,9 +611,9 @@ class AgentDocumentsPage extends ConsumerWidget {
   }
 
   Future<void> _shareDocument(BuildContext context, Map<String, dynamic> doc) async {
-    final title = doc['title']?.toString() ?? 'Document';
-    final type = doc['document_type']?.toString() ?? 'Document';
-    final createdAt = doc['created_at']?.toString() ?? '';
+    final title = (doc['title'] ?? doc['document_number'] ?? doc['type'] ?? 'Document').toString();
+    final type = (doc['document_type'] ?? doc['type'] ?? 'Document').toString();
+    final createdAt = (doc['created_at'] ?? doc['uploaded_on'] ?? '').toString();
     final fileUrl = doc['url']?.toString() ?? '';
 
     final buffer = StringBuffer()

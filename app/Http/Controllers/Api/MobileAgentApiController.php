@@ -163,6 +163,68 @@ class MobileAgentApiController extends BaseController
         }
     }
 
+    /**
+     * Agent document upload (mobile). Writes a `documents` row (the same
+     * table documents() lists) scoped to the authenticated user + tenant.
+     * File validation mirrors the customer locker rules: images/PDF only,
+     * <=10MB, finfo MIME check via UploadValidator.
+     */
+    public function uploadDocument()
+    {
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                return $this->jsonError('Unauthorized', 401);
+            }
+            if (!isset($_FILES['document']) || (($_FILES['document']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE)) {
+                return $this->jsonError('No document file uploaded', 400);
+            }
+
+            $file = $_FILES['document'];
+            $allowedTypes = [
+                'mime' => ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+                'ext'  => ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+            ];
+            $validation = \UploadValidator::validate($file, ['types' => $allowedTypes, 'max_size' => 10]);
+            if (!$validation['valid']) {
+                return $this->jsonError($validation['error'] ?: 'Invalid file upload', 400);
+            }
+            $safeName = $validation['sanitized_name'] ?: (\UploadValidator::safeFilename($file['name'] ?? 'document'));
+
+            $documentType = \App\Core\Security::sanitize($_POST['document_type'] ?? 'general');
+            $allowedDocTypes = ['registry', 'payment_receipt', 'id_proof', 'agreement', 'receipt', 'contract', 'deed', 'general'];
+            if (!in_array($documentType, $allowedDocTypes, true)) {
+                $documentType = 'general';
+            }
+
+            $uploadDir = 'uploads/agent_documents/' . $userId . '/';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            $targetFile = $uploadDir . $safeName;
+            if (!move_uploaded_file($file['tmp_name'], $targetFile)) {
+                return $this->jsonError('Failed to save document', 500);
+            }
+            $fileUrl = '/uploads/agent_documents/' . $userId . '/' . $safeName;
+
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare(
+                "INSERT INTO documents (tenant_id, user_id, entity_type, type, document_type, url, verification_status, uploaded_on)
+                 VALUES (?, ?, 'agent', ?, ?, ?, 'pending', NOW())"
+            );
+            $stmt->execute([$tid > 0 ? $tid : 1, $userId, $documentType, $documentType, $fileUrl]);
+            $newId = (int)$this->db->lastInsertId();
+
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'Document uploaded successfully',
+                'data' => ['id' => $newId, 'url' => $fileUrl, 'document_type' => $documentType],
+            ]);
+        } catch (\Throwable $e) {
+            $this->jsonError('Server error: ' . $e->getMessage(), 500);
+        }
+    }
+
     public function followUps()
     {
         try {
