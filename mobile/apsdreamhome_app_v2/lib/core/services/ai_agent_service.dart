@@ -49,8 +49,9 @@ class AIAgentConfig {
   });
 }
 
-/// AI Agent Service - connects to backend AI APIs
-/// Falls back gracefully to mock responses when API is unavailable.
+/// AI Agent Service - connects to backend AI APIs.
+/// On API failure returns an honest unavailable message / empty
+/// results — never fabricated prices, guarantees or scores.
 class AIAgentService {
   static final AIAgentService _instance = AIAgentService._internal();
   factory AIAgentService() => _instance;
@@ -98,7 +99,6 @@ class AIAgentService {
     ),
   );
 
-  bool _useMock = false;
 
   /// Set auth token for authenticated requests
   void setAuthToken(String? token) {
@@ -159,12 +159,12 @@ class AIAgentService {
             data['response']?.toString() ??
             data['message']?.toString() ??
             data['data']?['response']?.toString() ??
-            _mockResponse(message);
+            'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
       }
-      return _mockResponse(message);
+      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
     } catch (e) {
       developer.log('AI sendMessage network fallback: $e');
-      return _mockResponse(message);
+      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
     }
   }
 
@@ -173,7 +173,6 @@ class AIAgentService {
     AIAgentConfig agent,
     Map<String, dynamic> leadData,
   ) async {
-    if (_useMock) return _mockProcessLead(leadData);
 
     try {
       final response = await _dio.post(
@@ -186,11 +185,10 @@ class AIAgentService {
         final d = data['data'];
         return Map<String, dynamic>.from(d is Map ? d : {});
       }
-      return _mockProcessLead(leadData);
+      return <String, dynamic>{};
     } catch (e) {
       developer.log('AI processLead failed: $e');
-      _useMock = true;
-      return _mockProcessLead(leadData);
+      return <String, dynamic>{};
     }
   }
 
@@ -199,7 +197,6 @@ class AIAgentService {
     AIAgentConfig agent,
     Map<String, dynamic> propertyData,
   ) async {
-    if (_useMock) return _mockAnalyzeProperty(propertyData);
 
     try {
       final response = await _dio.post(
@@ -212,11 +209,10 @@ class AIAgentService {
         final d = data['data'];
         return Map<String, dynamic>.from(d is Map ? d : {});
       }
-      return _mockAnalyzeProperty(propertyData);
+      return <String, dynamic>{};
     } catch (e) {
       developer.log('AI analyzeProperty failed: $e');
-      _useMock = true;
-      return _mockAnalyzeProperty(propertyData);
+      return <String, dynamic>{};
     }
   }
 
@@ -225,7 +221,6 @@ class AIAgentService {
     AIAgentConfig agent,
     String context,
   ) async {
-    if (_useMock) return _mockSuggestions();
 
     try {
       final response = await _dio.post(
@@ -242,11 +237,10 @@ class AIAgentService {
           return suggestions.map((s) => s.toString()).toList();
         }
       }
-      return _mockSuggestions();
+      return <String>[];
     } catch (e) {
       developer.log('AI getSuggestions failed: $e');
-      _useMock = true;
-      return _mockSuggestions();
+      return <String>[];
     }
   }
 
@@ -277,12 +271,12 @@ class AIAgentService {
             data['response']?.toString() ??
             data['message']?.toString() ??
             data['data']?['response']?.toString() ??
-            _mockResponse(message);
+            'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
       }
-      return _mockResponse(message);
+      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
     } catch (e) {
       developer.log('AI processMessage network fallback: $e');
-      return _mockResponse(message);
+      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
     }
   }
 
@@ -295,7 +289,6 @@ class AIAgentService {
   }) async {
     developer.log('Making decision for agent: $agentId');
 
-    if (_useMock) return _mockDecision();
 
     try {
       final response = await _dio.post(
@@ -314,11 +307,10 @@ class AIAgentService {
         final d = responseData['data'];
         return Map<String, dynamic>.from(d is Map ? d : {});
       }
-      return _mockDecision();
+      return <String, dynamic>{};
     } catch (e) {
       developer.log('AI makeDecision failed: $e');
-      _useMock = true;
-      return _mockDecision();
+      return <String, dynamic>{};
     }
   }
 
@@ -329,8 +321,6 @@ class AIAgentService {
     required int rating,
   }) async {
     developer.log('Providing feedback for agent: $agentId, rating: $rating');
-
-    if (_useMock) return;
 
     try {
       await _dio.post(
@@ -351,7 +341,6 @@ class AIAgentService {
   Future<Map<String, dynamic>> getAgentStats({required String agentId}) async {
     developer.log('Getting stats for agent: $agentId');
 
-    if (_useMock) return _mockStats();
 
     try {
       final response = await _dio.get(
@@ -364,11 +353,10 @@ class AIAgentService {
         final d = data['data'];
         return Map<String, dynamic>.from(d is Map ? d : {});
       }
-      return _mockStats();
+      return <String, dynamic>{};
     } catch (e) {
       developer.log('AI getAgentStats failed: $e');
-      _useMock = true;
-      return _mockStats();
+      return <String, dynamic>{};
     }
   }
 
@@ -508,165 +496,6 @@ class AIAgentService {
       developer.log('AI analytics failed: $e');
       return {};
     }
-  }
-
-  // ─── Domain-Aware Intelligent Fallback ───
-
-  String _mockResponse(String message) {
-    final lower = message.toLowerCase();
-    if (lower.contains('hello') ||
-        lower.contains('hi') ||
-        lower.contains('namaste') ||
-        lower.contains('kaise')) {
-      return 'नमस्ते! मैं APS Dream Home का AI Property Consultant हूँ। मैं आपको गोरखपुर और लखनऊ की सभी 7 टाउनशिप्स (Suryoday Colony, Braj Radha Nagari, Raghunath City, Budh Bihar Ph-1 & 2, Awadh Vihar, Chandra Green, Shivpuri Enclave) में 750+ वेरीफाइड प्लॉट्स, आसान EMI और RERA 143 दाखिल खारिज पेपर्स की सटीक जानकारी दे सकता हूँ। आप किस साइज या लोकेशन में प्रॉपर्टी तलाश रहे हैं?';
-    }
-    if (lower.contains('price') ||
-        lower.contains('cost') ||
-        lower.contains('rate') ||
-        lower.contains('budget') ||
-        lower.contains('kimat')) {
-      return 'APS Dream Home में प्लॉट्स ₹1,400/sqft से शुरू होते हैं:\n• सूर्योदय कॉलोनी: ₹1,550/sqft (प्राइम मेडिकल रोड, गोरखपुर)\n• ब्रज राधा नगरी: ₹1,450/sqft (फोर-लेन कनेक्टिविटी)\n• रघुनाथ सिटी: ₹1,400/sqft\n• बुद्ध विहार फेज 1 & 2: ₹1,650/sqft\n• अवध विहार & चंद्र ग्रीन: ₹1,400/sqft\n\n1,000 sqft का मानक आवासीय प्लॉट लगभग ₹14.50L में उपलब्ध है। क्या आप किसी खास कॉलोनी का रेट जानना चाहते हैं?';
-    }
-    if (lower.contains('colony') ||
-        lower.contains('colonies') ||
-        lower.contains('location') ||
-        lower.contains('gorakhpur') ||
-        lower.contains('plots')) {
-      return 'हमारे पास गोरखपुर व आसपास 7 पूरी तरह से डेवलप्ड टाउनशिप्स हैं:\n1. सूर्योदय कॉलोनी (Suryoday Colony) — 150+ प्लॉट्स, मेडिकल रोड\n2. ब्रज राधा नगरी (Braj Radha Nagari) — 120+ प्लॉट्स, चौड़ी सड़कें\n3. रघुनाथ सिटी (Raghunath City) — 110+ प्लॉट्स, गेटेड कम्युनिटी\n4. बुद्ध विहार फेज 1 & 2 — 130+ प्लॉट्स, वीआईपी रेजिडेंशियल\n5. अवध विहार (Awadh Vihar) — 90+ प्लॉट्स, पार्क फेसिंग\n6. चंद्र ग्रीन (Chandra Green) — 80+ प्लॉट्स, शांत वातावरण\n7. शिवपुरी एन्क्लेव (Shivpuri Enclave) — 70+ प्लॉट्स\n\nसभी कॉलोनियों में 30-40 फीट पक्की डामर सड़कें, स्ट्रीट लाइट्स, ड्रेनेज और 24/7 गेटेड सिक्योरिटी मौजूद है।';
-    }
-    if (lower.contains('emi') ||
-        lower.contains('loan') ||
-        lower.contains('installment') ||
-        lower.contains('kist')) {
-      return 'हाँ! हम सीधे कंपनी से इन-हाउस 0% ब्याज EMI और बैंक लोन सुविधा देते हैं:\n• मात्र 20% से 30% बुकिंग टोकन पर प्लॉट तुरंत रजिस्टर्ड/होल्ड\n• 12 से 60 महीने का आसान किस्त प्लान\n• बैंक अप्रूवल: SBI, HDFC, ICICI, PNB आदि प्रमुख बैंकों द्वारा स्वीकृत\n\nक्या आप अपनी पसंद के प्लॉट का मासिक EMI ब्रेकडाउन देखना चाहते हैं?';
-    }
-    if (lower.contains('legal') ||
-        lower.contains('rera') ||
-        lower.contains('registry') ||
-        lower.contains('dakhil') ||
-        lower.contains('khatauni') ||
-        lower.contains('document')) {
-      return 'APS Dream Home के सभी प्रोजेक्ट्स 100% लीगल गारंटी वाले हैं:\n✓ 143 धारा (Non-Agricultural / Land Use) अप्रूव्ड\n✓ खतौनी और दाखिल-खारिज पूरी तरह वेरीफाइड\n✓ तुरंत रजिस्ट्री और ऑन-स्पॉट पजेशन (कब्जा)\n✓ 100% बैंक लोन योग्य क्लियर टाइटल\n\nआप किसी भी समय लीगल सेल से रजिस्ट्री पेपर्स और नक्शा चेक कर सकते हैं।';
-    }
-    if (lower.contains('visit') ||
-        lower.contains('site') ||
-        lower.contains('dekhna') ||
-        lower.contains('tour')) {
-      return 'आप कभी भी हमारे साथ फ्री साइट विजिट कर सकते हैं! हम गोरखपुर स्टेशन या आपके घर से फ्री कार पिकअप और ड्रॉप की सुविधा देते हैं।\n\nसाइट विजिट बुक करने या तुरंत जानकारी के लिए हमारे डायरेक्ट हेल्पलाइन पर संपर्क करें: +91 7007444842';
-    }
-    if (lower.contains('associate') ||
-        lower.contains('commission') ||
-        lower.contains('partner') ||
-        lower.contains('kamana') ||
-        lower.contains('business')) {
-      return 'APS Dream Home Partner Network से जुड़कर आप रियल एस्टेट कंसल्टेंट के रूप में 2% से 5% तक डायरेक्ट कमीशन और रिवार्ड्स कमा सकते हैं। ऐप में पार्टनर टैब पर KYC पूरा करके तुरंत काम शुरू करें!';
-    }
-    return 'धन्यवाद! मैं APS Dream Home का रियल एस्टेट AI सलाहकार हूँ। आप मुझसे किसी भी कॉलोनी के लेआउट, प्लॉट्स की उपलब्धता, रेट लिस्ट, EMI कैलकुलेटर या फ्री साइट विजिट के बारे में कभी भी पूछ सकते हैं। डायरेक्ट सहायता के लिए WhatsApp करें: +91 7007444842';
-  }
-
-  Map<String, dynamic> _mockProcessLead(Map<String, dynamic> leadData) {
-    final phone = leadData['phone']?.toString() ?? '';
-    final budget = leadData['budget'] ?? 0;
-    final name = leadData['name']?.toString() ?? '';
-
-    int score = 50;
-    String priority = 'low';
-    String category = 'new';
-    String nextAction = 'initial_call';
-
-    // Score based on available data
-    if (name.isNotEmpty) score += 10;
-    if (phone.isNotEmpty) score += 10;
-    if (budget is num && budget > 0) {
-      score += 15;
-      if (budget > 5000000) {
-        score += 15;
-        priority = 'high';
-        category = 'premium';
-      } else if (budget > 2000000) {
-        score += 10;
-        priority = 'medium';
-        category = 'interested';
-      }
-    }
-
-    if (leadData['source']?.toString() == 'referral') {
-      score += 10;
-    }
-    if (leadData['notes']?.toString().isNotEmpty == true) {
-      score += 5;
-    }
-
-    score = score.clamp(0, 100);
-
-    if (score >= 75) {
-      priority = 'high';
-      nextAction = 'schedule_visit';
-    } else if (score >= 50) {
-      priority = 'medium';
-      nextAction = 'follow_up_call';
-    } else {
-      priority = 'low';
-      nextAction = 'nurture_sequence';
-    }
-
-    return {
-      'score': score,
-      'priority': priority,
-      'category': category,
-      'nextAction': nextAction,
-      'notes': 'Lead scored $score/100 based on available data',
-    };
-  }
-
-  Map<String, dynamic> _mockAnalyzeProperty(Map<String, dynamic> propertyData) {
-    return {
-      'estimatedValue': propertyData['price'] ?? 0,
-      'marketTrend': 'stable',
-      'investmentPotential': 'good',
-      'recommendation': 'consider',
-      'comparableProperties': 5,
-      'pricePerSqft': 3500,
-      'expectedAppreciation': '12-15% annually',
-    };
-  }
-
-  List<String> _mockSuggestions() {
-    return [
-      'Follow up within 24 hours with property details',
-      'Send brochure via WhatsApp',
-      'Schedule site visit for this weekend',
-      'Check customer budget and EMI eligibility',
-      'Share customer testimonials from similar buyers',
-    ];
-  }
-
-  Map<String, dynamic> _mockDecision() {
-    return {
-      'decision': 'proceed',
-      'confidence': 0.85,
-      'reasoning':
-          'Based on the provided context, this appears to be a good opportunity.',
-      'recommendations': [
-        'Continue with current approach',
-        'Monitor progress',
-        'Schedule follow-up in 3 days',
-      ],
-      'requiresHumanApproval': false,
-    };
-  }
-
-  Map<String, dynamic> _mockStats() {
-    return {
-      'totalInteractions': 0,
-      'averageResponseTime': '1.2s',
-      'satisfactionScore': 4.2,
-      'lastActive': DateTime.now().toIso8601String(),
-      'feedbackCount': 0,
-      'leadsProcessed': 0,
-      'callsHandled': 0,
-      'conversionRate': 0.0,
-    };
   }
 
   // ─── Helper Methods ───
