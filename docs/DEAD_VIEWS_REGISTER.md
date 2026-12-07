@@ -39,6 +39,35 @@ property detail → `/property/{id}`.
 **The 4 location SEO views were the only genuinely live-needed ones and were restored in S690.**
 All six `/project-locations/*` slugs are 200 with real `<h1>`s.
 
+## Scan 2026-12-07 (candidates only — nothing archived)
+
+Static re-scan of all 2,169 view files against the full PHP corpus
+(`app/`, `routes/`, `scripts/`, `public/`, `config/`, views included),
+matching slash paths, dot-notation (`admin.auctions.index`) and Windows
+paths. Result: **86 zero-reference candidates**. Spot-checks proved the
+method matters: `admin/auctions/*` and `admin/drip_campaigns/*` looked
+orphaned under slash-only matching but are live via dot-notation renders.
+
+Remaining 86 are **candidates, not verdicts** — several classes are
+expected false positives needing per-file checks before any archive:
+
+- `emails/*` (21 files): likely rendered by template-name mapping in the
+  mail layer (possibly DB-configured names) — do not touch without tracing
+  `EmailService` template resolution first.
+- `layouts/*`, `includes/*`, `admin/partials/*`, `pages/partials/*`:
+  partials are often included via relative/variable paths from sibling
+  views; substring matching misses those.
+- `locations/gorakhpur-*.php` + `lucknow-ram-nagri.php` +
+  `varanasi-ganga-nagri.php`: colony SEO views — check against the live
+  `/project-locations/*` routes restored in S690 before deciding.
+- `dashboard/widgets/*`, `crm/*`, `customers/*`, `collections/*` (agent +
+  associate), `journal_entries/*`: plausible genuine orphans, but each
+  needs the variable-render check (step 1-2 below) plus an HTTP probe of
+  its successor route.
+
+No files were moved in this pass (bulk archive >3 files requires
+independent second-pass verification per `docs/ai-team/DO_NOT_DELETE.md`).
+
 ## Rule for future runs
 
 A zero-reference view is not automatically dead. Before wiring or archiving:
