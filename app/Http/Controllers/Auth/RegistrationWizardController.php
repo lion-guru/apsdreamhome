@@ -124,7 +124,11 @@ class RegistrationWizardController extends BaseController
         if (file_exists($viewPath)) {
             include $viewPath;
         } else {
-            echo "Step view not found: $step";
+            // Wizard step views were never built; the live registration
+            // flow is /register/step-by-step (RegisterController).
+            ob_end_clean();
+            header('Location: ' . BASE_URL . '/register/step-by-step');
+            exit;
         }
         echo ob_get_clean();
     }

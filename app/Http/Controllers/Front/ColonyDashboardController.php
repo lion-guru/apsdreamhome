@@ -42,7 +42,7 @@ class ColonyDashboardController extends BaseController
     {
         // Get colony data from MySQL for reference
         $colony = $this->db->prepare("
-            SELECT * FROM colonies WHERE slug = 'raghunath-nagri' AND is_active = 1 LIMIT 1
+            SELECT * FROM colonies WHERE (slug = 'raghunath-nagri' OR slug LIKE 'raghunath-nagri%' OR name = 'Raghunath Nagri') AND is_active = 1 LIMIT 1
         ");
         $colony->execute();
         $colony = $colony->fetch(\PDO::FETCH_ASSOC);
