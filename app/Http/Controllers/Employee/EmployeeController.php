@@ -7,6 +7,7 @@ require_once __DIR__ . '/../BaseController.php';
 use App\Http\Controllers\BaseController;
 use App\Traits\TenantAwareTrait;
 use App\Traits\AuthSessionTrait;
+use App\Traits\DataScopeTrait;
 use Exception;
 
 /**
@@ -15,7 +16,7 @@ use Exception;
  */
 class EmployeeController extends BaseController
 {
-    use TenantAwareTrait, AuthSessionTrait;
+    use TenantAwareTrait, AuthSessionTrait, DataScopeTrait;
 
     public function __construct()
     {
@@ -1832,23 +1833,29 @@ class EmployeeController extends BaseController
                 $params[] = $searchTerm;
             }
 
-            $countRow = $this->db->fetchOne(
-                "SELECT COUNT(*) as cnt FROM leads l {$where}",
-                $params
-            );
+            // DataScope pilot (2026-12-07): role scope layered over the manual
+            // assigned_to filter above. applyDataScope inserts its fragment
+            // after WHERE and PREPENDS its params, so positional placeholders
+            // stay aligned. For employee/telecaller sessions this is a
+            // redundant own-row scope; for manager sessions it widens to
+            // own+team — the manual filter stays authoritative ("My Leads").
+            $countQuery = "SELECT COUNT(*) as cnt FROM leads l {$where}";
+            $countParams = $params;
+            $this->applyDataScope($countQuery, $countParams, 'leads', 'assigned_to');
+            $countRow = $this->db->fetchOne($countQuery, $countParams);
             $total = (int)($countRow['cnt'] ?? 0);
 
-            $params[] = $perPage;
-            $params[] = $offset;
-            $leads = $this->db->fetchAll(
-                "SELECT l.*, u.name as assigned_by_name
+            $listQuery = "SELECT l.*, u.name as assigned_by_name
                  FROM leads l
                  LEFT JOIN users u ON u.id = l.created_by
                  {$where}
                  ORDER BY l.created_at DESC
-                 LIMIT ? OFFSET ?",
-                $params
-            ) ?: [];
+                 LIMIT ? OFFSET ?";
+            $listParams = $params;
+            $this->applyDataScope($listQuery, $listParams, 'leads', 'assigned_to');
+            $listParams[] = $perPage;
+            $listParams[] = $offset;
+            $leads = $this->db->fetchAll($listQuery, $listParams) ?: [];
         } catch (\Throwable $e) {
             error_log('Employee leads error: ' . $e->getMessage());
         }
@@ -1881,17 +1888,20 @@ class EmployeeController extends BaseController
         $notes = [];
 
         try {
-            $lead = $this->db->fetchOne(
-                "SELECT l.*, u.name as assigned_by_name
+            // DataScope pilot #2 (2026-12-07): same redundant-safe layering as
+            // leads() — manual assigned_to stays authoritative, trait scope
+            // is prepended (params stay aligned with placeholders).
+            $leadQuery = "SELECT l.*, u.name as assigned_by_name
                  FROM leads l
                  LEFT JOIN users u ON u.id = l.created_by
-                 WHERE l.id = ? AND l.assigned_to = ?",
-                [$id, $employeeId]
-            );
+                 WHERE l.id = ? AND l.assigned_to = ?";
+            $leadParams = [$id, $employeeId];
+            $this->applyDataScope($leadQuery, $leadParams, 'leads', 'assigned_to');
+            $lead = $this->db->fetchOne($leadQuery, $leadParams);
 
             if (!$lead) {
                 $_SESSION['error'] = 'Lead not found or not assigned to you';
-                $this->redirect('/employee_leads/leads');
+                $this->redirect('/employee/leads');
                 return;
             }
 
@@ -1934,7 +1944,7 @@ class EmployeeController extends BaseController
 
         if (empty($newStatus)) {
             $_SESSION['error'] = 'Status is required';
-            $this->redirect('/employee_leads/leads/' . $id);
+            $this->redirect('/employee/leads/' . $id);
             return;
         }
 
@@ -1946,7 +1956,7 @@ class EmployeeController extends BaseController
 
             if (!$lead) {
                 $_SESSION['error'] = 'Lead not found or not assigned to you';
-                $this->redirect('/employee_leads/leads');
+                $this->redirect('/employee/leads');
                 return;
             }
 
@@ -1968,7 +1978,7 @@ class EmployeeController extends BaseController
             $_SESSION['error'] = 'Failed to update status';
         }
 
-        $this->redirect('/employee_leads/leads/' . $id);
+        $this->redirect('/employee/leads/' . $id);
     }
 
     /**
@@ -1986,7 +1996,7 @@ class EmployeeController extends BaseController
 
         if (empty($note)) {
             $_SESSION['error'] = 'Note cannot be empty';
-            $this->redirect('/employee_leads/leads/' . $id);
+            $this->redirect('/employee/leads/' . $id);
             return;
         }
 
@@ -1998,7 +2008,7 @@ class EmployeeController extends BaseController
 
             if (!$lead) {
                 $_SESSION['error'] = 'Lead not found';
-                $this->redirect('/employee_leads/leads');
+                $this->redirect('/employee/leads');
                 return;
             }
 
@@ -2020,7 +2030,7 @@ class EmployeeController extends BaseController
             $_SESSION['error'] = 'Failed to add note';
         }
 
-        $this->redirect('/employee_leads/leads/' . $id);
+        $this->redirect('/employee/leads/' . $id);
     }
 
     public function addLead()
@@ -2055,12 +2065,12 @@ class EmployeeController extends BaseController
         $guard = \App\Services\CRMGuard::getInstance();
         if (!$guard->isCrmEnabled()) {
             $_SESSION['error'] = 'CRM is currently disabled';
-            $this->redirect('/employee_leads/leads');
+            $this->redirect('/employee/leads');
             return;
         }
         if (!$guard->canCreateLead('employee')) {
             $_SESSION['error'] = 'You do not have permission to create leads';
-            $this->redirect('/employee_leads/leads');
+            $this->redirect('/employee/leads');
             return;
         }
 
@@ -2077,7 +2087,7 @@ class EmployeeController extends BaseController
 
         if (empty($name) || empty($phone)) {
             $_SESSION['error'] = 'Name and phone are required';
-            $this->redirect('/employee_leads/leads/add');
+            $this->redirect('/employee/leads/add');
             return;
         }
 
@@ -2085,7 +2095,7 @@ class EmployeeController extends BaseController
             $existing = $this->db->fetchOne("SELECT id FROM leads WHERE phone = ? AND deleted_at IS NULL", [$phone]);
             if ($existing) {
                 $_SESSION['error'] = 'A lead with this phone already exists';
-                $this->redirect('/employee_leads/leads/add');
+                $this->redirect('/employee/leads/add');
                 return;
             }
 
@@ -2108,11 +2118,11 @@ class EmployeeController extends BaseController
             );
 
             $_SESSION['success'] = 'Lead created successfully';
-            $this->redirect('/employee_leads/leads');
+            $this->redirect('/employee/leads');
         } catch (\Throwable $e) {
             error_log('Employee storeLead error: ' . $e->getMessage());
             $_SESSION['error'] = 'Failed to create lead: ' . $e->getMessage();
-            $this->redirect('/employee_leads/leads/add');
+            $this->redirect('/employee/leads/add');
         }
     }
 
@@ -2124,7 +2134,7 @@ class EmployeeController extends BaseController
         $guard = \App\Services\CRMGuard::getInstance();
         if (!$guard->isCrmEnabled() || !$guard->canDeleteLead('employee')) {
             $_SESSION['error'] = 'You do not have permission to delete leads';
-            $this->redirect('/employee_leads/leads');
+            $this->redirect('/employee/leads');
             return;
         }
 
@@ -2132,7 +2142,7 @@ class EmployeeController extends BaseController
             $lead = $this->db->fetchOne("SELECT id, assigned_to, created_by FROM leads WHERE id = ? AND deleted_at IS NULL", [$id]);
             if (!$lead || ((int)$lead['assigned_to'] !== $employeeId && (int)$lead['created_by'] !== $employeeId)) {
                 $_SESSION['error'] = 'Lead not found or access denied';
-                $this->redirect('/employee_leads/leads');
+                $this->redirect('/employee/leads');
                 return;
             }
 
@@ -2149,7 +2159,7 @@ class EmployeeController extends BaseController
             $_SESSION['error'] = 'Failed to delete lead';
         }
 
-        $this->redirect('/employee_leads/leads');
+        $this->redirect('/employee/leads');
     }
 
     /**

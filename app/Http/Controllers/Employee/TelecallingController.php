@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Employee;
 use App\Http\Controllers\Admin\AdminController;
 use App\Core\Database\Database;
 use App\Traits\TenantAwareTrait;
+use App\Traits\DataScopeTrait;
 use Exception;
 
 /**
@@ -13,7 +14,7 @@ use Exception;
  */
 class TelecallingController extends AdminController
 {
-    use TenantAwareTrait;
+    use TenantAwareTrait, DataScopeTrait;
 
     protected $db;
     protected $employeeId;
@@ -190,7 +191,13 @@ class TelecallingController extends AdminController
                      AND l.status IN ('pending', 'follow_up')
                      ORDER BY l.priority DESC, l.created_at ASC
                      LIMIT 20";
-            return $this->db->fetchAll($query, [$this->employeeId]);
+            // DataScope pilot #3 (2026-12-07): redundant-safe layer over the
+            // manual assigned_to = employeeId filter — own-row scope for
+            // telecaller/employee sessions, own+team for managers. Params
+            // are prepended by applyDataScope, keeping placeholders aligned.
+            $params = [$this->employeeId];
+            $this->applyDataScope($query, $params, 'leads', 'assigned_to');
+            return $this->db->fetchAll($query, $params);
         } catch (\Throwable $e) {
         // Gracefully handle dropped table ref
         error_log($e->getMessage());

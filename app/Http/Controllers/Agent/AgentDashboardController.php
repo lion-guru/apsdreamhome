@@ -12,6 +12,7 @@
 namespace App\Http\Controllers\Agent;
 
 use App\Traits\TenantAwareTrait;
+use App\Traits\DataScopeTrait;
 use App\Http\Controllers\BaseController;
 use App\Core\Database\Database;
 use App\Core\Security;
@@ -21,7 +22,7 @@ use Exception;
 
 class AgentDashboardController extends BaseController
 {
-    use TenantAwareTrait;
+    use TenantAwareTrait, DataScopeTrait;
 
     /** @var \App\Core\Database\Database */
     protected $db;
@@ -714,12 +715,15 @@ return [
         $userId = $this->userId;
         $leads = [];
         try {
-            $leads = $this->db->fetchAll(
-                "SELECT l.*, u.name as assigned_by_name FROM leads l 
-                 LEFT JOIN users u ON u.id = l.created_by 
-                 WHERE l.assigned_to = ? ORDER BY l.created_at DESC LIMIT 50",
-                [$userId]
-            ) ?: [];
+            // DataScope pilot #4 (2026-12-07): redundant-safe layer over the
+            // manual assigned_to scope (agent branch = own rows). Params are
+            // prepended by applyDataScope, keeping placeholders aligned.
+            $leadsQuery = "SELECT l.*, u.name as assigned_by_name FROM leads l
+                 LEFT JOIN users u ON u.id = l.created_by
+                 WHERE l.assigned_to = ? ORDER BY l.created_at DESC LIMIT 50";
+            $leadsParams = [$userId];
+            $this->applyDataScope($leadsQuery, $leadsParams, 'leads', 'assigned_to');
+            $leads = $this->db->fetchAll($leadsQuery, $leadsParams) ?: [];
         } catch (\Throwable $e) { error_log('Agent leads error: ' . $e->getMessage()); }
 
         return $this->render('agent/leads', [
@@ -885,13 +889,15 @@ return [
         $notes = [];
 
         try {
-            $lead = $this->db->fetchOne(
-                "SELECT l.*, u.name as assigned_by_name
+            // DataScope pilot #5 (2026-12-07): same redundant-safe layering
+            // as leads() above — manual assigned_to stays authoritative.
+            $leadQuery = "SELECT l.*, u.name as assigned_by_name
                  FROM leads l
                  LEFT JOIN users u ON u.id = l.created_by
-                 WHERE l.id = ? AND l.assigned_to = ?",
-                [$id, $userId]
-            );
+                 WHERE l.id = ? AND l.assigned_to = ?";
+            $leadParams = [$id, $userId];
+            $this->applyDataScope($leadQuery, $leadParams, 'leads', 'assigned_to');
+            $lead = $this->db->fetchOne($leadQuery, $leadParams);
 
             if (!$lead) {
                 $_SESSION['error'] = 'Lead not found or not assigned to you';
