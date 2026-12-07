@@ -29,7 +29,11 @@ class AppWidgets {
     required String message,
     VoidCallback? onRetry,
   }) {
-    return Center(
+    // Material wrap: these helpers render buttons and are used as page
+    // bodies in many hosts — safe under any presentation route.
+    return Material(
+      type: MaterialType.transparency,
+      child: Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -64,6 +68,7 @@ class AppWidgets {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -75,7 +80,9 @@ class AppWidgets {
     VoidCallback? onAction,
     String? actionLabel,
   }) {
-    return Center(
+    return Material(
+      type: MaterialType.transparency,
+      child: Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
@@ -110,6 +117,7 @@ class AppWidgets {
             ],
           ],
         ),
+      ),
       ),
     );
   }
@@ -644,7 +652,9 @@ class AppWidgets {
 
   // Offline State Widget
   static Widget offlineState({VoidCallback? onRetry}) {
-    return Center(
+    return Material(
+      type: MaterialType.transparency,
+      child: Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
@@ -683,6 +693,7 @@ class AppWidgets {
             ],
           ],
         ),
+      ),
       ),
     );
   }
