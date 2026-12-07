@@ -93,11 +93,21 @@ class MarketplaceLeadController extends BaseController
                 if ($dup) $this->respond(['success' => true, 'status' => 'duplicate', 'lead_id' => (int)$dup['id'], 'lead_number' => $dup['lead_number'] ?? null]);
             }
 
+            $colonyId = null;
+            $colRaw = trim((string)($lead['colony_id'] ?? ''));
+            if ($colRaw !== '') {
+                if (is_numeric($colRaw)) {
+                    $cRow = $db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [(int)$colRaw, $tid] : [(int)$colRaw]);
+                } else {
+                    $cRow = $db->fetchOne("SELECT id FROM colonies WHERE name = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [$colRaw, $tid] : [$colRaw]);
+                }
+                $colonyId = $cRow ? (int)$cRow['id'] : null;
+            }
             $sourceId = $this->resolveSourceId($db, $source, $tid);
             $leadNumber = 'MKT-' . strtoupper($source[0]) . strtoupper(substr(uniqid(), -7));
 
-            $cols = 'lead_number, name, phone, email, source, source_detail, source_id, city, budget_range, notes, message, status, priority, lead_score, created_at, updated_at';
-            $vals = [$leadNumber, $lead['name'], $lead['phone'], $lead['email'], $source, $lead['source_detail'], $sourceId, $lead['city'], $lead['budget'], $lead['message'], $lead['message'], 'new', 'medium', 0, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')];
+            $cols = 'lead_number, name, phone, email, source, source_detail, source_id, city, location_preference, colony_id, budget_range, notes, message, status, priority, lead_score, created_at, updated_at';
+            $vals = [$leadNumber, $lead['name'], $lead['phone'], $lead['email'], $source, $lead['source_detail'], $sourceId, $lead['city'], $lead['location_preference'] !== '' ? $lead['location_preference'] : null, $colonyId, $lead['budget'], $lead['message'], $lead['message'], 'new', 'medium', 0, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')];
             $ph = implode(',', array_fill(0, count($vals), '?'));
             if ($tid > 1) { $cols .= ', tenant_id'; $ph .= ',?'; $vals[] = $tid; }
             $db->execute("INSERT INTO leads ({$cols}) VALUES ({$ph})", $vals);
@@ -198,6 +208,8 @@ class MarketplaceLeadController extends BaseController
             'phone'         => preg_replace('/[^0-9+]/', '', $pick(['mobile', 'mobileno', 'phone', 'phonenumber', 'contact', 'contactno', 'telephone'])),
             'email'         => $pick(['email', 'emailid', 'emailaddress', 'mail']),
             'city'          => $pick(['city', 'location', 'district', 'town']),
+            'location_preference' => $pick(['locationpreference', 'preferredlocation']),
+            'colony_id'     => $pick(['colonyid', 'colony']),
             'budget'        => $pick(['budget', 'budgetrange', 'quantity', 'ordervalue']),
             'message'       => $message,
             'source_detail' => mb_substr($detail, 0, 200),

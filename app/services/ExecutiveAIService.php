@@ -805,10 +805,15 @@ $allowedActions = [
         }
 
         $tid = TenantContext::getId();
+        $colonyId = null;
+        if (!empty($params['colony_id'])) {
+            $cRow = $this->db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [(int)$params['colony_id'], $tid] : [(int)$params['colony_id']]);
+            $colonyId = $cRow ? (int)$params['colony_id'] : null;
+        }
         $this->db->execute(
-            "INSERT INTO leads (name, email, phone, budget, property_interest, location_preference, source, status, created_by, tenant_id, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, NOW())",
-            [$name, $email, $phone, $budget, $propertyInterest, $locationPreference, $source, $userId, $tid > 1 ? $tid : 1]
+            "INSERT INTO leads (name, email, phone, budget, property_interest, location_preference, colony_id, source, status, created_by, tenant_id, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, NOW())",
+            [$name, $email, $phone, $budget, $propertyInterest, $locationPreference, $colonyId, $source, $userId, $tid > 1 ? $tid : 1]
         );
 
         $leadId = $this->db->lastInsertId();

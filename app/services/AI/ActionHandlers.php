@@ -107,6 +107,11 @@ class ActionHandlers
     private function addLead(array $data, ?int $userId, string $userRole): array
     {
         $tid = TenantContext::getId();
+        $colonyId = null;
+        if (!empty($data['colony_id'])) {
+            $cRow = $this->db->fetchOne("SELECT id FROM colonies WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1", $tid > 1 ? [(int)$data['colony_id'], $tid] : [(int)$data['colony_id']]);
+            $colonyId = $cRow ? (int)$data['colony_id'] : null;
+        }
         // Generate lead number
         $leadNumber = 'CR-' . date('Ymd') . '-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT);
 
@@ -117,8 +122,8 @@ class ActionHandlers
         }
 
         $this->db->query(
-            "INSERT INTO leads (lead_number, name, phone, email, source, status, budget, location_preference, property_interest, priority, lead_category, lead_score, created_by, assigned_to, notes, tenant_id, created_at, updated_at) 
-             VALUES (?, ?, ?, ?, 'chatbot', 'new', ?, ?, ?, 'medium', 'warm', 50, ?, ?, ?, ?, NOW(), NOW())",
+            "INSERT INTO leads (lead_number, name, phone, email, source, status, budget, location_preference, colony_id, property_interest, priority, lead_category, lead_score, created_by, assigned_to, notes, tenant_id, created_at, updated_at) 
+             VALUES (?, ?, ?, ?, 'chatbot', 'new', ?, ?, ?, ?, 'medium', 'warm', 50, ?, ?, ?, ?, NOW(), NOW())",
             [
                 $leadNumber,
                 $data['name'],
@@ -126,6 +131,7 @@ class ActionHandlers
                 $data['email'] ?? null,
                 !empty($data['budget']) ? $data['budget'] * 100000 : null, // Convert lakh to actual
                 $data['location'] ?? null,
+                $colonyId,
                 $data['interest'] ?? null,
                 $userId,
                 $assignedTo,
