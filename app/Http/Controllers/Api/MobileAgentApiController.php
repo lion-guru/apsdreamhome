@@ -237,6 +237,59 @@ class MobileAgentApiController extends BaseController
         }
     }
 
+    /**
+     * Authenticated agent document download. Owner + tenant scoped;
+     * serves the stored file only to its owner (staff roles as upload).
+     * Replaces direct static-URL access to uploads/ (which had no auth).
+     */
+    public function downloadDocument($id)
+    {
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                return $this->jsonError('Unauthorized', 401);
+            }
+            $role = (string)($GLOBALS['api_user_role'] ?? '');
+            $roleOk = str_contains($role, 'agent') || str_contains($role, 'associate')
+                || in_array($role, ['admin', 'super_admin', 'ceo', 'director', 'manager'], true);
+            if (!$roleOk) {
+                return $this->jsonError('Forbidden', 403);
+            }
+
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare("SELECT url FROM documents WHERE id = ? AND user_id = ? AND tenant_id = ?");
+            $stmt->execute([(int)$id, $userId, $tid]);
+            $url = (string)($stmt->fetchColumn() ?: '');
+            if ($url === '') {
+                return $this->jsonError('Document not found', 404);
+            }
+
+            $baseDir = realpath('uploads/agent_documents/' . $userId);
+            $fullPath = $baseDir ? realpath($baseDir . '/' . basename($url)) : false;
+            if (!$fullPath || !is_file($fullPath) || strpos($fullPath, $baseDir) !== 0) {
+                return $this->jsonError('Document file not found', 404);
+            }
+
+            $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+            $mimeMap = [
+                'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
+                'png' => 'image/png', 'webp' => 'image/webp',
+                'pdf' => 'application/pdf',
+            ];
+            $mime = $mimeMap[$ext] ?? 'application/octet-stream';
+            $downloadName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($fullPath));
+            header('Content-Type: ' . $mime);
+            header('Content-Disposition: attachment; filename="' . $downloadName . '"');
+            header('Content-Length: ' . filesize($fullPath));
+            header('X-Content-Type-Options: nosniff');
+            readfile($fullPath);
+            exit;
+        } catch (\Throwable $e) {
+            error_log("Agent document download failed: " . $e->getMessage());
+            $this->jsonError('Server error', 500);
+        }
+    }
+
     public function followUps()
     {
         try {

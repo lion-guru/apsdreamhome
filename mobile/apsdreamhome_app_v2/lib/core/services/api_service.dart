@@ -371,6 +371,21 @@ class ApiService {
     return response;
   }
 
+  /// Authenticated agent-document download (owner+tenant scoped
+  /// server-side). Returns bytes + filename; throws on HTTP errors.
+  Future<Map<String, dynamic>> downloadAgentDocument(int id) async {
+    var path = '${AppConstants.apiVersion}/agent/documents/$id/download';
+    if (path.startsWith('/')) path = path.substring(1);
+    if (path.startsWith('api/v2/mobile/')) {
+      path = path.substring('api/v2/mobile/'.length);
+    }
+    final response = await _dio.get(
+      path,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return {'success': true, 'bytes': response.data, 'filename': 'document_$id'};
+  }
+
   Future<Map<String, dynamic>> getProfile() async {
     return get(AppConstants.profileEndpoint);
   }

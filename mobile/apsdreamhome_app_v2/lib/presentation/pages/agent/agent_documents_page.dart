@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -560,53 +563,66 @@ class AgentDocumentsPage extends ConsumerWidget {
     return '$bytes B';
   }
 
-  Future<void> _viewDocument(BuildContext context, Map<String, dynamic> doc) async {
-    final fileUrl = doc['url']?.toString() ?? '';
-    if (fileUrl.isEmpty) {
+  /// Authenticated download via /agent/documents/{id}/download
+  /// (owner+tenant scoped). Returns a temp File, or null with an
+  /// honest SnackBar already shown.
+  Future<File?> _fetchDocumentFile(BuildContext context, Map<String, dynamic> doc) async {
+    final id = int.tryParse('${doc['id'] ?? ''}');
+    if (id == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('No file link available for this document'),
+          content: Text('This document cannot be opened from the app yet'),
           backgroundColor: AppTheme.infoColor,
         ),
       );
-      return;
+      return null;
     }
-    final uri = fileUrl.startsWith('http')
-        ? Uri.parse(fileUrl)
-        : Uri.parse('${AppConstants.baseUrl}$fileUrl');
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final result = await api.downloadAgentDocument(id);
+      final bytes = result['bytes'];
+      if (bytes is! List<int> || bytes.isEmpty) {
+        throw Exception('Empty document file');
+      }
+      final url = doc['url']?.toString() ?? '';
+      final ext = url.contains('.') ? url.split('.').last : 'bin';
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/agent_doc_$id.$ext');
+      await file.writeAsBytes(bytes);
+      return file;
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not download document: $e'), backgroundColor: Colors.red),
+        );
+      }
+      return null;
+    }
+  }
+
+  Future<void> _viewDocument(BuildContext context, Map<String, dynamic> doc) async {
+    final file = await _fetchDocumentFile(context, doc);
+    if (file == null || !context.mounted) return;
+    final launched = await launchUrl(Uri.file(file.path), mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not open $fileUrl'),
-          backgroundColor: Colors.red,
-        ),
+        const SnackBar(content: Text('No app available to open this file'), backgroundColor: Colors.red),
       );
     }
   }
 
   Future<void> _downloadDocument(BuildContext context, Map<String, dynamic> doc) async {
-    final fileUrl = doc['url']?.toString() ?? '';
-    if (fileUrl.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No file link available for this document'),
-          backgroundColor: AppTheme.infoColor,
-        ),
-      );
-      return;
-    }
-    final uri = fileUrl.startsWith('http')
-        ? Uri.parse(fileUrl)
-        : Uri.parse('${AppConstants.baseUrl}$fileUrl');
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not download $fileUrl'),
-          backgroundColor: Colors.red,
-        ),
-      );
+    final file = await _fetchDocumentFile(context, doc);
+    if (file == null || !context.mounted) return;
+    try {
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save document: $e'), backgroundColor: Colors.red),
+        );
+      }
     }
   }
 
@@ -614,17 +630,14 @@ class AgentDocumentsPage extends ConsumerWidget {
     final title = (doc['title'] ?? doc['document_number'] ?? doc['type'] ?? 'Document').toString();
     final type = (doc['document_type'] ?? doc['type'] ?? 'Document').toString();
     final createdAt = (doc['created_at'] ?? doc['uploaded_on'] ?? '').toString();
-    final fileUrl = doc['url']?.toString() ?? '';
-
     final buffer = StringBuffer()
       ..writeln('📄 $title')
       ..writeln('Type: $type');
     if (createdAt.isNotEmpty) {
       buffer.writeln('Created: $createdAt');
     }
-    if (fileUrl.isNotEmpty) {
-      buffer.writeln('File: $fileUrl');
-    }
+    // No static file URL in share text: documents are served only via
+    // the authenticated download endpoint now.
 
     try {
       await SharePlus.instance.share(

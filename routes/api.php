@@ -1259,6 +1259,7 @@ $router->get('/api/v2/mobile/agent/bookings', 'Api\MobileAgentApiController@book
 $router->get('/api/v2/mobile/agent/commissions', 'Api\MobileAgentApiController@commissions')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/documents', 'Api\MobileAgentApiController@documents')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/agent/documents/upload', 'Api\MobileAgentApiController@uploadDocument')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/agent/documents/{id}/download', 'Api\MobileAgentApiController@downloadDocument')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/agent/follow-ups', 'Api\MobileAgentApiController@followUps')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/agent/follow-ups/{id}/complete', 'Api\MobileAgentApiController@followUpComplete')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/agent/follow-ups/{id}/reschedule', 'Api\MobileAgentApiController@followUpReschedule')->middleware('App\Http\Middleware\ApiAuthMiddleware');
