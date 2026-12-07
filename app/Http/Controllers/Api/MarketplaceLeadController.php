@@ -112,6 +112,10 @@ class MarketplaceLeadController extends BaseController
             if ($tid > 1) { $cols .= ', tenant_id'; $ph .= ',?'; $vals[] = $tid; }
             $db->execute("INSERT INTO leads ({$cols}) VALUES ({$ph})", $vals);
             $leadId = (int)$db->lastInsertId();
+            try {
+                $slaLead = $db->fetchOne("SELECT lead_category, priority, lead_score FROM leads WHERE id = ? LIMIT 1", [$leadId]) ?: [];
+                (new \App\Services\SLATriggerService())->onLeadCreated($leadId, $slaLead);
+            } catch (\Throwable $e) { error_log('Marketplace SLA onLeadCreated: ' . $e->getMessage()); }
 
             // Activity trail (same 5-col contract as LeadImportController)
             try {

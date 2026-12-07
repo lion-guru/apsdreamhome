@@ -58,6 +58,19 @@ class MobileSyncApiController extends BaseController
         }
     }
 
+    private function fireSlaLeadCreated(int $leadId): void
+    {
+        if ($leadId <= 0) return;
+        try {
+            $stmt = $this->db->prepare("SELECT lead_category, priority, lead_score FROM leads WHERE id = ? LIMIT 1");
+            $stmt->execute([$leadId]);
+            $lead = $stmt->fetch() ?: [];
+            (new \App\Services\SLATriggerService())->onLeadCreated($leadId, $lead);
+        } catch (\Throwable $e) {
+            error_log('MobileSync SLA onLeadCreated failed: ' . $e->getMessage());
+        }
+    }
+
     public function batchSyncLeads()
     {
         $this->setCorsHeaders();
@@ -78,6 +91,7 @@ class MobileSyncApiController extends BaseController
 
             $this->db->beginTransaction();
             $processed = 0;
+            $slaIds = [];
             foreach ($leads as $lead) {
                 $colonyId = null;
                 if (!empty($lead['colony_id'])) {
@@ -107,9 +121,13 @@ class MobileSyncApiController extends BaseController
                     isset($lead['location_preference']) ? trim((string)$lead['location_preference']) : (isset($lead['location']) ? trim((string)$lead['location']) : null),
                     $colonyId
                 ]);
+                $slaIds[] = (int)$this->db->lastInsertId();
                 $processed++;
             }
             $this->db->commit();
+            foreach ($slaIds as $slaLeadId) {
+                $this->fireSlaLeadCreated($slaLeadId);
+            }
             echo json_encode([
                 'success' => true,
                 'message' => 'Leads synced successfully',
@@ -308,7 +326,9 @@ class MobileSyncApiController extends BaseController
             $colonyId,
             $userId,
         ]);
-        return (int)$this->db->lastInsertId();
+        $leadId = (int)$this->db->lastInsertId();
+        $this->fireSlaLeadCreated($leadId);
+        return $leadId;
     }
 
     private function addInteraction(array $data): int

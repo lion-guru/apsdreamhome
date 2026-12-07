@@ -439,11 +439,19 @@ class DailyOperationsService
         if ($id) {
             $this->syncLeadPipeline($id, $status, (float)$scoreMap[$status], $budget, $data['assigned_to'] ?? null);
         }
+        if ($id) {
+            try {
+                $slaLead = $this->fetchOne("SELECT lead_category, priority, lead_score FROM leads WHERE id=?", [$id]) ?: [];
+                (new \App\Services\SLATriggerService())->onLeadCreated((int)$id, $slaLead);
+            } catch (\Throwable $e) { error_log('DailyOperations SLA onLeadCreated: ' . $e->getMessage()); }
+        }
         return $id;
     }
 
     public function updateLead($leadId, array $data)
     {
+        $oldStatusRow = $this->fetchOne("SELECT status FROM leads WHERE id=?", [$leadId]);
+        $oldStatus = $oldStatusRow['status'] ?? null;
         // Backoffice field name => real leads column (see section note above).
         $map = [
             'contact_phone' => 'phone',
@@ -488,6 +496,9 @@ class DailyOperationsService
             $lead = $this->getLeadById((int)$leadId);
             if ($lead) {
                 $this->syncLeadPipeline((int)$leadId, (string)$data['status'], (float)($lead['score'] ?? 50), $lead['budget'] ?? null, $lead['assigned_to'] ?? null);
+                try {
+                    (new \App\Services\SLATriggerService())->onStatusChanged((int)$leadId, (string)($oldStatus ?? ''), (string)$data['status'], $lead);
+                } catch (\Throwable $e) { error_log('DailyOperations SLA onStatusChanged: ' . $e->getMessage()); }
             }
         }
         return true;
