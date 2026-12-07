@@ -258,6 +258,106 @@ class CustomerCalcController extends BaseController
     }
 
     /**
+     * Tax estimates (read-only calculator).
+     * Income mode: progressive slabs from tax_slabs (FY shown, old-regime
+     * bands as recorded). Capital-gains mode: gain x rate you enter —
+     * no statutory rate is invented by this tool.
+     */
+    public function taxCalculator()
+    {
+        $this->requireCustomerLogin();
+        $mode = (($_GET['mode'] ?? 'income') === 'gains') ? 'gains' : 'income';
+        $result = null;
+        $fy = null;
+
+        if ($mode === 'income') {
+            $income = max(0.0, (float) ($_GET['income'] ?? 0));
+            $slabs = $this->db->fetchAll(
+                "SELECT min_amount, max_amount, rate_pct, fiscal_year FROM tax_slabs
+                 WHERE tax_type = 'income_tax' AND is_active = 1 ORDER BY min_amount ASC"
+            ) ?: [];
+            $fy = $slabs[0]['fiscal_year'] ?? null;
+            if ($income > 0 && !empty($slabs)) {
+                $tax = 0.0;
+                $breakup = [];
+                foreach ($slabs as $s) {
+                    $min = (float) ($s['min_amount'] ?? 0);
+                    $max = $s['max_amount'] === null ? null : (float) $s['max_amount'];
+                    if ($income <= $min) {
+                        continue;
+                    }
+                    $taxable = min($income, $max ?? $income) - $min;
+                    if ($taxable <= 0) {
+                        continue;
+                    }
+                    $amt = round($taxable * (float) ($s['rate_pct'] ?? 0) / 100, 2);
+                    $tax += $amt;
+                    $breakup[] = ['range' => '₹' . number_format($min) . ' – ' . ($max === null ? 'above' : '₹' . number_format($max)), 'rate' => (float) ($s['rate_pct'] ?? 0), 'tax' => $amt];
+                }
+                $result = ['income' => $income, 'tax' => round($tax, 2), 'effective_rate' => $income > 0 ? round($tax / $income * 100, 2) : 0, 'breakup' => $breakup];
+            }
+        } else {
+            $sale = max(0.0, (float) ($_GET['sale_price'] ?? 0));
+            $purchase = max(0.0, (float) ($_GET['purchase_price'] ?? 0));
+            $rate = max(0.0, (float) ($_GET['gain_rate'] ?? -1));
+            if ($sale > 0 && $purchase >= 0 && $rate >= 0) {
+                $gain = max(0.0, $sale - $purchase);
+                $result = [
+                    'gain' => round($gain, 2),
+                    'rate' => $rate,
+                    'tax' => round($gain * $rate / 100, 2),
+                    'is_loss' => $sale < $purchase,
+                ];
+            }
+        }
+
+        $this->render('user/calc/tax', [
+            'page_title' => 'Tax Calculator',
+            'mode' => $mode,
+            'result' => $result,
+            'fy' => $fy,
+        ]);
+    }
+
+    /**
+     * Stream a construction progress photo for one of my bookings' plots/colonies.
+     */
+    public function constructionPhoto($id)
+    {
+        $this->requireCustomerLogin();
+        $row = $this->db->fetchOne(
+            "SELECT cp.photo_path, cp.colony_id, cp.plot_id
+             FROM construction_progress cp WHERE cp.id = ? LIMIT 1",
+            [(int) $id]
+        );
+        if (!$row || empty($row['photo_path'])) {
+            http_response_code(404);
+            exit('Photo not found');
+        }
+        $owns = $this->db->fetchOne(
+            "SELECT id FROM plot_bookings WHERE customer_id = ?
+             AND (plot_id = ? OR colony_id = ?) LIMIT 1",
+            [(int) $_SESSION['user_id'], (int) ($row['plot_id'] ?? 0), (int) ($row['colony_id'] ?? 0)]
+        );
+        if (!$owns) {
+            http_response_code(403);
+            exit('Forbidden');
+        }
+        $root = dirname(__DIR__, 3);
+        $file = $root . '/storage/app/' . ltrim((string) $row['photo_path'], '/');
+        if (!is_file($file)) {
+            http_response_code(404);
+            exit('Photo file missing');
+        }
+        $mimeMap = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        header('Content-Type: ' . ($mimeMap[$ext] ?? 'application/octet-stream'));
+        header('Content-Disposition: inline; filename="' . basename($file) . '"');
+        readfile($file);
+        exit;
+    }
+
+    /**
      * Cancellation request page: my bookings with paid-to-date totals.
      * Submitting records a refund request only — charges are assessed by
      * an admin per the booking agreement; nothing is auto-refunded.

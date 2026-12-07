@@ -43,6 +43,7 @@ $stageLabel = static fn($s) => ucwords(str_replace('_', ' ', (string)$s));
                     <strong><?= htmlspecialchars($stageLabel($stage)) ?></strong> — <?= htmlspecialchars($row['status'] ?? '') ?>
                     <?php if (!empty($row['expected_completion'])): ?><span class="text-muted">(expected <?= htmlspecialchars($row['expected_completion']) ?>)</span><?php endif; ?>
                     <?php if (!empty($row['notes'])): ?><span class="text-muted">· <?= htmlspecialchars(mb_substr((string)$row['notes'], 0, 120)) ?></span><?php endif; ?>
+                    <?php if (!empty($row['photo_path']) && !empty($row['id'])): ?><div class="mt-1"><img src="<?= BASE_URL ?>/user/construction-photo/<?= (int)$row['id'] ?>" alt="Site photo" class="img-fluid rounded border" style="max-width:320px"></div><?php endif; ?>
                 </div>
             <?php endforeach; ?>
         <?php endif; ?>

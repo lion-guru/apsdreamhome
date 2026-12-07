@@ -681,7 +681,7 @@ class CustomerInsightsController extends BaseController
                 $params = array_merge($params, $colonyIds);
             }
             $rows = $this->db->fetchAll(
-                "SELECT cp.plot_id, cp.colony_id, cp.stage, cp.progress_pct, cp.status, cp.expected_completion, cp.notes
+                "SELECT cp.id, cp.plot_id, cp.colony_id, cp.stage, cp.progress_pct, cp.status, cp.expected_completion, cp.notes, cp.photo_path
                  FROM construction_progress cp
                  WHERE (" . implode(' OR ', $conditions) . ")
                  ORDER BY cp.created_at ASC",
