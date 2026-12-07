@@ -62,9 +62,12 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
         // Today-query failure must not block the page
       }
 
-      // Position for distance display
+      // Position for distance display — last-known only. A fresh
+      // getCurrentPosition here ANR'd the page on emulator (platform-thread
+      // wait >5s even with timeLimit); the punch-in tap still fetches a
+      // fresh fix before submitting.
       try {
-        final pos = await _getCurrentPosition(silent: true);
+        final pos = await Geolocator.getLastKnownPosition();
         if (pos != null) {
           _refreshNearestZoneInfo(pos);
         }
