@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
@@ -26,17 +27,6 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
     Icons.streetview_rounded,
     Icons.landscape_rounded,
     Icons.location_city_rounded,
-  ];
-
-  static const _tourDescriptions = [
-    'Complete 4K drone overview + street-level walkthrough',
-    'Explore the gated community with landscaped gardens',
-    '360° tour of the commercial zone with shops and offices',
-    'Aerial footage of the township under development',
-    'Swimming pool, gym, community hall in 360°',
-    'Walk around colony streets, markets, and parks',
-    'See how your plot looks with sample home designs',
-    'Neighborhood overview with nearby amenities',
   ];
 
   @override
@@ -70,9 +60,13 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                     ? (c['id'] ?? i) as int
                     : int.tryParse('${c['id']}') ?? i,
                 title: '$name Walkthrough',
-                description: _tourDescriptions[i % _tourDescriptions.length],
-                duration: '${5 + (i * 2)} min',
-                views: 400 + (i * 200),
+                // Factual only: no invented descriptions/durations/views
+                // (previously fabricated per-index values).
+                description: district.isNotEmpty
+                    ? 'Video walkthrough of $name, $district'
+                    : 'Video walkthrough of $name',
+                duration: '',
+                views: 0,
                 icon: _tourIcons[i % _tourIcons.length],
                 colonyName: name,
                 district: district,
@@ -91,83 +85,11 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
       }
     } catch (_) {}
 
-    // Fallback tours
+    // No fabricated fallback tours: previously six invented tours
+    // (fake view counts/durations) were shown as real on API failure.
     setState(() {
-      _tours = [
-        const _TourItem(
-          id: 1,
-          title: 'Braj Radha Enclave Walkthrough',
-          description:
-              'Explore the gated community with landscaped gardens and wide avenues',
-          duration: '8 min',
-          views: 892,
-          icon: Icons.videocam_rounded,
-          colonyName: 'Braj Radha',
-          district: 'Gorakhpur',
-          totalPlots: 40,
-        ),
-        const _TourItem(
-          id: 2,
-          title: 'Raghunath Nagri — Commercial Zone',
-          description:
-              '360° tour of the commercial district with shops, offices, and plazas',
-          duration: '6 min',
-          views: 654,
-          icon: Icons.store_rounded,
-          colonyName: 'Raghunath Nagri',
-          district: 'Lucknow',
-          totalPlots: 262,
-        ),
-        const _TourItem(
-          id: 3,
-          title: 'Plot Interior 3D Walkthrough',
-          description:
-              'See how your plot looks with a sample 3-BHK home design superimposed',
-          duration: '4 min',
-          views: 2103,
-          icon: Icons.view_in_ar_rounded,
-          colonyName: 'General',
-          district: '',
-          totalPlots: 0,
-        ),
-        const _TourItem(
-          id: 4,
-          title: 'Budh Bihar — Drone Overview',
-          description:
-              'Aerial footage of the affordable housing township under development',
-          duration: '5 min',
-          views: 445,
-          icon: Icons.airplanemode_active_rounded,
-          colonyName: 'Budh Bihar',
-          district: 'Gorakhpur',
-          totalPlots: 12,
-        ),
-        const _TourItem(
-          id: 5,
-          title: 'Clubhouse & Amenities Tour',
-          description:
-              'Swimming pool, gym, community hall, children\'s play area in 360°',
-          duration: '7 min',
-          views: 756,
-          icon: Icons.celebration_rounded,
-          colonyName: 'All Colonies',
-          district: '',
-          totalPlots: 0,
-        ),
-        const _TourItem(
-          id: 6,
-          title: 'Neighborhood 360° Street View',
-          description:
-              'Walk around the colony streets, nearby markets, and parks virtually',
-          duration: '10 min',
-          views: 1123,
-          icon: Icons.streetview_rounded,
-          colonyName: 'Neighborhood',
-          district: '',
-          totalPlots: 0,
-        ),
-      ];
-      _featuredTour = _tours.first;
+      _tours = [];
+      _featuredTour = null;
       _isLoading = false;
     });
   }
@@ -206,6 +128,16 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
+                  if (_tours.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Center(
+                        child: Text(
+                          'No walkthroughs available right now. Please try again later.',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ),
+                    ),
                   ..._tours.map(
                     (t) => Padding(
                       padding: const EdgeInsets.only(bottom: 14),
@@ -237,7 +169,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
           const Icon(Icons.videocam_rounded, size: 36, color: Colors.white),
           const SizedBox(height: 12),
           const Text(
-            '360° Virtual Walkthrough',
+            'Colony Walkthroughs',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -246,7 +178,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Explore properties from anywhere with immersive virtual tours',
+            'Video tours are coming soon. Meanwhile, book a free site visit to experience a colony in person.',
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -340,7 +272,7 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${tour.colonyName}${tour.district.isNotEmpty ? " • ${tour.district}" : ""}  •  ${tour.duration}',
+                    '${tour.colonyName}${tour.district.isNotEmpty ? " • ${tour.district}" : ""}',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.white.withValues(alpha: 0.7),
@@ -438,24 +370,25 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                           ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          tour.duration,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Colors.grey.shade600,
-                            fontWeight: FontWeight.w500,
+                      if (tour.duration.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            tour.duration,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey.shade600,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -468,19 +401,21 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(
-                        Icons.visibility_rounded,
-                        size: 14,
-                        color: Colors.grey.shade500,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${tour.views} views',
-                        style: TextStyle(
-                          fontSize: 11,
+                      if (tour.views > 0) ...[
+                        Icon(
+                          Icons.visibility_rounded,
+                          size: 14,
                           color: Colors.grey.shade500,
                         ),
-                      ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${tour.views} views',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey.shade500,
+                          ),
+                        ),
+                      ],
                       if (tour.totalPlots > 0) ...[
                         const SizedBox(width: 12),
                         Icon(
@@ -617,31 +552,28 @@ class _TourPreviewSheet extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    'Duration: ${tour.duration}  •  ${tour.views}+ views',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.5),
+                  if (tour.totalPlots > 0)
+                    Text(
+                      '${tour.totalPlots} plots available',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.white.withValues(alpha: 0.5),
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 30),
                   SizedBox(
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton.icon(
                       onPressed: () {
+                        // No video playback exists yet — previously this
+                        // claimed '360° view loading'. Send to the real
+                        // free site-visit booking instead.
                         Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Tour playback started — 360° view loading...',
-                            ),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                        context.push('/book-site-visit');
                       },
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('Start Virtual Tour'),
+                      icon: const Icon(Icons.directions_car_rounded),
+                      label: const Text('Book a Free Site Visit'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.accentColor,
                         foregroundColor: Colors.black,

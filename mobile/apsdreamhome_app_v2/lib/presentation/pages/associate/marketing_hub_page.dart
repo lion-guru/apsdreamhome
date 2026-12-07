@@ -17,10 +17,13 @@ class MarketingHubPage extends ConsumerStatefulWidget {
 class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
   bool _loading = true;
   String _selectedCategory = 'All';
+  // Starts empty: filled from the signed-in user / API response only.
+  // Previously a fake phone (+91 9876543210) and referral code (APS001)
+  // were baked in and printed onto shareable posters.
   Map<String, dynamic> _associate = {
-    'name': 'APS Associate',
-    'phone': '+91 9876543210',
-    'referral_code': 'APS001'
+    'name': '',
+    'phone': '',
+    'referral_code': ''
   };
   List<Map<String, dynamic>> _posters = [];
 
@@ -38,7 +41,18 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
     _loadPosters();
   }
 
+  void _applySignedInAssociate() {
+    final user = ref.read(authProvider);
+    if (user == null) return;
+    _associate = {
+      'name': user.name,
+      'phone': user.phone ?? '',
+      'referral_code': user.referralCode ?? '',
+    };
+  }
+
   Future<void> _loadPosters() async {
+    _applySignedInAssociate();
     // 1. Load from cache first for instant UI
     final cached = await CacheService().getCachedPosters();
     if (cached != null && cached.isNotEmpty && mounted) {
@@ -71,71 +85,15 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
         return;
       }
     } catch (_) {
-      // Use fallback posters if offline or error
-      if (_posters.isEmpty && mounted) {
-        _loadFallbackPosters();
-      }
+      // Offline/error: keep cached posters if any; otherwise the honest
+      // empty state shows. (Previously invented fallback posters with
+      // unverified claims — 'RERA-Approved ₹1,199', '100% Legal &
+      // Mutation Guarantee', subsidy/gold-coin offers — were fabricated.)
     }
 
     if (mounted) {
       setState(() => _loading = false);
     }
-  }
-
-  void _loadFallbackPosters() {
-    final user = ref.read(authProvider);
-    final name = user?.name ?? 'APS Associate';
-    final phone = user?.phone ?? '+91 9876543210';
-    final refCode = 'APS${user?.id.toString() ?? '101'}';
-
-    _associate = {'name': name, 'phone': phone, 'referral_code': refCode};
-
-    _posters = [
-      {
-        'id': 1,
-        'title': 'Ganga Township — Gorakhpur Airport Express',
-        'category': 'Township Launch',
-        'badge': 'Exclusive Launch',
-        'headline': 'Own a RERA-Approved Villa Plot at ₹1,199/sq.ft.',
-        'image_url':
-            'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80',
-        'caption':
-            '🏡 *APS Dream Home — Ganga Township (Gorakhpur Airport Road)*\n\n✨ 100% Legal & Mutation Guarantee\n✨ 40 ft Wide Main Roads + Security Gate\n✨ Free AC Car Site Visit This Weekend!\n\n📞 Call/WhatsApp: $name ($phone)\n🌐 Referral Code: $refCode\n🔗 https://apsdreamhome.com/projects'
-      },
-      {
-        'id': 2,
-        'title': 'Complimentary VIP AC Car Site Visit',
-        'category': 'Site Visit Offer',
-        'badge': 'Free Pickup & Drop',
-        'headline': 'Free Home/Station Pickup in Chauffeur-Driven AC Car',
-        'image_url':
-            'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80',
-        'caption':
-            '🚗 *Plan Your Family Site Visit in Luxury with APS Dream Home!*\n\nGet FREE AC Car pickup from Gorakhpur Junction, Mohaddipur, or Airport.\n\nBook your slot today with:\n👤 $name\n📱 $phone'
-      },
-      {
-        'id': 3,
-        'title': 'PM Surya Ghar Solar Ready Plots',
-        'category': 'Green Energy',
-        'badge': 'Save ₹1.08 Lakhs',
-        'headline': 'Get up to ₹1,08,000 Govt Solar Rooftop Subsidy',
-        'image_url':
-            'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80',
-        'caption':
-            '☀️ *PM Surya Ghar Muft Bijli Yojana + APS Dream Home!*\n\nBuild your dream home with 0 Electricity Bills. Central + UP Govt subsidy up to ₹1,08,000.\n\nContact your trusted advisor:\n$name | $phone'
-      },
-      {
-        'id': 4,
-        'title': 'Diwali / Shubh Muhurat Plots',
-        'category': 'Festive Special',
-        'badge': 'Festive Bonanza',
-        'headline': 'Instant Gold Coin on Every Plot Registry',
-        'image_url':
-            'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
-        'caption':
-            '🪔 *Shubh Muhurat Investment with APS Dream Home*\n\nBook your dream plot and get assured Gold Coin on registry.\n\nFor details, call:\n$name ($phone)'
-      }
-    ];
   }
 
   Future<void> _shareOnWhatsApp(String text) async {
@@ -220,7 +178,9 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    (_associate['name'] ?? 'Associate').toString(),
+                                    ((_associate['name']?.toString().isNotEmpty ?? false)
+                                        ? _associate['name'].toString()
+                                        : 'Associate'),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 18,
@@ -228,7 +188,12 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
                                     ),
                                   ),
                                   Text(
-                                    '📱 ${_associate['phone']} | Ref: ${_associate['referral_code']}',
+                                    [
+                                      if ((_associate['phone']?.toString().isNotEmpty ?? false))
+                                        '📱 ${_associate['phone']}',
+                                      if ((_associate['referral_code']?.toString().isNotEmpty ?? false))
+                                        'Ref: ${_associate['referral_code']}',
+                                    ].join(' | '),
                                     style: const TextStyle(color: Colors.white70, fontSize: 13),
                                   ),
                                 ],
