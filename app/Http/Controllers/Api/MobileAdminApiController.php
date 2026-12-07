@@ -114,7 +114,7 @@ class MobileAdminApiController extends BaseController
         }
         try {
             $tasks = $this->getEmployeeTasksData($userId);
-            echo json_encode(['success' => true, 'data' => $tasks]);
+            echo json_encode(['success' => true, 'data' => ['tasks' => $tasks, 'total' => count($tasks)]]);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Employee Tasks API error');
         }
@@ -396,6 +396,105 @@ class MobileAdminApiController extends BaseController
         }
     }
 
+    /**
+     * Canonical portal for a users.role string. Mirrors the mobile router's
+     * defaultRouteForRole mapping — keep both in sync when roles change.
+     * Power roles (CXO / *_director / *_head / department managers) manage
+     * from the admin portal; department staff work from the employee portal.
+     */
+    private function portalForRole(string $role): string
+    {
+        $r = strtolower(trim($role));
+        $power = in_array($r, ['super_admin', 'admin', 'ceo', 'coo', 'cfo', 'cto', 'cmo', 'chro', 'director', 'manager', 'department_manager', 'project_manager', 'property_manager', 'land_manager', 'it_manager'], true)
+            || str_ends_with($r, '_director')
+            || str_ends_with($r, '_head');
+        if ($power) {
+            return 'admin';
+        }
+        if (in_array($r, ['associate', 'senior_associate', 'associate_team_lead'], true)) {
+            return 'associate';
+        }
+        if (in_array($r, ['agent', 'senior_agent', 'sales_team_lead'], true)) {
+            return 'agent';
+        }
+        if (in_array($r, ['customer', 'premium_customer', 'verified_customer', 'guest_customer', 'investor', 'builder', 'farmer'], true)) {
+            return 'customer';
+        }
+        return 'employee';
+    }
+
+    /**
+     * Server-driven RBAC menu manifest for the employee dashboard.
+     * The mobile app renders exactly these cards — department/role changes
+     * on the server change the employee's work menu without an app update.
+     */
+    private function employeeAccessManifest(string $role, string $department): array
+    {
+        $r = strtolower(trim($role));
+        $portal = $this->portalForRole($r);
+
+        $dept = strtolower(trim($department));
+        if ($dept === '') {
+            $dept = match (true) {
+                str_starts_with($r, 'hr') => 'hr',
+                str_starts_with($r, 'finance') || str_contains($r, 'accountant') => 'finance',
+                str_starts_with($r, 'legal') => 'legal',
+                str_starts_with($r, 'sales') || str_starts_with($r, 'marketing') => 'sales',
+                str_starts_with($r, 'telecall') => 'telecalling',
+                str_starts_with($r, 'operation') || str_starts_with($r, 'construction') => 'operations',
+                str_starts_with($r, 'developer') || str_starts_with($r, 'it_') || $r === 'it' => 'it',
+                str_starts_with($r, 'support') => 'support',
+                default => 'general',
+            };
+        }
+
+        $card = static fn(string $key, string $title, string $route): array => ['key' => $key, 'title' => $title, 'route' => $route];
+
+        $cards = [
+            $card('attendance', 'Attendance', '/employee/check-in'),
+            $card('tasks', 'My Tasks', '/employee/tasks'),
+            $card('quick_send', 'Quick Send', '/quick-send'),
+            $card('ai_assistant', 'AI Assistant', '/ai-agent'),
+            $card('support', 'Support Tickets', '/support-tickets'),
+        ];
+
+        if (in_array($dept, ['sales', 'marketing', 'telecalling'], true) || str_contains($dept, 'telecall')) {
+            $cards[] = $card('crm', 'Leads & CRM', '/employee/crm');
+            $cards[] = $card('site_visit', 'Book Site Visit', '/book-site-visit');
+            $cards[] = $card('templates', 'WhatsApp Templates', '/whatsapp-templates');
+        }
+        if (in_array($dept, ['finance', 'accounts', 'accounting'], true)) {
+            $cards[] = $card('demand', 'Demand Letters', '/demand-letters');
+            $cards[] = $card('emi', 'EMI Schedule', '/emi-schedule');
+            $cards[] = $card('payments', 'Payment History', '/payment-history');
+            $cards[] = $card('bookings', 'My Bookings', '/my-bookings');
+        }
+        if (in_array($dept, ['operations', 'construction', 'land'], true)) {
+            $cards[] = $card('colonies', 'Colonies', '/colonies');
+            $cards[] = $card('health', 'Colony Health', '/colony-health');
+            $cards[] = $card('site_visit', 'Book Site Visit', '/book-site-visit');
+        }
+        if ($dept === 'legal') {
+            $cards[] = $card('agreements', 'Agreements & E-Sign', '/agreements');
+            $cards[] = $card('legal', 'Legal Documents', '/legal-documents');
+            $cards[] = $card('rera', 'RERA Lookup', '/rera-lookup');
+        }
+        if ($dept === 'it') {
+            $cards[] = $card('tools', 'Tools Hub', '/tools-hub');
+        }
+        if ($portal === 'admin') {
+            $cards[] = $card('admin', 'Admin Panel', '/admin');
+        }
+
+        return [
+            'portal' => $portal,
+            'role' => $role,
+            'department' => $department !== '' ? $department : ucfirst($dept),
+            'department_key' => $dept,
+            'cards' => $cards,
+        ];
+    }
+
     private function getEmployeeDashboardData($userId)
     {
         $data = [];
@@ -411,6 +510,110 @@ class MobileAdminApiController extends BaseController
         $stmt->execute([$userId]);
         $data['todays_visits'] = (int)$stmt->fetchColumn();
 
+        // ── Employee context (department / designation / role) ──
+        $emp = [];
+        try {
+            $stmt = $this->db->prepare("SELECT e.department, e.designation, e.employee_code, e.status, u.role AS user_role, u.name, u.email FROM employees e JOIN users u ON u.id = e.user_id WHERE e.user_id = ? AND e.tenant_id = ? ORDER BY e.id DESC LIMIT 1");
+            $stmt->execute([$userId, $this->tenantId()]);
+            $emp = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            $emp = [];
+        }
+        $role = (string)($emp['user_role'] ?? '');
+        if ($role === '') {
+            try {
+                $stmt = $this->db->prepare("SELECT role FROM users WHERE id = ?");
+                $stmt->execute([$userId]);
+                $role = (string)($stmt->fetchColumn() ?: '');
+            } catch (\Throwable $e) {
+                $role = '';
+            }
+        }
+        $department = (string)($emp['department'] ?? '');
+        $data['employee'] = [
+            'name' => $emp['name'] ?? null,
+            'email' => $emp['email'] ?? null,
+            'role' => $role,
+            'department' => $department,
+            'designation' => $emp['designation'] ?? null,
+            'employee_code' => $emp['employee_code'] ?? null,
+            'status' => $emp['status'] ?? null,
+        ];
+        $data['access'] = $this->employeeAccessManifest($role, $department);
+
+        // ── Today's attendance (geo check-ins — same source as check-in page) ──
+        $attendance = [
+            'punched_in' => false,
+            'punched_out' => false,
+            'hours_worked' => null,
+            'punch_in_time' => null,
+            'punch_out_time' => null,
+            'status' => null,
+        ];
+        try {
+            $stmt = $this->db->prepare("SELECT ec.check_in_at, ec.check_out_at, ec.status FROM employee_checkins ec JOIN employees e ON e.id = ec.employee_id WHERE e.user_id = ? AND ec.work_date = CURDATE() ORDER BY ec.id DESC LIMIT 1");
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                $attendance['punched_in'] = empty($row['check_out_at']);
+                $attendance['punched_out'] = !empty($row['check_out_at']);
+                $attendance['punch_in_time'] = $row['check_in_at'];
+                $attendance['punch_out_time'] = $row['check_out_at'];
+                $attendance['status'] = $row['status'];
+                if (!empty($row['check_in_at'])) {
+                    $end = !empty($row['check_out_at']) ? $row['check_out_at'] : date('Y-m-d H:i:s');
+                    $mins = (int)((strtotime($end) - strtotime($row['check_in_at'])) / 60);
+                    $attendance['hours_worked'] = round(max($mins, 0) / 60, 1);
+                }
+            }
+        } catch (\Throwable $e) {
+            // attendance table/row absent — honest zeros above stay.
+        }
+        $data['attendance'] = $attendance;
+
+        // ── Task counters (tasks.assigned_to = users.id) ──
+        $tasks = ['pending' => 0, 'overdue' => 0, 'total' => 0];
+        try {
+            $stmt = $this->db->prepare("SELECT COUNT(*) FROM tasks WHERE assigned_to = ? AND (status IS NULL OR status NOT IN ('completed','done','closed'))");
+            $stmt->execute([$userId]);
+            $tasks['pending'] = (int)$stmt->fetchColumn();
+            $stmt = $this->db->prepare("SELECT COUNT(*) FROM tasks WHERE assigned_to = ? AND (status IS NULL OR status NOT IN ('completed','done','closed')) AND due_date IS NOT NULL AND due_date < CURDATE()");
+            $stmt->execute([$userId]);
+            $tasks['overdue'] = (int)$stmt->fetchColumn();
+            $tasks['total'] = $tasks['pending'];
+        } catch (\Throwable $e) {
+            // tasks table absent — honest zeros above stay.
+        }
+        $data['tasks'] = $tasks;
+
+        // ── Announcements targeted at this employee (all / department / role) ──
+        $announcements = [];
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT title, type, priority, created_at FROM company_announcements
+                 WHERE tenant_id = ? AND status = 'published'
+                   AND (start_date IS NULL OR start_date <= CURDATE())
+                   AND (end_date IS NULL OR end_date >= CURDATE())
+                   AND (target_audience = 'all' OR target_audience IS NULL
+                        OR (target_audience = 'department' AND JSON_CONTAINS(target_departments, CAST(? AS JSON), '$'))
+                        OR (target_audience = 'role' AND JSON_CONTAINS(target_roles, CAST(? AS JSON), '$')))
+                 ORDER BY is_pinned DESC, created_at DESC LIMIT 5"
+            );
+            $deptJson = json_encode($department);
+            $roleJson = json_encode($role);
+            $stmt->execute([$this->tenantId(), $deptJson, $roleJson]);
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $a) {
+                $announcements[] = [
+                    'title' => $a['title'],
+                    'subtitle' => ucfirst((string)$a['type']) . ' · ' . ucfirst((string)$a['priority']),
+                    'time' => $a['created_at'] ? date('d M', strtotime($a['created_at'])) : '',
+                ];
+            }
+        } catch (\Throwable $e) {
+            $announcements = [];
+        }
+        $data['announcements'] = $announcements;
+
         return $data;
     }
 
@@ -424,12 +627,15 @@ class MobileAdminApiController extends BaseController
     private function getEmployeeAttendanceData($userId)
     {
         try {
-            $stmt = $this->db->prepare("SELECT id, check_in, check_out, date AS attendance_date, status FROM attendance_records WHERE user_id = ? ORDER BY date DESC LIMIT 30");
+            // Geo check-ins are the live attendance source (same table the
+            // check-in page reads); the old attendance_records table is gone.
+            $stmt = $this->db->prepare("SELECT ec.work_date, ec.check_in_at, ec.check_out_at, ec.status, ec.zone_name FROM employee_checkins ec JOIN employees e ON e.id = ec.employee_id WHERE e.user_id = ? ORDER BY ec.work_date DESC LIMIT 30");
             $stmt->execute([$userId]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return ['records' => $records, 'total' => count($records)];
         } catch (\Throwable $e) {
             error_log('MobileAdminApiController::getEmployeeAttendanceData error: ' . $e->getMessage());
-            return [];
+            return ['records' => [], 'total' => 0];
         }
     }
 

@@ -20,8 +20,18 @@ class EmployeeService {
       final params = <String, dynamic>{};
       if (status != null) params['status'] = status;
       final res = await _api.get('/employee/tasks', queryParameters: params);
-      final list = res['data']?['tasks'] as List? ?? [];
-      return List<Map<String, dynamic>>.from(list);
+      // Backend wraps as {tasks: [...]}; older builds returned a bare list.
+      // Handle both — indexing a List with 'tasks' threw and hid all tasks.
+      final data = res['data'];
+      final List<dynamic> raw;
+      if (data is List) {
+        raw = data;
+      } else if (data is Map<String, dynamic>) {
+        raw = (data['tasks'] as List?) ?? const [];
+      } else {
+        raw = const [];
+      }
+      return List<Map<String, dynamic>>.from(raw);
     } catch (e, st) {
       AppLogger.error('Employee tasks error', e, st);
       return [];
@@ -31,7 +41,10 @@ class EmployeeService {
   Future<Map<String, dynamic>> getAttendance({int days = 30}) async {
     try {
       final res = await _api.get('/employee/attendance', queryParameters: {'days': days});
-      return (res['data'] is Map<String, dynamic>) ? res['data'] as Map<String, dynamic> : {};
+      final data = res['data'];
+      if (data is Map<String, dynamic>) return data;
+      if (data is List) return {'records': data, 'total': data.length};
+      return {};
     } catch (e, st) {
       AppLogger.error('Employee attendance error', e, st);
       return {};

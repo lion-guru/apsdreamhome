@@ -96,7 +96,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildWelcomeCard(name, isPunchedIn, hoursWorked),
+            _buildWelcomeCard(name, isPunchedIn, hoursWorked, _deptLine()),
             const SizedBox(height: 16),
             _buildStatsGrid(
               pendingTasks: pendingTasks,
@@ -117,6 +117,9 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
             _buildQuickActions(),
             const SizedBox(height: 20),
 
+            _buildAccessCards(),
+            const SizedBox(height: 20),
+
             _buildSectionTitle('Announcements', null),
             const SizedBox(height: 8),
             _buildAnnouncements(announcements),
@@ -127,7 +130,18 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
     );
   }
 
-  Widget _buildWelcomeCard(String name, bool isPunchedIn, dynamic hoursWorked) {
+  String _deptLine() {
+    final emp = _dashboardData?['employee'] as Map<String, dynamic>?;
+    final parts = <String>[];
+    final designation = emp?['designation']?.toString();
+    final department = emp?['department']?.toString();
+    if (designation != null && designation.isNotEmpty) parts.add(designation);
+    if (department != null && department.isNotEmpty) parts.add(department);
+    return parts.join(' · ');
+  }
+
+  Widget _buildWelcomeCard(
+      String name, bool isPunchedIn, dynamic hoursWorked, String deptLine) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -151,6 +165,14 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
                 : 'Loading...',
             style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13),
           ),
+          if (deptLine.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              deptLine,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.7), fontSize: 11),
+            ),
+          ],
           const SizedBox(height: 12),
           SizedBox(
             height: 32,
@@ -342,6 +364,117 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
           ),
         );
       }).toList(),
+    );
+  }
+
+  IconData _iconForAccessKey(String key) {
+    switch (key) {
+      case 'attendance':
+        return Icons.fingerprint;
+      case 'tasks':
+        return Icons.task_alt;
+      case 'quick_send':
+        return Icons.sms_outlined;
+      case 'ai_assistant':
+        return Icons.smart_toy_outlined;
+      case 'support':
+        return Icons.support_agent_outlined;
+      case 'crm':
+        return Icons.groups_outlined;
+      case 'site_visit':
+        return Icons.directions_car_outlined;
+      case 'templates':
+        return Icons.chat_outlined;
+      case 'demand':
+        return Icons.receipt_long_outlined;
+      case 'emi':
+        return Icons.calendar_month_outlined;
+      case 'payments':
+        return Icons.payments_outlined;
+      case 'bookings':
+        return Icons.assignment_turned_in_outlined;
+      case 'colonies':
+        return Icons.apartment_outlined;
+      case 'health':
+        return Icons.health_and_safety_outlined;
+      case 'agreements':
+        return Icons.description_outlined;
+      case 'legal':
+        return Icons.gavel_outlined;
+      case 'rera':
+        return Icons.verified_outlined;
+      case 'tools':
+        return Icons.build_outlined;
+      case 'admin':
+        return Icons.admin_panel_settings_outlined;
+      default:
+        return Icons.work_outline;
+    }
+  }
+
+  /// Server-driven work menu: the backend manifest (role + department)
+  /// decides which cards this employee sees. Changing a designation or
+  /// department on the server changes this grid without an app update.
+  Widget _buildAccessCards() {
+    final access = _dashboardData?['access'] as Map<String, dynamic>?;
+    final cards = (access?['cards'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    if (cards.isEmpty) return const SizedBox.shrink();
+    const palette = [
+      AppTheme.primaryColor,
+      AppTheme.successColor,
+      AppTheme.infoColor,
+      AppTheme.warningColor,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('Your Work', null),
+        const SizedBox(height: 8),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            childAspectRatio: 0.95,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+          ),
+          itemCount: cards.length,
+          itemBuilder: (context, index) {
+            final card = cards[index];
+            final color = palette[index % palette.length];
+            final route = card['route']?.toString() ?? '';
+            return GestureDetector(
+              onTap: route.isEmpty ? null : () => context.push(route),
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(_iconForAccessKey(card['key']?.toString() ?? ''),
+                        color: color, size: 24),
+                    const SizedBox(height: 8),
+                    Text(
+                      card['title']?.toString() ?? '',
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: color),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 

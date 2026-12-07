@@ -406,6 +406,7 @@ GoRouter createRouter() {
       final isVirtualTour = uri == '/virtual-tour';
       final isNews = uri == '/news';
       final isWelcome = uri == '/welcome';
+      final isAccessDenied = uri == '/access-denied';
       final isSellProperty = uri == '/sell-property';
       final isFaq = uri == '/faq';
       final isAbout = uri == '/about';
@@ -499,6 +500,7 @@ isDisclaimer ||
           isVirtualTour ||
           isNews ||
           isWelcome ||
+          isAccessDenied ||
           isSellProperty ||
           isLegalDocs ||
           isLegalDocDetail ||
@@ -533,24 +535,26 @@ isDisclaimer ||
       // Role-prefix guard - an authenticated role cannot open another role's
       // area by typing the URL directly (e.g. a customer hitting /associate/*).
       // Admins keep access to every area they manage.
+      // Forbidden areas land on an honest access-denied page (previously
+      // these redirects rendered a blank shell body — a dead end).
       if (_pathMatches(uri, const ['/admin']) && !authUser.isAdmin) {
-        return defaultRouteForRole(authUser);
+        return '/access-denied?from=${Uri.encodeComponent(uri)}';
       }
       if (_pathMatches(uri, const ['/agent']) &&
           !(authUser.isAgent || authUser.isAdmin)) {
-        return defaultRouteForRole(authUser);
+        return '/access-denied?from=${Uri.encodeComponent(uri)}';
       }
       if (_pathMatches(uri, const ['/associate']) &&
           !(authUser.isAssociate || authUser.isAgent || authUser.isAdmin)) {
-        return defaultRouteForRole(authUser);
+        return '/access-denied?from=${Uri.encodeComponent(uri)}';
       }
       if (_pathMatches(uri, const ['/employee']) &&
           !(authUser.isEmployee || authUser.isAdmin)) {
-        return defaultRouteForRole(authUser);
+        return '/access-denied?from=${Uri.encodeComponent(uri)}';
       }
       if (uri == '/customer-dashboard' &&
           !(authUser.isCustomer || authUser.isAdmin)) {
-        return defaultRouteForRole(authUser);
+        return '/access-denied?from=${Uri.encodeComponent(uri)}';
       }
 
       return null;
@@ -558,6 +562,14 @@ isDisclaimer ||
     routes: [
       // ─── Splash ───
       GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
+
+      // ─── Access denied (role guard landing — honest, never blank) ───
+      GoRoute(
+        path: '/access-denied',
+        builder: (context, state) => AccessDeniedPage(
+          fromSection: state.uri.queryParameters['from'],
+        ),
+      ),
 
       // ─── Public Routes ───
       GoRoute(
@@ -2178,6 +2190,58 @@ Widget _slideTransition(
       child: child,
     ),
   );
+}
+
+class AccessDeniedPage extends StatelessWidget {
+  final String? fromSection;
+  const AccessDeniedPage({super.key, this.fromSection});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = AuthBridge.instance.currentUser.value;
+    final roleLabel = ((user?.role ?? user?.rank) ?? '').trim();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Access Restricted')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.lock_outline,
+                size: 64,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'This section belongs to a different role',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                [
+                  if (fromSection != null && fromSection!.isNotEmpty)
+                    'You tried to open $fromSection.',
+                  if (roleLabel.isNotEmpty)
+                    'You are signed in as $roleLabel, which does not include this section.',
+                  'Ask an administrator if you need access.',
+                ].join('\n'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () => context.go(defaultRouteForRole(user)),
+                child: const Text('Go to my dashboard'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class ErrorPage extends StatelessWidget {

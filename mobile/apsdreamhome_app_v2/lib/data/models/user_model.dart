@@ -79,31 +79,68 @@ class User {
   String? get referralCode => null;
   int get totalSales => 0;
 
-  // Role helper getters — use role column (users.role) first, fallback to rank
-  bool get isCustomer =>
-      (role ?? rank) == 'customer' || (role ?? rank) == 'Customer';
-  bool get isAgent => (role ?? rank) == 'agent' || (role ?? rank) == 'Agent';
-  bool get isTelecaller =>
-      (role ?? rank) == 'telecaller' ||
-      (role ?? rank) == 'Telecaller' ||
-      (role ?? rank) == 'telecalling' ||
-      (role ?? rank) == 'Telecalling';
-  bool get isEmployee =>
-      (role ?? rank) == 'employee' ||
-      (role ?? rank) == 'Employee' ||
-      (role ?? rank) == 'hr' ||
-      (role ?? rank) == 'HR' ||
-      isTelecaller;
+  // Role helper getters — use role column (users.role) first, fallback to rank.
+  // users.role holds ~57 distinct strings in production data (hr_manager,
+  // finance_director, telecalling_lead, ceo, ...). Normalize once and map
+  // every known role to exactly one portal; mirrors backend portalForRole.
+  String get _roleNorm => (role ?? rank).toLowerCase().trim();
+
+  static const _powerRoles = {
+    'super_admin', 'admin', 'ceo', 'coo', 'cfo', 'cto', 'cmo', 'chro',
+    'director', 'manager', 'department_manager', 'project_manager',
+    'property_manager', 'land_manager', 'it_manager',
+  };
+
   bool get isAdmin =>
-      (role ?? rank) == 'admin' ||
-      (role ?? rank) == 'Admin' ||
-      (role ?? rank) == 'super_admin' ||
-      (role ?? rank) == 'manager' ||
-      (role ?? rank) == 'Manager';
+      _powerRoles.contains(_roleNorm) ||
+      _roleNorm.endsWith('_director') ||
+      _roleNorm.endsWith('_head');
+
+  bool get isAgent =>
+      _roleNorm == 'agent' ||
+      _roleNorm == 'senior_agent' ||
+      _roleNorm == 'sales_team_lead';
+
   bool get isAssociate =>
-      (role ?? rank) == 'associate' ||
-      (role ?? rank) == 'Associate' ||
-      (role ?? rank) == 'Associate';
+      _roleNorm == 'associate' ||
+      _roleNorm == 'senior_associate' ||
+      _roleNorm == 'associate_team_lead' ||
+      _roleNorm == 'franchise_owner';
+
+  bool get isTelecaller => _roleNorm.contains('telecall');
+
+  bool get isCustomer =>
+      _roleNorm == 'customer' ||
+      _roleNorm == 'premium_customer' ||
+      _roleNorm == 'verified_customer' ||
+      _roleNorm == 'guest_customer' ||
+      _roleNorm == 'investor' ||
+      _roleNorm == 'builder' ||
+      _roleNorm == 'farmer';
+
+  bool get isEmployee =>
+      !isAdmin &&
+      !isAgent &&
+      !isAssociate &&
+      !isCustomer &&
+      (_roleNorm == 'employee' ||
+          _roleNorm.startsWith('hr') ||
+          _roleNorm.startsWith('finance') ||
+          _roleNorm.contains('accountant') ||
+          _roleNorm.startsWith('legal') ||
+          _roleNorm.startsWith('operations') ||
+          _roleNorm.startsWith('construction') ||
+          _roleNorm.startsWith('sales_') ||
+          _roleNorm.startsWith('marketing_') ||
+          _roleNorm.startsWith('developer') ||
+          _roleNorm == 'it' ||
+          _roleNorm.startsWith('support') ||
+          _roleNorm.contains('telecall') ||
+          _roleNorm == 'team_lead' ||
+          _roleNorm == 'data_entry_operator' ||
+          _roleNorm == 'backoffice_staff' ||
+          _roleNorm == 'content_writer' ||
+          _roleNorm == 'graphic_designer');
 
   // Get rank commission rate
   double get commissionRate {
