@@ -348,8 +348,10 @@ class PortalMenuService
         if (!$this->pdo || !$this->userId) return null;
         
         try {
-            // Phase 4/7: use IdentityService for profile lookup
-            $emp = (new \App\Services\IdentityService())->getEmployeeProfile((int)$this->userId);
+            // Phase 4/7: use IdentityService for profile lookup.
+            // anyRole=true: staff role strings vary (telecaller, hr_manager,…);
+            // the profile row, not users.role, decides designation mapping.
+            $emp = (new \App\Services\IdentityService())->getEmployeeProfile((int)$this->userId, false, true);
             if (!$emp || empty($emp['designation'])) return 'employee';
             
             $stmt = $this->pdo->prepare("

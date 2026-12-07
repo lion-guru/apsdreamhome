@@ -69,10 +69,20 @@ class CrmController extends BaseController
             $tidSql = TenantContext::getId() > 1 ? " AND tenant_id = " . (int)$tid : "";
             $leadFilter = "(assigned_to = ? OR created_by = ?) AND deleted_at IS NULL{$tidSql}";
 
+            // DataScope pilot #8 (2026-12-07): OR-mode layer for the
+            // leads-main-table queries below. Followups/site_visits/ci
+            // queries keep their own manual scopes (a leads-column fragment
+            // would reference the wrong table there).
+            $scopedLead = function (string $sql) use ($userId): array {
+                $p = [$userId, $userId];
+                $this->applyDataScope($sql, $p, 'leads', 'assigned_to', '', 'created_by');
+                return [$sql, $p];
+            };
+
             // Lead stats for the associate
-            $totalLeads = (int)($db->fetchOne("SELECT COUNT(*) as count FROM leads WHERE {$leadFilter}", [$userId, $userId])['count'] ?? 0);
-            $hotLeads = (int)($db->fetchOne("SELECT COUNT(*) as count FROM leads WHERE {$leadFilter} AND (lead_score >= 70 OR priority = 'hot' OR status IN ('qualified', 'proposal', 'negotiation'))", [$userId, $userId])['count'] ?? 0);
-            $converted = (int)($db->fetchOne("SELECT COUNT(*) as count FROM leads WHERE {$leadFilter} AND status IN ('closed_won', 'won')", [$userId, $userId])['count'] ?? 0);
+            $totalLeads = (int)($db->fetchOne(...$scopedLead("SELECT COUNT(*) as count FROM leads WHERE {$leadFilter}"))['count'] ?? 0);
+            $hotLeads = (int)($db->fetchOne(...$scopedLead("SELECT COUNT(*) as count FROM leads WHERE {$leadFilter} AND (lead_score >= 70 OR priority = 'hot' OR status IN ('qualified', 'proposal', 'negotiation'))"))['count'] ?? 0);
+            $converted = (int)($db->fetchOne(...$scopedLead("SELECT COUNT(*) as count FROM leads WHERE {$leadFilter} AND status IN ('closed_won', 'won')"))['count'] ?? 0);
             $conversionRate = $totalLeads > 0 ? round(($converted / $totalLeads) * 100, 1) : 0;
 
             // Follow-up / pending tasks counts
@@ -100,7 +110,7 @@ class CrmController extends BaseController
             )['count'] ?? 0);
 
             // Pipeline breakdown by status
-            $statusRows = $db->fetchAll("SELECT status, COUNT(*) as c FROM leads WHERE {$leadFilter} GROUP BY status", [$userId, $userId]) ?: [];
+            $statusRows = $db->fetchAll(...$scopedLead("SELECT status, COUNT(*) as c FROM leads WHERE {$leadFilter} GROUP BY status")) ?: [];
             $byStatus = [];
             foreach ($statusRows as $r) {
                 $byStatus[$r['status']] = (int)$r['c'];
@@ -110,8 +120,7 @@ class CrmController extends BaseController
 
             // Leads by source
             $bySource = $db->fetchAll(
-                "SELECT source, COUNT(*) as cnt FROM leads WHERE {$leadFilter} GROUP BY source ORDER BY cnt DESC LIMIT 6",
-                [$userId, $userId]
+                ...$scopedLead("SELECT source, COUNT(*) as cnt FROM leads WHERE {$leadFilter} GROUP BY source ORDER BY cnt DESC LIMIT 6")
             ) ?: [];
 
             // Pipeline funnel data
@@ -171,11 +180,10 @@ class CrmController extends BaseController
 
             if (empty($recentActivity)) {
                 $recentActivity = $db->fetchAll(
-                    "SELECT 'note' as interaction_type, updated_at as created_at, name as lead_name
+                    ...$scopedLead("SELECT 'note' as interaction_type, updated_at as created_at, name as lead_name
                      FROM leads
                      WHERE {$leadFilter}
-                     ORDER BY updated_at DESC LIMIT 6",
-                    [$userId, $userId]
+                     ORDER BY updated_at DESC LIMIT 6")
                 ) ?: [];
             }
 

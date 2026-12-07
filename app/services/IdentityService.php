@@ -65,11 +65,18 @@ class IdentityService
 
     /**
      * Get employee profile for a user_id.
+     *
+     * $anyRole=false (default, unchanged legacy behaviour for HR/payroll
+     * callers): only users with role='employee' resolve. Menu services pass
+     * $anyRole=true: staff hold ~57 historic role strings (telecaller,
+     * hr_manager, …) normalized to portals elsewhere, and an
+     * employee_profiles row — not the role string — is the employee record.
      */
-    public function getEmployeeProfile(int $userId, bool $withUser = false): ?array
+    public function getEmployeeProfile(int $userId, bool $withUser = false, bool $anyRole = false): ?array
     {
         $tid = $this->tenantId;
         $tenantWhere = $tid > 1 ? " AND u.tenant_id = ?" : "";
+        $roleWhere = $anyRole ? "" : " AND u.role = 'employee'";
         $params = [$userId];
         if ($tid > 1) $params[] = $tid;
 
@@ -80,11 +87,11 @@ class IdentityService
                            ep.offboarded_at, ep.offboard_reason, ep.address, ep.emergency_contact,
                            ep.date_of_birth, ep.pan_number, ep.aadhaar_number, ep.bank_account, ep.bank_ifsc
                     FROM users u LEFT JOIN employee_profiles ep ON ep.user_id = u.id
-                    WHERE u.id = ? AND u.role = 'employee'{$tenantWhere} LIMIT 1";
+                    WHERE u.id = ?{$roleWhere}{$tenantWhere} LIMIT 1";
         } else {
             $sql = "SELECT ep.* FROM employee_profiles ep
                     JOIN users u ON u.id = ep.user_id
-                    WHERE ep.user_id = ? AND u.role = 'employee'{$tenantWhere} LIMIT 1";
+                    WHERE ep.user_id = ?{$roleWhere}{$tenantWhere} LIMIT 1";
         }
 
         try {

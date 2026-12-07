@@ -128,7 +128,7 @@ class AdminMenuService
         $cacheKey = 'employee_dashboard_view_' . $userId;
         return Cache::remember($cacheKey, function () use ($userId) {
             try {
-                $emp = (new \App\Services\IdentityService())->getEmployeeProfile((int)$userId);
+                $emp = (new \App\Services\IdentityService())->getEmployeeProfile((int)$userId, false, true);
                 if (!$emp || empty($emp['designation'])) {
                     return 'employee/dashboard';
                 }
@@ -229,7 +229,7 @@ class AdminMenuService
         return Cache::remember($cacheKey, function () use ($userId) {
             try {
                 // Look up employee designation + department via IdentityService
-                $emp = (new \App\Services\IdentityService())->getEmployeeProfile((int)$userId);
+                $emp = (new \App\Services\IdentityService())->getEmployeeProfile((int)$userId, false, true);
 
                 if (!$emp || empty($emp['designation'])) {
                     return 'employee_general';

@@ -741,10 +741,12 @@ return [
         $userId = $this->userId;
         $properties = [];
         try {
-            $properties = $this->db->fetchAll(
-                "SELECT * FROM user_properties WHERE posted_by = ? ORDER BY created_at DESC LIMIT 50",
-                [$userId]
-            ) ?: [];
+            // DataScope pilot #9 (2026-12-07): redundant-safe own-scope layer
+            // (posted_by = current user) over the manual filter.
+            $propertiesQuery = "SELECT * FROM user_properties WHERE posted_by = ? ORDER BY created_at DESC LIMIT 50";
+            $propertiesParams = [$userId];
+            $this->applyDataScope($propertiesQuery, $propertiesParams, 'user_properties', 'posted_by');
+            $properties = $this->db->fetchAll($propertiesQuery, $propertiesParams) ?: [];
         } catch (\Throwable $e) { error_log('Agent properties error: ' . $e->getMessage()); }
 
         return $this->render('agent/properties', [
