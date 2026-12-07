@@ -153,17 +153,20 @@ class MobileUserApiController extends BaseController
                 return;
             }
 
-            $uploadDir = 'uploads/documents/' . $userId . '/';
+            // Stored outside the webroot; served only via the
+            // authenticated downloadUserDocument() below. Legacy rows
+            // referencing public uploads/ paths resolve read-only.
+            $uploadDir = dirname(__DIR__, 4) . '/storage/app/user_documents/' . $userId;
             if (!is_dir($uploadDir)) {
                 mkdir($uploadDir, 0755, true);
             }
 
             $filename = $validation['sanitized_name'] ?: (time() . '_' . basename($file['name']));
             $filename = preg_replace('/(\.[^.]+)$/', '_' . bin2hex(random_bytes(6)) . '$1', $filename);
-            $targetFile = $uploadDir . $filename;
+            $targetFile = $uploadDir . '/' . $filename;
 
             if (move_uploaded_file($file['tmp_name'], $targetFile)) {
-                $fileUrl = '/uploads/documents/' . $userId . '/' . $filename;
+                $fileUrl = 'user_documents/' . $userId . '/' . $filename;
                 try {
                     // DocumentLockerService::addDocument() does not exist
                     // (empty subclass) — every call threw, was swallowed,
@@ -191,6 +194,70 @@ class MobileUserApiController extends BaseController
             }
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Upload Document API error');
+        }
+    }
+
+    /**
+     * Authenticated self-uploaded document download (owner+tenant
+     * scoped). Mirrors the agent download endpoint; legacy rows whose
+     * document_path points into public uploads/ are resolved read-only.
+     */
+    public function downloadUserDocument($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) { http_response_code(401); echo json_encode(['success' => false, 'error' => 'Auth required']); return; }
+
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare("SELECT document_path FROM user_documents WHERE id = ? AND user_id = ? AND tenant_id = ?");
+            $stmt->execute([(int)$id, $userId, $tid]);
+            $stored = (string)($stmt->fetchColumn() ?: '');
+            if ($stored === '') {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Document not found']);
+                return;
+            }
+
+            $relName = basename($stored);
+            $candidates = [
+                realpath(dirname(__DIR__, 4) . '/storage/app/user_documents/' . $userId),
+                realpath('uploads/documents/' . $userId),
+            ];
+            $fullPath = false;
+            foreach ($candidates as $base) {
+                if (!$base) continue;
+                $candidate = realpath($base . '/' . $relName);
+                if ($candidate && is_file($candidate) && strpos($candidate, $base) === 0) {
+                    $fullPath = $candidate;
+                    break;
+                }
+            }
+            if (!$fullPath) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Document file not found']);
+                return;
+            }
+
+            $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+            $mimeMap = [
+                'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'gif' => 'image/gif',
+                'png' => 'image/png', 'webp' => 'image/webp', 'pdf' => 'application/pdf',
+                'doc' => 'application/msword',
+                'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ];
+            $mime = $mimeMap[$ext] ?? 'application/octet-stream';
+            $downloadName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($fullPath));
+            header('Content-Type: ' . $mime);
+            header('Content-Disposition: attachment; filename="' . $downloadName . '"');
+            header('Content-Length: ' . filesize($fullPath));
+            header('X-Content-Type-Options: nosniff');
+            readfile($fullPath);
+            exit;
+        } catch (\Throwable $e) {
+            error_log("User document download failed: " . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Server error']);
         }
     }
 

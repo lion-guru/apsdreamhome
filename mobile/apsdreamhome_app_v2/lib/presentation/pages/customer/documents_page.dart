@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -16,6 +19,7 @@ class AppDocument {
   final DateTime? uploadedAt;
   final String? status;
   final String? url;
+  final String? source;
 
   const AppDocument({
     required this.id,
@@ -25,6 +29,7 @@ class AppDocument {
     this.uploadedAt,
     this.status,
     this.url,
+    this.source,
   });
 
   factory AppDocument.fromJson(Map<String, dynamic> json) {
@@ -38,6 +43,7 @@ class AppDocument {
           : null,
       status: json['status']?.toString(),
       url: json['url']?.toString(),
+      source: json['source']?.toString(),
     );
   }
 }
@@ -173,7 +179,7 @@ class DocumentsPage extends ConsumerWidget {
         child: docsAsync.when(
           data: (docs) {
             if (docs.isEmpty) return _buildEmptyState();
-            return _buildDocumentList(context, docs);
+            return _buildDocumentList(context, ref, docs);
           },
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (err, _) => ListView(
@@ -208,7 +214,7 @@ class DocumentsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildDocumentList(BuildContext context, List<AppDocument> docs) {
+  Widget _buildDocumentList(BuildContext context, WidgetRef ref, List<AppDocument> docs) {
     // Group by category
     final grouped = <String, List<AppDocument>>{};
     for (final doc in docs) {
@@ -240,19 +246,19 @@ class DocumentsPage extends ConsumerWidget {
                 ),
               ),
             ),
-            ...categoryDocs.map((doc) => _buildDocumentCard(context, doc)),
+            ...categoryDocs.map((doc) => _buildDocumentCard(context, ref, doc)),
           ],
         );
       },
     );
   }
 
-  Widget _buildDocumentCard(BuildContext context, AppDocument doc) {
+  Widget _buildDocumentCard(BuildContext context, WidgetRef ref, AppDocument doc) {
     final iconData = _getIconForType(doc.type);
     final iconColor = _getColorForType(doc.type);
 
     return InkWell(
-      onTap: () => _openDocument(context, doc),
+      onTap: () => _openDocument(context, ref, doc),
       borderRadius: BorderRadius.circular(12),
       child: Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -305,7 +311,47 @@ class DocumentsPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _openDocument(BuildContext context, AppDocument doc) async {
+  Future<void> _openDocument(BuildContext context, WidgetRef ref, AppDocument doc) async {
+    // Self-uploaded locker documents download through the authenticated
+    // owner-scoped endpoint; other sources keep their web paths.
+    if (doc.source == 'upload') {
+      final id = int.tryParse(doc.id);
+      if (id == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('This document cannot be opened from the app yet')),
+        );
+        return;
+      }
+      try {
+        final api = ref.read(apiServiceProvider);
+        AppConstants.initBaseUrl();
+        final result = await api.downloadUserDocument(id);
+        final bytes = result['bytes'];
+        if (bytes is! List<int> || bytes.isEmpty) {
+          throw Exception('Empty document file');
+        }
+        final url = doc.url ?? '';
+        final ext = url.contains('.') ? url.split('.').last : 'bin';
+        final dir = await getTemporaryDirectory();
+        final file = File('${dir.path}/user_doc_$id.$ext');
+        await file.writeAsBytes(bytes);
+        if (!context.mounted) return;
+        final launched = await launchUrl(Uri.file(file.path), mode: LaunchMode.externalApplication);
+        if (!launched && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('No app available to open this file')),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not download document: $e')),
+          );
+        }
+      }
+      return;
+    }
+
     final url = (doc.url ?? '').trim();
     if (url.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -386,6 +386,21 @@ class ApiService {
     return {'success': true, 'bytes': response.data, 'filename': 'document_$id'};
   }
 
+  /// Authenticated download of a self-uploaded user document
+  /// (owner+tenant scoped server-side).
+  Future<Map<String, dynamic>> downloadUserDocument(int id) async {
+    var path = '${AppConstants.apiVersion}/user/documents/$id/download';
+    if (path.startsWith('/')) path = path.substring(1);
+    if (path.startsWith('api/v2/mobile/')) {
+      path = path.substring('api/v2/mobile/'.length);
+    }
+    final response = await _dio.get(
+      path,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return {'success': true, 'bytes': response.data, 'filename': 'document_$id'};
+  }
+
   Future<Map<String, dynamic>> getProfile() async {
     return get(AppConstants.profileEndpoint);
   }

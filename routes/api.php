@@ -366,6 +366,7 @@ $router->get('/api/v2/mobile/form-data/{type}', 'Api\MobileMLMApiController@getF
 // ============================================================
 $router->get('/api/v2/mobile/user/favorites', 'Api\MobilePropertyApiController@getFavorites')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/documents', 'Api\MobileUserApiController@getCustomerDocuments')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/documents/{id}/download', 'Api\MobileUserApiController@downloadUserDocument')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // ============================================================
 // MOBILE API V2 — User Notifications

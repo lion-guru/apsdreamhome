@@ -208,15 +208,18 @@ class MobileAgentApiController extends BaseController
                 $documentType = 'general';
             }
 
-            $uploadDir = 'uploads/agent_documents/' . $userId . '/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
+            // Stored OUTSIDE the webroot (storage/app) — served only via
+            // the authenticated downloadDocument() below. Legacy rows
+            // may still reference public uploads/ paths (read fallback).
+            $storageDir = dirname(__DIR__, 4) . '/storage/app/agent_documents/' . $userId;
+            if (!is_dir($storageDir)) {
+                mkdir($storageDir, 0755, true);
             }
-            $targetFile = $uploadDir . $safeName;
+            $targetFile = $storageDir . '/' . $safeName;
             if (!move_uploaded_file($file['tmp_name'], $targetFile)) {
                 return $this->jsonError('Failed to save document', 500);
             }
-            $fileUrl = '/uploads/agent_documents/' . $userId . '/' . $safeName;
+            $fileUrl = 'agent_documents/' . $userId . '/' . $safeName;
 
             $tid = (int)$this->tenantId();
             $stmt = $this->db->prepare(
@@ -264,9 +267,23 @@ class MobileAgentApiController extends BaseController
                 return $this->jsonError('Document not found', 404);
             }
 
-            $baseDir = realpath('uploads/agent_documents/' . $userId);
-            $fullPath = $baseDir ? realpath($baseDir . '/' . basename($url)) : false;
-            if (!$fullPath || !is_file($fullPath) || strpos($fullPath, $baseDir) !== 0) {
+            $relName = basename($url);
+            $candidates = [
+                realpath(dirname(__DIR__, 4) . '/storage/app/agent_documents/' . $userId),
+                realpath('uploads/agent_documents/' . $userId),
+            ];
+            $fullPath = false;
+            $baseDir = false;
+            foreach ($candidates as $base) {
+                if (!$base) continue;
+                $candidate = realpath($base . '/' . $relName);
+                if ($candidate && is_file($candidate) && strpos($candidate, $base) === 0) {
+                    $fullPath = $candidate;
+                    $baseDir = $base;
+                    break;
+                }
+            }
+            if (!$fullPath) {
                 return $this->jsonError('Document file not found', 404);
             }
 
