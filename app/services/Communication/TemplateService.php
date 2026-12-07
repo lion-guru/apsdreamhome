@@ -59,12 +59,18 @@ class TemplateService
             $contact['company_email'] = $settings['contact_email'] ?? $contact['company_email'];
             $contact['company_name']  = $settings['company_name'] ?? $contact['company_name'];
         } catch (\Throwable $e) { error_log($e->getMessage()); }
+        $logoUrl = trim((string)($settings['logo_url'] ?? ''));
+        if ($logoUrl !== '') {
+            $contact['logo_url'] = preg_match('#^https?://#i', $logoUrl) ? $logoUrl : (defined('BASE_URL') ? BASE_URL : '') . (str_starts_with($logoUrl, '/') ? $logoUrl : '/' . $logoUrl);
+        } else {
+            $contact['logo_url'] = (defined('BASE_URL') ? BASE_URL : '') . '/assets/images/logo.png';
+        }
         switch ($code) {
             case 'welcome':
                 return array_merge($contact, [
                     'name'             => 'Customer',
                     'login_url'        => '/login',
-                    'logo_url'         => '/assets/images/logo.png',
+                    'logo_url'         => $contact['logo_url'],
                     'unsubscribe_url'  => '/unsubscribe',
                     'preferences_url'  => '/email-preferences',
                     'year'             => $year,
