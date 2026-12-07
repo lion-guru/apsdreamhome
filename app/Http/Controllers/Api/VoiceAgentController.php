@@ -462,6 +462,7 @@ class VoiceAgentController extends \App\Http\Controllers\BaseController
                 'budget_range' => $extracted['budget_range'],
                 'city' => $extracted['city'],
                 'state' => $extracted['state'],
+                'location_preference' => $extracted['extracted_location'] ?? $extracted['location_preference'] ?? null,
                 'source' => $source,
                 'status' => 'interested',
                 'notes' => "Extracted from voice call session: {$extracted['session_id']}\nSummary: {$extracted['summary']}",

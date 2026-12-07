@@ -79,13 +79,22 @@ class MobileSyncApiController extends BaseController
             $this->db->beginTransaction();
             $processed = 0;
             foreach ($leads as $lead) {
+                $colonyId = null;
+                if (!empty($lead['colony_id'])) {
+                    $tidSync = (int)$this->tenantId();
+                    $cidStmt = $this->db->prepare("SELECT id FROM colonies WHERE id = ?" . ($tidSync > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1");
+                    $cidStmt->execute($tidSync > 1 ? [(int)$lead['colony_id'], $tidSync] : [(int)$lead['colony_id']]);
+                    if ($cidStmt->fetch()) $colonyId = (int)$lead['colony_id'];
+                }
                 $stmt = $this->db->prepare("
-                    INSERT INTO leads (name, email, phone, source, assigned_to, created_by, status, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, 'new', NOW())
+                    INSERT INTO leads (name, email, phone, source, assigned_to, created_by, location_preference, colony_id, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', NOW())
                     ON DUPLICATE KEY UPDATE
                     name = VALUES(name),
                     email = VALUES(email),
                     phone = VALUES(phone),
+                    location_preference = VALUES(location_preference),
+                    colony_id = VALUES(colony_id),
                     status = VALUES(status)
                 ");
                 $stmt->execute([
@@ -94,7 +103,9 @@ class MobileSyncApiController extends BaseController
                     preg_replace('/[^0-9+]/', '', $lead['phone'] ?? ''),
                     \App\Core\Security::sanitize($lead['source'] ?? 'mobile'),
                     (int)($lead['assigned_to'] ?? $userId),
-                    $userId
+                    $userId,
+                    isset($lead['location_preference']) ? trim((string)$lead['location_preference']) : (isset($lead['location']) ? trim((string)$lead['location']) : null),
+                    $colonyId
                 ]);
                 $processed++;
             }
