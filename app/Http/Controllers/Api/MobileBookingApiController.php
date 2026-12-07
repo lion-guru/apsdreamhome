@@ -247,6 +247,12 @@ private function getUserSiteVisits($userId)
 
     private function rescheduleVisitSession($visitId, $newDate, $newSlot)
     {
+        // Slot may arrive as display format ('10:00 AM') — TIME column needs H:i:s.
+        $slotTs = strtotime((string) $newSlot);
+        if ($slotTs === false) {
+            return;
+        }
+        $newSlot = date('H:i:s', $slotTs);
         $tid = (int)$this->tenantId();
         $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
         $params = [$newDate, $newSlot, $visitId];
@@ -606,6 +612,9 @@ private function getUserSiteVisits($userId)
 
     private function createSiteVisitBooking(array $data): int
     {
+        // Slot may arrive as display format ('10:00 AM') — TIME column needs H:i:s.
+        $slotTs = strtotime((string) ($data['slot'] ?? ''));
+        $data['slot'] = $slotTs ? date('H:i:s', $slotTs) : '10:00:00';
         $tid = (int)$this->tenantId();
         $stmt = $this->db->prepare(
             "INSERT INTO site_visits (tenant_id, property_id, user_id, visitor_name, visitor_phone, visit_date, visit_time, status, created_at)

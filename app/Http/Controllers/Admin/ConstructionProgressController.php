@@ -22,6 +22,7 @@ class ConstructionProgressController extends AdminController
 
         $rows = $this->db->fetchAll(
             "SELECT cp.id, cp.stage, cp.progress_pct, cp.quality_score, cp.status, cp.photo_path,
+                    cp.latitude, cp.longitude,
                     cp.last_inspection_date, cp.next_milestone, cp.created_at,
                     c.name AS colony_name, pl.plot_number
              FROM construction_progress cp
@@ -58,6 +59,19 @@ class ConstructionProgressController extends AdminController
         $quality = is_numeric($qualityRaw) ? max(0, min(10, (int) $qualityRaw)) : null;
         $expected = trim((string) ($_POST['expected_completion'] ?? ''));
         $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
+        // Optional geo-tag from browser geolocation; invalid/out-of-range -> NULL.
+        $latRaw = trim((string) ($_POST['latitude'] ?? ''));
+        $lngRaw = trim((string) ($_POST['longitude'] ?? ''));
+        $latitude = null;
+        $longitude = null;
+        if (is_numeric($latRaw) && is_numeric($lngRaw)) {
+            $lat = (float) $latRaw;
+            $lng = (float) $lngRaw;
+            if ($lat >= -90 && $lat <= 90 && $lng >= -180 && $lng <= 180) {
+                $latitude = $lat;
+                $longitude = $lng;
+            }
+        }
 
         if ($colonyId <= 0 || !in_array($stage, self::STAGES, true)) {
             $this->setFlash('error', 'Select a colony and a valid stage.');
@@ -128,6 +142,8 @@ class ConstructionProgressController extends AdminController
             'last_inspection_date' => date('Y-m-d'),
             'notes' => $notes,
             'photo_path' => $photoPath,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
         ]);
 
         $this->setFlash('success', 'Progress recorded with site photo.');

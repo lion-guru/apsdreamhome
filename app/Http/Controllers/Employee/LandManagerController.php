@@ -278,6 +278,12 @@ class LandManagerController extends BaseController
             if ($propertyId <= 0 || $visitData['visit_date'] === '') {
                 return ['success' => false, 'message' => 'Property and visit date are required'];
             }
+            // visit_time TIME column: normalize 12-hour input ('10:00 AM') or reject.
+            $visitTimeTs = strtotime((string) $visitData['visit_time']);
+            if ($visitTimeTs === false) {
+                return ['success' => false, 'message' => 'Valid visit time required (e.g. 10:00 or 10:00 AM)'];
+            }
+            $visitData['visit_time'] = date('H:i:s', $visitTimeTs);
             // Validate property assignment
             $propertyQuery = "SELECT id, title, location FROM properties WHERE id = ? AND created_by = ?";
             $property = $this->db->fetchOne($propertyQuery, [$propertyId, $this->employeeId]);
@@ -298,10 +304,10 @@ class LandManagerController extends BaseController
                 $visitData['visitor']['phone'] ?? '',
                 $visitData['visit_date'],
                 $visitData['visit_time'],
-                $visitData['purpose'] ?? 'site_visit',
-                $visitData['expected_duration'] ?? 60,
+                $visitData['purpose'],
+                $visitData['expected_duration'],
                 $this->employeeId,
-                $visitData['notes'] ?? ''
+                $visitData['notes']
             ]);
 
             $visitId = $this->db->lastInsertId();

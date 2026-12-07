@@ -273,6 +273,12 @@ class SiteVisitController extends BaseController
             $visitorPhone = trim($_POST['visitor_phone'] ?? '');
             $visitDate = trim($_POST['visit_date'] ?? '');
             $visitTime = trim($_POST['visit_time'] ?? '10:00:00');
+            // visit_time is a TIME column: 12-hour input ('10:00 AM') 1292s in strict mode.
+            $visitTimeTs = strtotime($visitTime);
+            if ($visitTimeTs === false) {
+                throw new Exception('Valid visit time required (e.g. 10:00 or 10:00 AM)');
+            }
+            $visitTime = date('H:i:s', $visitTimeTs);
             $duration = (int)($_POST['duration'] ?? 60);
             $colonyId = !empty($_POST['colony_id']) ? (int)$_POST['colony_id'] : null;
             $plotId = !empty($_POST['plot_id']) ? (int)$_POST['plot_id'] : null;
@@ -499,7 +505,12 @@ class SiteVisitController extends BaseController
             if (TenantContext::getId() > 1) $params[] = TenantContext::getId();
 
             $newDate = $_POST['new_date'] ?? '';
-            $newTime = $_POST['new_time'] ?? '10:00:00';
+            $newTime = trim((string) ($_POST['new_time'] ?? '10:00:00'));
+            $newTimeTs = strtotime($newTime);
+            if ($newTimeTs === false) {
+                throw new Exception('Valid new time required (e.g. 10:00 or 10:00 AM)');
+            }
+            $newTime = date('H:i:s', $newTimeTs);
 
             if (empty($newDate)) throw new Exception('New date is required');
 

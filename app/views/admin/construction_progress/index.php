@@ -31,8 +31,28 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
                 <div class="col-md-6"><label class="form-label" for="photo">Site photo *</label><input id="photo" type="file" name="photo" class="form-control" accept=".jpg,.jpeg,.png,.webp" required></div>
                 <div class="col-md-4"><label class="form-label" for="notes">Notes</label><input id="notes" type="text" name="notes" class="form-control" maxlength="2000"></div>
                 <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Record progress</button></div>
+                <div class="col-md-12">
+                    <input type="hidden" name="latitude" id="geoLat" value="">
+                    <input type="hidden" name="longitude" id="geoLng" value="">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="geoBtn" onclick="captureGeo()">Use my location (optional geo-tag)</button>
+                    <small class="text-muted" id="geoStatus">No geo-tag captured — record works without it.</small>
+                </div>
             </div>
         </form>
+        <script>
+        function captureGeo() {
+            var status = document.getElementById('geoStatus');
+            if (!navigator.geolocation) { status.textContent = 'Geolocation not supported in this browser — record works without a geo-tag.'; return; }
+            status.textContent = 'Locating…';
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                document.getElementById('geoLat').value = pos.coords.latitude.toFixed(7);
+                document.getElementById('geoLng').value = pos.coords.longitude.toFixed(7);
+                status.textContent = 'Geo-tag captured: ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5) + ' (accuracy ±' + Math.round(pos.coords.accuracy || 0) + 'm)';
+            }, function () {
+                status.textContent = 'Location unavailable or denied — record works without a geo-tag.';
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        }
+        </script>
     </div></div>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
@@ -50,7 +70,7 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
                     <td><?= htmlspecialchars(ucwords(str_replace('_', ' ', (string)($r['stage'] ?? '-')))) ?></td>
                     <td><?= htmlspecialchars(number_format((float)($r['progress_pct'] ?? 0), 0)) ?>%</td>
                     <td><?= (($r['quality_score'] ?? null) !== null && $r['quality_score'] !== '') ? (int)$r['quality_score'] . '/10' : '<span class="text-muted">—</span>' ?></td>
-                    <td><?= !empty($r['photo_path']) ? '<span class="badge bg-success">photo</span>' : '<span class="badge bg-secondary">none</span>' ?></td>
+                    <td><?= !empty($r['photo_path']) ? '<span class="badge bg-success">photo</span>' : '<span class="badge bg-secondary">none</span>' ?><?php if (!empty($r['latitude']) && !empty($r['longitude'])): ?><br><small class="text-muted"><?= htmlspecialchars((string)$r['latitude']) ?>, <?= htmlspecialchars((string)$r['longitude']) ?></small><?php endif; ?></td>
                     <td><span class="badge bg-secondary"><?= htmlspecialchars(str_replace('_', ' ', (string)($r['status'] ?? '-'))) ?></span></td>
                 </tr>
             <?php endforeach; ?>
