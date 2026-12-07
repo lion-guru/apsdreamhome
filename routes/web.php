@@ -6162,6 +6162,7 @@ $router->get('/admin/dpdp/requests', 'Admin\\DpdpController@index');
 $router->get('/admin/land-pipeline', 'Admin\\LandPipelineController@index');
 $router->post('/admin/land-pipeline/{id}/advance', 'Admin\\LandPipelineController@advance');
 $router->get('/admin/land-bank', 'Admin\\LandBankController@index');
+$router->post('/admin/land-bank/{id}/approvals', 'Admin\\LandBankController@updateApprovals');
 $router->get('/admin/quality-inspection', 'Admin\\QualityInspectionController@index');
 $router->post('/admin/quality-inspection/{id}/record', 'Admin\\QualityInspectionController@recordInspection');
 $router->get('/admin/legal-enquiries', 'Admin\\LegalEnquiryController@index');

@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 /**
- * LandBankController — raw land parcel inventory (read-only).
+ * LandBankController — raw land parcel inventory + approval tracking.
  *
  * Parcels from land_parcels with mutation state, plus purchase totals
- * from land_purchases. No writes from this panel.
+ * from land_purchases. NOC/CLU approval status is desk-updated here
+ * (R2-29 remainder); purchase/mutation records stay read-only.
  */
 class LandBankController extends AdminController
 {
@@ -20,7 +21,8 @@ class LandBankController extends AdminController
         $parcels = $this->db->fetchAll(
             "SELECT p.id, p.khasra_no, p.khata_no, p.village, p.tehsil, p.district,
                     p.area_acres, p.acquired_area_acres, p.area_sqft, p.acquired_area_sqft,
-                    p.share_pct, p.mutation_status, p.mutation_date, p.land_use, c.name AS colony_name
+                    p.share_pct, p.mutation_status, p.mutation_date, p.land_use,
+                    p.noc_status, p.noc_date, p.clu_status, p.clu_date, c.name AS colony_name
              FROM land_parcels p
              LEFT JOIN colonies c ON c.id = p.colony_id
              WHERE 1=1{$tidSql}
@@ -55,5 +57,45 @@ class LandBankController extends AdminController
             'purchases' => $purchases,
             'purchase_total' => $purchaseTotal,
         ]);
+    }
+
+    /** Update NOC/CLU approval status (+date when approved) for a parcel. */
+    public function updateApprovals($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $allowed = ['pending', 'approved', 'rejected', 'not_required'];
+        $nocStatus = (string) ($_POST['noc_status'] ?? '');
+        $cluStatus = (string) ($_POST['clu_status'] ?? '');
+        if (!in_array($nocStatus, $allowed, true) || !in_array($cluStatus, $allowed, true)) {
+            $this->setFlash('error', 'Invalid approval status.');
+            $this->redirect('/admin/land-bank');
+            return;
+        }
+        $resolveDate = static function (string $raw, string $status): ?string {
+            if ($status !== 'approved') {
+                return null;
+            }
+            return (preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw) === 1 && strtotime($raw) !== false) ? $raw : date('Y-m-d');
+        };
+        $nocDate = $resolveDate(trim((string) ($_POST['noc_date'] ?? '')), $nocStatus);
+        $cluDate = $resolveDate(trim((string) ($_POST['clu_date'] ?? '')), $cluStatus);
+
+        $tid = (int) $this->tenantId();
+        $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+        $params = [$nocStatus, $nocDate, $cluStatus, $cluDate, (int) $id];
+        if ($tid > 1) {
+            $params[] = $tid;
+        }
+        $stmt = $this->db->execute(
+            "UPDATE land_parcels SET noc_status = ?, noc_date = ?, clu_status = ?, clu_date = ? WHERE id = ?{$tidSql}",
+            $params
+        );
+        $updated = $stmt && method_exists($stmt, 'rowCount') ? $stmt->rowCount() : 0;
+        $this->setFlash($updated > 0 ? 'success' : 'error', $updated > 0
+            ? 'Parcel approvals updated.'
+            : 'Parcel not found for this tenant.');
+        $this->redirect('/admin/land-bank');
     }
 }

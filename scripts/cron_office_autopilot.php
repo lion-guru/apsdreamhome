@@ -122,7 +122,7 @@ $digest = [
 echo "CEO digest: " . json_encode($digest) . "\n";
 if (!$dryRun) {
     // Morning brief goes to admins daily (Ash active ho ya nahi)
-    $notif = new App\Services\NotificationService();
+    $notif = new App\Services\NotificationService($db);
     $notif->notify('system', "AI Morning Brief: {$digest['leads_live']} live leads, {$digest['pending_tasks']} AI tasks pending, Rs {$digest['collected_today']} collected today.", 1, '/admin/ai-employee', 'AI Morning Brief');
     $done[] = 'digest';
 }
@@ -130,7 +130,7 @@ if (!$dryRun) {
 // ---- 5. Escalation ---------------------------------------------------------
 $failed = (int) ($db->fetchOne("SELECT COUNT(*) as n FROM ai_employee_tasks WHERE status = 'failed'") ?: 0);
 if ($failed >= 3 && !$dryRun) {
-    $notif = new App\Services\NotificationService();
+    $notif = new App\Services\NotificationService($db);
     $notif->notify('system', "$failed AI employee tasks failed — review queue", 1, '/admin/ai-employee', 'AI Employees Escalation');
     echo "escalation: $failed failed tasks -> admin notified\n";
     $done[] = 'escalated';

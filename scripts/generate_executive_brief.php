@@ -1,11 +1,11 @@
 <?php
 
 /**
- * generate_executive_brief.php — dry-run executive digest (backlog #18).
+ * generate_executive_brief.php — executive digest (backlog #18).
  *
- * Read-only SELECTs summarised into storage/logs/executive_brief_<date>.md.
- * Nothing is sent (SMTP delivery stays owner-gated behind --live decisions
- * elsewhere); this is the report-file half only.
+ * Read-only SELECTs summarised into storage/logs/executive_brief_<date>.md,
+ * plus an IN-APP notification to admin users (no email/SMS — SMTP delivery
+ * stays owner-gated behind --live decisions elsewhere).
  *
  * Usage: php scripts/generate_executive_brief.php
  */
@@ -54,3 +54,27 @@ $outFile = $outDir . '/executive_brief_' . date('Y-m-d_His') . '.md';
 file_put_contents($outFile, implode("\n", $lines) . "\n");
 echo 'executive brief written (dry-run): ' . $outFile . PHP_EOL;
 echo implode("\n", $lines) . PHP_EOL;
+
+// In-app digest for admins (internal only — no email/SMS leaves the system).
+try {
+    $admins = $db->fetchAll("SELECT id FROM users WHERE role IN ('super_admin','admin') AND deleted_at IS NULL ORDER BY id ASC LIMIT 20") ?: [];
+    if ($admins) {
+        $leadsToday = $count("SELECT COUNT(*) c FROM leads WHERE DATE(created_at) = ?", [$today]);
+        $openLeads = $count("SELECT COUNT(*) c FROM leads WHERE status NOT IN ('closed_won','closed_lost','converted') AND deleted_at IS NULL");
+        $pendingDisb = $count("SELECT COUNT(*) c FROM disbursement_requests WHERE status IN ('submitted','pending_checker1','pending_checker2')");
+        $message = "Executive brief generated: {$leadsToday} leads today, {$openLeads} open leads, {$pendingDisb} disbursements awaiting action. Full brief: storage/logs/" . basename($outFile);
+        $notif = new \App\Services\NotificationService($db);
+        $sent = 0;
+        foreach ($admins as $admin) {
+            if ($notif->notify('system', $message, (int) $admin['id'], '/admin/erp', 'Executive Brief')) {
+                $sent++;
+            }
+        }
+        echo "in-app notifications sent to {$sent} admin(s)" . PHP_EOL;
+    } else {
+        echo "in-app notifications skipped: no admin users found" . PHP_EOL;
+    }
+} catch (\Throwable $e) {
+    error_log('generate_executive_brief notify failed: ' . $e->getMessage());
+    echo 'in-app notification skipped: ' . $e->getMessage() . PHP_EOL;
+}
