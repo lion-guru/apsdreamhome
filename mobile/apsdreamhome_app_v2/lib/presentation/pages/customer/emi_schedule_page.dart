@@ -165,7 +165,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                 ),
                 child: Center(
                   child: Text(
-                    (emi['emi_number'] as num).toString(),
+                    (int.tryParse('${emi['emi_number'] ?? ''}') ?? 0).toString(),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: isPaid ? Colors.green : Colors.blue,
@@ -179,14 +179,14 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _formatCurrency(emi['amount'] as num),
+                      _formatCurrency(double.tryParse('${emi['amount'] ?? ''}') ?? 0),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
                     ),
                     Text(
-                      'Due: ${emi['due_date'] as String}',
+                      'Due: ${emi['due_date']?.toString() ?? '-'}',
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 13,
@@ -229,9 +229,9 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
   }
 
   Future<void> _processPayment(Map<String, dynamic> emi) async {
-    final emiAmount = (emi['amount'] as num).toDouble();
-    final emiNumber = (emi['emi_number'] as num).toInt();
-    final emiId = (emi['id'] as num).toInt();
+    final emiAmount = double.tryParse('${emi['amount'] ?? ''}') ?? 0;
+    final emiNumber = int.tryParse('${emi['emi_number'] ?? ''}') ?? 0;
+    final emiId = int.tryParse('${emi['id'] ?? ''}') ?? 0;
     const vpa = 'apsdreamhome@icici';
     final note = 'EMI_BK${widget.bookingId ?? 0}_INST$emiNumber';
     final upiUri = 'upi://pay?pa=$vpa&pn=APS+Dream+Home&am=${emiAmount.toStringAsFixed(2)}&tn=$note&cu=INR';

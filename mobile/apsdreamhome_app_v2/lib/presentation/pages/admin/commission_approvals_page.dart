@@ -122,7 +122,7 @@ class _CommissionApprovalsPageState
             .length;
         final totalAmount = commissions.fold<double>(
           0,
-          (sum, c) => sum + ((c['amount'] as num?)?.toDouble() ?? 0),
+          (sum, c) => sum + (double.tryParse('${c['amount'] ?? ''}') ?? 0),
         );
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -273,7 +273,7 @@ class _CommissionApprovalsPageState
         commission['agent_name']?.toString() ??
         commission['beneficiary_name']?.toString() ??
         'N/A';
-    final amount = (commission['amount'] as num?)?.toDouble() ?? 0;
+    final amount = double.tryParse('${commission['amount'] ?? ''}') ?? 0;
     final booking = commission['booking_number']?.toString() ?? '';
     final createdAt = commission['created_at']?.toString();
 
@@ -428,7 +428,7 @@ class _CommissionApprovalsPageState
           action == 'rejected' ? 'Reject Commission?' : 'Approve Commission?',
         ),
         content: Text(
-          'Commission of ₹${_formatAmount((commission['amount'] as num?)?.toDouble() ?? 0)} for ${commission['agent_name'] ?? 'N/A'}',
+          'Commission of ₹${_formatAmount(double.tryParse('${commission['amount'] ?? ''}') ?? 0)} for ${commission['agent_name'] ?? 'N/A'}',
         ),
         actions: [
           TextButton(

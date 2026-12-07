@@ -147,25 +147,27 @@ class PaymentTransaction {
   });
 
   factory PaymentTransaction.fromJson(Map<String, dynamic> json) {
+    // MySQL decimals/ints arrive as Strings (and ids may be ints):
+    // never cast, always parse leniently.
     return PaymentTransaction(
-      id: json['id'] as String? ?? '',
-      orderId: json['order_id'] as String? ?? '',
-      amount: ((json['amount'] as num?) ?? 0).toDouble(),
-      currency: json['currency'] as String? ?? 'INR',
-      status: json['status'] as String? ?? 'unknown',
+      id: '${json['id'] ?? ''}',
+      orderId: '${json['order_id'] ?? ''}',
+      amount: double.tryParse('${json['amount'] ?? ''}') ?? 0,
+      currency: json['currency']?.toString() ?? 'INR',
+      status: json['status']?.toString() ?? 'unknown',
       method: json['method'] != null
           ? PaymentMethod.values.firstWhere(
-              (e) => e.name == json['method'],
+              (e) => e.name == json['method'].toString(),
               orElse: () => PaymentMethod.razorpay,
             )
           : null,
-      transactionRefId: json['transaction_ref_id'] as String?,
-      entityType: json['entity_type'] as String?,
-      entityId: json['entity_id'] as int?,
-      createdAt: DateTime.parse(
-          json['created_at'] as String? ?? DateTime.now().toIso8601String()),
+      transactionRefId: json['transaction_ref_id']?.toString(),
+      entityType: json['entity_type']?.toString(),
+      entityId: int.tryParse('${json['entity_id'] ?? ''}'),
+      createdAt: DateTime.tryParse('${json['created_at'] ?? ''}') ??
+          DateTime.now(),
       completedAt: json['completed_at'] != null
-          ? DateTime.parse(json['completed_at'] as String)
+          ? DateTime.tryParse('${json['completed_at']}')
           : null,
     );
   }

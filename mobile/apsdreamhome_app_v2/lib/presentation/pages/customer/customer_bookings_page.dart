@@ -92,15 +92,15 @@ class CustomerBookingsPage extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Booking #${booking['id'] as num}',
+                      'Booking #${booking['id'] ?? ''}',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
-                    _buildStatusChip(booking['status'] as String),
+                    _buildStatusChip(booking['status']?.toString() ?? 'pending'),
                   ],
                 ),
                 const Divider(height: 24),
                 Text(
-                  (booking['property_name'] as String?) ?? 'Property Name',
+                  booking['property_name']?.toString() ?? 'Property Name',
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -109,7 +109,7 @@ class CustomerBookingsPage extends ConsumerWidget {
                     Icon(Icons.calendar_today, size: 16, color: Colors.grey.shade500),
                     const SizedBox(width: 8),
                     Text(
-                      'Booked on: ${(booking['created_at'] as String).split('T').first}',
+                      'Booked on: ${(booking['created_at']?.toString() ?? '').split('T').first}',
                       style: TextStyle(color: Colors.grey.shade600),
                     ),
                   ],
@@ -123,7 +123,7 @@ class CustomerBookingsPage extends ConsumerWidget {
                       children: [
                         const Text('Booking Amount', style: TextStyle(fontSize: 12, color: Colors.grey)),
                         Text(
-                          '₹${booking['amount'] as num}',
+                          '₹${double.tryParse('${booking['amount'] ?? ''}') ?? 0}',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 18,

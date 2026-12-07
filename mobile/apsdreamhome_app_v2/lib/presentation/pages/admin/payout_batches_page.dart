@@ -54,8 +54,8 @@ class PayoutBatchesPage extends ConsumerWidget {
     final id = b['id']?.toString() ?? '';
     final name = b['batch_name']?.toString() ?? 'Batch $id';
     final status = b['status']?.toString() ?? 'draft';
-    final total = (b['total_amount'] as num?)?.toDouble() ?? 0;
-    final entries = (b['total_entries'] as num?)?.toInt() ?? 0;
+    final total = double.tryParse('${b['total_amount'] ?? ''}') ?? 0;
+    final entries = int.tryParse('${b['total_entries'] ?? ''}') ?? 0;
     final created = b['created_at']?.toString() ?? '';
     final map = {
       'draft': Colors.grey,

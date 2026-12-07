@@ -165,7 +165,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage>
 
   Widget _buildBookingCard(Map<String, dynamic> booking) {
     final status = (booking['status'] as String?) ?? 'pending';
-    final totalAmount = (booking['amount'] as num?)?.toDouble() ?? 0;
+    final totalAmount = double.tryParse('${booking['amount'] ?? ''}') ?? 0;
     final propertyName =
         (booking['property_name'] as String?) ?? 'Plot Booking';
     final createdAt = (booking['created_at'] as String?) ?? '';

@@ -329,10 +329,10 @@ class MlmSummary {
 
   factory MlmSummary.fromJson(Map<String, dynamic> json) {
     return MlmSummary(
-      totalEarnings: (json['total_earnings'] as num?)?.toDouble()
-          ?? (json['business_volume'] as num?)?.toDouble() ?? 0.0,
-      currentBalance: (json['current_balance'] as num?)?.toDouble() ?? 0.0,
-      thisMonthEarnings: (json['this_month_earnings'] as num?)?.toDouble() ?? 0.0,
+      totalEarnings: double.tryParse('${json['total_earnings'] ?? ''}')
+          ?? double.tryParse('${json['business_volume'] ?? ''}') ?? 0.0,
+      currentBalance: double.tryParse('${json['current_balance'] ?? ''}') ?? 0.0,
+      thisMonthEarnings: double.tryParse('${json['this_month_earnings'] ?? ''}') ?? 0.0,
       totalReferrals: (json['total_referrals'] as int?)
           ?? (json['team_size'] as int?) ?? 0,
       activeReferrals: (json['active_referrals'] as int?)
@@ -387,11 +387,11 @@ class RankProgress {
   factory RankProgress.fromJson(Map<String, dynamic> json) {
     return RankProgress(
       nextRank: (json['next_rank'] as String?) ?? '',
-      currentPoints: (json['current_points'] as num?)?.toDouble()
-          ?? (json['total_sales'] as num?)?.toDouble() ?? 0.0,
-      requiredPoints: (json['required_points'] as num?)?.toDouble()
-          ?? (json['required_bv'] as num?)?.toDouble() ?? 1.0,
-      progressPercentage: (json['progress_percentage'] as num?)?.toDouble() ?? 0.0,
+      currentPoints: double.tryParse('${json['current_points'] ?? ''}')
+          ?? double.tryParse('${json['total_sales'] ?? ''}') ?? 0.0,
+      requiredPoints: double.tryParse('${json['required_points'] ?? ''}')
+          ?? double.tryParse('${json['required_bv'] ?? ''}') ?? 1.0,
+      progressPercentage: double.tryParse('${json['progress_percentage'] ?? ''}') ?? 0.0,
     );
   }
 
@@ -476,8 +476,8 @@ class GenealogyNode {
       isActive: (json['is_active'] as bool?) ?? false,
       directCount: (json['direct_count'] as int?) ?? 0,
       totalCount: (json['total_count'] as int?) ?? 0,
-      totalCommission: (json['total_commission'] as num?)?.toDouble() ?? 0.0,
-      monthlyCommission: (json['monthly_commission'] as num?)?.toDouble() ?? 0.0,
+      totalCommission: double.tryParse('${json['total_commission'] ?? ''}') ?? 0.0,
+      monthlyCommission: double.tryParse('${json['monthly_commission'] ?? ''}') ?? 0.0,
       joinedAt: json['joined_at'] != null ? DateTime.tryParse(json['joined_at'] as String) : null,
     );
   }
@@ -508,7 +508,7 @@ class Referral {
       phone: (json['phone'] as String?) ?? '',
       joinDate: DateTime.parse((json['join_date'] as String?) ?? DateTime.now().toIso8601String()),
       status: (json['status'] as String?) ?? 'pending',
-      totalBusiness: (json['total_business'] as num?)?.toDouble() ?? 0.0,
+      totalBusiness: double.tryParse('${json['total_business'] ?? ''}') ?? 0.0,
     );
   }
 }
@@ -537,7 +537,7 @@ class Commission {
     return Commission(
       id: '${json['id'] ?? ''}',
       type: (json['type'] as String?) ?? '',
-      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      amount: double.tryParse('${json['amount'] ?? ''}') ?? 0.0,
       description: (json['description'] as String?) ?? '',
       status: (json['status'] as String?) ?? 'pending',
       date: DateTime.tryParse((json['date'] as String?) ?? '') ?? DateTime.now(),
@@ -579,7 +579,7 @@ class Payout {
   factory Payout.fromJson(Map<String, dynamic> json) {
     return Payout(
       id: (json['id'] as String?) ?? '',
-      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      amount: double.tryParse('${json['amount'] ?? ''}') ?? 0.0,
       method: (json['method'] as String?) ?? '',
       status: (json['status'] as String?) ?? 'pending',
       requestedAt: DateTime.parse((json['requested_at'] as String?) ?? DateTime.now().toIso8601String()),
@@ -624,7 +624,7 @@ class Incentive {
       id: (json['id'] as String?) ?? '',
       name: (json['name'] as String?) ?? '',
       description: (json['description'] as String?) ?? '',
-      value: (json['value'] as num?)?.toDouble() ?? 0.0,
+      value: double.tryParse('${json['value'] ?? ''}') ?? 0.0,
       achievedAt: json['achieved_at'] != null
           ? DateTime.parse(json['achieved_at'] as String)
           : null,
@@ -690,9 +690,9 @@ class BusinessBreakdown {
 
   factory BusinessBreakdown.fromJson(Map<String, dynamic> json) {
     return BusinessBreakdown(
-      directBusiness: (json['direct_business'] as num?)?.toDouble() ?? 0.0,
-      teamBusiness: (json['team_business'] as num?)?.toDouble() ?? 0.0,
-      selfPurchase: (json['self_purchase'] as num?)?.toDouble() ?? 0.0,
+      directBusiness: double.tryParse('${json['direct_business'] ?? ''}') ?? 0.0,
+      teamBusiness: double.tryParse('${json['team_business'] ?? ''}') ?? 0.0,
+      selfPurchase: double.tryParse('${json['self_purchase'] ?? ''}') ?? 0.0,
       monthlyBreakdown: Map<String, double>.from(
         (json['monthly_breakdown'] as Map<String, dynamic>?) ?? {},
       ),
@@ -727,7 +727,7 @@ class TeamPerformance {
     return TeamPerformance(
       activeMembers: (json['active_members'] as int?) ?? 0,
       newJoiningsThisMonth: (json['new_joinings_this_month'] as int?) ?? 0,
-      teamAverageBusiness: (json['team_average_business'] as num?)?.toDouble() ?? 0.0,
+      teamAverageBusiness: double.tryParse('${json['team_average_business'] ?? ''}') ?? 0.0,
       topPerformers: (json['top_performers'] as List? ?? [])
           .map((p) => TopPerformer.fromJson(p as Map<String, dynamic>))
           .toList(),
@@ -762,7 +762,7 @@ class TopPerformer {
     return TopPerformer(
       id: (json['id'] as String?) ?? '',
       name: (json['name'] as String?) ?? '',
-      business: (json['business'] as num?)?.toDouble() ?? 0.0,
+      business: double.tryParse('${json['business'] ?? ''}') ?? 0.0,
       rank: (json['rank'] as int?) ?? 0,
     );
   }

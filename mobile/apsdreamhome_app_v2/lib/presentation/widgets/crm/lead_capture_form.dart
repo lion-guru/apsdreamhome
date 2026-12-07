@@ -50,7 +50,9 @@ void showShareLeadSheet({
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (ctx) => SafeArea(
+    builder: (ctx) => Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
         child: Column(
@@ -144,6 +146,7 @@ void showShareLeadSheet({
             ),
           ],
         ),
+      ),
       ),
     ),
   );
@@ -335,7 +338,9 @@ class _LeadCaptureFormState extends ConsumerState<LeadCaptureForm> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
 
-    return Padding(
+    return Material(
+      type: MaterialType.transparency,
+      child: Padding(
       padding: EdgeInsets.fromLTRB(20, 12, 20, bottomPadding + 16),
       child: Form(
         key: _formKey,
@@ -500,6 +505,7 @@ class _LeadCaptureFormState extends ConsumerState<LeadCaptureForm> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -71,7 +71,11 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
+    // Material wrap: sheet contains InkWell/buttons and must be safe
+    // under any presentation route, not only bottom-sheet routes.
+    return Material(
+      type: MaterialType.transparency,
+      child: DraggableScrollableSheet(
       initialChildSize: 0.9,
       minChildSize: 0.5,
       maxChildSize: 0.95,
@@ -263,6 +267,7 @@ class _AddLeadSheetState extends ConsumerState<AddLeadSheet> {
           ),
         );
       },
+      ),
     );
   }
 }
@@ -277,7 +282,9 @@ class LeadDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
+    return Material(
+      type: MaterialType.transparency,
+      child: DraggableScrollableSheet(
       initialChildSize: 0.7,
       minChildSize: 0.5,
       maxChildSize: 0.95,
@@ -440,6 +447,7 @@ class LeadDetailsSheet extends StatelessWidget {
           ),
         );
       },
+      ),
     );
   }
 

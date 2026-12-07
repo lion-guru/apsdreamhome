@@ -125,10 +125,10 @@ class _TelecallerDashboardPageState
     Map<String, dynamic> stats,
     List<Map<String, dynamic>> leads,
   ) {
-    final completedCalls = (stats['completed_calls'] as num?)?.toInt() ?? 0;
-    final targetCalls = (stats['target_calls'] as num?)?.toInt() ?? 50;
-    final connected = (stats['connected'] as num?)?.toInt() ?? 0;
-    final validLeads = (stats['valid_leads'] as num?)?.toInt() ?? 0;
+    final completedCalls = int.tryParse('${stats['completed_calls'] ?? ''}') ?? 0;
+    final targetCalls = int.tryParse('${stats['target_calls'] ?? ''}') ?? 50;
+    final connected = int.tryParse('${stats['connected'] ?? ''}') ?? 0;
+    final validLeads = int.tryParse('${stats['valid_leads'] ?? ''}') ?? 0;
 
     final highPriorityLeads = leads
         .where((lead) => lead['priority'] == 'high')
@@ -553,9 +553,9 @@ class _TelecallerDashboardPageState
   }
 
   Widget _buildEarningsTab(Map<String, dynamic> earnings) {
-    final totalEarnings = (earnings['total_earnings'] as num?)?.toDouble() ?? 0;
+    final totalEarnings = double.tryParse('${earnings['total_earnings'] ?? ''}') ?? 0;
     final pendingEarnings =
-        (earnings['pending_earnings'] as num?)?.toDouble() ?? 0;
+        double.tryParse('${earnings['pending_earnings'] ?? ''}') ?? 0;
 
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(telecallerDashboardProvider),
