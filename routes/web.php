@@ -941,6 +941,8 @@ $router->get('/user/green-score', 'Front\\CustomerInsightsController@greenScore'
 $router->get('/user/neighborhood-score', 'Front\\CustomerInsightsController@neighborhoodScore');
 $router->get('/user/senior-friendly', 'Front\\CustomerInsightsController@seniorFriendly');
 $router->get('/user/construction-track', 'Front\\CustomerInsightsController@constructionTrack');
+$router->get('/user/society-dues', 'Front\\CustomerInsightsController@societyDues');
+$router->get('/user/rera-complaint', 'Front\\CustomerInsightsController@reraHelper');
 $router->get('/user/referral-gamification', 'Front\\CustomerInsightsController@referrals');
 $router->get('/user/insurance', 'Front\\CustomerInsightsController@insurance');
 $router->get('/user/snagging', 'Front\\CustomerInsightsController@snagging');
@@ -6046,6 +6048,11 @@ $router->get('/admin/customers/health', 'Admin\\CustomerHealthController@index')
 $router->get('/admin/builder-health', 'Admin\\BuilderHealthController@index');
 $router->get('/admin/legal/ec-tracker', 'Admin\\EcTrackerController@index');
 $router->get('/admin/mutation-tracker', 'Admin\\MutationTrackerController@index');
+$router->get('/admin/material-prices', 'Admin\\MaterialPriceController@index');
+$router->post('/admin/material-prices/{id}/cost', 'Admin\\MaterialPriceController@updateCost');
+$router->get('/admin/visitor-register', 'Admin\\VisitorRegisterController@index');
+$router->post('/admin/visitor-register/register', 'Admin\\VisitorRegisterController@register');
+$router->post('/admin/visitor-register/{id}/checkout', 'Admin\\VisitorRegisterController@checkout');
 $router->get('/admin/dpdp/requests', 'Admin\\DpdpController@index');
 $router->get('/admin/features/agent-tasks', 'Admin\\NewFeaturesController@agentTasks');
 $router->get('/admin/features/ocr', 'Admin\\NewFeaturesController@ocrCenter');

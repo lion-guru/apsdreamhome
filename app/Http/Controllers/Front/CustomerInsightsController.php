@@ -372,6 +372,106 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Society maintenance dues for the logged-in customer (read-only list
+     * from maintenance_dues; billing itself happens in existing flows).
+     */
+    public function societyDues()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND d.tenant_id = ?" : "";
+        $params = [(int) $_SESSION['user_id']];
+        if ($tid > 1) {
+            $params[] = $tid;
+        }
+
+        $dues = $this->db->fetchAll(
+            "SELECT d.bill_month, d.bill_year, d.base_amount, d.water_charges, d.security_charges,
+                    d.other_charges, d.total_due, d.paid_amount, d.status, d.due_date, d.paid_at,
+                    c.name AS colony_name
+             FROM maintenance_dues d
+             LEFT JOIN colonies c ON c.id = d.colony_id
+             WHERE d.customer_id = ?{$tidSql}
+             ORDER BY d.bill_year DESC, d.bill_month DESC LIMIT 36",
+            $params
+        ) ?: [];
+
+        $totals = $this->db->fetchOne(
+            "SELECT COALESCE(SUM(CASE WHEN status = 'pending' THEN total_due ELSE 0 END), 0) AS outstanding,
+                    COALESCE(SUM(paid_amount), 0) AS paid_total
+             FROM maintenance_dues WHERE customer_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+            $params
+        ) ?: [];
+
+        $this->render('user/calc/society', [
+            'page_title' => 'Society Maintenance Dues',
+            'dues' => $dues,
+            'outstanding' => (float) ($totals['outstanding'] ?? 0),
+            'paid_total' => (float) ($totals['paid_total'] ?? 0),
+        ]);
+    }
+
+    /**
+     * RERA complaint helper: step-by-step guide + auto-filled complaint
+     * letter preview from the customer's own booking. Nothing is filed
+     * or sent from here — the customer files on the state RERA portal.
+     */
+    public function reraHelper()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pb.created_at, pb.status, c.name AS colony_name, c.rera_number, c.city, c.state
+             FROM plot_bookings pb
+             LEFT JOIN colonies c ON c.id = pb.colony_id
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        // Placeholder RERA numbers must never reach public views (probe-enforced):
+        // expose only a display-safe value ('' when missing/placeholder).
+        foreach ($bookings as &$bk) {
+            $rera = trim((string) ($bk['rera_number'] ?? ''));
+            $bk['rera_display'] = ($rera !== '' && stripos($rera, 'PENDING-VERIFICATION') === false) ? $rera : '';
+        }
+        unset($bk);
+
+        $letter = null;
+        $bookingId = (int) ($_GET['booking_id'] ?? 0);
+        $issue = trim((string) ($_GET['issue'] ?? ''));
+        $relief = trim((string) ($_GET['relief'] ?? ''));
+        if ($bookingId > 0 && $issue !== '') {
+            foreach ($bookings as $b) {
+                if ((int) $b['id'] === $bookingId) {
+                    $userRow = $this->db->fetchOne(
+                        "SELECT name, email, phone FROM users WHERE id = ? LIMIT 1",
+                        [(int) $_SESSION['user_id']]
+                    ) ?: [];
+                    $letter = [
+                        'booking' => $b,
+                        'customer_name' => $userRow['name'] ?? 'Customer',
+                        'customer_email' => $userRow['email'] ?? '',
+                        'customer_phone' => $userRow['phone'] ?? '',
+                        'issue' => mb_substr($issue, 0, 2000),
+                        'relief' => mb_substr($relief, 0, 1000),
+                        'date' => date('d-m-Y'),
+                    ];
+                    break;
+                }
+            }
+        }
+
+        $this->render('user/calc/rera_helper', [
+            'page_title' => 'RERA Complaint Helper',
+            'bookings' => $bookings,
+            'letter' => $letter,
+        ]);
+    }
+
+    /**
      * Construction progress for the logged-in customer's booked plots:
      * stage-wise rows from construction_progress (photo/geo data is
      * recorded by site teams elsewhere; this page only displays it).
