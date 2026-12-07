@@ -204,6 +204,174 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Referral gamification: my referral codes/status, points balance and
+     * tier ladder progress (tiers from referral_tiers, thresholds are
+     * min_referrals). Read-only.
+     */
+    public function referrals()
+    {
+        $this->requireCustomerLogin();
+        $uid = (int) $_SESSION['user_id'];
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $params = [$uid];
+        if ($tid > 1) {
+            $params[] = $tid;
+        }
+
+        $myReferrals = $this->db->fetchAll(
+            "SELECT id, referred_email, status, referral_code, created_at, converted_at
+             FROM referrals WHERE referrer_id = ?{$tidSql} ORDER BY created_at DESC LIMIT 50",
+            $params
+        ) ?: [];
+        $totalReferrals = count($myReferrals);
+        $converted = count(array_filter($myReferrals, static fn($r) => ($r['status'] ?? '') === 'converted'));
+
+        $pointsRow = $this->db->fetchOne(
+            "SELECT COALESCE(SUM(points), 0) AS balance FROM loyalty_points WHERE user_id = ?{$tidSql}",
+            $params
+        );
+        $tiers = $this->db->fetchAll(
+            "SELECT tier_key, label, min_referrals, bonus_per_referral, bonus_on_booking, color, perks
+             FROM referral_tiers WHERE is_active = 1{$tidSql} ORDER BY sort_order ASC",
+            $tid > 1 ? [$tid] : []
+        ) ?: [];
+
+        $currentTier = null;
+        $nextTier = null;
+        foreach ($tiers as $t) {
+            if ($totalReferrals >= (int) ($t['min_referrals'] ?? 0)) {
+                $currentTier = $t;
+            } elseif ($nextTier === null) {
+                $nextTier = $t;
+            }
+        }
+
+        $this->render('user/calc/referrals', [
+            'page_title' => 'My Referrals',
+            'referrals' => $myReferrals,
+            'total_referrals' => $totalReferrals,
+            'converted' => $converted,
+            'points_balance' => (int) ($pointsRow['balance'] ?? 0),
+            'tiers' => $tiers,
+            'current_tier' => $currentTier,
+            'next_tier' => $nextTier,
+        ]);
+    }
+
+    /**
+     * Insurance catalogue (active plans) + my policies. Read-only:
+     * purchase happens through existing assisted channels, no fake checkout.
+     */
+    public function insurance()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $plans = $this->db->fetchAll(
+            "SELECT id, plan_code, plan_name, plan_category, description, coverage_amount,
+                    premium_monthly, premium_yearly, insurer_name, features
+             FROM insurance_plans WHERE is_active = 1{$tidSql} ORDER BY display_order ASC, id ASC",
+            $tid > 1 ? [$tid] : []
+        ) ?: [];
+
+        $myPolicies = $this->db->fetchAll(
+            "SELECT p.policy_number, p.sum_insured, p.premium_amount, p.start_date, p.end_date, p.status, pl.plan_name
+             FROM insurance_policies p
+             LEFT JOIN insurance_plans pl ON pl.id = p.plan_id
+             WHERE p.user_id = ?{$tidSql}
+             ORDER BY p.created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/insurance', [
+            'page_title' => 'Insurance Plans',
+            'plans' => $plans,
+            'my_policies' => $myPolicies,
+        ]);
+    }
+
+    /**
+     * Snagging: report defects on my booked plot and track their status.
+     * Inserts into defect_reports keyed by booking id (same semantics as
+     * the admin possession defect flow).
+     */
+    public function snagging()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND pb.tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pl.plot_number, c.name AS colony_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = pl.colony_id
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $myBookingIds = array_map(static fn($b) => (int) $b['id'], $bookings);
+        $reports = [];
+        if (!empty($myBookingIds)) {
+            $reports = $this->db->fetchAll(
+                "SELECT id, property_id, defect_type, description, severity, status, created_at
+                 FROM defect_reports
+                 WHERE reported_by = ? AND property_id IN (" . implode(',', array_fill(0, count($myBookingIds), '?')) . ")
+                 ORDER BY created_at DESC LIMIT 50",
+                array_merge([(int) $_SESSION['user_id']], $myBookingIds)
+            ) ?: [];
+        }
+
+        $this->render('user/calc/snagging', [
+            'page_title' => 'Report a Defect (Snagging)',
+            'bookings' => $bookings,
+            'reports' => $reports,
+        ]);
+    }
+
+    public function submitSnagging()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $defectType = trim((string) ($_POST['defect_type'] ?? ''));
+        $description = trim((string) ($_POST['description'] ?? ''));
+        $severity = (string) ($_POST['severity'] ?? 'medium');
+        if (!in_array($severity, ['low', 'medium', 'high', 'critical'], true)) {
+            $severity = 'medium';
+        }
+
+        $booking = $bookingId > 0 ? $this->db->fetchOne(
+            "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL LIMIT 1",
+            [$bookingId, (int) $_SESSION['user_id']]
+        ) : null;
+
+        if (!$booking || $defectType === '' || $description === '') {
+            $this->setFlash('error', 'Please pick your booking and describe the defect.');
+            $this->redirect('/user/snagging');
+            return;
+        }
+
+        $this->db->insert('defect_reports', [
+            'property_id' => $bookingId,
+            'reported_by' => (int) $_SESSION['user_id'],
+            'defect_type' => mb_substr($defectType, 0, 100),
+            'description' => mb_substr($description, 0, 2000),
+            'severity' => $severity,
+            'priority' => $severity,
+            'status' => 'open',
+            'tenant_id' => (int) TenantContext::getId(),
+        ]);
+
+        $this->setFlash('success', 'Defect reported — our team will inspect and update its status here.');
+        $this->redirect('/user/snagging');
+    }
+
+    /**
      * Construction progress for the logged-in customer's booked plots:
      * stage-wise rows from construction_progress (photo/geo data is
      * recorded by site teams elsewhere; this page only displays it).

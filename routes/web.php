@@ -941,6 +941,10 @@ $router->get('/user/green-score', 'Front\\CustomerInsightsController@greenScore'
 $router->get('/user/neighborhood-score', 'Front\\CustomerInsightsController@neighborhoodScore');
 $router->get('/user/senior-friendly', 'Front\\CustomerInsightsController@seniorFriendly');
 $router->get('/user/construction-track', 'Front\\CustomerInsightsController@constructionTrack');
+$router->get('/user/referral-gamification', 'Front\\CustomerInsightsController@referrals');
+$router->get('/user/insurance', 'Front\\CustomerInsightsController@insurance');
+$router->get('/user/snagging', 'Front\\CustomerInsightsController@snagging');
+$router->post('/user/snagging/submit', 'Front\\CustomerInsightsController@submitSnagging');
 $router->get('/user/privacy', 'Front\\DpdpController@page');
 $router->post('/user/privacy/marketing', 'Front\\DpdpController@setMarketing');
 $router->get('/user/privacy/export', 'Front\\DpdpController@exportData');
@@ -6041,6 +6045,7 @@ $router->get('/admin/security/fraud-alerts', 'Admin\\FraudFlagsController@index'
 $router->get('/admin/customers/health', 'Admin\\CustomerHealthController@index');
 $router->get('/admin/builder-health', 'Admin\\BuilderHealthController@index');
 $router->get('/admin/legal/ec-tracker', 'Admin\\EcTrackerController@index');
+$router->get('/admin/mutation-tracker', 'Admin\\MutationTrackerController@index');
 $router->get('/admin/dpdp/requests', 'Admin\\DpdpController@index');
 $router->get('/admin/features/agent-tasks', 'Admin\\NewFeaturesController@agentTasks');
 $router->get('/admin/features/ocr', 'Admin\\NewFeaturesController@ocrCenter');
