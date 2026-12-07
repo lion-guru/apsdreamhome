@@ -28,6 +28,8 @@ if ($projectsTemplate) {
     $newItems[] = ['Developers', '/admin/developers', 'projects', (string) $projectsTemplate['permission_key'], 'fas fa-building', 4, (int) $projectsTemplate['id']];
 }
 $newItems[] = ['Pricing Preview', '/admin/pricing-preview', 'finance', 'financial.view', 'fas fa-tags', 104, 60];
+$newItems[] = ['Rental Enquiries', '/admin/rental-enquiries', 'services', 'services.view', 'fas fa-key', 9, 102];
+$newItems[] = ['Channel Partners (Portal)', '/admin/cp-partners', 'services', 'services.view', 'fas fa-handshake', 10, 102];
 
 foreach ($newItems as [$name, $url, $section, $perm, $icon, $order, $templateId]) {
     $exists = $db->fetchOne("SELECT id FROM admin_menu_items WHERE url = ? LIMIT 1", [$url]);
