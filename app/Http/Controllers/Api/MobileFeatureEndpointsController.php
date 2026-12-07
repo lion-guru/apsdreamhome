@@ -487,29 +487,50 @@ class MobileFeatureEndpointsController extends BaseController
 
     public function getCustomerJourney(): void
     {
+        // Journey timelines are per-customer booking data; sequential
+        // booking ids must not be enumerable unauthenticated (and the
+        // no-id fallback previously returned the latest booking to anyone).
+        $userId = $this->requireUserId();
+        $role = $GLOBALS['api_user_role'] ?? null;
+        if ($role === null) {
+            $roleRow = $this->pdo->prepare("SELECT role FROM users WHERE id = ? LIMIT 1");
+            $roleRow->execute([$userId]);
+            $role = $roleRow->fetchColumn() ?: 'customer';
+        }
+        $isCustomer = ($role === 'customer');
+        $scopeSql = $isCustomer ? " AND b.customer_id = ?" : "";
+
         $bookingId = (int)($_GET['booking_id'] ?? 0);
-        
+
         $booking = null;
         if ($bookingId > 0) {
             $stmt = $this->pdo->prepare(
-                "SELECT b.*, p.plot_number, p.area_sqft, c.name AS colony_name 
+                "SELECT b.*, p.plot_number, p.area_sqft, c.name AS colony_name
                  FROM plot_bookings b
                  JOIN plots p ON p.id = b.plot_id
                  JOIN colonies c ON c.id = b.colony_id
-                 WHERE b.id = ? LIMIT 1"
+                 WHERE b.id = ?$scopeSql LIMIT 1"
             );
-            $stmt->execute([$bookingId]);
+            $stmt->execute($isCustomer ? [$bookingId, $userId] : [$bookingId]);
             $booking = $stmt->fetch(PDO::FETCH_ASSOC);
         }
 
         if (!$booking) {
-            $booking = $this->pdo->query(
-                "SELECT b.*, p.plot_number, p.area_sqft, c.name AS colony_name 
+            $fallback = $this->pdo->prepare(
+                "SELECT b.*, p.plot_number, p.area_sqft, c.name AS colony_name
                  FROM plot_bookings b
                  JOIN plots p ON p.id = b.plot_id
                  JOIN colonies c ON c.id = b.colony_id
+                 WHERE 1=1$scopeSql
                  ORDER BY b.id DESC LIMIT 1"
-            )->fetch(PDO::FETCH_ASSOC);
+            );
+            $fallback->execute($isCustomer ? [$userId] : []);
+            $booking = $fallback->fetch(PDO::FETCH_ASSOC);
+        }
+
+        if (!$booking) {
+            $this->jsonResponse(['success' => false, 'message' => 'Booking not found'], 404);
+            return;
         }
 
         $stages = [

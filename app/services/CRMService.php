@@ -1211,6 +1211,16 @@ try {
             $form = $this->db->fetchOne("SELECT * FROM crm_lead_forms WHERE $where", $fParams);
             if (!$form) return ['success' => false, 'error' => 'Form not found'];
 
+            // Public capture must carry at least one contact identity;
+            // empty payloads previously created junk leads (rate limit
+            // alone doesn't stop that). Real forms always send fields.
+            $hasIdentity = trim((string)($data['name'] ?? '')) !== ''
+                || trim((string)($data['phone'] ?? '')) !== ''
+                || trim((string)($data['email'] ?? '')) !== '';
+            if (!$hasIdentity) {
+                return ['success' => false, 'error' => 'Please provide your name, phone or email'];
+            }
+
             // Create lead
             $leadResult = $this->createLead([
                 'name' => $data['name'] ?? '',

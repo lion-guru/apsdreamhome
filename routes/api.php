@@ -784,8 +784,10 @@ $router->get('/api/v1/mobile/properties/{id}', 'Api\MobilePropertyApiController@
     ->middleware('App\Http\Middleware\ApiAuthMiddleware')
     ->middleware('App\Http\Middleware\DeprecationHeaderMiddleware');
 $router->get('/api/v1/mobile/leads', 'Api\CRMController@leads')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware')
     ->middleware('App\Http\Middleware\DeprecationHeaderMiddleware');
 $router->post('/api/v1/mobile/leads', 'Api\CRMController@createLead')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware')
     ->middleware('App\Http\Middleware\DeprecationHeaderMiddleware');
 $router->get('/api/v1/mobile/user/profile', 'Api\MobileUserApiController@userProfile')
     ->middleware('App\Http\Middleware\DeprecationHeaderMiddleware');
@@ -1055,30 +1057,30 @@ $crmPrefix = '/api/v2/mobile/crm';
 $router->post("$crmPrefix/capture", 'Api\CRMController@captureForm');
 
 // Authenticated endpoints
-$router->get("$crmPrefix/dashboard", 'Api\CRMController@dashboard');
-$router->get("$crmPrefix/admin-overview", 'Api\CRMController@adminOverview');
-$router->get("$crmPrefix/pipeline", 'Api\CRMController@pipeline');
-$router->post("$crmPrefix/pipeline/move-stage", 'Api\CRMController@moveStage');
-$router->get("$crmPrefix/leads", 'Api\CRMController@leads');
-$router->post("$crmPrefix/leads", 'Api\CRMController@createLead');
-$router->get("$crmPrefix/leads/{id}", 'Api\CRMController@leadDetail');
-$router->put("$crmPrefix/leads/{id}", 'Api\CRMController@updateLead');
-$router->delete("$crmPrefix/leads/{id}", 'Api\CRMController@deleteLead');
-$router->post("$crmPrefix/leads/{id}/interact", 'Api\CRMController@addInteraction');
-$router->get("$crmPrefix/leads/{id}/interactions", 'Api\CRMController@getInteractions');
-$router->post("$crmPrefix/leads/{id}/assign", 'Api\CRMController@assignLead');
-$router->get("$crmPrefix/tasks", 'Api\CRMController@myTasks');
-$router->post("$crmPrefix/tasks", 'Api\CRMController@createTask');
-$router->put("$crmPrefix/tasks/{id}/complete", 'Api\CRMController@completeTask');
-$router->get("$crmPrefix/campaigns", 'Api\CRMController@campaigns');
-$router->post("$crmPrefix/campaigns", 'Api\CRMController@createCampaign');
-$router->get("$crmPrefix/forms", 'Api\CRMController@forms');
-$router->get("$crmPrefix/admin-employees", 'Api\CRMController@adminEmployees');
-$router->get("$crmPrefix/finance-overview", 'Api\CRMController@financeOverview');
-$router->get("$crmPrefix/search", 'Api\CRMController@search');
-$router->post("$crmPrefix/rescore-all", 'Api\CRMController@rescoreAll');
-$router->post("$crmPrefix/rescore/{id}", 'Api\CRMController@rescoreLead');
-$router->post("$crmPrefix/auto-assign", 'Api\CRMController@autoAssign');
+$router->get("$crmPrefix/dashboard", 'Api\CRMController@dashboard')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/admin-overview", 'Api\CRMController@adminOverview')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/pipeline", 'Api\CRMController@pipeline')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/pipeline/move-stage", 'Api\CRMController@moveStage')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/leads", 'Api\CRMController@leads')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/leads", 'Api\CRMController@createLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/leads/{id}", 'Api\CRMController@leadDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->put("$crmPrefix/leads/{id}", 'Api\CRMController@updateLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->delete("$crmPrefix/leads/{id}", 'Api\CRMController@deleteLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/leads/{id}/interact", 'Api\CRMController@addInteraction')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/leads/{id}/interactions", 'Api\CRMController@getInteractions')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/leads/{id}/assign", 'Api\CRMController@assignLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/tasks", 'Api\CRMController@myTasks')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/tasks", 'Api\CRMController@createTask')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->put("$crmPrefix/tasks/{id}/complete", 'Api\CRMController@completeTask')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/campaigns", 'Api\CRMController@campaigns')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/campaigns", 'Api\CRMController@createCampaign')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/forms", 'Api\CRMController@forms')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/admin-employees", 'Api\CRMController@adminEmployees')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/finance-overview", 'Api\CRMController@financeOverview')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get("$crmPrefix/search", 'Api\CRMController@search')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/rescore-all", 'Api\CRMController@rescoreAll')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/rescore/{id}", 'Api\CRMController@rescoreLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/auto-assign", 'Api\CRMController@autoAssign')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // ——— CSV Import ——————————————————————————————————————————————————————
 $router->post("$crmPrefix/import-csv", 'Api\CRMController@importCsv')->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -1482,9 +1484,9 @@ $router->get('/api/document-ai/document-types', 'Api\DocumentAIController@getDoc
 // --- eSign API ---
 $router->post('/api/esign/initiate', 'Api\ESignController@initiate');
 $router->post('/api/esign/verify-otp', 'Api\ESignController@verifyOtp');
-$router->get('/api/esign/status/{transactionId}', 'Api\ESignController@getStatus');
-$router->get('/api/esign/document/{transactionId}', 'Api\ESignController@getDocument');
-$router->get('/api/esign/booking/{bookingId}', 'Api\ESignController@getByBooking');
+$router->get('/api/esign/status/{transactionId}', 'Api\ESignController@getStatus')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/esign/document/{transactionId}', 'Api\ESignController@getDocument')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/esign/booking/{bookingId}', 'Api\ESignController@getByBooking')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/esign/callback', 'Api\ESignController@callback');
 
 // --- Document E-Sign API (New - Property Transaction Documents) ---
