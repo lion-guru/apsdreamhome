@@ -22,100 +22,6 @@ class _RentPageState extends State<RentPage> {
 
   List<Map<String, dynamic>> _rentals = [];
 
-  // Fallback verified Gorakhpur listings for offline / instant render
-  static final List<Map<String, dynamic>> _fallbackRentals = [
-    {
-      'id': 154,
-      'name': 'Luxury 3 BHK Flat - Medical Road',
-      'property_type': 'flat',
-      'location': 'Medical Road, Gorakhpur',
-      'address': 'Near BRD Medical College, Medical College Road, Gorakhpur',
-      'area_sqft': 1450,
-      'bedrooms': 3,
-      'bathrooms': 2,
-      'furnished': 'semi-furnished',
-      'monthly_rent': 18000.0,
-      'formatted_rent': '₹18,000',
-      'description': 'Modular kitchen, 2 balconies, 24x7 water and lift backup. Near BRD Medical College.',
-      'owner_name': 'Dr. Sharma',
-      'owner_phone': '9277121112',
-      'whatsapp_link': 'https://wa.me/919277121112?text=Namaste,%20I%20am%20interested%20in%203%20BHK%20Medical%20Road',
-      'is_featured': true,
-    },
-    {
-      'id': 155,
-      'name': 'Independent 2 BHK House near AIIMS',
-      'property_type': 'house',
-      'location': 'AIIMS Road, Gorakhpur',
-      'address': 'Sector 4, Near AIIMS Campus, Kunraghat, Gorakhpur',
-      'area_sqft': 1100,
-      'bedrooms': 2,
-      'bathrooms': 2,
-      'furnished': 'furnished',
-      'monthly_rent': 12500.0,
-      'formatted_rent': '₹12,500',
-      'description': 'Private garden, AC fittings, RO water, and dedicated parking. Ideal for hospital staff & families.',
-      'owner_name': 'Mishra Ji',
-      'owner_phone': '9277121112',
-      'whatsapp_link': 'https://wa.me/919277121112?text=Namaste,%20I%20am%20interested%20in%202%20BHK%20AIIMS%20Road',
-      'is_featured': true,
-    },
-    {
-      'id': 156,
-      'name': 'Commercial Shop - Taramandal Market',
-      'property_type': 'shop',
-      'location': 'Taramandal, Gorakhpur',
-      'address': 'Taramandal Main Road, Opp. Nauhar Lake, Gorakhpur',
-      'area_sqft': 450,
-      'bedrooms': 0,
-      'bathrooms': 1,
-      'furnished': 'unfurnished',
-      'monthly_rent': 22000.0,
-      'formatted_rent': '₹22,000',
-      'description': 'Corner shop with heavy footfall, shutter, and 15ft front road. Ideal for retail/clinic.',
-      'owner_name': 'Verma Estate',
-      'owner_phone': '9277121112',
-      'whatsapp_link': 'https://wa.me/919277121112?text=Namaste,%20I%20am%20interested%20in%20Taramandal%20Shop',
-      'is_featured': true,
-    },
-    {
-      'id': 157,
-      'name': 'Compact 1 BHK Studio Flat in Golghar',
-      'property_type': 'flat',
-      'location': 'Golghar, Gorakhpur',
-      'address': 'Baldev Plaza Lane, Golghar Central, Gorakhpur',
-      'area_sqft': 550,
-      'bedrooms': 1,
-      'bathrooms': 1,
-      'furnished': 'furnished',
-      'monthly_rent': 7500.0,
-      'formatted_rent': '₹7,500',
-      'description': 'Fully furnished studio in city center. Walking distance to markets and Railway Station.',
-      'owner_name': 'Gupta Residency',
-      'owner_phone': '9277121112',
-      'whatsapp_link': 'https://wa.me/919277121112?text=Namaste,%20I%20am%20interested%20in%201%20BHK%20Golghar',
-      'is_featured': false,
-    },
-    {
-      'id': 158,
-      'name': 'Spacious 3 BHK Villa in Rapti Nagar',
-      'property_type': 'villa',
-      'location': 'Rapti Nagar, Gorakhpur',
-      'address': 'Rapti Nagar Phase 4, Chargawan Road, Gorakhpur',
-      'area_sqft': 1800,
-      'bedrooms': 3,
-      'bathrooms': 3,
-      'furnished': 'semi-furnished',
-      'monthly_rent': 24000.0,
-      'formatted_rent': '₹24,000',
-      'description': 'Independent duplex villa with terrace, quiet gated community, and car porch.',
-      'owner_name': 'Thakur Niwas',
-      'owner_phone': '9277121112',
-      'whatsapp_link': 'https://wa.me/919277121112?text=Namaste,%20I%20am%20interested%20in%203%20BHK%20Rapti%20Nagar',
-      'is_featured': true,
-    },
-  ];
-
   final List<String> _locations = [
     'All',
     'Medical Road',
@@ -164,27 +70,26 @@ class _RentPageState extends State<RentPage> {
         final list = (res['rentals'] as List)
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
-        final finalList = list.isNotEmpty ? list : _fallbackRentals;
+        final finalList = list;
         if (mounted) {
           setState(() {
             _rentals = finalList;
             _isLoading = false;
           });
         }
-        await CacheService().cacheRentals(finalList);
+        if (finalList.isNotEmpty) await CacheService().cacheRentals(finalList);
       } else {
         if (mounted) {
           setState(() {
-            if (_rentals.isEmpty) _rentals = _fallbackRentals;
             _isLoading = false;
           });
         }
       }
     } catch (_) {
-      // Offline fallback
+      // Offline: keep whatever real cached listings we have (possibly
+      // none -> honest empty state). Never invent listings.
       if (mounted) {
         setState(() {
-          if (_rentals.isEmpty) _rentals = _fallbackRentals;
           _isLoading = false;
         });
       }
