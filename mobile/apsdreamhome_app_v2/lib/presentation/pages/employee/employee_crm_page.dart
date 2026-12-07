@@ -72,10 +72,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
         final statsData = dashboard['stats'];
         _stats = CRMDashboardStats.fromJson(
             (statsData is Map<String, dynamic>) ? statsData : dashboard);
-        _tasks = (tasks as List?)
-                ?.map((j) => CRMTask.fromJson(j as Map<String, dynamic>))
-                .toList() ??
-            [];
+        _tasks = tasks;
         _isLoading = false;
       });
       _loadLeads();

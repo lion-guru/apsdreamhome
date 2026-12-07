@@ -428,7 +428,7 @@ class MobileAdminApiController extends BaseController
      * The mobile app renders exactly these cards — department/role changes
      * on the server change the employee's work menu without an app update.
      */
-    private function employeeAccessManifest(string $role, string $department): array
+    private function employeeAccessManifest(string $role, string $department, string $subRole = ''): array
     {
         $r = strtolower(trim($role));
         $portal = $this->portalForRole($r);
@@ -450,6 +450,37 @@ class MobileAdminApiController extends BaseController
 
         $card = static fn(string $key, string $title, string $route): array => ['key' => $key, 'title' => $title, 'route' => $route];
 
+        // Normalize free-text department names ('Real Estate Sales',
+        // 'Billing & Accounts', 'Sales', ...) to canonical keys.
+        $dept = match (true) {
+            str_contains($dept, 'telecall') => 'telecalling',
+            str_contains($dept, 'sale') || str_contains($dept, 'marketing') => 'sales',
+            str_contains($dept, 'finance') || str_contains($dept, 'account') || str_contains($dept, 'billing') => 'finance',
+            str_contains($dept, 'legal') => 'legal',
+            str_contains($dept, 'human') || str_contains($dept, 'hr') => 'hr',
+            str_contains($dept, 'operation') || str_contains($dept, 'construction') || str_contains($dept, 'land') => 'operations',
+            $dept === 'it' || str_contains($dept, 'information technology') => 'it',
+            str_contains($dept, 'support') || str_contains($dept, 'customer') => 'support',
+            default => $dept,
+        };
+
+        // DB-driven cards first (staff_access_cards, seeded per sub-role);
+        // hardcoded manifest below remains the fallback for unseeded tenants.
+        $dbCards = [];
+        try {
+            $lookupRole = $subRole !== '' ? $subRole : ($portal === 'admin' ? 'admin' : '');
+            $stmt = $this->db->prepare("SELECT card_key, title, route FROM staff_access_cards WHERE tenant_id = ? AND is_active = 1 AND (sub_role = 'BASE' OR (? <> '' AND sub_role = ?)) ORDER BY sort_order ASC, id ASC");
+            $stmt->execute([$this->tenantId(), $lookupRole, $lookupRole]);
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $dbCards[] = ['key' => $row['card_key'], 'title' => $row['title'], 'route' => $row['route']];
+            }
+        } catch (\Throwable $e) {
+            $dbCards = [];
+        }
+
+        if ($dbCards !== []) {
+            $cards = $dbCards;
+        } else {
         $cards = [
             $card('attendance', 'Attendance', '/employee/check-in'),
             $card('tasks', 'My Tasks', '/employee/tasks'),
@@ -485,12 +516,14 @@ class MobileAdminApiController extends BaseController
         if ($portal === 'admin') {
             $cards[] = $card('admin', 'Admin Panel', '/admin');
         }
+        }
 
         return [
             'portal' => $portal,
             'role' => $role,
             'department' => $department !== '' ? $department : ucfirst($dept),
             'department_key' => $dept,
+            'sub_role' => $subRole,
             'cards' => $cards,
         ];
     }
@@ -539,7 +572,18 @@ class MobileAdminApiController extends BaseController
             'employee_code' => $emp['employee_code'] ?? null,
             'status' => $emp['status'] ?? null,
         ];
-        $data['access'] = $this->employeeAccessManifest($role, $department);
+        // Resolve the staff sub-role (designations.sub_role) from the
+        // free-text designation — this is the RBAC key for DB-driven cards.
+        $subRole = '';
+        try {
+            $stmt = $this->db->prepare("SELECT d.sub_role FROM employees e JOIN designations d ON d.name COLLATE utf8mb4_unicode_ci = e.designation COLLATE utf8mb4_unicode_ci AND d.tenant_id = e.tenant_id WHERE e.user_id = ? AND e.tenant_id = ? ORDER BY e.id DESC LIMIT 1");
+            $stmt->execute([$userId, $this->tenantId()]);
+            $subRole = (string)($stmt->fetchColumn() ?: '');
+        } catch (\Throwable $e) {
+            $subRole = '';
+        }
+        $data['employee']['sub_role'] = $subRole;
+        $data['access'] = $this->employeeAccessManifest($role, $department, $subRole);
 
         // ── Today's attendance (geo check-ins — same source as check-in page) ──
         $attendance = [

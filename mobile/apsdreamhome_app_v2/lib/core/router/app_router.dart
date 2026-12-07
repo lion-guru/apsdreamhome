@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 // Auth
 import '../../core/providers/auth_provider.dart';
+import '../../core/services/deep_link_service.dart';
 import '../../presentation/pages/auth/login_page.dart';
 import '../../presentation/pages/auth/register_page.dart';
 import '../../presentation/pages/auth/forgot_password_page.dart';
@@ -329,6 +330,25 @@ GoRouter createRouter() {
   final router = GoRouter(
     initialLocation: '/splash',
     redirect: (context, state) {
+      // External deep links arrive as full URIs (apsdreamhome://host/path or
+      // https://apsdreamhome.com/path). GoRouter would try to match the raw
+      // URI and land on the error page — translate to an in-app path first,
+      // then let the normal guards below judge staff prefixes.
+      if (state.uri.scheme == 'apsdreamhome' || state.uri.scheme == 'https') {
+        final mapped = DeepLinkService.parseRoute(state.uri.toString());
+        if (mapped != null) return mapped;
+        final host = state.uri.host.toLowerCase();
+        final segs = <String>[
+          if (host.isNotEmpty) host,
+          ...state.uri.pathSegments.where((s) => s.isNotEmpty),
+        ];
+        if (segs.isNotEmpty &&
+            const ['admin', 'agent', 'associate', 'employee'].contains(segs.first)) {
+          return '/${segs.join('/')}';
+        }
+        return '/home';
+      }
+
       final authUser = AuthBridge.instance.currentUser.value;
       final isAuthenticated = authUser != null;
       final uri = state.uri.path; // path only - query strings must not break route classification

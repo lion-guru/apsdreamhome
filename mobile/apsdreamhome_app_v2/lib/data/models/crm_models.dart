@@ -298,6 +298,35 @@ class CRMDashboardStats {
     this.byPriority = const {},
   });
 
+  // Backend sends group-by breakdowns as lists of {dimension, count} rows;
+  // older shapes used maps. Accept both — casting a List to Map crashed
+  // the whole CRM page load.
+  static Map<String, int> _parseCountMap(dynamic v) {
+    if (v is Map) {
+      return v.map((k, val) => MapEntry(
+          k.toString(), val is int ? val : int.tryParse(val.toString()) ?? 0));
+    }
+    if (v is List) {
+      final out = <String, int>{};
+      for (final row in v) {
+        if (row is! Map) continue;
+        final label = (row['source'] ??
+                row['status'] ??
+                row['category'] ??
+                row['priority'] ??
+                row['name'] ??
+                row['label'] ??
+                row.values.firstWhere((e) => e is String, orElse: () => ''))
+            .toString();
+        final count = CRMLead.parseInt(
+            row['count'] ?? row['total'] ?? row['c'] ?? row['value']);
+        if (label.isNotEmpty) out[label] = count;
+      }
+      return out;
+    }
+    return const {};
+  }
+
   factory CRMDashboardStats.fromJson(Map<String, dynamic> json) {
     return CRMDashboardStats(
       totalLeads: CRMLead.parseInt(json['total_leads']),
@@ -310,8 +339,8 @@ class CRMDashboardStats {
       overdueTasks: CRMLead.parseInt(json['overdue_tasks']),
       conversionRate: json['conversion_rate'] is num ? (json['conversion_rate'] as num).toDouble() : double.tryParse(json['conversion_rate']?.toString() ?? '') ?? 0,
       totalValue: json['total_value'] is num ? (json['total_value'] as num).toDouble() : double.tryParse(json['total_value']?.toString() ?? '') ?? 0,
-      bySource: Map<String, int>.from((json['by_source'] as Map?)?.map((k, v) => MapEntry(k.toString(), v is int ? v : int.tryParse(v.toString()) ?? 0)) ?? {}),
-      byPriority: Map<String, int>.from((json['by_priority'] as Map?)?.map((k, v) => MapEntry(k.toString(), v is int ? v : int.tryParse(v.toString()) ?? 0)) ?? {}),
+      bySource: _parseCountMap(json['by_source']),
+      byPriority: _parseCountMap(json['by_priority']),
     );
   }
 }
