@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Associate;
 
 use App\Http\Controllers\BaseController;
 use App\Traits\TenantAwareTrait;
+use App\Traits\DataScopeTrait;
 use App\Core\Middleware\TenantContext;
 use Exception;
 
@@ -13,7 +14,7 @@ use Exception;
  */
 class CrmController extends BaseController
 {
-    use TenantAwareTrait;
+    use TenantAwareTrait, DataScopeTrait;
 
     /**
      * Stamp speed-to-lead clock: first associate action wins, never overwritten.
@@ -246,12 +247,21 @@ class CrmController extends BaseController
             $params[] = "%{$search}%";
         }
 
-        $total = (int)$db->fetchOne("SELECT COUNT(*) as count FROM leads l {$where}", $params)['count'] ?? 0;
+        // DataScope pilot #6 (2026-12-07): OR-mode layer matching the manual
+        // (assigned OR created) scope above — redundant, semantics unchanged.
+        // applyDataScope prepends its params, so placeholders stay aligned.
+        $countQuery = "SELECT COUNT(*) as count FROM leads l {$where}";
+        $countListParams = $params;
+        $this->applyDataScope($countQuery, $countListParams, 'leads', 'l.assigned_to', '', 'l.created_by');
+        $total = (int)$db->fetchOne($countQuery, $countListParams)['count'] ?? 0;
         $totalPages = max(1, ceil($total / $perPage));
         $page = min($page, $totalPages);
         $offset = ($page - 1) * $perPage;
 
-        $leads = $db->fetchAll("SELECT l.*, u.name as assigned_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to {$where} ORDER BY l.created_at DESC LIMIT {$perPage} OFFSET {$offset}", $params) ?: [];
+        $listQuery = "SELECT l.*, u.name as assigned_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to {$where} ORDER BY l.created_at DESC LIMIT {$perPage} OFFSET {$offset}";
+        $listParams = $params;
+        $this->applyDataScope($listQuery, $listParams, 'leads', 'l.assigned_to', '', 'l.created_by');
+        $leads = $db->fetchAll($listQuery, $listParams) ?: [];
 
         // Pipeline tab counts — same scope as the list (assigned OR created),
         // unfiltered by the active tab/search. View keys: new/contacted/
@@ -262,9 +272,14 @@ class CrmController extends BaseController
         if (TenantContext::getId() > 1) $countParams[] = TenantContext::getId();
         $pipelineCounts = array_fill_keys(['new', 'contacted', 'qualified', 'site_visit', 'proposal', 'negotiation', 'closed_won', 'closed_lost', 'nurture'], 0);
         $unfilteredTotal = 0;
+        // Same OR-mode pilot layer for the pipeline/SLA/stale counts below.
+        $scopedCount = function (string $sql) use ($countParams): array {
+            $p = $countParams;
+            $this->applyDataScope($sql, $p, 'leads', 'l.assigned_to', '', 'l.created_by');
+            return [$sql, $p];
+        };
         $groupRows = $db->fetchAll(
-            "SELECT l.status AS st, COUNT(*) AS count {$countBase} GROUP BY l.status",
-            $countParams
+            ...$scopedCount("SELECT l.status AS st, COUNT(*) AS count {$countBase} GROUP BY l.status")
         ) ?: [];
         foreach ($groupRows as $gr) {
             $c = (int)($gr['count'] ?? 0);
@@ -276,14 +291,12 @@ class CrmController extends BaseController
 
         // Speed-to-lead SLA: own leads with NO associate action yet, older than 30 min.
         $slaRow = $db->fetchOne(
-            "SELECT COUNT(*) as count {$countBase} AND l.first_response_at IS NULL AND l.created_at < DATE_SUB(NOW(), INTERVAL 30 MINUTE)",
-            $countParams
+            ...$scopedCount("SELECT COUNT(*) as count {$countBase} AND l.first_response_at IS NULL AND l.created_at < DATE_SUB(NOW(), INTERVAL 30 MINUTE)")
         );
         $slaBreach = (int)($slaRow['count'] ?? 0);
         // Stale tier: open-pipeline leads untouched 14+ days (revive queue feeds on 30d).
         $staleRow = $db->fetchOne(
-            "SELECT COUNT(*) as count {$countBase} AND l.status NOT IN ('closed_won','closed_lost') AND l.updated_at < DATE_SUB(NOW(), INTERVAL 14 DAY)",
-            $countParams
+            ...$scopedCount("SELECT COUNT(*) as count {$countBase} AND l.status NOT IN ('closed_won','closed_lost') AND l.updated_at < DATE_SUB(NOW(), INTERVAL 14 DAY)")
         );
         $staleCount = (int)($staleRow['count'] ?? 0);
 
@@ -474,7 +487,12 @@ class CrmController extends BaseController
         $params = [$id, $userId, $userId];
         if (TenantContext::getId() > 1) $params[] = TenantContext::getId();
 
-        $lead = $db->fetchOne("SELECT l.*, u.name as assigned_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to WHERE l.id = ? AND (l.assigned_to = ? OR l.created_by = ?){$tidSql} AND l.deleted_at IS NULL LIMIT 1", $params);
+        // DataScope pilot #7 (2026-12-07): OR-mode layer — same semantics as
+        // the manual (assigned OR created) scope in this query.
+        $leadQuery = "SELECT l.*, u.name as assigned_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to WHERE l.id = ? AND (l.assigned_to = ? OR l.created_by = ?){$tidSql} AND l.deleted_at IS NULL LIMIT 1";
+        $leadParams = $params;
+        $this->applyDataScope($leadQuery, $leadParams, 'leads', 'l.assigned_to', '', 'l.created_by');
+        $lead = $db->fetchOne($leadQuery, $leadParams);
 
         if (!$lead) {
             $_SESSION['error'] = 'Lead not found or access denied';

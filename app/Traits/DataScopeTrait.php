@@ -52,7 +52,9 @@ namespace App\Traits;
  *   telecaller / telecalling_executive / support_executive / backoffice_staff
  *                → tenant + assigned_to = user_id
  *   agent / senior_agent / associate / senior_associate / franchise_owner
- *                → tenant + assigned_to = user_id
+ *                → tenant + assigned_to = user_id (callers with an existing
+ *                  "(assigned OR created)" manual scope pass $createdCol to
+ *                  widen back to "(assigned = ? OR created = ?)")
  *   employee     → tenant + department (requires $deptCol), else own rows
  *   customer (and variants) → tenant + user_id = user_id
  */
@@ -144,7 +146,7 @@ trait DataScopeTrait
         if ($col === '') {
             return $fallback;
         }
-        if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $col) === 1) {
+        if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)?$/', $col) === 1) {
             return $col;
         }
         error_log('DataScopeTrait: rejected unsafe column name ' . $col . ', using ' . $fallback);
@@ -154,12 +156,17 @@ trait DataScopeTrait
     /**
      * Get the SQL WHERE fragment and params for the current user's data scope.
      *
-     * @param string $table   Table name (documentary; column choice is caller's)
-     * @param string $userCol Column storing the owner user id (default guessed per role)
-     * @param string $deptCol Column storing department ('' = no department scoping)
+     * @param string $table      Table name (documentary; column choice is caller's)
+     * @param string $userCol    Owner column (default guessed per role; alias.column allowed)
+     * @param string $deptCol    Department column ('' = no department scoping)
+     * @param string $createdCol Optional creator column: own-scope branches widen to
+     *                           "(owner = current OR creator = current)" — for callers whose
+     *                           existing manual scope is already that OR (e.g. associate CRM),
+     *                           so layering stays redundant instead of narrowing to assigned-only.
+     *                           Ignored by privileged/manager/department branches.
      * @return array{where: string, params: array<int, mixed>}
      */
-    public function getDataScope(string $table = '', string $userCol = '', string $deptCol = ''): array
+    public function getDataScope(string $table = '', string $userCol = '', string $deptCol = '', string $createdCol = ''): array
     {
         $role = $this->currentUserRole();
         $userId = $this->currentUserId();
@@ -177,6 +184,22 @@ trait DataScopeTrait
 
         $finish = function () use (&$where, &$params): array {
             return ['where' => $where ? implode(' AND ', $where) : '1=1', 'params' => $params];
+        };
+
+        // Own-row scope for own-data branches; widens to
+        // "(owner = current OR creator = current)" when $createdCol is
+        // passed and valid. Invalid createdCol falls back to owner-only.
+        $ownScope = function (string $fallbackCol) use (&$where, &$params, $userCol, $createdCol, $userId): void {
+            $col = $this->scopeColumn($userCol, $fallbackCol);
+            $created = $createdCol !== '' ? $this->scopeColumn($createdCol, '') : '';
+            if ($created !== '') {
+                $where[] = "({$col} = ? OR {$created} = ?)";
+                $params[] = $userId;
+                $params[] = $userId;
+            } else {
+                $where[] = $col . ' = ?';
+                $params[] = $userId;
+            }
         };
 
         // Privileged roles see everything within the tenant.
@@ -213,15 +236,13 @@ trait DataScopeTrait
 
         // Telecaller / support executive — own leads/tasks only.
         if (in_array($role, ['telecaller', 'telecalling_executive', 'support_executive', 'backoffice_staff'], true)) {
-            $where[] = $this->scopeColumn($userCol, 'assigned_to') . ' = ?';
-            $params[] = $userId;
+            $ownScope('assigned_to');
             return $finish();
         }
 
         // Agent / associate — own leads/tasks only.
         if (in_array($role, ['agent', 'senior_agent', 'associate', 'senior_associate', 'franchise_owner'], true)) {
-            $where[] = $this->scopeColumn($userCol, 'assigned_to') . ' = ?';
-            $params[] = $userId;
+            $ownScope('assigned_to');
             return $finish();
         }
 
@@ -232,16 +253,14 @@ trait DataScopeTrait
                 $where[] = $this->scopeColumn($deptCol, 'department') . ' = ?';
                 $params[] = $dept;
             } else {
-                $where[] = $this->scopeColumn($userCol, 'assigned_to') . ' = ?';
-                $params[] = $userId;
+                $ownScope('assigned_to');
             }
             return $finish();
         }
 
         // Customer — own data only.
         if (in_array($role, ['customer', 'user', 'premium_customer', 'verified_customer', 'guest_customer', 'builder', 'investor', 'farmer'], true)) {
-            $where[] = $this->scopeColumn($userCol, 'user_id') . ' = ?';
-            $params[] = $userId;
+            $ownScope('user_id');
             return $finish();
         }
 
@@ -260,12 +279,13 @@ trait DataScopeTrait
      * @param string              $query    SQL query (modified in place)
      * @param array<int, mixed>   $params   Query params (modified in place)
      * @param string              $table    Table name (documentary)
-     * @param string              $userCol  Owner column (optional)
-     * @param string              $deptCol  Department column (optional)
+     * @param string              $userCol    Owner column (optional; alias.column allowed)
+     * @param string              $deptCol    Department column (optional)
+     * @param string              $createdCol Optional creator column for OR-widening (see getDataScope)
      */
-    public function applyDataScope(string &$query, array &$params, string $table = '', string $userCol = '', string $deptCol = ''): void
+    public function applyDataScope(string &$query, array &$params, string $table = '', string $userCol = '', string $deptCol = '', string $createdCol = ''): void
     {
-        $scope = $this->getDataScope($table, $userCol, $deptCol);
+        $scope = $this->getDataScope($table, $userCol, $deptCol, $createdCol);
         $scopeWhere = $scope['where'];
 
         if ($scopeWhere === '' || $scopeWhere === '1=1') {
