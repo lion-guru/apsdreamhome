@@ -92,10 +92,9 @@ class RoleBasedDashboardController extends AdminController
             exit;
         }
 
-        // Telecallers land on their calling desk inside the employee portal
-        // (no separate telecaller portal by design — see RBAC_ECOSYSTEM.md).
+        // Telecallers land on their dedicated portal dashboard.
         if (in_array($role, ['telecaller', 'telecalling_executive'])) {
-            header('Location: ' . BASE_URL . '/employee/telecalling-dashboard');
+            header('Location: ' . BASE_URL . '/telecaller/dashboard');
             exit;
         }
 

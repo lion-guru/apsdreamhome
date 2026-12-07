@@ -82,8 +82,10 @@ class BaseController
                 case 'agent':
                     $home = '/agent/dashboard';
                     break;
-                case 'employee':
                 case 'telecaller':
+                    $home = '/telecaller/dashboard';
+                    break;
+                case 'employee':
                     $home = '/employee/dashboard';
                     break;
                 case 'customer':

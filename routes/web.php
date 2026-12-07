@@ -1511,6 +1511,10 @@ $router->post('/employee/manual-calling/log-call', 'Employee\\ManualCallingDeskC
 $router->post('/employee/manual-calling/send-sms-template', 'Employee\\ManualCallingDeskController@sendSmsTemplate');
 
 $router->get('/employee/telecalling-dashboard', 'Employee\\TelecallingController@dashboard');
+$router->get('/telecaller/dashboard', 'Telecaller\\TelecallerPortalController@dashboard');
+$router->post('/telecaller/leads/{id}/claim', 'Telecaller\\TelecallerPortalController@claimLead');
+$router->post('/telecaller/leads/{id}/release', 'Telecaller\\TelecallerPortalController@releaseLead');
+$router->post('/telecaller/leads/{id}/outcome', 'Telecaller\\TelecallerPortalController@logOutcome');
 $router->post('/employee/telecalling/log-call', 'Employee\\TelecallingController@logCall');
 $router->get('/employee/telecalling/desk', 'Employee\\TelecallingController@callingDesk');
 $router->post('/employee/telecalling/book-site-visit', 'Employee\\TelecallingController@bookSiteVisit');
@@ -6015,6 +6019,8 @@ $router->get('/api/v2/system/health', 'Admin\\SystemHealthController@api');
 $router->get('/admin/cron-health', 'Admin\\CronHealthController@index');
 $router->post('/admin/cron-health/run', 'Admin\\CronHealthController@run');
 $router->get('/admin/cron-health/status', 'Admin\\CronHealthController@status');
+$router->get('/admin/audit-logs', 'Admin\\AuditLogController@index');
+$router->get('/admin/site-visits/calendar', 'Admin\\SiteVisitCalendarController@index');
 $router->get('/admin/features/agent-tasks', 'Admin\\NewFeaturesController@agentTasks');
 $router->get('/admin/features/ocr', 'Admin\\NewFeaturesController@ocrCenter');
 $router->get('/admin/features/maintenance', 'Admin\\NewFeaturesController@propertyMaintenance');
