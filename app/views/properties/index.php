@@ -41,7 +41,9 @@ $page_title = 'Premium Properties - APS Dream Home';
         <div class="col-md-6 col-lg-4 col-xl-3">
             <div class="glass-card h-100 property-card overflow-hidden">
                 <div class="position-relative">
+                    <?php if (!empty($property['image'] ?? $property['featured_image'] ?? '')): ?>
                     <img src="<?= htmlspecialchars($property['image'] ?? $property['featured_image'] ?? '')?>" class="w-100" alt="<?php echo htmlspecialchars($property['title'] ?? ''); ?>" loading="lazy">
+                    <?php endif; ?>
                     <div class="position-absolute top-0 start-0 p-3">
                         <span class="badge bg-primary glass-blur px-3 py-2">
                             <?php echo $property['featured'] ? 'Featured' : 'Premium'; ?>
