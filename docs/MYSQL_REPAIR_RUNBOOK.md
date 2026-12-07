@@ -73,6 +73,15 @@ The 10:11-day crash at 18:09 was the SAME root cause the whole day: Aria log dea
 ## Addendum 2026-12-07 — NEW failure: InnoDB redo checkpoint corrupt (server will not start)
 
 > **STATUS 2026-12-07 ~18:05 IST: SERVER DOWN. Owner/admin repair required. Do not improvise further.**
+>
+> **RESOLVED 2026-12-07 ~18:21 IST (parallel session): rescue dump taken at
+> `innodb_force_recovery=6`, `innodb_force_recovery` removed from my.ini
+> (backup `my.ini.bak_20261207_repair`), server restarted clean and verified
+> serving (master smoke PASS, schema probe OK, disbursement tables intact).
+> A recovery=6 instance crashed once at 18:19 during the rescue — expected
+> fragility at that level; the final restart is the healthy one. Remaining
+> owner items unchanged: Defender exclusion for the data dir + Windows
+> service registration.
 
 Evidence (this session, verbatim):
 

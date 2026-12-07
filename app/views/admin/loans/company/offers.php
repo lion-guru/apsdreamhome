@@ -31,8 +31,8 @@ $offers = $offers ?? [];
                             <table class="table table-sm mb-0">
                                 <tr><td>Type</td><td><strong><?= str_replace('_', ' ', ucfirst($o['offer_type'] ?? '')) ?></strong></td></tr>
                                 <tr><td>Interest-Free Months</td><td><strong><?= (int)($o['interest_free_months'] ?? 0) ?></strong></td></tr>
-                                <tr><td>Max Tenure</td><td><?= (int)($o['max_tenure_months'] ?? 0) > 0 ? ($o['max_tenure_months'] . ' months') : 'Unlimited' ?></td></tr>
-                                <tr><td>Max Amount</td><td><?= (float)($o['max_amount'] ?? 0) > 0 ? '₹' . number_format($o['max_amount'] / 100000, 1) . 'L' : 'Unlimited' ?></td></tr>
+                                <tr><td>Max Tenure</td><td><?= (int)($o['max_tenure_months'] ?? 0) > 0 ? ($o['max_tenure_months'] . ' months') : 'No cap recorded' ?></td></tr>
+                                <tr><td>Max Amount</td><td><?= (float)($o['max_amount'] ?? 0) > 0 ? '₹' . number_format($o['max_amount'] / 100000, 1) . 'L' : 'No cap recorded' ?></td></tr>
                                 <tr><td>Valid</td><td><small><?= $o['valid_from'] ? date('d/m/Y', strtotime($o['valid_from'])) : 'Open' ?> - <?= $o['valid_until'] ? date('d/m/Y', strtotime($o['valid_until'])) : 'Open' ?></small></td></tr>
                             </table>
                             <form method="POST" action="<?= BASE_URL ?>/admin/company-loans/offers/<?= $o['id'] ?>/update" class="mt-2">

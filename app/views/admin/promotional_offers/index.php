@@ -168,7 +168,7 @@ $today = date('Y-m-d');
                                 <?php if (!empty($o['max_redemptions']) && (int)$o['max_redemptions'] > 0): ?>
                                     <span class="text-muted small">/ <?= (int)$o['max_redemptions'] ?></span>
                                 <?php else: ?>
-                                    <div class="text-muted small">Unlimited</div>
+                                    <div class="text-muted small">No cap set</div>
                                 <?php endif; ?>
                             </td>
                             <td>
