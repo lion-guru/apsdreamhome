@@ -957,6 +957,10 @@ $router->post('/admin/disbursement/{id}/decide', 'App\\Http\\Controllers\\Admin\
 $router->post('/admin/disbursement/{id}/release', 'App\\Http\\Controllers\\Admin\\DisbursementController@release');
 $router->get('/admin/media-bookings', 'Admin\\MediaBookingController@index');
 $router->post('/admin/media-bookings/{id}/update', 'Admin\\MediaBookingController@update');
+$router->get('/admin/renovation', 'Admin\\RenovationController@index');
+$router->post('/admin/renovation/{id}/update', 'Admin\\RenovationController@update');
+$router->get('/admin/loan-applications', 'Admin\\LoanApplicationController@index');
+$router->post('/admin/loan-applications/{id}/update', 'Admin\\LoanApplicationController@update');
 $router->get('/admin/market-intel', 'Admin\\MarketIntelController@index');
 $router->post('/admin/market-intel/store', 'Admin\\MarketIntelController@store');
 $router->get('/admin/marketing/roi', 'Admin\\MarketingRoiController@index');
@@ -982,6 +986,10 @@ $router->get('/user/tax-calculator', 'Front\\CustomerCalcController@taxCalculato
 $router->get('/user/pmay-checker', 'Front\\CustomerCalcController@pmayChecker');
 $router->get('/user/media-booking', 'Front\\CustomerInsightsController@mediaBooking');
 $router->post('/user/media-booking/submit', 'Front\\CustomerInsightsController@submitMediaBooking');
+$router->get('/user/renovation', 'Front\\CustomerInsightsController@renovation');
+$router->post('/user/renovation/submit', 'Front\\CustomerInsightsController@submitRenovation');
+$router->get('/user/loan-application', 'Front\\CustomerInsightsController@loanApplication');
+$router->post('/user/loan-application/submit', 'Front\\CustomerInsightsController@submitLoanApplication');
 $router->get('/user/document-locker', 'Front\\CustomerInsightsController@documentLocker');
 $router->post('/user/document-locker/upload', 'Front\\CustomerInsightsController@uploadDocument');
 $router->get('/user/document-locker/download/{id}', 'Front\\CustomerInsightsController@downloadDocument');

@@ -1,0 +1,45 @@
+<?php
+
+/**
+ * migrate_admin_menu_desk_pages.php — sidebar entries for newer admin desks (idempotent).
+ *
+ * Inserts admin_menu_items rows (if the URL is not already present) copying
+ * role permissions from analogous existing items, then clears the sidebar
+ * cache. Safe to re-run. Entries:
+ *   - Renovation Enquiries  /admin/renovation        (template: Service Enquiries #102)
+ *   - Loan Applications     /admin/loan-applications (template: Service Enquiries #102)
+ *
+ * Usage: php scripts/migrate_admin_menu_desk_pages.php
+ */
+
+require __DIR__ . '/../config/bootstrap.php';
+
+use App\Core\Database\Database;
+
+$db = Database::getInstance();
+$pdo = $db->getConnection();
+
+$newItems = [
+    ['Renovation Enquiries', '/admin/renovation', 'services', 'services.view', 'fas fa-tools', 8, 102],
+    ['Loan Applications', '/admin/loan-applications', 'finance', 'financial.view', 'fas fa-file-contract', 103, 102],
+];
+
+foreach ($newItems as [$name, $url, $section, $perm, $icon, $order, $templateId]) {
+    $exists = $db->fetchOne("SELECT id FROM admin_menu_items WHERE url = ? LIMIT 1", [$url]);
+    if ($exists) {
+        echo "SKIP exists $url (id=" . $exists['id'] . ")\n";
+        continue;
+    }
+    $pdo->prepare("INSERT INTO admin_menu_items (tenant_id, name, icon, url, parent_id, section, order_index, permission_key, is_active) VALUES (1, ?, ?, ?, NULL, ?, ?, ?, 1)")
+        ->execute([$name, $icon, $url, $section, $order, $perm]);
+    $id = (int) $pdo->lastInsertId();
+    $perms = $db->fetchAll("SELECT role, can_view, can_create, can_edit, can_delete FROM admin_role_menu_permissions WHERE menu_item_id = ?", [$templateId]) ?: [];
+    $stmt = $pdo->prepare("INSERT INTO admin_role_menu_permissions (menu_item_id, role, can_view, can_create, can_edit, can_delete) VALUES (?, ?, ?, ?, ?, ?)");
+    foreach ($perms as $r) {
+        $stmt->execute([$id, $r['role'], $r['can_view'], $r['can_create'], $r['can_edit'], $r['can_delete']]);
+    }
+    echo "INSERTED $url id=$id perms=" . count($perms) . "\n";
+}
+
+(new \App\Services\AdminMenuService())->clearMenuCache();
+echo "admin menu desk pages ready\n";

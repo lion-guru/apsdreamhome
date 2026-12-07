@@ -1132,6 +1132,200 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Renovation enquiry (R2-34): customer describes scope/budget/start for
+     * their booked property; admin desk assigns a vendor and tracks status.
+     * No quote or payment commitment is made in-system.
+     */
+    public function renovation()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pl.plot_number, c.name AS colony_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, pl.colony_id)
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL" . ($tid > 1 ? " AND pb.tenant_id = ?" : "") . "
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $myRequests = $this->db->fetchAll(
+            "SELECT id, scope, budget_range, preferred_start, status, created_at
+             FROM renovation_requests
+             WHERE customer_id = ?{$tidSql}
+             ORDER BY created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/renovation', [
+            'page_title' => 'Renovation Enquiry',
+            'bookings' => $bookings,
+            'my_requests' => $myRequests,
+        ]);
+    }
+
+    public function submitRenovation()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $scope = (string) ($_POST['scope'] ?? '');
+        $preferredStart = trim((string) ($_POST['preferred_start'] ?? ''));
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $budgetRange = mb_substr(trim((string) ($_POST['budget_range'] ?? '')), 0, 50);
+        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
+
+        if (!in_array($scope, ['full_home', 'interior', 'exterior', 'kitchen', 'bathroom', 'other'], true)) {
+            $this->setFlash('error', 'Please choose a renovation scope.');
+            $this->redirect('/user/renovation');
+            return;
+        }
+        $parsedDate = \DateTimeImmutable::createFromFormat('Y-m-d', $preferredStart);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $preferredStart || $preferredStart < date('Y-m-d')) {
+            $this->setFlash('error', 'Please choose a valid future preferred start date.');
+            $this->redirect('/user/renovation');
+            return;
+        }
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        if ($bookingId > 0) {
+            $ownSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $own = $this->db->fetchOne(
+                "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL{$ownSql} LIMIT 1",
+                array_merge([$bookingId, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+            );
+            if (!$own) {
+                $this->setFlash('error', 'Selected booking was not found under your account.');
+                $this->redirect('/user/renovation');
+                return;
+            }
+        }
+
+        try {
+            $this->db->insert('renovation_requests', [
+                'tenant_id' => $tid,
+                'customer_id' => (int) $_SESSION['user_id'],
+                'booking_id' => $bookingId > 0 ? $bookingId : null,
+                'scope' => $scope,
+                'budget_range' => $budgetRange !== '' ? $budgetRange : null,
+                'preferred_start' => $preferredStart,
+                'notes' => $notes !== '' ? $notes : null,
+                'status' => 'pending',
+            ]);
+            $this->setFlash('success', 'Renovation enquiry submitted. Our desk will confirm vendor and timeline subject to availability.');
+        } catch (\Throwable $e) {
+            error_log('CustomerInsightsController::submitRenovation: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not submit the enquiry. Please try again.');
+        }
+        $this->redirect('/user/renovation');
+    }
+
+    /**
+     * Home-loan application register (R2-40): customer submits amount /
+     * tenure / income / bank preference; desk tracks status. Tracking only —
+     * sanction is solely the bank/NBFC's decision, nothing is promised here.
+     */
+    public function loanApplication()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pl.plot_number, c.name AS colony_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, pl.colony_id)
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL" . ($tid > 1 ? " AND pb.tenant_id = ?" : "") . "
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $myApplications = $this->db->fetchAll(
+            "SELECT id, loan_amount, tenure_years, monthly_income, bank_preference, status, created_at
+             FROM loan_applications
+             WHERE customer_id = ?{$tidSql}
+             ORDER BY created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/loan_application', [
+            'page_title' => 'Home Loan Application',
+            'bookings' => $bookings,
+            'my_applications' => $myApplications,
+        ]);
+    }
+
+    public function submitLoanApplication()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $loanAmount = (float) ($_POST['loan_amount'] ?? 0);
+        $tenureYears = (int) ($_POST['tenure_years'] ?? 0);
+        $monthlyIncome = (float) ($_POST['monthly_income'] ?? 0);
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $bankPreference = mb_substr(trim((string) ($_POST['bank_preference'] ?? '')), 0, 100);
+        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
+
+        if ($loanAmount <= 0 || $loanAmount > 100000000) {
+            $this->setFlash('error', 'Please enter a valid loan amount (up to ₹10 crore).');
+            $this->redirect('/user/loan-application');
+            return;
+        }
+        if ($tenureYears < 1 || $tenureYears > 30) {
+            $this->setFlash('error', 'Tenure must be between 1 and 30 years.');
+            $this->redirect('/user/loan-application');
+            return;
+        }
+        if ($monthlyIncome < 0) {
+            $monthlyIncome = 0;
+        }
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        if ($bookingId > 0) {
+            $ownSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $own = $this->db->fetchOne(
+                "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL{$ownSql} LIMIT 1",
+                array_merge([$bookingId, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+            );
+            if (!$own) {
+                $this->setFlash('error', 'Selected booking was not found under your account.');
+                $this->redirect('/user/loan-application');
+                return;
+            }
+        }
+
+        try {
+            $this->db->insert('loan_applications', [
+                'tenant_id' => $tid,
+                'customer_id' => (int) $_SESSION['user_id'],
+                'booking_id' => $bookingId > 0 ? $bookingId : null,
+                'loan_amount' => round($loanAmount, 2),
+                'tenure_years' => $tenureYears,
+                'monthly_income' => $monthlyIncome > 0 ? round($monthlyIncome, 2) : null,
+                'bank_preference' => $bankPreference !== '' ? $bankPreference : null,
+                'notes' => $notes !== '' ? $notes : null,
+                'status' => 'pending',
+            ]);
+            $this->setFlash('success', 'Loan application submitted for desk tracking. Sanction is solely the bank/NBFC decision after their verification — please watch the status below.');
+        } catch (\Throwable $e) {
+            error_log('CustomerInsightsController::submitLoanApplication: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not submit the application. Please try again.');
+        }
+        $this->redirect('/user/loan-application');
+    }
+
+    /**
      * Smart-home catalogue (iot_device_catalog) + devices installed on
      * my booked plots. Read-only v1 (no purchase/install transaction).
      */
