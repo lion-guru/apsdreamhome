@@ -416,7 +416,7 @@ class WorkflowEngineService
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_steps
                 WHERE workflow_id = ? AND is_active = 1" . $tsql . "
-                ORDER BY step_order";
+                ORDER BY step_order ASC, id ASC";
 
         $stmt = $this->database->prepare($sql);
         $params = [$workflowId];
@@ -424,6 +424,70 @@ class WorkflowEngineService
         $stmt->execute($params);
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Move a definition step up/down by swapping step_order with its
+     * neighbour (backlog #9 v1 — ordered controls, no drag-drop lib).
+     * Tenant-scoped to the step row's own tenant.
+     *
+     * @return array{success:bool,error?:string}
+     */
+    public function reorderStep(int $workflowId, int $stepId, string $direction): array
+    {
+        if (!in_array($direction, ['up', 'down'], true)) {
+            return ['success' => false, 'error' => 'Invalid direction.'];
+        }
+        $steps = $this->getWorkflowSteps($workflowId);
+        $index = null;
+        foreach ($steps as $i => $s) {
+            if ((int) $s['id'] === $stepId) {
+                $index = $i;
+                break;
+            }
+        }
+        if ($index === null) {
+            return ['success' => false, 'error' => 'Step not found in this workflow.'];
+        }
+        $neighbourIndex = $direction === 'up' ? $index - 1 : $index + 1;
+        if (!isset($steps[$neighbourIndex])) {
+            return ['success' => false, 'error' => 'Step is already at the ' . $direction . ' end.'];
+        }
+        $current = $steps[$index];
+        $neighbour = $steps[$neighbourIndex];
+        $tenantId = (int) ($current['tenant_id'] ?? $this->tenantId());
+        $currentOrder = (int) $current['step_order'];
+        $neighbourOrder = (int) $neighbour['step_order'];
+        if ($currentOrder === $neighbourOrder) {
+            // Duplicate order values: nudge the moved step past its neighbour
+            // (an equal-value UPDATE would report 0 changed rows).
+            $currentOrder = $direction === 'up' ? $neighbourOrder - 1 : $neighbourOrder + 1;
+        }
+
+        $pdo = $this->database->getConnection();
+        try {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("UPDATE workflow_steps SET step_order = ? WHERE id = ? AND tenant_id = ?");
+            $stmt->execute([$neighbourOrder, (int) $current['id'], $tenantId]);
+            if ($stmt->rowCount() !== 1) {
+                $pdo->rollBack();
+                return ['success' => false, 'error' => 'Step changed concurrently — reload and retry.'];
+            }
+            $stmt2 = $pdo->prepare("UPDATE workflow_steps SET step_order = ? WHERE id = ? AND tenant_id = ?");
+            $stmt2->execute([$currentOrder, (int) $neighbour['id'], $tenantId]);
+            if ($stmt2->rowCount() !== 1) {
+                $pdo->rollBack();
+                return ['success' => false, 'error' => 'Step changed concurrently — reload and retry.'];
+            }
+            $pdo->commit();
+            return ['success' => true];
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('WorkflowEngineService::reorderStep failed: ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Reorder failed. Please retry.'];
+        }
     }
 
     /**
