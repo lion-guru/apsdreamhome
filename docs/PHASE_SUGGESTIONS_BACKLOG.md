@@ -103,7 +103,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-29 | Land bank inventory | ✅ DONE v1 `/admin/land-bank` (22 parcels, mutation states, purchase totals; NOC/CLU approval tracker pending in land workflows). |
 | R2-30 | Fractional ownership marketplace | `fraction_shares` NAHI hai — naya schema + legal structure (securities risk) — legal review mandatory. |
 | R2-31 | Smart-contract auto ownership transfer | Tables hain; auto-transfer legal validity + registry process owner/legal decision. |
-| R2-32 | PMAY / govt scheme eligibility checker | Read-only calculator feasible; scheme rules data-time-sensitive — verify before build. |
+| R2-32 | PMAY / govt scheme eligibility checker | ✅ DONE v1 indicative pre-checker `/user/pmay-checker`: household-income band hint (commonly published PMAY-Urban bands EWS ≤₹3L / LIG ≤₹6L / MIG ≤₹9L) + pucca-house question + document checklist; **no subsidy amounts promised**, verify-officially labelling (pmay-urban.gov.in) throughout. Rules are notification-sensitive — re-verify bands before relying. Live re-probe pending DB repair. |
 | R2-33 | Live construction camera feed | Camera/RTSP infra + privacy; tables hain, hardware owner decision. |
 | R2-34 | Renovation marketplace | Vendors hain; quote workflow spec. |
 | R2-35 | Property tokenization (blockchain) | `tokens` NAHI hai; SEBI/legal risk high — legal review mandatory, low priority. |

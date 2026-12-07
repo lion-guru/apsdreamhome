@@ -320,6 +320,54 @@ class CustomerCalcController extends BaseController
     }
 
     /**
+     * PMAY indicative pre-checker (R2-32): household income band hint only.
+     *
+     * Bands shown are the commonly published PMAY-Urban 2.0 household-income
+     * bands (EWS up to ₹3L, LIG ₹3–6L, MIG ₹6–9L). Scheme rules, subsidy
+     * components and coverage change by notification — this page never
+     * promises eligibility or any amount; the official portal / ULB / lender
+     * decides. Pucca-house ownership is asked because PMAY generally targets
+     * households without a pucca house.
+     */
+    public function pmayChecker()
+    {
+        $this->requireCustomerLogin();
+        $income = max(0.0, (float) ($_GET['annual_income'] ?? 0));
+        $ownsPucca = (string) ($_GET['owns_pucca_house'] ?? '');
+        $result = null;
+
+        if ($income > 0 && in_array($ownsPucca, ['yes', 'no'], true)) {
+            if ($income <= 300000) {
+                $category = 'EWS (indicative)';
+            } elseif ($income <= 600000) {
+                $category = 'LIG (indicative)';
+            } elseif ($income <= 900000) {
+                $category = 'MIG (indicative)';
+            } else {
+                $category = 'Above the commonly published PMAY-Urban income bands';
+            }
+            $result = [
+                'income' => round($income, 2),
+                'category' => $category,
+                'owns_pucca_house' => $ownsPucca === 'yes',
+                'documents' => [
+                    'Aadhaar cards of household members',
+                    'PAN card (if available)',
+                    'Income proof / salary slips or income certificate',
+                    'Bank passbook or cancelled cheque',
+                    'Property documents (agreement / registry / allotment letter, as applicable)',
+                    'Caste/category certificate (only where a category benefit is claimed)',
+                ],
+            ];
+        }
+
+        $this->render('user/calc/pmay', [
+            'page_title' => 'PMAY Eligibility Pre-Checker (Indicative)',
+            'result' => $result,
+        ]);
+    }
+
+    /**
      * Stream a construction progress photo for one of my bookings' plots/colonies.
      */
     public function constructionPhoto($id)

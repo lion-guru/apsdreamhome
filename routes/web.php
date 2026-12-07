@@ -976,6 +976,7 @@ $router->get('/user/privacy/export', 'Front\\DpdpController@exportData');
 $router->post('/user/privacy/delete-request', 'Front\\DpdpController@requestDeletion');
 $router->get('/user/cancel-booking', 'Front\\CustomerCalcController@cancelBooking');
 $router->get('/user/tax-calculator', 'Front\\CustomerCalcController@taxCalculator');
+$router->get('/user/pmay-checker', 'Front\\CustomerCalcController@pmayChecker');
 $router->get('/user/construction-photo/{id}', 'Front\\CustomerCalcController@constructionPhoto');
 $router->post('/user/cancel-booking/submit', 'Front\\CustomerCalcController@submitCancellation');
 $router->get('/user/payment-history',    'Front\\UserController@paymentHistory');
