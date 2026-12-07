@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -52,6 +55,99 @@ final documentsProvider = FutureProvider<List<AppDocument>>((ref) async {
   return [];
 });
 
+void _showUploadOptions(BuildContext context, WidgetRef ref) {
+  showModalBottomSheet<void>(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const CircleAvatar(child: Icon(Icons.camera_alt)),
+            title: const Text('Take Photo'),
+            subtitle: const Text('Capture document using camera'),
+            onTap: () {
+              Navigator.pop(ctx);
+              _pickAndUpload(context, ref, ImageSource.camera);
+            },
+          ),
+          ListTile(
+            leading: const CircleAvatar(child: Icon(Icons.photo_library)),
+            title: const Text('Choose from Gallery'),
+            subtitle: const Text('Select an existing document image'),
+            onTap: () {
+              Navigator.pop(ctx);
+              _pickAndUpload(context, ref, ImageSource.gallery);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<void> _pickAndUpload(BuildContext context, WidgetRef ref, ImageSource source) async {
+  final picker = ImagePicker();
+  final picked = await picker.pickImage(source: source, maxWidth: 2048);
+  if (picked == null || !context.mounted) return;
+
+  final type = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Document Type'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (value, label) in [
+            ('identity', 'Identity (PAN/Aadhaar)'),
+            ('agreement', 'Agreement'),
+            ('receipt', 'Receipt'),
+            ('general', 'Other'),
+          ])
+            ListTile(
+              title: Text(label),
+              onTap: () => Navigator.pop(ctx, value),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (type == null || !context.mounted) return;
+
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(child: CircularProgressIndicator()),
+  );
+  try {
+    final api = ref.read(apiServiceProvider);
+    final response = await api.uploadDocument(picked.path, type);
+    if (context.mounted) Navigator.of(context).pop();
+    if (response['success'] == true) {
+      ref.invalidate(documentsProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Document uploaded — pending verification')),
+        );
+      }
+    } else if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text((response['error'] ?? 'Upload failed').toString())),
+      );
+    }
+  } catch (e) {
+    if (context.mounted) {
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Upload failed: $e')),
+      );
+    }
+  }
+}
+
 class DocumentsPage extends ConsumerWidget {
   const DocumentsPage({super.key});
 
@@ -67,13 +163,7 @@ class DocumentsPage extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.upload_file),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Upload documents via the web portal'),
-                ),
-              );
-            },
+            onPressed: () => _showUploadOptions(context, ref),
             tooltip: 'Upload Document',
           ),
         ],
@@ -150,18 +240,21 @@ class DocumentsPage extends ConsumerWidget {
                 ),
               ),
             ),
-            ...categoryDocs.map((doc) => _buildDocumentCard(doc)),
+            ...categoryDocs.map((doc) => _buildDocumentCard(context, doc)),
           ],
         );
       },
     );
   }
 
-  Widget _buildDocumentCard(AppDocument doc) {
+  Widget _buildDocumentCard(BuildContext context, AppDocument doc) {
     final iconData = _getIconForType(doc.type);
     final iconColor = _getColorForType(doc.type);
 
-    return Container(
+    return InkWell(
+      onTap: () => _openDocument(context, doc),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -207,8 +300,27 @@ class DocumentsPage extends ConsumerWidget {
           const SizedBox(width: 8),
           Icon(Icons.chevron_right, color: Colors.grey.shade400, size: 20),
         ],
+        ),
       ),
     );
+  }
+
+  Future<void> _openDocument(BuildContext context, AppDocument doc) async {
+    final url = (doc.url ?? '').trim();
+    if (url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No file available for this document yet')),
+      );
+      return;
+    }
+    AppConstants.initBaseUrl();
+    final uri = url.startsWith('http') ? Uri.parse(url) : Uri.parse('${AppConstants.baseUrl}$url');
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open this document')),
+      );
+    }
   }
 
   Widget _buildStatusChip(String status) {

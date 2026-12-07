@@ -240,6 +240,15 @@ class MobileUserApiController extends BaseController
                 $documents = array_merge($documents, $allotmentStmt->fetchAll(PDO::FETCH_ASSOC));
             } catch (\Throwable $e) { error_log("[getCustomerDocuments] allotments skipped: " . $e->getMessage()); }
 
+            // 5. Self-uploaded locker documents (uploadDocument writes
+            // user_documents; without this source uploads were invisible
+            // in the customer's document list).
+            try {
+                $uploadStmt = $this->db->prepare("SELECT id, document_name as name, document_type as type, 'upload' as category, document_path as url, created_at as uploaded_at, verification_status as status, 'upload' as source FROM user_documents WHERE user_id = ? ORDER BY created_at DESC LIMIT {$docLimit}");
+                $uploadStmt->execute([$userId]);
+                $documents = array_merge($documents, $uploadStmt->fetchAll(PDO::FETCH_ASSOC));
+            } catch (\Throwable $e) { error_log("[getCustomerDocuments] uploads skipped: " . $e->getMessage()); }
+
             usort($documents, function($a, $b) {
                 return strtotime($b['uploaded_at'] ?? 0) - strtotime($a['uploaded_at'] ?? 0);
             });
