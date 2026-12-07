@@ -96,7 +96,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-22 | Land acquisition pipeline tracker | ✅ DONE v1 `/admin/land-pipeline` (8 live deals, guarded stage advance in_progress→registered→mutated→closed). |
 | R2-23 | Vendor/supplier management portal | Tables hain; PO/delivery workflow spec. |
 | R2-24 | Referral gamification (points/badges/leaderboard) | ✅ DONE v1 `/user/referral-gamification` (my referrals, points balance, tier ladder: Bronze 0 / Silver 5 / Gold 15 / Platinum 30 with real bonus rates). |
-| R2-25 | Market intelligence dashboard | `market_data` NAHI hai; `marketing_analytics` hai. Competitor data source manual entry se shuru hoga. |
+| R2-25 | Market intelligence dashboard | ✅ DONE v1 `/admin/market-intel` (manual competitor entries in new `market_intel_entries`, absorption %, our listed avg ₹/sqft comparison strip). |
 | R2-26 | Automated legal notice generation | ✅ DONE v1 `/admin/legal-notices` (EMI-default/cancellation/possession-delay drafts from live booking data, saved to legal_documents; dispatch manual, nothing auto-sent). Legal review of templates recommended. |
 | R2-27 | Possession snagging module | ✅ DONE v1 `/user/snagging` (customer submits defect per own booking into defect_reports — same semantics as admin possession flow — and tracks status). Photo upload + contractor assign flow pending. |
 | R2-28 | Builder/developer onboarding portal | `developers` table NAHI hai (/`projects` hai). Onboarding docs/KYC spec. |
@@ -119,7 +119,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-45 | Property comparison tool | ✅ DONE `/user/compare` (max 4 plots, factual lowest-₹/sqft badge). |
 | R2-46 | EMI prepayment savings calculator | ✅ DONE `/user/prepayment-calculator` (tenure/EMI modes, interest-saved math). |
 | R2-47 | Customer site-visit slot booking + agent confirm | Admin calendar built (this session); customer slot-pick + agent confirm flow missing. |
-| R2-48 | Lead nurture drip automation wiring | ✅ DONE v1 visibility `/admin/nurture-campaigns` (5 configured campaigns, live enrollment funnels — currently 0 enrolled). Trigger wiring + send gating (dry-run default) still needs dispatch design. |
+| R2-48 | Lead nurture drip automation wiring | ✅ DONE visibility `/admin/nurture-campaigns` + backfill sweep `LeadNurtureService`/`scripts/enroll_nurture_leads.php` (dry-run default, idempotent NOT EXISTS; complements existing intake-time `CampaignService::autoEnrollNewLeads`). Actual sending remains existing campaign machinery. |
 | R2-49 | Agent/telecaller leaderboard transparency | AgentLeaderboardController exists — verify coverage; enhancement only. |
 | R2-50 | Material price tracker | ✅ DONE `/admin/material-prices` (current unit costs by category/supplier + insert-only cost-change audit in new `material_price_history`). |
 | R2-51 | Mutation/khata transfer tracker | ✅ DONE v1 `/admin/mutation-tracker` (registry milestone progress per booking + registry doc counts; municipal portal auto-fetch not available). |
@@ -149,13 +149,12 @@ dobara mat banana; sirf gap bharna hai:
   (`PropertyTaxController` + `PropertyTaxService`, demand register/rebate/receipt),
   lekin manual ledger entry hai — gateway/auto-debit/BBPS nahi. Utility bills nahi hain.
 - **Workflow builder:** PARTIAL — form-based approval-chain CRUD exists
-  (`/admin/workflows`, `WorkflowEngineService`) lekin create-form fields handler
-  se mismatch hain (`create.php` name/type vs handler code/entity_type) — fix candidate.
-  Drag-drop designer nahi hai; cron triggers nahi hain (event-based lead triggers hain).
+  (`/admin/workflows`, `WorkflowEngineService`); create-form mismatch FIXED
+  2026-12-07 (form ab code/name/entity_type bhejta hai, steps page ID se fetch
+  karta hai). Drag-drop designer nahi hai; cron triggers nahi hain (event-based lead triggers hain).
 - **Vision AI:** layout-map extraction me true vision hai (`PlotAILayoutController`),
   property photos par filename inference hi hai (`AIImageTagger`).
-- **RAG upload UI:** admin desk hai lekin **upload form/method missing** — corpus
-  scripts/migrations se seed hota hai. (R2-12 ka asal gap yahi hai.)
+- **RAG upload UI:** ✅ DONE v1 2026-12-07 — `POST /admin/rag/upload` (txt/md, MIME+size validated, random storage names, reuses `RAGService::addDocument` chunk/embed path; PDF rejected pending extractor). Saath me `chunkText` tail bug fix (3120 chars par 154 junk chunks → 4). Version control (RAG doc versions/diff/rollback) still missing.
 - **Email A/B:** email par nahi hai; generic A/B engine web/pricing ke liye unwired pada hai.
 - **Marketing ROI:** orphan view + stub endpoint hai, spend→conversion join kahin nahi;
   `marketing_campaigns` me converted_count column hi nahi.
