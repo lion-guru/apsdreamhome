@@ -88,6 +88,25 @@ class CommissionController extends BaseController
                 ORDER BY month
             ", $params) ?: [];
 
+            // Real-time preview (Phase 4 #8): this month's approved average
+            // per commission row -> "2 more closes ≈ ₹X" estimate. Derived
+            // from this user's own ledger only; labelled an estimate in UI.
+            $monthRow = $db->fetchOne(
+                "SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as s
+                 FROM mlm_commission_ledger
+                 WHERE beneficiary_user_id = ? AND status = 'approved'
+                   AND YEAR(created_at) = YEAR(CURDATE()) AND MONTH(created_at) = MONTH(CURDATE()){$tidSql}",
+                array_merge([$userId], $tid > 1 ? [$tid] : [])
+            ) ?: [];
+            $monthCount = (int) ($monthRow['c'] ?? 0);
+            $monthSum = (float) ($monthRow['s'] ?? 0);
+            $projection = [
+                'month_count' => $monthCount,
+                'month_earned' => round($monthSum, 2),
+                'avg_per_row' => $monthCount > 0 ? round($monthSum / $monthCount, 2) : 0,
+                'two_more_est' => $monthCount > 0 ? round(($monthSum / $monthCount) * 2, 2) : 0,
+            ];
+
             $this->render('associate/commissions', [
                 'page_title' => 'Commissions - Associate Portal',
                 'page_description' => 'Track your commissions',
@@ -95,6 +114,7 @@ class CommissionController extends BaseController
                 'by_type' => $byType,
                 'recent' => $recent,
                 'monthly' => $monthly,
+                'projection' => $projection,
             ], 'layouts/associate');
         } catch (\Throwable $e) {
             error_log('AssociateCommissionController error: ' . $e->getMessage());

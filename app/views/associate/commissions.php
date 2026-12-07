@@ -38,6 +38,15 @@ $typeLabels = [
         </a>
     </div>
 
+    <?php if (!empty($projection) && ($projection['month_count'] ?? 0) > 0): ?>
+    <div class="alert alert-light border mb-4">
+        <i class="fas fa-chart-line me-2 text-primary"></i>
+        <strong><?php echo __('assoc_comm_projection_title', [], 'This month so far'); ?>:</strong>
+        <?php echo '₹' . number_format($projection['month_earned']); ?> <?php echo __('assoc_comm_projection_from', [], 'from'); ?> <?php echo (int)$projection['month_count']; ?> <?php echo __('assoc_comm_projection_rows', [], 'approved commission rows'); ?>.
+        <?php echo __('assoc_comm_projection_two_more', [], 'At your current average, 2 more closes ≈'); ?> <strong><?php echo '₹' . number_format($projection['two_more_est']); ?></strong> <?php echo __('assoc_comm_projection_est_note', [], '(estimate, not a payout promise)'); ?>
+    </div>
+    <?php endif; ?>
+
     <!-- Summary Cards -->
     <div class="row g-4 mb-4">
         <div class="col-md-4">
