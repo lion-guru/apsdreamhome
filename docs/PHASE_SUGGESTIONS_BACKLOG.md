@@ -91,7 +91,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-17 | Channel partner / external referral portal | ✅ DONE v1 `/admin/channel-partners` (referrer leaderboard from referrals register). External partner onboarding/KYC/portal pending product decision. |
 | R2-18 | Fraud detection alerts | ✅ DONE v1 rule queues `/admin/security/fraud-alerts` (duplicate phones masked, repeat cancellations, ≥₹5L cash). Read-only review prompts. |
 | R2-19 | Tax automation (capital gains, TDS, Form 16) | ✅ DONE v1 `/user/tax-calculator` (income slabs from tax_slabs FY2025-26 progressive; capital-gains with user-entered rate labelled estimate). TDS/Form16 generation pending CA review. |
-| R2-20 | Construction-linked disbursement (milestone payments) | Money path — milestone verification + payment release dual-approval spec chahiye. |
+| R2-20 | Construction-linked disbursement (milestone payments) | ✅ DONE v1 code-landed: `docs/DISBURSEMENT_DESIGN.md` + `DisbursementService` (maker submit from approved RA bill + photo milestone, server retention/TDS recompute, contract-ceiling guard, band snapshot A/B/C with geo-force C, maker≠verifier≠checker≠releaser segregation, CAS transitions, UTR release mirroring bill to paid) + `/admin/disbursement/queue` desk + read-only register Phase A; migration `scripts/migrate_disbursement.php` applied locally (3 tables). Live full-cycle probe pending local DB repair (owner item: redo-log corruption, Dec-05 force_recovery). Owner decisions D1–D10 (thresholds/roles) still to ratify before live-money use — bands default ₹1L/₹5L in service config. |
 | R2-21 | Post-possession society management | ✅ DONE v1 `/user/society-dues` + admin billing generation `/admin/society/billing` + formation readiness `/admin/society/formation` (derived from recorded bills). Society committee workflows pending. |
 | R2-22 | Land acquisition pipeline tracker | ✅ DONE v1 `/admin/land-pipeline` (8 live deals, guarded stage advance in_progress→registered→mutated→closed). |
 | R2-23 | Vendor/supplier management portal | Tables hain; PO/delivery workflow spec. |
@@ -115,7 +115,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-41 | Rental property management | `leases`/`rental_payments` NAHI hain — naya schema + agreement templates legal review. |
 | R2-42 | Instant AI property valuation | ✅ DONE `/user/instant-valuation` (colony listed ₹/sqft average ±10% range + recent price_history comparables; labelled estimate). |
 | R2-43 | Vastu score + shubh-muhurat calendar | ⚠️ PARTIALLY EXISTS (verified): public vastu page `Front\PageController@vastu` (/vastu) exists. Per-plot vastu score + muhurat calendar are the missing enhancements; panchang data source decide karna hai. |
-| R2-44 | Colony community social network | Large build; moderation policy spec chahiye. |
+| R2-44 | Colony community social network | ✅ DONE v1 directory `/user/community` (fellow residents in own booking colonies, names masked first-name + last-initial; full social/moderation build still needs policy spec). |
 | R2-45 | Property comparison tool | ✅ DONE `/user/compare` (max 4 plots, factual lowest-₹/sqft badge). |
 | R2-46 | EMI prepayment savings calculator | ✅ DONE `/user/prepayment-calculator` (tenure/EMI modes, interest-saved math). |
 | R2-47 | Customer site-visit slot booking + agent confirm | Admin calendar built (this session); customer slot-pick + agent confirm flow missing. |

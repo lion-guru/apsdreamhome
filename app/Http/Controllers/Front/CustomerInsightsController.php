@@ -773,6 +773,63 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Colony community directory: fellow residents in my booking colonies.
+     * Names are partially masked (first name + last initial) — directory
+     * visibility without exposing full identities to other customers.
+     */
+    public function community()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND pb.tenant_id = ?" : "";
+
+        $myColonies = $this->db->fetchAll(
+            "SELECT DISTINCT COALESCE(pb.colony_id, pl.colony_id) AS colony_id, c.name AS colony_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, pl.colony_id)
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $residents = [];
+        foreach ($myColonies as $mc) {
+            $cid = (int) ($mc['colony_id'] ?? 0);
+            if ($cid <= 0) {
+                continue;
+            }
+            $rows = $this->db->fetchAll(
+                "SELECT u.id, u.name, COUNT(pb2.id) AS bookings_count
+                 FROM plot_bookings pb2
+                 JOIN users u ON u.id = pb2.customer_id
+                 WHERE pb2.deleted_at IS NULL
+                   AND COALESCE(pb2.colony_id, (SELECT colony_id FROM plots WHERE plots.id = pb2.plot_id)) = ?
+                   AND pb2.customer_id <> ?
+                 GROUP BY u.id, u.name
+                 ORDER BY u.name ASC
+                 LIMIT 100",
+                [$cid, (int) $_SESSION['user_id']]
+            ) ?: [];
+            foreach ($rows as &$r) {
+                $parts = preg_split('/\s+/', trim((string) ($r['name'] ?? ''))) ?: [];
+                $first = $parts[0] ?? 'Resident';
+                $lastInitial = isset($parts[count($parts) - 1]) && count($parts) > 1 ? strtoupper(substr((string) end($parts), 0, 1)) . '.' : '';
+                $r['display_name'] = trim($first . ' ' . $lastInitial);
+                $r['colony_name'] = $mc['colony_name'] ?? '';
+                $r['colony_id'] = $cid;
+            }
+            unset($r);
+            $residents = array_merge($residents, $rows);
+        }
+
+        $this->render('user/calc/community', [
+            'page_title' => 'My Colony Community',
+            'colonies' => $myColonies,
+            'residents' => $residents,
+        ]);
+    }
+
+    /**
      * Construction progress for the logged-in customer's booked plots:
      * stage-wise rows from construction_progress (photo/geo data is
      * recorded by site teams elsewhere; this page only displays it).

@@ -944,7 +944,14 @@ $router->get('/user/construction-track', 'Front\\CustomerInsightsController@cons
 $router->get('/user/society-grievances', 'Front\\CustomerInsightsController@societyGrievances');
 $router->post('/user/society-grievances/submit', 'Front\\CustomerInsightsController@submitGrievance');
 $router->get('/user/will-draft', 'Front\\CustomerInsightsController@willDraft');
+$router->get('/user/community', 'Front\\CustomerInsightsController@community');
 $router->get('/admin/disbursement', 'App\\Http\\Controllers\\Admin\\DisbursementRegisterController@index');
+$router->get('/admin/disbursement/queue', 'App\\Http\\Controllers\\Admin\\DisbursementController@queue');
+$router->post('/admin/disbursement/submit', 'App\\Http\\Controllers\\Admin\\DisbursementController@submit');
+$router->post('/admin/disbursement/{id}/verify', 'App\\Http\\Controllers\\Admin\\DisbursementController@verify');
+$router->post('/admin/disbursement/{id}/approve', 'App\\Http\\Controllers\\Admin\\DisbursementController@approve');
+$router->post('/admin/disbursement/{id}/decide', 'App\\Http\\Controllers\\Admin\\DisbursementController@decide');
+$router->post('/admin/disbursement/{id}/release', 'App\\Http\\Controllers\\Admin\\DisbursementController@release');
 $router->get('/admin/market-intel', 'Admin\\MarketIntelController@index');
 $router->post('/admin/market-intel/store', 'Admin\\MarketIntelController@store');
 $router->get('/admin/marketing/roi', 'Admin\\MarketingRoiController@index');
