@@ -418,14 +418,19 @@ class DailyOperationsService
 
         $name = trim((string)($data['lead_name'] ?? $data['contact_name'] ?? ''));
         $budget = !empty($data['budget_max']) ? $data['budget_max'] : ($data['budget_min'] ?? null);
+        $colonyId = null;
+        if (!empty($data['colony_id'])) {
+            $cRow = $this->fetchOne("SELECT id FROM colonies WHERE id=?" . $this->tenantWhere(), array_merge([(int)$data['colony_id']], $this->tVal()));
+            $colonyId = $cRow ? (int)$data['colony_id'] : null;
+        }
         $id = $this->execute(
-            "INSERT INTO leads (tenant_id, lead_number, name, email, phone, source, property_interest, budget, location_preference, message, assigned_to, priority, lead_score, status, created_by, next_activity_date)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO leads (tenant_id, lead_number, name, email, phone, source, property_interest, budget, location_preference, colony_id, message, assigned_to, priority, lead_score, status, created_by, next_activity_date)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             [
                 $this->tenantId(), $leadNumber, $name,
                 $data['contact_email'] ?? null, $data['contact_phone'] ?? null,
                 $data['lead_source'] ?? 'other', $data['property_type'] ?? null,
-                $budget, $data['preferred_location'] ?? null, $data['requirement_details'] ?? null,
+                $budget, $data['preferred_location'] ?? null, $colonyId, $data['requirement_details'] ?? null,
                 $data['assigned_to'] ?? null, $data['priority'] ?? 'warm',
                 $scoreMap[$status], $status, $data['created_by'] ?? null,
                 !empty($data['follow_up_date']) ? $data['follow_up_date'] : null,
@@ -459,6 +464,14 @@ class DailyOperationsService
         elseif (isset($data['contact_name'])) { $sets[] = "name=?"; $params[] = $data['contact_name']; }
         foreach ($map as $field => $column) {
             if (array_key_exists($field, $data)) { $sets[] = "$column=?"; $params[] = $data[$field]; }
+        }
+        if (array_key_exists('colony_id', $data)) {
+            $colonyId = null;
+            if (!empty($data['colony_id'])) {
+                $cRow = $this->fetchOne("SELECT id FROM colonies WHERE id=?" . $this->tenantWhere(), array_merge([(int)$data['colony_id']], $this->tVal()));
+                $colonyId = $cRow ? (int)$data['colony_id'] : null;
+            }
+            $sets[] = "colony_id=?"; $params[] = $colonyId;
         }
         if (!empty($data['budget_max'])) { $sets[] = "budget=?"; $params[] = $data['budget_max']; }
         elseif (!empty($data['budget_min'])) { $sets[] = "budget=?"; $params[] = $data['budget_min']; }
