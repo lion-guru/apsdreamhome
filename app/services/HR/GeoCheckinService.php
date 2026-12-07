@@ -471,9 +471,9 @@ class GeoCheckinService
                         c.is_mock_gps, c.check_in_accuracy_m, c.selfie_path, c.work_log
                  FROM employees ep
                  LEFT JOIN employee_checkins c ON c.employee_id = ep.id AND c.work_date = ? AND c.tenant_id = ?
-                 WHERE ep.status = 'active'
+                 WHERE ep.status = 'active' AND ep.tenant_id = ?
                  ORDER BY FIELD(c.status, 'mock_gps','out_of_zone','review_required','valid'), ep.name",
-                [$date, $this->tenantId()]
+                [$date, $this->tenantId(), $this->tenantId()]
             );
             return ['success' => true, 'date' => $date, 'rows' => $rows];
         } catch (\Throwable $e) {

@@ -221,12 +221,38 @@ class EmployeeSelfServiceService
         // S858: employee_payslips.employee_id FKs to employees.id, not profile.id.
         $eid = $this->resolveEmployeeId($employeeId);
 
-        return $this->fetchAll("
-            SELECT * FROM employee_payslips 
+        $rows = $this->fetchAll("
+            SELECT * FROM employee_payslips
             WHERE employee_id=? AND status IN ('approved','paid'){$this->tenantWhere()}
             ORDER BY period_year DESC, period_month DESC
             LIMIT ?
         ", array_merge([$eid], $this->tVal(), [$limit]));
+
+        if ($rows) {
+            return $rows;
+        }
+
+        // Fallback: the web payroll flow stores slips in payroll_items
+        // (joined to payroll_runs). Surface completed runs in the same
+        // shape, tagged source=payroll_items (no PDF download for these).
+        try {
+            return $this->fetchAll("
+                SELECT pi.id AS id, MONTH(pr.pay_period_start) AS period_month,
+                       YEAR(pr.pay_period_start) AS period_year,
+                       pi.basic_salary, pi.hra,
+                       (pi.da + pi.conveyance + pi.medical_allowance + pi.special_allowance + pi.overtime_pay + pi.bonus + pi.incentives + pi.arrears + pi.other_earnings) AS allowances,
+                       pi.total_deductions AS deductions, pi.tds, pi.pf_employee AS pf,
+                       pi.professional_tax, pi.net_pay AS net_salary,
+                       pr.pay_date, 'paid' AS status, 'payroll_items' AS source
+                FROM payroll_items pi
+                JOIN payroll_runs pr ON pr.id = pi.run_id
+                WHERE pi.employee_id=? AND pi.tenant_id=? AND pr.status='completed'
+                ORDER BY pr.pay_period_start DESC
+                LIMIT ?
+            ", [$eid, $this->tenantId(), $limit]);
+        } catch (\Throwable $e) {
+            return [];
+        }
     }
 
     public function getPayslipPdf(int $payslipId): ?string
@@ -275,8 +301,8 @@ class EmployeeSelfServiceService
         $leaveTypeId = (int)($data['leave_type_id'] ?? 0);
         $balance = $this->fetchOne("
             SELECT remaining_days FROM employee_leave_balances 
-            WHERE employee_id=? AND leave_type_id=? AND year=YEAR(?)
-        ", [$eid, $leaveTypeId, $startDate]);
+            WHERE employee_id=? AND leave_type_id=? AND year=YEAR(?) AND tenant_id=?
+        ", [$eid, $leaveTypeId, $startDate, $this->tenantId()]);
 
         if ($balance && (float)$balance['remaining_days'] < $totalDays) {
             return ['success' => false, 'message' => 'Insufficient leave balance. Available: ' . $balance['remaining_days'] . ' days'];

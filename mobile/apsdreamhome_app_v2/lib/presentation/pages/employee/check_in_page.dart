@@ -312,8 +312,10 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
       final position = await _getCurrentPosition(silent: true);
       final api = ref.read(apiServiceProvider);
       final response = await api.post('/geo-attendance/check-out', data: {
-        'latitude': position?.latitude ?? 0.0,
-        'longitude': position?.longitude ?? 0.0,
+        // Null (not 0,0 "Null Island") when GPS unavailable — backend
+        // distinguishes missing location from a real Gulf-of-Guinea fix.
+        'latitude': position?.latitude,
+        'longitude': position?.longitude,
         'work_log': '',
       });
 

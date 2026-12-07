@@ -89,7 +89,11 @@ class PlotModel {
       cornerPremium: _safeDouble(json['cornerPremium'] ?? json['corner_premium']),
       parkFacingPremium: _safeDouble(json['parkFacingPremium'] ?? json['park_facing_premium']),
       mainRoadPremium: _safeDouble(json['mainRoadPremium'] ?? json['main_road_premium']),
-      finalPrice: _safeDouble(json['finalPrice'] ?? json['final_price']),
+      // total_price is the authoritative final total when present — using
+      // it as finalPrice prevents premium double-counts on payloads that
+      // also carry pre-premium base figures.
+      finalPrice: _safeDouble(
+          json['finalPrice'] ?? json['final_price'] ?? json['total_price']),
       status: (json['status'] ?? 'available') as String,
       holdUntil: _safeDate(json['holdUntil'] ?? json['hold_until']),
       holdBy: (json['holdBy'] ?? json['hold_by']) as String?,

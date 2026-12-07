@@ -438,7 +438,7 @@ class MobileAdminApiController extends BaseController
         if ($power) {
             return 'admin';
         }
-        if (in_array($r, ['associate', 'senior_associate', 'associate_team_lead'], true)) {
+        if (in_array($r, ['associate', 'senior_associate', 'associate_team_lead', 'franchise_owner'], true)) {
             return 'associate';
         }
         if (in_array($r, ['agent', 'senior_agent', 'sales_team_lead'], true)) {
@@ -491,8 +491,10 @@ class MobileAdminApiController extends BaseController
             default => $dept,
         };
 
-        // DB-driven cards first (staff_access_cards, seeded per sub-role);
-        // hardcoded manifest below remains the fallback for unseeded tenants.
+        // DB-driven cards (staff_access_cards, seeded per sub-role) are
+        // merged OVER the hardcoded department manifest below: DB wins per
+        // card_key, department cards remain for employees whose designation
+        // does not resolve to a seeded sub_role.
         $dbCards = [];
         try {
             $lookupRole = $subRole !== '' ? $subRole : ($portal === 'admin' ? 'admin' : '');
@@ -505,9 +507,6 @@ class MobileAdminApiController extends BaseController
             $dbCards = [];
         }
 
-        if ($dbCards !== []) {
-            $cards = $dbCards;
-        } else {
         $cards = [
             $card('attendance', 'Attendance', '/employee/check-in'),
             $card('tasks', 'My Tasks', '/employee/tasks'),
@@ -543,6 +542,16 @@ class MobileAdminApiController extends BaseController
         if ($portal === 'admin') {
             $cards[] = $card('admin', 'Admin Panel', '/admin');
         }
+
+        if ($dbCards !== []) {
+            $byKey = [];
+            foreach ($cards as $c) {
+                $byKey[$c['key']] = $c;
+            }
+            foreach ($dbCards as $dc) {
+                $byKey[$dc['key']] = $dc;
+            }
+            $cards = array_values($byKey);
         }
 
         return [
@@ -1518,6 +1527,7 @@ class MobileAdminApiController extends BaseController
                         'area_sqft'   => $r['area_sqft'],
                         'facing'      => $r['facing'],
                         'base_price'  => $r['base_price_per_sqft'],
+                        'base_price_per_sqft' => $r['base_price_per_sqft'],
                         'total_price' => $r['total_price'],
                         'status'      => $r['status'],
                     ],

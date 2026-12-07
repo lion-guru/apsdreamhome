@@ -673,10 +673,14 @@ class PlotGridPainter extends CustomPainter {
       final displayNumber = pp.plot.plotNumber.length > 5
           ? pp.plot.plotNumber.substring(pp.plot.plotNumber.length - 3)
           : pp.plot.plotNumber;
+      // Dark text on light fills (default grey / amber hold), white on dark.
+      final textColor = statusColor.computeLuminance() > 0.35
+          ? const Color(0xFF0B194C)
+          : Colors.white;
       textPainter.text = TextSpan(
         text: displayNumber,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: textColor,
           fontSize: 10,
           fontWeight: FontWeight.w600,
         ),

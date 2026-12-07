@@ -196,8 +196,13 @@ class _AdminWorkZonesPageState extends ConsumerState<AdminWorkZonesPage> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(_typeLabel(zone['type']?.toString() ?? 'site'),
-                                    style: const TextStyle(
-                                        color: Colors.white,
+                                    style: TextStyle(
+                                        // Dark text on the amber default fill.
+                                        color: _typeColor(zone['type']?.toString() ?? 'site')
+                                                    .computeLuminance() >
+                                                0.35
+                                            ? const Color(0xFF0B194C)
+                                            : Colors.white,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         fontFamily: 'Inter')),

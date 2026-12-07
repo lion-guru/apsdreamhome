@@ -274,8 +274,8 @@ class AgentRankProgressPage extends ConsumerWidget {
                     icon: const Icon(Icons.groups_rounded, size: 18),
                     label: const Text('View Team'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white38),
+                      foregroundColor: AppTheme.primaryColor,
+                      side: const BorderSide(color: Color(0xFFE0E0E0)),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),

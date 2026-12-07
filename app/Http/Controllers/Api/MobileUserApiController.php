@@ -2476,7 +2476,7 @@ class MobileUserApiController extends BaseController
             if (!$userId) { http_response_code(401); echo json_encode(['success'=>false,'error'=>'Auth required']); return; }
 
             // Ownership: only the payslip's own employee may download it.
-            $ownStmt = $this->db->prepare("SELECT ep.id FROM employee_payslips ep JOIN employees e ON e.id = ep.employee_id WHERE ep.id = ? AND e.user_id = ? AND ep.tenant_id = ?");
+            $ownStmt = $this->db->prepare("SELECT ep.id FROM employee_payslips ep JOIN employees e ON e.id = ep.employee_id WHERE ep.id = ? AND e.user_id = ? AND ep.tenant_id = ? AND ep.status IN ('approved','paid')");
             $ownStmt->execute([(int)$id, $userId, $this->tenantId()]);
             if (!$ownStmt->fetchColumn()) {
                 http_response_code(404);
@@ -2492,7 +2492,7 @@ class MobileUserApiController extends BaseController
             // that never existed — every download 404'd.
             $fullPath = $pdfPath && file_exists($pdfPath)
                 ? $pdfPath
-                : ($pdfPath ? APP_PATH . '/' . ltrim($pdfPath, '/\\') : null);
+                : ($pdfPath ? dirname(APP_PATH) . '/' . ltrim($pdfPath, '/\\') : null);
             if (!$fullPath || !file_exists($fullPath)) {
                 http_response_code(404);
                 echo json_encode(['success' => false, 'error' => 'Payslip PDF not found']);
@@ -2500,7 +2500,7 @@ class MobileUserApiController extends BaseController
             }
 
             header('Content-Type: application/pdf');
-            header('Content-Disposition: attachment; filename="Payslip_' . $id . '.pdf"');
+            header('Content-Disposition: attachment; filename="Payslip_' . (int)$id . '.pdf"');
             header('Content-Length: ' . filesize($fullPath));
             readfile($fullPath);
             exit;

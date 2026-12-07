@@ -578,6 +578,10 @@ isDisclaimer ||
           !(authUser.isEmployee || authUser.isAdmin)) {
         return '/access-denied?from=${Uri.encodeComponent(uri)}';
       }
+      if (_pathMatches(uri, const ['/telecaller', '/auto-dialer']) &&
+          !(authUser.isTelecaller || authUser.isAdmin)) {
+        return '/access-denied?from=${Uri.encodeComponent(uri)}';
+      }
       if (uri == '/customer-dashboard' &&
           !(authUser.isCustomer || authUser.isAdmin)) {
         return '/access-denied?from=${Uri.encodeComponent(uri)}';
@@ -2224,7 +2228,7 @@ String defaultRouteForRole(User? user) {
   if (user == null) return '/home';
   if (user.isAdmin) return '/admin';
   if (user.isAgent) return '/agent/dashboard';
-  if (user.isTelecaller) return '/employee/dashboard';
+  if (user.isTelecaller) return '/telecaller/dashboard';
   if (user.isAssociate) return '/associate/dashboard';
   if (user.isEmployee) return '/employee/dashboard';
   if (user.isCustomer) return '/customer-dashboard';

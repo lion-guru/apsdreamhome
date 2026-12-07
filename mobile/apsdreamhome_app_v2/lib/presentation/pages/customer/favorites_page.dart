@@ -827,6 +827,11 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
   }
 
   Widget _imagePlaceholder(String type) {
+    final base = _typeColor(type);
+    // White only on dark fills; dark navy on light ones (orange/green).
+    final fg = base.computeLuminance() > 0.35
+        ? const Color(0xFF0B194C)
+        : Colors.white;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -834,8 +839,8 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            _typeColor(type).withValues(alpha: 0.3),
-            _typeColor(type).withValues(alpha: 0.6),
+            base.withValues(alpha: 0.85),
+            base,
           ],
         ),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
@@ -846,7 +851,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           Icon(
             _typeIcon(type),
             size: 40,
-            color: Colors.white.withValues(alpha: 0.9),
+            color: fg.withValues(alpha: 0.9),
           ),
           const SizedBox(height: 6),
           Text(
@@ -854,7 +859,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: Colors.white.withValues(alpha: 0.85),
+              color: fg.withValues(alpha: 0.9),
             ),
           ),
         ],

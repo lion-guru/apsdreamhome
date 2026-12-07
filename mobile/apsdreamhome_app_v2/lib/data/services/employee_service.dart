@@ -10,8 +10,10 @@ class EmployeeService {
       final res = await _api.get('/employee/dashboard');
       return (res['data'] is Map<String, dynamic>) ? res['data'] as Map<String, dynamic> : {};
     } catch (e, st) {
+      // Propagate: the dashboard page has its own error+Retry UI. Swallowing
+      // to {} silently rendered a zeroed screen with no failure signal.
       AppLogger.error('Employee dashboard error', e, st);
-      return {};
+      rethrow;
     }
   }
 

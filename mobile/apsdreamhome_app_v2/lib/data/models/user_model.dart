@@ -83,7 +83,18 @@ class User {
   // users.role holds ~57 distinct strings in production data (hr_manager,
   // finance_director, telecalling_lead, ceo, ...). Normalize once and map
   // every known role to exactly one portal; mirrors backend portalForRole.
-  String get _roleNorm => (role ?? rank).toLowerCase().trim();
+  String get _roleNorm {
+    final r = (role ?? '').trim().toLowerCase();
+    if (r.isNotEmpty) return r;
+    // Empty/absent role: fall back to MLM rank titles (old payloads).
+    final rankNorm = rank.toLowerCase().trim();
+    if (rankNorm.contains('associate') ||
+        rankNorm.contains('bdm') ||
+        rankNorm.contains('vice')) {
+      return 'associate';
+    }
+    return rankNorm;
+  }
 
   static const _powerRoles = {
     'super_admin', 'admin', 'ceo', 'coo', 'cfo', 'cto', 'cmo', 'chro',
@@ -110,6 +121,7 @@ class User {
   bool get isTelecaller => _roleNorm.contains('telecall');
 
   bool get isCustomer =>
+      _roleNorm == 'user' ||
       _roleNorm == 'customer' ||
       _roleNorm == 'premium_customer' ||
       _roleNorm == 'verified_customer' ||
@@ -132,7 +144,7 @@ class User {
           _roleNorm.startsWith('construction') ||
           _roleNorm.startsWith('sales_') ||
           _roleNorm.startsWith('marketing_') ||
-          _roleNorm.startsWith('developer') ||
+          _roleNorm.contains('developer') ||
           _roleNorm == 'it' ||
           _roleNorm.startsWith('support') ||
           _roleNorm.contains('telecall') ||
@@ -140,7 +152,10 @@ class User {
           _roleNorm == 'data_entry_operator' ||
           _roleNorm == 'backoffice_staff' ||
           _roleNorm == 'content_writer' ||
-          _roleNorm == 'graphic_designer');
+          _roleNorm == 'graphic_designer' ||
+          // Catch-all mirrors backend portalForRole: any other non-empty
+          // staff role lands on the employee portal instead of /home.
+          _roleNorm.isNotEmpty);
 
   // Get rank commission rate
   double get commissionRate {
