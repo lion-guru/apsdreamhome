@@ -268,7 +268,15 @@ class LeadService
                 "INSERT INTO lead_activities ($columns) VALUES ($values)",
                 $params
             );
-            return $this->db->lastInsertId();
+            $activityId = $this->db->lastInsertId();
+            if (($data['activity_type'] ?? '') !== 'system') {
+                try {
+                    (new \App\Services\SLATriggerService())->onInteractionLogged((int)$data['lead_id'], (string)($data['activity_type'] ?? 'call'));
+                } catch (\Throwable $e) {
+                    error_log('LeadService SLA onInteractionLogged failed: ' . $e->getMessage());
+                }
+            }
+            return $activityId;
         } catch (\Throwable $e) {
             return false;
         }
@@ -1655,6 +1663,12 @@ class LeadService
             error_log("LeadService::onLeadCreated($leadId) failed: " . $e->getMessage());
         }
         self::awardGamification($leadId, 'lead_created');
+        try {
+            $lead = (new self())->db->fetch("SELECT lead_category, priority, lead_score FROM leads WHERE id = ?", [$leadId]);
+            (new \App\Services\SLATriggerService())->onLeadCreated($leadId, $lead ?: []);
+        } catch (\Throwable $e) {
+            error_log("LeadService SLA onLeadCreated($leadId) failed: " . $e->getMessage());
+        }
     }
 
     public static function onLeadUpdated(int $leadId): void
@@ -1676,6 +1690,15 @@ class LeadService
             $service->calculateScore($leadId);
         } catch (\Throwable $e) {
             error_log("LeadService::onStatusChanged($leadId, $newStatus) failed: " . $e->getMessage());
+        }
+        // SLA stage timers. Old status is unknown at this seam (row already
+        // updated); SLATriggerService only needs it for follow-up completion
+        // bookkeeping, and stage matching keys off the NEW status.
+        try {
+            $lead = (new self())->db->fetch("SELECT lead_category, priority, lead_score, status FROM leads WHERE id = ?", [$leadId]);
+            (new \App\Services\SLATriggerService())->onStatusChanged($leadId, '', $newStatus, $lead ?: []);
+        } catch (\Throwable $e) {
+            error_log("LeadService SLA onStatusChanged($leadId) failed: " . $e->getMessage());
         }
     }
 

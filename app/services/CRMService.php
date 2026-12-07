@@ -305,6 +305,14 @@ try {
                 }
             } catch (\Throwable $e) { error_log('CRMService gamification award: ' . $e->getMessage()); }
 
+            // SLA timers: start first-response/hot-lead clocks for this lead.
+            // Admin LeadController also fires this after store; startSLA
+            // dedupes on pending rows, so the double-fire is harmless.
+            try {
+                $slaLead = $this->db->fetchOne("SELECT lead_category, priority, lead_score FROM leads WHERE id = ? LIMIT 1", [$leadId]) ?: [];
+                (new \App\Services\SLATriggerService())->onLeadCreated((int)$leadId, $slaLead);
+            } catch (\Throwable $e) { error_log('CRMService SLA onLeadCreated: ' . $e->getMessage()); }
+
             // Log assignment if assigned
             if (!empty($data['assigned_to'])) {
                 $this->logAssignment($leadId, null, $data['assigned_to'], $data['created_by'] ?? null, 'Auto-assigned on creation');
@@ -350,6 +358,8 @@ try {
 
     public function updateLead($id, $data) {
         try {
+            $oldStatusRow = $this->db->fetchOne("SELECT status FROM leads WHERE id = ? LIMIT 1", [$id]);
+            $oldStatus = $oldStatusRow['status'] ?? null;
             // Keep the legacy source slug in sync with source_id when posted.
             if (!empty($data['source_id'])) {
                 $srcRow = $this->db->fetchOne("SELECT name FROM lead_sources WHERE id = ? LIMIT 1", [(int)$data['source_id']]);
@@ -377,6 +387,12 @@ try {
             $params = array_merge($params, $tParams);
 
             $this->db->query("UPDATE leads SET " . implode(', ', $fields) . " WHERE $whereClause", $params);
+            if (isset($data['status']) && $data['status'] !== ($oldStatus ?? null)) {
+                try {
+                    $slaLead = $this->db->fetchOne("SELECT lead_category, priority, lead_score FROM leads WHERE id = ? LIMIT 1", [$id]) ?: [];
+                    (new \App\Services\SLATriggerService())->onStatusChanged((int)$id, (string)($oldStatus ?? ''), (string)$data['status'], $slaLead);
+                } catch (\Throwable $e) { error_log('CRMService SLA onStatusChanged: ' . $e->getMessage()); }
+            }
             return ['success' => true];
         } catch (\Throwable $e) {
             error_log('CRMService::updateLead error: ' . $e->getMessage());
@@ -580,6 +596,15 @@ try {
 
             // Auto-score on interaction
             $this->recalculateScore($leadId);
+
+            // SLA: a real interaction satisfies response timers. 'system'
+            // rows are internal logs (e.g. createLead's own creation note)
+            // and must never complete a first-response clock.
+            if ($type !== 'system') {
+                try {
+                    (new \App\Services\SLATriggerService())->onInteractionLogged((int)$leadId, (string)$type);
+                } catch (\Throwable $e) { error_log('CRMService SLA onInteractionLogged: ' . $e->getMessage()); }
+            }
 
             return ['success' => true, 'interaction_id' => $this->db->lastInsertId()];
         } catch (\Throwable $e) {
