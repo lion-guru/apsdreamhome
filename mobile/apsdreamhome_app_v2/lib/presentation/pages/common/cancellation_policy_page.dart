@@ -77,7 +77,7 @@ class CancellationPolicyPage extends StatelessWidget {
                         Text(
                           _sections[index].content,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color: Colors.black.withValues(alpha: 0.8),
                             fontSize: 14,
                             height: 1.6,
                           ),
@@ -106,12 +106,12 @@ class CancellationPolicyPage extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: Colors.black.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.arrow_back,
-                  color: Colors.white,
+                  color: AppTheme.primaryColor,
                   size: 22,
                 ),
               ),
@@ -158,7 +158,7 @@ class CancellationPolicyPage extends StatelessWidget {
             'Understand your rights and refund eligibility.',
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondaryLight),
             textAlign: TextAlign.center,
           ),
         ],

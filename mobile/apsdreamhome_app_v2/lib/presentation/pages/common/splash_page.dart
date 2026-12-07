@@ -132,12 +132,12 @@ class _SplashPageState extends State<SplashPage>
                 const SizedBox(height: 36),
                 ShaderMask(
                   shaderCallback: (bounds) => const LinearGradient(
-                    colors: [Colors.white, AppTheme.accentColor],
+                    colors: [AppTheme.primaryColor, AppTheme.accentColor],
                   ).createShader(bounds),
                   child: Text(
                     AppConstants.appName,
                     style: AppTheme.displayLarge.copyWith(
-                      color: Colors.white,
+                      color: AppTheme.primaryColor,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.5,
                     ),
@@ -147,7 +147,7 @@ class _SplashPageState extends State<SplashPage>
                 Text(
                   'Your Dream Home Awaits',
                   style: AppTheme.titleLarge.copyWith(
-                    color: Colors.white70,
+                    color: AppTheme.textSecondaryLight,
                     letterSpacing: 2,
                   ),
                 ),

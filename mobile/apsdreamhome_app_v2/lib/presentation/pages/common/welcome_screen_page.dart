@@ -202,7 +202,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
       children: [
         ShaderMask(
           shaderCallback: (bounds) => const LinearGradient(
-            colors: [Colors.white, AppTheme.accentColor],
+            colors: [AppTheme.primaryColor, AppTheme.accentColor],
           ).createShader(bounds),
           child: Text(
             'Welcome, ${widget.userName}!',
@@ -218,7 +218,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
           'Your account is all set up',
           style: Theme.of(
             context,
-          ).textTheme.bodyLarge?.copyWith(color: Colors.white70),
+          ).textTheme.bodyLarge?.copyWith(color: AppTheme.textSecondaryLight),
         ),
       ],
     );
@@ -294,7 +294,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
             Text(
               feature.title,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Colors.white,
+                color: AppTheme.textPrimaryLight,
                 fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
@@ -303,7 +303,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
             Text(
               feature.description,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.white70,
+                color: AppTheme.textSecondaryLight,
                 height: 1.5,
               ),
               textAlign: TextAlign.center,
@@ -330,7 +330,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
               decoration: BoxDecoration(
                 color: isActive
                     ? AppTheme.accentColor
-                    : Colors.white.withValues(alpha: 0.3),
+                    : Colors.black.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(4),
               ),
             );
@@ -350,7 +350,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
                     child: Text(
                       'Skip',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: Colors.black.withValues(alpha: 0.55),
                         fontSize: 15,
                       ),
                     ),

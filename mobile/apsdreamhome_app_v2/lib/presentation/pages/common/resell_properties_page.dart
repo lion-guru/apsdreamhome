@@ -106,7 +106,7 @@ class _ResellPropertiesPageState extends ConsumerState<ResellPropertiesPage> {
       body: MeshGradientBackground(
         child: SafeArea(
           child: _loading
-              ? const Center(child: CircularProgressIndicator(color: Colors.white))
+              ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
               : _error != null
                   ? _buildErrorState()
                   : _properties.isEmpty
@@ -133,11 +133,11 @@ class _ResellPropertiesPageState extends ConsumerState<ResellPropertiesPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 48, color: Colors.white54),
+            const Icon(Icons.error_outline_rounded, size: 48, color: Color(0xFF9E9E9E)),
             const SizedBox(height: 16),
             Text(
               _error!,
-              style: const TextStyle(color: Colors.white70),
+              style: const TextStyle(color: AppTheme.textSecondaryLight),
               textAlign: TextAlign.center,
             ),
 const SizedBox(height: 16),
@@ -178,21 +178,21 @@ const SizedBox(height: 16),
               child: const Icon(
                 Icons.home_outlined,
                 size: 40,
-                color: Colors.white54,
+                color: AppTheme.primaryColor,
               ),
             ),
             const SizedBox(height: 16),
             Text(
               'No Resell Properties Yet',
               style: AppTheme.headlineMedium.copyWith(
-                color: Colors.white,
+                color: AppTheme.textPrimaryLight,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Be the first to list your property for resale!',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 14),
+              style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 14),
               textAlign: TextAlign.center,
             ),
 const SizedBox(height: 24),
@@ -255,7 +255,7 @@ const SizedBox(height: 24),
                           child: Text(
                             title,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.textPrimaryLight,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
@@ -286,7 +286,7 @@ const SizedBox(height: 24),
                       Text(
                         location,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: Colors.black.withValues(alpha: 0.5),
                           fontSize: 12,
                         ),
                         maxLines: 1,
@@ -314,11 +314,11 @@ const SizedBox(height: 24),
                           const SizedBox(width: 6),
                         ],
                         if (area.isNotEmpty) ...[
-                          const Icon(Icons.square_foot, size: 12, color: Colors.white54),
+                          const Icon(Icons.square_foot, size: 12, color: Color(0xFF9E9E9E)),
                           const SizedBox(width: 4),
                           Text(
                             '$area sqft',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                            style: TextStyle(color: Colors.black.withValues(alpha: 0.6), fontSize: 11),
                           ),
                           const SizedBox(width: 8),
                         ],
@@ -383,7 +383,7 @@ const SizedBox(height: 24),
         ),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: const Icon(Icons.home_outlined, size: 32, color: Colors.white38),
+      child: const Icon(Icons.home_outlined, size: 32, color: AppTheme.primaryColor),
     );
   }
 
