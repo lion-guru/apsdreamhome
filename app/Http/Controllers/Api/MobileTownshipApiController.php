@@ -273,6 +273,13 @@ class MobileTownshipApiController extends BaseController
         $visitorEmail = trim((string)($body['visitor_email'] ?? ''));
         $visitDate = trim((string)($body['visit_date'] ?? date('Y-m-d', strtotime('+1 day'))));
         $visitTime = trim((string)($body['visit_time'] ?? '10:00:00'));
+        // Mobile sends display formats ('10:00 AM', '25-12-2026') that
+        // MySQL TIME/DATE columns reject (1292 → 500 on every booking
+        // with an AM/PM time). Normalize via strtotime with defaults.
+        $visitTs = strtotime($visitDate);
+        $visitDate = $visitTs ? date('Y-m-d', $visitTs) : date('Y-m-d', strtotime('+1 day'));
+        $timeTs = strtotime($visitTime);
+        $visitTime = $timeTs ? date('H:i:s', $timeTs) : '10:00:00';
         $pickupRequired = !empty($body['pickup_required']) ? 1 : 0;
         $pickupLocation = trim((string)($body['pickup_location'] ?? ''));
         $notes = trim((string)($body['notes'] ?? ''));
