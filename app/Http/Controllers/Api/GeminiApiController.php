@@ -337,7 +337,7 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'contact') !== false || strpos($msg, 'phone') !== false || strpos($msg, 'number') !== false || strpos($msg, 'call') !== false || strpos($msg, 'mobile') !== false) {
-            return "**Contact Us:**\n\n- Mon-Sat: 9AM - 7PM\n\n- **Phone/WhatsApp:**\n+91 92771 21112\n+91 70074 44842\n\n- **Email:**\ninfo@apsdreamhome.com\n\n- **Office:**\n1st Floor, Singhariya Chauraha\nKunraghat, Gorakhpur, UP - 273008\n\nCall now for free consultation!";
+            return "**Contact Us:**\n\n- **Phone/WhatsApp:**\n+91 92771 21112\n+91 70074 44842\n\n- **Email:**\ninfo@apsdreamhome.com\n\n- **Office:**\n1st Floor, Singhariya Chauraha\nKunraghat, Gorakhpur, UP - 273008\n\nCall now for free consultation!";
         }
 
         if (strpos($msg, 'service') !== false || strpos($msg, 'legal') !== false || strpos($msg, 'registry') !== false || strpos($msg, 'mutation') !== false) {

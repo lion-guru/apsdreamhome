@@ -667,7 +667,7 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         // Amenities
         if (/amenit|park|school|hospital|club|garden/.test(m)) return 'Colony-wise amenities alag hoti hain — specific colony ki facilities properties page par dekhein: ' + BASE_URL + '/properties. Call ' + phone + ' for a walkthrough.';
         // Token refund specific
-        if (/token refund|refund token/.test(m)) return 'Token amount is NON-refundable per terms (see booking receipt footer). In case of unavoidable cancellation, apply to admin via /admin/payments with booking ID. Decision within 7 working days.';
+        if (/token refund|refund token/.test(m)) return 'Token amount ke terms booking agreement me hote hain — cancellation/refund clarity ke liye legal desk se contact karein: ' + legal;
         // Contact
         if (/contact|phone|number|address|office/.test(m)) return 'APS Dream Home Pvt Ltd, Opp. Agrasen Chowk, Sipaha Gorakhpur 273001. Sales: ' + phone + ', WhatsApp: +91 70074 44842, Legal: ' + legal + '. Email: info@apsdreamhome.com';
         // Fallback
