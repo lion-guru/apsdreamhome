@@ -129,6 +129,89 @@ class CommissionController extends BaseController
     }
 
     /**
+     * My commission disputes: list own + raise a new one.
+     * Timeline comments live in commission_dispute_timeline (action 'commission:*').
+     */
+    public function disputes()
+    {
+        $this->requireAuth();
+        $userId = (int) $_SESSION['user_id'];
+        $tid = TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $db = \App\Core\Database\Database::getInstance();
+
+        $mine = $db->fetchAll(
+            "SELECT id, title, description, amount_claimed, status, resolution_note, created_at
+             FROM commission_disputes WHERE raised_by = ?{$tidSql} ORDER BY created_at DESC LIMIT 50",
+            array_merge([$userId], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $timeline = [];
+        if (!empty($mine)) {
+            $ids = implode(',', array_map(static fn($d) => (int) $d['id'], $mine));
+            $timeline = $db->fetchAll(
+                "SELECT dispute_id, action, description, performed_by, created_at
+                 FROM commission_dispute_timeline WHERE dispute_id IN ({$ids}) AND action LIKE 'commission:%'
+                 ORDER BY created_at ASC LIMIT 200"
+            ) ?: [];
+        }
+
+        $this->render('associate/disputes', [
+            'page_title' => 'Commission Disputes',
+            'disputes' => $mine,
+            'timeline' => $timeline,
+        ], 'layouts/associate');
+    }
+
+    public function raiseDispute()
+    {
+        $this->requireAuth();
+        $this->validateCsrfOrFail();
+        $userId = (int) $_SESSION['user_id'];
+        $tid = (int) TenantContext::getId();
+        $db = \App\Core\Database\Database::getInstance();
+
+        $title = trim((string) ($_POST['title'] ?? ''));
+        $description = trim((string) ($_POST['description'] ?? ''));
+        $amount = $_POST['amount_claimed'] ?? '';
+        $ledgerId = (int) ($_POST['ledger_id'] ?? 0);
+
+        if ($title === '' || $description === '') {
+            $this->setFlash('error', 'Title and description are required.');
+            $this->redirect('/associate/commission-disputes');
+            return;
+        }
+
+        $db->insert('commission_disputes', [
+            'tenant_id' => $tid,
+            'raised_by' => $userId,
+            'ledger_id' => $ledgerId > 0 ? $ledgerId : null,
+            'title' => mb_substr($title, 0, 200),
+            'description' => mb_substr($description, 0, 2000),
+            'amount_claimed' => $amount === '' ? null : max(0.0, (float) $amount),
+            'status' => 'open',
+        ]);
+        $idRow = $db->fetchOne("SELECT LAST_INSERT_ID() as id");
+        $disputeId = (int) ($idRow['id'] ?? 0);
+        if ($disputeId > 0) {
+            try {
+            $db->insert('commission_dispute_timeline', [
+                'tenant_id' => $tid,
+                'dispute_id' => $disputeId,
+                'action' => 'commission:raised',
+                'description' => mb_substr($title, 0, 500),
+                'performed_by' => $userId,
+            ]);
+            } catch (\Throwable $e) {
+                error_log('raiseDispute timeline insert failed: ' . $e->getMessage());
+            }
+        }
+
+        $this->setFlash('success', 'Dispute raised — our team will review it.');
+        $this->redirect('/associate/commission-disputes');
+    }
+
+    /**
      * Commission calculator
      */
     public function commissionCalculator()

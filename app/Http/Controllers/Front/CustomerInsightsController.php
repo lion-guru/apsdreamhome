@@ -472,6 +472,107 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Legal services catalogue (active rows from legal_services). Read-only.
+     */
+    public function legalServices()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $services = $this->db->fetchAll(
+            "SELECT id, title, slug, description, features, process, documents
+             FROM legal_services WHERE status = 'active'{$tidSql} ORDER BY sort_order ASC, id ASC",
+            $tid > 1 ? [$tid] : []
+        ) ?: [];
+
+        $this->render('user/calc/legal_services', [
+            'page_title' => 'Legal Services',
+            'services' => $services,
+        ]);
+    }
+
+    /**
+     * Plot resale: list my resale submission form (from my own bookings)
+     * and my submitted listings with moderation status. Submissions go
+     * to admin review (status pending) before becoming visible.
+     */
+    public function resale()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND pb.tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pl.plot_number, pl.area_sqft, pl.plot_type, pl.total_price,
+                    c.name AS colony_name, c.city
+             FROM plot_bookings pb
+             JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = pl.colony_id
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $myListings = $this->db->fetchAll(
+            "SELECT id, title, location, asking_price, status, created_at
+             FROM resell_properties
+             WHERE user_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . "
+             ORDER BY created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/resale', [
+            'page_title' => 'Resell My Plot',
+            'bookings' => $bookings,
+            'my_listings' => $myListings,
+        ]);
+    }
+
+    public function submitResale()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+        $tid = (int) TenantContext::getId();
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $asking = max(0.0, (float) ($_POST['asking_price'] ?? 0));
+
+        $booking = $bookingId > 0 ? $this->db->fetchOne(
+            "SELECT pb.id, pb.plot_id, pl.plot_number, pl.area_sqft, pl.plot_type, pl.total_price,
+                    c.name AS colony_name, c.city
+             FROM plot_bookings pb
+             JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = pl.colony_id
+             WHERE pb.id = ? AND pb.customer_id = ? AND pb.deleted_at IS NULL LIMIT 1",
+            [$bookingId, (int) $_SESSION['user_id']]
+        ) : null;
+
+        if (!$booking || $asking <= 0) {
+            $this->setFlash('error', 'Select one of your bookings and enter a valid asking price.');
+            $this->redirect('/user/resell');
+            return;
+        }
+
+        $title = 'Plot ' . ($booking['plot_number'] ?? '') . ' — ' . ($booking['colony_name'] ?? 'Resale plot');
+        $location = trim(((string) ($booking['colony_name'] ?? '')) . ' ' . ((string) ($booking['city'] ?? '')));
+        $this->db->insert('resell_properties', [
+            'tenant_id' => $tid,
+            'user_id' => (int) $_SESSION['user_id'],
+            'property_type' => (string) ($booking['plot_type'] ?? 'residential'),
+            'title' => mb_substr($title, 0, 200),
+            'description' => mb_substr(trim((string) ($_POST['description'] ?? '')), 0, 2000),
+            'location' => mb_substr($location, 0, 200),
+            'area_sqft' => (int) ($booking['area_sqft'] ?? 0),
+            'asking_price' => $asking,
+            'original_price' => (float) ($booking['total_price'] ?? 0),
+            'status' => 'pending',
+        ]);
+
+        $this->setFlash('success', 'Resale listing submitted for admin review.');
+        $this->redirect('/user/resell');
+    }
+
+    /**
      * Construction progress for the logged-in customer's booked plots:
      * stage-wise rows from construction_progress (photo/geo data is
      * recorded by site teams elsewhere; this page only displays it).
