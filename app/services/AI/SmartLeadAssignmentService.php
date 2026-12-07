@@ -30,6 +30,14 @@ class SmartLeadAssignmentService
 {
     use ServiceTenantTrait;
 
+    /**
+     * Fairness cap (Phase 3 #7): max NEW assignments per candidate per day
+     * before their composite score is heavily deprioritised (x0.25), so a
+     * high-skill associate cannot absorb every lead while others starve.
+     * Counted from crm_assignments (is_active, today, tenant-scoped).
+     */
+    private const DAILY_LEAD_CAP = 20;
+
     private Database $db;
 
     public function __construct(Database $db)
@@ -274,6 +282,20 @@ class SmartLeadAssignmentService
 
         $skillScore = $perfWeighted + $convWeighted + $respWeighted + $workWeighted + $specWeighted + $budWeighted;
 
+        // 7. Fairness daily cap: at/over cap -> heavy deprioritisation so
+        //    the next-best less-burdened candidate wins the assignment.
+        $todayAssigned = $this->todaysAssignedCount($associateUserId, $tid);
+        $atCap = $todayAssigned >= self::DAILY_LEAD_CAP;
+        if ($atCap) {
+            $skillScore *= 0.25;
+        }
+        $factors['daily_cap'] = [
+            'weight' => 0,
+            'score' => $todayAssigned,
+            'weighted' => 0,
+            'label' => 'New leads today: ' . $todayAssigned . '/' . self::DAILY_LEAD_CAP . ($atCap ? ' (at/over cap — deprioritised)' : ''),
+        ];
+
         return [
             'skill_score' => round($skillScore, 2),
             'total_score' => round($skillScore, 2),
@@ -282,6 +304,9 @@ class SmartLeadAssignmentService
             'performance_score' => $perfScore,
             'conversion_rate' => round($convRate * 100, 1),
             'active_leads' => $associate['active_leads'] ?? 0,
+            'today_assigned' => $todayAssigned,
+            'daily_cap' => self::DAILY_LEAD_CAP,
+            'at_daily_cap' => $atCap,
         ];
     }
 
@@ -394,6 +419,21 @@ class SmartLeadAssignmentService
         if ($hours <= 24) return 60;
         if ($hours <= 72) return 40;
         return 20;
+    }
+
+    /**
+     * New assignments received today (crm_assignments is_active rows).
+     */
+    private function todaysAssignedCount(int $userId, int $tid): int
+    {
+        $sql = "SELECT COUNT(*) as cnt FROM crm_assignments
+                WHERE assigned_to = ? AND is_active = 1 AND DATE(created_at) = CURDATE()";
+        $params = [$userId];
+        if ($tid > 1) {
+            $sql .= " AND tenant_id = ?";
+            $params[] = $tid;
+        }
+        return (int) ($this->db->fetchOne($sql, $params)['cnt'] ?? 0);
     }
 
     private function scoreWorkload(int $userId, int $tid): float
