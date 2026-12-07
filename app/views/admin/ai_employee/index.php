@@ -1,7 +1,7 @@
 <?php
 /** AI Employee Desk — roster, queue, stats */
 $employees = $employees ?? [];
-$stats = $stats ?? ['total' => 0, 'pending' => 0, 'done' => 0, 'failed' => 0];
+$stats = $stats ?? ['total' => 0, 'pending' => 0, 'awaiting_approval' => 0, 'done' => 0, 'failed' => 0];
 $queue = $queue ?? [];
 $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 $csrf = $_SESSION['csrf_token'] ?? '';
@@ -17,6 +17,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
         </div></div></div>
         <div class="col-md-3"><div class="card h-100 border-warning"><div class="card-body text-center">
             <h3><?= (int)($stats['pending'] ?? 0) ?></h3><small class="text-muted">Pending</small>
+            <?php if (!empty($stats['awaiting_approval'])): ?><div><small class="text-warning"><?= (int)$stats['awaiting_approval'] ?> awaiting approval</small></div><?php endif; ?>
         </div></div></div>
         <div class="col-md-3"><div class="card h-100 border-success"><div class="card-body text-center">
             <h3><?= (int)($stats['done'] ?? 0) ?></h3><small class="text-muted">Done</small>
@@ -86,7 +87,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
 
     <div class="card"><div class="card-header fw-bold">Task Queue</div>
         <div class="table-responsive"><table class="table table-hover mb-0">
-            <thead><tr><th scope="col">#</th><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Lead</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Result</th></tr></thead>
+            <thead><tr><th scope="col">#</th><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Lead</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Approval</th><th scope="col">Result</th></tr></thead>
             <tbody>
             <?php foreach ($queue as $q): ?>
                 <tr>
@@ -96,11 +97,25 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                     <td><?= $q['lead_id'] ? '#' . (int)$q['lead_id'] : '-' ?></td>
                     <td><span class="badge bg-<?= in_array($q['status'], ['done']) ? 'success' : ($q['status'] === 'failed' ? 'danger' : 'warning') ?>"><?= htmlspecialchars($q['status'] ?? '') ?></span></td>
                     <td><?= htmlspecialchars($q['created_at'] ?? '') ?></td>
+                    <td>
+                    <?php $appr = (json_decode((string)($q['payload'] ?? ''), true) ?: [])['_approval'] ?? null; ?>
+                    <?php if (($q['status'] ?? '') === 'pending' && !empty($appr['required']) && ($appr['status'] ?? '') === 'pending'): ?>
+                        <span class="badge bg-warning text-dark">awaiting approval</span>
+                        <div class="d-flex gap-1 mt-1">
+                            <form method="POST" action="<?= $base ?>/admin/ai-employee/task/<?= (int)$q['id'] ?>/approve"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+                            <form method="POST" action="<?= $base ?>/admin/ai-employee/task/<?= (int)$q['id'] ?>/reject"><input type="hidden" name="csrf_token" value="<?= $csrf ?>"><button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+                        </div>
+                    <?php elseif (!empty($appr['required'])): ?>
+                        <span class="badge bg-<?= ($appr['status'] ?? '') === 'approved' ? 'success' : 'secondary' ?>"><?= htmlspecialchars((string)($appr['status'] ?? '')) ?><?= !empty($appr['by']) ? ' by #' . (int)$appr['by'] : '' ?></span>
+                    <?php else: ?>
+                        <span class="text-muted">—</span>
+                    <?php endif; ?>
+                    </td>
                     <td><details><summary><small><?= htmlspecialchars(mb_substr((string)($q['result'] ?? ''), 0, 90)) ?></small></summary><small class="text-muted d-block mt-1" style="white-space:normal;word-break:break-word"><?= htmlspecialchars((string)($q['result'] ?? '')) ?></small></details></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($queue)): ?>
-                <tr><td colspan="7" class="text-center text-muted">Queue empty — enqueue a lead task.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted">Queue empty — enqueue a lead task.</td></tr>
             <?php endif; ?>
             </tbody>
         </table></div>

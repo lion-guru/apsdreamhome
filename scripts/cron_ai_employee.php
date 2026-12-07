@@ -100,9 +100,17 @@ foreach ($employees as $emp) {
     echo "=== {$emp['name']} ({$emp['role']}) ===\n";
     for ($i = 1; $i <= $tasks; $i++) {
         if ($dryRun) {
-            $next = $db->fetch("SELECT id, type, lead_id FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending' ORDER BY id LIMIT 1", [$emp['id']]);
+            // Mirror the worker approval gate: unapproved manual tasks are
+            // shown as awaiting, never as "would run".
+            $pend = $db->fetchAll("SELECT id, type, lead_id, payload FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending' ORDER BY id ASC LIMIT 10", [$emp['id']]) ?: [];
+            $next = null;
+            foreach ($pend as $cand) {
+                $pl = json_decode((string) ($cand['payload'] ?? ''), true) ?: [];
+                $ap = $pl['_approval'] ?? null;
+                if (empty($ap['required']) || ($ap['status'] ?? '') === 'approved') { $next = $cand; break; }
+            }
             if (!$next) {
-                echo "dry-run: queue empty\n";
+                echo "dry-run: queue empty" . ($pend ? " (" . count($pend) . " awaiting approval)" : "") . "\n";
                 break;
             }
             echo "dry-run: would run task {$next['id']} ({$next['type']}, lead {$next['lead_id']})\n";

@@ -7142,4 +7142,6 @@ $router->get('/admin/ai-employee', 'App\\Http\\Controllers\\Admin\\AIEmployeeCon
 $router->post('/admin/ai-employee/{id}/status', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@setStatus');
 $router->post('/admin/ai-employee/{id}/run', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@runNow');
 $router->post('/admin/ai-employee/enqueue-lead', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@enqueueLead');
+$router->post('/admin/ai-employee/task/{id}/approve', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@approveTask');
+$router->post('/admin/ai-employee/task/{id}/reject', 'App\\Http\\Controllers\\Admin\\AIEmployeeController@rejectTask');
 

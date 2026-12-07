@@ -51,11 +51,35 @@ class AIEmployeeController extends AdminController
             $type = 'qualify_lead';
         }
         if ($employeeId > 0 && $leadId > 0) {
-            $this->service->enqueue($employeeId, $type, $leadId, []);
+            // Human-in-the-loop: desk-enqueued tasks wait for explicit
+            // approval before any worker (cron or Run now) may execute them.
+            $this->service->enqueue($employeeId, $type, $leadId, [], true);
             if (method_exists($this, 'setFlash')) {
-                $this->setFlash('success', "Task queued for lead #$leadId");
+                $this->setFlash('success', "Task queued for lead #$leadId — awaiting approval");
             }
         }
+        header('Location: ' . (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/admin/ai-employee');
+        exit;
+    }
+
+    public function approveTask($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $adminId = (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+        $ok = $this->service->approveTask((int) $id, $adminId);
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Task approved — worker may run it' : 'Task not awaiting approval (or not found)');
+        header('Location: ' . (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/admin/ai-employee');
+        exit;
+    }
+
+    public function rejectTask($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $adminId = (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+        $ok = $this->service->rejectTask((int) $id, $adminId);
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Task rejected — it will not run' : 'Task not awaiting approval (or not found)');
         header('Location: ' . (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/admin/ai-employee');
         exit;
     }

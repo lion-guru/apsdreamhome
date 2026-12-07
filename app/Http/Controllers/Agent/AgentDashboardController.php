@@ -862,15 +862,17 @@ return [
         $userId = $this->userId;
         $deals = [];
         try {
-            $deals = $this->db->fetchAll(
-                "SELECT pb.*, p.plot_number as property_title, u.name as customer_name
+            // DataScope pilot #10 (2026-12-07): redundant-safe own-scope layer
+            // (pb.user_id, alias-qualified) over the manual filter.
+            $dealsQuery = "SELECT pb.*, p.plot_number as property_title, u.name as customer_name
                  FROM plot_bookings pb
                  LEFT JOIN plots p ON pb.plot_id = p.id
                  LEFT JOIN users u ON pb.customer_id = u.id
                  WHERE pb.user_id = ?
-                 ORDER BY pb.created_at DESC LIMIT 50",
-                [$userId]
-            ) ?: [];
+                 ORDER BY pb.created_at DESC LIMIT 50";
+            $dealsParams = [$userId];
+            $this->applyDataScope($dealsQuery, $dealsParams, 'plot_bookings', 'pb.user_id');
+            $deals = $this->db->fetchAll($dealsQuery, $dealsParams) ?: [];
         } catch (\Throwable $e) { error_log('Agent deals error: ' . $e->getMessage()); }
 
         return $this->render('agent/deals', [

@@ -35,13 +35,76 @@ class AIEmployeeService
         $this->db->execute("UPDATE ai_employees SET status = ?, last_active = IF(? = 'active', NOW(), NULL) WHERE id = ?", [$status, $status, $id]);
     }
 
-    public function enqueue(int $employeeId, string $type, ?int $leadId, array $payload): int
+    public function enqueue(int $employeeId, string $type, ?int $leadId, array $payload, bool $needsApproval = false): int
     {
+        // Human-in-the-loop gate (2026-12-07): admin-manual enqueues carry
+        // payload._approval and a worker must never claim them until an
+        // admin approves via the desk. System-generated tasks (cron
+        // pre-pass, handoffs, site-visit drafts) pass needsApproval=false
+        // and keep the trusted auto-run flow — their handlers are note/
+        // draft-only with no external sends.
+        if ($needsApproval) {
+            $payload['_approval'] = ['required' => true, 'status' => 'pending', 'by' => null, 'at' => null];
+        }
         $this->db->execute(
             "INSERT INTO ai_employee_tasks (employee_id, type, lead_id, payload, status) VALUES (?, ?, ?, ?, 'pending')",
             [$employeeId, $type, $leadId, json_encode($payload ?: new \stdClass())]
         );
-        return (int) $this->db->fetchOne("SELECT LAST_INSERT_ID() as id");
+        $insertRow = $this->db->fetchOne("SELECT LAST_INSERT_ID() as id");
+        return (int) ($insertRow['id'] ?? 0);
+    }
+
+    /**
+     * Approval state embedded in a task payload ('pending'|'approved'|'rejected'),
+     * or null when the task needs no approval (system-generated).
+     */
+    private function approvalState(array $task): ?string
+    {
+        $payload = json_decode((string) ($task['payload'] ?? ''), true);
+        if (!is_array($payload) || empty($payload['_approval']['required'])) {
+            return null;
+        }
+        return (string) ($payload['_approval']['status'] ?? 'pending');
+    }
+
+    private function taskIsRunnable(array $task): bool
+    {
+        $state = $this->approvalState($task);
+        return $state === null || $state === 'approved';
+    }
+
+    /**
+     * Approve a pending approval-gated task so the worker may claim it.
+     */
+    public function approveTask(int $taskId, int $adminId): bool
+    {
+        $task = $this->db->fetch("SELECT * FROM ai_employee_tasks WHERE id = ? AND status = 'pending'", [$taskId]);
+        if (!$task || $this->approvalState($task) !== 'pending') {
+            return false;
+        }
+        $payload = json_decode((string) ($task['payload'] ?? ''), true) ?: [];
+        $payload['_approval'] = ['required' => true, 'status' => 'approved', 'by' => $adminId, 'at' => date('Y-m-d H:i:s')];
+        $this->db->execute("UPDATE ai_employee_tasks SET payload = ? WHERE id = ?", [json_encode($payload), $taskId]);
+        return true;
+    }
+
+    /**
+     * Reject a pending approval-gated task: payload records the decision,
+     * status moves to the existing terminal 'skipped' so no worker claims it.
+     */
+    public function rejectTask(int $taskId, int $adminId): bool
+    {
+        $task = $this->db->fetch("SELECT * FROM ai_employee_tasks WHERE id = ? AND status = 'pending'", [$taskId]);
+        if (!$task || $this->approvalState($task) !== 'pending') {
+            return false;
+        }
+        $payload = json_decode((string) ($task['payload'] ?? ''), true) ?: [];
+        $payload['_approval'] = ['required' => true, 'status' => 'rejected', 'by' => $adminId, 'at' => date('Y-m-d H:i:s')];
+        $this->db->execute(
+            "UPDATE ai_employee_tasks SET status = 'skipped', payload = ?, result = ? WHERE id = ?",
+            [json_encode($payload), json_encode(['rejected_by' => $adminId]), $taskId]
+        );
+        return true;
     }
 
     public function getQueue(int $employeeId = 0, int $limit = 50): array
@@ -68,9 +131,19 @@ class AIEmployeeService
             SUM(status = 'done') as done,
             SUM(status = 'failed') as failed
             FROM ai_employee_tasks $where", $params) ?: [];
+        $awaiting = 0;
+        $pendingRows = $this->db->fetchAll(
+            "SELECT payload FROM ai_employee_tasks WHERE status = 'pending'" . ($employeeId > 0 ? ' AND employee_id = ' . (int) $employeeId : '')
+        ) ?: [];
+        foreach ($pendingRows as $pr) {
+            if ($this->approvalState($pr) === 'pending') {
+                $awaiting++;
+            }
+        }
         return [
             'total' => (int) ($row['total'] ?? 0),
             'pending' => (int) ($row['pending'] ?? 0),
+            'awaiting_approval' => $awaiting,
             'done' => (int) ($row['done'] ?? 0),
             'failed' => (int) ($row['failed'] ?? 0),
         ];
@@ -85,9 +158,18 @@ class AIEmployeeService
         if (!$emp || ($emp['status'] ?? '') !== 'active') {
             return ['success' => false, 'error' => 'Employee not active'];
         }
-        $task = $this->db->fetch("SELECT * FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending' ORDER BY id ASC LIMIT 1", [$employeeId]);
+        // Approval gate: scan oldest pending tasks, claim the first runnable
+        // one (system tasks always runnable; manual tasks only after approval).
+        $candidates = $this->db->fetchAll("SELECT * FROM ai_employee_tasks WHERE employee_id = ? AND status = 'pending' ORDER BY id ASC LIMIT 10", [$employeeId]) ?: [];
+        $task = null;
+        foreach ($candidates as $cand) {
+            if ($this->taskIsRunnable($cand)) {
+                $task = $cand;
+                break;
+            }
+        }
         if (!$task) {
-            return ['success' => false, 'error' => 'No pending tasks'];
+            return ['success' => false, 'error' => $candidates ? 'No approved pending tasks (awaiting approval)' : 'No pending tasks'];
         }
         $this->db->execute("UPDATE ai_employee_tasks SET status = 'claimed', claimed_at = NOW() WHERE id = ?", [$task['id']]);
         $this->db->execute("UPDATE ai_employees SET workload = workload + 1, last_active = NOW() WHERE id = ?", [$employeeId]);
