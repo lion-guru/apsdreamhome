@@ -573,6 +573,77 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Verified vendor directory (active vendors; filters by type).
+     * Read-only listing — engagement happens through existing vendor flows.
+     */
+    public function vendors()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $type = trim((string) ($_GET['type'] ?? ''));
+
+        $where = "status = 'active'{$tidSql}";
+        $params = $tid > 1 ? [$tid] : [];
+        if (in_array($type, ['contractor', 'supplier', 'service_provider', 'consultant', 'transport', 'other'], true)) {
+            $where .= " AND vendor_type = ?";
+            $params[] = $type;
+        }
+
+        $vendors = $this->db->fetchAll(
+            "SELECT id, vendor_name, vendor_type, city, state, rating, payment_terms
+             FROM vendors WHERE {$where} ORDER BY vendor_type ASC, vendor_name ASC LIMIT 100",
+            $params
+        ) ?: [];
+
+        $this->render('user/calc/vendors', [
+            'page_title' => 'Verified Vendors',
+            'vendors' => $vendors,
+            'type_filter' => $type,
+        ]);
+    }
+
+    /**
+     * Smart-home catalogue (iot_device_catalog) + devices installed on
+     * my booked plots. Read-only v1 (no purchase/install transaction).
+     */
+    public function smartHome()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $catalog = $this->db->fetchAll(
+            "SELECT id, name, category, manufacturer, model, protocol, description
+             FROM iot_device_catalog WHERE is_active = 1{$tidSql} ORDER BY category ASC, name ASC",
+            $tid > 1 ? [$tid] : []
+        ) ?: [];
+
+        $myPlotIds = array_map(
+            static fn($b) => (int) ($b['plot_id'] ?? 0),
+            $this->db->fetchAll(
+                "SELECT plot_id FROM plot_bookings WHERE customer_id = ? AND plot_id IS NOT NULL",
+                [(int) $_SESSION['user_id']]
+            ) ?: []
+        );
+        $myDevices = [];
+        if (!empty($myPlotIds)) {
+            $myDevices = $this->db->fetchAll(
+                "SELECT id, name, category, status, location FROM iot_devices
+                 WHERE property_id IN (" . implode(',', array_fill(0, count($myPlotIds), '?')) . ")
+                 ORDER BY name ASC LIMIT 50",
+                $myPlotIds
+            ) ?: [];
+        }
+
+        $this->render('user/calc/smart_home', [
+            'page_title' => 'Smart Home',
+            'catalog' => $catalog,
+            'my_devices' => $myDevices,
+        ]);
+    }
+
+    /**
      * Construction progress for the logged-in customer's booked plots:
      * stage-wise rows from construction_progress (photo/geo data is
      * recorded by site teams elsewhere; this page only displays it).

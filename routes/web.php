@@ -947,6 +947,8 @@ $router->get('/user/referral-gamification', 'Front\\CustomerInsightsController@r
 $router->get('/user/insurance', 'Front\\CustomerInsightsController@insurance');
 $router->get('/user/snagging', 'Front\\CustomerInsightsController@snagging');
 $router->post('/user/snagging/submit', 'Front\\CustomerInsightsController@submitSnagging');
+$router->get('/user/vendors', 'Front\\CustomerInsightsController@vendors');
+$router->get('/user/smart-home', 'Front\\CustomerInsightsController@smartHome');
 $router->get('/user/legal-services', 'Front\\CustomerInsightsController@legalServices');
 $router->get('/user/resell', 'Front\\CustomerInsightsController@resale');
 $router->post('/user/resell/submit', 'Front\\CustomerInsightsController@submitResale');
@@ -6057,6 +6059,9 @@ $router->get('/admin/commission/disputes', 'Admin\\CommissionDisputeController@i
 $router->post('/admin/commission/disputes/{id}/status', 'Admin\\CommissionDisputeController@updateStatus');
 $router->post('/admin/commission/disputes/{id}/comment', 'Admin\\CommissionDisputeController@addComment');
 $router->get('/admin/resell', 'Admin\\ResellAdminController@index');
+$router->get('/admin/delay-penalty', 'Admin\\DelayPenaltyController@index');
+$router->get('/admin/legal-notices', 'Admin\\LegalNoticeController@index');
+$router->post('/admin/legal-notices/generate', 'Admin\\LegalNoticeController@generate');
 $router->post('/admin/resell/{id}/approve', 'Admin\\ResellAdminController@approve');
 $router->post('/admin/resell/{id}/reject', 'Admin\\ResellAdminController@reject');
 $router->get('/admin/customers/health', 'Admin\\CustomerHealthController@index');
