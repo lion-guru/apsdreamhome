@@ -44,10 +44,11 @@ All six `/project-locations/*` slugs are 200 with real `<h1>`s.
 Static re-scan of all 2,169 view files against the full PHP corpus
 (`app/`, `routes/`, `scripts/`, `public/`, `config/`, views included),
 matching slash paths, dot-notation (`admin.auctions.index`) and Windows
-paths. Result: **86 zero-reference candidates**, of which 22 were then
+paths. Result: **86 zero-reference candidates**, of which 29 were then
 verified live-by-design on spot-checks (`emails/*` dynamic template
-loading, `layouts/chat_widget.php` relative include — see below), leaving
-**~64 unverified candidates**. Spot-checks proved the method matters:
+loading, `layouts/chat_widget.php` + all `partials/*` + `_stat_cards`
+relative includes — see below), leaving **57 unverified candidates**.
+Spot-checks proved the method matters:
 `admin/auctions/*` and `admin/drip_campaigns/*` looked orphaned under
 slash-only matching but are live via dot-notation renders.
 
@@ -61,8 +62,14 @@ expected false positives needing per-file checks before any archive:
   `__DIR__ . '/chat_widget.php'` from `layouts/base.php` (relative include
   misses full-path substrings).
 - `layouts/*`, `includes/*`, `admin/partials/*`, `pages/partials/*`:
-  partials are often included via relative/variable paths from sibling
-  views; substring matching misses those.
+  **verified live-by-design 2026-12-07** — sibling views include them via
+  relative paths (`require __DIR__ . '/../partials/search_bar.php'` etc.
+  in banking/commissions/customers/employees/reports views;
+  `notification/_stat_cards.php` included by 5 notification views;
+  `pages/partials/tool_card.php` + `related_tools.php` included by the
+  tools pages). Substring scans keep missing these — always grep the
+  basename before judging a partial. (`pages/tools/tool_card.php` is a
+  *different* file with no includer found — stays a candidate.)
 - `locations/gorakhpur-*.php` + `lucknow-ram-nagri.php` +
   `varanasi-ganga-nagri.php`: colony SEO views — check against the live
   `/project-locations/*` routes restored in S690 before deciding.
