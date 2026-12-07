@@ -1884,31 +1884,11 @@ isDisclaimer ||
 
       // ─── Web Parity & Township Ops Customer Routes ───
       GoRoute(
-        path: '/customer-passbook',
-        builder: (context, state) => const CustomerPassbookPage(),
-      ),
-      GoRoute(
-        path: '/plot-transfers',
-        builder: (context, state) => const PlotTransfersPage(),
-      ),
-      GoRoute(
-        path: '/loan-foreclosure',
-        builder: (context, state) => const LoanForeclosurePage(),
-      ),
-      GoRoute(
-        path: '/nri-desk',
-        builder: (context, state) => const NriDeskPage(),
-      ),
-      GoRoute(
         path: '/customer-journey/:bookingId',
         builder: (context, state) {
           final id = int.tryParse(state.pathParameters['bookingId'] ?? '1') ?? 1;
           return CustomerJourneyPage(bookingId: id);
         },
-      ),
-      GoRoute(
-        path: '/registry-desk',
-        builder: (context, state) => const RegistryDeskPage(),
       ),
       GoRoute(
         path: '/colony-timelapse',
@@ -1921,22 +1901,6 @@ isDisclaimer ||
       GoRoute(
         path: '/notification-preferences',
         builder: (context, state) => const NotificationPreferencesPage(),
-      ),
-      GoRoute(
-        path: '/maintenance-dues',
-        builder: (context, state) => const MaintenanceDuesPage(),
-      ),
-      GoRoute(
-        path: '/township-grievances',
-        builder: (context, state) => const TownshipGrievancesPage(),
-      ),
-      GoRoute(
-        path: '/book-site-visit',
-        builder: (context, state) => const BookSiteVisitPage(),
-      ),
-      GoRoute(
-        path: '/township-operations',
-        builder: (context, state) => const TownshipOperationsPage(),
       ),
       GoRoute(
         path: '/township-operations/:type',
@@ -2013,10 +1977,6 @@ isDisclaimer ||
       GoRoute(
         path: '/agent/collections',
         builder: (context, state) => const AgentCollectionPage(),
-      ),
-      GoRoute(
-        path: '/cash-drawer',
-        builder: (context, state) => const CashDrawerPage(),
       ),
 
 
