@@ -22,6 +22,13 @@
         </div>
     </div>
 
+    <?php if (!empty($latest_failures)): ?>
+    <div class="alert alert-danger" role="alert">
+        <strong><?= count($latest_failures) ?> task(s) failed in the latest run:</strong>
+        <?php foreach ($latest_failures as $failedTask): ?><span class="badge bg-danger ms-1"><?= htmlspecialchars($failedTask) ?></span><?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
     <!-- Status Cards -->
     <div class="row g-3 mb-4">
         <div class="col-md-3">

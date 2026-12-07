@@ -21,6 +21,7 @@ class CronHealthController extends AdminController
         return $this->render('admin/cron-health/index', [
             'page_title' => 'Cron Health Monitor',
             'entries' => $entries,
+            'latest_failures' => $this->latestFailures($entries),
             'last_run' => $lastRun,
             'cron_status' => $cronStatus,
         ]);
@@ -60,6 +61,7 @@ class CronHealthController extends AdminController
             'success' => true,
             'last_run' => $entries[0]['timestamp'] ?? null,
             'last_mode' => $entries[0]['mode'] ?? null,
+            'latest_failures' => $this->latestFailures($entries),
             'recent' => $entries,
         ]);
         exit;
@@ -101,6 +103,31 @@ class CronHealthController extends AdminController
             ];
         }
         return $entries;
+    }
+
+    /**
+     * Task names that failed in the newest log entry (results entries with
+     * success=false). String/INFO results are not failures.
+     *
+     * @param array<int, array{data: array}> $entries
+     * @return string[]
+     */
+    private function latestFailures(array $entries): array
+    {
+        if (empty($entries)) {
+            return [];
+        }
+        $results = $entries[0]['data']['results'] ?? [];
+        if (!is_array($results)) {
+            return [];
+        }
+        $failures = [];
+        foreach ($results as $taskName => $val) {
+            if (is_array($val) && array_key_exists('success', $val) && !$val['success']) {
+                $failures[] = (string) $taskName;
+            }
+        }
+        return $failures;
     }
 
     private function checkCronStatus(): array
