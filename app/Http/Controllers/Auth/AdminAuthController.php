@@ -47,6 +47,7 @@ class AdminAuthController extends BaseController
                 $admin = $db->fetchOne("SELECT * FROM users WHERE role IN ('super_admin','admin','manager') $tSql ORDER BY id LIMIT 1", array_merge([], $tParams));
             }
             // test_login=3 → telecaller, =4 → employee, =5 → associate, =6 → agent, =7 → customer
+            // test_login=8 → ceo, =9 → cfo, =10 → cto, =11 → coo, =12 → cmo, =13 → chro (Phase 4 Unit 1)
             elseif ($loginMode == '3') {
                 $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'telecaller' $tSql ORDER BY id LIMIT 1", array_merge([], $tParams));
             } elseif ($loginMode == '4') {
@@ -57,6 +58,9 @@ class AdminAuthController extends BaseController
                 $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'agent' $tSql ORDER BY id LIMIT 1", array_merge([], $tParams));
             } elseif ($loginMode == '7') {
                 $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'customer' $tSql ORDER BY id LIMIT 1", array_merge([], $tParams));
+            } elseif (in_array($loginMode, ['8', '9', '10', '11', '12', '13'], true)) {
+                $csuiteRole = ['8' => 'ceo', '9' => 'cfo', '10' => 'cto', '11' => 'coo', '12' => 'cmo', '13' => 'chro'][$loginMode];
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = ? $tSql ORDER BY id LIMIT 1", array_merge([$csuiteRole], $tParams));
             }
 
             if (!$admin) {
@@ -115,7 +119,7 @@ class AdminAuthController extends BaseController
             }
 
             // S409 Role-wise landing: executive roles apne dashboard par land karen
-            $roleLanding = ['ceo'=>'/admin/dashboard/ceo','cfo'=>'/admin/dashboard/cfo','cto'=>'/admin/dashboard/cto','coo'=>'/admin/dashboard/coo','cmo'=>'/admin/dashboard/cmo','chro'=>'/admin/dashboard/hr','sales_director'=>'/admin/dashboard/sales','finance_director'=>'/admin/dashboard/finance','hr_director'=>'/admin/dashboard/hr','it_manager'=>'/admin/dashboard/it','sales_manager'=>'/admin/dashboard/sales','hr_manager'=>'/admin/dashboard/hr','marketing_director'=>'/admin/dashboard/marketing','marketing_manager'=>'/admin/dashboard/marketing','finance_manager'=>'/admin/dashboard/finance'];
+            $roleLanding = ['ceo'=>'/admin/dashboard/ceo','cfo'=>'/admin/dashboard/cfo','cto'=>'/admin/dashboard/cto','coo'=>'/admin/dashboard/coo','cmo'=>'/admin/dashboard/cmo','chro'=>'/admin/dashboard/hr','sales_director'=>'/admin/dashboard/sales','finance_director'=>'/admin/dashboard/finance','hr_director'=>'/admin/dashboard/hr','it_manager'=>'/admin/dashboard/it','sales_manager'=>'/admin/dashboard/sales','hr_manager'=>'/admin/dashboard/hr','marketing_director'=>'/admin/dashboard/marketing','marketing_manager'=>'/admin/dashboard/marketing','finance_manager'=>'/admin/dashboard/finance','telecaller'=>'/telecaller/dashboard','telecalling_executive'=>'/telecaller/dashboard'];
             $landing = $roleLanding[$admin['role'] ?? 'admin'] ?? '/admin/erp';
             header('Location: ' . BASE_URL . $landing);
             exit;

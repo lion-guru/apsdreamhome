@@ -1102,8 +1102,12 @@ class AdminController extends BaseController
         $uri = $_SERVER['REQUEST_URI'] ?? '/';
         // Strip query string
         $path = parse_url($uri, PHP_URL_PATH) ?: '/';
-        // Strip BASE_URL prefix if present
-        $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+        // Strip BASE_URL path prefix if present. BASE_URL is a full URL
+        // (e.g. http://localhost/apsdreamhome) while $path is path-only, so
+        // compare against its path component — otherwise the strip never
+        // matches and every per-route RBAC check sees a bogus '/apsdreamhome/...'
+        // URL (CEO dashboard redirect loop, production subpath deployments).
+        $baseUrl = defined('BASE_URL') ? rtrim((string) (parse_url(BASE_URL, PHP_URL_PATH) ?: ''), '/') : '';
         if ($baseUrl && strpos($path, $baseUrl) === 0) {
             $path = substr($path, strlen($baseUrl));
         }
