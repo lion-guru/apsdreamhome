@@ -361,7 +361,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                   ),
                 ),
                 child: const Text(
-                  'Create New Mandate',
+                  'Set Up Auto-Pay',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,

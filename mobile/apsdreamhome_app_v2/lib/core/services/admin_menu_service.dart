@@ -57,7 +57,9 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/admin/settings': AdminScreenAlias('/admin/settings', Icons.settings_outlined),
   '/admin/analytics': AdminScreenAlias('/admin/analytics', Icons.analytics_outlined),
   '/admin/marketing': AdminScreenAlias('/admin/marketing', Icons.campaign_rounded),
-  '/admin/bulk-marketing': AdminScreenAlias('/admin/bulk-marketing', Icons.mail_outline),
+  // '/admin/bulk-marketing' alias removed: the mobile page is a
+  // placeholder (no bulk API wired), so it should not surface in the
+  // admin menu. Route still resolves for direct links/bookmarks.
   '/admin/invoices': AdminScreenAlias('/admin/invoices', Icons.receipt_long_outlined),
   '/admin/ledger': AdminScreenAlias('/admin/ledger', Icons.menu_book_outlined),
   '/admin/emi': AdminScreenAlias('/admin/emi', Icons.request_page_outlined),

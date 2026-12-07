@@ -3,6 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/legacy.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
+import '../services/sync_service.dart';
+
+/// Real pending-sync queue depth (was a hardcoded 0 TODO, so the
+/// pending badge could never appear).
+final pendingSyncCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final items = await SyncService().getPendingSyncItems();
+  return items.length;
+});
+
 /// Provider for connectivity status
 final connectivityProvider = StreamProvider<List<ConnectivityResult>>((ref) {
   return Connectivity().onConnectivityChanged;
@@ -123,7 +132,7 @@ class SyncIndicator extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final syncStatus = ref.watch(syncStatusProvider);
-    const pendingCount = 0; // TODO: Get from sync queue
+    final pendingCount = ref.watch(pendingSyncCountProvider).value ?? 0;
 
     if (compact) {
       return _buildCompact(ref);
@@ -157,9 +166,9 @@ class SyncIndicator extends ConsumerWidget {
                 color: Colors.orange.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Text(
-                'pending sync',
-                style: TextStyle(
+              child: Text(
+                '$pendingCount pending sync',
+                style: const TextStyle(
                   color: Colors.orange,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,

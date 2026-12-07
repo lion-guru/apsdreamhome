@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/services/ai_agent_service.dart';
+import '../../../data/repositories/lead_repository.dart';
 import '../../../core/services/ai_employee_agent.dart';
 import '../../../presentation/providers/ai_provider.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -626,6 +628,31 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
   }
 
   Future<void> _executeQuickTask(AIEmployeeTask task) async {
+    // Real leads only: previously two hardcoded sample leads were sent
+    // to the AI employee on every task run.
+    List<Map<String, dynamic>> leadMaps = [];
+    try {
+      final leads = await ref.read(leadRepositoryProvider).getMyLeads();
+      leadMaps = leads
+          .take(10)
+          .map((l) => <String, dynamic>{
+                'id': l.id,
+                'name': l.name,
+                'phone': l.phone,
+                'stage': l.status ?? 'new',
+              })
+          .toList();
+    } catch (_) {
+      leadMaps = [];
+    }
+    if (!mounted) return;
+    if (leadMaps.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No leads available for this task right now')),
+      );
+      return;
+    }
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -643,23 +670,7 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
     try {
       final result = await ref.read(aiProvider.notifier).executeEmployeeTask(
         task: task,
-        data: {
-          // Sample data - in real app, fetch from backend
-          'leads': [
-            {
-              'id': '1',
-              'name': 'Rahul Sharma',
-              'phone': '9876543210',
-              'stage': 'new'
-            },
-            {
-              'id': '2',
-              'name': 'Priya Patel',
-              'phone': '9876543211',
-              'stage': 'contacted'
-            },
-          ],
-        },
+        data: {'leads': leadMaps},
       );
 
       if (!mounted) return;
@@ -740,7 +751,7 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  // TODO: Navigate to review page
+                  context.push('/admin/crm');
                 },
                 child: const Text('Review'),
               ),
