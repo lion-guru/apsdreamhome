@@ -228,7 +228,8 @@ class MobileUserApiController extends BaseController
             foreach ($candidates as $base) {
                 if (!$base) continue;
                 $candidate = realpath($base . '/' . $relName);
-                if ($candidate && is_file($candidate) && strpos($candidate, $base) === 0) {
+                if ($candidate && is_file($candidate) && !is_link($candidate)
+                    && strpos($candidate, rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) === 0) {
                     $fullPath = $candidate;
                     break;
                 }

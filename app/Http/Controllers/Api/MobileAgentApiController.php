@@ -222,11 +222,17 @@ class MobileAgentApiController extends BaseController
             $fileUrl = 'agent_documents/' . $userId . '/' . $safeName;
 
             $tid = (int)$this->tenantId();
-            $stmt = $this->db->prepare(
-                "INSERT INTO documents (tenant_id, user_id, entity_type, type, document_type, url, verification_status, uploaded_on)
-                 VALUES (?, ?, 'agent', ?, ?, ?, 'pending', NOW())"
-            );
-            $stmt->execute([$tid, $userId, $documentType, $documentType, $fileUrl]);
+            try {
+                $stmt = $this->db->prepare(
+                    "INSERT INTO documents (tenant_id, user_id, entity_type, type, document_type, url, verification_status, uploaded_on)
+                     VALUES (?, ?, 'agent', ?, ?, ?, 'pending', NOW())"
+                );
+                $stmt->execute([$tid, $userId, $documentType, $documentType, $fileUrl]);
+            } catch (\Throwable $e) {
+                // No orphaned files on DB failure (file already moved).
+                @unlink($targetFile);
+                throw $e;
+            }
             $newId = (int)$this->db->lastInsertId();
 
             $this->jsonResponse([
@@ -277,7 +283,8 @@ class MobileAgentApiController extends BaseController
             foreach ($candidates as $base) {
                 if (!$base) continue;
                 $candidate = realpath($base . '/' . $relName);
-                if ($candidate && is_file($candidate) && strpos($candidate, $base) === 0) {
+                if ($candidate && is_file($candidate) && !is_link($candidate)
+                    && strpos($candidate, rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) === 0) {
                     $fullPath = $candidate;
                     $baseDir = $base;
                     break;

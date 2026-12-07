@@ -1,0 +1,4 @@
+# Private application storage (uploaded documents etc.).
+# Files here are served only through authenticated download controllers.
+Require all denied
+Deny from all

@@ -1211,9 +1211,9 @@ class EmployeeSelfServiceController extends BaseController
             $userId = (int)($_SESSION['employee_id'] ?? 0);
         }
 
-        $tid = (int)($_SESSION['tenant_id'] ?? 1);
-        $tSql = $tid > 1 ? ' AND tenant_id = ?' : '';
-        $tParams = $tid > 1 ? [$tid] : [];
+        $tid = (int)$this->tenantId();
+        $tSql = ' AND tenant_id = ?';
+        $tParams = [$tid];
 
         if ($this->db) {
             $stmt = $this->db->prepare(
@@ -1305,7 +1305,8 @@ class EmployeeSelfServiceController extends BaseController
             return;
         }
 
-        $uploadDir = rtrim(APS_ROOT, '/') . '/public/uploads/employee_documents/';
+        // Outside webroot; served only via documentDownload().
+        $uploadDir = dirname(__DIR__, 4) . '/storage/app/employee_documents/' . (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['employee_id'] ?? 0) . '/';
         if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0755, true)) {
             $_SESSION['error'] = 'Could not create upload directory';
             $this->redirect(BASE_URL . '/employee/self-service/documents/upload');
@@ -1314,7 +1315,7 @@ class EmployeeSelfServiceController extends BaseController
 
         $employeeId = (int)($_SESSION['employee_id'] ?? 0);
         $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $employeeId);
-        $tid = (int)($_SESSION['tenant_id'] ?? 1);
+        $tid = (int)$this->tenantId();
         $fileName = 'emp_' . $employeeId . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
         $dest = $uploadDir . $fileName;
         $expiry = !empty($_POST['expiry_date']) ? $_POST['expiry_date'] : null;
@@ -1351,7 +1352,7 @@ class EmployeeSelfServiceController extends BaseController
                 'expiry_date'        => $expiry,
                 'issued_by'          => substr((string)($_POST['issuing_authority'] ?? ''), 0, 200) ?: null,
                 'verification_status' => 'pending',
-                'url'                => '/uploads/employee_documents/' . $fileName,
+                'url'                => 'employee_documents/' . (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['employee_id'] ?? 0) . '/' . $fileName,
                 'is_kyc'             => !empty($_POST['is_confidential']) ? 1 : 0,
             ]);
             $_SESSION['success'] = 'Document uploaded successfully';
@@ -1425,6 +1426,81 @@ class EmployeeSelfServiceController extends BaseController
     // DOCUMENT DETAIL & DOWNLOAD
     // ──────────────────────────────────────────────
 
+    /**
+     * Self-service uploads land in the legacy `documents` table, while
+     * detail/download historically read only the vault
+     * (employee_documents) — so self-uploaded docs listed fine but
+     * their detail/download always 404'd. This fallback resolves a
+     * documents-table row owned by the session user into the shape the
+     * detail view/download expect. Returns null when not found/not owned.
+     */
+    private function findSelfServiceDocument(int $id, int $userId, int $tid): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM documents WHERE id = ? AND user_id = ? AND tenant_id = ?"
+        );
+        $stmt->execute([$id, $userId, $tid]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!$row) {
+            return null;
+        }
+        $resolved = $this->resolveEmployeeDocPath($userId, (string)($row['url'] ?? ''));
+        $ext = strtolower(pathinfo($resolved ?? '', PATHINFO_EXTENSION));
+        $mimeMap = [
+            'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png',
+            'gif' => 'image/gif', 'webp' => 'image/webp', 'pdf' => 'application/pdf',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ];
+        return [
+            'id' => (int)$row['id'],
+            'employee_id' => $userId,
+            'document_name' => ($row['type'] ?? '') !== '' ? $row['type'] : (($row['document_type'] ?? '') !== '' ? $row['document_type'] : 'Document'),
+            'category_name' => 'Self-Service',
+            'document_type' => $row['document_type'] ?? '',
+            'document_number' => $row['document_number'] ?? null,
+            'document_number_ref' => $row['document_number'] ?? null,
+            'verification_status' => $row['verification_status'] ?? 'pending',
+            'issue_date' => $row['issue_date'] ?? null,
+            'expiry_date' => $row['expiry_date'] ?? null,
+            'issuing_authority' => $row['issued_by'] ?? null,
+            'file_path' => $resolved ? basename($resolved) : '',
+            'mime_type' => $mimeMap[$ext] ?? 'application/octet-stream',
+            'file_size' => $resolved ? filesize($resolved) : 0,
+            '_source' => 'documents',
+            '_resolved_path' => $resolved,
+        ];
+    }
+
+    /**
+     * Resolve a stored employee-document filename/URL to a real file:
+     * storage/app first (new uploads), legacy public/uploads fallback.
+     * Contained to the owner's directory either way.
+     */
+    private function resolveEmployeeDocPath(int $userId, string $stored): ?string
+    {
+        $relName = basename($stored);
+        if ($relName === '' || $relName === '.' || $relName === '..') {
+            return null;
+        }
+        // Per-owner dirs only — the flat shared legacy dir is NOT a
+        // candidate (basename collisions across employees would serve
+        // another user's file). Separator-aware containment + no links.
+        $candidates = [
+            realpath(dirname(__DIR__, 4) . '/storage/app/employee_documents/' . $userId),
+            realpath(APS_ROOT . '/public/uploads/employee_documents/' . $userId),
+        ];
+        foreach ($candidates as $base) {
+            if (!$base) continue;
+            $candidate = realpath($base . '/' . $relName);
+            if ($candidate && is_file($candidate) && !is_link($candidate)
+                && strpos($candidate, rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) === 0) {
+                return $candidate;
+            }
+        }
+        return null;
+    }
+
     public function documentDetail($id)
     {
         $this->requireEmployeeLogin();
@@ -1433,23 +1509,34 @@ class EmployeeSelfServiceController extends BaseController
         $docVaultService = new \App\Services\DocumentVaultService();
         $document = $docVaultService->getDocument($id);
 
-        if (!$document || $document["employee_id"] != $employeeId) {
-            $_SESSION["error"] = "Document not found";
-            $this->redirect(BASE_URL . "/employee/self-service/documents");
+        $isVaultDoc = $document && $document["employee_id"] == $employeeId;
+        if (!$isVaultDoc) {
+            // Self-service uploads live in the legacy documents table —
+            // without this fallback every self-uploaded doc's detail
+            // page 404'd ("Document not found").
+            $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $employeeId);
+            $document = $this->findSelfServiceDocument((int)$id, $userId, (int)$this->tenantId());
+            if (!$document) {
+                $_SESSION["error"] = "Document not found";
+                $this->redirect(BASE_URL . "/employee/self-service/documents");
+            }
         }
 
-        $verificationHistory = $this->db->fetchAll("
-            SELECT dv.*, u.name as verifier_name 
+        // Verification log is keyed to vault document ids — never show
+        // another document's history for legacy self-service rows.
+        $verificationHistory = $isVaultDoc ? $this->db->fetchAll("
+            SELECT dv.*, u.name as verifier_name
             FROM document_verification_log dv
             LEFT JOIN users u ON dv.verified_by = u.id
             WHERE dv.document_id = ? AND dv.tenant_id = ?
             ORDER BY dv.verified_at DESC
-        ", [$id, $this->tenantId()]);
+        ", [$id, $this->tenantId()]) : [];
 
         return $this->render("employee/self_service/document_detail", [
             "page_title" => "Document: " . $document["document_name"],
             "document" => $document,
             "verificationHistory" => $verificationHistory,
+            "isVaultDoc" => $isVaultDoc,
         ]);
     }
 
@@ -1458,24 +1545,25 @@ class EmployeeSelfServiceController extends BaseController
         $this->requireEmployeeLogin();
         $employeeId = $_SESSION["employee_id"];
 
-        $docVaultService = new \App\Services\DocumentVaultService();
-        $document = $docVaultService->getDocument($id);
-
-        if (!$document || $document["employee_id"] != $employeeId) {
-            $_SESSION["error"] = "Document not found";
+        // Single safe path via the scoped fallback helper. The former
+        // vault branch served PUBLIC_PATH.file_path with DB-provided
+        // mime/size/filename and no containment — it was dead code
+        // today (vault getDocument reads the documents table, which
+        // has no employee_id column) but a traversal/header-injection
+        // trap if rewired. Removed entirely.
+        $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $employeeId);
+        $fallback = $this->findSelfServiceDocument((int)$id, $userId, (int)$this->tenantId());
+        if (!$fallback || empty($fallback['_resolved_path'])) {
+            $_SESSION["error"] = !$fallback ? "Document not found" : "File not found";
             $this->redirect(BASE_URL . "/employee/self-service/documents");
         }
-
-        if (!empty($document["file_path"]) && file_exists(PUBLIC_PATH . "/" . $document["file_path"])) {
-            header("Content-Type: " . $document["mime_type"]);
-            header("Content-Disposition: attachment; filename=\"" . basename($document["file_path"]) . "\"");
-            header("Content-Length: " . $document["file_size"]);
-            readfile(PUBLIC_PATH . "/" . $document["file_path"]);
-            exit;
-        } else {
-            $_SESSION["error"] = "File not found";
-            $this->redirect(BASE_URL . "/employee/self-service/documents");
-        }
+        $downloadName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($fallback['_resolved_path']));
+        header("Content-Type: " . $fallback["mime_type"]);
+        header("Content-Disposition: attachment; filename=\"" . $downloadName . "\"");
+        header("Content-Length: " . filesize($fallback['_resolved_path']));
+        header("X-Content-Type-Options: nosniff");
+        readfile($fallback['_resolved_path']);
+        exit;
     }
 
     // ──────────────────────────────────────────────
