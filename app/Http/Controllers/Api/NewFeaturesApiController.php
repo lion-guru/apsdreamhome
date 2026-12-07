@@ -600,9 +600,10 @@ class NewFeaturesApiController extends BaseController
 
     public function calculateEmi()
     {
-        $principal = (float)($_POST['principal'] ?? $_GET['principal'] ?? 0);
-        $rate = (float)($_POST['rate'] ?? $_GET['rate'] ?? 0);
-        $years = (int)($_POST['years'] ?? $_GET['years'] ?? 0);
+        $json = $this->getJsonInput();
+        $principal = (float)($_POST['principal'] ?? $_GET['principal'] ?? $json['principal'] ?? 0);
+        $rate = (float)($_POST['rate'] ?? $_GET['rate'] ?? $json['rate'] ?? 0);
+        $years = (int)($_POST['years'] ?? $_GET['years'] ?? $json['years'] ?? 0);
         
         $emiService = new \App\Services\Finance\EMICalculatorService();
         $result = $emiService->calculateEMI($principal, $rate, $years);

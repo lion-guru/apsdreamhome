@@ -85,15 +85,37 @@ class EMICalculatorService
      */
     public function calculateEMI(float $principal, float $annualRate, int $years, ?int $userId = null, ?int $propertyId = null): array
     {
-        $months = $years * 12;
+        $months = max(0, $years * 12);
         $monthlyRate = ($annualRate / 12) / 100;
-        
-        // EMI Formula: P × r × (1 + r)^n / ((1 + r)^n - 1)
-        $emi = $principal * $monthlyRate * pow(1 + $monthlyRate, $months) / (pow(1 + $monthlyRate, $months) - 1);
-        
+
+        if ($principal <= 0 || $months <= 0) {
+            // Zero principal/tenure (e.g. empty API input) previously
+            // divided by ((1+0)^0 - 1) = 0 and fatalled. Return zeros.
+            $result = [
+                'principal' => max(0.0, $principal),
+                'interest_rate' => $annualRate,
+                'tenure_years' => max(0, $years),
+                'tenure_months' => $months,
+                'emi_amount' => 0.0,
+                'total_interest' => 0.0,
+                'total_payment' => 0.0,
+                'interest_component' => 0.0
+            ];
+            if ($userId) {
+                $this->saveCalculation($userId, $propertyId, $result);
+            }
+            return $result;
+        }
+
+        // EMI Formula: P × r × (1 + r)^n / ((1 + r)^n - 1); at r=0 it
+        // degenerates to interest-free principal/months.
+        $emi = $monthlyRate == 0.0
+            ? $principal / $months
+            : $principal * $monthlyRate * pow(1 + $monthlyRate, $months) / (pow(1 + $monthlyRate, $months) - 1);
+
         $totalPayment = $emi * $months;
         $totalInterest = $totalPayment - $principal;
-        
+
         $result = [
             'principal' => $principal,
             'interest_rate' => $annualRate,
@@ -102,7 +124,7 @@ class EMICalculatorService
             'emi_amount' => round($emi, 2),
             'total_interest' => round($totalInterest, 2),
             'total_payment' => round($totalPayment, 2),
-            'interest_component' => round(($totalInterest / $totalPayment) * 100, 2)
+            'interest_component' => $totalPayment > 0 ? round(($totalInterest / $totalPayment) * 100, 2) : 0.0
         ];
         
         // Save calculation
@@ -118,9 +140,14 @@ class EMICalculatorService
      */
     public function getEMISchedule(float $principal, float $annualRate, int $years): array
     {
-        $months = $years * 12;
+        $months = max(0, $years * 12);
+        if ($principal <= 0 || $months <= 0) {
+            return [];
+        }
         $monthlyRate = ($annualRate / 12) / 100;
-        $emi = $principal * $monthlyRate * pow(1 + $monthlyRate, $months) / (pow(1 + $monthlyRate, $months) - 1);
+        $emi = $monthlyRate == 0.0
+            ? $principal / $months
+            : $principal * $monthlyRate * pow(1 + $monthlyRate, $months) / (pow(1 + $monthlyRate, $months) - 1);
         
         $schedule = [];
         $balance = $principal;
