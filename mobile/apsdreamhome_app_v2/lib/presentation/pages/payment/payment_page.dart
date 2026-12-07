@@ -554,14 +554,17 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
             onPressed: () {
               final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(context);
+              // Nothing is recorded by this dialog — say so plainly
+              // instead of implying confirmation.
               messenger.showSnackBar(
                 const SnackBar(
-                  content: Text('Please complete the cash payment at the office'),
+                  content: Text(
+                      'No payment has been recorded yet. Please complete the cash payment at our office — your booking status updates after verification.'),
+                  duration: Duration(seconds: 5),
                 ),
               );
-              context.go('/my-bookings');
             },
-            child: const Text('Confirm'),
+            child: const Text('Understood'),
           ),
         ],
       ),

@@ -267,43 +267,21 @@ class MlmRepository {
     };
   }
 
-  /// Get rank progress
+  /// Get rank progress. On failure/offline returns an empty map —
+  /// previously an invented 'Associate' rank with zeroed progress was
+  /// returned, asserting a rank the user may not hold. Consumers parse
+  /// leniently (missing keys → neutral defaults).
   Future<Map<String, dynamic>> getRankProgress() async {
     if (await _apiService.isConnected()) {
       try {
         final response = await _apiService.get('/mlm/rank-progress');
-        return response['data'] as Map<String, dynamic>;
-      } catch (e) {
-        return {
-          'current_rank': 'Associate',
-          'total_sales': 0.0,
-          'total_commission': 0.0,
-          'direct_count': 0,
-          'next_rank': null,
-          'sales_progress_pct': 0.0,
-          'commission_progress_pct': 0.0,
-          'directs_progress_pct': 0.0,
-          'overall_progress_pct': 0.0,
-          'sales_remaining': 0.0,
-          'commission_remaining': 0.0,
-          'directs_remaining': 0,
-        };
+        final data = response['data'];
+        return data is Map<String, dynamic> ? data : {};
+      } catch (_) {
+        return {};
       }
     }
-    return {
-      'current_rank': 'Associate',
-      'total_sales': 0.0,
-      'total_commission': 0.0,
-      'direct_count': 0,
-      'next_rank': null,
-      'sales_progress_pct': 0.0,
-      'commission_progress_pct': 0.0,
-      'directs_progress_pct': 0.0,
-      'overall_progress_pct': 0.0,
-      'sales_remaining': 0.0,
-      'commission_remaining': 0.0,
-      'directs_remaining': 0,
-    };
+    return {};
   }
 }
 

@@ -71,51 +71,47 @@ class CommissionModel {
   }) : userId = userId ?? associateId ?? '';
 
   factory CommissionModel.fromJson(Map<String, dynamic> json) {
+    // Lenient parsing throughout: MySQL decimals/ints arrive as Strings
+    // and ids may be ints — force-casts here crashed MLM screens.
     return CommissionModel(
-      id: json['id'] as String,
-      userId: json['userId'] as String? ?? json['associateId'] as String?,
-      userName: json['userName'] as String? ?? json['associateName'] as String?,
-      associateId: json['associateId'] as String?,
-      associateName: json['associateName'] as String?,
-      associateRank: json['associateRank'] as String?,
-      type: json['type'] as String? ??
-          json['commissionType'] as String? ??
+      id: '${json['id'] ?? ''}',
+      userId: json['userId']?.toString() ?? json['associateId']?.toString(),
+      userName: json['userName']?.toString() ?? json['associateName']?.toString(),
+      associateId: json['associateId']?.toString(),
+      associateName: json['associateName']?.toString(),
+      associateRank: json['associateRank']?.toString(),
+      type: json['type']?.toString() ??
+          json['commissionType']?.toString() ??
           'direct',
-      amount: (json['amount'] as num? ?? json['commissionAmount'] as num?)
-              ?.toDouble() ??
+      amount: double.tryParse('${json['amount'] ?? ''}') ??
+          double.tryParse('${json['commissionAmount'] ?? ''}') ??
           0.0,
-      commissionAmount: (json['commissionAmount'] as num?)?.toDouble(),
-      percentage: (json['percentage'] as num).toDouble(),
-      sourceUserId: json['sourceUserId'] as String?,
-      sourceUserName: json['sourceUserName'] as String?,
-      leadId: json['leadId'] as String?,
-      propertyId: json['propertyId'] as String?,
-      plotId: json['plotId'] as String?,
-      plotNumber: json['plotNumber'] as String?,
-      colonyName: json['colonyName'] as String?,
-      customerName: json['customerName'] as String?,
-      bookingId: json['bookingId'] as String?,
-      saleAmount: (json['saleAmount'] as num?)?.toDouble(),
-      saleDate: json['saleDate'] != null
-          ? DateTime.parse(json['saleDate'] as String)
-          : null,
-      commissionType: json['commissionType'] as String?,
-      sellerId: json['sellerId'] as String?,
-      sellerName: json['sellerName'] as String?,
-      sellerRank: json['sellerRank'] as String?,
-      relationship: json['relationship'] as String?,
-      status: json['status'] as String,
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'] as String)
-          : null,
-      paidAt: json['paidAt'] != null
-          ? DateTime.parse(json['paidAt'] as String)
-          : null,
-      description: json['description'] as String?,
-      level: json['level'] as int?,
+      commissionAmount: double.tryParse('${json['commissionAmount'] ?? ''}'),
+      percentage: double.tryParse('${json['percentage'] ?? ''}') ?? 0,
+      sourceUserId: json['sourceUserId']?.toString(),
+      sourceUserName: json['sourceUserName']?.toString(),
+      leadId: json['leadId']?.toString(),
+      propertyId: json['propertyId']?.toString(),
+      plotId: json['plotId']?.toString(),
+      plotNumber: json['plotNumber']?.toString(),
+      colonyName: json['colonyName']?.toString(),
+      customerName: json['customerName']?.toString(),
+      bookingId: json['bookingId']?.toString(),
+      saleAmount: double.tryParse('${json['saleAmount'] ?? ''}'),
+      saleDate: DateTime.tryParse('${json['saleDate'] ?? ''}'),
+      commissionType: json['commissionType']?.toString(),
+      sellerId: json['sellerId']?.toString(),
+      sellerName: json['sellerName']?.toString(),
+      sellerRank: json['sellerRank']?.toString(),
+      relationship: json['relationship']?.toString(),
+      status: json['status']?.toString() ?? 'unknown',
+      createdAt: DateTime.tryParse('${json['createdAt'] ?? ''}'),
+      paidAt: DateTime.tryParse('${json['paidAt'] ?? ''}'),
+      description: json['description']?.toString(),
+      level: int.tryParse('${json['level'] ?? ''}'),
       maxDistributedPercentage:
-          (json['maxDistributedPercentage'] as num?)?.toDouble(),
-      calculationBreakdown: json['calculationBreakdown'] as String?,
+          double.tryParse('${json['maxDistributedPercentage'] ?? ''}'),
+      calculationBreakdown: json['calculationBreakdown']?.toString(),
     );
   }
 
@@ -263,30 +259,30 @@ class CommissionSummary {
 
   factory CommissionSummary.fromJson(Map<String, dynamic> json) {
     return CommissionSummary(
-      associateId: json['associateId'] as String?,
-      totalEarned: (json['totalEarned'] as num).toDouble(),
-      totalPaid: (json['totalPaid'] as num).toDouble(),
-      totalPending: (json['totalPending'] as num).toDouble(),
-      totalHold: (json['totalHold'] as num).toDouble(),
-      count: json['count'] as int,
-      totalSales: json['totalSales'] as int? ?? 0,
-      directSales: json['directSales'] as int? ?? 0,
-      indirectSales: json['indirectSales'] as int? ?? 0,
-      byType:
-          (json['byType'] as Map<String, dynamic>?)?.cast<String, num>().map(
-                    (k, v) => MapEntry(k, v.toDouble()),
-                  ) ??
-              {},
-      byLevel:
-          (json['byLevel'] as Map<String, dynamic>?)?.cast<String, num>().map(
-                    (k, v) => MapEntry(k, v.toDouble()),
-                  ) ??
-              {},
-      byMonth:
-          (json['byMonth'] as Map<String, dynamic>?)?.cast<String, num>().map(
-                    (k, v) => MapEntry(k, v.toDouble()),
-                  ) ??
-              {},
+      associateId: json['associateId']?.toString(),
+      totalEarned: double.tryParse('${json['totalEarned'] ?? ''}') ?? 0,
+      totalPaid: double.tryParse('${json['totalPaid'] ?? ''}') ?? 0,
+      totalPending: double.tryParse('${json['totalPending'] ?? ''}') ?? 0,
+      totalHold: double.tryParse('${json['totalHold'] ?? ''}') ?? 0,
+      count: int.tryParse('${json['count'] ?? ''}') ?? 0,
+      totalSales: int.tryParse('${json['totalSales'] ?? ''}') ?? 0,
+      directSales: int.tryParse('${json['directSales'] ?? ''}') ?? 0,
+      indirectSales: int.tryParse('${json['indirectSales'] ?? ''}') ?? 0,
+      byType: json['byType'] is Map
+          ? (json['byType'] as Map).map(
+              (k, v) => MapEntry(k.toString(), double.tryParse('$v') ?? 0),
+            )
+          : {},
+      byLevel: json['byLevel'] is Map
+          ? (json['byLevel'] as Map).map(
+              (k, v) => MapEntry(k.toString(), double.tryParse('$v') ?? 0),
+            )
+          : {},
+      byMonth: json['byMonth'] is Map
+          ? (json['byMonth'] as Map).map(
+              (k, v) => MapEntry(k.toString(), double.tryParse('$v') ?? 0),
+            )
+          : {},
     );
   }
 

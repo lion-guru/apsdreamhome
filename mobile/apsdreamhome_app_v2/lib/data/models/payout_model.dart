@@ -41,32 +41,28 @@ class PayoutModel {
   });
 
   factory PayoutModel.fromJson(Map<String, dynamic> json) {
+    // Lenient parsing: ids may be ints, amounts/decimals Strings.
     return PayoutModel(
-      id: json['id'] as String,
-      userId: json['userId'] as String? ?? json['associateId'] as String? ?? '',
-      userName: json['userName'] as String? ?? json['associateName'] as String?,
-      amount: (json['amount'] as num).toDouble(),
-      status: json['status'] as String,
-      paymentMethod: json['paymentMethod'] as String?,
-      transactionId: json['transactionId'] as String?,
-      requestedAt: json['requestedAt'] != null
-          ? DateTime.parse(json['requestedAt'] as String)
-          : json['createdAt'] != null
-              ? DateTime.parse(json['createdAt'] as String)
-              : null,
-      processedAt: json['processedAt'] != null
-          ? DateTime.parse(json['processedAt'] as String)
+      id: '${json['id'] ?? ''}',
+      userId: json['userId']?.toString() ?? json['associateId']?.toString() ?? '',
+      userName: json['userName']?.toString() ?? json['associateName']?.toString(),
+      amount: double.tryParse('${json['amount'] ?? ''}') ?? 0,
+      status: json['status']?.toString() ?? 'unknown',
+      paymentMethod: json['paymentMethod']?.toString(),
+      transactionId: json['transactionId']?.toString(),
+      requestedAt: DateTime.tryParse('${json['requestedAt'] ?? ''}') ??
+          DateTime.tryParse('${json['createdAt'] ?? ''}'),
+      processedAt: DateTime.tryParse('${json['processedAt'] ?? ''}'),
+      completedAt: DateTime.tryParse('${json['completedAt'] ?? ''}'),
+      remarks: json['remarks']?.toString(),
+      commissionIds: json['commissionIds'] is List
+          ? (json['commissionIds'] as List).map((e) => e.toString()).toList()
           : null,
-      completedAt: json['completedAt'] != null
-          ? DateTime.parse(json['completedAt'] as String)
-          : null,
-      remarks: json['remarks'] as String?,
-      commissionIds: (json['commissionIds'] as List<dynamic>?)?.cast<String>(),
-      requestedVia: json['requestedVia'] as String?,
-      bankAccountNumber: json['bankAccountNumber'] as String?,
-      bankIfscCode: json['bankIfscCode'] as String?,
-      bankName: json['bankName'] as String?,
-      upiId: json['upiId'] as String?,
+      requestedVia: json['requestedVia']?.toString(),
+      bankAccountNumber: json['bankAccountNumber']?.toString(),
+      bankIfscCode: json['bankIfscCode']?.toString(),
+      bankName: json['bankName']?.toString(),
+      upiId: json['upiId']?.toString(),
     );
   }
 

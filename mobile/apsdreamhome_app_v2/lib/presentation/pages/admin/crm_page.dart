@@ -127,7 +127,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
       final leads = (res['leads'] as List?)
           ?.map((j) => CRMLead.fromJson(j as Map<String, dynamic>))
           .toList() ?? [];
-      final total = res['total'] as int? ?? 0;
+      final total = int.tryParse('${res['total'] ?? ''}') ?? 0;
       setState(() {
         _leadsList = append ? [..._leadsList, ...leads] : leads;
         _hasMore = _leadsList.length < total;

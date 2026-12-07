@@ -463,15 +463,12 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
   }
 }
 
-// Provider for offline-aware EMI fetching
+// Provider for offline-aware EMI fetching. Errors propagate to the
+// page's error widget — previously they returned empty, which rendered
+// the "All Clear! No upcoming or overdue EMIs" state on load failure,
+// hiding real dues.
 final _associateEmisProvider = FutureProvider<OfflineEmiResult>((ref) async {
-  try {
-    final api = ApiService();
-    AppConstants.initBaseUrl();
-    final result = await api.getAssociateEmiTrackerOffline();
-    return result;
-  } catch (_) {
-    // Return empty result on error
-    return OfflineEmiResult(emis: [], fromCache: false);
-  }
+  final api = ApiService();
+  AppConstants.initBaseUrl();
+  return await api.getAssociateEmiTrackerOffline();
 });

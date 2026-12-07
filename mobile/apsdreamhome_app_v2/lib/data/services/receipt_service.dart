@@ -780,7 +780,7 @@ class ReceiptService {
                 _buildTableCell((detail['date'] as String?) ?? ''),
                 _buildTableCell((detail['description'] as String?) ?? ''),
                 _buildTableCell(
-                  _formatPrice(((detail['amount'] ?? 0) as num).toDouble()),
+                  _formatPrice(double.tryParse('${detail['amount'] ?? ''}') ?? 0),
                   alignRight: true,
                 ),
               ],

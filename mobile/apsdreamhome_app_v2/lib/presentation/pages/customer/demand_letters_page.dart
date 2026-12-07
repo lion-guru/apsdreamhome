@@ -6,15 +6,13 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 final _demandLettersProvider = FutureProvider<List<dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    return await api.getDemandLetters();
-  } catch (_) {
-    return [];
-  }
+  // Errors propagate to the page error branch (no fake empty list).
+  return await api.getDemandLetters();
 });
 
 class DemandLettersPage extends ConsumerWidget {
@@ -54,10 +52,10 @@ class DemandLettersPage extends ConsumerWidget {
     final letter = d['letter_number']?.toString() ?? 'DL-$id';
     final booking = d['booking_number']?.toString() ?? '';
     final colony = d['colony_name']?.toString() ?? '';
-    final amount = (d['amount'] as num?)?.toDouble() ?? 0;
+    final amount = parseDouble(d['amount']);
     final status = d['status']?.toString() ?? 'drafted';
     final due = d['due_date']?.toString() ?? '';
-    final overdue = (d['overdue_days_calc'] as num?)?.toInt() ?? 0;
+    final overdue = parseInt(d['overdue_days_calc']);
     final map = {'paid': Colors.green, 'sent': Colors.blue, 'overdue': Colors.red, 'drafted': Colors.grey, 'viewed': Colors.teal};
     final color = map[status] ?? Colors.grey;
     final overdueLabel = status != 'paid' && overdue > 0 ? '$overdue d overdue' : (status != 'paid' && overdue == 0 ? 'Due today' : '');

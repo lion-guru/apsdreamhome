@@ -43,7 +43,7 @@ class PayoutBatchDetailPage extends ConsumerWidget {
     final entries = (data['entries'] as List<dynamic>? ?? data['items'] as List<dynamic>? ?? []);
     final name = batch['batch_name']?.toString() ?? 'Batch $batchId';
     final status = batch['status']?.toString() ?? '-';
-    final total = (batch['total_amount'] as num?)?.toDouble() ?? 0;
+    final total = double.tryParse('${batch['total_amount'] ?? ''}') ?? 0;
     final canExport = status == 'approved' || status == 'processing' || status == 'completed';
 
     return RefreshIndicator(
@@ -105,7 +105,7 @@ class PayoutBatchDetailPage extends ConsumerWidget {
 
   Widget _entryCard(Map<String, dynamic> e) {
     final name = e['beneficiary_name']?.toString() ?? e['user_name']?.toString() ?? 'Beneficiary ${e['beneficiary_user_id'] ?? ''}';
-    final net = (e['net_amount'] as num?)?.toDouble() ?? 0;
+    final net = double.tryParse('${e['net_amount'] ?? ''}') ?? 0;
     final st = e['status']?.toString() ?? 'pending';
     final utr = e['utr_number']?.toString() ?? e['payment_reference']?.toString() ?? '';
     return GlassCard(

@@ -469,7 +469,7 @@ class MLMDashboardPage extends ConsumerWidget {
 
   double _calculateRankProgress(User user, Map<String, dynamic>? rankData) {
     if (rankData != null) {
-      final overallProgress = (rankData['overall_progress_pct'] as num?)?.toDouble();
+      final overallProgress = double.tryParse('${rankData['overall_progress_pct'] ?? ''}');
       if (overallProgress != null) {
         return (overallProgress / 100).clamp(0.0, 1.0);
       }

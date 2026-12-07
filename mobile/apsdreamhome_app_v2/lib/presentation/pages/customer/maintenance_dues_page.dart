@@ -6,20 +6,14 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 final maintenanceDuesProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    final res = await api.get('/api/v2/mobile/maintenance-dues');
-    return res;
-  } catch (e) {
-    debugPrint('Error loading maintenance dues: $e');
-  }
-  return {
-    'summary': {'total_pending': 0.0, 'total_paid': 0.0, 'bills_count': 0},
-    'dues': []
-  };
+  // Errors propagate to the page error branch — previously a zero
+  // summary was fabricated on failure, showing ₹0 pending dues.
+  return await api.get('/api/v2/mobile/maintenance-dues');
 });
 
 class MaintenanceDuesPage extends ConsumerStatefulWidget {
@@ -88,8 +82,8 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
   Widget _buildContent(BuildContext context, Map<String, dynamic> data) {
     final summary = (data['summary'] as Map<String, dynamic>?) ?? {};
     final dues = (data['dues'] as List<dynamic>?) ?? [];
-    final totalPending = (summary['total_pending'] as num?)?.toDouble() ?? 0.0;
-    final totalPaid = (summary['total_paid'] as num?)?.toDouble() ?? 0.0;
+    final totalPending = parseDouble(summary['total_pending']);
+    final totalPaid = parseDouble(summary['total_paid']);
 
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(maintenanceDuesProvider),
@@ -189,7 +183,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
               final item = dueItem as Map<String, dynamic>;
               final status = (item['status'] ?? 'pending').toString().toLowerCase();
               final isPaid = status == 'paid';
-              final amount = (item['amount_due'] as num?)?.toDouble() ?? 0.0;
+              final amount = parseDouble(item['amount_due']);
               final billMonth = item['bill_month']?.toString() ?? item['month_year']?.toString() ?? '-';
               final colony = item['colony_name']?.toString() ?? 'Township';
               final plotNo = item['plot_number']?.toString() ?? '-';
@@ -293,7 +287,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                             OutlinedButton.icon(
                               onPressed: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Payment receipt sent to your registered email.')),
+                                  const SnackBar(content: Text('Your payment receipt is available in Payment History after verification by our accounts team.')),
                                 );
                               },
                               icon: const Icon(Icons.receipt, size: 16),

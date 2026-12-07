@@ -654,11 +654,11 @@ class AssociateDashboardPage extends ConsumerWidget {
     final currentRank = rankData['current_rank'] as String? ?? 'Associate';
     final nextRank = rankData['next_rank'] as String?;
     final overallProgress =
-        (rankData['overall_progress_pct'] as num?)?.toDouble() ?? 0.0;
+        double.tryParse('${rankData['overall_progress_pct'] ?? ''}') ?? 0.0;
     final salesRemaining =
-        (rankData['sales_remaining'] as num?)?.toDouble() ?? 0.0;
+        double.tryParse('${rankData['sales_remaining'] ?? ''}') ?? 0.0;
     final commissionRemaining =
-        (rankData['commission_remaining'] as num?)?.toDouble() ?? 0.0;
+        double.tryParse('${rankData['commission_remaining'] ?? ''}') ?? 0.0;
     final directsRemaining = (rankData['directs_remaining'] as int?) ?? 0;
 
     if (nextRank == null || overallProgress >= 100) {

@@ -9,19 +9,13 @@ import '../../widgets/glass_card.dart';
 final agentCollectionsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    final res = await api.get('/api/v2/mobile/agent/collections');
-    if (res['success'] == true) {
-      return res['data'] as Map<String, dynamic>;
-    }
-  } catch (e) {
-    debugPrint('Error loading agent collections: $e');
+  final res = await api.get('/api/v2/mobile/agent/collections');
+  if (res['success'] == true && res['data'] is Map<String, dynamic>) {
+    return res['data'] as Map<String, dynamic>;
   }
-  return {
-    'today_collected': 0.0,
-    'pending_verification_count': 0,
-    'recent_collections': []
-  };
+  // No fabricated zero summary on failure (previously rendered ₹0 +
+  // 'no collections today' when the load actually failed).
+  throw Exception((res['error'] ?? res['message'] ?? 'Could not load collections.').toString());
 });
 
 class AgentCollectionPage extends ConsumerStatefulWidget {
@@ -130,16 +124,22 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                           'remarks': remarksCtrl.text.trim(),
                         });
                         if (!context.mounted) return;
-                        final msg = ((res as Map<String, dynamic>?)?['message'] ?? 'Collection logged successfully!').toString();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(msg)),
-                        );
-                        ref.invalidate(agentCollectionsProvider);
+                        if ((res as Map<String, dynamic>?)?['success'] == true) {
+                          final msg = (res['message'] ?? 'Collection logged successfully!').toString();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(msg)),
+                          );
+                          ref.invalidate(agentCollectionsProvider);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? 'Collection was rejected by the server').toString())),
+                          );
+                        }
                       } catch (e) {
                         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
                       }
                     },
-                    child: const Text('Log Collection & Issue Receipt', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: const Text('Log Collection', style: TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 )
               ],
@@ -184,7 +184,7 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
   }
 
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
-    final today = (data['today_collected'] as num?)?.toDouble() ?? 0.0;
+    final today = double.tryParse('${data['today_collected'] ?? ''}') ?? 0.0;
     final pendingCount = data['pending_verification_count'] ?? 0;
     final collections = (data['recent_collections'] as List<dynamic>?) ?? [];
 
@@ -264,7 +264,7 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text('₹${(c['amount'] as num?)?.toDouble().toStringAsFixed(0) ?? '0'}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Color(0xFF0B194C))),
+                        Text('₹${(double.tryParse('${c['amount'] ?? ''}') ?? 0).toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Color(0xFF0B194C))),
                         const SizedBox(height: 4),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

@@ -14,6 +14,7 @@ class PaymentHistoryPage extends ConsumerStatefulWidget {
 
 class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
   bool _isLoading = true;
+  String? _loadError;
   List<Map<String, dynamic>> _payments = [];
   Map<String, dynamic> _stats = {};
 
@@ -24,7 +25,10 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
   }
 
   Future<void> _loadPayments() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
     try {
       final api = ref.read(apiServiceProvider);
       final response = await api.get('user/payment-history');
@@ -46,7 +50,14 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _isLoading = false);
+      // Honest error state instead of silently rendering "No payments
+      // yet" (which disguised load failures as an all-clear).
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _loadError = 'Could not load payment history. Pull to retry.';
+        });
+      }
     }
   }
 
@@ -70,7 +81,23 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
           ? const Center(
               child: CircularProgressIndicator(color: AppTheme.primaryColor),
             )
-          : RefreshIndicator(
+          : (_loadError != null && _payments.isEmpty)
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.error_outline, size: 48, color: Colors.grey.shade400),
+                        const SizedBox(height: 12),
+                        Text(_loadError!, textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        ElevatedButton(onPressed: _loadPayments, child: const Text('Retry')),
+                      ],
+                    ),
+                  ),
+                )
+              : RefreshIndicator(
               onRefresh: _loadPayments,
               color: AppTheme.primaryColor,
               child: CustomScrollView(

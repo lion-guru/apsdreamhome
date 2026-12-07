@@ -248,7 +248,8 @@ class CRMService {
       return (data is Map<String, dynamic>) ? data : res;
     } catch (e, st) {
       AppLogger.error('CRM finance overview error', e, st);
-      return {};
+      // Propagate: returning {} rendered ₹0 finance cards as if real.
+      rethrow;
     }
   }
 }

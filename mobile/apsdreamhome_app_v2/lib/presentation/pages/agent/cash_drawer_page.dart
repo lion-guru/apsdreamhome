@@ -81,9 +81,14 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
       });
 
       if (mounted) {
-        final msg = ((res as Map<String, dynamic>?)?['message'] ?? 'Day closing recorded!').toString();
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-        ref.invalidate(cashDrawerProvider);
+        if ((res as Map<String, dynamic>?)?['success'] == true) {
+          final msg = (res['message'] ?? 'Day closing recorded!').toString();
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+          ref.invalidate(cashDrawerProvider);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? 'Day closing was rejected by the server').toString())));
+        }
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -115,9 +120,9 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
         error: (err, _) => Center(child: Text('Error: $err')),
         data: (data) {
           final isClosed = data['is_closed'] == true;
-          final systemClosing = (data['system_closing'] as num?)?.toDouble() ?? 5000.0;
-          final openingCash = (data['opening_cash'] as num?)?.toDouble() ?? 5000.0;
-          final cashReceipts = (data['cash_receipts'] as num?)?.toDouble() ?? 0.0;
+          final systemClosing = double.tryParse('${data['system_closing'] ?? ''}') ?? 0;
+          final openingCash = double.tryParse('${data['opening_cash'] ?? ''}') ?? 0;
+          final cashReceipts = double.tryParse('${data['cash_receipts'] ?? ''}') ?? 0.0;
           final deposit = double.tryParse(_depositCtrl.text.trim()) ?? 0.0;
           final diff = _physicalCount - (systemClosing - deposit);
 

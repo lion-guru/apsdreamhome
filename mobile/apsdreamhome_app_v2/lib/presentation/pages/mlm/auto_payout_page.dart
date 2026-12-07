@@ -257,9 +257,14 @@ class _AutoPayoutPageState extends ConsumerState<AutoPayoutPage> {
       final apiService = ApiService();
       final response = await apiService.post('payouts/process');
       if (response['success'] == true) {
+        // Prefer server-reported totals over client-computed ones.
         setState(() {
-          _lastProcessedAmount = totalAmount;
-          _lastProcessedAgents = totalAgents;
+          _lastProcessedAmount =
+              double.tryParse('${response['total_amount'] ?? response['processed_amount'] ?? response['amount'] ?? ''}') ??
+                  totalAmount;
+          _lastProcessedAgents =
+              int.tryParse('${response['processed_count'] ?? response['count'] ?? response['agents_processed'] ?? ''}') ??
+                  totalAgents;
           _payoutDone = true;
         });
       } else if (mounted) {

@@ -116,8 +116,8 @@ class _AssociateAdvancesPageState extends ConsumerState<AssociateAdvancesPage> {
                             ? null
                             : () async {
                                 final amt = double.tryParse(_amountCtrl.text.trim()) ?? 0.0;
-                                if (amt <= 0 || amt > 100000) {
-                                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter an amount up to ₹1,00,000')));
+                                if (amt <= 0) {
+                                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a valid amount')));
                                   return;
                                 }
                                 Navigator.pop(modalCtx);
@@ -130,9 +130,14 @@ class _AssociateAdvancesPageState extends ConsumerState<AssociateAdvancesPage> {
                                     'purpose': _purposeCtrl.text.trim(),
                                   });
                                   if (!context.mounted) return;
-                                  final msg = ((res as Map<String, dynamic>?)?['message'] ?? 'Advance request submitted!').toString();
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-                                  ref.invalidate(associateAdvancesProvider);
+                                  if ((res as Map<String, dynamic>?)?['success'] == true) {
+                                    final msg = (res['message'] ?? 'Advance request submitted!').toString();
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+                                    ref.invalidate(associateAdvancesProvider);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                        content: Text((res['error'] ?? res['message'] ?? 'Advance request was rejected by the server').toString())));
+                                  }
                                 } catch (e) {
                                   if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
                                 } finally {
@@ -230,7 +235,7 @@ class _AssociateAdvancesPageState extends ConsumerState<AssociateAdvancesPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text('Max Eligible Limit', style: TextStyle(color: Colors.white60, fontSize: 11)),
-                                Text('₹${data['max_eligible_advance']?.toString() ?? '100000'}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                                Text('₹${data['max_eligible_advance']?.toString() ?? '—'}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
                               ],
                             ),
                           ),
@@ -270,8 +275,8 @@ class _AssociateAdvancesPageState extends ConsumerState<AssociateAdvancesPage> {
                           ),
                           const SizedBox(height: 10),
                           LinearProgressIndicator(
-                            value: (((activeAdv['recovered_amount'] as num?)?.toDouble() ?? 0.0) /
-                                    (((activeAdv['approved_amount'] as num?)?.toDouble() ?? 1.0))),
+                            value: ((double.tryParse('${activeAdv['recovered_amount'] ?? ''}') ?? 0.0) /
+                                    ((double.tryParse('${activeAdv['approved_amount'] ?? ''}') ?? 1.0))),
                             minHeight: 6,
                             backgroundColor: Colors.grey.shade100,
                             valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),

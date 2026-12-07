@@ -11,11 +11,9 @@ import '../../widgets/glass_card.dart';
 final _batchesProvider = FutureProvider<List<dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    return await api.getPayoutBatches();
-  } catch (_) {
-    return [];
-  }
+  // No catch-to-empty: failures must reach the page's error branch
+  // instead of rendering a fake "no batches" state.
+  return await api.getPayoutBatches();
 });
 
 class PayoutBatchesPage extends ConsumerWidget {

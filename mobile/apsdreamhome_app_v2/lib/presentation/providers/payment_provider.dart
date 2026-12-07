@@ -358,10 +358,21 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
       final status = response.status;
       final success = status.toString().toLowerCase().contains('success');
 
-      // Update transaction status
+      // Verify with backend BEFORE claiming completion — previously the
+      // verify result was discarded and local UPI status alone decided
+      // success (and the success dialog showed a client-generated ref).
+      var verified = false;
+      if (success) {
+        verified = await _upiService.verifyPayment(
+          orderId: orderId ?? '',
+          transactionRefId: response.transactionRefId ?? transactionRefId,
+          status: 'completed',
+        );
+      }
+
       final updatedTransaction = transaction.copyWith(
         status: success
-            ? 'completed'
+            ? (verified ? 'completed' : 'initiated')
             : (status.toString().toLowerCase().contains('cancel')
                 ? 'cancelled'
                 : 'failed'),
@@ -372,16 +383,7 @@ class PaymentNotifier extends StateNotifier<PaymentState> {
         currentTransaction: updatedTransaction,
       );
 
-      // Verify with backend
-      if (success) {
-        await _upiService.verifyPayment(
-          orderId: orderId ?? '',
-          transactionRefId: response.transactionRefId ?? transactionRefId,
-          status: 'completed',
-        );
-      }
-
-      return success;
+      return success && verified;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,

@@ -9,18 +9,11 @@ import '../../widgets/glass_card.dart';
 final bonanzaProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    final res = await api.get('/api/v2/mobile/associate/bonanza-races');
-    if (res['success'] == true) {
-      return res['data'] as Map<String, dynamic>;
-    }
-  } catch (e) {
-    debugPrint('Error loading bonanza races: $e');
+  final res = await api.get('/api/v2/mobile/associate/bonanza-races');
+  if (res['success'] == true && res['data'] is Map<String, dynamic>) {
+    return res['data'] as Map<String, dynamic>;
   }
-  return {
-    'races': [],
-    'leaderboard': []
-  };
+  throw Exception((res['error'] ?? res['message'] ?? 'Could not load bonanza races.').toString());
 });
 
 class AssociateBonanzaPage extends ConsumerWidget {
@@ -77,7 +70,7 @@ class AssociateBonanzaPage extends ConsumerWidget {
                 ],
               ),
               SizedBox(height: 8),
-              Text('Achieve your plot booking targets and win luxury national & international tours, bikes, and cash awards.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Text('Your progress toward active bonanza targets, based on your actual bookings.', style: TextStyle(color: Colors.white70, fontSize: 12)),
             ],
           ),
         ),
@@ -88,10 +81,10 @@ class AssociateBonanzaPage extends ConsumerWidget {
         const SizedBox(height: 12),
         ...races.map((item) {
           final r = item as Map<String, dynamic>;
-          final target = (r['target_bookings'] as num?)?.toInt() ?? 10;
-          final current = (r['my_booked_count'] as num?)?.toInt() ?? 3;
+          final target = int.tryParse('${r['target_bookings'] ?? ''}') ?? 0;
+          final current = int.tryParse('${r['my_booked_count'] ?? ''}') ?? 0;
           final progress = (current / (target > 0 ? target : 1)).clamp(0.0, 1.0);
-          final daysLeft = r['days_remaining'] ?? 30;
+          final daysLeft = r['days_remaining'];
 
           return Container(
             margin: const EdgeInsets.only(bottom: 14),
@@ -109,11 +102,12 @@ class AssociateBonanzaPage extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0B194C)),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(6)),
-                      child: Text('$daysLeft Days Left', style: TextStyle(color: Colors.red.shade700, fontSize: 11, fontWeight: FontWeight.w700)),
-                    )
+                    if (daysLeft != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(6)),
+                        child: Text('$daysLeft Days Left', style: TextStyle(color: Colors.red.shade700, fontSize: 11, fontWeight: FontWeight.w700)),
+                      )
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -148,8 +142,8 @@ class AssociateBonanzaPage extends ConsumerWidget {
           child: Column(
             children: leaderboard.map((item) {
               final lb = item as Map<String, dynamic>;
-              final int rank = (lb['rank'] as num?)?.toInt() ?? 1;
-              final bool isTop3 = rank <= 3;
+              final int rank = int.tryParse('${lb['rank'] ?? ''}') ?? 0;
+              final bool isTop3 = rank >= 1 && rank <= 3;
 
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -158,7 +152,7 @@ class AssociateBonanzaPage extends ConsumerWidget {
                     CircleAvatar(
                       radius: 14,
                       backgroundColor: isTop3 ? const Color(0xFFD4AF37) : Colors.grey.shade300,
-                      child: Text('$rank', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: isTop3 ? const Color(0xFF0B194C) : Colors.grey.shade700)),
+                      child: Text(rank > 0 ? '$rank' : '—', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: isTop3 ? const Color(0xFF0B194C) : Colors.grey.shade700)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -166,7 +160,7 @@ class AssociateBonanzaPage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(lb['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
-                          Text('City: ${lb['city'] ?? 'Gorakhpur'}', style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                          Text('City: ${lb['city']?.toString() ?? '—'}', style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
                         ],
                       ),
                     ),
