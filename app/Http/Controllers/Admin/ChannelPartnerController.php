@@ -99,7 +99,8 @@ class ChannelPartnerController extends AdminController
             $this->setFlash('success', "Channel partner '{$name}' registered (pending approval).");
         } catch (\Throwable $e) {
             $db->rollBack();
-            $this->setFlash('error', 'Failed: ' . $e->getMessage());
+            error_log('Admin ChannelPartnerController::store failed: ' . $e->getMessage());
+            $this->setFlash('error', 'Registration failed. Please try again.');
         }
         $this->redirect('/admin/channel-partners');
     }
@@ -124,9 +125,9 @@ class ChannelPartnerController extends AdminController
             "SELECT r.*, u.name as referrer_name
              FROM referrals r
              LEFT JOIN users u ON r.referrer_id = u.id
-             WHERE r.partner_id = ?
+             WHERE r.partner_id = ? AND r.tenant_id = ?
              ORDER BY r.created_at DESC LIMIT 50",
-            [(int) $id]
+            [(int) $id, (int) ($partner['tenant_id'] ?? $tid)]
         ) ?: [];
 
         return $this->render('admin/channel_partners/show', [

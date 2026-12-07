@@ -1,5 +1,7 @@
 <?php
 
+if (php_sapi_name() !== 'cli') { http_response_code(403); exit('CLI only'); }
+
 /**
  * migrate_rag_versions.php — RAG document version snapshots (idempotent).
  *

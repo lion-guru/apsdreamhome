@@ -1,5 +1,7 @@
 <?php
 
+if (php_sapi_name() !== 'cli') { http_response_code(403); exit('CLI only'); }
+
 /**
  * migrate_crm_sla_escalations.php — SLA escalation matrix rows (idempotent).
  *

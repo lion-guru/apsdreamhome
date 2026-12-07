@@ -310,13 +310,13 @@ class RAGAdminController extends \App\Http\Controllers\Admin\AdminController
         } catch (\Throwable $e) {
             @unlink($dest);
             error_log('RAG upload ingestion failed: ' . $e->getMessage());
-            $fail('Document was stored but could not be indexed: ' . $e->getMessage());
+            $fail('Document was stored but could not be indexed. Please retry; the error has been logged.');
             return;
         }
 
         $row = $this->db->fetch(
-            'SELECT COUNT(*) AS c FROM ai_knowledge_chunks WHERE knowledge_base_id = ?',
-            [$docId]
+            'SELECT COUNT(*) AS c FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ?',
+            [$docId, \App\Core\Middleware\TenantContext::getId()]
         ) ?: [];
         $chunkCount = (int) ($row['c'] ?? 0);
 
@@ -414,9 +414,11 @@ class RAGAdminController extends \App\Http\Controllers\Admin\AdminController
         $result = RAGService::getInstance()->rollbackVersion((int) $id, $versionId, $this->getUserId());
         if (!empty($result['success'])) {
             $msg = 'Rolled back. The replaced content was saved as v' . (int) ($result['version_no'] ?? 0) . ' (pre-rollback snapshot).';
-            $msg .= ' Re-indexed into ' . (int) ($result['chunk_count'] ?? 0) . ' chunk(s).';
+            $msg .= ' Re-indexed into ' . (int) ($result['chunk_count'] ?? 0) . ' chunk(s). Visibility was preserved from the current document.';
             if ((int) ($result['chunk_count'] ?? 0) === 0) {
                 $msg .= ' Warning: 0 chunks — check the document text or provider health.';
+            } elseif (!empty($result['degraded'])) {
+                $msg .= ' Warning: embedding providers are unavailable — new chunks use hash-placeholder vectors, so semantic search quality is degraded until a re-embed with a working provider.';
             }
             $this->setFlash('success', $msg);
         } else {

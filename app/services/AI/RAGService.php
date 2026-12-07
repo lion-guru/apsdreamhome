@@ -784,24 +784,36 @@ class RAGService
     public function snapshotVersion(int $docId, int $actorId, string $reason): array
     {
         $tid = $this->storedTenantId();
-        $doc = $this->db->fetchOne(
-            "SELECT * FROM ai_knowledge_base WHERE id = ? AND tenant_id = ? LIMIT 1",
-            [$docId, $tid]
-        );
-        if (!$doc) {
-            return ['success' => false, 'error' => 'Document not found.'];
+        $pdo = $this->db->getConnection();
+        try {
+            $pdo->beginTransaction();
+        } catch (\Throwable $e) {
+            return ['success' => false, 'error' => 'Could not start snapshot transaction.'];
         }
-        $content = (string) ($doc['content'] ?? '');
-        $hash = hash('sha256', $content);
+        try {
+            // Lock the document row for the whole snapshot: serializes
+            // concurrent snapshot/replace/rollback on this doc and makes
+            // MAX(version_no)+1 race-free under the unique key.
+            $doc = $this->db->fetchOne(
+                "SELECT * FROM ai_knowledge_base WHERE id = ? AND tenant_id = ? LIMIT 1 FOR UPDATE",
+                [$docId, $tid]
+            );
+            if (!$doc) {
+                $pdo->rollBack();
+                return ['success' => false, 'error' => 'Document not found.'];
+            }
+            $content = (string) ($doc['content'] ?? '');
+            $hash = hash('sha256', $content);
 
-        $latest = $this->db->fetchOne(
-            "SELECT version_no, content_hash FROM ai_knowledge_versions
-             WHERE tenant_id = ? AND knowledge_base_id = ? ORDER BY version_no DESC LIMIT 1",
-            [$tid, $docId]
-        );
-        if ($latest && hash_equals((string) $latest['content_hash'], $hash)) {
-            return ['success' => true, 'version_no' => (int) $latest['version_no'], 'deduped' => true];
-        }
+            $latest = $this->db->fetchOne(
+                "SELECT version_no, content_hash FROM ai_knowledge_versions
+                 WHERE tenant_id = ? AND knowledge_base_id = ? ORDER BY version_no DESC LIMIT 1",
+                [$tid, $docId]
+            );
+            if ($latest && hash_equals((string) $latest['content_hash'], $hash)) {
+                $pdo->commit();
+                return ['success' => true, 'version_no' => (int) $latest['version_no'], 'deduped' => true];
+            }
 
         $chunkRow = $this->db->fetchOne(
             "SELECT COUNT(*) AS c FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ?",
@@ -850,7 +862,15 @@ class RAGService
             ]
         );
 
-        return ['success' => true, 'version_no' => $versionNo];
+            $pdo->commit();
+            return ['success' => true, 'version_no' => $versionNo];
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('RAGService::snapshotVersion failed: ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Snapshot failed. Please retry.'];
+        }
     }
 
     /** Summary rows only (no content blobs) for the versions desk. */
@@ -944,6 +964,13 @@ class RAGService
     public function replaceDocumentContent(int $docId, string $content, ?string $title = null, ?string $source = null, ?string $tagsJson = null, ?string $metadataJson = null, ?string $visibility = null): bool
     {
         $tid = $this->storedTenantId();
+        $existing = $this->db->fetchOne(
+            "SELECT id, is_active FROM ai_knowledge_base WHERE id = ? AND tenant_id = ? LIMIT 1",
+            [$docId, $tid]
+        );
+        if (!$existing || (int) ($existing['is_active'] ?? 0) !== 1) {
+            return false;
+        }
         $sets = ['content = ?', 'updated_at = NOW()'];
         $params = [$content];
         if ($title !== null) { $sets[] = 'title = ?'; $params[] = $title; }
@@ -966,7 +993,7 @@ class RAGService
         return true;
     }
 
-    /** @return array{success:bool,error?:string,version_no?:int,chunk_count?:int} */
+    /** @return array{success:bool,error?:string,version_no?:int,chunk_count?:int,degraded?:bool} */
     public function rollbackVersion(int $docId, int $versionId, int $actorId): array
     {
         $tid = $this->storedTenantId();
@@ -981,23 +1008,41 @@ class RAGService
         if (empty($snap['success'])) {
             return ['success' => false, 'error' => (string) ($snap['error'] ?? 'Could not snapshot current content before rollback.')];
         }
-        $this->replaceDocumentContent(
+        // Visibility is deliberately PRESERVED from the current doc (null =
+        // keep): restoring a snapshot must never silently re-publish or
+        // restrict content. Title/source/tags/metadata do restore.
+        $replaced = $this->replaceDocumentContent(
             $docId,
             (string) $ver['content'],
             (string) ($ver['title'] ?? null),
             $ver['source'] ?? null,
             $ver['tags'] ?? null,
             $ver['metadata'] ?? null,
-            (string) ($ver['visibility'] ?? 'admin')
+            null
         );
+        if (!$replaced) {
+            return ['success' => false, 'error' => 'Document not found or inactive — rollback aborted (pre-rollback snapshot kept).'];
+        }
         $chunkRow = $this->db->fetchOne(
             "SELECT COUNT(*) AS c FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ?",
             [$docId, $tid]
         );
+        // Degraded = every new chunk fell back to hash-placeholder vectors
+        // (provider outage/quota). Surfaced honestly, never claimed success.
+        $degraded = false;
+        $firstChunk = $this->db->fetchOne(
+            "SELECT embedding FROM ai_knowledge_chunks WHERE knowledge_base_id = ? AND tenant_id = ? ORDER BY chunk_index ASC LIMIT 1",
+            [$docId, $tid]
+        );
+        if ($firstChunk && !empty($firstChunk['embedding'])) {
+            $decoded = json_decode((string) $firstChunk['embedding'], true);
+            $degraded = is_array($decoded) && (($decoded['model'] ?? '') === self::MODEL_HASH);
+        }
         return [
             'success' => true,
             'version_no' => (int) ($snap['version_no'] ?? 0),
             'chunk_count' => (int) ($chunkRow['c'] ?? 0),
+            'degraded' => $degraded,
         ];
     }
 

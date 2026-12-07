@@ -46,6 +46,8 @@
  *        even if APS_ALLOW_AUTOPILOT_LIVE=1 is set in the environment)
  *    48. Firebase Block-C Booking Sync (live-only; self-skips without
  *        databaseURL config; syncing bookings remains owner's --live call)
+ *    49. Workflow Automations (emi.due_soon / customer.birthday; script is
+ *        dry-run by default, runner --live passes --live through)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -107,6 +109,18 @@ if ($mode === 'auto') {
 $startTime = microtime(true);
 $log       = [];
 $errors    = [];
+
+// Immediate master-cron logging: the end-of-run summary alone loses
+// everything when the runner dies mid-run (e.g. Task Scheduler 255).
+// These appends are log-only; task modes/behaviour are unchanged.
+$masterCronCompleted = false;
+$writeMasterCronLog = function (array $entry) use ($root, $mode): void {
+    $logFile = $root . '/storage/logs/master_cron.log';
+    $logDir  = dirname($logFile);
+    if (!is_dir($logDir)) { @mkdir($logDir, 0775, true); }
+    $entry['timestamp'] = $entry['timestamp'] ?? date('Y-m-d H:i:s');
+    @file_put_contents($logFile, date('Y-m-d H:i:s') . " | " . strtoupper((string) $mode) . " | " . json_encode($entry) . PHP_EOL, FILE_APPEND | LOCK_EX);
+};
 
 echo str_repeat("=", 62) . PHP_EOL;
 echo "    APS DREAM HOME - Master Cron Runner" . PHP_EOL;
@@ -171,6 +185,7 @@ if ($statusOnly || $dryRun) {
         echo "   46. Daily Search Alerts (dry-run unless --live)" . PHP_EOL;
         echo "   47. Outbound Autopilot (dry-run unless --live)" . PHP_EOL;
         echo "   48. Firebase Block-C Booking Sync (live-only)" . PHP_EOL;
+        echo "   49. Workflow Automations (emi.due_soon / customer.birthday; dry-run unless --live)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -232,6 +247,23 @@ if ($statusOnly || $dryRun) {
 }
 
 try {
+    register_shutdown_function(function () use (&$masterCronCompleted, $writeMasterCronLog, $mode): void {
+        if ($masterCronCompleted) { return; }
+        $lastError = error_get_last();
+        $writeMasterCronLog([
+            'event'      => 'run_incomplete',
+            'mode'       => $mode,
+            'last_error' => is_array($lastError) ? [
+                'type'    => (int) $lastError['type'],
+                'message' => (string) $lastError['message'],
+                'file'    => (string) $lastError['file'],
+                'line'    => (int) $lastError['line'],
+            ] : null,
+        ]);
+        $masterCronCompleted = true;
+    });
+    $writeMasterCronLog(['event' => 'run_start', 'mode' => $mode]);
+
     $pdo = new PDO(
         "mysql:host={$config['host']};port={$config['port']};dbname={$config['database']};charset=utf8mb4",
         $config['username'], $config['password'],
@@ -771,7 +803,7 @@ try {
         // 'dry-unless-live' = pass the script's own --dry-run unless the
         // runner received --live; 'live-only' = do not exec at all without
         // --live (external sends / money / destructive scripts).
-        $runScriptTask = function (string $title, string $file, string $mode) use ($root, $argv, &$log, &$errors, &$taskNum) {
+        $runScriptTask = function (string $title, string $file, string $mode) use ($root, $argv, &$log, &$errors, &$taskNum, $writeMasterCronLog) {
             $taskNum++;
             echo "===============================================================" . PHP_EOL;
             echo "{$taskNum}  {$title}" . PHP_EOL;
@@ -781,12 +813,19 @@ try {
                 $live = in_array('--live', $argv, true);
                 if ($mode === 'live-only' && !$live) {
                     $log[$key] = ['status' => 'skipped-live-required'];
+                    $writeMasterCronLog(['event' => 'task_skipped_live', 'task' => $title, 'file' => $file, 'return_code' => null]);
                     echo "  [INFO] {$title} skipped (pass --live to enable)" . PHP_EOL . PHP_EOL;
                     return;
                 }
                 $cmd = 'php ' . escapeshellarg($root . '/scripts/' . $file);
                 if ($mode === 'dry-unless-live' && !$live) {
                     $cmd .= ' --dry-run';
+                } elseif ($mode === 'dry-unless-live' && $live) {
+                    // Scripts that gate on an explicit --live flag (not merely
+                    // the absence of --dry-run) need it forwarded, otherwise
+                    // runner --live silently stays dry. Scripts keying off
+                    // --dry-run ignore the extra flag.
+                    $cmd .= ' --live';
                 }
                 $cmd .= ' 2>&1';
                 $scriptOut = [];
@@ -794,6 +833,7 @@ try {
                 exec($cmd, $scriptOut, $scriptRc);
                 $effective = $mode === 'always' ? 'run' : ($live ? 'live' : 'dry-run');
                 $log[$key] = ['status' => $effective, 'return_code' => $scriptRc];
+                $writeMasterCronLog(['event' => 'task_executed', 'task' => $title, 'file' => $file, 'status' => $effective, 'return_code' => $scriptRc, 'output_tail' => array_slice($scriptOut, -3)]);
                 echo "  [OK] {$title} executed ({$effective}, rc={$scriptRc})" . PHP_EOL;
                 foreach (array_slice($scriptOut, 0, 14) as $line) {
                     echo '  | ' . $line . PHP_EOL;
@@ -853,6 +893,7 @@ try {
         $runScriptTask('Daily Search Alerts (dry-run unless --live)', 'daily_alerts_cron.php', 'dry-unless-live');
         $runScriptTask('Outbound Autopilot (dry-run unless --live)', 'cron_autopilot.php', 'dry-unless-live');
         $runScriptTask('Firebase Block-C Booking Sync', 'firebase_sync_cron.php', 'live-only');
+        $runScriptTask('Workflow Automations (dry-run unless --live)', 'cron_workflow_automations.php', 'dry-unless-live');
     }
 
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
@@ -1154,6 +1195,7 @@ echo PHP_EOL;
         'results'   => $log,
     ];
     @file_put_contents($logFile, date('Y-m-d H:i:s') . " | " . strtoupper($mode) . " | " . json_encode($logEntry) . PHP_EOL, FILE_APPEND | LOCK_EX);
+    $masterCronCompleted = true;
 
     echo PHP_EOL . "[✓] Log written to storage/logs/master_cron.log" . PHP_EOL;
 
@@ -1167,5 +1209,7 @@ echo PHP_EOL;
 } catch (\Throwable $e) {
     echo PHP_EOL . "â�Œ FATAL: " . $e->getMessage() . PHP_EOL;
     echo "   File: " . $e->getFile() . ":" . $e->getLine() . PHP_EOL;
+    $writeMasterCronLog(['event' => 'run_fatal', 'mode' => $mode, 'message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()]);
+    $masterCronCompleted = true;
     exit(1);
 }?>

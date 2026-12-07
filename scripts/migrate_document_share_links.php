@@ -1,5 +1,7 @@
 <?php
 
+if (php_sapi_name() !== 'cli') { http_response_code(403); exit('CLI only'); }
+
 /**
  * migrate_document_share_links.php — expiring share links for locker documents (idempotent).
  *

@@ -1,5 +1,7 @@
 <?php
 
+if (php_sapi_name() !== 'cli') { http_response_code(403); exit('CLI only'); }
+
 /**
  * migrate_admin_menu_disbursement_media.php — sidebar entries for the
  * disbursement desk + media bookings (idempotent).

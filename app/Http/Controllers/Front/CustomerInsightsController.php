@@ -1346,8 +1346,10 @@ class CustomerInsightsController extends BaseController
             $this->redirect('/user/loan-application');
             return;
         }
-        if ($monthlyIncome < 0) {
-            $monthlyIncome = 0;
+        if (!is_finite($monthlyIncome) || $monthlyIncome < 0 || $monthlyIncome > 10000000) {
+            $this->setFlash('error', 'Monthly income must be between 0 and ₹1 crore.');
+            $this->redirect('/user/loan-application');
+            return;
         }
 
         $tid = (int) TenantContext::getId();
@@ -1438,8 +1440,10 @@ class CustomerInsightsController extends BaseController
             $this->redirect('/user/rental-enquiry');
             return;
         }
-        if ($budgetMonthly < 0 || $budgetMonthly > 10000000) {
-            $budgetMonthly = 0;
+        if (!is_finite($budgetMonthly) || $budgetMonthly < 0 || $budgetMonthly > 10000000) {
+            $this->setFlash('error', 'Monthly budget must be between 0 and ₹1 crore.');
+            $this->redirect('/user/rental-enquiry');
+            return;
         }
 
         $tid = (int) TenantContext::getId();

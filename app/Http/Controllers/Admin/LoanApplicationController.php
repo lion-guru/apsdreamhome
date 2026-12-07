@@ -83,10 +83,15 @@ class LoanApplicationController extends AdminController
             return;
         }
 
-        $this->db->execute(
-            "UPDATE loan_applications SET status = ?, admin_notes = ? WHERE id = ? AND tenant_id = ?",
-            [$status, $adminNotes !== '' ? $adminNotes : null, (int) $id, $tid]
+        $stmt = $this->db->execute(
+            "UPDATE loan_applications SET status = ?, admin_notes = ? WHERE id = ? AND tenant_id = ? AND status = ?",
+            [$status, $adminNotes !== '' ? $adminNotes : null, (int) $id, $tid, $fromStatus]
         );
+        if ($stmt->rowCount() !== 1) {
+            $this->setFlash('error', 'Application changed concurrently — reload and retry.');
+            $this->redirect('/admin/loan-applications');
+            return;
+        }
 
         $this->setFlash('success', 'Loan application updated.');
         $this->redirect('/admin/loan-applications');

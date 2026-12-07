@@ -21,8 +21,25 @@ class ChannelPartnerController extends BaseController
     private function requirePartner()
     {
         @session_start();
-        if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'channel_partner') {
+        // Dedicated partner_id session key — NEVER user_id (that key belongs
+        // to users-table accounts; overloading it let partner sessions reach
+        // user-only endpoints whose numeric ids collide). Status is
+        // re-validated every request so suspension/rejection cuts access
+        // immediately, not only at next login.
+        if (empty($_SESSION['partner_id']) || ($_SESSION['role'] ?? '') !== 'channel_partner') {
             $_SESSION['error'] = 'Please login as a channel partner to access this page.';
+            $this->redirect('/channel-partner/login');
+            return false;
+        }
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $partner = \App\Core\Database\Database::getInstance()->fetchOne(
+            "SELECT id, status FROM channel_partners WHERE id = ? AND status = 'active'{$tidSql} LIMIT 1",
+            $tid > 1 ? [(int) $_SESSION['partner_id'], $tid] : [(int) $_SESSION['partner_id']]
+        );
+        if (!$partner) {
+            unset($_SESSION['partner_id'], $_SESSION['role'], $_SESSION['partner_name']);
+            $_SESSION['error'] = 'Your partner access is not active. Please login again or contact the desk.';
             $this->redirect('/channel-partner/login');
             return false;
         }
@@ -33,13 +50,13 @@ class ChannelPartnerController extends BaseController
      * Partner identity model (v1 completion): partners are NOT users-table
      * accounts (admin register in Admin\ChannelPartnerController). Login is
      * phone + referral_code against an ACTIVE channel_partners row; the
-     * session then carries user_id = channel_partners.id + role
+     * session then carries partner_id = channel_partners.id + role
      * 'channel_partner', which is exactly what dashboard()/leads() query by.
      */
     public function login()
     {
         @session_start();
-        if (!empty($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'channel_partner') {
+        if (!empty($_SESSION['partner_id']) && ($_SESSION['role'] ?? '') === 'channel_partner') {
             $this->redirect('/channel-partner/dashboard');
             return;
         }
@@ -58,20 +75,42 @@ class ChannelPartnerController extends BaseController
             $this->redirect('/channel-partner/login');
             return;
         }
+        // Throttle: max 10 failed attempts per phone+IP per 15 minutes.
+        // Stored as sha256(phone|ip) hashes only — no raw phone/IP at rest.
+        $attemptKey = hash('sha256', $phone . '|' . (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+        $db = \App\Core\Database\Database::getInstance();
+        $recentAttempts = (int) ($db->fetchOne(
+            "SELECT COUNT(*) AS c FROM partner_login_attempts WHERE attempt_key = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)",
+            [$attemptKey]
+        )['c'] ?? 0);
+        if ($recentAttempts >= 10) {
+            $this->setFlash('error', 'Too many login attempts. Please wait 15 minutes and try again.');
+            $this->redirect('/channel-partner/login');
+            return;
+        }
+
         $tid = (int) TenantContext::getId();
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
-        $partner = \App\Core\Database\Database::getInstance()->fetchOne(
+        $partner = $db->fetchOne(
             "SELECT * FROM channel_partners WHERE phone = ? AND referral_code = ? AND status = 'active'{$tidSql} LIMIT 1",
             $tid > 1 ? [$phone, $code, $tid] : [$phone, $code]
         );
         if (!$partner) {
+            $db->insert('partner_login_attempts', ['attempt_key' => $attemptKey]);
             $this->setFlash('error', 'Invalid phone or referral code, or partner not yet approved.');
             $this->redirect('/channel-partner/login');
             return;
         }
+        $db->execute("DELETE FROM partner_login_attempts WHERE attempt_key = ?", [$attemptKey]);
+        // Opportunistic prune of stale attempt rows (older than a day).
+        try {
+            $db->execute("DELETE FROM partner_login_attempts WHERE created_at < DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 500");
+        } catch (\Throwable $e) {
+            // prune is best-effort only
+        }
         @session_start();
         session_regenerate_id(true);
-        $_SESSION['user_id'] = (int) $partner['id'];
+        $_SESSION['partner_id'] = (int) $partner['id'];
         $_SESSION['role'] = 'channel_partner';
         $_SESSION['partner_name'] = $partner['name'] ?? '';
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -81,7 +120,7 @@ class ChannelPartnerController extends BaseController
     public function register()
     {
         @session_start();
-        if (!empty($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'channel_partner') {
+        if (!empty($_SESSION['partner_id']) && ($_SESSION['role'] ?? '') === 'channel_partner') {
             $this->redirect('/channel-partner/dashboard');
             return;
         }
@@ -105,7 +144,24 @@ class ChannelPartnerController extends BaseController
         if ($tid <= 0) {
             $tid = 1;
         }
-        $code = strtoupper(substr(md5(uniqid((string) mt_rand(), true)), 0, 8));
+        // Duplicate active/pending registration for the same phone is rejected
+        // (approval queue stays clean; referral_code is unique by schema).
+        $dupSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $dupParams = [$phone];
+        if ($tid > 1) {
+            $dupParams[] = $tid;
+        }
+        $duplicate = \App\Core\Database\Database::getInstance()->fetchOne(
+            "SELECT id FROM channel_partners WHERE phone = ? AND status IN ('pending','active'){$dupSql} LIMIT 1",
+            $dupParams
+        );
+        if ($duplicate) {
+            $this->setFlash('error', 'This phone number is already registered as a channel partner. Please login or contact the desk.');
+            $this->redirect('/channel-partner/register');
+            return;
+        }
+        // 64-bit CSPRNG code (16 hex chars; column is varchar(20)).
+        $code = strtoupper(bin2hex(random_bytes(8)));
         try {
             \App\Core\Database\Database::getInstance()->insert('channel_partners', [
                 'tenant_id' => $tid,
@@ -129,7 +185,11 @@ class ChannelPartnerController extends BaseController
     public function logout()
     {
         @session_start();
-        unset($_SESSION['user_id'], $_SESSION['role'], $_SESSION['partner_name']);
+        $this->validateCsrfOrFail();
+        unset($_SESSION['partner_id'], $_SESSION['role'], $_SESSION['partner_name']);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
         $this->redirect('/channel-partner/login');
     }
 
@@ -138,7 +198,7 @@ class ChannelPartnerController extends BaseController
         if (!$this->requirePartner()) {
             return;
         }
-        $userId = (int) $_SESSION['user_id'];
+        $userId = (int) $_SESSION['partner_id'];
         $tid = (int) TenantContext::getId();
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
         $params = [$userId];
@@ -170,12 +230,10 @@ class ChannelPartnerController extends BaseController
         );
         $convertedLeads = (int) ($convertedLeadsRow['c'] ?? 0);
 
-        $totalCommissionRow = $db->fetchOne(
-            "SELECT COALESCE(SUM(amount), 0) AS s FROM mlm_commission_ledger
-             WHERE beneficiary_user_id = ? AND commission_type = 'direct_sale'{$tidSql}",
-            array_merge([$userId], $tid > 1 ? [$tid] : [])
-        );
-        $totalCommission = (float) ($totalCommissionRow['s'] ?? 0);
+        // Commission shown is the partner register's own counter — the MLM
+        // ledger keys beneficiaries by users.id, which partners are not, so
+        // summing it by partner id would show a coincidental user's total.
+        $totalCommission = (float) ($partner['total_commission'] ?? 0);
 
         $recentLeads = $db->fetchAll(
             "SELECT * FROM referrals WHERE partner_id = ?{$tidSql} ORDER BY created_at DESC LIMIT 10",
@@ -213,16 +271,43 @@ class ChannelPartnerController extends BaseController
             $this->redirect('/channel-partner/dashboard');
             return;
         }
+        if (!is_finite($leadBudget) || $leadBudget < 0 || $leadBudget > 100000000) {
+            $this->setFlash('error', 'Lead budget must be between 0 and ₹10 crore.');
+            $this->redirect('/channel-partner/dashboard');
+            return;
+        }
 
         $tid = (int) $this->tenantId();
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
         $partner = \App\Core\Database\Database::getInstance()->fetchOne(
             "SELECT * FROM channel_partners WHERE id = ?{$tidSql} LIMIT 1",
-            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+            array_merge([(int) $_SESSION['partner_id']], $tid > 1 ? [$tid] : [])
         );
 
         if (!$partner) {
             $this->setFlash('error', 'Partner profile not found.');
+            $this->redirect('/channel-partner/dashboard');
+            return;
+        }
+
+        // Integrity guards: same lead phone from same partner within 24h is
+        // a duplicate; max 20 lead submissions per partner per hour.
+        $dupCheck = \App\Core\Database\Database::getInstance()->fetchOne(
+            "SELECT id FROM referrals
+             WHERE partner_id = ? AND referred_phone = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR) LIMIT 1",
+            [(int) $partner['id'], $leadPhone]
+        );
+        if ($dupCheck) {
+            $this->setFlash('error', 'This lead phone was already submitted in the last 24 hours.');
+            $this->redirect('/channel-partner/dashboard');
+            return;
+        }
+        $hourCount = (int) (\App\Core\Database\Database::getInstance()->fetchOne(
+            "SELECT COUNT(*) AS c FROM referrals WHERE partner_id = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR)",
+            [(int) $partner['id']]
+        )['c'] ?? 0);
+        if ($hourCount >= 20) {
+            $this->setFlash('error', 'Lead submission limit reached for this hour. Please try again later.');
             $this->redirect('/channel-partner/dashboard');
             return;
         }
@@ -258,7 +343,7 @@ class ChannelPartnerController extends BaseController
         if (!$this->requirePartner()) {
             return;
         }
-        $userId = (int) $_SESSION['user_id'];
+        $userId = (int) $_SESSION['partner_id'];
         $tid = (int) TenantContext::getId();
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
         $params = [$userId];

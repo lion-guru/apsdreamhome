@@ -21,7 +21,10 @@ $flashError = method_exists($this, 'getFlash') ? $this->getFlash('error') : null
         <div class="navbar-nav ms-auto flex-row gap-3">
             <a class="nav-link text-white" href="<?= BASE_URL ?>/channel-partner/dashboard">Dashboard</a>
             <a class="nav-link text-white" href="<?= BASE_URL ?>/channel-partner/leads">My Leads</a>
-            <a class="nav-link text-white" href="<?= BASE_URL ?>/channel-partner/logout">Logout</a>
+            <form method="POST" action="<?= BASE_URL ?>/channel-partner/logout" class="d-inline">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                <button type="submit" class="nav-link btn btn-link text-white border-0 p-0">Logout</button>
+            </form>
         </div>
         <?php endif; ?>
     </div>

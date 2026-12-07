@@ -72,7 +72,7 @@ $statusBadge = [
                     <td>₹<?= number_format((float) ($r['loan_amount'] ?? 0), 2) ?></td>
                     <td><?= (int) ($r['tenure_years'] ?? 0) ?> yrs</td>
                     <td><?= htmlspecialchars((string) ($r['bank_preference'] ?? '—')) ?></td>
-                    <td><span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= htmlspecialchars(ucwords(str_replace('_', ' ', (string) ($r['status'] ?? '')))) ?></span></td>
+                    <td><span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= htmlspecialchars(($r['status'] ?? '') === 'approved' ? 'Docs forwarded (desk)' : ucwords(str_replace('_', ' ', (string) ($r['status'] ?? '')))) ?></span></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

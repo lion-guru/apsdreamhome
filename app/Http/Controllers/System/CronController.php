@@ -131,7 +131,7 @@ class CronController extends BaseController
 
     private function triggerScheduledNotifications(): void
     {
-        $this->agent()->triggerWorkflow('user.birthday', []);
+        $this->agent()->triggerWorkflow('customer.birthday', []);
         $this->agent()->triggerWorkflow('emi.due_soon', []);
     }
 

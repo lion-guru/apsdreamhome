@@ -207,7 +207,23 @@ $st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data
             foreach ($steps as $step) {
                 $execResults[] = $this->executeStep($step, $context);
             }
-            $results[] = ['workflow' => $wf['automation_name'], 'id' => $wf['id'], 'results' => $execResults];
+            // Bookkeeping (previously dead columns): stamp last_run_at and
+            // increment run_count for this firing, tenant-scoped to the row.
+            try {
+                $upd = $this->db->prepare("UPDATE workflow_automations SET last_run_at = NOW(), run_count = run_count + 1 WHERE id = :id AND tenant_id = :tid");
+                $upd->execute([':id' => (int) $wf['id'], ':tid' => (int) ($wf['tenant_id'] ?? 1)]);
+            } catch (\Throwable $e) {
+                error_log('AgentOrchestrator::triggerWorkflow bookkeeping failed: ' . $e->getMessage());
+            }
+            // Conditions are decoded for transparency but NOT evaluated by
+            // this engine — callers must not imply filtering happened.
+            $results[] = [
+                'workflow' => $wf['automation_name'],
+                'id' => $wf['id'],
+                'results' => $execResults,
+                'conditions' => json_decode($wf['conditions'] ?? '{}', true) ?: [],
+                'conditions_evaluated' => false,
+            ];
         }
         return ['ok' => true, 'workflows_triggered' => count($workflows), 'results' => $results];
     }

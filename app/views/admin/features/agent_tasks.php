@@ -65,15 +65,17 @@ ob_start();
     <div class="tab-pane fade" id="wfl">
       <div class="card shadow-sm"><div class="card-body p-0">
         <div class="table-responsive"><table class="table mb-0">
-          <thead class="table-light"><tr><th scope="col">Name</th><th scope="col">Trigger</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead>
+          <thead class="table-light"><tr><th scope="col">Name</th><th scope="col">Trigger</th><th scope="col">Status</th><th scope="col">Last run</th><th scope="col" class="text-center">Runs</th><th scope="col">Created</th></tr></thead>
           <tbody>
             <?php if (empty($workflows)): ?>
-              <tr><td colspan="4" class="text-center py-3 text-muted">No workflows</td></tr>
+              <tr><td colspan="6" class="text-center py-3 text-muted">No workflows</td></tr>
             <?php else: foreach ($workflows as $w): ?>
               <tr>
-                <td><strong><?= htmlspecialchars($w['workflow_name'] ?? '') ?></strong></td>
+                <td><strong><?= htmlspecialchars($w['automation_name'] ?? $w['workflow_name'] ?? '') ?></strong></td>
                 <td><code><?= htmlspecialchars($w['trigger_event'] ?? '') ?></code></td>
-                <td><span class="badge bg-<?= ($w['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>"><?= htmlspecialchars($w['status'] ?? '') ?></span></td>
+                <td><span class="badge bg-<?= !empty($w['is_active']) ? 'success' : 'secondary' ?>"><?= !empty($w['is_active']) ? 'Active' : 'Inactive' ?></span></td>
+                <td><small><?= htmlspecialchars($w['last_run_at'] ?? 'never') ?></small></td>
+                <td class="text-center"><?= (int) ($w['run_count'] ?? 0) ?></td>
                 <td><small><?= htmlspecialchars($w['created_at'] ?? '') ?></small></td>
               </tr>
             <?php endforeach; endif; ?>

@@ -103,7 +103,7 @@ $docId = (int) ($doc['id'] ?? 0);
                         <td><code class="small"><?= $esc(substr((string) ($v['content_hash'] ?? ''), 0, 12)) ?>…</code></td>
                         <td class="text-nowrap">
                             <a href="<?= $base ?>/admin/rag/documents/<?= $docId ?>/versions?diff=<?= (int) $v['id'] ?>" class="btn btn-sm btn-outline-secondary">Diff</a>
-                            <form method="POST" action="<?= $base ?>/admin/rag/documents/<?= $docId ?>/rollback" class="d-inline" onsubmit="return confirm('Roll back to v<?= (int) $v['version_no'] ?>? Current content will be snapshotted first, then re-embedded (provider calls).')">
+                            <form method="POST" action="<?= $base ?>/admin/rag/documents/<?= $docId ?>/rollback" class="d-inline" onsubmit="return confirm('Roll back to v<?= (int) $v['version_no'] ?>? Current content will be snapshotted first, then re-embedded (provider calls). Visibility stays as it is now — it is not restored from the snapshot.')">
                                 <input type="hidden" name="csrf_token" value="<?= $esc($csrf) ?>">
                                 <input type="hidden" name="version_id" value="<?= (int) $v['id'] ?>">
                                 <button type="submit" class="btn btn-sm btn-outline-warning">Roll back</button>

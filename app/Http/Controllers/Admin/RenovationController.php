@@ -114,18 +114,24 @@ class RenovationController extends AdminController
             }
         }
 
-        $this->db->execute(
+        $stmt = $this->db->execute(
             "UPDATE renovation_requests
              SET status = ?, assigned_vendor_id = ?, admin_notes = ?
-             WHERE id = ? AND tenant_id = ?",
+             WHERE id = ? AND tenant_id = ? AND status = ?",
             [
                 $status,
                 $vendorId > 0 ? $vendorId : null,
                 $adminNotes !== '' ? $adminNotes : null,
                 (int) $id,
                 $tid,
+                $fromStatus,
             ]
         );
+        if ($stmt->rowCount() !== 1) {
+            $this->setFlash('error', 'Request changed concurrently — reload and retry.');
+            $this->redirect('/admin/renovation');
+            return;
+        }
 
         $this->setFlash('success', 'Renovation enquiry updated.');
         $this->redirect('/admin/renovation');

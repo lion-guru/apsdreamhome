@@ -1,5 +1,7 @@
 <?php
 
+if (php_sapi_name() !== 'cli') { http_response_code(403); exit('CLI only'); }
+
 /**
  * migrate_support_ticket_sla.php — SLA deadline layer for support_tickets (idempotent).
  *
