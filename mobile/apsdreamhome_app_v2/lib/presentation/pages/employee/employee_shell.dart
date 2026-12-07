@@ -27,7 +27,8 @@ class _EmployeeShellState extends State<EmployeeShell> {
     }
     if (location.startsWith('/employee/profile') ||
         location.startsWith('/employee/edit-profile') ||
-        location.startsWith('/employee/payslips')) {
+        location.startsWith('/employee/payslips') ||
+        location.startsWith('/employee/reimbursements')) {
       return 3;
     }
     return 0; // /employee/dashboard and anything else under /employee

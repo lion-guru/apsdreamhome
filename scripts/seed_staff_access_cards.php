@@ -56,6 +56,7 @@ $base = [
     ['ai_assistant', 'AI Assistant', '/ai-agent', 'smart_toy', 4],
     ['support', 'Support Tickets', '/support-tickets', 'support_agent', 5],
     ['leave', 'Leave', '/employee/leave', 'event_available', 6],
+    ['reimbursements', 'Reimbursements', '/employee/reimbursements', 'receipt', 7],
 ];
 $teamAttendance = [
     ['team_attendance', 'Team Attendance', '/employee/team-attendance', 'groups', 10],

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../data/services/employee_service.dart';
 
 /// Employee Profile Page
 class EmployeeProfilePage extends ConsumerWidget {
@@ -13,6 +14,17 @@ class EmployeeProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider);
+    // Post context (designation · department · employee code) from the
+    // employee dashboard payload — the same server-driven RBAC source.
+    final emp = ref.watch(employeeDashboardProvider).maybeWhen(
+          data: (d) => d['employee'] as Map<String, dynamic>?,
+          orElse: () => null,
+        );
+    final deptLine = [
+      emp?['designation']?.toString() ?? '',
+      emp?['department']?.toString() ?? '',
+    ].where((e) => e.isNotEmpty).join(' · ');
+    final empCode = emp?['employee_code']?.toString() ?? '';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -60,6 +72,20 @@ class EmployeeProfilePage extends ConsumerWidget {
               ),
             ),
           ),
+          if (deptLine.isNotEmpty || empCode.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              [
+                if (deptLine.isNotEmpty) deptLine,
+                if (empCode.isNotEmpty) empCode,
+              ].join(' · '),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondaryLight,
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
 
           // Profile Options

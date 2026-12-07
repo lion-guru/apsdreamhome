@@ -193,6 +193,7 @@ import '../../presentation/pages/employee/employee_attendance_history_page.dart'
 import '../../presentation/pages/employee/employee_payslips_page.dart';
 import '../../presentation/pages/employee/employee_leave_page.dart';
 import '../../presentation/pages/employee/employee_team_attendance_page.dart';
+import '../../presentation/pages/employee/employee_reimbursements_page.dart';
 
 // Admin
 import '../../presentation/pages/admin/admin_shell.dart';
@@ -2075,6 +2076,11 @@ isDisclaimer ||
             path: '/employee/team-attendance',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: EmployeeTeamAttendancePage()),
+          ),
+          GoRoute(
+            path: '/employee/reimbursements',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeReimbursementsPage()),
           ),
         ],
       ),
