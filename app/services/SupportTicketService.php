@@ -15,16 +15,47 @@ class SupportTicketService
         $this->db = \App\Core\Database\Database::getInstance()->getConnection();
     }
 
+    /**
+     * SLA deadline (Y-m-d H:i:s) from priority. Default targets pending
+     * owner ratification (backlog #21): urgent 12h, high 24h, medium 72h,
+     * low 120h — mirroring helpdesk_tickets' 24h default precedent.
+     */
+    public static function slaDeadlineFor(string $priority): string
+    {
+        $hours = match (strtolower($priority)) {
+            'urgent' => 12,
+            'high' => 24,
+            'low' => 120,
+            default => 72,
+        };
+        return date('Y-m-d H:i:s', time() + $hours * 3600);
+    }
+
+    /** Overdue = deadline set, ticket not resolved/closed, deadline passed (read-time derivation). */
+    public static function isOverdue(array $ticket): bool
+    {
+        $deadline = (string) ($ticket['sla_deadline'] ?? '');
+        if ($deadline === '') {
+            return false;
+        }
+        $status = (string) ($ticket['status'] ?? '');
+        if (in_array($status, ['resolved', 'closed'], true)) {
+            return false;
+        }
+        return strtotime($deadline) !== false && strtotime($deadline) < time();
+    }
+
     public function createTicket(int $userId, string $subject, string $message, string $category = 'general', string $priority = 'medium', ?int $bookingId = null): array
     {
-        $ticketNumber = 'APS-TKT-' . date('Ymd') . '-' . str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+        // ticket_number is varchar(20): 'APS' + timestamp(14) + 3-digit suffix = 20 chars exactly.
+        $ticketNumber = 'APS' . date('YmdHis') . mt_rand(100, 999);
         $tid = $this->isTenantScoped() ? $this->tenantId() : null;
 
-        $cols = 'ticket_number, user_id, subject, message, category, priority, booking_id, status, created_at';
-        $vals = '?, ?, ?, ?, ?, ?, ?, \'open\', NOW()';
+        $cols = 'ticket_number, user_id, subject, message, category, priority, booking_id, status, sla_deadline, created_at';
+        $vals = '?, ?, ?, ?, ?, ?, ?, \'open\', ?, NOW()';
         if ($tid) { $cols .= ', tenant_id'; $vals .= ', ?'; }
         $stmt = $this->db->prepare("INSERT INTO support_tickets ($cols) VALUES ($vals)");
-        $params = [$ticketNumber, $userId, $subject, $message, $category, $priority, $bookingId];
+        $params = [$ticketNumber, $userId, $subject, $message, $category, $priority, $bookingId, self::slaDeadlineFor($priority)];
         if ($tid) { $params[] = $tid; }
         $stmt->execute($params);
         $ticketId = (int) $this->db->lastInsertId();

@@ -70,6 +70,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                     <th scope="col">Status</th>
                                     <th scope="col">Assigned To</th>
                                     <th scope="col">Created</th>
+                                    <th scope="col">Response by (SLA)</th>
                                     <th scope="col">Actions</th>
                                 </tr>
                             </thead>
@@ -91,6 +92,14 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                         </td>
                                         <td><?php echo htmlspecialchars($ticket['assigned_agent_name'] ?? 'Unassigned'); ?></td>
                                         <td><?php echo isset($ticket['created_at']) ? date('M d, Y', strtotime($ticket['created_at'])) : '-'; ?></td>
+                                        <td>
+                                            <?php if (!empty($ticket['sla_deadline'])): ?>
+                                                <?php echo date('M d, Y h:i A', strtotime($ticket['sla_deadline'])); ?>
+                                                <?php if (\App\Services\SupportTicketService::isOverdue($ticket)): ?>
+                                                    <span class="badge bg-danger">Overdue</span>
+                                                <?php endif; ?>
+                                            <?php else: ?>—<?php endif; ?>
+                                        </td>
                                         <td>
                                             <a href="<?php echo e($base); ?>/admin/support_tickets/show/<?php echo $ticket['id']; ?>" class="btn btn-sm btn-outline-primary">View</a>
                                             <a href="<?php echo e($base); ?>/admin/support_tickets/edit/<?php echo $ticket['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>

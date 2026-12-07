@@ -166,8 +166,8 @@ class SupportTicketController extends AdminController
             // Insert ticket
             $sql = "INSERT INTO support_tickets 
                     (ticket_number, user_id, subject, message, priority, 
-                     category, status, assigned_to, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())";
+                     category, status, assigned_to, sla_deadline, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
 
             $stmt = $this->db->prepare($sql);
             $result = $stmt->execute([
@@ -178,7 +178,8 @@ class SupportTicketController extends AdminController
                 $data['priority'],
                 CoreFunctionsServiceCustom::validateInput($data['category'] ?? 'general', 'string'),
                 'open',
-                !empty($data['assigned_agent_id']) ? (int)$data['assigned_agent_id'] : null
+                !empty($data['assigned_agent_id']) ? (int)$data['assigned_agent_id'] : null,
+                \App\Services\SupportTicketService::slaDeadlineFor((string) $data['priority'])
             ]);
 
             if ($result) {

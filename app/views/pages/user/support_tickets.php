@@ -109,6 +109,7 @@ $currentCategory = $category ?? null;
                             <th scope="col"><?= __('user_support_tickets_col_status', 'Status') ?></th>
                             <th scope="col"><?= __('user_support_tickets_col_replies', 'Replies') ?></th>
                             <th scope="col"><?= __('user_support_tickets_col_created', 'Created') ?></th>
+                            <th scope="col">Response by</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -137,6 +138,14 @@ $currentCategory = $category ?? null;
                             <td><span class="badge bg-<?= $statusBadge ?>"><?= str_replace('_', ' ', ucfirst($t['status'] ?? 'open')) ?></span></td>
                             <td><?= (int)($t['reply_count'] ?? 0) ?></td>
                             <td><small><?= date('d M Y', strtotime($t['created_at'])) ?></small></td>
+                            <td><small>
+                                <?php if (!empty($t['sla_deadline'])): ?>
+                                    <?= date('d M Y, h:i A', strtotime($t['sla_deadline'])) ?>
+                                    <?php if (\App\Services\SupportTicketService::isOverdue($t)): ?>
+                                        <span class="badge bg-danger">Overdue</span>
+                                    <?php endif; ?>
+                                <?php else: ?>—<?php endif; ?>
+                            </small></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>

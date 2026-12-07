@@ -840,8 +840,8 @@ class UserController extends BaseController
 
         try {
             $tid = (int)$this->tenantId();
-            $stmt = $this->db->prepare("INSERT INTO support_tickets (user_id, subject, message, priority, booking_id, status, category, tenant_id, created_at) VALUES (?, ?, ?, ?, ?, 'open', 'general', ?, NOW())");
-            $stmt->execute([$user['id'], $subject, $message, $priority, $bookingId, $tid]);
+            $stmt = $this->db->prepare("INSERT INTO support_tickets (user_id, subject, message, priority, booking_id, status, category, tenant_id, sla_deadline, created_at) VALUES (?, ?, ?, ?, ?, 'open', 'general', ?, ?, NOW())");
+            $stmt->execute([$user['id'], $subject, $message, $priority, $bookingId, $tid, \App\Services\SupportTicketService::slaDeadlineFor($priority)]);
             $ticketId = $this->db->lastInsertId();
 
             // Add initial message as reply
