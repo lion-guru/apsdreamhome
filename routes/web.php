@@ -802,6 +802,7 @@ $router->post('/admin/marketing-campaigns/{id}/test-send', 'App\\Http\\Controlle
 $router->post('/admin/marketing-campaigns/{id}/schedule', 'App\\Http\\Controllers\\Admin\\MarketingCampaignController@schedule');
 $router->get('/admin/marketing-campaigns/{id}/stats', 'App\\Http\\Controllers\\Admin\\MarketingCampaignController@stats');
 $router->get('/admin/marketing-campaigns/{id}/export', 'App\\Http\\Controllers\\Admin\\MarketingCampaignController@exportRecipients');
+$router->get('/admin/campaign-optimizer', 'App\\Http\\Controllers\\Admin\\CampaignOptimizerController@index');
 
 $router->get('/admin/drip-campaigns', 'App\\Http\\Controllers\\Admin\\DripCampaignController@index');
 $router->get('/admin/drip-campaigns/create', 'App\\Http\\Controllers\\Admin\\DripCampaignController@create');

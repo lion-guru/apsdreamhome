@@ -32,6 +32,10 @@ if ($projectsTemplate) {
 $newItems[] = ['Pricing Preview', '/admin/pricing-preview', 'finance', 'financial.view', 'fas fa-tags', 104, 60];
 $newItems[] = ['Rental Enquiries', '/admin/rental-enquiries', 'services', 'services.view', 'fas fa-key', 9, 102];
 $newItems[] = ['Channel Partners (Portal)', '/admin/cp-partners', 'services', 'services.view', 'fas fa-handshake', 10, 102];
+$marketingTemplate = $db->fetchOne("SELECT id, permission_key, section FROM admin_menu_items WHERE url LIKE '%marketing-campaigns%' ORDER BY id ASC LIMIT 1") ?: null;
+if ($marketingTemplate) {
+    $newItems[] = ['Campaign Optimizer', '/admin/campaign-optimizer', (string) $marketingTemplate['section'], (string) $marketingTemplate['permission_key'], 'fas fa-chart-line', 11, (int) $marketingTemplate['id']];
+}
 
 foreach ($newItems as [$name, $url, $section, $perm, $icon, $order, $templateId]) {
     $exists = $db->fetchOne("SELECT id FROM admin_menu_items WHERE url = ? LIMIT 1", [$url]);

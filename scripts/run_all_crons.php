@@ -48,6 +48,13 @@
  *        databaseURL config; syncing bookings remains owner's --live call)
  *    49. Workflow Automations (emi.due_soon / customer.birthday; script is
  *        dry-run by default, runner --live passes --live through)
+ *    50. SLA Escalation Check (read-only dry-run reporter, backlog #7)
+ *    51. Executive Brief (report file only, no send, backlog #18)
+ *    52. Nurture Enrollment Sweep (script dry-run default; live enrolment
+ *        stays the operator's explicit --execute, backlog R2-48)
+ *    53. Stale Lead Reassign Check (script dry-run default; live writes
+ *        stay the operator's explicit --execute)
+ *    54. Nightly Code Review (report file only, backlog #17)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -186,6 +193,11 @@ if ($statusOnly || $dryRun) {
         echo "   47. Outbound Autopilot (dry-run unless --live)" . PHP_EOL;
         echo "   48. Firebase Block-C Booking Sync (live-only)" . PHP_EOL;
         echo "   49. Workflow Automations (emi.due_soon / customer.birthday; dry-run unless --live)" . PHP_EOL;
+        echo "   50. SLA Escalation Check (read-only reporter)" . PHP_EOL;
+        echo "   51. Executive Brief (report file, no send)" . PHP_EOL;
+        echo "   52. Nurture Enrollment Sweep (dry-run in script)" . PHP_EOL;
+        echo "   53. Stale Lead Reassign Check (dry-run in script)" . PHP_EOL;
+        echo "   54. Nightly Code Review (report file only)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -894,6 +906,15 @@ try {
         $runScriptTask('Outbound Autopilot (dry-run unless --live)', 'cron_autopilot.php', 'dry-unless-live');
         $runScriptTask('Firebase Block-C Booking Sync', 'firebase_sync_cron.php', 'live-only');
         $runScriptTask('Workflow Automations (dry-run unless --live)', 'cron_workflow_automations.php', 'dry-unless-live');
+        // Tasks 50-54: previously orphaned report/dry-run scripts wired so
+        // their nightly signal lands in master_cron.log. 52/53 keep their
+        // own --execute gate: the runner never passes it, so they report
+        // only; live enrolment/reassignment remains an operator command.
+        $runScriptTask('SLA Escalation Check (read-only)', 'check_sla_escalations.php', 'always');
+        $runScriptTask('Executive Brief (report file, no send)', 'generate_executive_brief.php', 'always');
+        $runScriptTask('Nurture Enrollment Sweep (dry-run in script)', 'enroll_nurture_leads.php', 'always');
+        $runScriptTask('Stale Lead Reassign Check (dry-run in script)', 'reassign_stale_leads.php', 'always');
+        $runScriptTask('Nightly Code Review (report file only)', 'nightly_code_review.php', 'always');
     }
 
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
