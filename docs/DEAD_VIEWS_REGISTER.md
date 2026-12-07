@@ -44,16 +44,22 @@ All six `/project-locations/*` slugs are 200 with real `<h1>`s.
 Static re-scan of all 2,169 view files against the full PHP corpus
 (`app/`, `routes/`, `scripts/`, `public/`, `config/`, views included),
 matching slash paths, dot-notation (`admin.auctions.index`) and Windows
-paths. Result: **86 zero-reference candidates**. Spot-checks proved the
-method matters: `admin/auctions/*` and `admin/drip_campaigns/*` looked
-orphaned under slash-only matching but are live via dot-notation renders.
+paths. Result: **86 zero-reference candidates**, of which 22 were then
+verified live-by-design on spot-checks (`emails/*` dynamic template
+loading, `layouts/chat_widget.php` relative include — see below), leaving
+**~64 unverified candidates**. Spot-checks proved the method matters:
+`admin/auctions/*` and `admin/drip_campaigns/*` looked orphaned under
+slash-only matching but are live via dot-notation renders.
 
 Remaining 86 are **candidates, not verdicts** — several classes are
 expected false positives needing per-file checks before any archive:
 
-- `emails/*` (21 files): likely rendered by template-name mapping in the
-  mail layer (possibly DB-configured names) — do not touch without tracing
-  `EmailService` template resolution first.
+- `emails/*` (21 files): **verified live-by-design 2026-12-07** — loaded via
+  dynamic `{$template}` paths (`EmailTemplateService`, `Communication\EmailService::sendTemplate('welcome'|'payment_confirmation'|...)`,
+  `EMIAutomationService`). Never archive on substring scans.
+- `layouts/chat_widget.php`: **verified live** — included as
+  `__DIR__ . '/chat_widget.php'` from `layouts/base.php` (relative include
+  misses full-path substrings).
 - `layouts/*`, `includes/*`, `admin/partials/*`, `pages/partials/*`:
   partials are often included via relative/variable paths from sibling
   views; substring matching misses those.

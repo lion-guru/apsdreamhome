@@ -47,8 +47,8 @@
 | 14 | Voice STT→LLM→TTS pipeline | Provider credentials stored but unproven; live dialing owner-gated. |
 | 15 | AI dynamic pricing | NEVER auto-publish price changes without owner pricing policy + human approval. Needs explicit policy. |
 | 16 | AI nurture/drip campaign optimizer | Needs campaign performance data + send-gating policy. |
-| 17 | Scheduled code review | Read-only nightly scan feasible later (report-only). |
-| 18 | Scheduled executive briefings | Email send owner-gated (SMTP); dry-run report file feasible later. |
+| 17 | Scheduled code review | ✅ DONE v1 (report-only): `scripts/nightly_code_review.php` writes `storage/logs/code_review/code_review_<date>.md` (lint changed files + PHPStan summary full/quick + error-log crash signatures). Verified run 2026-12-07 (quick). Scheduling via Task Scheduler is owner's (same pattern as other nightly tasks). |
+| 18 | Scheduled executive briefings | ✅ DONE v1 dry-run: `scripts/generate_executive_brief.php` writes live-count digest to `storage/logs/executive_brief_<date>.md` (leads, disbursement pipeline, grievances, RERA-recorded colonies, available plots). Email send remains owner-gated (SMTP + config); verified run 2026-12-07. (Scheduled ERP digest email already existed separately.) |
 | 19 | RERA auto-verification | `colonies.rera_number` sab NULL — legal desk NOC required first (owner-only, AGENTS.md). Code alone cannot fix. |
 | 20 | Analytics v2 widget-grid | Owner spec needed: widgets, role mapping, order, refresh model. |
 | 21 | Customer complaint categorization/SLA | ⚠️ PARTIALLY EXISTS (audited 2026-12-07): `support_tickets.category` already includes `complaint` (+priority), but no SLA deadline/breach fields (employee `helpdesk_tickets` has sla_hours/sla_breached). Resolve-SLA hours per priority/category need an owner decision before building the deadline layer. |
