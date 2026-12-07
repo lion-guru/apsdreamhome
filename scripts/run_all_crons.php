@@ -37,6 +37,9 @@
  *        Weight Refit run plain; scripts with a real --dry-run get it
  *        unless --live; external/money scripts without dry support are
  *        SKIPPED unless --live is passed to this runner
+ *    45. SLA Breach Check (marks overdue pending crm_sla_logs breached for
+ *        the runner tenant context via SLATriggerService::checkBreaches;
+ *        operational tracking only - no money, no customer contact)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -158,6 +161,7 @@ if ($statusOnly || $dryRun) {
         echo "   42. Abandoned Registration Cron (live-only)" . PHP_EOL;
         echo "   43. Monitoring Cron (live-only)" . PHP_EOL;
         echo "   44. Full Backup BackupRestoreService (live-only)" . PHP_EOL;
+        echo "   45. SLA Breach Check (overdue pending SLA timers -> breached)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -816,6 +820,26 @@ try {
         $runScriptTask('Abandoned Registration Cron', 'abandoned_registration_cron.php', 'live-only');
         $runScriptTask('Monitoring Cron (health alerts)', 'monitoring_cron.php', 'live-only');
         $runScriptTask('Full Backup (BackupRestoreService)', 'backup_cron.php', 'live-only');
+
+        // 45. SLA BREACH CHECK (marks overdue pending SLA timers breached in
+        //     crm_sla_logs for the runner tenant context - the SLA dashboard
+        //     only stays honest if something runs this daily; service was
+        //     built but had zero callers. Operational tracking only: no
+        //     money, no assignments, no customer contact.)
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  SLA Breach Check" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $slaTrigger = new \App\Services\SLATriggerService();
+            $breached = $slaTrigger->checkBreaches();
+            $log['sla_breach_check'] = ['status' => 'completed', 'breached' => $breached];
+            echo "  [OK] SLA breach check done: {$breached} newly breached" . PHP_EOL;
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'sla_breach_check: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
     }
 
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
