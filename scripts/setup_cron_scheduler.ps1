@@ -11,7 +11,7 @@
     - cron_ai_health.php (every 15 min)
     - cron_ai_autodialer.php (every 2 min, 9AM-8PM)
     - cron_agentic_ai.php (every 5 min)
-    - cron_salary_grants.php (monthly 1st at 2 AM)
+    - run_all_crons.php --mode=monthly (monthly 1st at 2 AM, incl. salary grants)
 
 .NOTES
     Must run as Administrator
@@ -48,6 +48,7 @@ $tasks = @(
         Name = "APS Lead Scoring"
         Path = "\APS Dream Home\Lead Scoring"
         Script = "scripts\cron_lead_scoring.php"
+        Arguments = "--dry-run"
         Schedule = "Every 15 minutes"
         Trigger = @{
             Repetition = @{ Interval = "PT15M"; Duration = "P1D" }
@@ -57,6 +58,7 @@ $tasks = @(
         Name = "APS Queue Worker"
         Path = "\APS Dream Home\Queue Worker"
         Script = "scripts\cron_queue_worker.php"
+        Arguments = "--dry-run"
         Schedule = "Every 2 minutes"
         Trigger = @{
             Repetition = @{ Interval = "PT2M"; Duration = "P1D" }
@@ -94,6 +96,7 @@ $tasks = @(
         Name = "APS Agentic AI"
         Path = "\APS Dream Home\Agentic AI"
         Script = "scripts\cron_agentic_ai.php"
+        Arguments = "--dry-run"
         Schedule = "Every 5 minutes"
         Trigger = @{
             Repetition = @{ Interval = "PT5M"; Duration = "P1D" }

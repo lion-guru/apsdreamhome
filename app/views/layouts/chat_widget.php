@@ -637,7 +637,7 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         var phone = '+91 92771 21112';
         var legal = '+91 70074 44842';
         // EMI / payment
-        if (/emi|loan|installment|bhurgta|महीना|किस्त/.test(m)) return 'Humare sales plan me roughly 20% down-payment hota hai, baaki installments 12-60 months mein EMI ke roop se. Exact EMI depends on plot price aur tenure. Dedicated EMI Calculator: <?= BASE_URL ?>/emi-calculator — ya humari team aapko call karegi EMI breakdown ke saath. Call: ' + phone;
+        if (/emi|loan|installment|bhurgta|महीना|किस्त/.test(m)) return 'EMI plan plot price, down-payment aur tenure par depend karta hai — exact breakdown ke liye EMI Calculator use karein: <?= BASE_URL ?>/emi-calculator — ya humari team aapko call karegi EMI breakdown ke saath. Call: ' + phone;
         // Pricing
         if (/price|rate|cost|कितने|कितने में|kitne/.test(m)) return 'Gorakhpur plots ki price colony, block aur size par depend karti hai — koi ek starting rate sab listings par lagu nahi hota. Live list yahan: <?= BASE_URL ?>/properties - ya call karein: ' + phone;
         // Visits
@@ -653,7 +653,7 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         // Booking
         if (/book|book\s|token/.test(m)) return 'Plot booking: 1) Visit site, 2) Choose plot, 3) Token deposit karo (amount booking page par dikhta hai), 4) Hold period agreement me mention hoga, 5) Agreement to sell + balance payment. Booking start: <?= BASE_URL ?>/plots ya call ' + phone;
         // EMI
-        if (/how|kaise|kaj /.test(m) || /emi/.test(m)) return 'EMI = (Plot price − 20% down payment) ÷ months. Max 60-month plan typical hai. Numbers personally calculate kijiye EMI calculator pe: <?= BASE_URL ?>/emi-calculator ya team se confirmation lijiye ' + phone;
+        if (/how|kaise|kaj /.test(m) || /emi/.test(m)) return 'EMI = (Plot price − down payment) ÷ months. Apna down-payment aur tenure chunein aur numbers EMI calculator pe calculate kijiye: <?= BASE_URL ?>/emi-calculator ya team se confirmation lijiye ' + phone;
         // Greeting
         if (/hi|hello|namaste|hii|hey/.test(m)) return 'Namaste! Mein APS Dream Home ka AI assistant hoon. Main aapki plot buying me help kar sakta hoon. Aapka budget? Kaunsi colony dekhna chahoge?';
         // Loan / bank

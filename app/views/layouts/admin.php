@@ -608,7 +608,7 @@ try {
                                 }
                                 if (newTitle) {
                                     document.getElementById('breadcrumb-title').textContent = newTitle.textContent;
-                                    document.title = newTitle.textContent + ' - APS Dream Home Admin';
+                                    document.title = newTitle.textContent + <?= json_encode(' - ' . (trim((string)($GLOBALS['_site_settings_cache']['brand_name'] ?? '')) ?: 'APS Dream Home') . ' Admin') ?>;
                                 }
                             })
                             .catch(function(err) {
