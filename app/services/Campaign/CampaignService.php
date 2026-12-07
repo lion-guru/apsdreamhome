@@ -668,8 +668,8 @@ class CampaignService
     public function createDripCampaign(array $data): int
     {
         $insertData = $this->tenantInsertData();
-        $cols = "name, description, trigger_event, status, target_filter, created_by" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
-        $ph = "?, ?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
+        $cols = "name, description, trigger_event, status, target_filter, created_by, is_ab_test" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
+        $ph = "?, ?, ?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
         $stmt = $this->pdo->prepare("INSERT INTO drip_campaigns ($cols) VALUES ($ph)");
         $params = [
             $data['name'],
@@ -677,7 +677,8 @@ class CampaignService
             $data['trigger_event'] ?? 'new_lead',
             $data['status'] ?? 'draft',
             isset($data['target_filter']) ? json_encode($data['target_filter']) : null,
-            $data['created_by'] ?? null
+            $data['created_by'] ?? null,
+            !empty($data['is_ab_test']) ? 1 : 0
         ];
         if (!empty($insertData)) $params = array_merge($params, array_values($insertData));
         $stmt->execute($params);
@@ -687,8 +688,8 @@ class CampaignService
     public function addEmail(int $campaignId, array $data): int
     {
         $insertData = $this->tenantInsertData();
-        $cols = "campaign_id, sequence_order, delay_days, delay_hours, subject, body, channel" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
-        $ph = "?, ?, ?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
+        $cols = "campaign_id, sequence_order, delay_days, delay_hours, subject, body, channel, variant_subject" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
+        $ph = "?, ?, ?, ?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
         $stmt = $this->pdo->prepare("INSERT INTO drip_emails ($cols) VALUES ($ph)");
         $params = [
             $campaignId,
@@ -697,7 +698,8 @@ class CampaignService
             $data['delay_hours'] ?? 0,
             $data['subject'],
             $data['body'],
-            $data['channel'] ?? 'email'
+            $data['channel'] ?? 'email',
+            isset($data['variant_subject']) && trim((string) $data['variant_subject']) !== '' ? mb_substr(trim((string) $data['variant_subject']), 0, 255) : null
         ];
         if (!empty($insertData)) $params = array_merge($params, array_values($insertData));
         $stmt->execute($params);
@@ -792,7 +794,7 @@ class CampaignService
         $stats = ['processed' => 0, 'sent' => 0, 'failed' => 0, 'completed' => 0];
         $tid = $this->tenantId();
         try {
-            $sql = "SELECT e.*, c.status as campaign_status FROM drip_enrollments e
+            $sql = "SELECT e.*, c.status as campaign_status, c.is_ab_test as campaign_is_ab_test FROM drip_enrollments e
                 JOIN drip_campaigns c ON c.id = e.campaign_id
                 WHERE e.status = 'active' AND c.status = 'active' AND e.next_send_at <= NOW()" . ($tid > 1 ? " AND e.tenant_id = ? AND c.tenant_id = ?" : "") . "
                 ORDER BY e.next_send_at ASC LIMIT ?";
@@ -815,6 +817,25 @@ class CampaignService
                 $renderedSubject = $this->renderDripTemplate($email['subject'], $vars);
                 $renderedBody = $this->renderDripTemplate($email['body'], $vars);
                 $channel = $email['channel'] ?? 'email';
+                // A/B (opt-in per campaign): deterministic variant per enrollment.
+                // Variant B sends the step's variant_subject; tracking pixels/
+                // links are injected only for AB email sends (zero behaviour
+                // change for non-AB campaigns).
+                $isAb = (int) ($enr['campaign_is_ab_test'] ?? 0) === 1;
+                $variant = null;
+                if ($isAb && $channel === 'email' && trim((string) ($email['variant_subject'] ?? '')) !== '') {
+                    $variant = self::dripVariantFor((int) $enr['id']);
+                    if ($variant === 'B') {
+                        $renderedSubject = $this->renderDripTemplate((string) $email['variant_subject'], $vars);
+                    }
+                }
+                $abLogId = null;
+                if ($variant !== null) {
+                    // Pre-log with status 'queued' (existing enum value) so
+                    // tracking URLs exist before the send attempt.
+                    $abLogId = $this->logEnrollment((int) $enr['id'], (int) $enr['campaign_id'], 'queued', null, (int) $email['id'], $variant);
+                    $renderedBody = self::injectDripTracking($renderedBody, $abLogId, rtrim((string) BASE_URL, '/'));
+                }
                 $sent = false;
                 $sendErr = 'channel-not-supported';
                 if ($channel === 'email') {
@@ -831,9 +852,17 @@ class CampaignService
                         }
                     }
                 }
-                $logId = $this->logEnrollment((int)$enr['id'], (int)$enr['campaign_id'], $sent ? 'sent' : 'failed', $sent ? $renderedSubject : $sendErr, (int)$email['id']);
-                if ($sent) {
-                    $this->pdo->prepare("UPDATE drip_email_log SET status = 'sent', sent_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))->execute($tid > 1 ? [$logId, $tid] : [$logId]);
+                if ($abLogId !== null) {
+                    // AB path: log row was pre-created (pending) so tracking
+                    // URLs existed before send; settle it now.
+                    $this->pdo->prepare("UPDATE drip_email_log SET status = ?, error_message = ?, sent_at = IF(? = 'sent', NOW(), NULL) WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))
+                        ->execute(array_merge([$sent ? 'sent' : 'failed', $sent ? $renderedSubject : $sendErr, $sent ? 'sent' : 'failed', $abLogId], $tid > 1 ? [$tid] : []));
+                    $logId = $abLogId;
+                } else {
+                    $logId = $this->logEnrollment((int)$enr['id'], (int)$enr['campaign_id'], $sent ? 'sent' : 'failed', $sent ? $renderedSubject : $sendErr, (int)$email['id'], $variant);
+                    if ($sent) {
+                        $this->pdo->prepare("UPDATE drip_email_log SET status = 'sent', sent_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))->execute($tid > 1 ? [$logId, $tid] : [$logId]);
+                    }
                 }
                 $nextEmail = $emails[$nextStep + 1] ?? null;
                 $nextSend = null;
@@ -918,16 +947,94 @@ class CampaignService
         }
     }
 
-    public function logEnrollment(int $enrollmentId, int $campaignId, string $status, ?string $message = null, ?int $emailId = null): int
+    public function logEnrollment(int $enrollmentId, int $campaignId, string $status, ?string $message = null, ?int $emailId = null, ?string $variant = null): int
     {
         $insertData = $this->tenantInsertData();
-        $cols = "enrollment_id, campaign_id, email_id, status, error_message" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
-        $ph = "?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
+        $cols = "enrollment_id, campaign_id, email_id, status, error_message, variant" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
+        $ph = "?, ?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
         $stmt = $this->pdo->prepare("INSERT INTO drip_email_log ($cols) VALUES ($ph)");
-        $params = [$enrollmentId, $campaignId, $emailId, $status, $message];
+        $params = [$enrollmentId, $campaignId, $emailId, $status, $message, $variant];
         if (!empty($insertData)) $params = array_merge($params, array_values($insertData));
         $stmt->execute($params);
         return (int)$this->pdo->lastInsertId();
+    }
+
+    /**
+     * Deterministic A/B assignment per enrollment (stable across steps of
+     * the same enrollment, so a contact stays in one variant per campaign).
+     */
+    public static function dripVariantFor(int $enrollmentId): string
+    {
+        return (crc32((string) $enrollmentId) % 2 === 0) ? 'A' : 'B';
+    }
+
+    /**
+     * Inject open-tracking pixel + click tracking for same-site links.
+     * Only http(s) links on this site's host (or site-relative) are wrapped;
+     * external/mailto/tel/# links are left untouched.
+     */
+    public static function injectDripTracking(string $html, int $logId, string $baseUrl): string
+    {
+        $base = rtrim($baseUrl, '/');
+        $baseHost = parse_url($base, PHP_URL_HOST);
+        $wrapped = preg_replace_callback(
+            '/href\s*=\s*"([^"]+)"/i',
+            static function (array $m) use ($logId, $base, $baseHost): string {
+                $url = html_entity_decode($m[1], ENT_QUOTES);
+                $host = parse_url($url, PHP_URL_HOST);
+                $isLocal = ($host === null && str_starts_with($url, '/'))
+                    || ($host !== null && $baseHost !== null && strcasecmp($host, (string) $baseHost) === 0);
+                if (!$isLocal) {
+                    return $m[0];
+                }
+                return 'href="' . $base . '/drip/track/click/' . $logId . '?url=' . rawurlencode($url) . '"';
+            },
+            $html
+        );
+        $html = $wrapped ?? $html;
+        $pixel = '<img src="' . $base . '/drip/track/open/' . $logId . '" width="1" height="1" alt="" style="display:none">';
+        if (stripos($html, '</body>') !== false) {
+            return preg_replace('/<\/body>/i', $pixel . '</body>', $html, 1) ?? $html;
+        }
+        return $html . $pixel;
+    }
+
+    /**
+     * Per-variant delivery/open/click counts for one campaign.
+     * Only rows with a variant assigned (AB campaigns) are included.
+     *
+     * @return array<int,array{variant:string,sent:int,opened:int,clicked:int,open_rate:float,click_rate:float}>
+     */
+    public function getVariantStats(int $campaignId): array
+    {
+        $tid = $this->tenantId();
+        try {
+            $sql = "SELECT variant,
+                           SUM(sent_at IS NOT NULL) AS sent,
+                           SUM(opened_at IS NOT NULL) AS opened,
+                           SUM(clicked_at IS NOT NULL) AS clicked
+                    FROM drip_email_log
+                    WHERE campaign_id = ? AND variant IS NOT NULL" . ($tid > 1 ? " AND tenant_id = ?" : "") . "
+                    GROUP BY variant ORDER BY variant ASC";
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($tid > 1 ? [$campaignId, $tid] : [$campaignId]);
+            $out = [];
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $r) {
+                $sent = (int) ($r['sent'] ?? 0);
+                $out[] = [
+                    'variant' => (string) $r['variant'],
+                    'sent' => $sent,
+                    'opened' => (int) ($r['opened'] ?? 0),
+                    'clicked' => (int) ($r['clicked'] ?? 0),
+                    'open_rate' => $sent > 0 ? round(((int) ($r['opened'] ?? 0) / $sent) * 100, 2) : 0.0,
+                    'click_rate' => $sent > 0 ? round(((int) ($r['clicked'] ?? 0) / $sent) * 100, 2) : 0.0,
+                ];
+            }
+            return $out;
+        } catch (\Throwable $e) {
+            error_log('CampaignService::getVariantStats: ' . $e->getMessage());
+            return [];
+        }
     }
 
     public function renderDripTemplate(string $body, array $vars): string

@@ -810,6 +810,8 @@ $router->get('/admin/drip-campaigns/show/{id}', 'App\\Http\\Controllers\\Admin\\
 $router->post('/admin/drip-campaigns/process', 'App\\Http\\Controllers\\Admin\\DripCampaignController@process');
 $router->post('/admin/drip-campaigns/toggle', 'App\\Http\\Controllers\\Admin\\DripCampaignController@toggle');
 $router->post('/admin/drip-campaigns/delete', 'App\\Http\\Controllers\\Admin\\DripCampaignController@delete');
+$router->get('/drip/track/open/{id}', 'Front\\DripTrackingController@open');
+$router->get('/drip/track/click/{id}', 'Front\\DripTrackingController@click');
 
 $router->get('/admin/live-chat', 'App\\Http\\Controllers\\Admin\\LiveChatController@index');
 $router->get('/admin/live-chat/open/{id}', 'App\\Http\\Controllers\\Admin\\LiveChatController@open');
@@ -1009,7 +1011,7 @@ $router->get('/channel-partner/login', 'Front\\ChannelPartnerController@login');
 $router->post('/channel-partner/login', 'Front\\ChannelPartnerController@doLogin');
 $router->get('/channel-partner/register', 'Front\\ChannelPartnerController@register');
 $router->post('/channel-partner/register', 'Front\\ChannelPartnerController@doRegister');
-$router->get('/channel-partner/logout', 'Front\\ChannelPartnerController@logout');
+$router->post('/channel-partner/logout', 'Front\\ChannelPartnerController@logout');
 $router->get('/channel-partner/dashboard', 'Front\\ChannelPartnerController@dashboard');
 $router->get('/channel-partner/leads', 'Front\\ChannelPartnerController@leads');
 $router->post('/channel-partner/submit-lead', 'Front\\ChannelPartnerController@submitLead');

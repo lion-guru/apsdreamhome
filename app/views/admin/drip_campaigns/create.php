@@ -50,6 +50,13 @@ ob_start();
                         <label class="form-label">Description</label>
                         <input aria-label="Description" type="text" name="description" class="form-control" placeholder="Internal notes about this campaign">
                     </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="is_ab_test" id="isAbTest" value="1">
+                            <label class="form-check-label" for="isAbTest">Enable A/B subject testing</label>
+                            <div class="form-text">Sends each email step to a deterministic A/B split (per enrollment). Variant B uses that step's "Subject B" below. Opens/clicks are tracked only for A/B email sends.</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -92,6 +99,10 @@ function addEmailRow() {
             <div class="col-md-6">
                 <label class="form-label small">Subject</label>
                 <input aria-label="Emails n subject" type="text" name="emails[${n}][subject]" class="form-control form-control-sm" required placeholder="Welcome to our property network">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small">Subject B (A/B variant)</label>
+                <input aria-label="Emails n variant subject" type="text" name="emails[${n}][variant_subject]" class="form-control form-control-sm" maxlength="255" placeholder="Variant B subject (only used when A/B testing is enabled)">
             </div>
             <div class="col-md-2">
                 <label class="form-label small">Delay Days</label>

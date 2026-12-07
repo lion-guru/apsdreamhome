@@ -77,6 +77,7 @@ ob_start();
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="mb-1"><?= htmlspecialchars($e['subject'] ?? '') ?></h6>
+                                <?php if (!empty($e['variant_subject'])): ?><div class="small text-muted mb-1">Subject B: <?= htmlspecialchars($e['variant_subject']) ?></div><?php endif; ?>
                                 <p class="text-muted small mb-1">
                                     <i class="fas fa-clock"></i> Send after
                                     <?= $e['delay_days'] > 0 ? $e['delay_days'] . ' day(s)' : '' ?>
@@ -92,6 +93,36 @@ ob_start();
             <?php endif; ?>
         </div>
     </div>
+
+    <?php if (!empty($campaign['is_ab_test'])): ?>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0"><i class="fas fa-flask me-2"></i>A/B Subject Results</h5>
+        </div>
+        <div class="card-body aps-cp-card-body">
+            <?php if (empty($variantStats ?? [])): ?>
+                <p class="text-muted mb-0">No variant sends recorded yet. Tracking counts opens/clicks only for A/B email sends.</p>
+            <?php else: ?>
+                <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                    <thead><tr><th scope="col">Variant</th><th scope="col" class="text-center">Sent</th><th scope="col" class="text-center">Opened</th><th scope="col" class="text-center">Open rate</th><th scope="col" class="text-center">Clicked</th><th scope="col" class="text-center">Click rate</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($variantStats as $vs): ?>
+                        <tr>
+                            <td><span class="badge bg-primary">Variant <?= htmlspecialchars($vs['variant']) ?></span></td>
+                            <td class="text-center"><?= (int) $vs['sent'] ?></td>
+                            <td class="text-center"><?= (int) $vs['opened'] ?></td>
+                            <td class="text-center"><?= number_format((float) $vs['open_rate'], 2) ?>%</td>
+                            <td class="text-center"><?= (int) $vs['clicked'] ?></td>
+                            <td class="text-center"><?= number_format((float) $vs['click_rate'], 2) ?>%</td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table></div>
+                <p class="text-muted small mt-2 mb-0">Winner selection stays manual: pick the higher open rate (with a meaningful sample) and reuse that subject in future steps. No automatic winner promotion happens.</p>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3">

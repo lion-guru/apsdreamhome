@@ -63,7 +63,8 @@ class DripCampaignController extends AdminController
             'page_heading' => $campaign['name'],
             'campaign' => $campaign,
             'emails' => $emails,
-            'enrollments' => $enrollments
+            'enrollments' => $enrollments,
+            'variantStats' => $this->service->getVariantStats((int)$id)
         ]);
     }
 
@@ -96,6 +97,7 @@ class DripCampaignController extends AdminController
             'description' => $description,
             'trigger_event' => $trigger,
             'status' => $status,
+            'is_ab_test' => !empty($_POST['is_ab_test']) ? 1 : 0,
             'created_by' => $this->getUserId()
         ]);
 
@@ -108,6 +110,7 @@ class DripCampaignController extends AdminController
                     'delay_days' => (int)($e['delay_days'] ?? 0),
                     'delay_hours' => (int)($e['delay_hours'] ?? 0),
                     'subject' => $e['subject'],
+                    'variant_subject' => $e['variant_subject'] ?? null,
                     'body' => $e['body'],
                     'channel' => $e['channel'] ?? 'email'
                 ]);
