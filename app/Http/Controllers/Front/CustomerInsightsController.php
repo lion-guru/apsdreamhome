@@ -810,13 +810,15 @@ class CustomerInsightsController extends BaseController
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
         $tagFilter = mb_substr(trim((string) ($_GET['tag'] ?? '')), 0, 100);
 
-        $where = "user_id = ?{$tidSql}";
+        // Qualified columns throughout: the acknowledgement/share joins also
+        // carry tenant_id/user_id, so unqualified names error for tenant > 1.
+        $where = "ud.user_id = ?" . ($tid > 1 ? " AND ud.tenant_id = ?" : "");
         $params = [(int) $_SESSION['user_id']];
         if ($tid > 1) {
             $params[] = $tid;
         }
         if ($tagFilter !== '') {
-            $where .= " AND tags LIKE ?";
+            $where .= " AND ud.tags LIKE ?";
             $params[] = '%' . $tagFilter . '%';
         }
 
@@ -825,12 +827,12 @@ class CustomerInsightsController extends BaseController
                     a.acknowledged_at AS ack_at
              FROM user_documents ud
              LEFT JOIN document_acknowledgements a ON a.document_id = ud.id AND a.user_id = ud.user_id
-             WHERE " . str_replace('user_id', 'ud.user_id', $where) . "
+             WHERE {$where}
              ORDER BY ud.created_at DESC LIMIT 100",
             $params
         ) ?: [];
 
-        $shareSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $shareSql = $tid > 1 ? " AND s.tenant_id = ?" : "";
         $shares = $this->db->fetchAll(
             "SELECT s.id, s.document_id, s.expires_at, s.access_count, s.last_accessed_at, d.document_name
              FROM document_share_links s
@@ -898,6 +900,15 @@ class CustomerInsightsController extends BaseController
 
         $tid = (int) TenantContext::getId();
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $ownShare = $this->db->fetchOne(
+            "SELECT id FROM document_share_links WHERE id = ? AND user_id = ? AND revoked_at IS NULL{$tidSql} LIMIT 1",
+            array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        if (!$ownShare) {
+            $this->setFlash('error', 'Share link not found or already revoked.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
         $this->db->execute(
             "UPDATE document_share_links SET revoked_at = NOW() WHERE id = ? AND user_id = ? AND revoked_at IS NULL{$tidSql}",
             array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
@@ -941,7 +952,7 @@ class CustomerInsightsController extends BaseController
         // (defense against a poisoned document_path containing ../).
         $storageBase = realpath(dirname(__DIR__, 4) . '/storage/app');
         $absolutePath = $storageBase !== false ? realpath($storageBase . '/' . ltrim($relativePath, '/')) : false;
-        if ($absolutePath === false || $storageBase === false || !str_starts_with($absolutePath, $storageBase) || !is_file($absolutePath)) {
+        if ($absolutePath === false || $storageBase === false || !str_starts_with($absolutePath, rtrim($storageBase, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) || !is_file($absolutePath)) {
             http_response_code(404);
             exit('Document not found');
         }
@@ -1174,7 +1185,7 @@ class CustomerInsightsController extends BaseController
         if (!empty($row['document_path'])) {
             $storageBase = realpath(dirname(__DIR__, 4) . '/storage/app');
             $absolutePath = $storageBase !== false ? realpath($storageBase . '/' . ltrim((string) $row['document_path'], '/')) : false;
-            if ($absolutePath !== false && $storageBase !== false && str_starts_with($absolutePath, $storageBase) && is_file($absolutePath)) {
+            if ($absolutePath !== false && $storageBase !== false && str_starts_with($absolutePath, rtrim($storageBase, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) && is_file($absolutePath)) {
                 @unlink($absolutePath);
             }
         }
@@ -1374,6 +1385,85 @@ class CustomerInsightsController extends BaseController
             $this->setFlash('error', 'Could not submit the application. Please try again.');
         }
         $this->redirect('/user/loan-application');
+    }
+
+    /**
+     * Rental enquiry (R2-41 v1): requirement register only — no leases,
+     * agreements or rent collection are created here (legal-gated).
+     */
+    public function rentalEnquiry()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $myEnquiries = $this->db->fetchAll(
+            "SELECT id, city, property_type, budget_monthly, preferred_from, status, created_at
+             FROM rental_enquiries
+             WHERE customer_id = ?{$tidSql}
+             ORDER BY created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/rental_enquiry', [
+            'page_title' => 'Rental Enquiry',
+            'my_enquiries' => $myEnquiries,
+        ]);
+    }
+
+    public function submitRentalEnquiry()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $city = mb_substr(trim((string) ($_POST['city'] ?? '')), 0, 100);
+        $propertyType = (string) ($_POST['property_type'] ?? '');
+        $preferredFrom = trim((string) ($_POST['preferred_from'] ?? ''));
+        $budgetMonthly = (float) ($_POST['budget_monthly'] ?? 0);
+        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
+
+        if ($city === '') {
+            $this->setFlash('error', 'Please enter the preferred city/area.');
+            $this->redirect('/user/rental-enquiry');
+            return;
+        }
+        if (!in_array($propertyType, ['plot', 'house', 'flat', 'commercial', 'other'], true)) {
+            $this->setFlash('error', 'Please choose a property type.');
+            $this->redirect('/user/rental-enquiry');
+            return;
+        }
+        $parsedDate = \DateTimeImmutable::createFromFormat('Y-m-d', $preferredFrom);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $preferredFrom || $preferredFrom < date('Y-m-d')) {
+            $this->setFlash('error', 'Please choose a valid future preferred move-in date.');
+            $this->redirect('/user/rental-enquiry');
+            return;
+        }
+        if ($budgetMonthly < 0 || $budgetMonthly > 10000000) {
+            $budgetMonthly = 0;
+        }
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+
+        try {
+            $this->db->insert('rental_enquiries', [
+                'tenant_id' => $tid,
+                'customer_id' => (int) $_SESSION['user_id'],
+                'city' => $city,
+                'property_type' => $propertyType,
+                'budget_monthly' => $budgetMonthly > 0 ? round($budgetMonthly, 2) : null,
+                'preferred_from' => $preferredFrom,
+                'notes' => $notes !== '' ? $notes : null,
+                'status' => 'pending',
+            ]);
+            $this->setFlash('success', 'Rental enquiry submitted. Our desk will contact you with suitable options if available.');
+        } catch (\Throwable $e) {
+            error_log('CustomerInsightsController::submitRentalEnquiry: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not submit the enquiry. Please try again.');
+        }
+        $this->redirect('/user/rental-enquiry');
     }
 
     /**

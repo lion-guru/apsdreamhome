@@ -113,7 +113,7 @@ class DisbursementService
         }
 
         $progress = $this->db->fetchOne(
-            "SELECT id, colony_id, plot_id, stage, progress_pct, photo_path
+            "SELECT id, colony_id, plot_id, stage, progress_pct, photo_path, contractor_name
              FROM construction_progress WHERE id = ? AND tenant_id = ? LIMIT 1",
             [$progressId, $tenantId]
         );
@@ -125,6 +125,14 @@ class DisbursementService
         }
         if (trim((string) ($progress['photo_path'] ?? '')) === '') {
             return ['success' => false, 'error' => 'Evidence milestone has no site photo — attach one before submitting.'];
+        }
+        // Strongest evidence binding available in schema (construction_progress
+        // has no work_order_id): contractor name must not contradict the bill's
+        // work order when both sides record one.
+        $progressContractor = trim((string) ($progress['contractor_name'] ?? ''));
+        $billContractor = trim((string) ($bill['contractor_name'] ?? ''));
+        if ($progressContractor !== '' && $billContractor !== '' && strcasecmp($progressContractor, $billContractor) !== 0) {
+            return ['success' => false, 'error' => 'Evidence contractor ("' . $progressContractor . '") does not match the bill work order contractor ("' . $billContractor . '").'];
         }
 
         $gross = round((float) ($bill['gross_amount'] ?? 0), 2);
@@ -306,7 +314,7 @@ class DisbursementService
         }
         $storageBase = realpath(dirname(__DIR__, 2) . '/storage/app');
         $file = $storageBase !== false ? realpath($storageBase . '/' . ltrim($photoPath, '/')) : false;
-        if ($file === false || $storageBase === false || !str_starts_with($file, $storageBase) || !is_file($file)) {
+        if ($file === false || $storageBase === false || !str_starts_with($file, rtrim($storageBase, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) || !is_file($file)) {
             return ['success' => false, 'error' => 'Verification blocked: site photo file is missing.'];
         }
         $sha = hash_file('sha256', $file);
@@ -345,7 +353,7 @@ class DisbursementService
             // (same photo hash must never verify two requests in a tenant).
             $dupStmt = $pdo->prepare(
                 "SELECT id FROM disbursement_requests
-                 WHERE tenant_id = ? AND evidence_photo_sha256 = ? AND id <> ? LIMIT 1"
+                 WHERE tenant_id = ? AND evidence_photo_sha256 = ? AND id <> ? LIMIT 1 FOR UPDATE"
             );
             $dupStmt->execute([$tenantId, $sha, $requestId]);
             $dupId = $dupStmt->fetchColumn();
@@ -415,18 +423,15 @@ class DisbursementService
                 return ['success' => false, 'error' => 'Role not allowed for checker-1 approval.'];
             }
             $to = ($band === 'A') ? 'approved_for_payment' : 'pending_checker2';
-            if ($to === 'approved_for_payment') {
-                $guard = $this->ceilingGuard($req);
-                if ($guard !== null) {
-                    return ['success' => false, 'error' => $guard];
-                }
-            }
-            $ok = $this->casTransition($requestId, $tenantId, $status,
+            $guardFn = $to === 'approved_for_payment'
+                ? fn (): ?string => $this->ceilingGuardLocked($req, $tenantId)
+                : null;
+            $result = $this->casTransition($requestId, $tenantId, $status,
                 "checker1_by = ?, checker1_at = NOW(), checker1_note = ?, status = ?",
                 [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null, $to],
-                null, $to, 'checker1_approve', $actorId, $actorRole, $note);
-            if (!$ok) {
-                return ['success' => false, 'error' => 'Request changed concurrently — reload and retry.'];
+                null, $to, 'checker1_approve', $actorId, $actorRole, $note, $guardFn);
+            if (!$result['ok']) {
+                return ['success' => false, 'error' => $result['error'] ?? 'Request changed concurrently — reload and retry.'];
             }
             return ['success' => true, 'status' => $to];
         }
@@ -439,18 +444,15 @@ class DisbursementService
                 return ['success' => false, 'error' => 'Geo override distance requires a checker-2 note explaining acceptance.'];
             }
             $to = $isC ? 'pending_checker2' : 'approved_for_payment';
-            if (!$isC) {
-                $guard = $this->ceilingGuard($req);
-                if ($guard !== null) {
-                    return ['success' => false, 'error' => $guard];
-                }
-            }
-            $ok = $this->casTransition($requestId, $tenantId, $status,
+            $guardFn = !$isC
+                ? fn (): ?string => $this->ceilingGuardLocked($req, $tenantId)
+                : null;
+            $result = $this->casTransition($requestId, $tenantId, $status,
                 "checker2_by = ?, checker2_at = NOW(), checker2_note = ?, status = ?",
                 [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null, $to],
-                'checker2_by IS NULL', $to, 'checker2_approve', $actorId, $actorRole, $note);
-            if (!$ok) {
-                return ['success' => false, 'error' => 'Request changed concurrently — reload and retry.'];
+                'checker2_by IS NULL', $to, 'checker2_approve', $actorId, $actorRole, $note, $guardFn);
+            if (!$result['ok']) {
+                return ['success' => false, 'error' => $result['error'] ?? 'Request changed concurrently — reload and retry.'];
             }
             return ['success' => true, 'status' => $to];
         }
@@ -460,16 +462,13 @@ class DisbursementService
             if (!in_array($actorRole, self::FINAL_ROLES, true)) {
                 return ['success' => false, 'error' => 'Role not allowed for final approval.'];
             }
-            $guard = $this->ceilingGuard($req);
-            if ($guard !== null) {
-                return ['success' => false, 'error' => $guard];
-            }
-            $ok = $this->casTransition($requestId, $tenantId, $status,
+            $result = $this->casTransition($requestId, $tenantId, $status,
                 "final_by = ?, final_at = NOW(), final_note = ?, status = 'approved_for_payment'",
                 [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null],
-                'final_by IS NULL', 'approved_for_payment', 'final_approve', $actorId, $actorRole, $note);
-            if (!$ok) {
-                return ['success' => false, 'error' => 'Request changed concurrently — reload and retry.'];
+                'final_by IS NULL', 'approved_for_payment', 'final_approve', $actorId, $actorRole, $note,
+                fn (): ?string => $this->ceilingGuardLocked($req, $tenantId));
+            if (!$result['ok']) {
+                return ['success' => false, 'error' => $result['error'] ?? 'Request changed concurrently — reload and retry.'];
             }
             return ['success' => true, 'status' => 'approved_for_payment'];
         }
@@ -516,25 +515,49 @@ class DisbursementService
      * never diverge). Returns false when the CAS loses a race.
      * $extraWhere/$setSql are internal literals only — never user input.
      */
-    private function casTransition(int $requestId, int $tenantId, string $fromStatus, string $setSql, array $params, ?string $extraWhere, string $toStatus, string $action, int $actorId, string $actorRole, string $note): bool
+    /**
+     * @param null|callable():?string $guard Optional in-transaction guard
+     *        (runs after beginTransaction, before CAS; return error string
+     *        to abort). Used to re-check the contract ceiling under the
+     *        work-order row lock on transitions into approved_for_payment.
+     * @return array{ok:bool,error:?string}
+     */
+    private function casTransition(int $requestId, int $tenantId, string $fromStatus, string $setSql, array $params, ?string $extraWhere, string $toStatus, string $action, int $actorId, string $actorRole, string $note, ?callable $guard = null): array
     {
         $pdo = $this->db->getConnection();
         try {
             $pdo->beginTransaction();
+            if ($guard !== null) {
+                $guardError = $guard();
+                if ($guardError !== null) {
+                    $pdo->rollBack();
+                    return ['ok' => false, 'error' => $guardError];
+                }
+            }
             if (!$this->cas($requestId, $tenantId, $fromStatus, $setSql, $params, $extraWhere)) {
                 $pdo->rollBack();
-                return false;
+                return ['ok' => false, 'error' => 'Request changed concurrently — reload and retry.'];
             }
             $this->transition($requestId, $fromStatus, $toStatus, $action, $actorId, $actorRole, $tenantId, $note);
             $pdo->commit();
-            return true;
+            return ['ok' => true, 'error' => null];
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
             error_log('DisbursementService::casTransition failed: ' . $e->getMessage());
-            return false;
+            return ['ok' => false, 'error' => 'Action failed. Please retry; if it persists, contact the finance desk.'];
         }
+    }
+
+    /** In-transaction ceiling re-check under the work-order row lock. */
+    private function ceilingGuardLocked(array $req, int $tenantId): ?string
+    {
+        $pdo = $this->db->getConnection();
+        $stmt = $pdo->prepare("SELECT contract_amount FROM construction_work_orders WHERE id = ? AND tenant_id = ? FOR UPDATE");
+        $stmt->execute([(int) ($req['work_order_id'] ?? 0), $tenantId]);
+        $stmt->fetchColumn();
+        return $this->ceilingGuard($req);
     }
 
     /**
@@ -582,9 +605,9 @@ class DisbursementService
         }
         $to = $decision === 'return' ? 'returned' : 'rejected';
         $col = $decision === 'return' ? 'return_reason' : 'rejection_reason';
-        $ok = $this->casTransition($requestId, $tenantId, $status, "{$col} = ?, status = ?", [mb_substr(trim($note), 0, 1000), $to], null, $to, $decision === 'return' ? 'return' : 'reject', $actorId, $actorRole, $note);
-        if (!$ok) {
-            return ['success' => false, 'error' => 'Request changed concurrently — reload and retry.'];
+        $result = $this->casTransition($requestId, $tenantId, $status, "{$col} = ?, status = ?", [mb_substr(trim($note), 0, 1000), $to], null, $to, $decision === 'return' ? 'return' : 'reject', $actorId, $actorRole, $note);
+        if (!$result['ok']) {
+            return ['success' => false, 'error' => $result['error'] ?? 'Request changed concurrently — reload and retry.'];
         }
         return ['success' => true, 'status' => $to];
     }
