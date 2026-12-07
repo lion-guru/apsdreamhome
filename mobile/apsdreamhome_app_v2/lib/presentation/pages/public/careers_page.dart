@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/api_service.dart';
+import 'job_apply_sheet.dart';
 
 class CareersPage extends ConsumerStatefulWidget {
   const CareersPage({super.key});
@@ -203,7 +204,7 @@ class _CareersPageState extends ConsumerState<CareersPage> {
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton.icon(
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Online applications are not available yet'))),
+                    onPressed: () => showJobApplySheet(context, jobId: id ?? '', jobTitle: title),
                     icon: const Icon(Icons.send, size: 18),
                     label: const Text('Apply Now'),
                     style: ElevatedButton.styleFrom(

@@ -1577,7 +1577,10 @@ class MobileUserApiController extends BaseController
         }
         try {
             $tid = (int)$this->tenantId();
-            $stmt = $this->db->prepare("INSERT INTO career_applications (career_id, full_name, email, phone, cover_letter, experience_years, current_company, status, tenant_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?, NOW())");
+            // career_applications.status enum is pending/reviewing/
+            // shortlisted/rejected/hired — 'new' violated it (strict-mode
+            // truncation error made every mobile apply fail with 500).
+            $stmt = $this->db->prepare("INSERT INTO career_applications (career_id, full_name, email, phone, cover_letter, experience_years, current_company, status, tenant_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, NOW())");
             $stmt->execute([$jobId, $name, $email, $phone, $coverLetter, $experience, $company, $tid]);
             echo json_encode(['success' => true, 'message' => 'Application submitted successfully']);
         } catch (\Throwable $e) {
