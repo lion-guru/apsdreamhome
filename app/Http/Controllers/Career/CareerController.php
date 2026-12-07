@@ -141,6 +141,20 @@ class CareerController extends BaseController
                 echo json_encode(['success' => false, 'message' => 'Resume file size must be less than 5MB.']);
                 exit;
             }
+            // Content check (finfo MIME + magic bytes): extension-only
+            // checks accepted disguised binaries as resumes.
+            $resumeValidation = \UploadValidator::validate($_FILES['resume'], [
+                'types' => [
+                    'mime' => ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+                    'ext'  => ['pdf', 'doc', 'docx'],
+                ],
+                'max_size' => 5,
+            ]);
+            if (!$resumeValidation['valid']) {
+                header('Content-Type: application/json');
+                echo json_encode(['success' => false, 'message' => 'Resume file content is invalid. Please upload a valid PDF, DOC, or DOCX file.']);
+                exit;
+            }
 
             $uploadDir = dirname(__DIR__, 3) . '/assets/uploads/resumes/';
             if (!is_dir($uploadDir)) {

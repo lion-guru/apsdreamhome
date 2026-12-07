@@ -1290,6 +1290,20 @@ class EmployeeSelfServiceController extends BaseController
             $this->redirect(BASE_URL . '/employee/self-service/documents/upload');
             return;
         }
+        // Content check (finfo MIME + magic bytes for octet-stream):
+        // extension-only checks let disguised binaries through.
+        $validation = \UploadValidator::validate($file, [
+            'types' => [
+                'mime' => ['image/jpeg', 'image/png', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+                'ext'  => $allowedExt,
+            ],
+            'max_size' => 10,
+        ]);
+        if (!$validation['valid']) {
+            $_SESSION['error'] = 'Invalid file: ' . ($validation['error'] ?: 'content check failed');
+            $this->redirect(BASE_URL . '/employee/self-service/documents/upload');
+            return;
+        }
 
         $uploadDir = rtrim(APS_ROOT, '/') . '/public/uploads/employee_documents/';
         if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0755, true)) {
@@ -1301,7 +1315,7 @@ class EmployeeSelfServiceController extends BaseController
         $employeeId = (int)($_SESSION['employee_id'] ?? 0);
         $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $employeeId);
         $tid = (int)($_SESSION['tenant_id'] ?? 1);
-        $fileName = 'emp_' . $employeeId . '_' . uniqid() . '.' . $ext;
+        $fileName = 'emp_' . $employeeId . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
         $dest = $uploadDir . $fileName;
         $expiry = !empty($_POST['expiry_date']) ? $_POST['expiry_date'] : null;
 
