@@ -10,28 +10,13 @@ import '../../widgets/glass_card.dart';
 final foreclosureProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    final res = await api.get('/api/v2/mobile/foreclosure/preview');
-    if (res['success'] == true) {
-      return res['data'] as Map<String, dynamic>;
-    }
-  } catch (e) {
-    debugPrint('Error loading foreclosure quote: $e');
+  final res = await api.get('/api/v2/mobile/foreclosure/preview');
+  if (res['success'] == true && res['data'] is Map<String, dynamic>) {
+    return res['data'] as Map<String, dynamic>;
   }
-  return {
-    'total_plot_value': 1500000.0,
-    'amount_paid': 540000.0,
-    'principal_outstanding': 960000.0,
-    'foreclosure_rebate_pct': 5.0,
-    'foreclosure_discount': 48000.0,
-    'net_settlement_amount': 912000.0,
-    'upi_pay_link': 'upi://pay?pa=apsdreamhome@icici&pn=APS+Dream+Home&am=912000&cu=INR',
-    'terms': [
-      '5% waiver on remaining principal balance upon full one-time closure.',
-      'Zero foreclosure penalty charges.',
-      'NOC & Clear Title Deed issued within 7 business days post settlement.'
-    ]
-  };
+  // No fabricated fallback quote (previously invented ₹15L/₹5.4L/₹9.12L
+  // figures and a UPI link for them were shown as the user's real dues).
+  throw Exception((res['error'] ?? res['message'] ?? 'Could not load your settlement quote.').toString());
 });
 
 class LoanForeclosurePage extends ConsumerStatefulWidget {
@@ -59,7 +44,7 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
     }
   }
 
-  Future<void> _submitSettlement(double settlementAmount, double discount) async {
+  Future<void> _submitSettlement(double settlementAmount, double discount, int bookingId) async {
     if (_utrCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter UPI/Bank UTR reference number.')));
       return;
@@ -69,16 +54,22 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
     final api = ApiService();
     try {
       final res = await api.post('/api/v2/mobile/foreclosure/request', data: {
-        'booking_id': 1,
+        'booking_id': bookingId,
         'settlement_amount': settlementAmount,
         'discount_applied': discount,
         'utr_number': _utrCtrl.text.trim(),
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(((res as Map<String, dynamic>?)?['message'] ?? 'Settlement request submitted!').toString())),
-        );
-        _utrCtrl.clear();
+        if (res['success'] == true) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text((res['message'] ?? 'Settlement request submitted!').toString())),
+          );
+          _utrCtrl.clear();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text((res['error'] ?? res['message'] ?? 'Settlement request failed').toString())),
+          );
+        }
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -114,12 +105,14 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
   }
 
   Widget _buildContent(BuildContext context, Map<String, dynamic> data) {
-    final totalVal = (data['total_plot_value'] as num?)?.toDouble() ?? 1500000.0;
-    final paid = (data['amount_paid'] as num?)?.toDouble() ?? 540000.0;
-    final outstanding = (data['principal_outstanding'] as num?)?.toDouble() ?? 960000.0;
-    final discount = (data['foreclosure_discount'] as num?)?.toDouble() ?? 48000.0;
-    final netAmount = (data['net_settlement_amount'] as num?)?.toDouble() ?? 912000.0;
-    final upiLink = data['upi_pay_link'] as String? ?? '';
+    final totalVal = double.tryParse('${data['total_plot_value'] ?? ''}') ?? 0;
+    final paid = double.tryParse('${data['amount_paid'] ?? ''}') ?? 0;
+    final outstanding = double.tryParse('${data['principal_outstanding'] ?? ''}') ?? 0;
+    final discount = double.tryParse('${data['foreclosure_discount'] ?? ''}') ?? 0;
+    final netAmount = double.tryParse('${data['net_settlement_amount'] ?? ''}') ?? 0;
+    final rebatePct = double.tryParse('${data['foreclosure_rebate_pct'] ?? ''}') ?? 0;
+    final bookingId = int.tryParse('${(data['booking'] as Map?)?['id'] ?? ''}') ?? 0;
+    final upiLink = data['upi_pay_link']?.toString() ?? '';
     final terms = (data['terms'] as List<dynamic>?) ?? [];
 
     return ListView(
@@ -142,12 +135,12 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(12)),
-                    child: const Text('SAVE 5%', style: TextStyle(color: Color(0xFF0B194C), fontWeight: FontWeight.w800, fontSize: 11)),
+                    child: Text(rebatePct > 0 ? 'SAVE ${rebatePct.toStringAsFixed(0)}%' : 'SETTLEMENT OFFER', style: const TextStyle(color: Color(0xFF0B194C), fontWeight: FontWeight.w800, fontSize: 11)),
                   )
                 ],
               ),
               const SizedBox(height: 8),
-              const Text('Close your plot loan today in 1-step and get an instant 5% waiver on outstanding balance.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              const Text('Close your plot loan today in 1-step and get an instant waiver on outstanding balance.', style: TextStyle(color: Colors.white70, fontSize: 12)),
               const Divider(color: Colors.white24, height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -173,7 +166,7 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
               _buildRow('Original Plot Value', '₹${totalVal.toStringAsFixed(0)}'),
               _buildRow('Total Paid So Far', '₹${paid.toStringAsFixed(0)}'),
               _buildRow('Remaining Principal', '₹${outstanding.toStringAsFixed(0)}'),
-              _buildRow('Foreclosure Rebate (5%)', '-₹${discount.toStringAsFixed(0)}', isGreen: true),
+              _buildRow(rebatePct > 0 ? 'Foreclosure Rebate (${rebatePct.toStringAsFixed(0)}%)' : 'Foreclosure Rebate', '-₹${discount.toStringAsFixed(0)}', isGreen: true),
               const Divider(height: 20),
               _buildRow('Net Payable for Full Settlement', '₹${netAmount.toStringAsFixed(0)}', isBold: true),
             ],
@@ -240,7 +233,7 @@ class _LoanForeclosurePageState extends ConsumerState<LoanForeclosurePage> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  onPressed: _submitting ? null : () => _submitSettlement(netAmount, discount),
+                  onPressed: _submitting ? null : () => _submitSettlement(netAmount, discount, bookingId),
                   child: _submitting
                       ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Text('Confirm Settlement Request', style: TextStyle(fontWeight: FontWeight.w700)),

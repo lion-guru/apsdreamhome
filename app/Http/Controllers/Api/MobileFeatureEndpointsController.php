@@ -354,31 +354,41 @@ class MobileFeatureEndpointsController extends BaseController
         $userId = $this->requireUserId();
         $bookingId = (int)($_GET['booking_id'] ?? 0);
 
+        // Scoped to the caller's own bookings — previously any booking_id
+        // (or the latest booking overall) was returned to any user.
         $booking = null;
         if ($bookingId > 0) {
             $stmt = $this->pdo->prepare(
-                "SELECT b.*, p.plot_number, c.name AS colony_name 
+                "SELECT b.*, p.plot_number, c.name AS colony_name
                  FROM plot_bookings b
                  JOIN plots p ON p.id = b.plot_id
                  JOIN colonies c ON c.id = b.colony_id
-                 WHERE b.id = ? LIMIT 1"
+                 WHERE b.id = ? AND b.customer_id = ? LIMIT 1"
             );
-            $stmt->execute([$bookingId]);
+            $stmt->execute([$bookingId, $userId]);
             $booking = $stmt->fetch(PDO::FETCH_ASSOC);
         }
 
         if (!$booking) {
-            $booking = $this->pdo->query(
-                "SELECT b.*, p.plot_number, c.name AS colony_name 
+            $stmt = $this->pdo->prepare(
+                "SELECT b.*, p.plot_number, c.name AS colony_name
                  FROM plot_bookings b
                  JOIN plots p ON p.id = b.plot_id
                  JOIN colonies c ON c.id = b.colony_id
+                 WHERE b.customer_id = ?
                  ORDER BY b.id DESC LIMIT 1"
-            )->fetch(PDO::FETCH_ASSOC);
+            );
+            $stmt->execute([$userId]);
+            $booking = $stmt->fetch(PDO::FETCH_ASSOC);
         }
 
-        $totalVal = (float)($booking['total_plot_value'] ?? 1500000);
-        $paid = (float)($booking['booking_amount'] ?? 450000);
+        if (!$booking) {
+            $this->jsonResponse(['success' => false, 'error' => 'No booking found for your account']);
+            return;
+        }
+
+        $totalVal = (float)($booking['total_plot_value'] ?? 0);
+        $paid = (float)($booking['booking_amount'] ?? 0);
         $outstanding = max(0, $totalVal - $paid);
         $waiverDiscount = round($outstanding * 0.05); // 5% early foreclosure rebate
         $settlementAmount = max(0, $outstanding - $waiverDiscount);
@@ -412,16 +422,31 @@ class MobileFeatureEndpointsController extends BaseController
         $raw = file_get_contents('php://input');
         $data = json_decode($raw, true) ?: $_POST;
 
-        $bookingId = (int)($data['booking_id'] ?? 1);
+        $bookingId = (int)($data['booking_id'] ?? 0);
         $amount = (float)($data['settlement_amount'] ?? 0);
         $discount = (float)($data['discount_applied'] ?? 0);
         $utr = trim($data['utr_number'] ?? '');
 
+        if ($bookingId <= 0 || $amount <= 0 || $utr === '') {
+            $this->jsonResponse(['success' => false, 'error' => 'Booking, settlement amount and UTR reference are required'], 400);
+            return;
+        }
+
+        // Booking must belong to the caller; tenant comes from the row
+        // (previously literal 1 + arbitrary booking_id accepted).
+        $bkStmt = $this->pdo->prepare("SELECT tenant_id FROM plot_bookings WHERE id = ? AND customer_id = ?");
+        $bkStmt->execute([$bookingId, $userId]);
+        $bookingTenantId = $bkStmt->fetchColumn();
+        if ($bookingTenantId === false) {
+            $this->jsonResponse(['success' => false, 'error' => 'Booking not found'], 404);
+            return;
+        }
+
         $stmt = $this->pdo->prepare(
             "INSERT INTO foreclosure_logs (booking_id, foreclosure_amount, discount_applied, status, tenant_id, created_at)
-             VALUES (?, ?, ?, 'pending', 1, NOW())"
+             VALUES (?, ?, ?, 'pending', ?, NOW())"
         );
-        $stmt->execute([$bookingId, $amount, $discount]);
+        $stmt->execute([$bookingId, $amount, $discount, (int)$bookingTenantId]);
 
         $this->jsonResponse([
             'success' => true,

@@ -10,27 +10,13 @@ import '../../widgets/glass_card.dart';
 final associateTdsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    final res = await api.get('/api/v2/mobile/associate/tds');
-    if (res['success'] == true) {
-      return res['data'] as Map<String, dynamic>;
-    }
-  } catch (e) {
-    debugPrint('Error loading associate TDS: $e');
+  final res = await api.get('/api/v2/mobile/associate/tds');
+  if (res['success'] == true && res['data'] is Map<String, dynamic>) {
+    return res['data'] as Map<String, dynamic>;
   }
-  return {
-    'financial_year': 'FY 2025-26',
-    'deductor_tan': 'LKNA12345B',
-    'deductor_name': 'APS Dream Home Developers Pvt. Ltd.',
-    'section': '194H (Commission / Brokerage)',
-    'tds_rate_pct': 5.0,
-    'summary': {
-      'gross_commission': 345000.0,
-      'total_tds_deducted': 17250.0,
-      'net_commission_paid': 327750.0
-    },
-    'quarterly_breakdown': []
-  };
+  // No fabricated fallback (previously invented TAN LKNA12345B and
+  // ₹3.45L/₹17,250/₹3.28L balances were shown as the user's real TDS).
+  throw Exception((res['error'] ?? res['message'] ?? 'Could not load TDS details.').toString());
 });
 
 class AssociateTdsPage extends ConsumerWidget {
@@ -65,9 +51,10 @@ class AssociateTdsPage extends ConsumerWidget {
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
     final summary = (data['summary'] as Map<String, dynamic>?) ?? {};
     final quarters = (data['quarterly_breakdown'] as List<dynamic>?) ?? [];
-    final gross = (summary['gross_commission'] as num?)?.toDouble() ?? 345000.0;
-    final tds = (summary['total_tds_deducted'] as num?)?.toDouble() ?? 17250.0;
-    final net = (summary['net_commission_paid'] as num?)?.toDouble() ?? 327750.0;
+    final gross = double.tryParse('${summary['gross_commission'] ?? ''}') ?? 0;
+    final tds = double.tryParse('${summary['total_tds_deducted'] ?? ''}') ?? 0;
+    final net = double.tryParse('${summary['net_commission_paid'] ?? ''}') ?? 0;
+    final tdsRate = double.tryParse('${data['tds_rate_pct'] ?? ''}');
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -85,7 +72,7 @@ class AssociateTdsPage extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: const Color(0xFF0B194C), borderRadius: BorderRadius.circular(12)),
-                    child: Text(data['financial_year']?.toString() ?? 'FY 2025-26', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 11)),
+                    child: Text(data['financial_year']?.toString() ?? '—', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 11)),
                   ),
                 ],
               ),
@@ -94,7 +81,7 @@ class AssociateTdsPage extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildStat('Gross Payout', '₹${gross.toStringAsFixed(0)}'),
-                  _buildStat('TDS Deducted (5%)', '₹${tds.toStringAsFixed(0)}', color: Colors.red.shade700),
+                  _buildStat(tdsRate != null ? 'TDS Deducted (${tdsRate.toStringAsFixed(0)}%)' : 'TDS Deducted', '₹${tds.toStringAsFixed(0)}', color: Colors.red.shade700),
                   _buildStat('Net Received', '₹${net.toStringAsFixed(0)}', color: Colors.green.shade700),
                 ],
               ),
@@ -102,7 +89,7 @@ class AssociateTdsPage extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Deductor TAN: ${data['deductor_tan'] ?? 'LKNA12345B'}', style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
+                  Text('Deductor TAN: ${data['deductor_tan']?.toString().isNotEmpty == true ? data['deductor_tan'] : 'Not configured yet'}', style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
                   Text('Section: ${data['section'] ?? '194H'}', style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
                 ],
               )
@@ -180,8 +167,8 @@ class AssociateTdsPage extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Commission: ₹${(q['gross'] as num?)?.toDouble().toStringAsFixed(0) ?? '-'}', style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
-                    Text('TDS: ₹${(q['tds_deducted'] as num?)?.toDouble().toStringAsFixed(0) ?? '-'}', style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w700, fontSize: 13)),
+                    Text('Commission: ₹${double.tryParse('${q['gross'] ?? ''}')?.toStringAsFixed(0) ?? '-'}', style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+                    Text('TDS: ₹${double.tryParse('${q['tds_deducted'] ?? ''}')?.toStringAsFixed(0) ?? '-'}', style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w700, fontSize: 13)),
                   ],
                 ),
                 const SizedBox(height: 4),
