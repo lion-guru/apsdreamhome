@@ -95,11 +95,22 @@ android {
 
     buildTypes {
         release {
-            // S453: sign with the upload keystore when it is available,
-            // otherwise with the debug keystore (see signingConfigs above).
-            signingConfig rootProject.file('key.properties').exists()
-                ? signingConfigs.release
-                : signingConfigs.debug
+            // Sign with the upload keystore. Without key.properties a local
+            // "release" build must FAIL LOUDLY instead of silently falling
+            // back to the publicly-known debug key (impersonable updates).
+            // CI smoke builds (CI=true, no secrets on runner) may still use
+            // the debug key, with a loud warning.
+            def hasKeyProps = rootProject.file('key.properties').exists()
+            def isCI = System.getenv('CI') == 'true'
+            if (!hasKeyProps && !isCI) {
+                throw new GradleException(
+                    'key.properties missing: refusing to debug-sign a release build. ' +
+                    'Provide the upload keystore locally, or set CI=true for smoke builds.')
+            }
+            if (!hasKeyProps && isCI) {
+                println 'WARNING: key.properties absent on CI — release build will be DEBUG-signed (smoke only, never ship).'
+            }
+            signingConfig hasKeyProps ? signingConfigs.release : signingConfigs.debug
             // S453: enable R8 code shrinking + resource shrinking for the
             // release build.  Keep rules live in proguard-rules.pro.
             minifyEnabled true

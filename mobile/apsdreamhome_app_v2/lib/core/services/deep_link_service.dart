@@ -73,6 +73,15 @@ class DeepLinkService {
     final uri = Uri.tryParse(link);
     if (uri == null) return null;
 
+    // Strict id sanitizer: positive integers only, never raw segments
+    // (the old digit-run fallback let '..' / separator junk through).
+    String? strictId(String s) {
+      final v = int.tryParse(s.trim());
+      return (v != null && v > 0) ? '$v' : null;
+    }
+
+    final safeSeg = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
+
     final isAppScheme = uri.scheme == 'apsdreamhome';
     final isHttps = uri.scheme == 'https';
     if (!isAppScheme && !isHttps) return null;
@@ -86,15 +95,18 @@ class DeepLinkService {
       if (!trusted) return null;
       final segs = uri.pathSegments.where((s) => s.isNotEmpty).toList();
       if (segs.length >= 3 && segs[0] == 'verify') {
+        if (!safeSeg.hasMatch(segs[1]) || !safeSeg.hasMatch(segs[2])) {
+          return null;
+        }
         return '/public-verify/${segs[1]}/${segs[2]}';
       }
       if (segs.length >= 2 && segs[0] == 'colony-plots') {
-        final digits = RegExp(r'\d+').stringMatch(segs[1]) ?? segs[1];
-        return '/colony-plots/$digits';
+        final id = strictId(segs[1]);
+        return id == null ? null : '/colony-plots/$id';
       }
       if (segs.length >= 2 && segs[0] == 'property') {
-        final digits = RegExp(r'\d+').stringMatch(segs[1]) ?? segs[1];
-        return '/property-detail/$digits';
+        final id = strictId(segs[1]);
+        return id == null ? null : '/property-detail/$id';
       }
       return null;
     }
@@ -106,32 +118,35 @@ class DeepLinkService {
     ];
     if (segs.isEmpty) return null;
 
-    String digits(String s) => RegExp(r'\d+').stringMatch(s) ?? s;
-
     switch (segs[0]) {
       case 'property':
       case 'property-detail':
-        if (segs.length >= 2 && segs[1].trim().isNotEmpty) {
-          return '/property-detail/${digits(segs[1])}';
+        if (segs.length >= 2) {
+          final id = strictId(segs[1]);
+          return id == null ? null : '/property-detail/$id';
         }
         return null;
       case 'colony':
       case 'colony-detail':
-        if (segs.length >= 3 && segs[2] == 'plots') {
-          return '/colony-plots/${digits(segs[1])}';
-        }
-        if (segs.length >= 2 && segs[1].trim().isNotEmpty) {
-          return '/colony-detail/${digits(segs[1])}';
+        if (segs.length >= 2) {
+          final id = strictId(segs[1]);
+          if (id == null) return null;
+          if (segs.length >= 3 && segs[2] == 'plots') {
+            return '/colony-plots/$id';
+          }
+          return '/colony-detail/$id';
         }
         return null;
       case 'colony-plots':
-        if (segs.length >= 2 && segs[1].trim().isNotEmpty) {
-          return '/colony-plots/${digits(segs[1])}';
+        if (segs.length >= 2) {
+          final id = strictId(segs[1]);
+          return id == null ? null : '/colony-plots/$id';
         }
         return null;
       case 'booking':
-        if (segs.length >= 2 && segs[1].trim().isNotEmpty) {
-          return '/booking/${segs[1]}';
+        if (segs.length >= 2) {
+          final id = strictId(segs[1]);
+          return id == null ? null : '/booking/$id';
         }
         return null;
       case 'offers':

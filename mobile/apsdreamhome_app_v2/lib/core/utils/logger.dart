@@ -27,21 +27,28 @@ class AppLogger {
     }
   }
   
+  // Warnings/errors were ungated (setup(debugMode:) only affected
+  // info/debug), so any wrapped exception text reached release logcat.
+  // Gate everything behind the same flag — callers must not log secrets.
   static void warning(String message) {
-    developer.log(
-      message,
-      name: 'WARNING',
-      time: DateTime.now(),
-    );
+    if (_isDebugMode) {
+      developer.log(
+        message,
+        name: 'WARNING',
+        time: DateTime.now(),
+      );
+    }
   }
-  
+
   static void error(String message, [Object? error, StackTrace? stackTrace]) {
-    developer.log(
-      message,
-      name: 'ERROR',
-      time: DateTime.now(),
-      error: error,
-      stackTrace: stackTrace,
-    );
+    if (_isDebugMode) {
+      developer.log(
+        message,
+        name: 'ERROR',
+        time: DateTime.now(),
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 }

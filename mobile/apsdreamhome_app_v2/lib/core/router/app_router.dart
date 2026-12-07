@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -2166,8 +2167,14 @@ isDisclaimer ||
           ),
           GoRoute(
             path: '/admin/dev-tools',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: DevToolsPage()),
+            // Debug-only: never expose dev tooling in release builds.
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: kDebugMode
+                  ? const DevToolsPage()
+                  : AccessDeniedPage(
+                      fromSection: state.uri.toString(),
+                    ),
+            ),
           ),
           GoRoute(
             path: '/admin/payouts',
