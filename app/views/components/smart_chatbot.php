@@ -166,6 +166,12 @@ if (isset($_SESSION['admin_id']) || isset($_SESSION['admin_user_id']) || in_arra
         font-family: 'Segoe UI', system-ui, sans-serif;
     }
 
+    /* D-052: fixed widget overlaps last-row actions at bottom-right; give
+       admin main scrollable clearance so actions can scroll above it. */
+    #aps-main-content {
+        padding-bottom: 110px;
+    }
+
     .chatbot-toggle {
         background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
         color: white;
