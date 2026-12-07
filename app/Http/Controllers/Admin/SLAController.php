@@ -45,4 +45,39 @@ class SLAController extends AdminController {
         $breached = $service->getBreachedSLAs(100);
         return $this->render('admin/crm/sla/breach_log', ['breached' => $breached, 'page_title' => 'SLA Breach Log']);
     }
+
+    /** Escalation matrix config + current breached buckets (display only; no auto-actions in v1). */
+    public function escalationMatrix() {
+        $this->requireAdmin();
+        $service = new SLAService();
+        $summary = $service->escalationSummary();
+        return $this->render('admin/crm/sla/escalations', [
+            'matrix' => $service->getEscalationMatrix(),
+            'tiers' => $summary['tiers'],
+            'unmatched' => $summary['unmatched'],
+            'total' => $summary['total'],
+            'page_title' => 'SLA Escalation Matrix'
+        ]);
+    }
+
+    public function storeEscalation() {
+        $this->requireAdmin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->redirect('/admin/crm/sla/escalations');
+        $service = new SLAService();
+        $result = $service->createEscalation(
+            (int)($_POST['min_overdue_hours'] ?? -1),
+            trim((string)($_POST['escalate_to_role'] ?? ''))
+        );
+        $this->setFlash($result['success'] ? 'success' : 'error', $result['success'] ? 'Escalation tier added' : ('Error: ' . ($result['error'] ?? 'unknown')));
+        return $this->redirect('/admin/crm/sla/escalations');
+    }
+
+    public function deleteEscalation($id) {
+        $this->requireAdmin();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->redirect('/admin/crm/sla/escalations');
+        $service = new SLAService();
+        $result = $service->deleteEscalation((int)$id);
+        $this->setFlash($result['success'] ? 'success' : 'error', $result['success'] ? 'Escalation tier deleted' : 'Error deleting tier');
+        return $this->redirect('/admin/crm/sla/escalations');
+    }
 }

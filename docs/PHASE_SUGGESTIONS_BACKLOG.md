@@ -37,7 +37,7 @@
 | 4 | Customer OCR submission | Locker uploads (#3) now land desk-side as pending; OCR extraction on customer submissions still missing (pipeline admin-only today). |
 | 5 | Secure document share links | Token design (expiry, revocation) needs spec. |
 | 6 | Document categorization/tags | ✅ DONE v1: `tags` column on user_documents (migration applied); locker rows carry inline tag editor (own docs only, CSRF, ≤255 chars) + `?tag=` filter. Live probe PASS 2026-12-07 (upload → set tags → filter hit/miss → cleanup). |
-| 7 | Cross-department SLA escalation chain | `crm_sla_*` tables exist; escalation matrix (who at breach+n) needs owner spec. |
+| 7 | Cross-department SLA escalation chain | ✅ DONE v1 (config + dry-run): admin-defined tiers in new `crm_sla_escalations` (min overdue hours → role) managed at `/admin/crm/sla/escalations`, breached SLAs bucketed live on that page; `scripts/check_sla_escalations.php` is a read-only dry-run reporter. Auto-actions (assign/notify) intentionally NOT included — they need the owner's ratification of what escalation does beyond reporting. Live probe PASS 2026-12-07. |
 | 8 | CTO/COO/CHRO richer dashboards | Basic inline dashboards exist; richer KPI sets need per-role spec. |
 | 9 | Visual workflow builder UI | `workflow_definitions/steps/instances` exist; drag-drop designer is a large build — needs spec. |
 | 10 | Scheduled workflow triggers | Cron firing of workflow instances; trigger definitions need spec. |
@@ -45,7 +45,7 @@
 | 12 | RAG ingestion UI (verify) + version control | ✅ DONE v1: upload UI (above) + version control — `ai_knowledge_versions` snapshot table (migration applied); same-title re-upload snapshots previous content (`pre_replace`) then replaces in place; manual snapshot button; summary diff (field equality + char/word/chunk counts + line added/removed counts, explicitly not word diff); rollback snapshots current first (`pre_rollback`) then re-chunks via existing pipeline. Live probe PASS 2026-12-07 (upload→replace→diff→rollback→baseline counts exact). |
 | 13 | AI employee task configuration UI | Desk + approval gate exist; assignment-rule configuration needs spec. |
 | 14 | Voice STT→LLM→TTS pipeline | Provider credentials stored but unproven; live dialing owner-gated. |
-| 15 | AI dynamic pricing | NEVER auto-publish price changes without owner pricing policy + human approval. Needs explicit policy. |
+| 15 | AI dynamic pricing | ✅ DONE v1 as READ-ONLY preview: `/admin/pricing-preview` derives an illustrative band from DemandForecastService signals (runway + price-history trend, transparent rule shown in-page) with current average listed ₹/sqft arithmetic. **No apply action exists by design** — prices never auto-change; policy + manual edits only. Live probe PASS 2026-12-07. |
 | 16 | AI nurture/drip campaign optimizer | Needs campaign performance data + send-gating policy. |
 | 17 | Scheduled code review | ✅ DONE v1 (report-only): `scripts/nightly_code_review.php` writes `storage/logs/code_review/code_review_<date>.md` (lint changed files + PHPStan summary full/quick + error-log crash signatures). Verified run 2026-12-07 (quick). Scheduling via Task Scheduler is owner's (same pattern as other nightly tasks). |
 | 18 | Scheduled executive briefings | ✅ DONE v1 dry-run: `scripts/generate_executive_brief.php` writes live-count digest to `storage/logs/executive_brief_<date>.md` (leads, disbursement pipeline, grievances, RERA-recorded colonies, available plots). Email send remains owner-gated (SMTP + config); verified run 2026-12-07. (Scheduled ERP digest email already existed separately.) |
@@ -99,7 +99,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-25 | Market intelligence dashboard | ✅ DONE v1 `/admin/market-intel` (manual competitor entries in new `market_intel_entries`, absorption %, our listed avg ₹/sqft comparison strip). |
 | R2-26 | Automated legal notice generation | ✅ DONE v1 `/admin/legal-notices` (EMI-default/cancellation/possession-delay drafts from live booking data, saved to legal_documents; dispatch manual, nothing auto-sent). Legal review of templates recommended. |
 | R2-27 | Possession snagging module | ✅ DONE v1 `/user/snagging` (customer submits defect per own booking into defect_reports — same semantics as admin possession flow — and tracks status). Photo upload + contractor assign flow pending. |
-| R2-28 | Builder/developer onboarding portal | `developers` table NAHI hai (/`projects` hai). Onboarding docs/KYC spec. |
+| R2-28 | Builder/developer onboarding portal | ✅ DONE v1 admin register: new `developers` table (migration applied) + `/admin/developers` desk (register with contacts/city, KYC status pending/verified/rejected, active toggle, per-builder project count matched by trimmed `projects.developer_name`). External portal/KYC document vault still pending product decision. Live probe PASS 2026-12-07. |
 | R2-29 | Land bank inventory | ✅ DONE v1 `/admin/land-bank` (22 parcels, mutation states, purchase totals; NOC/CLU approval tracker pending in land workflows). |
 | R2-30 | Fractional ownership marketplace | `fraction_shares` NAHI hai — naya schema + legal structure (securities risk) — legal review mandatory. |
 | R2-31 | Smart-contract auto ownership transfer | Tables hain; auto-transfer legal validity + registry process owner/legal decision. |

@@ -19,10 +19,15 @@ use App\Core\Database\Database;
 $db = Database::getInstance();
 $pdo = $db->getConnection();
 
+$projectsTemplate = $db->fetchOne("SELECT id, permission_key FROM admin_menu_items WHERE section = 'projects' ORDER BY order_index ASC LIMIT 1") ?: null;
 $newItems = [
     ['Renovation Enquiries', '/admin/renovation', 'services', 'services.view', 'fas fa-tools', 8, 102],
     ['Loan Applications', '/admin/loan-applications', 'finance', 'financial.view', 'fas fa-file-contract', 103, 102],
 ];
+if ($projectsTemplate) {
+    $newItems[] = ['Developers', '/admin/developers', 'projects', (string) $projectsTemplate['permission_key'], 'fas fa-building', 4, (int) $projectsTemplate['id']];
+}
+$newItems[] = ['Pricing Preview', '/admin/pricing-preview', 'finance', 'financial.view', 'fas fa-tags', 104, 60];
 
 foreach ($newItems as [$name, $url, $section, $perm, $icon, $order, $templateId]) {
     $exists = $db->fetchOne("SELECT id FROM admin_menu_items WHERE url = ? LIMIT 1", [$url]);

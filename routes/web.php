@@ -961,6 +961,10 @@ $router->get('/admin/renovation', 'Admin\\RenovationController@index');
 $router->post('/admin/renovation/{id}/update', 'Admin\\RenovationController@update');
 $router->get('/admin/loan-applications', 'Admin\\LoanApplicationController@index');
 $router->post('/admin/loan-applications/{id}/update', 'Admin\\LoanApplicationController@update');
+$router->get('/admin/developers', 'Admin\\DeveloperController@index');
+$router->get('/admin/pricing-preview', 'Admin\\PricingPreviewController@index');
+$router->post('/admin/developers/store', 'Admin\\DeveloperController@store');
+$router->post('/admin/developers/{id}/update', 'Admin\\DeveloperController@update');
 $router->get('/admin/market-intel', 'Admin\\MarketIntelController@index');
 $router->post('/admin/market-intel/store', 'Admin\\MarketIntelController@store');
 $router->get('/admin/marketing/roi', 'Admin\\MarketingRoiController@index');
@@ -4351,6 +4355,9 @@ $router->get('/admin/crm/sla', 'App\\Http\\Controllers\\Admin\\SLAController@das
 $router->get('/admin/crm/sla/rules', 'App\\Http\\Controllers\\Admin\\SLAController@rules');
 $router->post('/admin/crm/sla/rules/store', 'App\\Http\\Controllers\\Admin\\SLAController@storeRule');
 $router->get('/admin/crm/sla/breach-log', 'App\\Http\\Controllers\\Admin\\SLAController@breachLog');
+$router->get('/admin/crm/sla/escalations', 'App\\Http\\Controllers\\Admin\\SLAController@escalationMatrix');
+$router->post('/admin/crm/sla/escalations/store', 'App\\Http\\Controllers\\Admin\\SLAController@storeEscalation');
+$router->post('/admin/crm/sla/escalations/delete/{id}', 'App\\Http\\Controllers\\Admin\\SLAController@deleteEscalation');
 
 // ============================================================
 // CRM - Email Tracking

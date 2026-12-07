@@ -158,4 +158,96 @@ class SLAService
             return ['success' => true, 'breached' => $breached];
         } catch (\Throwable $e) { return ['success' => false, 'error' => $e->getMessage()]; }
     }
+
+    /* ── Escalation matrix (backlog #7): admin-defined tiers mapping breach
+       age (hours overdue beyond the rule target) to the role a breached SLA
+       should escalate to. Display/dry-run only in v1 — no auto-assignment
+       or notification is performed from this layer. ── */
+
+    public function getEscalationMatrix() {
+        try {
+            return $this->db->fetchAll("SELECT * FROM crm_sla_escalations WHERE is_active = 1 ORDER BY min_overdue_hours ASC" . $this->tenantSql()) ?: [];
+        } catch (\Throwable $e) { error_log('SLAService::getEscalationMatrix: ' . $e->getMessage()); return []; }
+    }
+
+    public function createEscalation(int $minOverdueHours, string $escalateToRole) {
+        try {
+            $role = mb_substr(trim($escalateToRole), 0, 100);
+            if ($minOverdueHours < 0 || $role === '') {
+                return ['success' => false, 'error' => 'Threshold hours and role are required.'];
+            }
+            $insertCols = array_merge(['min_overdue_hours', 'escalate_to_role', 'is_active'], array_keys($this->tenantInsertData()));
+            $insertVals = array_merge([$minOverdueHours, $role, 1], array_values($this->tenantInsertData()));
+            $placeholders = implode(',', array_fill(0, count($insertCols), '?'));
+            $this->db->query(
+                "INSERT INTO crm_sla_escalations (" . implode(', ', $insertCols) . ") VALUES (" . $placeholders . ")",
+                $insertVals
+            );
+            return ['success' => true, 'id' => $this->db->lastInsertId()];
+        } catch (\Throwable $e) { return ['success' => false, 'error' => $e->getMessage()]; }
+    }
+
+    public function deleteEscalation(int $id) {
+        try {
+            $this->db->query(
+                "DELETE FROM crm_sla_escalations WHERE id = ?" . $this->tenantSql(),
+                array_merge([$id], $this->tenantId() > 1 ? [$this->tenantId()] : [])
+            );
+            return ['success' => true];
+        } catch (\Throwable $e) { return ['success' => false, 'error' => $e->getMessage()]; }
+    }
+
+    /**
+     * Bucket currently-breached SLAs by the highest applicable matrix tier.
+     * Candidates: status='breached', plus still-pending logs already past
+     * their rule target (autoCheckBreaches may not have run yet).
+     *
+     * @return array{tiers:array<int,array{row:array,count:int,samples:array}>,unmatched:int,total:int}
+     */
+    public function escalationSummary(): array {
+        $matrix = $this->getEscalationMatrix();
+        try {
+            $candidates = $this->db->fetchAll(
+                "SELECT sl.id, sl.lead_id, sl.started_at, sl.status, sr.name AS rule_name, sr.target_minutes,
+                        TIMESTAMPDIFF(MINUTE, sl.started_at, NOW()) AS elapsed_minutes,
+                        l.name AS lead_name
+                 FROM crm_sla_logs sl
+                 JOIN crm_sla_rules sr ON sr.id = sl.sla_rule_id" . $this->tenantSqlForAlias('sr') . "
+                 LEFT JOIN leads l ON l.id = sl.lead_id" . $this->tenantSqlForAlias('l') . "
+                 WHERE (sl.status = 'breached'
+                        OR (sl.status = 'pending' AND TIMESTAMPDIFF(MINUTE, sl.started_at, NOW()) > sr.target_minutes))"
+                 . $this->tenantSqlForAlias('sl') . "
+                 ORDER BY sl.started_at ASC LIMIT 500"
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('SLAService::escalationSummary: ' . $e->getMessage());
+            $candidates = [];
+        }
+
+        $tiers = [];
+        foreach ($matrix as $row) {
+            $tiers[] = ['row' => $row, 'count' => 0, 'samples' => []];
+        }
+        $unmatched = 0;
+        foreach ($candidates as $c) {
+            $overdueMinutes = (int) ($c['elapsed_minutes'] ?? 0) - (int) ($c['target_minutes'] ?? 0);
+            $assigned = null;
+            foreach ($tiers as $idx => $tier) {
+                if ($overdueMinutes >= ((int) $tier['row']['min_overdue_hours']) * 60) {
+                    $assigned = $idx; // tiers ascending; keep highest applicable
+                }
+            }
+            $c['overdue_hours'] = round(max(0, $overdueMinutes) / 60, 1);
+            if ($assigned === null) {
+                $unmatched++;
+            } else {
+                $tiers[$assigned]['count']++;
+                if (count($tiers[$assigned]['samples']) < 5) {
+                    $tiers[$assigned]['samples'][] = $c;
+                }
+            }
+        }
+
+        return ['tiers' => $tiers, 'unmatched' => $unmatched, 'total' => count($candidates)];
+    }
 }
