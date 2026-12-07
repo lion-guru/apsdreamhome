@@ -721,16 +721,26 @@ class LegalAdvisorController extends BaseController
      */
     private function addToDisputeTimeline($disputeId, $actionData)
     {
-        $query = "INSERT INTO dispute_timeline (
-                    dispute_id, action, description, performed_by, created_at
-                ) VALUES (?, ?, ?, ?, NOW())";
+        // Guarded insert: dispute_timeline.dispute_id FKs legal_disputes, and
+        // a stale/forged id used to surface as a raw 1452 500. The EXISTS
+        // predicate makes the insert a no-op (logged) instead of an error.
+        try {
+            $query = "INSERT INTO dispute_timeline (
+                        dispute_id, action, description, performed_by, created_at
+                    )
+                    SELECT ?, ?, ?, ?, NOW()
+                    WHERE EXISTS (SELECT 1 FROM legal_disputes WHERE id = ?)";
 
-        $this->db->execute($query, [
-            $disputeId,
-            $actionData['status'],
-            $actionData['action_taken'] ?? '',
-            $this->employeeId
-        ]);
+            $this->db->execute($query, [
+                $disputeId,
+                $actionData['status'],
+                $actionData['action_taken'] ?? '',
+                $this->employeeId,
+                $disputeId
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[LegalAdvisorController::addToDisputeTimeline] ' . $e->getMessage());
+        }
     }
 
     /**

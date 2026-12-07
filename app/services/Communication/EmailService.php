@@ -373,7 +373,7 @@ class EmailService
 
             if (!$payment) return false;
 
-            return $this->sendTemplate($payment['email'], 'payment_confirmation', [
+            return $this->sendTemplate($payment['email'], 'payment_success', [
                 'name' => $payment['name'],
                 'amount' => number_format($payment['amount'], 2),
                 'transaction_id' => $payment['transaction_id'],

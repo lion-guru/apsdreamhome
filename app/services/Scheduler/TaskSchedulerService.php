@@ -284,10 +284,22 @@ private function getTenantId(): int
         try {
             // Execute the command
             $result = $this->runCommand($task['command']);
-            
-            $executionTime = round(microtime(true) - $startTime);
-            $memoryUsage = round((memory_get_usage(true) - $startMemory) / 1024 / 1024);
-            
+
+            $executionTime = (int) round(microtime(true) - $startTime);
+            $memoryUsage = (int) round((memory_get_usage(true) - $startMemory) / 1024 / 1024);
+
+            if (empty($result['success'])) {
+                // Executor refused (see runCommand) — record an honest failure
+                // instead of the old always-success path.
+                $this->updateTaskAfterRun($taskId, 'failed', null, $result['output']);
+                $this->logExecutionComplete($logId, 'failed', null, $result['output'], $executionTime, $memoryUsage);
+                return [
+                    'success' => false,
+                    'error' => $result['output'],
+                    'execution_time' => $executionTime,
+                ];
+            }
+
             // Update task
             $this->updateTaskAfterRun($taskId, 'success', $result['output'], null);
             
@@ -305,7 +317,7 @@ private function getTenantId(): int
             ];
             
         } catch (\Throwable $e) {
-            $executionTime = round(microtime(true) - $startTime);
+            $executionTime = (int) round(microtime(true) - $startTime);
             
             // Update task
             $this->updateTaskAfterRun($taskId, 'failed', null, $e->getMessage());
@@ -685,11 +697,14 @@ private function getTenantId(): int
      */
     private function runCommand(string $command): array
     {
-        // In production, this would execute the actual command
-        // For now, return mock success
+        // HONEST FAILURE (2026-12-07): this service never executed commands —
+        // it returned mock success while nothing ran. Scheduled work belongs
+        // to the master cron runner (scripts/run_all_crons.php) + Windows
+        // Task Scheduler; this registry is manual/admin-only until a real
+        // executor exists. Report that instead of faking success.
         return [
-            'success' => true,
-            'output' => 'Task executed successfully at ' . date('Y-m-d H:i:s')
+            'success' => false,
+            'output' => 'Executor not implemented: scheduled commands are NOT executed by TaskSchedulerService. Use scripts/run_all_crons.php (Task Scheduler) for scheduled work.',
         ];
     }
     

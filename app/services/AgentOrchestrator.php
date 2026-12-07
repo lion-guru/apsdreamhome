@@ -35,8 +35,12 @@ class AgentOrchestrator
 
     public function createTask(int $agentId, string $type, array $payload, int $priority = 5): array
     {
-        $st = $this->db->prepare("INSERT INTO agent_tasks (agent_id, task_type, task_payload, priority, status" . (count($this->tenantInsertData()) > 0 ? ', tenant_id' : '') . ") VALUES (:a, :t, :p, :pr, 'queued'" . (count($this->tenantInsertData()) > 0 ? ', :tid' : '') . ")");
-        $params = [':a' => $agentId, ':t' => $type, ':p' => json_encode($payload, JSON_UNESCAPED_UNICODE), ':pr' => $priority];
+        // Canonical queue state is 'pending' (live ENUM default); the old
+        // 'queued' insert violated the ENUM and the gate rejected every row.
+        // Priority is an ENUM(low/medium/high) column — map the int API onto it.
+        $priorityEnum = $priority >= 8 ? 'high' : ($priority >= 4 ? 'medium' : 'low');
+        $st = $this->db->prepare("INSERT INTO agent_tasks (agent_id, task_type, task_payload, priority, status" . (count($this->tenantInsertData()) > 0 ? ', tenant_id' : '') . ") VALUES (:a, :t, :p, :pr, 'pending'" . (count($this->tenantInsertData()) > 0 ? ', :tid' : '') . ")");
+        $params = [':a' => $agentId, ':t' => $type, ':p' => json_encode($payload, JSON_UNESCAPED_UNICODE), ':pr' => $priorityEnum];
         if (!empty($insertData = $this->tenantInsertData())) $params = array_merge($params, $insertData);
         $st->execute($params);
         return ['ok' => true, 'id' => (int)$this->db->lastInsertId()];
@@ -46,7 +50,9 @@ class AgentOrchestrator
     {
         $task = $this->getTask($taskId);
         if (!$task) return ['error' => 'Task not found'];
-        if ($task['status'] !== 'pending') return ['error' => 'Task not pending'];
+        // Accept canonical 'pending' plus legacy 'queued' rows so a mixed
+        // queue drains instead of sticking forever.
+        if (!in_array($task['status'], ['pending', 'queued'], true)) return ['error' => 'Task not pending'];
 
         $this->updateTaskStatus($taskId, 'running');
         $startTime = microtime(true);
@@ -77,7 +83,7 @@ class AgentOrchestrator
 
     private function runTaskLogic(array $task): array
     {
-        $payload = json_decode($task['payload'] ?? '{}', true) ?: [];
+        $payload = json_decode((string) ($task['task_payload'] ?? $task['payload'] ?? '{}'), true) ?: [];
         switch ($task['task_type']) {
             case 'lead_score':
                 require_once __DIR__ . '/AI/AIManager.php';
@@ -262,7 +268,7 @@ $st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data
 
     public function processPendingTasks(int $maxTasks = 50): array
     {
-        $sql = "SELECT id FROM agent_tasks WHERE status = 'queued'" . $this->tenantSql() . " ORDER BY priority DESC, assigned_at ASC LIMIT :lim";
+        $sql = "SELECT id FROM agent_tasks WHERE status IN ('pending', 'queued')" . $this->tenantSql() . " ORDER BY priority DESC, id ASC LIMIT :lim";
         $st = $this->db->prepare($sql);
         $params = [];
         if ($this->tenantId() > 1) $params[':stid'] = $this->tenantId();

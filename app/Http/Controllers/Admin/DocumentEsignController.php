@@ -85,6 +85,7 @@ class DocumentEsignController extends AdminController
     public function store()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/admin/document-esign');
         }
@@ -104,6 +105,7 @@ class DocumentEsignController extends AdminController
     public function sign($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/admin/document-esign');
         }
@@ -117,6 +119,7 @@ class DocumentEsignController extends AdminController
     public function cancel($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/admin/document-esign');
         }

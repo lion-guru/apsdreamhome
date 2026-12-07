@@ -8065,18 +8065,6 @@ parameters:
 			path: 'app/[Ss]ervices/Scheduler/TaskSchedulerService.php'
 
 		-
-			message: '#^Parameter \#5 \$executionTime of method App\\Services\\Scheduler\\TaskSchedulerService\:\:logExecutionComplete\(\) expects int, float given\.$#'
-			identifier: argument.type
-			count: 2
-			path: 'app/[Ss]ervices/Scheduler/TaskSchedulerService.php'
-
-		-
-			message: '#^Parameter \#6 \$memoryUsage of method App\\Services\\Scheduler\\TaskSchedulerService\:\:logExecutionComplete\(\) expects int, float given\.$#'
-			identifier: argument.type
-			count: 1
-			path: 'app/[Ss]ervices/Scheduler/TaskSchedulerService.php'
-
-		-
 			message: '#^Offset ''critical''\|''high''\|''medium'' on array\{critical\: 0, high\: 1, medium\: 2\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 2

@@ -1,4 +1,3 @@
-<?php $baseUrl = rtrim(BASE_URL, '/'); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,48 +18,47 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>✓ Payment Successful!</h1>
+            <h1>Payment Successful!</h1>
             <p>Your payment has been processed successfully</p>
         </div>
 
         <div class="content">
             <div class="payment-card">
                 <h3>Payment Details</h3>
-                <p><strong>Order ID:</strong> #N/A</p>
-                <p><strong>Amount Paid:</strong> <span class="amount">₹0</span></p>
-                <p><strong>Payment Method:</strong> Unknown</p>
-                <p><strong>Transaction ID:</strong> N/A</p>
-                <p><strong>Payment Date:</strong> 20 Oct 2025, 10:24 PM</p>
+                <p><strong>Booking ID:</strong> #{{booking_id}}</p>
+                <p><strong>Property:</strong> {{property_title}}</p>
+                <p><strong>Amount Paid:</strong> <span class="amount">&#8377;{{amount}}</span></p>
+                <p><strong>Transaction ID:</strong> {{transaction_id}}</p>
+                <p><strong>Payment Date:</strong> {{payment_date}}</p>
             </div>
 
-            <h3>Hi Valued Customer!</h3>
+            <h3>Hi {{name}}!</h3>
 
-            <p>Thank you for your payment to apsdreamhome. Your transaction has been successfully processed.</p>
+            <p>Thank you for your payment to APS Dream Home. Your transaction has been successfully processed.</p>
 
-            <div >
+            <div>
                 <p><strong>What happens next?</strong></p>
                 <ul>
                     <li>You will receive a confirmation SMS shortly</li>
                     <li>Your booking/agent will contact you within 24 hours</li>
-                    <li>You can download your receipt anytime</li>
                     <li>All transaction details are saved in your account</li>
                 </ul>
             </div>
 
-            <div >
+            <div>
                 <span class="button" title="Receipt download is not available yet">Download Receipt</span>
-                <a href="<?= $baseUrl ?>/dashboard" class="button">View Dashboard</a>
+                <a href="{{dashboard_url}}" class="button">View Dashboard</a>
             </div>
 
             <p>If you have any questions about your payment, please contact our support team:</p>
-            <p>📧 Email: support@apsdreamhome.com<br>
-               📞 Phone: {{company_phone}}</p>
+            <p>Email: {{company_email}}<br>
+               Phone: {{company_phone}}</p>
         </div>
 
         <div class="footer">
             <p>Payment processed by APS Dream Home Payment Gateway</p>
-            <p>Transaction ID: N/A</p>
-            <p>&copy; 2025 APS Dream Home. All rights reserved.</p>
+            <p>Transaction ID: {{transaction_id}}</p>
+            <p>&copy; {{year}} APS Dream Home. All rights reserved.</p>
         </div>
     </div>
 </body>

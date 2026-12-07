@@ -445,9 +445,14 @@ class AIAgentApiController extends BaseController
             } catch (\Throwable $e) {
                 // Table might not exist — log to ai_api_logs instead
                 try {
+                    // request_data/response_data carry CHECK(json_valid) —
+                    // raw feedback text violates it (4025). Encode as JSON
+                    // like AIGateway does.
+                    $reqJson = json_encode(['feedback' => $feedback, 'rating' => $rating]);
+                    $resJson = json_encode(['recorded' => true, 'rating' => $rating]);
                     $this->db->execute(
                         "INSERT INTO ai_api_logs (tenant_id, user_id, service, endpoint, request_data, response_data, response_time_ms, status_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 200, NOW())",
-                        [1, $userId, 'feedback', $agentId, $feedback, "rating:$rating", 0]
+                        [1, $userId, 'feedback', $agentId, $reqJson !== false ? $reqJson : '{"truncated":true}', $resJson !== false ? $resJson : '{"truncated":true}', 0]
                     );
                 } catch (\Throwable $e2) {
                 // Silently fail — feedback is non-critical
@@ -683,6 +688,10 @@ class AIAgentApiController extends BaseController
     private function logAiInteraction(?int $userId, string $task, string $input, string $output, string $engine): void
     {
         try {
+            // CHECK(json_valid) on request_data (4025 when raw truncated text
+            // is stored). Encode; fall back to a truncated marker on failure.
+            $reqJson = json_encode(['input' => mb_substr($input, 0, 500)], JSON_INVALID_UTF8_SUBSTITUTE);
+            $resJson = json_encode(['output' => mb_substr($output, 0, 500)], JSON_INVALID_UTF8_SUBSTITUTE);
             $this->db->execute(
                 "INSERT INTO ai_api_logs (tenant_id, user_id, service, endpoint, request_data, response_data, response_time_ms, status_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 200, NOW())",
                 [
@@ -690,8 +699,8 @@ class AIAgentApiController extends BaseController
                     $userId,
                     $engine,
                     $task,
-                    mb_substr($input, 0, 500),
-                    mb_substr($output, 0, 500),
+                    $reqJson !== false ? $reqJson : '{"truncated":true}',
+                    $resJson !== false ? $resJson : '{"truncated":true}',
                     0,
                 ]
             );

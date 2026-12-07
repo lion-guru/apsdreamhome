@@ -38,6 +38,10 @@ class TemplateService
             'subject' => 'Your Property Has Been Approved! - APS Dream Home',
             'file'    => 'property_approved.php',
         ],
+        'payment_success' => [
+            'subject' => 'Payment Successful - APS Dream Home',
+            'file'    => 'payment_success.php',
+        ],
     ];
 
     /**
@@ -106,6 +110,17 @@ class TemplateService
                     'property_url'      => '/properties',
                     'unsubscribe_url'   => '/unsubscribe',
                     'year'              => $year,
+                ]);
+            case 'payment_success':
+                return array_merge($contact, [
+                    'name'            => 'Customer',
+                    'amount'          => '0',
+                    'transaction_id'  => '—',
+                    'booking_id'      => '—',
+                    'property_title'  => 'Your Property',
+                    'payment_date'    => date('d M Y'),
+                    'dashboard_url'   => '/user/dashboard',
+                    'year'            => $year,
                 ]);
             default:
                 return array_merge($contact, ['year' => $year]);

@@ -499,6 +499,21 @@ class DocumentService
         }
     }
 
+    /**
+     * Tenant-wide e-sign list for the admin desk (getESignDocuments is
+     * creator-scoped). Tenant 1 = unscoped per house convention.
+     */
+    public function getESignDocumentsByTenant(int $tid): array
+    {
+        try {
+            $sql = "SELECT * FROM document_esign WHERE 1=1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY created_at DESC";
+            return $this->db->fetchAll($sql, $tid > 1 ? [$tid] : []) ?: [];
+        } catch (\Throwable $e) {
+            error_log('[DocumentService::getESignDocumentsByTenant] ' . $e->getMessage());
+            return [];
+        }
+    }
+
     public function getESignDocument(int $id): ?array
     {
         try {
@@ -603,6 +618,44 @@ class DocumentService
         } catch (\Throwable $e) {
             error_log('[DocumentService::signESignDocument] ' . $e->getMessage());
             return ['success' => false, 'error' => 'Database error: ' . $e->getMessage()];
+        }
+    }
+
+    /**
+     * Cancel a pending e-sign document. Signed documents cannot be
+     * cancelled. Tenant-scoped like signESignDocument().
+     */
+    public function cancelESignDocument(int $id, int $userId): array
+    {
+        try {
+            $tid = $this->tenantId();
+            $stmt = $this->db->prepare(
+                "SELECT id, status FROM document_esign WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1"
+            );
+            $params = [$id];
+            if ($tid > 1) {
+                $params[] = $tid;
+            }
+            $stmt->execute($params);
+            $doc = $stmt->fetch();
+            if (!$doc) {
+                return ['success' => false, 'error' => 'Document not found'];
+            }
+            if (($doc['status'] ?? '') === 'signed') {
+                return ['success' => false, 'error' => 'Signed documents cannot be cancelled'];
+            }
+            $upd = $this->db->prepare(
+                "UPDATE document_esign SET status = 'cancelled', cancelled_by = ? WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "")
+            );
+            $updParams = [$userId, $id];
+            if ($tid > 1) {
+                $updParams[] = $tid;
+            }
+            $upd->execute($updParams);
+            return ['success' => true, 'id' => $id, 'status' => 'cancelled'];
+        } catch (\Throwable $e) {
+            error_log('[DocumentService::cancelESignDocument] ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Database error'];
         }
     }
 

@@ -89,7 +89,7 @@ try {
     
     // Find overdue EMI installments
     $overdue = $pdo->query("
-        SELECT bps.id, bps.booking_id, bps.installment_number, bps.amount, bps.due_date,
+        SELECT bps.id, bps.booking_id, bps.installment_no AS installment_number, bps.amount, bps.due_date,
                bps.accrued_penalty, bps.reminder_count,
                pb.customer_name, pb.customer_phone, pb.customer_email
         FROM booking_payment_schedules bps

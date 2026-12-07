@@ -416,10 +416,23 @@ class AdvancedPaymentController extends AdminController
     private function sendPaymentConfirmation($order_id)
     {
         try {
-            $emailNotification = new \App\Core\EmailNotification();
-            $emailNotification->sendPaymentConfirmation($order_id);
-
-            return true;
+            // \App\Core\EmailNotification has no sendPaymentConfirmation()
+            // method (this call always threw and was swallowed). Bridge
+            // orders -> payments via the transaction id updateOrderStatus()
+            // just stored, then use the real Communication EmailService.
+            $order = $this->db->fetchOne("SELECT payment_id FROM orders WHERE id = ? LIMIT 1", [$order_id]);
+            $txnId = $order['payment_id'] ?? null;
+            if (!$txnId) {
+                error_log('Payment confirmation skipped: order ' . $order_id . ' has no transaction id');
+                return false;
+            }
+            $payment = $this->db->fetchOne("SELECT id FROM payments WHERE transaction_id = ? ORDER BY id DESC LIMIT 1", [$txnId]);
+            if (!$payment) {
+                error_log('Payment confirmation skipped: no payments row for transaction ' . $txnId);
+                return false;
+            }
+            $svc = new \App\Services\Communication\EmailService();
+            return (bool) $svc->sendPaymentConfirmation((int) $payment['id']);
         } catch (\Throwable $e) {
             error_log('Payment confirmation email error: ' . $e->getMessage());
             return false;
