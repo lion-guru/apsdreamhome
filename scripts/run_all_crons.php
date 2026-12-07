@@ -40,6 +40,10 @@
  *    45. SLA Breach Check (marks overdue pending crm_sla_logs breached for
  *        the runner tenant context via SLATriggerService::checkBreaches;
  *        operational tracking only - no money, no customer contact)
+ *    46. Daily Search Alerts (saved-search email alerts; dry-run unless
+ *        --live - script honors --dry-run: no emails, no deletes)
+ *    47. Outbound Autopilot (paced outreach; runner --dry-run forces dry
+ *        even if APS_ALLOW_AUTOPILOT_LIVE=1 is set in the environment)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -162,6 +166,8 @@ if ($statusOnly || $dryRun) {
         echo "   43. Monitoring Cron (live-only)" . PHP_EOL;
         echo "   44. Full Backup BackupRestoreService (live-only)" . PHP_EOL;
         echo "   45. SLA Breach Check (overdue pending SLA timers -> breached)" . PHP_EOL;
+        echo "   46. Daily Search Alerts (dry-run unless --live)" . PHP_EOL;
+        echo "   47. Outbound Autopilot (dry-run unless --live)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -840,6 +846,9 @@ try {
             $errors[] = 'sla_breach_check: ' . $e->getMessage();
         }
         echo PHP_EOL;
+
+        $runScriptTask('Daily Search Alerts (dry-run unless --live)', 'daily_alerts_cron.php', 'dry-unless-live');
+        $runScriptTask('Outbound Autopilot (dry-run unless --live)', 'cron_autopilot.php', 'dry-unless-live');
     }
 
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�

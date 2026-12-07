@@ -43,10 +43,12 @@ function logMsg($msg) {
 }
 
 logMsg('=== Daily search alerts cron started ===');
+$dryRun = in_array('--dry-run', $argv ?? [], true);
+logMsg('Mode: ' . ($dryRun ? 'DRY-RUN (no emails, no writes, counts only)' : 'LIVE'));
 
 try {
     $service = new SavedSearchService();
-    $stats = $service->sendAlerts();
+    $stats = $service->sendAlerts($dryRun);
 
     logMsg("Searches processed: {$stats['searches_processed']}");
     logMsg("Alerts sent:        {$stats['alerts_sent']}");
@@ -59,7 +61,7 @@ try {
     }
 
     // Run cleanup: delete old unused saved searches (90+ days idle)
-    $deleted = $service->cleanup(90);
+    $deleted = $service->cleanup(90, $dryRun);
     logMsg("Cleaned up $deleted stale saved search(es)");
 
     $elapsed = round(microtime(true) - $startTime, 2);

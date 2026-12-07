@@ -19,10 +19,11 @@ $limit = 20;
 foreach ($argv as $a) {
     if (preg_match('/^--limit=(\d+)$/', $a, $m)) $limit = (int)$m[1];
 }
+$forceDry = in_array('--dry-run', $argv ?? [], true);
 
 try {
     $svc = new OutboundAutopilotService();
-    $r = $svc->processDue($limit);
+    $r = $svc->processDue($limit, $forceDry ? true : null);
 
     echo 'Mode: ' . ($r['dry_run'] ? 'DRY-RUN (no messages handed off)' : 'LIVE (provider queues enabled)') . "\n";
     echo "Enabled users: {$r['users']}\n";
