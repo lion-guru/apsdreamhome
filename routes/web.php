@@ -652,7 +652,9 @@ $router->post('/user/bank-details/save', 'Front\\UserController@saveBankDetails'
 $router->get('/user/network', 'Front\\UserController@network');
 $router->get('/user/notification-settings', 'Front\\UserController@notificationSettings');
 $router->get('/user/address', 'Front\\UserController@address');
-$router->get('/user/insurance', 'Front\\UserController@insurance');
+// NOTE: /user/insurance is registered once (CustomerInsightsController@insurance,
+// DB-backed plans/policies) further below. A former UserController@insurance
+// registration lived here and was always overwritten (router keys by path).
 $router->get('/user/investment-plans', 'Front\\UserController@investmentPlans');
 $router->get('/user/kyc', 'Front\\KycController@index');
 $router->post('/user/kyc/submit', 'Front\\KycController@submit');
