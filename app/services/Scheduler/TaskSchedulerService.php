@@ -176,9 +176,22 @@ private function getTenantId(): int
         ];
         
         try {
-            $sql = "INSERT IGNORE INTO scheduled_tasks 
-                (name, description, command, schedule, timeout_seconds, tenant_id)
-                VALUES (?, ?, ?, ?, ?, ?)";
+            // Live scheduled_tasks.task_type is ENUM(...) NOT NULL with no
+            // default — omitting it made every seed insert fail (1364,
+            // silently caught). Map each seed to a valid enum value.
+            $typeByName = [
+                'backup_database' => 'backup',
+                'cleanup_old_data' => 'cleanup',
+                'send_emi_reminders' => 'notification',
+                'process_property_alerts' => 'notification',
+                'generate_daily_report' => 'report',
+                'cleanup_expired_tokens' => 'cleanup',
+                'update_search_index' => 'sync',
+                'send_followup_emails' => 'notification',
+            ];
+            $sql = "INSERT IGNORE INTO scheduled_tasks
+                (name, description, command, schedule, timeout_seconds, tenant_id, task_type)
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
             $stmt = $this->database->prepare($sql);
             foreach ($tasks as $task) {
                 $stmt->execute([
@@ -187,7 +200,8 @@ private function getTenantId(): int
                     $task[3],
                     $task[4],
                     $task[5],
-                    $tid
+                    $tid,
+                    $typeByName[$task[0]]
                 ]);
             }
         } catch (\Throwable $e) {
