@@ -5,6 +5,13 @@ $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '');
 $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 ?>
 <div class="container-fluid py-4">
+    <?php $flashSuccess = $this->getFlash('success'); $flashError = $this->getFlash('error'); ?>
+    <?php if ($flashSuccess): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?= htmlspecialchars($flashSuccess) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if ($flashError): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?= htmlspecialchars($flashError) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
             <h4 class="mb-1"><i class="fas fa-clipboard-user me-2 text-primary"></i>Visitor Register</h4>
@@ -50,19 +57,26 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
             <?php foreach ($entries as $e): ?>
                 <tr>
                     <td><small><?= htmlspecialchars($e['entry_time'] ?? '') ?></small></td>
-                    <td class="fw-semibold"><?= htmlspecialchars($e['visitor_name'] ?? '') ?></td>
+                    <td class="fw-semibold"><?= htmlspecialchars($e['visitor_name'] ?? '') ?> <?php if (!empty($e['is_blacklisted'])): ?><span class="badge bg-danger">BLACKLISTED</span><?php endif; ?></td>
                     <td><?= htmlspecialchars($e['visitor_phone'] ?? '-') ?></td>
                     <td><?= htmlspecialchars($e['colony_name'] ?? '-') ?></td>
                     <td><?= htmlspecialchars($e['host_name'] ?? '-') ?></td>
                     <td><small><?= htmlspecialchars($e['purpose'] ?? '-') ?></small></td>
                     <td><small><?= htmlspecialchars($e['exit_time'] ?? '—') ?></small></td>
                     <td>
+                        <div class="d-flex gap-1 flex-wrap">
                         <?php if (($e['status'] ?? '') === 'in'): ?>
                         <form method="POST" action="<?= $base ?>/admin/visitor-register/<?= (int)$e['id'] ?>/checkout">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <button class="btn btn-sm btn-outline-success" type="submit">Check out</button>
                         </form>
                         <?php else: ?><span class="badge bg-secondary">out</span><?php endif; ?>
+                        <form method="POST" action="<?= $base ?>/admin/visitor-register/<?= (int)$e['id'] ?>/blacklist">
+                            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                            <input type="hidden" name="is_blacklisted" value="<?= !empty($e['is_blacklisted']) ? '0' : '1' ?>">
+                            <button class="btn btn-sm <?= !empty($e['is_blacklisted']) ? 'btn-outline-secondary' : 'btn-outline-danger' ?>" type="submit"><?= !empty($e['is_blacklisted']) ? 'Unblock' : 'Blacklist' ?></button>
+                        </form>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>

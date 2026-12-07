@@ -8,6 +8,14 @@ $base = defined('BASE_URL') ? BASE_URL : '';
 <div class="aps-cp-card mb-3">
     <div class="aps-cp-card-header"><h5 class="m-0"><i class="fas fa-undo me-2"></i><?= __('sale_booking_refunds') ?></h5></div>
     <div class="aps-cp-card-body">
+        <?php $flashSuccess = $this->getFlash('success'); $flashError = $this->getFlash('error'); ?>
+        <?php if ($flashSuccess): ?>
+            <div class="alert alert-success alert-dismissible fade show"><?= htmlspecialchars($flashSuccess) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        <?php endif; ?>
+        <?php if ($flashError): ?>
+            <div class="alert alert-danger alert-dismissible fade show"><?= htmlspecialchars($flashError) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        <?php endif; ?>
+        <p class="text-muted small">Recording desk: assess charges per agreement, then record the bank transaction accounts executed. This page moves no money itself.</p>
         <div class="row g-3 mb-3">
             <div class="col-md-4">
                 <div class="aps-cp-stat bg-info text-white">
@@ -40,14 +48,16 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                         <th scope="col" class="text-end"><?= __('sale_refund') ?></th>
                         <th scope="col"><?= __('sale_status') ?></th>
                         <th scope="col"><?= __('sale_created') ?></th>
+                        <th scope="col">Record outcome</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($refunds)): ?>
-                        <tr><td colspan="8" class="text-center text-muted py-4"><?= __('sale_no_refunds') ?></td></tr>
+                        <tr><td colspan="9" class="text-center text-muted py-4"><?= __('sale_no_refunds') ?></td></tr>
                     <?php else: foreach ($refunds as $r):
                         $st = $r['status'] ?? 'pending';
-                        $cls = ['processed'=>'success','approved'=>'success','paid'=>'success','pending'=>'warning','rejected'=>'danger'][$st] ?? 'secondary';
+                        $cls = ['processed'=>'success','approved'=>'success','paid'=>'success','pending'=>'warning','rejected'=>'danger','failed'=>'danger'][$st] ?? 'secondary';
+                        $paidBase = (float) ($r['refund_amount'] ?? 0) + (($st === 'pending') ? 0 : (float) ($r['cancellation_charge'] ?? 0));
                     ?>
                         <tr>
                             <td>
@@ -56,12 +66,35 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                 </a>
                             </td>
                             <td><?= htmlspecialchars((string)($r['customer_name'] ?? '—')) ?></td>
-                            <td><?= htmlspecialchars((string)($r['reason'] ?? '')) ?></td>
-                            <td class="text-end">&#8377;<?= number_format((float)($r['total_paid'] ?? 0)) ?></td>
+                            <td><?= htmlspecialchars((string)($r['deduction_reason'] ?? '')) ?></td>
+                            <td class="text-end">&#8377;<?= number_format($paidBase) ?></td>
                             <td class="text-end">&#8377;<?= number_format((float)($r['cancellation_charge'] ?? 0)) ?></td>
                             <td class="text-end text-danger">&#8377;<?= number_format((float)($r['refund_amount'] ?? 0)) ?></td>
-                            <td><span class="badge bg-<?= $cls ?>"><?= htmlspecialchars($st ?? '') ?></span></td>
+                            <td><span class="badge bg-<?= $cls ?>"><?= htmlspecialchars($st ?? '') ?></span><?php if (!empty($r['transaction_ref'])): ?><br><small class="text-muted"><?= htmlspecialchars((string)$r['transaction_ref']) ?></small><?php endif; ?></td>
                             <td><?= htmlspecialchars((string)($r['created_at'] ?? '')) ?></td>
+                            <td>
+                                <?php if ($st === 'pending'): ?>
+                                <details><summary><small>Record…</small></summary>
+                                    <form method="POST" action="<?= htmlspecialchars($base ?? '') ?>/admin/sales/refunds/<?= (int)($r['id'] ?? 0) ?>/process" class="mt-1" style="min-width:280px">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                                        <label class="small">Charge (%), deduction reason, mode, txn ref</label>
+                                        <input aria-label="Cancellation charge" type="number" name="cancellation_charge" class="form-control form-control-sm mb-1" min="0" step="0.01" placeholder="Charge ₹" required>
+                                        <input aria-label="Deduction reason" type="text" name="deduction_reason" class="form-control form-control-sm mb-1" maxlength="1000" placeholder="Reason (per agreement clause)">
+                                        <div class="d-flex gap-1">
+                                            <select aria-label="Refund mode" name="refund_mode" class="form-select form-select-sm">
+                                                <option value="bank_transfer">Bank transfer</option><option value="neft">NEFT</option><option value="rtgs">RTGS</option><option value="upi">UPI</option><option value="cheque">Cheque</option><option value="cash">Cash</option>
+                                            </select>
+                                            <input aria-label="Transaction reference" type="text" name="transaction_ref" class="form-control form-control-sm" maxlength="100" placeholder="Txn ref">
+                                        </div>
+                                        <div class="d-flex gap-1 mt-1">
+                                            <input aria-label="Refund date" type="date" name="refund_date" class="form-control form-control-sm" value="<?= date('Y-m-d') ?>">
+                                            <button class="btn btn-sm btn-success" type="submit" name="decision" value="processed">Record processed</button>
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" name="decision" value="rejected">Reject</button>
+                                        </div>
+                                    </form>
+                                </details>
+                                <?php else: ?><span class="text-muted">—</span><?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; endif; ?>
                 </tbody>

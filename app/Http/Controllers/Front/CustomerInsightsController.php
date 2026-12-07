@@ -413,10 +413,12 @@ class CustomerInsightsController extends BaseController
         $reports = [];
         if (!empty($myBookingIds)) {
             $reports = $this->db->fetchAll(
-                "SELECT id, property_id, defect_type, description, severity, status, created_at
-                 FROM defect_reports
-                 WHERE reported_by = ? AND property_id IN (" . implode(',', array_fill(0, count($myBookingIds), '?')) . ")
-                 ORDER BY created_at DESC LIMIT 50",
+                "SELECT d.id, d.property_id, d.defect_type, d.description, d.severity, d.status, d.created_at,
+                        d.photo_path, d.assigned_at, v.vendor_name AS assigned_vendor_name
+                 FROM defect_reports d
+                 LEFT JOIN vendors v ON v.id = d.assigned_vendor_id
+                 WHERE d.reported_by = ? AND d.property_id IN (" . implode(',', array_fill(0, count($myBookingIds), '?')) . ")
+                 ORDER BY d.created_at DESC LIMIT 50",
                 array_merge([(int) $_SESSION['user_id']], $myBookingIds)
             ) ?: [];
         }
@@ -452,6 +454,36 @@ class CustomerInsightsController extends BaseController
             return;
         }
 
+        // Optional defect photo (R2-27): validated image upload stored under
+        // storage/app/snagging_photos with a random name; served only to the
+        // reporting customer (snaggingPhoto) and admins.
+        $photoPath = null;
+        $upload = $_FILES['photo'] ?? null;
+        if ($upload && ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $mimeMap = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file((string) ($upload['tmp_name'] ?? ''));
+            if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+                || (int) ($upload['size'] ?? 0) > 5 * 1024 * 1024
+                || !isset($mimeMap[$mime])
+            ) {
+                $this->setFlash('error', 'Photo must be a JPG, PNG or WebP image up to 5MB.');
+                $this->redirect('/user/snagging');
+                return;
+            }
+            $dir = dirname(__DIR__, 4) . '/storage/app/snagging_photos';
+            if (!is_dir($dir)) {
+                mkdir($dir, 0775, true);
+            }
+            $name = bin2hex(random_bytes(16)) . '.' . $mimeMap[$mime];
+            if (!move_uploaded_file((string) $upload['tmp_name'], $dir . '/' . $name)) {
+                $this->setFlash('error', 'Photo upload failed — please retry or submit without a photo.');
+                $this->redirect('/user/snagging');
+                return;
+            }
+            $photoPath = 'snagging_photos/' . $name;
+        }
+
         $this->db->insert('defect_reports', [
             'property_id' => $bookingId,
             'reported_by' => (int) $_SESSION['user_id'],
@@ -460,11 +492,43 @@ class CustomerInsightsController extends BaseController
             'severity' => $severity,
             'priority' => $severity,
             'status' => 'open',
+            'photo_path' => $photoPath,
             'tenant_id' => (int) TenantContext::getId(),
         ]);
 
         $this->setFlash('success', 'Defect reported — our team will inspect and update its status here.');
         $this->redirect('/user/snagging');
+    }
+
+    /** Serve a defect photo to its reporting customer only (owner-checked). */
+    public function snaggingPhoto($id)
+    {
+        $this->requireCustomerLogin();
+        $row = $this->db->fetchOne(
+            "SELECT photo_path FROM defect_reports WHERE id = ? AND reported_by = ? AND photo_path IS NOT NULL LIMIT 1",
+            [(int) $id, (int) $_SESSION['user_id']]
+        );
+        if (!$row) {
+            http_response_code(404);
+            exit('Not found');
+        }
+        $base = realpath(dirname(__DIR__, 4) . '/storage/app');
+        $relative = ltrim((string) $row['photo_path'], '/');
+        $file = $base !== false ? realpath($base . '/' . $relative) : false;
+        if ($file === false || strpos($file, $base) !== 0 || !is_file($file)) {
+            http_response_code(404);
+            exit('Not found');
+        }
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($file);
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            http_response_code(404);
+            exit('Not found');
+        }
+        header('Content-Type: ' . $mime);
+        header('Cache-Control: private, max-age=300');
+        readfile($file);
+        exit;
     }
 
     /**
@@ -582,10 +646,65 @@ class CustomerInsightsController extends BaseController
             $tid > 1 ? [$tid] : []
         ) ?: [];
 
+        $myEnquiries = $this->db->fetchAll(
+            "SELECT le.id, le.subject, le.status, le.created_at, ls.title AS service_title
+             FROM legal_enquiries le
+             LEFT JOIN legal_services ls ON ls.id = le.legal_service_id
+             WHERE le.user_id = ?" . ($tid > 1 ? " AND le.tenant_id = ?" : "") . "
+             ORDER BY le.created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
         $this->render('user/calc/legal_services', [
             'page_title' => 'Legal Services',
             'services' => $services,
+            'my_enquiries' => $myEnquiries,
         ]);
+    }
+
+    /**
+     * Legal consultation enquiry (R2-7): customer raises an enquiry against
+     * a catalogue service; the legal desk tracks it in admin. Enquiry only —
+     * no legal advice is generated by the system.
+     */
+    public function submitLegalEnquiry()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+        $tid = (int) TenantContext::getId();
+
+        $serviceId = (int) ($_POST['legal_service_id'] ?? 0);
+        $subject = mb_substr(trim((string) ($_POST['subject'] ?? '')), 0, 200);
+        $message = mb_substr(trim((string) ($_POST['message'] ?? '')), 0, 2000);
+        $preferredDate = trim((string) ($_POST['preferred_date'] ?? ''));
+
+        $service = null;
+        if ($serviceId > 0) {
+            $service = $this->db->fetchOne(
+                "SELECT id FROM legal_services WHERE id = ? AND status = 'active'" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1",
+                $tid > 1 ? [$serviceId, $tid] : [$serviceId]
+            );
+        }
+        $dateOk = $preferredDate === '' || (preg_match('/^\d{4}-\d{2}-\d{2}$/', $preferredDate) && strtotime($preferredDate) !== false && $preferredDate >= date('Y-m-d'));
+
+        if (!$service || $subject === '' || !$dateOk) {
+            $this->setFlash('error', 'Please pick a service, add a subject, and choose a future preferred date (optional).');
+            $this->redirect('/user/legal-services');
+            return;
+        }
+
+        $this->db->insert('legal_enquiries', [
+            'tenant_id' => $tid,
+            'user_id' => (int) $_SESSION['user_id'],
+            'legal_service_id' => $serviceId,
+            'subject' => $subject,
+            'message' => $message,
+            'preferred_date' => $preferredDate !== '' ? $preferredDate : null,
+            'status' => 'pending',
+        ]);
+
+        $this->setFlash('success', 'Legal enquiry submitted — our legal desk will respond here with status updates.');
+        $this->redirect('/user/legal-services');
     }
 
     /**
@@ -697,6 +816,81 @@ class CustomerInsightsController extends BaseController
             'vendors' => $vendors,
             'type_filter' => $type,
         ]);
+    }
+
+    /**
+     * Moving & packing request (R2-8): customer describes a move; the admin
+     * desk assigns a vendor from the register. Quotes/payments stay manual
+     * desk conversations — this records the request and tracking only.
+     */
+    public function moving()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pl.plot_number, c.name AS colony_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = pl.colony_id
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL" . ($tid > 1 ? " AND pb.tenant_id = ?" : "") . "
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $myRequests = $this->db->fetchAll(
+            "SELECT id, from_city, to_city, move_date, status, created_at
+             FROM moving_requests
+             WHERE user_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . "
+             ORDER BY created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/moving', [
+            'page_title' => 'Moving & Packing',
+            'bookings' => $bookings,
+            'my_requests' => $myRequests,
+        ]);
+    }
+
+    public function submitMoving()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+        $tid = (int) TenantContext::getId();
+
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $fromCity = mb_substr(trim((string) ($_POST['from_city'] ?? '')), 0, 120);
+        $toCity = mb_substr(trim((string) ($_POST['to_city'] ?? '')), 0, 120);
+        $moveDate = trim((string) ($_POST['move_date'] ?? ''));
+
+        $bookingOk = $bookingId === 0 || $this->db->fetchOne(
+            "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL LIMIT 1",
+            [$bookingId, (int) $_SESSION['user_id']]
+        );
+        $dateOk = $moveDate === '' || (preg_match('/^\d{4}-\d{2}-\d{2}$/', $moveDate) && strtotime($moveDate) !== false && $moveDate >= date('Y-m-d'));
+
+        if (!$bookingOk || $fromCity === '' || $toCity === '' || !$dateOk) {
+            $this->setFlash('error', 'Please add moving-from and moving-to cities and a future move date (optional).');
+            $this->redirect('/user/moving');
+            return;
+        }
+
+        $this->db->insert('moving_requests', [
+            'tenant_id' => $tid,
+            'user_id' => (int) $_SESSION['user_id'],
+            'booking_id' => $bookingId > 0 ? $bookingId : null,
+            'from_city' => $fromCity,
+            'to_city' => $toCity,
+            'move_date' => $moveDate !== '' ? $moveDate : null,
+            'items_summary' => mb_substr(trim((string) ($_POST['items_summary'] ?? '')), 0, 500),
+            'budget' => mb_substr(trim((string) ($_POST['budget'] ?? '')), 0, 100),
+            'notes' => mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000),
+            'status' => 'pending',
+        ]);
+
+        $this->setFlash('success', 'Moving request submitted — our desk will assign a vendor and update status here.');
+        $this->redirect('/user/moving');
     }
 
     /**

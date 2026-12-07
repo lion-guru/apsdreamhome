@@ -32,6 +32,8 @@ if ($projectsTemplate) {
 $newItems[] = ['Pricing Preview', '/admin/pricing-preview', 'finance', 'financial.view', 'fas fa-tags', 104, 60];
 $newItems[] = ['Rental Enquiries', '/admin/rental-enquiries', 'services', 'services.view', 'fas fa-key', 9, 102];
 $newItems[] = ['Channel Partners (Portal)', '/admin/cp-partners', 'services', 'services.view', 'fas fa-handshake', 10, 102];
+$newItems[] = ['Legal Enquiries', '/admin/legal-enquiries', 'services', 'services.view', 'fas fa-scale-balanced', 11, 102];
+$newItems[] = ['Moving Requests', '/admin/moving-requests', 'services', 'services.view', 'fas fa-truck', 12, 102];
 $marketingTemplate = $db->fetchOne("SELECT id, permission_key, section FROM admin_menu_items WHERE url LIKE '%marketing-campaigns%' ORDER BY id ASC LIMIT 1") ?: null;
 if ($marketingTemplate) {
     $newItems[] = ['Campaign Optimizer', '/admin/campaign-optimizer', (string) $marketingTemplate['section'], (string) $marketingTemplate['permission_key'], 'fas fa-chart-line', 11, (int) $marketingTemplate['id']];

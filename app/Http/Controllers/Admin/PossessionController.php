@@ -419,9 +419,10 @@ public function defectReports($id)
             $booking = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             try {
-                $defects = $this->db->prepare("SELECT d.*, u.name as reported_by_name
+                $defects = $this->db->prepare("SELECT d.*, u.name as reported_by_name, v.vendor_name AS assigned_vendor_name
                     FROM defect_reports d
                     LEFT JOIN users u ON d.reported_by = u.id
+                    LEFT JOIN vendors v ON v.id = d.assigned_vendor_id
                     WHERE d.property_id = ? ORDER BY d.created_at DESC");
             } catch (\Throwable $e) {
                 // Gracefully handle dropped table ref
@@ -430,11 +431,23 @@ public function defectReports($id)
             $defects->execute([$id]);
             $defects = $defects->fetchAll(\PDO::FETCH_ASSOC);
 
+            $tid = (int) $this->tenantId();
+            $defectVendors = [];
+            try {
+                $defectVendors = $this->db->fetchAll(
+                    "SELECT id, vendor_name, vendor_type, city FROM vendors WHERE status = 'active'" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY vendor_type ASC, vendor_name ASC LIMIT 200",
+                    $tid > 1 ? [$tid] : []
+                ) ?: [];
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
+
             return $this->render('admin/possession/show', [
                 'page_title' => 'Defect Reports - Booking #' . ($booking['booking_number'] ?? $id),
                 'booking' => $booking,
                 'checklist' => [],
                 'defects' => $defects,
+                'defect_vendors' => $defectVendors,
                 'pending_handovers' => 0,
                 'focus_section' => 'defects'
             ]);
@@ -474,9 +487,47 @@ public function defectReports($id)
         }
     }
 
+    /** Assign a contractor/vendor to a defect report (R2-27 remainder). */
+    public function assignDefect($defectId)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $vendorId = (int) ($_POST['vendor_id'] ?? 0);
+        $tid = (int) $this->tenantId();
+
+        $defect = $this->db->fetchOne("SELECT property_id AS booking_id FROM defect_reports WHERE id = ? LIMIT 1", [(int) $defectId]);
+        if (!$defect) {
+            $this->setFlash('error', 'Defect not found');
+            $this->redirect('/admin/possession');
+            return;
+        }
+        $bookingId = (int) $defect['booking_id'];
+        if ($vendorId <= 0) {
+            $this->setFlash('error', 'Pick a vendor to assign.');
+            $this->redirect('/admin/possession/show/' . $bookingId);
+            return;
+        }
+        $vendor = $this->db->fetchOne(
+            "SELECT id FROM vendors WHERE id = ? AND status = 'active'" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1",
+            $tid > 1 ? [$vendorId, $tid] : [$vendorId]
+        );
+        if (!$vendor) {
+            $this->setFlash('error', 'Selected vendor is not active for this tenant.');
+            $this->redirect('/admin/possession/show/' . $bookingId);
+            return;
+        }
+
+        $stmt = $this->db->prepare("UPDATE defect_reports SET assigned_vendor_id = ?, assigned_at = NOW(), status = IF(status = 'open', 'in_progress', status) WHERE id = ? AND tenant_id = ?");
+        $stmt->execute([$vendorId, (int) $defectId, $tid > 0 ? $tid : 1]);
+        $this->setFlash('success', 'Contractor assigned to defect.');
+        $this->redirect('/admin/possession/show/' . $bookingId);
+    }
+
     public function resolveDefect($defectId)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         try {
             $resolutionNotes = trim($_POST['resolution_notes'] ?? '');
 

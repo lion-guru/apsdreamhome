@@ -179,6 +179,7 @@ class PortalMenuService
             $this->item('loan-application', 'Tools & Scores', 'Loan Application', '/user/loan-application', 'fas fa-file-contract'),
             $this->item('rent-to-own', 'Tools & Scores', 'Rent-to-Own Simulator', '/user/rent-to-own', 'fas fa-key'),
             $this->item('rental-enquiry', 'Resident Services', 'Rental Enquiry', '/user/rental-enquiry', 'fas fa-key'),
+            $this->item('moving', 'Resident Services', 'Moving &amp; Packing', '/user/moving', 'fas fa-truck'),
 
             // Tools & Scores (calculators + colony scores; all read-only guidance)
             $this->item('prepayment-calculator', 'Tools & Scores', 'Prepayment Calculator', '/user/prepayment-calculator', 'fas fa-calculator'),

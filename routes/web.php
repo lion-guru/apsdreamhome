@@ -987,9 +987,13 @@ $router->get('/user/referral-gamification', 'Front\\CustomerInsightsController@r
 $router->get('/user/insurance', 'Front\\CustomerInsightsController@insurance');
 $router->get('/user/snagging', 'Front\\CustomerInsightsController@snagging');
 $router->post('/user/snagging/submit', 'Front\\CustomerInsightsController@submitSnagging');
+$router->get('/user/snagging-photo/{id}', 'Front\\CustomerInsightsController@snaggingPhoto');
 $router->get('/user/vendors', 'Front\\CustomerInsightsController@vendors');
 $router->get('/user/smart-home', 'Front\\CustomerInsightsController@smartHome');
 $router->get('/user/legal-services', 'Front\\CustomerInsightsController@legalServices');
+$router->post('/user/legal-enquiry/submit', 'Front\\CustomerInsightsController@submitLegalEnquiry');
+$router->get('/user/moving', 'Front\\CustomerInsightsController@moving');
+$router->post('/user/moving/submit', 'Front\\CustomerInsightsController@submitMoving');
 $router->get('/user/resell', 'Front\\CustomerInsightsController@resale');
 $router->post('/user/resell/submit', 'Front\\CustomerInsightsController@submitResale');
 $router->get('/user/privacy', 'Front\\DpdpController@page');
@@ -3455,6 +3459,7 @@ $router->post('/admin/sales/approvals/{id}/approve',              'App\\Http\\Co
 $router->post('/admin/sales/approvals/{id}/reject',               'App\\Http\\Controllers\\Admin\\BookingLifecycleController@rejectBooking');
 $router->get('/admin/sales/commissions',                          'App\\Http\\Controllers\\Admin\\BookingLifecycleController@commissions');
 $router->get('/admin/sales/refunds',                              'App\\Http\\Controllers\\Admin\\BookingLifecycleController@refunds');
+$router->post('/admin/sales/refunds/{id}/process',              'App\\Http\\Controllers\\Admin\\BookingLifecycleController@processRefund');
 $router->get('/admin/sales/rera',                                 'App\\Http\\Controllers\\Admin\\BookingLifecycleController@reraCompliance');
 $router->post('/admin/sales/rera/store',                          'App\\Http\\Controllers\\Admin\\BookingLifecycleController@reraComplianceStore');
 $router->get('/admin/sales/bookings/{id}/registry-check',       
@@ -5765,6 +5770,7 @@ $router->get('/admin/possession/letter/{id}', 'App\\Http\\Controllers\\Admin\\Po
 $router->get('/admin/possession/defects/{id}', 'App\\Http\\Controllers\\Admin\\PossessionController@defectReports');
 $router->post('/admin/possession/defects/{id}/report', 'App\\Http\\Controllers\\Admin\\PossessionController@reportDefect');
 $router->post('/admin/possession/defects/resolve/{defectId}', 'App\\Http\\Controllers\\Admin\\PossessionController@resolveDefect');
+$router->post('/admin/possession/defects/assign/{defectId}', 'App\\Http\\Controllers\\Admin\\PossessionController@assignDefect');
 
 // ============================================================
 // REGISTRY WORKFLOW (Admin\RegistryController)
@@ -6151,11 +6157,17 @@ $router->post('/admin/material-prices/{id}/cost', 'Admin\\MaterialPriceControlle
 $router->get('/admin/visitor-register', 'Admin\\VisitorRegisterController@index');
 $router->post('/admin/visitor-register/register', 'Admin\\VisitorRegisterController@register');
 $router->post('/admin/visitor-register/{id}/checkout', 'Admin\\VisitorRegisterController@checkout');
+$router->post('/admin/visitor-register/{id}/blacklist', 'Admin\\VisitorRegisterController@toggleBlacklist');
 $router->get('/admin/dpdp/requests', 'Admin\\DpdpController@index');
 $router->get('/admin/land-pipeline', 'Admin\\LandPipelineController@index');
 $router->post('/admin/land-pipeline/{id}/advance', 'Admin\\LandPipelineController@advance');
 $router->get('/admin/land-bank', 'Admin\\LandBankController@index');
 $router->get('/admin/quality-inspection', 'Admin\\QualityInspectionController@index');
+$router->post('/admin/quality-inspection/{id}/record', 'Admin\\QualityInspectionController@recordInspection');
+$router->get('/admin/legal-enquiries', 'Admin\\LegalEnquiryController@index');
+$router->post('/admin/legal-enquiries/{id}/update', 'Admin\\LegalEnquiryController@update');
+$router->get('/admin/moving-requests', 'Admin\\MovingRequestController@index');
+$router->post('/admin/moving-requests/{id}/update', 'Admin\\MovingRequestController@update');
 $router->get('/admin/channel-partners', 'Admin\\ChannelPartnersController@index');
 $router->get('/admin/construction-progress', 'Admin\\ConstructionProgressController@index');
 $router->post('/admin/construction-progress/store', 'Admin\\ConstructionProgressController@store');

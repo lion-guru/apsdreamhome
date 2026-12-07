@@ -1161,13 +1161,17 @@ class BookingLifecycleController extends AdminController
         $rows = [];
         $summary = ['total' => 0.0, 'pending' => 0, 'processed' => 0];
         try {
-            $stmt = $this->db->query(
+            $tid = (int) $this->tenantId();
+            $tidSql = $tid > 1 ? ' AND r.tenant_id = ?' : '';
+            $stmt = $this->db->prepare(
                 "SELECT r.*, pb.booking_number, u.name AS customer_name
                  FROM booking_refunds r
                  JOIN plot_bookings pb ON pb.id = r.booking_id
                  LEFT JOIN users u ON u.id = pb.customer_id
+                 WHERE 1=1{$tidSql}
                  ORDER BY r.id DESC LIMIT 200"
             );
+            $stmt->execute($tid > 1 ? [$tid] : []);
             $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
             foreach ($rows as $r) {
                 $summary['total'] += (float)$r['refund_amount'];
@@ -1186,6 +1190,95 @@ class BookingLifecycleController extends AdminController
             'refunds'      => $rows,
             'summary'      => $summary,
         ]);
+    }
+
+    /**
+     * Record refund outcome (R2-5 remainder). RECORDING ONLY: the desk
+     * assesses charges per agreement and records the bank transaction the
+     * accounts team executed — this system never moves money itself.
+     * CAS: only a still-pending row transitions.
+     */
+    public function processRefund($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $adminId = (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+        if ($adminId <= 0) {
+            $this->setFlash('error', 'Could not resolve acting admin — sign in again.');
+            $this->redirect('/admin/sales/refunds');
+            return;
+        }
+        $decision = (string) ($_POST['decision'] ?? '');
+        if (!in_array($decision, ['processed', 'rejected'], true)) {
+            $this->setFlash('error', 'Invalid refund decision.');
+            $this->redirect('/admin/sales/refunds');
+            return;
+        }
+
+        $tid = (int) $this->tenantId();
+        $row = $this->db->fetchOne(
+            "SELECT * FROM booking_refunds WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1",
+            $tid > 1 ? [(int) $id, $tid] : [(int) $id]
+        );
+        if (!$row || ($row['status'] ?? '') !== 'pending') {
+            $this->setFlash('error', 'Refund request not found or already decided.');
+            $this->redirect('/admin/sales/refunds');
+            return;
+        }
+
+        $reason = mb_substr(trim((string) ($_POST['deduction_reason'] ?? '')), 0, 1000);
+        $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+
+        if ($decision === 'rejected') {
+            $params = [$adminId, (int) $id];
+            if ($tid > 1) {
+                $params[] = $tid;
+            }
+            $reasonSql = $reason !== '' ? ', deduction_reason = ?' : '';
+            if ($reason !== '') {
+                $params = array_merge([$adminId, $reason, (int) $id], $tid > 1 ? [$tid] : []);
+            }
+            $updStmt = $this->db->prepare(
+                "UPDATE booking_refunds SET status = 'rejected', processed_by = ?{$reasonSql} WHERE id = ? AND status = 'pending'{$tidSql}"
+            );
+            $updStmt->execute($params);
+            $stmt = $updStmt;
+        } else {
+            $chargeRaw = trim((string) ($_POST['cancellation_charge'] ?? '0'));
+            $charge = is_numeric($chargeRaw) ? (float) $chargeRaw : -1.0;
+            $paidBase = (float) ($row['refund_amount'] ?? 0);
+            if ($charge < 0 || !is_finite($charge) || $charge > $paidBase) {
+                $this->setFlash('error', 'Cancellation charge must be between 0 and the paid amount (₹' . number_format($paidBase, 2) . ').');
+                $this->redirect('/admin/sales/refunds');
+                return;
+            }
+            $mode = (string) ($_POST['refund_mode'] ?? 'bank_transfer');
+            if (!in_array($mode, ['cash', 'cheque', 'neft', 'rtgs', 'upi', 'bank_transfer'], true)) {
+                $mode = 'bank_transfer';
+            }
+            $txnRef = mb_substr(trim((string) ($_POST['transaction_ref'] ?? '')), 0, 100);
+            $refundDate = trim((string) ($_POST['refund_date'] ?? ''));
+            if ($refundDate === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $refundDate) || strtotime($refundDate) === false) {
+                $refundDate = date('Y-m-d');
+            }
+            $finalRefund = round($paidBase - $charge, 2);
+            $params = [$finalRefund, round($charge, 2), $reason !== '' ? $reason : (string) ($row['deduction_reason'] ?? ''), $mode, $txnRef !== '' ? $txnRef : null, $refundDate, $adminId, (int) $id];
+            if ($tid > 1) {
+                $params[] = $tid;
+            }
+            $updStmt = $this->db->prepare(
+                "UPDATE booking_refunds SET status = 'processed', refund_amount = ?, cancellation_charge = ?, deduction_reason = ?, refund_mode = ?, transaction_ref = ?, refund_date = ?, processed_by = ? WHERE id = ? AND status = 'pending'{$tidSql}"
+            );
+            $updStmt->execute($params);
+            $stmt = $updStmt;
+        }
+
+        $updated = $stmt ? $stmt->rowCount() : 0;
+        $this->setFlash($updated > 0 ? 'success' : 'error', $updated > 0
+            ? 'Refund request marked ' . $decision . ' (recorded — accounts team executes payment via bank).'
+            : 'Refund changed concurrently — reload and retry.');
+        $this->redirect('/admin/sales/refunds');
     }
 
     /* =========================================================

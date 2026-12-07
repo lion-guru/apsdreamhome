@@ -34,7 +34,7 @@ class VisitorRegisterController extends AdminController
         )['c'] ?? 0);
 
         $entries = $this->db->fetchAll(
-            "SELECT v.id, v.visitor_name, v.visitor_phone, v.purpose, v.entry_time, v.exit_time, v.status,
+            "SELECT v.id, v.visitor_name, v.visitor_phone, v.purpose, v.entry_time, v.exit_time, v.status, v.is_blacklisted,
                     c.name AS colony_name, u.name AS host_name
              FROM visitor_entries v
              LEFT JOIN colonies c ON c.id = v.colony_id
@@ -87,7 +87,37 @@ class VisitorRegisterController extends AdminController
             'created_by' => (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0),
         ]);
 
-        $this->setFlash('success', 'Visitor entry recorded.');
+        // Blacklist warning: same phone on an existing blacklisted record.
+        $blacklisted = 0;
+        if ($phone !== '') {
+            $blacklisted = (int) ($this->db->fetchOne(
+                "SELECT COUNT(*) c FROM visitor_entries WHERE visitor_phone = ? AND is_blacklisted = 1 AND tenant_id = ?",
+                [$phone, (int) $this->tenantId()]
+            )['c'] ?? 0);
+        }
+        if ($blacklisted > 0) {
+            $this->setFlash('error', 'Warning: this phone appears on ' . $blacklisted . ' blacklisted visitor record(s) — verify before allowing entry.');
+        } else {
+            $this->setFlash('success', 'Visitor entry recorded.');
+        }
+        $this->redirect('/admin/visitor-register');
+    }
+
+    /** Toggle the blacklist flag on a visitor record (R2-10). */
+    public function toggleBlacklist($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $value = ((string) ($_POST['is_blacklisted'] ?? '1')) === '1' ? 1 : 0;
+        $stmt = $this->db->execute(
+            "UPDATE visitor_entries SET is_blacklisted = ? WHERE id = ? AND tenant_id = ?",
+            [$value, (int) $id, (int) $this->tenantId()]
+        );
+        $updated = $stmt && method_exists($stmt, 'rowCount') ? $stmt->rowCount() : 0;
+        $this->setFlash($updated > 0 ? 'success' : 'error', $updated > 0
+            ? ($value === 1 ? 'Visitor blacklisted.' : 'Visitor removed from blacklist.')
+            : 'Visitor record not found for this tenant.');
         $this->redirect('/admin/visitor-register');
     }
 

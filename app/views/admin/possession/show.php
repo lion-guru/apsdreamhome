@@ -281,7 +281,20 @@ $isDelayed = $currentStatus === 'delayed';
                                         <?php if (!empty($d['resolved_by_name'])): ?><br><small class="text-muted">Resolved by: <?= htmlspecialchars($d['resolved_by_name'] ?? '') ?> on <?= !empty($d['resolved_at']) ? date('d M Y', strtotime($d['resolved_at'])) : '' ?></small><?php endif; ?>
                                     </div>
                                 <?php endif; ?>
+                                <small class="text-muted">Contractor: <?= htmlspecialchars($d['assigned_vendor_name'] ?? 'Not assigned') ?><?= !empty($d['assigned_at']) ? ' since ' . htmlspecialchars($d['assigned_at']) : '' ?></small>
                                 <?php if ($d['status'] === 'open' || $d['status'] === 'in_progress'): ?>
+                                    <form method="POST" action="<?= BASE_URL ?>/admin/possession/defects/assign/<?= $d['id'] ?>" class="mt-2">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                        <div class="input-group input-group-sm">
+                                            <select aria-label="Assign contractor" name="vendor_id" class="form-select" required>
+                                                <option value="">Select contractor…</option>
+                                                <?php foreach (($defect_vendors ?? []) as $v): ?>
+                                                    <option value="<?= (int)$v['id'] ?>" <?= (int)($d['assigned_vendor_id'] ?? 0) === (int)$v['id'] ? 'selected' : '' ?>><?= htmlspecialchars($v['vendor_name'] ?? '') ?> (<?= htmlspecialchars($v['vendor_type'] ?? '') ?>)</option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <button type="submit" class="btn btn-outline-primary"><i class="fas fa-user-check"></i> Assign</button>
+                                        </div>
+                                    </form>
                                     <form method="POST" action="<?= BASE_URL ?>/admin/possession/defects/resolve/<?= $d['id'] ?>" class="mt-2">
                                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                         <input type="hidden" name="defect_id" value="<?= $d['id'] ?>">
