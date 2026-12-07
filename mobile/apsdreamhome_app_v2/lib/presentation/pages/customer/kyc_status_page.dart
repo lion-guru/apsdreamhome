@@ -466,21 +466,21 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
         {
           'title': 'PAN Verified',
           'description': 'PAN card verified successfully',
-          'time': '2 hours ago',
+          'time': 'Verified',
           'type': 'success',
         },
       if (_kycStatus!.aadhaarVerified)
         {
           'title': 'Aadhaar Verified',
           'description': 'Aadhaar verified with OTP',
-          'time': '1 hour ago',
+          'time': 'Verified',
           'type': 'success',
         },
       if (_kycStatus!.documentsUploaded)
         {
           'title': 'Documents Uploaded',
           'description': 'All documents uploaded successfully',
-          'time': '45 minutes ago',
+          'time': 'Uploaded',
           'type': 'success',
         },
       if (_kycStatus!.isCompleted)

@@ -111,9 +111,10 @@ class _GalleryPageState extends State<GalleryPage> {
       }
     } catch (_) {}
 
-    // Fallback to static albums
+    // No static fallback albums: an empty gallery is honest, invented
+    // albums with fake photo counts are not.
     setState(() {
-      _albums = _mockAlbums;
+      _albums = [];
       _loading = false;
     });
   }
@@ -310,39 +311,6 @@ class _GalleryPageState extends State<GalleryPage> {
     );
   }
 
-  static final _mockAlbums = [
-    _AlbumData(
-      'Suryoday Colony',
-      '12 photos',
-      _colonyPhotos.first,
-      _colonyPhotos,
-    ),
-    _AlbumData(
-      'Braj Radha Vihar',
-      '8 photos',
-      _interiorPhotos.first,
-      _interiorPhotos,
-    ),
-    _AlbumData(
-      'Raghunath Nagri',
-      '15 photos',
-      _colonyPhotos.first,
-      _colonyPhotos,
-    ),
-    _AlbumData(
-      'Budh Bihar',
-      '10 photos',
-      _interiorPhotos.first,
-      _interiorPhotos,
-    ),
-    _AlbumData('Club & Amenities', '20 photos', _clubPhotos.first, _clubPhotos),
-    _AlbumData(
-      'Landscape & Parks',
-      '18 photos',
-      _landscapePhotos.first,
-      _landscapePhotos,
-    ),
-  ];
 }
 
 class _AlbumViewerPage extends StatefulWidget {

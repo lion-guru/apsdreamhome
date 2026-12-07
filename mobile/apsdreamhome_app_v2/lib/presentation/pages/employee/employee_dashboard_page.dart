@@ -112,12 +112,12 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
             _buildAttendanceCard(isPunchedIn, isPunchedOut, hoursWorked, att),
             const SizedBox(height: 20),
 
-            _buildSectionTitle('Quick Actions', () {}),
+            _buildSectionTitle('Quick Actions', null),
             const SizedBox(height: 8),
             _buildQuickActions(),
             const SizedBox(height: 20),
 
-            _buildSectionTitle('Announcements', () {}),
+            _buildSectionTitle('Announcements', null),
             const SizedBox(height: 8),
             _buildAnnouncements(announcements),
             const SizedBox(height: 32),
@@ -342,12 +342,13 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
     );
   }
 
-  Widget _buildSectionTitle(String title, VoidCallback onSeeAll) {
+  Widget _buildSectionTitle(String title, VoidCallback? onSeeAll) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(title, style: const TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.bold)),
-        TextButton(onPressed: onSeeAll, child: const Text('See All', style: TextStyle(fontSize: 12))),
+        if (onSeeAll != null)
+          TextButton(onPressed: onSeeAll, child: const Text('See All', style: TextStyle(fontSize: 12))),
       ],
     );
   }

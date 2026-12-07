@@ -48,7 +48,7 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
 
     if (mounted) {
       setState(() {
-        _templates = _mockTemplates;
+        _templates = [];
         _loading = false;
       });
     }
@@ -454,78 +454,4 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
     }
   }
 
-  static const _mockTemplates = [
-    {
-      'name': 'Welcome Message',
-      'category': 'Marketing',
-      'status': 'approved',
-      'body': 'Welcome to APS Dream Home, {{name}}! 🏠 We\'re excited to help you find your dream property. Explore our verified colonies and plots at {{app_url}}. For assistance, call {{support_phone}}.',
-      'variables': ['name', 'app_url', 'support_phone'],
-      'language': 'en',
-      'usage_count': 1245,
-    },
-    {
-      'name': 'Payment Confirmation',
-      'category': 'Transactional',
-      'status': 'approved',
-      'body': 'Payment of ₹{{amount}} received for {{booking_id}}. Transaction ID: {{txn_id}}. Download receipt: {{receipt_url}}. Thank you for choosing APS Dream Home!',
-      'variables': ['amount', 'booking_id', 'txn_id', 'receipt_url'],
-      'language': 'en',
-      'usage_count': 892,
-    },
-    {
-      'name': 'EMI Reminder',
-      'category': 'Transactional',
-      'status': 'approved',
-      'body': 'Dear {{name}}, your EMI of ₹{{emi_amount}} for plot {{plot_no}} is due on {{due_date}}. Pay now: {{payment_url}}. Avoid late fees. - APS Dream Home',
-      'variables': ['name', 'emi_amount', 'plot_no', 'due_date', 'payment_url'],
-      'language': 'en',
-      'usage_count': 2103,
-    },
-    {
-      'name': 'Site Visit Confirmation',
-      'category': 'Transactional',
-      'status': 'approved',
-      'body': 'Your site visit for {{colony_name}} is confirmed on {{visit_date}} at {{visit_time}}. Agent: {{agent_name}} ({{agent_phone}}). Location: {{meeting_point}}. See you there! - APS Dream Home',
-      'variables': ['colony_name', 'visit_date', 'visit_time', 'agent_name', 'agent_phone', 'meeting_point'],
-      'language': 'en',
-      'usage_count': 567,
-    },
-    {
-      'name': 'Lead Follow-up',
-      'category': 'Marketing',
-      'status': 'pending',
-      'body': 'Hi {{name}}, thanks for your interest in {{property_type}} at {{colony_name}}. Our expert {{agent_name}} will call you shortly at {{phone}}. Questions? Reply to this message. - APS Dream Home',
-      'variables': ['name', 'property_type', 'colony_name', 'agent_name', 'phone'],
-      'language': 'en',
-      'usage_count': 334,
-    },
-    {
-      'name': 'Property Recommendation',
-      'category': 'Marketing',
-      'status': 'approved',
-      'body': 'Based on your preferences, we found {{count}} properties matching your criteria in {{location}}. View them here: {{properties_url}}. Best, APS Dream Home Team',
-      'variables': ['count', 'location', 'properties_url'],
-      'language': 'en',
-      'usage_count': 789,
-    },
-    {
-      'name': 'Registration Welcome (Hindi)',
-      'category': 'Transactional',
-      'status': 'approved',
-      'body': 'APS Dream Home में आपका स्वागत है {{name}} जी! 🙏 आपका रजिस्ट्रेशन सफल रहा। आपका रेफरल कोड: {{referral_code}}. प्रॉपर्टी देखें: {{app_url}. सहायता के लिए: {{support_phone}}',
-      'variables': ['name', 'referral_code', 'app_url', 'support_phone'],
-      'language': 'hi',
-      'usage_count': 445,
-    },
-    {
-      'name': 'Document Ready Notification',
-      'category': 'Transactional',
-      'status': 'approved',
-      'body': 'Your {{document_name}} is ready for {{action}}. Download: {{document_url}}. Valid until {{expiry_date}}. For queries, contact {{support_phone}}. - APS Dream Home',
-      'variables': ['document_name', 'action', 'document_url', 'expiry_date', 'support_phone'],
-      'language': 'en',
-      'usage_count': 234,
-    },
-  ];
 }

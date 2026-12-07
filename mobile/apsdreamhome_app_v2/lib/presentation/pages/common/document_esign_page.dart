@@ -32,14 +32,6 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
     super.dispose();
   }
 
-  List<dynamic> _getMockDocuments() {
-    return [
-      {'id': '1', 'title': 'Property Sale Agreement', 'document_type': 'sale', 'status': 'pending', 'created_at': '2025-01-15'},
-      {'id': '2', 'title': 'Colony Allotment Letter', 'document_type': 'allotment', 'status': 'pending', 'created_at': '2025-01-10'},
-      {'id': '3', 'title': 'Booking Confirmation', 'document_type': 'booking', 'status': 'signed', 'created_at': '2025-01-05'},
-    ];
-  }
-
   Future<void> _loadDocuments() async {
     setState(() => _isLoading = true);
     try {
@@ -63,7 +55,7 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
       setState(() {
         _errorMessage = 'No documents loaded. You can sign documents from other pages.';
         _isLoading = false;
-        _documents = _getMockDocuments();
+        _documents = [];
       });
     }
   }

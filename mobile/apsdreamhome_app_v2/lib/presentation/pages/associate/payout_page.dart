@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../widgets/payout_request_dialog.dart';
+
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -115,6 +117,19 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loadAll,
+          ),
+          IconButton(
+            icon: const Icon(Icons.payments_outlined),
+            tooltip: 'Request Payout',
+            onPressed: () async {
+              await showDialog<void>(
+                context: context,
+                builder: (_) => PayoutRequestDialog(
+                  maxAmount: (_summary['pending'] as num?)?.toDouble() ?? 0,
+                ),
+              );
+              _loadAll();
+            },
           ),
         ],
       ),
