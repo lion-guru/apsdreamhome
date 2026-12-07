@@ -32,7 +32,7 @@
 | # | Feature | Notes / Blockers |
 |---|---|---|
 | 1 | Document e-sign customer flow | Admin/mobile e-sign exists per scan; customer-portal sign flow missing. Needs sign-provider/legal validity decision. |
-| 2 | Commission dispute workflow | Raise → review → approve/reject → ledger adjustment. Adjustment semantics + comment history need owner spec (money path — careful). Tables (`dispute_timeline` etc.) reportedly exist; verify schema first. |
+| 2 | Commission dispute workflow | ✅ DONE v1: associate raises (`/associate/commission-disputes`), admin reviews (`/admin/commission/disputes`, status + comment timeline in new `commission_dispute_timeline` — `dispute_timeline` is FK-bound to legal_disputes). Ledger adjustment NOT auto-posted (existing commission flows). |
 | 3 | Customer document upload (locker) | Customer-side upload missing. Needs allowed types/sizes (upload security rules) + storage location decision. |
 | 4 | Customer OCR submission | Depends on #3. OCR pipeline admin-only today. |
 | 5 | Secure document share links | Token design (expiry, revocation) needs spec. |
@@ -77,14 +77,14 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-3 | Property insurance marketplace + policies | ✅ DONE v1 `/user/insurance` catalogue (5 live plans) + my-policies list, read-only. Purchase transaction needs provider/payment integration spec. |
 | R2-4 | Construction delay penalty auto-calculator | Tables hain. Penalty rate per agreement data chahiye. |
 | R2-5 | Booking cancellation + auto-refund processor | ✅ DONE v1 request flow: `/user/cancel-booking` records `booking_refunds` pending with paid-to-date amount; charges assessed by admin per agreement (no auto-refund promise). Refund execution workflow baad me. |
-| R2-6 | GST ITC tracker + 2A/2B reconciliation | Tables hain. Vendor invoice data quality pehle verify. |
-| R2-7 | Property lawyer marketplace | Tables claimed hain; lawyer onboarding/KYC spec chahiye. |
+| R2-6 | GST ITC tracker + 2A/2B reconciliation | ✅ DONE v1 `/admin/gst-itc` (invoice register + validated-ITC summary + monthly position + GSTR status fields; entry form computes totals server-side). 2A/2B auto-reconciliation pending (needs vendor invoice data + portal files). |
+| R2-7 | Property lawyer marketplace | ✅ DONE v1 catalogue `/user/legal-services` (6 live legal_services rows). Lawyer onboarding/consultation booking spec pending. |
 | R2-8 | Moving & packing service booking | Vendors/reviews hain; quote/booking flow spec. |
 | R2-9 | Smart home / IoT packages | `iot_*` tables hain; device catalogue + install workflow spec. |
 | R2-10 | Colony visitor management (QR entry, blacklist) | ✅ DONE v1 `/admin/visitor-register` (new `visitor_entries` table — `visitor_logs` is web analytics, not gate register; entry/checkout desk flow). QR/blacklist pending. |
 | R2-11 | Title/EC due-diligence tracker (auto-fetch + expiry alerts) | ✅ DONE v1 `/admin/legal/ec-tracker` (colony RERA-number flags — all 8 currently PENDING-VERIFICATION, legal-doc counts, deadlines list). Govt-portal auto-fetch unverified — manual/list workflow only for now. |
 | R2-12 | EMI default prediction | ✅ DONE v1 heuristic read-only dashboard `/admin/finance/emi-risk` (overdue/unpaid-share score, segments). Auto SMS/call abhi nahi — dry-run policy baad me. |
-| R2-13 | Plot resale secondary marketplace | `resell_*` tables hain. Listing approval + commission split spec. |
+| R2-13 | Plot resale secondary marketplace | ✅ DONE v1: customer submits from own booking (`/user/resell`, pending → admin approve/reject at `/admin/resell`). Commission split on completed resale pending. |
 | R2-14 | NRI desk enhancement (timezone, currency, PoA, FEMA, video KYC) | `nri_desk.php` exists (basic). FEMA/legal spec chahiye. |
 | R2-15 | Construction progress photo/geo milestone tracking | ✅ DONE v1 `/user/construction-track` (customer sees stage-wise progress for own bookings; construction_progress currently 0 rows so honest empty states; photo upload workflow pending site-team process). |
 | R2-16 | Customer health score (composite) | ✅ DONE v1 `/admin/customers/health` (paid share 50 + overdue behaviour 30 + tickets 20; Green/Yellow/Red). Support-tickets data currently sparse — component defaults full marks, disclosed in UI. |
@@ -92,7 +92,7 @@ property_valuation_reports, vendor_materials, contractor_bills.
 | R2-18 | Fraud detection alerts | ✅ DONE v1 rule queues `/admin/security/fraud-alerts` (duplicate phones masked, repeat cancellations, ≥₹5L cash). Read-only review prompts. |
 | R2-19 | Tax automation (capital gains, TDS, Form 16) | Tables hain; read-only calculators pehle, generation baad me. CA review advisable. |
 | R2-20 | Construction-linked disbursement (milestone payments) | Money path — milestone verification + payment release dual-approval spec chahiye. |
-| R2-21 | Post-possession society management | ✅ DONE v1 `/user/society-dues` (own maintenance bills + outstanding/paid totals from maintenance_dues). Billing generation + society formation workflow pending. |
+| R2-21 | Post-possession society management | ✅ DONE v1 `/user/society-dues` + admin billing generation `/admin/society/billing` (idempotent per booking+month, preview count). Society formation workflow pending. |
 | R2-22 | Land acquisition pipeline tracker | `land_acquisitions/deals` hain; stage UI spec. |
 | R2-23 | Vendor/supplier management portal | Tables hain; PO/delivery workflow spec. |
 | R2-24 | Referral gamification (points/badges/leaderboard) | ✅ DONE v1 `/user/referral-gamification` (my referrals, points balance, tier ladder: Bronze 0 / Silver 5 / Gold 15 / Platinum 30 with real bonus rates). |
