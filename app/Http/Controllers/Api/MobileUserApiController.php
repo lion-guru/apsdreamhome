@@ -2475,10 +2475,25 @@ class MobileUserApiController extends BaseController
             $userId = (int)($GLOBALS['api_user_id'] ?? 0);
             if (!$userId) { http_response_code(401); echo json_encode(['success'=>false,'error'=>'Auth required']); return; }
 
+            // Ownership: only the payslip's own employee may download it.
+            $ownStmt = $this->db->prepare("SELECT ep.id FROM employee_payslips ep JOIN employees e ON e.id = ep.employee_id WHERE ep.id = ? AND e.user_id = ? AND ep.tenant_id = ?");
+            $ownStmt->execute([(int)$id, $userId, $this->tenantId()]);
+            if (!$ownStmt->fetchColumn()) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Payslip not found']);
+                return;
+            }
+
             $service = new \App\Services\EmployeeSelfServiceService();
             $pdfPath = $service->getPayslipPdf((int)$id);
 
-            if (!$pdfPath || !file_exists(APP_PATH . '/' . $pdfPath)) {
+            // PdfService returns an absolute filesystem path; older code
+            // prefixed APP_PATH (the app/ subdir) producing a garbage path
+            // that never existed — every download 404'd.
+            $fullPath = $pdfPath && file_exists($pdfPath)
+                ? $pdfPath
+                : ($pdfPath ? APP_PATH . '/' . ltrim($pdfPath, '/\\') : null);
+            if (!$fullPath || !file_exists($fullPath)) {
                 http_response_code(404);
                 echo json_encode(['success' => false, 'error' => 'Payslip PDF not found']);
                 return;
@@ -2486,8 +2501,8 @@ class MobileUserApiController extends BaseController
 
             header('Content-Type: application/pdf');
             header('Content-Disposition: attachment; filename="Payslip_' . $id . '.pdf"');
-            header('Content-Length: ' . filesize(APP_PATH . '/' . $pdfPath));
-            readfile(APP_PATH . '/' . $pdfPath);
+            header('Content-Length: ' . filesize($fullPath));
+            readfile($fullPath);
             exit;
         } catch (\Throwable $e) {
             error_log('downloadPayslip error: ' . $e->getMessage());

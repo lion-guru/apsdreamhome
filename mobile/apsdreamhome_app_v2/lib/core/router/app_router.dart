@@ -189,6 +189,8 @@ import '../../presentation/pages/employee/employee_tasks_page.dart';
 import '../../presentation/pages/employee/check_in_page.dart';
 import '../../presentation/pages/employee/employee_profile_page.dart';
 import '../../presentation/pages/employee/employee_crm_page.dart';
+import '../../presentation/pages/employee/employee_attendance_history_page.dart';
+import '../../presentation/pages/employee/employee_payslips_page.dart';
 
 // Admin
 import '../../presentation/pages/admin/admin_shell.dart';
@@ -2051,6 +2053,16 @@ isDisclaimer ||
             path: '/employee/crm',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: EmployeeCRMPage()),
+          ),
+          GoRoute(
+            path: '/employee/attendance-history',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeAttendanceHistoryPage()),
+          ),
+          GoRoute(
+            path: '/employee/payslips',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeePayslipsPage()),
           ),
         ],
       ),

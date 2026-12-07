@@ -715,8 +715,17 @@ class ApiService {
   }
 
   Future<Map<String, dynamic>> downloadPayslip(int id) async {
+    // _dio baseUrl already ends with apiVersion ('/api/v2/mobile/'). Passing
+    // the full '/api/v2/mobile/...' path here made Dio drop the base path
+    // (host-root absolute), 404ing every download. Strip like request() does.
+    var path =
+        '${AppConstants.payslipDownloadEndpoint}$id${AppConstants.payslipDownloadSuffix}';
+    if (path.startsWith('/')) path = path.substring(1);
+    if (path.startsWith('api/v2/mobile/')) {
+      path = path.substring('api/v2/mobile/'.length);
+    }
     final response = await _dio.get(
-      '${AppConstants.payslipDownloadEndpoint}$id${AppConstants.payslipDownloadSuffix}',
+      path,
       options: Options(responseType: ResponseType.bytes, headers: {'Accept': 'application/pdf'}),
     );
     return {'success': true, 'bytes': response.data, 'filename': 'Payslip_$id.pdf'};

@@ -1,0 +1,281 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../data/services/employee_service.dart';
+
+/// Attendance History — past geo check-ins for the signed-in employee.
+/// Data: GET /employee/attendance (employee_checkins, last 60 days).
+class EmployeeAttendanceHistoryPage extends ConsumerStatefulWidget {
+  const EmployeeAttendanceHistoryPage({super.key});
+
+  @override
+  ConsumerState<EmployeeAttendanceHistoryPage> createState() =>
+      _EmployeeAttendanceHistoryPageState();
+}
+
+class _EmployeeAttendanceHistoryPageState
+    extends ConsumerState<EmployeeAttendanceHistoryPage> {
+  bool _loading = true;
+  String? _error;
+  List<Map<String, dynamic>> _records = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final res =
+          await ref.read(employeeServiceProvider).getAttendance(days: 60);
+      final raw = res['records'];
+      if (!mounted) return;
+      setState(() {
+        _records = raw is List
+            ? raw
+                .whereType<Map<dynamic, dynamic>>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList()
+            : [];
+        _loading = false;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Could not load attendance history. Please retry.';
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  DateTime? _parse(String? v) {
+    if (v == null || v.isEmpty) return null;
+    return DateTime.tryParse(v.replaceFirst(' ', 'T'));
+  }
+
+  String _fmtTime(DateTime? d) =>
+      d == null ? '—' : DateFormat('hh:mm a').format(d);
+
+  String _statusLabel(String s) {
+    switch (s) {
+      case 'valid':
+        return 'Valid';
+      case 'out_of_zone':
+        return 'Out of Zone';
+      case 'mock_gps':
+        return 'Mock GPS';
+      case 'review_required':
+        return 'Review Required';
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      default:
+        return s.isEmpty ? 'Recorded' : s.replaceAll('_', ' ');
+    }
+  }
+
+  Color _statusColor(String s) {
+    switch (s) {
+      case 'valid':
+      case 'approved':
+        return AppTheme.successColor;
+      case 'out_of_zone':
+        return const Color(0xFFEA580C);
+      case 'mock_gps':
+      case 'rejected':
+        return AppTheme.errorColor;
+      case 'review_required':
+        return const Color(0xFFB45309);
+      default:
+        return AppTheme.primaryColor;
+    }
+  }
+
+  String _hoursText(Map<String, dynamic> r) {
+    final inAt = _parse(r['check_in_at']?.toString());
+    final outAt = _parse(r['check_out_at']?.toString());
+    if (inAt == null) return '—';
+    if (outAt == null) return 'In progress';
+    final mins = outAt.difference(inAt).inMinutes;
+    if (mins < 0) return '—';
+    final h = mins / 60;
+    return h >= 1
+        ? '${h.toStringAsFixed(1)}h worked'
+        : '$mins min worked';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppTheme.primaryColor),
+      );
+    }
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline,
+                size: 48, color: AppTheme.errorColor),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Text(_error!, textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(onPressed: _load, child: const Text('Retry')),
+          ],
+        ),
+      );
+    }
+    if (_records.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.calendar_month_outlined,
+                  size: 56, color: Color(0xFFBDBDBD)),
+              SizedBox(height: 12),
+              Text(
+                'No attendance records yet',
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimaryLight),
+              ),
+              SizedBox(height: 6),
+              Text(
+                'Your check-ins will appear here once you punch in from the Attendance tab.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 13, color: AppTheme.textSecondaryLight),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: _records.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (context, index) {
+          final r = _records[index];
+          final workDate = _parse(r['work_date']?.toString());
+          final status = (r['status'] ?? '').toString();
+          final color = _statusColor(status);
+          return Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE8DFD0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        workDate != null
+                            ? DateFormat('EEEE, d MMM yyyy').format(workDate)
+                            : (r['work_date']?.toString() ?? ''),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimaryLight,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _statusLabel(status),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(Icons.login,
+                        size: 16, color: Color(0xFF9E9E9E)),
+                    const SizedBox(width: 6),
+                    Text(
+                      'In: ${_fmtTime(_parse(r['check_in_at']?.toString()))}',
+                      style: const TextStyle(
+                          fontSize: 13, color: AppTheme.textPrimaryLight),
+                    ),
+                    const SizedBox(width: 16),
+                    const Icon(Icons.logout,
+                        size: 16, color: Color(0xFF9E9E9E)),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Out: ${_fmtTime(_parse(r['check_out_at']?.toString()))}',
+                      style: const TextStyle(
+                          fontSize: 13, color: AppTheme.textPrimaryLight),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.schedule,
+                        size: 16, color: Color(0xFF9E9E9E)),
+                    const SizedBox(width: 6),
+                    Text(
+                      _hoursText(r),
+                      style: const TextStyle(
+                          fontSize: 12, color: AppTheme.textSecondaryLight),
+                    ),
+                    if ((r['zone_name']?.toString() ?? '').isNotEmpty) ...[
+                      const SizedBox(width: 12),
+                      const Icon(Icons.location_on,
+                          size: 16, color: Color(0xFF9E9E9E)),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          r['zone_name'].toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondaryLight),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
