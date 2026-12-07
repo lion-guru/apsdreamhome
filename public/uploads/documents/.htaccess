@@ -1,0 +1,5 @@
+# Private mobile locker documents (legacy location). New uploads store
+# under storage/app/user_documents and are served only via the
+# authenticated download endpoint. Block direct static access.
+Require all denied
+Deny from all

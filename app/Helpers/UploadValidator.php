@@ -64,8 +64,11 @@ class UploadValidator
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $mime  = $finfo->file($file['tmp_name']);
         if (!in_array($mime, $allowed['mime'], true)) {
-            // Fallback: some servers report application/octet-stream for valid files
-            if ($mime !== 'application/octet-stream') {
+            // Some servers report application/octet-stream for valid
+            // files, but blanket-accepting it let arbitrary binaries
+            // through under an image/document extension. Accept only
+            // when the file's magic bytes prove the claimed extension.
+            if ($mime !== 'application/octet-stream' || !self::magicMatches((string)($file['tmp_name'] ?? ''), $ext)) {
                 return ['valid' => false, 'error' => 'File content type ' . $mime . ' not allowed', 'sanitized_name' => ''];
             }
         }
@@ -79,6 +82,54 @@ class UploadValidator
         $safeName = self::safeFilename($file['name']);
 
         return ['valid' => true, 'error' => '', 'sanitized_name' => $safeName];
+    }
+
+    /**
+     * Verify leading magic bytes match the claimed extension.
+     * Used only for the application/octet-stream finfo fallback.
+     */
+    private static function magicMatches(string $path, string $ext): bool
+    {
+        if ($path === '' || !is_file($path)) {
+            return false;
+        }
+        $head = file_get_contents($path, false, null, 0, 16);
+        if ($head === false || $head === '') {
+            return false;
+        }
+        switch (strtolower($ext)) {
+            case 'jpg':
+            case 'jpeg':
+                return strncmp($head, "\xFF\xD8\xFF", 3) === 0;
+            case 'png':
+                return strncmp($head, "\x89PNG\r\n\x1A\n", 8) === 0;
+            case 'gif':
+                return strncmp($head, 'GIF87a', 6) === 0 || strncmp($head, 'GIF89a', 6) === 0;
+            case 'webp':
+                return strlen($head) >= 12 && substr($head, 0, 4) === 'RIFF' && substr($head, 8, 4) === 'WEBP';
+            case 'pdf':
+                return strncmp($head, '%PDF', 4) === 0;
+            case 'doc':
+                return strncmp($head, "\xD0\xCF\x11\xE0", 4) === 0;
+            case 'docx':
+            case 'xlsx':
+            case 'pptx':
+            case 'zip':
+                return strncmp($head, "PK\x03\x04", 4) === 0;
+            case 'mp4':
+                return strlen($head) >= 8 && substr($head, 4, 4) === 'ftyp';
+            case 'webm':
+                return strncmp($head, "\x1A\x45\xDF\xA3", 4) === 0;
+            case 'svg':
+                $text = ltrim(substr($head, 0, 16));
+                return strncmp($text, '<svg', 4) === 0 || strncmp($text, '<?xml', 5) === 0;
+            case 'csv':
+            case 'txt':
+                // Plain-text proof: no NUL bytes in the sampled head.
+                return strpos($head, "\0") === false;
+            default:
+                return false;
+        }
     }
 
     /**
