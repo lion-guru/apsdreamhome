@@ -204,6 +204,69 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Construction progress for the logged-in customer's booked plots:
+     * stage-wise rows from construction_progress (photo/geo data is
+     * recorded by site teams elsewhere; this page only displays it).
+     * Colonies without recorded progress show an honest empty state.
+     */
+    public function constructionTrack()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND pb.tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pb.status, pb.plot_id, pl.plot_number, pl.colony_id, c.name AS colony_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = pl.colony_id
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             ORDER BY pb.created_at DESC
+             LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $progressByPlot = [];
+        $plotIds = array_values(array_filter(array_map(static fn($b) => (int) ($b['plot_id'] ?? 0), $bookings)));
+        $colonyIds = array_values(array_unique(array_filter(array_map(static fn($b) => (int) ($b['colony_id'] ?? 0), $bookings))));
+        if (!empty($plotIds) || !empty($colonyIds)) {
+            $conditions = [];
+            $params = [];
+            if (!empty($plotIds)) {
+                $conditions[] = 'cp.plot_id IN (' . implode(',', array_fill(0, count($plotIds), '?')) . ')';
+                $params = array_merge($params, $plotIds);
+            }
+            if (!empty($colonyIds)) {
+                $conditions[] = 'cp.colony_id IN (' . implode(',', array_fill(0, count($colonyIds), '?')) . ')';
+                $params = array_merge($params, $colonyIds);
+            }
+            $rows = $this->db->fetchAll(
+                "SELECT cp.plot_id, cp.colony_id, cp.stage, cp.progress_pct, cp.status, cp.expected_completion, cp.notes
+                 FROM construction_progress cp
+                 WHERE (" . implode(' OR ', $conditions) . ")
+                 ORDER BY cp.created_at ASC",
+                $params
+            ) ?: [];
+            foreach ($rows as $r) {
+                $keyPlot = (int) ($r['plot_id'] ?? 0);
+                if ($keyPlot > 0) {
+                    $progressByPlot['plot:' . $keyPlot][] = $r;
+                }
+                $keyColony = (int) ($r['colony_id'] ?? 0);
+                if ($keyColony > 0) {
+                    $progressByPlot['colony:' . $keyColony][] = $r;
+                }
+            }
+        }
+
+        $this->render('user/calc/construction', [
+            'page_title' => 'Construction Progress',
+            'bookings' => $bookings,
+            'progress_by_plot' => $progressByPlot,
+        ]);
+    }
+
+    /**
      * Senior-friendly colony ranking by nearest hospital distance
      * (medical proximity is the dominant factor for plot buyers).
      */
