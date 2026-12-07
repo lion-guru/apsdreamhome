@@ -236,7 +236,7 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
     _notesController.text = text;
   }
 
-  void _createLead() {
+  Future<void> _createLead() async {
     if (_nameController.text.trim().isEmpty ||
         _phoneController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -266,7 +266,18 @@ class _VoiceToLeadPageState extends ConsumerState<VoiceToLeadPage> {
       updatedAt: DateTime.now(),
     );
 
-    ref.read(leadsProvider.notifier).addLead(lead);
+    // Await the insert and only claim success when local state is not in
+    // error (addLead records failures into AsyncValue.error). Previously
+    // the success SnackBar fired immediately, unawaited.
+    await ref.read(leadsProvider.notifier).addLead(lead);
+    if (!mounted) return;
+    final state = ref.read(leadsProvider);
+    if (state.hasError) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not create lead: ${state.error}')),
+      );
+      return;
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Lead created successfully!')),

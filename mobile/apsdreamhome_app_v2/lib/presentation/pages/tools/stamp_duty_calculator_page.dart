@@ -255,18 +255,6 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
     SharePlus.instance.share(ShareParams(text: text));
   }
 
-  void _saveCalculation() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Calculation saved successfully'),
-        backgroundColor: AppTheme.successColor,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
-  }
-
   String _formatIndian(double number) {
     if (number == 0) return '0';
     final fixed = number.toStringAsFixed(2);
@@ -699,24 +687,10 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
   }
 
   Widget _buildActionButtons() {
+    // No Save button: there is no save endpoint/storage for calculations,
+    // and a fake 'saved' confirmation was shown previously. Share is real.
     return Row(
       children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: _saveCalculation,
-            icon: const Icon(Icons.bookmark_outline, size: 18),
-            label: const Text('Save'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.primaryColor,
-              side: const BorderSide(color: AppTheme.primaryColor),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
         Expanded(
           child: OutlinedButton.icon(
             onPressed: _shareResult,

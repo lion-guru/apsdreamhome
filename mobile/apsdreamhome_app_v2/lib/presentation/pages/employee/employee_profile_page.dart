@@ -98,7 +98,7 @@ class EmployeeProfilePage extends ConsumerWidget {
           _buildOption(Icons.description_outlined, 'Payslips',
               () => context.push('/employee/payslips')),
           _buildOption(Icons.help_outline, 'Help & Support',
-              () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Help & Support is available on the web portal')))),
+              () => context.push('/support-tickets')),
           const SizedBox(height: 16),
 
           // Logout

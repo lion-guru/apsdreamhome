@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
@@ -365,7 +367,7 @@ class AgentPropertiesPage extends ConsumerWidget {
                 child: SizedBox(
                   height: 36,
                   child: OutlinedButton.icon(
-                    onPressed: () => _viewDetails(property),
+                    onPressed: () => _viewDetails(context, property),
                     icon: const Icon(Icons.visibility_rounded, size: 16),
                     label: const Text('View'),
                     style: OutlinedButton.styleFrom(
@@ -383,7 +385,7 @@ class AgentPropertiesPage extends ConsumerWidget {
                 child: SizedBox(
                   height: 36,
                   child: OutlinedButton.icon(
-                    onPressed: () => _editProperty(property),
+                    onPressed: () => _editProperty(context, property),
                     icon: const Icon(Icons.edit_rounded, size: 16),
                     label: const Text('Edit'),
                     style: OutlinedButton.styleFrom(
@@ -401,7 +403,7 @@ class AgentPropertiesPage extends ConsumerWidget {
                 child: SizedBox(
                   height: 36,
                   child: OutlinedButton.icon(
-                    onPressed: () => _shareProperty(property),
+                    onPressed: () => _shareProperty(context, property),
                     icon: const Icon(Icons.share_rounded, size: 16),
                     label: const Text('Share'),
                     style: OutlinedButton.styleFrom(
@@ -431,9 +433,35 @@ class AgentPropertiesPage extends ConsumerWidget {
     return num.toStringAsFixed(0);
   }
 
-  void _viewDetails(Map<String, dynamic> property) {}
-  void _editProperty(Map<String, dynamic> property) {}
-  void _shareProperty(Map<String, dynamic> property) {}
+  void _viewDetails(BuildContext context, Map<String, dynamic> property) {
+    final id = property['id']?.toString() ?? '';
+    if (id.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This listing has no details page yet')),
+      );
+      return;
+    }
+    context.push('/property-detail/$id');
+  }
+
+  void _editProperty(BuildContext context, Map<String, dynamic> property) {
+    // No agent property-update endpoint exists yet — say so honestly
+    // instead of silently doing nothing (previous empty handler).
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Editing listings is available in the web admin panel')),
+    );
+  }
+
+  void _shareProperty(BuildContext context, Map<String, dynamic> property) {
+    final title = (property['title'] ?? 'Property').toString();
+    final price = _formatPrice(property['price']?.toString() ?? '');
+    final location = (property['location'] ?? '').toString();
+    final buffer = StringBuffer(title);
+    if (price.isNotEmpty && price != '0') buffer.write(' — ₹$price');
+    if (location.isNotEmpty) buffer.write(' ($location)');
+    buffer.write('\n— APS Dream Home');
+    SharePlus.instance.share(ShareParams(text: buffer.toString(), subject: title));
+  }
 }
 
 // Provider

@@ -1,10 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
-class ContactPage extends StatelessWidget {
+class ContactPage extends StatefulWidget {
   const ContactPage({super.key});
+
+  @override
+  State<ContactPage> createState() => _ContactPageState();
+}
+
+class _ContactPageState extends State<ContactPage> {
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _subjectCtrl = TextEditingController();
+  final _messageCtrl = TextEditingController();
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    _subjectCtrl.dispose();
+    _messageCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -224,19 +247,20 @@ class ContactPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          _buildFormField('Name', Icons.person_rounded, TextInputType.name),
+          _buildFormField('Name', Icons.person_rounded, TextInputType.name, _nameCtrl),
           const SizedBox(height: 14),
           _buildFormField(
             'Email',
             Icons.email_rounded,
             TextInputType.emailAddress,
+            _emailCtrl,
           ),
           const SizedBox(height: 14),
-          _buildFormField('Phone', Icons.phone_rounded, TextInputType.phone),
+          _buildFormField('Phone', Icons.phone_rounded, TextInputType.phone, _phoneCtrl),
           const SizedBox(height: 14),
-          _buildFormField('Subject', Icons.subject_rounded, TextInputType.text),
+          _buildFormField('Subject', Icons.subject_rounded, TextInputType.text, _subjectCtrl),
           const SizedBox(height: 14),
-          _buildTextArea('Message'),
+          _buildTextArea('Message', _messageCtrl),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
@@ -256,7 +280,7 @@ class ContactPage extends StatelessWidget {
                 ],
               ),
               child: ElevatedButton(
-                onPressed: () => _submitForm(context),
+                onPressed: _submitting ? null : _submitForm,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
@@ -264,9 +288,9 @@ class ContactPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'Send Message',
-                  style: TextStyle(
+                child: Text(
+                  _submitting ? 'Sending…' : 'Send Message',
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
@@ -280,8 +304,9 @@ class ContactPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFormField(String label, IconData icon, TextInputType type) {
+  Widget _buildFormField(String label, IconData icon, TextInputType type, TextEditingController controller) {
     return TextField(
+      controller: controller,
       keyboardType: type,
       style: const TextStyle(color: AppTheme.textPrimaryLight),
       decoration: InputDecoration(
@@ -306,8 +331,9 @@ class ContactPage extends StatelessWidget {
     );
   }
 
-  Widget _buildTextArea(String label) {
+  Widget _buildTextArea(String label, TextEditingController controller) {
     return TextField(
+      controller: controller,
       maxLines: 5,
       style: const TextStyle(color: AppTheme.textPrimaryLight),
       decoration: InputDecoration(
@@ -404,18 +430,66 @@ class ContactPage extends StatelessWidget {
     );
   }
 
-  void _submitForm(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text(
-          'Message sent successfully! We\'ll get back to you soon.',
-        ),
-        backgroundColor: AppTheme.successColor,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+  Future<void> _submitForm() async {
+    final name = _nameCtrl.text.trim();
+    final email = _emailCtrl.text.trim();
+    final phone = _phoneCtrl.text.trim();
+    final message = _messageCtrl.text.trim();
+    String? error;
+    if (name.isEmpty) {
+      error = 'Please enter your name';
+    } else if (email.isEmpty || !email.contains('@')) {
+      error = 'Please enter a valid email';
+    } else if (phone.isEmpty) {
+      error = 'Please enter your phone number';
+    } else if (message.isEmpty) {
+      error = 'Please write a message';
+    }
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error), backgroundColor: AppTheme.errorColor),
+      );
+      return;
+    }
+    setState(() => _submitting = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final api = ApiService();
+      final response = await api.post('/contact', data: {
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'subject': _subjectCtrl.text.trim(),
+        'message': message,
+      });
+      if (response['success'] == true) {
+        _nameCtrl.clear();
+        _emailCtrl.clear();
+        _phoneCtrl.clear();
+        _subjectCtrl.clear();
+        _messageCtrl.clear();
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Message sent successfully! We\'ll get back to you soon.'),
+            backgroundColor: AppTheme.successColor,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text((response['error'] ?? 'Could not send your message. Please try again.').toString()),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+      }
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not send your message: $e'), backgroundColor: AppTheme.errorColor),
+      );
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 }
 

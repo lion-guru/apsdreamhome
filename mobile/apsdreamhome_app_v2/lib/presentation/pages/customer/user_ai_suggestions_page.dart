@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
@@ -127,6 +128,10 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
     final description = s['description']?.toString() ?? '';
     final priority = s['priority']?.toString() ?? 'medium';
     final actionText = s['action_text']?.toString() ?? 'View';
+    final actionUrl = s['action_url']?.toString() ?? '';
+    // Backend sends action_url like /properties/{plotId} for plot picks.
+    final plotIdMatch = RegExp(r'/(\d+)$').firstMatch(actionUrl);
+    final plotId = plotIdMatch?.group(1);
     final imageUrl = s['image']?.toString() ?? '';
     final createdAt = s['created_at']?.toString() ?? '';
 
@@ -247,9 +252,13 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
             children: [
               TextButton.icon(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('$actionText tapped'), backgroundColor: AppTheme.primaryColor),
-                  );
+                  if (plotId != null) {
+                    context.push('/plot-detail/$plotId');
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Details are unavailable for this suggestion')),
+                    );
+                  }
                 },
                 icon: Icon(Icons.arrow_forward_rounded, size: 16, color: color),
                 label: Text(actionText, style: TextStyle(color: color, fontWeight: FontWeight.w600)),

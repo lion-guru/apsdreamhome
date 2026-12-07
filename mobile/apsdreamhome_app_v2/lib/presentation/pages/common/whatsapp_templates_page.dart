@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/constants/app_constants.dart';
@@ -430,8 +431,19 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
     );
   }
 
-  void _copyTemplate(Map<String, dynamic> template) {
-    // In a real app, you'd use clipboard
+  Future<void> _copyTemplate(Map<String, dynamic> template) async {
+    final body = template['body']?.toString() ?? template['content']?.toString() ?? '';
+    if (body.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This template has no message body to copy'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: body));
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Template copied to clipboard'),

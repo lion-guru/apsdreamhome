@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -717,12 +718,15 @@ class _ComparePropertiesPageState extends ConsumerState<ComparePropertiesPage> {
   }
 
   void _shareComparison() {
-    final names = _properties.map((p) => _getString(p, 'title', 'Property')).join(' vs ');
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Comparison: $names'),
-        duration: const Duration(seconds: 3),
-      ),
-    );
+    final buffer = StringBuffer('Property comparison (APS Dream Home):');
+    for (final p in _properties) {
+      final title = _getString(p, 'title', 'Property');
+      final price = _getDouble(p, 'price');
+      final location = _getString(p, 'location');
+      buffer.write('\n• $title');
+      if (price > 0) buffer.write(' — ${_formatPrice(price)}');
+      if (location.isNotEmpty) buffer.write(' ($location)');
+    }
+    SharePlus.instance.share(ShareParams(text: buffer.toString()));
   }
 }
