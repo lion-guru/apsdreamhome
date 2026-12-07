@@ -25,7 +25,7 @@ $result = $result ?? null;
     <div class="card border-0 shadow-sm mb-4"><div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <h5 class="mb-0"><?= htmlspecialchars($colony['name'] ?? '') ?></h5>
-            <span class="badge bg-primary fs-6">Colony average: <?= (int)$result['average'] ?>/100</span>
+            <span class="badge bg-primary fs-6">Colony guidance average: <?= (int)$result['average'] ?>/100</span>
         </div>
         <p class="text-muted small mb-3">
             <?= (int)$result['count'] ?> plots scored · facing recorded for <?= (int)$result['facing_recorded'] ?> plots.
@@ -46,7 +46,19 @@ $result = $result ?? null;
                         <td class="fw-semibold"><?= htmlspecialchars($p['plot_number'] ?? '') ?></td>
                         <td><?= htmlspecialchars($p['facing'] ?? '') ?></td>
                         <td><?= htmlspecialchars($p['shape_note'] ?? '') ?></td>
-                        <td class="text-end"><span class="badge bg-primary"><?= (int)($p['score'] ?? 0) ?>/100</span></td>
+                        <td class="text-end">
+                            <span class="badge bg-primary"><?= (int)($p['score'] ?? 0) ?>/100</span>
+                            <?php if (!empty($p['breakup'])): ?>
+                            <details class="text-start mt-1"><summary class="small text-muted">Breakup</summary>
+                                <?php foreach ($p['breakup'] as $b): ?>
+                                    <div class="mb-1">
+                                        <div class="d-flex justify-content-between"><small><?= htmlspecialchars($b['label']) ?></small><small class="text-muted"><?= (int)$b['points'] ?>/<?= (int)$b['max'] ?></small></div>
+                                        <div class="progress" style="height:6px"><div class="progress-bar bg-primary" style="width:<?= $b['max'] > 0 ? round($b['points'] / $b['max'] * 100) : 0 ?>%"></div></div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </details>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

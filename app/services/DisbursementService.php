@@ -15,6 +15,8 @@ use App\Core\Database\Database;
  */
 class DisbursementService
 {
+    private const LIVE_STATUSES = ['submitted', 'verified', 'pending_checker1', 'pending_checker2', 'approved_for_payment', 'released'];
+    private const MAKER_ROLES = ['project_manager', 'construction_director', 'admin', 'super_admin'];
     private const VERIFY_ROLES = ['project_manager', 'construction_director', 'admin', 'super_admin'];
     private const CHECKER1_ROLES = ['finance_manager', 'senior_accountant', 'accountant', 'finance_head', 'cfo', 'admin', 'super_admin'];
     private const CHECKER2_ROLES = ['finance_head', 'cfo', 'finance_director'];
@@ -73,9 +75,8 @@ class DisbursementService
 
     private function liveGrossForWorkOrder(int $workOrderId, int $tenantId, ?int $excludeRequestId = null): float
     {
-        $liveStatuses = ['submitted', 'verified', 'pending_checker1', 'pending_checker2', 'approved_for_payment', 'released'];
-        $statusPlaceholders = implode(',', array_fill(0, count($liveStatuses), '?'));
-        $params = array_merge([$workOrderId, $tenantId], $liveStatuses);
+        $statusPlaceholders = implode(',', array_fill(0, count(self::LIVE_STATUSES), '?'));
+        $params = array_merge([$workOrderId, $tenantId], self::LIVE_STATUSES);
         $sql = "SELECT COALESCE(SUM(gross_amount), 0) AS s FROM disbursement_requests
                 WHERE work_order_id = ? AND tenant_id = ? AND status IN ({$statusPlaceholders})";
         if ($excludeRequestId !== null) {
@@ -93,6 +94,9 @@ class DisbursementService
      */
     public function submit(int $billId, int $progressId, int $makerId, string $makerRole, int $tenantId): array
     {
+        if (!in_array($makerRole, self::MAKER_ROLES, true)) {
+            return ['success' => false, 'error' => 'Role not allowed to submit disbursement requests.'];
+        }
         $bill = $this->db->fetchOne(
             "SELECT b.id, b.work_order_id, b.gross_amount, b.retention_amount, b.tds_amount, b.net_payable_amount, b.status, b.bill_number,
                     wo.retention_pct, wo.tds_pct, wo.contract_amount, wo.contractor_name, wo.contractor_pan, wo.contractor_gstin, wo.colony_id
@@ -119,6 +123,9 @@ class DisbursementService
         if ((int) ($progress['colony_id'] ?? 0) !== (int) ($bill['colony_id'] ?? 0)) {
             return ['success' => false, 'error' => 'Evidence colony does not match the bill work order colony.'];
         }
+        if (trim((string) ($progress['photo_path'] ?? '')) === '') {
+            return ['success' => false, 'error' => 'Evidence milestone has no site photo — attach one before submitting.'];
+        }
 
         $gross = round((float) ($bill['gross_amount'] ?? 0), 2);
         $retention = round($gross * (float) ($bill['retention_pct'] ?? 5) / 100, 2);
@@ -134,7 +141,7 @@ class DisbursementService
         }
 
         $existing = $this->db->fetchOne(
-            "SELECT id, status, request_cycle FROM disbursement_requests
+            "SELECT id, status, request_cycle, requested_by FROM disbursement_requests
              WHERE tenant_id = ? AND construction_progress_id = ? AND status NOT IN ('rejected','cancelled','released')
              ORDER BY id DESC LIMIT 1",
             [$tenantId, $progressId]
@@ -142,6 +149,9 @@ class DisbursementService
         $isResubmit = $existing && ($existing['status'] ?? '') === 'returned';
         if ($existing && !$isResubmit) {
             return ['success' => false, 'error' => 'A live disbursement already exists for this milestone evidence (request #' . (int) $existing['id'] . ').'];
+        }
+        if ($isResubmit && (int) ($existing['requested_by'] ?? 0) !== $makerId) {
+            return ['success' => false, 'error' => 'Only the original maker can resubmit a returned request.'];
         }
 
         $cycle = $isResubmit ? ((int) ($existing['request_cycle'] ?? 1) + 1) : 1;
@@ -151,13 +161,40 @@ class DisbursementService
 
         try {
             $pdo->beginTransaction();
+
+            // Authoritative guards inside the transaction (TOCTOU-safe):
+            // lock the work-order row, fail closed on a missing contract
+            // amount, one live request per bill, ceiling re-check.
+            $lockStmt = $pdo->prepare("SELECT contract_amount FROM construction_work_orders WHERE id = ? AND tenant_id = ? FOR UPDATE");
+            $lockStmt->execute([(int) $bill['work_order_id'], $tenantId]);
+            $lockedContract = (float) ($lockStmt->fetchColumn() ?: 0);
+            if ($lockedContract <= 0) {
+                $pdo->rollBack();
+                return ['success' => false, 'error' => 'Work order has no contract amount recorded — disbursement cannot be ceiling-checked.'];
+            }
+            $livePlaceholders = implode(',', array_fill(0, count(self::LIVE_STATUSES), '?'));
+            $liveBillStmt = $pdo->prepare(
+                "SELECT id FROM disbursement_requests
+                 WHERE tenant_id = ? AND contractor_bill_id = ? AND status IN ({$livePlaceholders}) AND id <> ? LIMIT 1"
+            );
+            $liveBillStmt->execute(array_merge([$tenantId, $billId], self::LIVE_STATUSES, [$isResubmit ? (int) $existing['id'] : 0]));
+            $liveForBillRow = $liveBillStmt->fetchColumn();
+            if ($liveForBillRow !== false) {
+                $pdo->rollBack();
+                return ['success' => false, 'error' => 'This bill already has a live disbursement request (#' . (int) $liveForBillRow . ').'];
+            }
+            if ($this->liveGrossForWorkOrder((int) $bill['work_order_id'], $tenantId, $isResubmit ? (int) $existing['id'] : null) + $gross > $lockedContract + 0.01) {
+                $pdo->rollBack();
+                return ['success' => false, 'error' => 'Cumulative gross would exceed the work order contract amount.'];
+            }
+
             if ($isResubmit) {
                 $requestId = (int) $existing['id'];
                 $stmt = $pdo->prepare(
                     "UPDATE disbursement_requests
                      SET status = 'submitted', request_cycle = ?, idempotency_key = ?,
                          gross_amount = ?, retention_amount = ?, tds_amount = ?, net_payable_amount = ?,
-                         contractor_bill_id = ?, work_order_id = ?, threshold_band = ?, required_checker2 = ?,
+                         contractor_bill_id = ?, work_order_id = ?, threshold_band = ?, required_checker2 = ?, is_band_c = 0,
                          requested_by = ?, requested_at = NOW(),
                          verified_by = NULL, verified_at = NULL,
                          checker1_by = NULL, checker1_at = NULL, checker1_note = NULL,
@@ -214,13 +251,14 @@ class DisbursementService
             if ($again) {
                 return ['success' => true, 'id' => (int) $again['id'], 'status' => (string) $again['status'], 'reused' => true];
             }
-            return ['success' => false, 'error' => 'Submission failed: ' . $e->getMessage()];
+            error_log('DisbursementService::submit failed: ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Submission failed. Please retry; if it persists, contact the finance desk.'];
         }
     }
 
-    private function colonyCentroid(int $colonyId): ?array
+    private function colonyCentroid(int $colonyId, int $tenantId): ?array
     {
-        $row = $this->db->fetchOne("SELECT latitude, longitude FROM colonies WHERE id = ? LIMIT 1", [$colonyId]);
+        $row = $this->db->fetchOne("SELECT latitude, longitude FROM colonies WHERE id = ? AND tenant_id = ? LIMIT 1", [$colonyId, $tenantId]);
         if (!$row || $row['latitude'] === null || $row['longitude'] === null) {
             return null;
         }
@@ -259,41 +297,39 @@ class DisbursementService
             return ['success' => false, 'error' => 'Request has no linked milestone evidence.'];
         }
         $progress = $this->db->fetchOne(
-            "SELECT photo_path FROM construction_progress WHERE id = ? LIMIT 1",
-            [(int) $req['construction_progress_id']]
+            "SELECT photo_path FROM construction_progress WHERE id = ? AND tenant_id = ? LIMIT 1",
+            [(int) $req['construction_progress_id'], $tenantId]
         );
         $photoPath = (string) ($progress['photo_path'] ?? '');
         if ($photoPath === '') {
             return ['success' => false, 'error' => 'Verification blocked: no site photo on the linked milestone.'];
         }
-        $root = dirname(__DIR__, 2);
-        $file = $root . '/storage/app/' . ltrim($photoPath, '/');
-        if (!is_file($file)) {
+        $storageBase = realpath(dirname(__DIR__, 2) . '/storage/app');
+        $file = $storageBase !== false ? realpath($storageBase . '/' . ltrim($photoPath, '/')) : false;
+        if ($file === false || $storageBase === false || !str_starts_with($file, $storageBase) || !is_file($file)) {
             return ['success' => false, 'error' => 'Verification blocked: site photo file is missing.'];
         }
         $sha = hash_file('sha256', $file);
         if ($sha === false) {
             return ['success' => false, 'error' => 'Could not hash evidence photo.'];
         }
-        $dup = $this->db->fetchOne(
-            "SELECT id FROM disbursement_requests
-             WHERE tenant_id = ? AND colony_id = ? AND evidence_photo_sha256 = ? AND id <> ? LIMIT 1",
-            [$tenantId, (int) $req['colony_id'], $sha, $requestId]
-        );
-        if ($dup) {
-            return ['success' => false, 'error' => 'Same photo already used for request #' . (int) $dup['id'] . ' in this colony — duplicate evidence blocked.'];
+
+        if ($geoAcc !== null && $geoAcc > 1000) {
+            return ['success' => false, 'error' => 'GPS accuracy too poor (' . round($geoAcc) . 'm) — capture a tighter fix before verifying.'];
         }
 
         $band = (string) ($req['threshold_band'] ?? 'A');
         $distanceM = null;
         $forcedC = false;
         if ($geoLat !== null && $geoLng !== null && abs($geoLat) <= 90 && abs($geoLng) <= 180) {
-            $centroid = $this->colonyCentroid((int) $req['colony_id']);
+            $centroid = $this->colonyCentroid((int) $req['colony_id'], $tenantId);
             if ($centroid !== null) {
                 $distanceM = $this->distanceM($geoLat, $geoLng, $centroid[0], $centroid[1]);
                 if ($distanceM > self::GEO_TOLERANCE_M) {
                     $forcedC = true;
                 }
+            } elseif ($band !== 'A') {
+                return ['success' => false, 'error' => 'Colony has no recorded coordinates — Band B/C verification cannot be geo-checked.'];
             }
         } elseif ($band !== 'A') {
             return ['success' => false, 'error' => 'GPS coordinates are required to verify Band B/C requests.'];
@@ -305,6 +341,18 @@ class DisbursementService
         $pdo = $this->db->getConnection();
         try {
             $pdo->beginTransaction();
+            // Duplicate-evidence check inside the transaction, tenant-wide
+            // (same photo hash must never verify two requests in a tenant).
+            $dupStmt = $pdo->prepare(
+                "SELECT id FROM disbursement_requests
+                 WHERE tenant_id = ? AND evidence_photo_sha256 = ? AND id <> ? LIMIT 1"
+            );
+            $dupStmt->execute([$tenantId, $sha, $requestId]);
+            $dupId = $dupStmt->fetchColumn();
+            if ($dupId !== false) {
+                $pdo->rollBack();
+                return ['success' => false, 'error' => 'Same photo already used for request #' . (int) $dupId . ' in this tenant — duplicate evidence blocked.'];
+            }
             $stmt = $pdo->prepare(
                 "UPDATE disbursement_requests
                  SET status = 'pending_checker1', verified_by = ?, verified_at = NOW(),
@@ -331,7 +379,8 @@ class DisbursementService
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            return ['success' => false, 'error' => 'Verification failed: ' . $e->getMessage()];
+            error_log('DisbursementService::verify failed: ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Verification failed. Please retry; if it persists, contact the finance desk.'];
         }
     }
 
@@ -366,13 +415,19 @@ class DisbursementService
                 return ['success' => false, 'error' => 'Role not allowed for checker-1 approval.'];
             }
             $to = ($band === 'A') ? 'approved_for_payment' : 'pending_checker2';
-            $ok = $this->cas($requestId, $tenantId, $status,
+            if ($to === 'approved_for_payment') {
+                $guard = $this->ceilingGuard($req);
+                if ($guard !== null) {
+                    return ['success' => false, 'error' => $guard];
+                }
+            }
+            $ok = $this->casTransition($requestId, $tenantId, $status,
                 "checker1_by = ?, checker1_at = NOW(), checker1_note = ?, status = ?",
-                [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null, $to]);
+                [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null, $to],
+                null, $to, 'checker1_approve', $actorId, $actorRole, $note);
             if (!$ok) {
                 return ['success' => false, 'error' => 'Request changed concurrently — reload and retry.'];
             }
-            $this->transition($requestId, $status, $to, 'checker1_approve', $actorId, $actorRole, $tenantId, $note);
             return ['success' => true, 'status' => $to];
         }
 
@@ -390,13 +445,13 @@ class DisbursementService
                     return ['success' => false, 'error' => $guard];
                 }
             }
-            $ok = $this->cas($requestId, $tenantId, $status,
+            $ok = $this->casTransition($requestId, $tenantId, $status,
                 "checker2_by = ?, checker2_at = NOW(), checker2_note = ?, status = ?",
-                [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null, $to]);
+                [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null, $to],
+                'checker2_by IS NULL', $to, 'checker2_approve', $actorId, $actorRole, $note);
             if (!$ok) {
                 return ['success' => false, 'error' => 'Request changed concurrently — reload and retry.'];
             }
-            $this->transition($requestId, $status, $to, 'checker2_approve', $actorId, $actorRole, $tenantId, $note);
             return ['success' => true, 'status' => $to];
         }
 
@@ -409,13 +464,13 @@ class DisbursementService
             if ($guard !== null) {
                 return ['success' => false, 'error' => $guard];
             }
-            $ok = $this->cas($requestId, $tenantId, $status,
+            $ok = $this->casTransition($requestId, $tenantId, $status,
                 "final_by = ?, final_at = NOW(), final_note = ?, status = 'approved_for_payment'",
-                [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null]);
+                [$actorId, $note !== '' ? mb_substr($note, 0, 1000) : null],
+                'final_by IS NULL', 'approved_for_payment', 'final_approve', $actorId, $actorRole, $note);
             if (!$ok) {
                 return ['success' => false, 'error' => 'Request changed concurrently — reload and retry.'];
             }
-            $this->transition($requestId, $status, 'approved_for_payment', 'final_approve', $actorId, $actorRole, $tenantId, $note);
             return ['success' => true, 'status' => 'approved_for_payment'];
         }
 
@@ -427,11 +482,16 @@ class DisbursementService
         $woId = (int) ($req['work_order_id'] ?? 0);
         $contract = (float) ($req['_contract_amount'] ?? 0);
         if ($contract <= 0 && $woId > 0) {
-            $wo = $this->db->fetchOne("SELECT contract_amount FROM construction_work_orders WHERE id = ? LIMIT 1", [$woId]);
+            $wo = $this->db->fetchOne(
+                "SELECT contract_amount FROM construction_work_orders WHERE id = ? AND tenant_id = ? LIMIT 1",
+                [$woId, (int) ($req['tenant_id'] ?? 1)]
+            );
             $contract = (float) ($wo['contract_amount'] ?? 0);
         }
         if ($contract <= 0) {
-            return null;
+            // Fail closed: a money approval without a verifiable contract
+            // ceiling must not pass silently.
+            return 'Work order contract amount is missing — cumulative ceiling cannot be verified.';
         }
         $live = $this->liveGrossForWorkOrder($woId, (int) ($req['tenant_id'] ?? 1), (int) ($req['id'] ?? 0));
         if ($live + (float) ($req['gross_amount'] ?? 0) > $contract + 0.01) {
@@ -440,13 +500,41 @@ class DisbursementService
         return null;
     }
 
-    private function cas(int $requestId, int $tenantId, string $fromStatus, string $setSql, array $params): bool
+    private function cas(int $requestId, int $tenantId, string $fromStatus, string $setSql, array $params, ?string $extraWhere = null): bool
     {
-        $stmt = $this->db->getConnection()->prepare(
-            "UPDATE disbursement_requests SET {$setSql} WHERE id = ? AND tenant_id = ? AND status = ?"
-        );
+        $sql = "UPDATE disbursement_requests SET {$setSql} WHERE id = ? AND tenant_id = ? AND status = ?";
+        if ($extraWhere !== null) {
+            $sql .= " AND {$extraWhere}";
+        }
+        $stmt = $this->db->getConnection()->prepare($sql);
         $stmt->execute(array_merge($params, [$requestId, $tenantId, $fromStatus]));
         return $stmt->rowCount() === 1;
+    }
+
+    /**
+     * CAS transition + audit row in ONE transaction (state and trail can
+     * never diverge). Returns false when the CAS loses a race.
+     * $extraWhere/$setSql are internal literals only — never user input.
+     */
+    private function casTransition(int $requestId, int $tenantId, string $fromStatus, string $setSql, array $params, ?string $extraWhere, string $toStatus, string $action, int $actorId, string $actorRole, string $note): bool
+    {
+        $pdo = $this->db->getConnection();
+        try {
+            $pdo->beginTransaction();
+            if (!$this->cas($requestId, $tenantId, $fromStatus, $setSql, $params, $extraWhere)) {
+                $pdo->rollBack();
+                return false;
+            }
+            $this->transition($requestId, $fromStatus, $toStatus, $action, $actorId, $actorRole, $tenantId, $note);
+            $pdo->commit();
+            return true;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('DisbursementService::casTransition failed: ' . $e->getMessage());
+            return false;
+        }
     }
 
     /**
@@ -472,16 +560,32 @@ class DisbursementService
         if (!in_array($status, $allowedFrom, true)) {
             return ['success' => false, 'error' => 'Cannot ' . $decision . ' from status ' . $status . '.'];
         }
-        if ((int) ($req['requested_by'] ?? 0) === $actorId) {
-            return ['success' => false, 'error' => 'Maker cannot decide on their own request.'];
+        $priorIds = array_filter([
+            (int) ($req['requested_by'] ?? 0),
+            (int) ($req['verified_by'] ?? 0),
+            (int) ($req['checker1_by'] ?? 0),
+            (int) ($req['checker2_by'] ?? 0),
+            (int) ($req['final_by'] ?? 0),
+        ]);
+        if (in_array($actorId, $priorIds, true)) {
+            return ['success' => false, 'error' => 'Anyone who already acted on this request cannot return or reject it.'];
+        }
+        // Stage-appropriate role gate (return/reject is an approval-grade act).
+        $allowedRoles = match (true) {
+            $status === 'submitted', $status === 'verified' => self::VERIFY_ROLES,
+            $status === 'pending_checker1' => self::CHECKER1_ROLES,
+            empty($req['checker2_by']) => self::CHECKER2_ROLES,
+            default => self::FINAL_ROLES,
+        };
+        if (!in_array($actorRole, $allowedRoles, true)) {
+            return ['success' => false, 'error' => 'Role not allowed to return/reject at this stage.'];
         }
         $to = $decision === 'return' ? 'returned' : 'rejected';
         $col = $decision === 'return' ? 'return_reason' : 'rejection_reason';
-        $ok = $this->cas($requestId, $tenantId, $status, "{$col} = ?, status = ?", [mb_substr(trim($note), 0, 1000), $to]);
+        $ok = $this->casTransition($requestId, $tenantId, $status, "{$col} = ?, status = ?", [mb_substr(trim($note), 0, 1000), $to], null, $to, $decision === 'return' ? 'return' : 'reject', $actorId, $actorRole, $note);
         if (!$ok) {
             return ['success' => false, 'error' => 'Request changed concurrently — reload and retry.'];
         }
-        $this->transition($requestId, $status, $to, $decision === 'return' ? 'return' : 'reject', $actorId, $actorRole, $tenantId, $note);
         return ['success' => true, 'status' => $to];
     }
 
@@ -552,7 +656,8 @@ class DisbursementService
             if (stripos($e->getMessage(), 'Duplicate entry') !== false) {
                 return ['success' => false, 'error' => 'Duplicate UTR or release already recorded for this request.'];
             }
-            return ['success' => false, 'error' => 'Release failed: ' . $e->getMessage()];
+            error_log('DisbursementService::release failed: ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Release failed. Please retry; if it persists, contact the finance desk.'];
         }
     }
 }

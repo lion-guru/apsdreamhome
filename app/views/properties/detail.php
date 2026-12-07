@@ -350,12 +350,18 @@ if ($jsonLd) { $seo = is_array($seo ?? null) ? $seo : []; $seo['json_ld'] = $jso
             </div>
             <?php endif; ?>
 
-            <?php if (!empty($property['rera_number']) && substr((string)$property['rera_number'], 0, 7) !== 'PENDING'): ?>
+            <?php
+            $reraNumber = trim((string) ($property['rera_number'] ?? ''));
+            $reraPlaceholders = ['', 'pending', 'pending-verification', 'tbd', 'n/a', 'na', 'not available', 'none', '-'];
+            $showRera = $reraNumber !== '' && !in_array(strtolower($reraNumber), $reraPlaceholders, true) && strpos(strtolower($reraNumber), 'pending') !== 0;
+            ?>
+            <?php if ($showRera): ?>
             <div class="pd-rera">
                 <i class="fas fa-shield-alt"></i>
                 <div class="rera-text">
-                    <strong>RERA Registered</strong>
-                    <?= htmlspecialchars($property['rera_number'] ?? '') ?>
+                    <strong>RERA number recorded</strong>
+                    <?= htmlspecialchars($reraNumber) ?>
+                    <small class="d-block"><a href="https://up-rera.in" target="_blank" rel="noopener">Verify at up-rera.in</a></small>
                 </div>
             </div>
             <?php endif; ?>

@@ -715,7 +715,7 @@ class CustomerInsightsController extends BaseController
              FROM plot_bookings pb
              LEFT JOIN plots pl ON pl.id = pb.plot_id
              LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, pl.colony_id)
-             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL" . ($tid > 1 ? " AND pb.tenant_id = ?" : "") . "
              ORDER BY pb.created_at DESC LIMIT 50",
             array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
         ) ?: [];
@@ -787,7 +787,7 @@ class CustomerInsightsController extends BaseController
                 'notes' => $notes !== '' ? $notes : null,
                 'status' => 'pending',
             ]);
-            $this->setFlash('success', 'Media booking request submitted. Our desk will confirm crew and timing.');
+            $this->setFlash('success', 'Media booking request submitted. Our desk will confirm crew and timing subject to availability — watch the status below.');
         } catch (\Throwable $e) {
             error_log('CustomerInsightsController::submitMediaBooking: ' . $e->getMessage());
             $this->setFlash('error', 'Could not submit the request. Please try again.');
@@ -935,8 +935,11 @@ class CustomerInsightsController extends BaseController
 
     private function streamDocumentFile(string $relativePath, string $downloadName): void
     {
-        $absolutePath = dirname(__DIR__, 4) . '/storage/app/' . ltrim($relativePath, '/');
-        if (!is_file($absolutePath)) {
+        // Containment: the resolved file must live under storage/app
+        // (defense against a poisoned document_path containing ../).
+        $storageBase = realpath(dirname(__DIR__, 4) . '/storage/app');
+        $absolutePath = $storageBase !== false ? realpath($storageBase . '/' . ltrim($relativePath, '/')) : false;
+        if ($absolutePath === false || $storageBase === false || !str_starts_with($absolutePath, $storageBase) || !is_file($absolutePath)) {
             http_response_code(404);
             exit('Document not found');
         }
@@ -959,6 +962,15 @@ class CustomerInsightsController extends BaseController
 
         $tid = (int) TenantContext::getId();
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $ownDoc = $this->db->fetchOne(
+            "SELECT id FROM user_documents WHERE id = ? AND user_id = ?{$tidSql} LIMIT 1",
+            array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        if (!$ownDoc) {
+            $this->setFlash('error', 'Document not found.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
         $this->db->execute(
             "UPDATE user_documents SET tags = ? WHERE id = ? AND user_id = ?{$tidSql}",
             array_merge([$tags !== '' ? $tags : null, (int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
@@ -1014,6 +1026,31 @@ class CustomerInsightsController extends BaseController
         $tid = (int) TenantContext::getId();
         if ($tid <= 0) {
             $tid = 1;
+        }
+
+        // Per-user quota (authenticated storage-DoS guard): max 100
+        // documents and 100 MB total per customer.
+        $quotaSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $existingDocs = $this->db->fetchAll(
+            "SELECT document_path FROM user_documents WHERE user_id = ?{$quotaSql}",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+        if (count($existingDocs) >= 100) {
+            $this->setFlash('error', 'Document locker limit reached (100 documents). Delete old documents first.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+        $usedBytes = 0;
+        foreach ($existingDocs as $existingDoc) {
+            $existingPath = dirname(__DIR__, 4) . '/storage/app/' . ltrim((string) ($existingDoc['document_path'] ?? ''), '/');
+            if (is_file($existingPath)) {
+                $usedBytes += (int) filesize($existingPath);
+            }
+        }
+        if ($usedBytes + (int) $file['size'] > 100 * 1024 * 1024) {
+            $this->setFlash('error', 'Document locker storage limit reached (100 MB). Delete old documents first.');
+            $this->redirect('/user/document-locker');
+            return;
         }
 
         $relativeDir = 'customer_documents/' . date('Y/m');
@@ -1084,8 +1121,9 @@ class CustomerInsightsController extends BaseController
             array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
         );
         if (!empty($row['document_path'])) {
-            $absolutePath = dirname(__DIR__, 4) . '/storage/app/' . ltrim((string) $row['document_path'], '/');
-            if (is_file($absolutePath)) {
+            $storageBase = realpath(dirname(__DIR__, 4) . '/storage/app');
+            $absolutePath = $storageBase !== false ? realpath($storageBase . '/' . ltrim((string) $row['document_path'], '/')) : false;
+            if ($absolutePath !== false && $storageBase !== false && str_starts_with($absolutePath, $storageBase) && is_file($absolutePath)) {
                 @unlink($absolutePath);
             }
         }

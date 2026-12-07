@@ -182,22 +182,25 @@ class PropertyCard extends StatelessWidget {
                           onSelected: (newStatus) {
                             onStatusChange!(newStatus);
                           },
+                          // Values are properties.status enum values sent to
+                          // POST /properties/{id}/status (Booked is not a
+                          // listing status and was removed).
                           itemBuilder: (context) => [
                             const PopupMenuItem(
-                              value: 'Available',
+                              value: 'active',
                               child: Text('Mark as Available'),
                             ),
                             const PopupMenuItem(
-                              value: 'Booked',
-                              child: Text('Mark as Booked'),
-                            ),
-                            const PopupMenuItem(
-                              value: 'Sold',
+                              value: 'sold',
                               child: Text('Mark as Sold'),
                             ),
                             const PopupMenuItem(
-                              value: 'Hold',
+                              value: 'inactive',
                               child: Text('Put on Hold'),
+                            ),
+                            const PopupMenuItem(
+                              value: 'pending',
+                              child: Text('Mark as Pending'),
                             ),
                           ],
                         ),

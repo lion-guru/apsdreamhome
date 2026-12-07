@@ -344,7 +344,7 @@ class CustomerCalcController extends BaseController
             } elseif ($income <= 900000) {
                 $category = 'MIG (indicative)';
             } else {
-                $category = 'Above the commonly published PMAY-Urban income bands';
+                $category = 'Above the commonly published PMAY-Urban income bands (indicative)';
             }
             $result = [
                 'income' => round($income, 2),

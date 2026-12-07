@@ -838,6 +838,24 @@ class UserController extends BaseController
             $priority = 'medium';
         }
 
+        // Booking link must belong to the caller (prevents attaching
+        // arbitrary enumerable booking ids to tickets).
+        if ($bookingId !== null) {
+            $ticketTid = (int) $this->tenantId();
+            $bookingWhere = $ticketTid > 1 ? " AND tenant_id = ?" : "";
+            $bookingParams = [$bookingId, (int) $user['id']];
+            if ($ticketTid > 1) {
+                $bookingParams[] = $ticketTid;
+            }
+            $ownedBooking = $this->db->fetchOne(
+                "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL{$bookingWhere} LIMIT 1",
+                $bookingParams
+            );
+            if (!$ownedBooking) {
+                $bookingId = null;
+            }
+        }
+
         try {
             $tid = (int)$this->tenantId();
             $stmt = $this->db->prepare("INSERT INTO support_tickets (user_id, subject, message, priority, booking_id, status, category, tenant_id, sla_deadline, created_at) VALUES (?, ?, ?, ?, ?, 'open', 'general', ?, ?, NOW())");

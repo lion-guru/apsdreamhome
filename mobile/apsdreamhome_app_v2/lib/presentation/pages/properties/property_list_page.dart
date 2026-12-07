@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/property_model.dart';
 import '../../../core/providers/connectivity_provider.dart';
@@ -318,11 +319,24 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
   }
 
   void _updatePropertyStatus(PropertyModel property, String newStatus) async {
+    // Real update via POST /properties/{id}/status (owner/agent/admin
+    // scoped server-side). Previously this only invalidated the list and
+    // showed success without calling the API — a fake confirmation.
     try {
+      final api = ApiService();
+      final response = await api.post(
+        '/properties/${property.id}/status',
+        data: {'status': newStatus},
+      );
       ref.invalidate(propertiesProvider(null));
-      if (mounted) {
+      if (!mounted) return;
+      if (response['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Property status updated')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text((response['message'] ?? response['error'] ?? 'Status update failed').toString())),
         );
       }
     } catch (e) {
@@ -335,10 +349,7 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
   }
 
   void _addProperty() {
-    // TODO: Implement add property functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Add property feature coming soon!')),
-    );
+    context.push('/sell-property');
   }
 }
 

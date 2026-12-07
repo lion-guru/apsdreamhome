@@ -1325,6 +1325,7 @@ $router->get('/api/v2/mobile/deals', 'Api\CRMController@deals')->middleware('App
 
 // --- Properties (favorite, similar, colony properties) ---
 $router->post('/api/v2/mobile/properties/{id}/favorite', 'Api\MobilePropertyApiController@toggleFavorite')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/properties/{id}/status', 'Api\MobilePropertyApiController@updatePropertyStatus')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/properties/{id}/similar', 'Api\MobilePropertyApiController@getSimilarProperties')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/colonies/{colonyId}/properties', 'Api\MobilePropertyApiController@getColonyProperties')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 

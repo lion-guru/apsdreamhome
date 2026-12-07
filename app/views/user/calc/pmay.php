@@ -2,7 +2,7 @@
 $result = $result ?? null;
 ?>
 <div class="container-fluid px-4 py-4">
-    <h4 class="mb-1">PMAY Eligibility Pre-Checker</h4>
+    <h4 class="mb-1">PMAY Eligibility Pre-Checker (Indicative)</h4>
     <p class="text-muted">Indicative only: based on the commonly published PMAY-Urban 2.0 household-income bands (EWS up to ₹3 lakh, LIG ₹3–6 lakh, MIG ₹6–9 lakh per year). Rules, components and coverage change by government notification — final eligibility is decided only by the official portal, your ULB/municipality, or the lender. Nothing here promises a subsidy or sanction.</p>
 
     <div class="alert alert-warning">

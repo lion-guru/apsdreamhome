@@ -12,7 +12,7 @@ $typeLabels = [
 ?>
 <div class="container-fluid px-4 py-4">
     <h4 class="mb-1">My Document Locker</h4>
-    <p class="text-muted">Upload your KYC and property documents for desk verification (JPG, PNG, WebP or PDF up to 5 MB). Files stay private to your account; verification status updates here.</p>
+    <p class="text-muted">Upload your KYC and property documents for desk verification (JPG, PNG, WebP or PDF up to 5 MB). Files are private to your account other than authorised desk verification and share links you create yourself; verification status updates here.</p>
 
     <?php if ($flashSuccess): ?>
         <div class="alert alert-success alert-dismissible fade show"><?= htmlspecialchars((string) $flashSuccess, ENT_QUOTES, 'UTF-8') ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>

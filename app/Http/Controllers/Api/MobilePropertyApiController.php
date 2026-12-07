@@ -187,6 +187,75 @@ class MobilePropertyApiController extends BaseController
         }
     }
 
+    /**
+     * Change a listing's status. properties.status enum:
+     * active/inactive/sold/rented/pending/draft. UI labels map onto it
+     * (Available->active, Hold->inactive); 'Booked' has no enum value and
+     * is rejected honestly instead of being silently dropped. Only the
+     * listing owner (created_by), its agent, or admin staff may change it.
+     */
+    public function updatePropertyStatus($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Auth required']);
+                return;
+            }
+            $propertyId = (int)$id;
+            if (!$propertyId) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Invalid property id']);
+                return;
+            }
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $raw = strtolower(trim((string)($input['status'] ?? '')));
+            $labelMap = [
+                'available' => 'active',
+                'hold' => 'inactive',
+                'on hold' => 'inactive',
+            ];
+            $status = $labelMap[$raw] ?? $raw;
+            $allowed = ['active', 'inactive', 'sold', 'pending', 'rented', 'draft'];
+            if (!in_array($status, $allowed, true)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Invalid status. Use one of: active, inactive, sold, pending, rented, draft']);
+                return;
+            }
+
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare("SELECT id, created_by, agent_id FROM properties WHERE id = ? AND tenant_id = ?");
+            $stmt->execute([$propertyId, $tid]);
+            $property = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$property) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Property not found']);
+                return;
+            }
+
+            $roleStmt = $this->db->prepare("SELECT role FROM users WHERE id = ?");
+            $roleStmt->execute([$userId]);
+            $role = (string)($roleStmt->fetchColumn() ?: '');
+            $isStaff = in_array($role, ['admin', 'super_admin', 'ceo', 'director', 'manager'], true);
+            $isOwner = (int)($property['created_by'] ?? 0) === $userId;
+            $isAgent = (int)($property['agent_id'] ?? 0) === $userId;
+            if (!$isStaff && !$isOwner && !$isAgent) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'Only the listing owner, its agent, or admin staff can change this status']);
+                return;
+            }
+
+            $upd = $this->db->prepare("UPDATE properties SET status = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?");
+            $upd->execute([$status, $propertyId, $tid]);
+
+            echo json_encode(['success' => true, 'message' => 'Property status updated', 'data' => ['id' => $propertyId, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Update Property Status API error');
+        }
+    }
+
     public function userFavorites()
     {
         $this->setCorsHeaders();

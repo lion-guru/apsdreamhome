@@ -37,7 +37,7 @@ Nominee: <?= htmlspecialchars($selected['nominee_name'] ?? '— not recorded —
 This draft summarises the nominee details currently recorded with the company for the above booking. It does not by itself constitute a legally valid will. Please have the final will drafted by your advocate, executed with witnesses/notarisation as applicable, and keep the original in safe custody.
 
 Signature: ______________________    Date: ______________</pre>
-        <p class="text-muted small mt-3 mb-0">Nominee details on this page come from your booking record. To change nominee/guardian, use the nominee update option in your booking/passbook pages, then regenerate this draft.</p>
+        <p class="text-muted small mt-3 mb-0">Nominee details on this page come from your booking record. To change nominee/guardian, use the nominee update option in your booking/passbook pages, then regenerate this draft. Please also have your advocate confirm what legal effect the company's recorded nominee has versus succession/title under your final will.</p>
     </div></div>
     <?php endif; ?>
 </div>

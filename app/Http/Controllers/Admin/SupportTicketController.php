@@ -139,6 +139,7 @@ class SupportTicketController extends AdminController
      */
     public function store()
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonError('Invalid request method', 400);
         }
@@ -160,14 +161,39 @@ class SupportTicketController extends AdminController
                 return $this->jsonError('Invalid priority level', 400);
             }
 
+            // Tenant + referential checks (M3): customer and assignee must
+            // exist in this tenant; tenant_id is written explicitly instead
+            // of falling back to the DB default.
+            $tid = (int) $this->tenantId();
+            $tenantSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $customerParams = [(int) $data['customer_id']];
+            if ($tid > 1) {
+                $customerParams[] = $tid;
+            }
+            $customer = $this->db->fetchOne("SELECT id FROM users WHERE id = ?{$tenantSql} LIMIT 1", $customerParams);
+            if (!$customer) {
+                return $this->jsonError('Customer not found.', 400);
+            }
+            $assigneeId = !empty($data['assigned_agent_id']) ? (int) $data['assigned_agent_id'] : null;
+            if ($assigneeId !== null) {
+                $assigneeParams = [$assigneeId];
+                if ($tid > 1) {
+                    $assigneeParams[] = $tid;
+                }
+                $assignee = $this->db->fetchOne("SELECT id FROM users WHERE id = ?{$tenantSql} LIMIT 1", $assigneeParams);
+                if (!$assignee) {
+                    return $this->jsonError('Assigned agent not found.', 400);
+                }
+            }
+
             // Generate ticket number
             $ticketNumber = 'TKT' . date('YmdHis') . rand(1000, 9999);
 
             // Insert ticket
             $sql = "INSERT INTO support_tickets 
                     (ticket_number, user_id, subject, message, priority, 
-                     category, status, assigned_to, sla_deadline, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
+                     category, status, assigned_to, sla_deadline, tenant_id, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
 
             $stmt = $this->db->prepare($sql);
             $result = $stmt->execute([
@@ -178,8 +204,9 @@ class SupportTicketController extends AdminController
                 $data['priority'],
                 CoreFunctionsServiceCustom::validateInput($data['category'] ?? 'general', 'string'),
                 'open',
-                !empty($data['assigned_agent_id']) ? (int)$data['assigned_agent_id'] : null,
-                \App\Services\SupportTicketService::slaDeadlineFor((string) $data['priority'])
+                $assigneeId,
+                \App\Services\SupportTicketService::slaDeadlineFor((string) $data['priority']),
+                $tid
             ]);
 
             if ($result) {

@@ -8,7 +8,7 @@ $statusBadge = ['pending' => 'warning', 'confirmed' => 'primary', 'completed' =>
 ?>
 <div class="container-fluid px-4 py-4">
     <h4 class="mb-1">Book Photography / Videography</h4>
-    <p class="text-muted">Request a shoot for your booked property (progress capture, possession-day photos, plot showcase). Our media desk confirms crew and timing — pricing is discussed by the desk, nothing is charged here.</p>
+    <p class="text-muted">Request a shoot for your booked property (progress capture, possession-day photos, plot showcase). Our media desk confirms crew and timing subject to availability — a request is confirmed only when its status below changes to Confirmed. Pricing is discussed by the desk, nothing is charged here.</p>
 
     <?php if ($flashSuccess): ?>
         <div class="alert alert-success alert-dismissible fade show"><?= htmlspecialchars((string) $flashSuccess, ENT_QUOTES, 'UTF-8') ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>

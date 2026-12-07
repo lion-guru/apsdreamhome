@@ -72,6 +72,48 @@ class MediaBookingController extends AdminController
 
         $vendorId = (int) ($_POST['assigned_vendor_id'] ?? 0);
         $adminNotes = mb_substr(trim((string) ($_POST['admin_notes'] ?? '')), 0, 1000);
+        $tid = (int) $this->tenantId();
+
+        $current = $this->db->fetchOne(
+            "SELECT status FROM media_service_requests WHERE id = ? AND tenant_id = ? LIMIT 1",
+            [(int) $id, $tid]
+        );
+        if (!$current) {
+            $this->setFlash('error', 'Request not found.');
+            $this->redirect('/admin/media-bookings');
+            return;
+        }
+
+        // Transition guard: no backwards jumps (completed/cancelled are terminal).
+        $allowedTransitions = [
+            'pending' => ['pending', 'confirmed', 'cancelled'],
+            'confirmed' => ['confirmed', 'completed', 'cancelled'],
+            'completed' => ['completed'],
+            'cancelled' => ['cancelled'],
+        ];
+        $fromStatus = (string) ($current['status'] ?? 'pending');
+        if (!in_array($status, $allowedTransitions[$fromStatus] ?? [], true)) {
+            $this->setFlash('error', 'Cannot move a ' . $fromStatus . ' request to ' . $status . '.');
+            $this->redirect('/admin/media-bookings');
+            return;
+        }
+
+        if ($vendorId > 0) {
+            $vendorSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $vendorParams = [$vendorId];
+            if ($tid > 1) {
+                $vendorParams[] = $tid;
+            }
+            $vendor = $this->db->fetchOne(
+                "SELECT id FROM vendors WHERE id = ? AND status = 'active'{$vendorSql} LIMIT 1",
+                $vendorParams
+            );
+            if (!$vendor) {
+                $this->setFlash('error', 'Selected vendor is not active in this tenant.');
+                $this->redirect('/admin/media-bookings');
+                return;
+            }
+        }
 
         $this->db->execute(
             "UPDATE media_service_requests
@@ -82,7 +124,7 @@ class MediaBookingController extends AdminController
                 $vendorId > 0 ? $vendorId : null,
                 $adminNotes !== '' ? $adminNotes : null,
                 (int) $id,
-                (int) $this->tenantId(),
+                $tid,
             ]
         );
 
