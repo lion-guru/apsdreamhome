@@ -6074,6 +6074,11 @@ $router->get('/admin/visitor-register', 'Admin\\VisitorRegisterController@index'
 $router->post('/admin/visitor-register/register', 'Admin\\VisitorRegisterController@register');
 $router->post('/admin/visitor-register/{id}/checkout', 'Admin\\VisitorRegisterController@checkout');
 $router->get('/admin/dpdp/requests', 'Admin\\DpdpController@index');
+$router->get('/admin/land-pipeline', 'Admin\\LandPipelineController@index');
+$router->post('/admin/land-pipeline/{id}/advance', 'Admin\\LandPipelineController@advance');
+$router->get('/admin/land-bank', 'Admin\\LandBankController@index');
+$router->get('/admin/quality-inspection', 'Admin\\QualityInspectionController@index');
+$router->get('/admin/channel-partners', 'Admin\\ChannelPartnersController@index');
 $router->get('/admin/features/agent-tasks', 'Admin\\NewFeaturesController@agentTasks');
 $router->get('/admin/features/ocr', 'Admin\\NewFeaturesController@ocrCenter');
 $router->get('/admin/features/maintenance', 'Admin\\NewFeaturesController@propertyMaintenance');
