@@ -1332,49 +1332,20 @@ class MobileFeatureEndpointsController extends BaseController
     {
         $userId = $this->requireUserId();
 
+        // Scoped by the authenticated user's id (globally unique PK) —
+        // this controller has no tenantId() helper; user_documents rows
+        // are only ever returned to their owner.
         $stmt = $this->pdo->prepare(
             "SELECT * FROM user_documents WHERE user_id = ? ORDER BY id DESC"
         );
         $stmt->execute([$userId]);
         $docs = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-        if (empty($docs)) {
-            // Standard official associate documents
-            $docs = [
-                [
-                    'id' => 1,
-                    'document_type' => 'empanelment_letter',
-                    'document_name' => 'APS Dream Home Official Empanelment Letter',
-                    'document_path' => '/documents/associate_empanelment.pdf',
-                    'verification_status' => 'verified',
-                    'created_at' => '2026-01-10 10:30:00'
-                ],
-                [
-                    'id' => 2,
-                    'document_type' => 'agreement',
-                    'document_name' => 'Associate Code of Conduct & Commission Agreement',
-                    'document_path' => '/documents/associate_agreement.pdf',
-                    'verification_status' => 'verified',
-                    'created_at' => '2026-01-10 11:00:00'
-                ],
-                [
-                    'id' => 3,
-                    'document_type' => 'rera_certificate',
-                    'document_name' => 'UP RERA Real Estate Agent Empanelment Certificate',
-                    'document_path' => '/documents/up_rera_agent.pdf',
-                    'verification_status' => 'verified',
-                    'created_at' => '2026-02-01 14:15:00'
-                ],
-                [
-                    'id' => 4,
-                    'document_type' => 'kyc_pan',
-                    'document_name' => 'Income Tax PAN Card & KYC Verification Copy',
-                    'document_path' => '/documents/kyc_pan.pdf',
-                    'verification_status' => 'verified',
-                    'created_at' => '2026-01-10 10:45:00'
-                ]
-            ];
-        }
+        // No fabricated fallback: previously four invented "official"
+        // documents (empanelment letter, agreement, RERA certificate, PAN
+        // copy — all marked verified, none of the files exist) were
+        // returned for associates with no documents on file. An associate
+        // with no issued documents now honestly gets an empty list.
 
         $this->jsonResponse([
             'success' => true,

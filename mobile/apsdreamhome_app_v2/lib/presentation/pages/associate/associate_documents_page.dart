@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 
 final associateDocumentsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
@@ -80,6 +83,25 @@ class AssociateDocumentsPage extends ConsumerWidget {
                 const Text('Verified Credentials', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0B194C))),
                 const SizedBox(height: 12),
 
+                if (docs.isEmpty)
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Row(
+                        children: [
+                          Icon(Icons.folder_open_outlined, color: Colors.grey),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'No documents issued yet. Your empanelment letter and certificates will appear here once the company issues them.',
+                              style: TextStyle(fontSize: 13, color: Colors.grey),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
                 ...docs.map((d) {
                   final item = d as Map<String, dynamic>;
                   final isVerified = item['verification_status']?.toString() == 'verified';
@@ -132,10 +154,25 @@ class AssociateDocumentsPage extends ConsumerWidget {
                           ),
                           IconButton(
                             icon: const Icon(Icons.download, color: Color(0xFF0B194C)),
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Downloading ${item['document_name']}...')),
-                              );
+                            tooltip: 'Open document',
+                            onPressed: () async {
+                              final path = item['document_path']?.toString() ?? '';
+                              if (path.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('No file available for this document yet')),
+                                );
+                                return;
+                              }
+                              AppConstants.initBaseUrl();
+                              final uri = path.startsWith('http')
+                                  ? Uri.parse(path)
+                                  : Uri.parse('${AppConstants.baseUrl}$path');
+                              final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+                              if (!launched && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Could not open $path')),
+                                );
+                              }
                             },
                           ),
                         ],
