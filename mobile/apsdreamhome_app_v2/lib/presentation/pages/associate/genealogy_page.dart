@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../data/repositories/mlm_repository.dart';
 import '../../widgets/app_widgets.dart';
 
@@ -14,6 +16,60 @@ class GenealogyPage extends ConsumerStatefulWidget {
 
 class _GenealogyPageState extends ConsumerState<GenealogyPage> {
   int? _selectedDepth;
+  bool _inviting = false;
+
+  /// Invite = share the member's real referral link. The code comes from
+  /// the same endpoints the Referral page uses (`/user/referral/dashboard`,
+  /// falling back to `/user/profile`) — never an invented placeholder.
+  /// If no code is issued yet we say so honestly instead of sharing junk.
+  Future<void> _inviteMembers() async {
+    if (_inviting) return;
+    setState(() => _inviting = true);
+    String code = '';
+    try {
+      final api = ref.read(apiServiceProvider);
+      try {
+        final dash = await api.get('/user/referral/dashboard');
+        final data = dash['data'];
+        if (data is Map<String, dynamic>) {
+          code = data['referral_code']?.toString() ?? '';
+        }
+      } catch (_) {
+        // Dashboard unavailable — profile endpoint is the fallback below.
+      }
+      if (code.isEmpty) {
+        final profile = await api.get('/user/profile');
+        final data = profile['data'];
+        if (data is Map<String, dynamic>) {
+          code = data['referral_code']?.toString() ?? '';
+        }
+      }
+    } catch (_) {
+      code = '';
+    }
+    if (!mounted) return;
+    setState(() => _inviting = false);
+    if (code.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'Your referral code has not been issued yet. Please ask your admin to enable referrals for your account.'),
+        ),
+      );
+      return;
+    }
+    final message = 'Join APS Dream Home using my referral code $code '
+        'and become part of my team!\n'
+        'https://apsdreamhome.com/ref/$code\n'
+        'Register with code: $code';
+    try {
+      await SharePlus.instance.share(ShareParams(text: message));
+      final api = ref.read(apiServiceProvider);
+      await api.post('/user/referral/share', data: {'channel': 'share'});
+    } catch (_) {
+      // Share sheet dismissed/failed — tracking is best-effort only.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +79,11 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
       appBar: AppBar(
         title: const Text('My Team'),
         actions: [
+          IconButton(
+            onPressed: _inviting ? null : _inviteMembers,
+            icon: const Icon(Icons.person_add_alt_1),
+            tooltip: 'Invite members',
+          ),
           IconButton(
             onPressed: () => ref.refresh(genealogyTreeProvider(_selectedDepth)),
             icon: const Icon(Icons.refresh),
@@ -105,8 +166,8 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
                     ),
                     const SizedBox(height: 24),
                     ElevatedButton(
-                      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Team invites are not available yet'))),
-                      child: const Text('Invite Members'),
+                      onPressed: _inviting ? null : _inviteMembers,
+                      child: Text(_inviting ? 'Preparing invite…' : 'Invite Members'),
                     ),
                   ],
                 ),

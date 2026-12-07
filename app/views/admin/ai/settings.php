@@ -104,10 +104,10 @@ $engine_status = $engine_status ?? [];
                     <div class="col-md-6">
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <span class="engine-status <?= !empty($engine_status['ollama']['available']) ? 'active' : 'inactive' ?>"></span>
-                            <label class="api-label mb-0">Ollama (Local) <span class="free-badge">UNLIMITED</span></label>
+                            <label class="api-label mb-0">Ollama (Local) <span class="free-badge">NO API QUOTA</span></label>
                         </div>
                         <input aria-label="Ollama url" type="text" name="ollama_url" class="api-input" value="<?= htmlspecialchars($settings['ollama_url'] ?? 'http://localhost:11434') ?>" placeholder="http://localhost:11434">
-                        <div class="api-hint">Unlimited, free, private. <a href="https://ollama.com" target="_blank">Install →</a> Run: <code>ollama pull llama3.1:8b</code></div>
+                        <div class="api-hint">Runs locally on your own machine — no API quota or per-request cost. <a href="https://ollama.com" target="_blank">Install →</a> Run: <code>ollama pull llama3.1:8b</code></div>
                         <button type="button" class="btn btn-sm btn-outline-primary test-provider-btn" data-provider="ollama" data-endpoint="/admin/ai_settings/test_provider"><i class="fas fa-bolt me-1"></i>Test Connection</button>
                     </div>
                     <div class="mt-2">
@@ -152,7 +152,7 @@ $engine_status = $engine_status ?? [];
                 </div>
                 <div class="col-md-4">
                     <h6 >All Free Forever</h6>
-                    <p >Ollama: unlimited. Groq: 30 RPM. OpenRouter: free models. Gemini: 15 RPM. Total cost: ₹0.</p>
+                    <p >Ollama: local, no API quota. Groq: 30 RPM. OpenRouter: free models. Gemini: 15 RPM. Ollama calls cost ₹0; other providers may bill per their plans.</p>
                 </div>
                 <div class="col-md-4">
                     <h6 >Zero Config Works</h6>

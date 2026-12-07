@@ -53,7 +53,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                 <div class="col-md-4">
                     <label class="form-label">AI Provider</label>
                     <select aria-label="Ai provider" class="form-select" name="ai_provider" id="aiProviderSelect">
-                        <option value="ollama">Ollama (Local, Free, Unlimited)</option>
+                        <option value="ollama">Ollama (Local, no API quota)</option>
                         <option value="groq">Groq (Fastest, Free tier: 30 RPM)</option>
                         <option value="xai_grok">xAI Grok (Free tier via xAI API)</option>
                         <option value="gemini">Google Gemini (Free: 15 RPM, 1M tokens/day)</option>

@@ -453,9 +453,13 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
   }
 
   void _downloadAgreement(BuildContext context, Map<String, dynamic> agreement) {
+    // Honest state: the mobile agreements API carries no PDF file for
+    // these records yet (the web download reads a separate documents
+    // table), so we cannot promise a file. Point to where it is real.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Download functionality coming soon'),
+        content: Text(
+            'Agreement PDF is not available in the app yet. Use View to read it here, or contact the legal desk at +91 70074 44842 for the signed copy.'),
         backgroundColor: AppTheme.infoColor,
       ),
     );

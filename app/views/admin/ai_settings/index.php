@@ -9,7 +9,7 @@ $providerMeta = [
     'groq' => ['name' => 'Groq', 'icon' => 'fa-bolt', 'color' => '#f55036', 'desc' => 'Primary chat engine (compound-mini) + Whisper STT + orpheus TTS', 'free' => '~14.4K req/day'],
     'openrouter' => ['name' => 'OpenRouter', 'icon' => 'fa-route', 'color' => '#8b5cf6', 'desc' => 'Fallback #2 — auto-discovers current free models (Nemotron etc.)', 'free' => '~50 req/day'],
     'gemini' => ['name' => 'Google Gemini', 'icon' => 'fa-gem', 'color' => '#4285f4', 'desc' => 'Fallback #3 — gemini-2.5-flash (thinkingBudget=0 enforced)', 'free' => '1M tokens/day'],
-    'ollama' => ['name' => 'Ollama (local)', 'icon' => 'fa-server', 'color' => '#10b981', 'desc' => 'Offline/private mode — chain skips it when no models pulled', 'free' => 'unlimited local'],
+    'ollama' => ['name' => 'Ollama (local)', 'icon' => 'fa-server', 'color' => '#10b981', 'desc' => 'Offline/private mode — chain skips it when no models pulled', 'free' => 'local, no API quota'],
 ];
 $chainOrder = ['groq', 'openrouter', 'gemini'];
 ?>
