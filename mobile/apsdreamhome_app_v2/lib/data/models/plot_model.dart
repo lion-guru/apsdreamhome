@@ -32,6 +32,7 @@ class PlotModel {
   final double? longitude;
   final String? mapCoordinates;
   final List<String>? documents;
+  final String? imagePath;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -68,6 +69,7 @@ class PlotModel {
     this.longitude,
     this.mapCoordinates,
     this.documents,
+    this.imagePath,
     this.createdAt,
     this.updatedAt,
   });
@@ -79,7 +81,7 @@ class PlotModel {
       colonyName: (json['colonyName'] ?? json['colony_name'] ?? '') as String,
       plotNumber: (json['plotNumber'] ?? json['plot_no'] ?? json['plot_number'] ?? '') as String,
       areaSqft: _safeDouble(json['areaSqft'] ?? json['area_sqft']) ?? 0,
-      facing: (json['facing'] ?? 'East') as String,
+      facing: (json['facing'] ?? '') as String,
       isCorner: _safeBool(json['isCorner'] ?? json['is_corner'] ?? (json['corner_plot'] == 1 ? true : json['corner_plot'] == 0 ? false : null)),
       isParkFacing: _safeBool(json['isParkFacing'] ?? json['is_park_facing']),
       isMainRoadFacing: _safeBool(json['isMainRoadFacing'] ?? json['is_main_road_facing']),
@@ -99,13 +101,15 @@ class PlotModel {
       registeredTo: (json['registeredTo'] ?? json['registered_to']) as String?,
       registryDate: _safeDate(json['registryDate'] ?? json['registry_date']),
       registryNumber: (json['registryNumber'] ?? json['registry_number']) as String?,
-      frontWidth: _safeDouble(json['frontWidth'] ?? json['front_width']),
-      depth: _safeDouble(json['depth']),
+      frontWidth:
+          _safeDouble(json['frontWidth'] ?? json['front_width'] ?? json['frontage_ft']),
+      depth: _safeDouble(json['depth'] ?? json['depth_ft']),
       shape: json['shape'] as String?,
       latitude: _safeDouble(json['latitude']),
       longitude: _safeDouble(json['longitude']),
       mapCoordinates: (json['mapCoordinates'] ?? json['map_coordinates']) as String?,
       documents: (json['documents'] as List?)?.map((e) => e as String).toList(),
+      imagePath: (json['imagePath'] ?? json['image_path']) as String?,
       createdAt: _safeDate(json['createdAt'] ?? json['created_at']),
       updatedAt: _safeDate(json['updatedAt'] ?? json['updated_at']),
     );
@@ -166,6 +170,7 @@ class PlotModel {
       'longitude': longitude,
       'map_coordinates': mapCoordinates,
       'documents': documents,
+      'image_path': imagePath,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };
@@ -204,6 +209,7 @@ class PlotModel {
     double? longitude,
     String? mapCoordinates,
     List<String>? documents,
+    String? imagePath,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -240,17 +246,27 @@ class PlotModel {
       longitude: longitude ?? this.longitude,
       mapCoordinates: mapCoordinates ?? this.mapCoordinates,
       documents: documents ?? this.documents,
+      imagePath: imagePath ?? this.imagePath,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
   double get totalPrice {
+    if (finalPrice != null) return finalPrice!;
+    // Backend total_price already includes PLC/premiums loaded into
+    // price_per_sqft. Only add a premium when the backend explicitly sent
+    // its percentage — invented defaults (10/5/8%) double-counted the DB
+    // price (e.g. ₹1.584 Cr shown as ₹1.74 Cr for plot 305).
     double price = basePrice;
-    if (isCorner == true) price += (price * (cornerPremium ?? 10) / 100);
-    if (isParkFacing == true) price += (price * (parkFacingPremium ?? 5) / 100);
-    if (isMainRoadFacing == true) {
-      price += (price * (mainRoadPremium ?? 8) / 100);
+    if (isCorner == true && cornerPremium != null) {
+      price += price * cornerPremium! / 100;
+    }
+    if (isParkFacing == true && parkFacingPremium != null) {
+      price += price * parkFacingPremium! / 100;
+    }
+    if (isMainRoadFacing == true && mainRoadPremium != null) {
+      price += price * mainRoadPremium! / 100;
     }
     return price;
   }
@@ -280,19 +296,14 @@ class PlotModel {
     }
   }
 
-  /// High-definition plot & township image based on colony & plot orientation
+  /// Real plot image from the backend (image_path/documents) only.
+  /// Previously returned Unsplash stock photos per colony — unrelated
+  /// imagery presented as this plot's photo. Empty string lets the page
+  /// show its honest placeholder.
   String get plotHeroImage {
-    final cid = int.tryParse(colonyId) ?? 1;
-    const plotPhotos = {
-      1: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80', // Suryoday plot view
-      2: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80', // Braj Radha plot view
-      3: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80', // Raghunath plot view
-      4: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80', // Budh Bihar plot view
-      5: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80', // Awadh Vihar plot view
-      6: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80', // Chandra Green plot view
-      7: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80', // Shivpuri plot view
-    };
-    return plotPhotos[cid] ?? 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80';
+    if (imagePath != null && imagePath!.isNotEmpty) return imagePath!;
+    if (documents != null && documents!.isNotEmpty) return documents!.first;
+    return '';
   }
 
   /// Formatted Price String (e.g. ₹14.50 L or ₹1.25 Cr)

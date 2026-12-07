@@ -371,7 +371,8 @@ class PlotDetailPage extends ConsumerWidget {
               _buildInfoRow(Icons.swap_horiz, 'Front Width', '${plot.frontWidth!.toStringAsFixed(0)} ft'),
             if (plot.depth != null)
               _buildInfoRow(Icons.swap_vert, 'Depth', '${plot.depth!.toStringAsFixed(0)} ft'),
-            _buildInfoRow(Icons.explore, 'Facing', plot.facing),
+            if (plot.facing.isNotEmpty)
+              _buildInfoRow(Icons.explore, 'Facing', plot.facing),
             if (plot.shape != null && plot.shape!.isNotEmpty)
               _buildInfoRow(Icons.category, 'Shape', plot.shape!),
           ]),
@@ -418,7 +419,7 @@ class PlotDetailPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Flexible 12 to 60 month in-house installment plans available with 0% interest on initial booking.',
+                  'Indicative estimate only — your exact installment schedule is generated after booking.',
                   style: TextStyle(fontSize: 13, color: Colors.grey.shade700, height: 1.4),
                 ),
                 const SizedBox(height: 12),
@@ -462,7 +463,7 @@ class PlotDetailPage extends ConsumerWidget {
                               '₹${(displayPrice * 0.3).toStringAsFixed(0)}',
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF10B981)),
                             ),
-                            Text('(30% booking token)', style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
+                            Text('(indicative — confirm at booking)', style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
                           ],
                         ),
                       ),
@@ -711,6 +712,10 @@ class PlotDetailPage extends ConsumerWidget {
       premiums.add(MapEntry('Road Facing Premium', plot.mainRoadPremium!));
     }
 
+    // No backend premium breakdown for this plot — the header total already
+    // is the DB price; a Base==Total duplicate breakdown would mislead.
+    if (premiums.isEmpty) return const SizedBox.shrink();
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -721,7 +726,12 @@ class PlotDetailPage extends ConsumerWidget {
           const Text('Price Breakdown', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           _buildPriceRow('Base Price', plot.basePrice),
-          ...premiums.map((p) => _buildPriceRow(p.key, p.value)),
+          ...premiums.map((p) => _buildPriceRow(
+                p.key,
+                // Premiums are percentages (e.g. 10 = 10%); absolute values
+                // above 100 are treated as already-absolute amounts.
+                p.value <= 100 ? plot.basePrice * p.value / 100 : p.value,
+              )),
           const Divider(height: 24),
           _buildPriceRow('Total Price', displayPrice, isBold: true, color: AppTheme.primaryColor),
         ],
