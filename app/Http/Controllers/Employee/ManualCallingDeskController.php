@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Employee;
 
 use App\Traits\TenantAwareTrait;
+use App\Traits\DataScopeTrait;
 
 class ManualCallingDeskController extends \App\Http\Controllers\BaseController
 {
-    use TenantAwareTrait;
+    use TenantAwareTrait, DataScopeTrait;
 
     public function __construct()
     {
@@ -45,16 +46,23 @@ class ManualCallingDeskController extends \App\Http\Controllers\BaseController
         } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
 
         try {
-            $todayFollowups = $this->db->fetchAll("
+            // DataScope pilot #11 (2026-12-07): redundant-safe own-scope layer
+            // (f.assigned_to, alias-qualified) over the manual filter. The
+            // leads query above intentionally keeps its broader
+            // assigned/created/unassigned pool and is NOT layered.
+            $followupsQuery = "
                 SELECT f.*, l.name as lead_name, l.phone as lead_phone
                 FROM followups f
                 JOIN leads l ON l.id = f.lead_id
-                WHERE f.assigned_to = ? 
+                WHERE f.assigned_to = ?
                   AND f.status = 'pending'
                   AND DATE(f.followup_date) <= CURDATE()
                 ORDER BY f.followup_date ASC
                 LIMIT 20
-            ", [$employeeId]);
+            ";
+            $followupsParams = [$employeeId];
+            $this->applyDataScope($followupsQuery, $followupsParams, 'followups', 'f.assigned_to');
+            $todayFollowups = $this->db->fetchAll($followupsQuery, $followupsParams);
         } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
 
         try {
