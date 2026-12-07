@@ -217,7 +217,9 @@ class RoleBasedDashboardController extends AdminController
             $stats['active_colonies'] = $safeQuery("SELECT COUNT(*) as c FROM colonies WHERE status='active'");
             $stats['available_plots'] = $safeQuery("SELECT COUNT(*) as c FROM plots WHERE status='available'");
             $stats['booked_plots'] = $safeQuery("SELECT COUNT(*) as c FROM plots WHERE status='sold'");
-            $stats['conversion_rate'] = $stats['total_leads'] > 0 ? round(($safeQuery("SELECT COUNT(*) as c FROM leads WHERE status='converted'{$tidSql}", $tidParam) / $stats['total_leads']) * 100, 1) : 0;
+            // Numerator must carry the same role scope as total_leads above,
+            // otherwise scoped roles get company-wide conversions / own leads.
+            $stats['conversion_rate'] = $stats['total_leads'] > 0 ? round(($safeQuery("SELECT COUNT(*) as c FROM leads WHERE status='converted'{$tidSql}{$scopeSql}", array_merge($tidParam, $scopeParams)) / $stats['total_leads']) * 100, 1) : 0;
 
             // Role-specific additional stats
             if (in_array($role, ['associate'])) {
