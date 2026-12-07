@@ -727,7 +727,7 @@ isDisclaimer ||
       // ForgotPasswordPage (send/verify/resend/reset all wired). The old
       // standalone OTPPage was a fake duplicate (verify showed
       // 'under development', resend only reset its timer) — archived.
-      GoRoute(path: '/otp', redirect: (_, __) => '/forgot-password'),
+      GoRoute(path: '/otp', redirect: (_, _) => '/forgot-password'),
       GoRoute(
         path: '/welcome',
         builder: (context, state) {
