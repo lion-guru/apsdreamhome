@@ -74,6 +74,14 @@ $typeLabels = [
                     <td><span class="badge bg-<?= $statusBadge[$d['verification_status'] ?? ''] ?? 'secondary' ?>"><?= htmlspecialchars(ucfirst((string) ($d['verification_status'] ?? 'pending'))) ?></span></td>
                     <td class="text-nowrap">
                         <a class="btn btn-sm btn-outline-primary" href="<?= BASE_URL ?>/user/document-locker/download/<?= (int) $d['id'] ?>"><i class="fas fa-download me-1"></i>Download</a>
+                        <?php if (!empty($d['ack_at'])): ?>
+                            <span class="badge bg-success" title="Acknowledgement recorded (viewing log, not a legal e-signature)"><i class="fas fa-check me-1"></i>Acknowledged <?= htmlspecialchars(date('d M Y', strtotime((string) $d['ack_at']))) ?></span>
+                        <?php else: ?>
+                            <form method="POST" action="<?= BASE_URL ?>/user/document-locker/<?= (int) $d['id'] ?>/acknowledge" class="d-inline" onsubmit="return confirm('Acknowledge that you have viewed this document? This records a viewing acknowledgement with timestamp — it is not a legal e-signature.');">
+                                <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-pen me-1"></i>Acknowledge</button>
+                            </form>
+                        <?php endif; ?>
                         <form method="POST" action="<?= BASE_URL ?>/user/document-locker/share/<?= (int) $d['id'] ?>" class="d-inline-flex gap-1 align-items-center">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <select aria-label="Share link expiry" name="expiry_days" class="form-select form-select-sm" style="width:auto">

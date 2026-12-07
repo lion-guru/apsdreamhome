@@ -821,10 +821,12 @@ class CustomerInsightsController extends BaseController
         }
 
         $documents = $this->db->fetchAll(
-            "SELECT id, document_type, document_name, tags, verification_status, created_at
-             FROM user_documents
-             WHERE {$where}
-             ORDER BY created_at DESC LIMIT 100",
+            "SELECT ud.id, ud.document_type, ud.document_name, ud.tags, ud.verification_status, ud.created_at,
+                    a.acknowledged_at AS ack_at
+             FROM user_documents ud
+             LEFT JOIN document_acknowledgements a ON a.document_id = ud.id AND a.user_id = ud.user_id
+             WHERE " . str_replace('user_id', 'ud.user_id', $where) . "
+             ORDER BY ud.created_at DESC LIMIT 100",
             $params
         ) ?: [];
 
@@ -976,6 +978,55 @@ class CustomerInsightsController extends BaseController
             array_merge([$tags !== '' ? $tags : null, (int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
         );
         $this->setFlash('success', 'Tags updated.');
+        $this->redirect('/user/document-locker');
+    }
+
+    /**
+     * Record an acknowledgement that I have viewed my document (backlog #1
+     * v1). Honest scope: this is an acknowledgement log entry (timestamp/IP/
+     * user-agent), NOT a legally valid electronic signature — no sign
+     * provider is wired and the UI says so. First acknowledgement wins
+     * (unique per document+user); repeats are idempotent no-ops.
+     */
+    public function acknowledgeDocument($id)
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $ownDoc = $this->db->fetchOne(
+            "SELECT id FROM user_documents WHERE id = ? AND user_id = ?{$tidSql} LIMIT 1",
+            array_merge([(int) $id, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        if (!$ownDoc) {
+            $this->setFlash('error', 'Document not found.');
+            $this->redirect('/user/document-locker');
+            return;
+        }
+
+        try {
+            $this->db->insert('document_acknowledgements', [
+                'tenant_id' => $tid,
+                'document_id' => (int) $id,
+                'user_id' => (int) $_SESSION['user_id'],
+                'ip_address' => mb_substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45) ?: null,
+                'user_agent' => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255) ?: null,
+                'acknowledged_at' => date('Y-m-d H:i:s'),
+            ]);
+            $this->setFlash('success', 'Acknowledgement recorded. (This is a viewing acknowledgement log entry, not a legal e-signature.)');
+        } catch (\Throwable $e) {
+            // Unique key hit = already acknowledged; idempotent success.
+            if (strpos($e->getMessage(), 'Duplicate entry') !== false) {
+                $this->setFlash('success', 'You have already acknowledged this document.');
+            } else {
+                error_log('CustomerInsightsController::acknowledgeDocument: ' . $e->getMessage());
+                $this->setFlash('error', 'Could not record the acknowledgement. Please try again.');
+            }
+        }
         $this->redirect('/user/document-locker');
     }
 

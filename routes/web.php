@@ -1003,6 +1003,7 @@ $router->post('/user/document-locker/{id}/tags', 'Front\\CustomerInsightsControl
 $router->post('/user/document-locker/share/{id}', 'Front\\CustomerInsightsController@createShare');
 $router->post('/user/document-locker/share/{id}/revoke', 'Front\\CustomerInsightsController@revokeShare');
 $router->get('/share/{token}', 'Front\\CustomerInsightsController@publicShareDownload');
+$router->post('/user/document-locker/{id}/acknowledge', 'Front\\CustomerInsightsController@acknowledgeDocument');
 $router->get('/user/construction-photo/{id}', 'Front\\CustomerCalcController@constructionPhoto');
 $router->post('/user/cancel-booking/submit', 'Front\\CustomerCalcController@submitCancellation');
 $router->get('/user/payment-history',    'Front\\UserController@paymentHistory');
