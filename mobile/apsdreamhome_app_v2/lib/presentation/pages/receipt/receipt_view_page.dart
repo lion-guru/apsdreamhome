@@ -136,16 +136,6 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
     }
   }
 
-  Future<void> _printViaBluetooth() async {
-    if (_pdfFile == null) return;
-
-    // Show Bluetooth printer selection dialog
-    showModalBottomSheet(
-      context: context,
-      builder: (context) => const BluetoothPrinterDialog(),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -235,16 +225,6 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _printViaBluetooth,
-                            icon: const Icon(Icons.bluetooth),
-                            label: const Text('Bluetooth'),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -253,10 +233,13 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: () {
-                              // Upload to Google Drive
+                              // Direct Drive upload needs Google credentials
+                              // configured by the manager (currently
+                              // placeholders). The honest path that works
+                              // today: Share PDF -> choose Drive there.
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Saving to Google Drive is not available yet'),
+                                  content: Text('Direct Drive upload is not set up yet. Use Share PDF above and choose Drive to save this receipt there.'),
                                 ),
                               );
                             },
@@ -291,59 +274,6 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
                 ),
               ),
             ),
-    );
-  }
-}
-
-/// Bluetooth Printer Selection Dialog
-class BluetoothPrinterDialog extends StatelessWidget {
-  const BluetoothPrinterDialog({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'Select Bluetooth Printer',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          ListTile(
-            leading: const Icon(Icons.print, color: Colors.blue),
-            title: const Text('EPSON TM-T82'),
-            subtitle: const Text('Connected'),
-            trailing: const Icon(Icons.check_circle, color: Colors.green),
-            onTap: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Printing is not available yet')),
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.print, color: Colors.grey),
-            title: const Text('Xprinter XP-58'),
-            subtitle: const Text('Available'),
-            onTap: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Printer connection is not available yet')),
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-        ],
-      ),
     );
   }
 }
