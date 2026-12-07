@@ -167,6 +167,28 @@ class PortalMenuService
             $this->item('registry', 'Resident Services', 'SRO Registry Slot', '/user/registry-appointments', 'fas fa-stamp'),
             $this->item('plot-transfers', 'Resident Services', 'Plot Transfers', '/user/plot-transfers', 'fas fa-exchange-alt'),
             $this->item('nri-desk', 'Resident Services', 'NRI Desk', '/user/nri-desk', 'fas fa-globe'),
+            $this->item('construction-track', 'Resident Services', 'Construction Tracking', '/user/construction-track', 'fas fa-hard-hat'),
+            $this->item('society-grievances', 'Resident Services', 'Society Grievances', '/user/society-grievances', 'fas fa-tools'),
+            $this->item('society-dues', 'Resident Services', 'Society Dues', '/user/society-dues', 'fas fa-file-invoice-dollar'),
+            $this->item('community', 'Resident Services', 'My Colony Community', '/user/community', 'fas fa-users'),
+            $this->item('snagging', 'Resident Services', 'Snagging Reports', '/user/snagging', 'fas fa-clipboard-check'),
+            $this->item('vendors', 'Resident Services', 'Our Vendors', '/user/vendors', 'fas fa-store'),
+
+            // Tools & Scores (calculators + colony scores; all read-only guidance)
+            $this->item('prepayment-calculator', 'Tools & Scores', 'Prepayment Calculator', '/user/prepayment-calculator', 'fas fa-calculator'),
+            $this->item('total-cost-calculator', 'Tools & Scores', 'Total Cost Calculator', '/user/total-cost-calculator', 'fas fa-calculator'),
+            $this->item('instant-valuation', 'Tools & Scores', 'Instant Valuation', '/user/instant-valuation', 'fas fa-chart-line'),
+            $this->item('user-compare', 'Tools & Scores', 'Compare Shortlist', '/user/compare', 'fas fa-balance-scale'),
+            $this->item('tax-calculator', 'Tools & Scores', 'Tax Calculator', '/user/tax-calculator', 'fas fa-landmark'),
+            $this->item('pmay-checker', 'Tools & Scores', 'PMAY Pre-Checker', '/user/pmay-checker', 'fas fa-home'),
+            $this->item('green-score', 'Tools & Scores', 'Green Score', '/user/green-score', 'fas fa-leaf'),
+            $this->item('vastu-score', 'Tools & Scores', 'Vastu Guidance', '/user/vastu-score', 'fas fa-compass'),
+            $this->item('neighborhood-score', 'Tools & Scores', 'Neighborhood Score', '/user/neighborhood-score', 'fas fa-map-marked-alt'),
+            $this->item('senior-friendly', 'Tools & Scores', 'Senior-Friendly Colonies', '/user/senior-friendly', 'fas fa-heartbeat'),
+            $this->item('legal-services', 'Tools & Scores', 'Legal Services', '/user/legal-services', 'fas fa-gavel'),
+            $this->item('smart-home', 'Tools & Scores', 'Smart Home Guide', '/user/smart-home', 'fas fa-microchip'),
+            $this->item('will-draft', 'Tools & Scores', 'Will Draft Helper', '/user/will-draft', 'fas fa-scroll'),
+            $this->item('privacy', 'Tools & Scores', 'Privacy & Consent', '/user/privacy', 'fas fa-user-shield'),
 
             // Explore
             $this->item('browse', 'Explore', 'Browse Properties', '/properties', 'fas fa-search'),
