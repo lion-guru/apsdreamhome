@@ -2015,14 +2015,6 @@ isDisclaimer ||
         builder: (context, state) => const AgentCollectionPage(),
       ),
       GoRoute(
-        path: '/associate-advances',
-        builder: (context, state) => const AssociateAdvancesPage(),
-      ),
-      GoRoute(
-        path: '/associate-documents',
-        builder: (context, state) => const AssociateDocumentsPage(),
-      ),
-      GoRoute(
         path: '/cash-drawer',
         builder: (context, state) => const CashDrawerPage(),
       ),
