@@ -842,7 +842,9 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                         ),
                         suffixIcon: IconButton(
                           icon: Icon(Icons.attach_file, color: Colors.grey.shade500),
-                          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Attachments are not available yet'))),
+                          // Chat backend is text-only today; point users at
+                          // the working path instead of a dead promise.
+                          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Attachments are not supported in live chat yet. Please raise a support ticket from Help for document-related queries.'))),
                         ),
                       ),
                       textInputAction: TextInputAction.send,

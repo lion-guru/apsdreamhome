@@ -613,7 +613,9 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Center(
-                  child: Text('Leaderboard coming soon',
+                  // Leaderboard is live data (referral dashboard) — empty
+                  // means nobody is ranked yet, not "coming soon".
+                  child: Text('No rankings yet — refer friends to appear here.',
                       style:
                           TextStyle(fontSize: 13, color: Colors.grey))),
             )
