@@ -163,13 +163,42 @@ class WorkOrderService
         if ($paidAmount <= 0) {
             return ['success' => false, 'message' => 'Valid payment amount required.'];
         }
+        $paymentRef = trim($paymentRef);
+        if ($paymentRef === '') {
+            return ['success' => false, 'message' => 'Payment reference (UTR/cheque no.) is required for the audit trail.'];
+        }
+
+        // Hardening (2026-12-07): only an APPROVED bill may be disbursed
+        // (previously 'submitted' also passed, bypassing approval), the
+        // amount may not exceed the bill's net payable, and success is
+        // reported only when the guarded UPDATE actually landed.
+        $lookup = $this->pdo->prepare(
+            "SELECT id, status, gross_amount, net_payable_amount FROM contractor_bills WHERE id = ? LIMIT 1"
+        );
+        $lookup->execute([$billId]);
+        $bill = $lookup->fetch(\PDO::FETCH_ASSOC);
+        if (!$bill) {
+            return ['success' => false, 'message' => 'Bill not found.'];
+        }
+        if (($bill['status'] ?? '') !== 'approved') {
+            return ['success' => false, 'message' => 'Bill must be approved before disbursement (current status: ' . (string) ($bill['status'] ?? 'unknown') . ').'];
+        }
+        $ceiling = (float) ($bill['net_payable_amount'] ?? 0) > 0
+            ? (float) $bill['net_payable_amount']
+            : (float) ($bill['gross_amount'] ?? 0);
+        if ($ceiling > 0 && $paidAmount > $ceiling) {
+            return ['success' => false, 'message' => 'Amount exceeds net payable ₹' . number_format($ceiling, 2) . ' for this bill.'];
+        }
 
         $st = $this->pdo->prepare(
             "UPDATE contractor_bills
              SET paid_amount = ?, payment_ref = ?, paid_at = NOW(), status = 'paid', updated_at = NOW()
-             WHERE id = ? AND status IN ('approved', 'submitted')"
+             WHERE id = ? AND status = 'approved'"
         );
-        $st->execute([$paidAmount, trim($paymentRef), $billId]);
+        $st->execute([$paidAmount, $paymentRef, $billId]);
+        if ($st->rowCount() === 0) {
+            return ['success' => false, 'message' => 'Bill could not be disbursed (status changed concurrently).'];
+        }
 
         return ['success' => true, 'message' => "Payment of ₹" . number_format($paidAmount, 2) . " recorded."];
     }

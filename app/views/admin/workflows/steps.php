@@ -32,13 +32,13 @@
                             <div class="card-body aps-cp-card-body">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <h6 class="mb-1"><?= $i+1 ?>. <?= $step['title'] ?? 'Step '.($i+1) ?></h6>
+                                        <h6 class="mb-1"><?= $i+1 ?>. <?= htmlspecialchars($step['title'] ?? $step['step_name'] ?? 'Step '.($i+1)) ?></h6>
                                         <p class="text-muted small mb-0"><?= $step['description'] ?? '' ?></p>
                                     </div>
                                     <span class="badge bg-<?= ($step['status'] ?? 'pending') === 'completed' ? 'success' : (($step['status'] ?? 'pending') === 'in_progress' ? 'primary' : 'secondary') ?>-subtle text-<?= ($step['status'] ?? 'pending') === 'completed' ? 'success' : (($step['status'] ?? 'pending') === 'in_progress' ? 'primary' : 'secondary') ?> rounded-pill"><?= ucfirst(str_replace('_', ' ', $step['status'] ?? 'Pending')) ?></span>
                                 </div>
                                 <div class="mt-2 small text-muted">
-                                    <i class="fas fa-user me-1"></i><?= $step['assigned_to_name'] ?? 'Unassigned' ?>
+                                    <i class="fas fa-user me-1"></i><?= htmlspecialchars($step['assigned_to_name'] ?? $step['approver_role'] ?? 'Unassigned') ?>
                                     <?php if ($step['due_date']): ?> | <i class="fas fa-calendar me-1"></i><?= date('d M Y', strtotime($step['due_date'])) ?><?php endif; ?>
                                 </div>
                             </div>

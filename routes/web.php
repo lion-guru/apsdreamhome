@@ -941,12 +941,16 @@ $router->get('/user/green-score', 'Front\\CustomerInsightsController@greenScore'
 $router->get('/user/neighborhood-score', 'Front\\CustomerInsightsController@neighborhoodScore');
 $router->get('/user/senior-friendly', 'Front\\CustomerInsightsController@seniorFriendly');
 $router->get('/user/construction-track', 'Front\\CustomerInsightsController@constructionTrack');
+$router->get('/user/society-grievances', 'Front\\CustomerInsightsController@societyGrievances');
+$router->post('/user/society-grievances/submit', 'Front\\CustomerInsightsController@submitGrievance');
+$router->get('/user/tax-dues', 'App\\Http\\Controllers\\Front\\PropertyTaxController@myDues');
 $router->get('/user/society-dues', 'Front\\CustomerInsightsController@societyDues');
 $router->get('/user/rera-complaint', 'Front\\CustomerInsightsController@reraHelper');
 $router->get('/user/referral-gamification', 'Front\\CustomerInsightsController@referrals');
 $router->get('/user/insurance', 'Front\\CustomerInsightsController@insurance');
 $router->get('/user/snagging', 'Front\\CustomerInsightsController@snagging');
 $router->post('/user/snagging/submit', 'Front\\CustomerInsightsController@submitSnagging');
+$router->get('/user/tax-dues', 'App\\Http\\Controllers\\Front\\PropertyTaxController@myDues');
 $router->get('/user/vendors', 'Front\\CustomerInsightsController@vendors');
 $router->get('/user/smart-home', 'Front\\CustomerInsightsController@smartHome');
 $router->get('/user/legal-services', 'Front\\CustomerInsightsController@legalServices');

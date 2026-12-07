@@ -644,6 +644,93 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Society grievances for the logged-in customer: submit + track own
+     * complaints (township_resident_grievances; SLA deadline by priority).
+     */
+    public function societyGrievances()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pl.plot_number, COALESCE(pb.colony_id, pl.colony_id) AS colony_id, c.name AS colony_name
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, pl.colony_id)
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL" . ($tid > 1 ? " AND pb.tenant_id = ?" : "") . "
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $mine = $this->db->fetchAll(
+            "SELECT id, ticket_token, category, priority, title, status, sla_deadline, created_at
+             FROM township_resident_grievances
+             WHERE customer_id = ?{$tidSql}
+             ORDER BY created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/grievances', [
+            'page_title' => 'Society Grievances',
+            'bookings' => $bookings,
+            'reports' => $mine,
+        ]);
+    }
+
+    public function submitGrievance()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $bookingId = (int) ($_POST['booking_id'] ?? 0);
+        $category = (string) ($_POST['category'] ?? 'other');
+        $priority = (string) ($_POST['priority'] ?? 'medium');
+        $title = trim((string) ($_POST['title'] ?? ''));
+        $description = trim((string) ($_POST['description'] ?? ''));
+
+        if (!in_array($category, ['water_supply', 'drainage_sanitation', 'street_lighting', 'road_civil_work', 'park_horticulture', 'security_gate', 'other'], true)) {
+            $category = 'other';
+        }
+        if (!in_array($priority, ['low', 'medium', 'high', 'emergency'], true)) {
+            $priority = 'medium';
+        }
+
+        $booking = $bookingId > 0 ? $this->db->fetchOne(
+            "SELECT pb.plot_id, COALESCE(pb.colony_id, pl.colony_id) AS colony_id
+             FROM plot_bookings pb
+             LEFT JOIN plots pl ON pl.id = pb.plot_id
+             WHERE pb.id = ? AND pb.customer_id = ? AND pb.deleted_at IS NULL LIMIT 1",
+            [$bookingId, (int) $_SESSION['user_id']]
+        ) : null;
+
+        if (!$booking || empty($booking['colony_id']) || $title === '' || $description === '') {
+            $this->setFlash('error', 'Please pick your booking and describe the issue.');
+            $this->redirect('/user/society-grievances');
+            return;
+        }
+
+        $slaHours = ['emergency' => 24, 'high' => 72, 'medium' => 168, 'low' => 336][$priority];
+        $token = 'GRV-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+        $this->db->insert('township_resident_grievances', [
+            'tenant_id' => (int) TenantContext::getId(),
+            'ticket_token' => $token,
+            'customer_id' => (int) $_SESSION['user_id'],
+            'colony_id' => (int) $booking['colony_id'],
+            'plot_id' => !empty($booking['plot_id']) ? (int) $booking['plot_id'] : null,
+            'category' => $category,
+            'priority' => $priority,
+            'title' => mb_substr($title, 0, 200),
+            'description' => mb_substr($description, 0, 4000),
+            'status' => 'open',
+            'sla_deadline' => date('Y-m-d H:i:s', time() + $slaHours * 3600),
+        ]);
+
+        $this->setFlash('success', 'Grievance recorded (' . $token . '). Our team will respond within the SLA shown in your list.');
+        $this->redirect('/user/society-grievances');
+    }
+
+    /**
      * Construction progress for the logged-in customer's booked plots:
      * stage-wise rows from construction_progress (photo/geo data is
      * recorded by site teams elsewhere; this page only displays it).

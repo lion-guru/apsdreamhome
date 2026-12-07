@@ -103,10 +103,15 @@ class AdminWorkflowController extends AdminController
         $this->checkAdminAuth();
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') { $this->validateCsrfOrFail();
+            if (trim((string) ($_POST['code'] ?? '')) === '' || trim((string) ($_POST['name'] ?? '')) === '' || trim((string) ($_POST['entity_type'] ?? '')) === '') {
+                $this->flashMessage('Code, name and entity type are required', 'error');
+                $this->render('admin/workflows/create', ['title' => 'Create Workflow']);
+                return;
+            }
             $id = $this->workflowService->createWorkflow(
-                $_POST['code'],
-                $_POST['name'],
-                $_POST['entity_type'],
+                trim((string) $_POST['code']),
+                trim((string) $_POST['name']),
+                trim((string) $_POST['entity_type']),
                 $_POST['description'] ?? ''
             );
             
@@ -131,7 +136,11 @@ class AdminWorkflowController extends AdminController
     {
         $this->checkAdminAuth();
         
-        $workflow = $this->workflowService->getWorkflowByCode(''); // Need to fetch by ID
+        $workflow = $this->db->fetchOne("SELECT * FROM workflow_definitions WHERE id = ? LIMIT 1", [$workflowId]);
+        if ($workflow) {
+            // View reads 'name'; the table column is workflow_name.
+            $workflow['name'] = $workflow['workflow_name'] ?? ($workflow['name'] ?? 'Workflow');
+        }
         $steps = $this->workflowService->getWorkflowSteps($workflowId);
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') { $this->validateCsrfOrFail();
