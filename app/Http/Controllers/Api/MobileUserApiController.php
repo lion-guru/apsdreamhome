@@ -230,7 +230,7 @@ class MobileUserApiController extends BaseController
     private function getUserProfileData($userId)
     {
         try {
-            $sql = "SELECT u.id, u.name, u.email, u.phone, u.role, u.created_at, u.updated_at, COALESCE(mp.current_level, 'Customer') as rank FROM users u LEFT JOIN mlm_profiles mp ON u.id = mp.user_id WHERE u.id = ?";
+            $sql = "SELECT u.id, u.name, u.email, u.phone, u.role, u.created_at, u.updated_at, CASE WHEN u.role IN ('admin','super_admin') THEN 'Admin' WHEN u.role = 'manager' THEN 'Manager' WHEN u.role IN ('employee','hr','hr_manager','telecaller','telecalling') THEN 'Employee' WHEN u.role = 'agent' THEN 'Agent' ELSE COALESCE(mp.current_level, 'Customer') END as rank FROM users u LEFT JOIN mlm_profiles mp ON u.id = mp.user_id WHERE u.id = ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$userId]);
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];

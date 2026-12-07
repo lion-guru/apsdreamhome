@@ -2007,6 +2007,14 @@ isDisclaimer ||
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: EmployeeProfilePage()),
           ),
+          // Employee profile editing stays inside the employee shell —
+          // '/profile' belongs to the customer shell and stranded employees
+          // in customer navigation with a mismatched account pill.
+          GoRoute(
+            path: '/employee/edit-profile',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: ProfilePage()),
+          ),
           GoRoute(
             path: '/employee/crm',
             pageBuilder: (context, state) =>

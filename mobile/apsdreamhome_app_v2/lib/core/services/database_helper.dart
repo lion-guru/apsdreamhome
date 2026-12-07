@@ -427,6 +427,12 @@ class DatabaseHelper {
       'is_active': 1,
       'last_sync': DateTime.now().toIso8601String(),
     };
+    // Single "current user" store: the users table has no unique constraint
+    // on server_id, so INSERT OR REPLACE accumulated one row per login and
+    // getCurrentUser() (limit 1, no order) kept returning the FIRST user
+    // ever logged in on this device (stale Admin pill/role after an
+    // employee login). Always replace the whole store with the latest user.
+    await db.delete('users');
     await db.insert(
       'users',
       mapped,
@@ -438,6 +444,7 @@ class DatabaseHelper {
     final db = await database;
     final results = await db.query(
       'users',
+      orderBy: 'last_sync DESC',
       limit: 1,
     );
     if (results.isEmpty) return null;

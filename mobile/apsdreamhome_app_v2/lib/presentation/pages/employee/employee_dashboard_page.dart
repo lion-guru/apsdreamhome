@@ -253,7 +253,9 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
   }
 
   Widget _buildAttendanceCard(bool isPunchedIn, bool isPunchedOut, dynamic hoursWorked, Map<String, dynamic>? att) {
-    return Container(
+    return GestureDetector(
+      onTap: () => context.push('/employee/check-in'),
+      child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -300,6 +302,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
           ),
           Icon(Icons.chevron_right, color: Colors.grey.shade400, size: 20),
         ],
+      ),
       ),
     );
   }

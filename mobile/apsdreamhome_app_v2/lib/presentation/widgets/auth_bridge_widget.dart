@@ -35,9 +35,8 @@ class _AuthBridgeWidgetState extends ConsumerState<AuthBridgeWidget> {
     // initState/post-frame threw a scheduler assertion on every cold start
     // (found via emulator E2E logcat) and the listener never attached.
     ref.listen<User?>(authProvider, (previous, next) {
-      if (AuthBridge.instance.currentUser.value == null && next != null) {
-        return;
-      }
+      // Always sync — the old guard dropped the first non-null user after a
+      // null bridge, leaving shells showing a stale previous account.
       AuthBridge.instance.currentUser.value = next;
     });
     return widget.child;

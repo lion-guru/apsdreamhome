@@ -64,10 +64,10 @@ class EmployeeProfilePage extends ConsumerWidget {
 
           // Profile Options
           _buildOption(Icons.person_outline, 'Edit Profile',
-              () => context.push('/profile')),
-          _buildOption(Icons.lock_outline, 'Change Password',
+              () => context.push('/employee/edit-profile')),
+          _buildOption(Icons.lock_outline, 'Reset Password',
               () => context.push('/forgot-password')),
-          _buildOption(Icons.history, 'Attendance History',
+          _buildOption(Icons.history, 'Attendance',
               () => context.push('/employee/check-in')),
           _buildOption(Icons.description_outlined, 'Payslips',
               () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payslips are available on the web portal')))),

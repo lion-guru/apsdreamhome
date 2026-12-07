@@ -983,6 +983,7 @@ class _QuickStatsRow extends StatelessWidget {
             label: 'Properties',
             value: '$properties',
             color: AppTheme.primaryColor,
+            onTap: () => context.push('/properties'),
           ),
         ),
         const SizedBox(width: 12),
@@ -992,6 +993,7 @@ class _QuickStatsRow extends StatelessWidget {
             label: 'Bookings',
             value: '$bookings',
             color: AppTheme.successColor,
+            onTap: () => context.push('/my-bookings'),
           ),
         ),
         const SizedBox(width: 12),
@@ -1001,6 +1003,7 @@ class _QuickStatsRow extends StatelessWidget {
             label: 'Saved',
             value: '$saved',
             color: AppTheme.warningColor,
+            onTap: () => context.push('/favorites'),
           ),
         ),
       ],
@@ -1013,12 +1016,14 @@ class _StatCard extends StatelessWidget {
   final String label;
   final String value;
   final Color color;
+  final VoidCallback? onTap;
 
   const _StatCard({
     required this.icon,
     required this.label,
     required this.value,
     required this.color,
+    this.onTap,
   });
 
   @override
@@ -1026,7 +1031,10 @@ class _StatCard extends StatelessWidget {
     return Card(
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         child: Column(
           children: [
@@ -1058,6 +1066,7 @@ class _StatCard extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ],
+        ),
         ),
       ),
     );
@@ -1885,15 +1894,14 @@ class _QuickActionsSection extends StatelessWidget {
               ],
             ),
             const Divider(height: 20),
-            _ActionTile(
-              icon: Icons.share_outlined,
-              label: 'Share Referral Code',
-              subtitle: referralCode.isNotEmpty
-                  ? referralCode
-                  : 'Your unique code',
-              color: AppTheme.primaryColor,
-              onTap: () => onShareReferral(referralCode),
-            ),
+            if (referralCode.isNotEmpty)
+              _ActionTile(
+                icon: Icons.share_outlined,
+                label: 'Share Referral Code',
+                subtitle: referralCode,
+                color: AppTheme.primaryColor,
+                onTap: () => onShareReferral(referralCode),
+              ),
             _ActionTile(
               icon: Icons.help_outline,
               label: 'Help & Support',
@@ -1997,8 +2005,12 @@ class _RegistryPayoutSection extends StatelessWidget {
   const _RegistryPayoutSection({required this.context, required this.user});
   @override
   Widget build(BuildContext context) {
-    final staff = _isStaffAccount(user);
-    final partner = _isPartnerOrStaff(user);
+    // Admin-only operation tiles: /admin/* renders a blank dead-end for
+    // non-admin staff roles, so gate on isAdmin (not mere staff account).
+    final staff = user?.isAdmin ?? false;
+    final u = user;
+    final partner =
+        u != null && (u.isAgent || u.isAssociate || u.isAdmin);
     return Card(
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -2035,17 +2047,29 @@ class _PartnerToolsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final portalTitle = _isStaffAccount(user) ? 'Staff Portal' : 'Associate Portal';
     final isAdmin = user?.isAdmin ?? false;
-    final items = [
+    final u = user;
+    final isPartner = u != null && (u.isAgent || u.isAssociate);
+    // Agent/associate tools (/agent/*) render a blank page for staff roles —
+    // employees get their own tools here instead of dead-end agent routes.
+    final items = <_FeatureItem>[
       if (isAdmin)
         _FeatureItem(Icons.admin_panel_settings_outlined, 'Admin Panel', '/admin', AppTheme.primaryColor),
-      _FeatureItem(Icons.analytics_outlined, 'Analytics', '/agent/analytics', AppTheme.primaryColor),
-      _FeatureItem(Icons.calendar_month_outlined, 'Bookings', '/agent/bookings', AppTheme.infoColor),
-      _FeatureItem(Icons.description_outlined, 'Documents', '/agent/documents', AppTheme.accentColor),
-      _FeatureItem(Icons.flag_outlined, 'Follow-ups', '/agent/follow-ups', AppTheme.errorColor),
-      _FeatureItem(Icons.home_work_outlined, 'Properties', '/agent/properties', AppTheme.successColor),
-      _FeatureItem(Icons.location_on_outlined, 'Site Visits', '/agent/site-visits', AppTheme.secondaryColor),
-      _FeatureItem(Icons.groups_outlined, 'My Team', '/agent/my-team', AppTheme.primaryColor),
-      _FeatureItem(Icons.military_tech_outlined, 'Rank Progress', '/agent/rank-progress', AppTheme.warningColor),
+      if (isAdmin || isPartner) ...[
+        _FeatureItem(Icons.analytics_outlined, 'Analytics', '/agent/analytics', AppTheme.primaryColor),
+        _FeatureItem(Icons.calendar_month_outlined, 'Bookings', '/agent/bookings', AppTheme.infoColor),
+        _FeatureItem(Icons.description_outlined, 'Documents', '/agent/documents', AppTheme.accentColor),
+        _FeatureItem(Icons.flag_outlined, 'Follow-ups', '/agent/follow-ups', AppTheme.errorColor),
+        _FeatureItem(Icons.home_work_outlined, 'Properties', '/agent/properties', AppTheme.successColor),
+        _FeatureItem(Icons.location_on_outlined, 'Site Visits', '/agent/site-visits', AppTheme.secondaryColor),
+        _FeatureItem(Icons.groups_outlined, 'My Team', '/agent/my-team', AppTheme.primaryColor),
+        _FeatureItem(Icons.military_tech_outlined, 'Rank Progress', '/agent/rank-progress', AppTheme.warningColor),
+      ],
+      if (!isAdmin && !isPartner) ...[
+        _FeatureItem(Icons.task_alt_outlined, 'My Tasks', '/employee/tasks', AppTheme.primaryColor),
+        _FeatureItem(Icons.fingerprint_outlined, 'Attendance', '/employee/check-in', AppTheme.successColor),
+        _FeatureItem(Icons.sms_outlined, 'Quick Send', '/quick-send', AppTheme.infoColor),
+        _FeatureItem(Icons.support_agent_outlined, 'Support Tickets', '/support-tickets', AppTheme.warningColor),
+      ],
     ];
     return Card(
       elevation: 1,
