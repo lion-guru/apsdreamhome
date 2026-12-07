@@ -164,9 +164,12 @@ trait DataScopeTrait
      *                           existing manual scope is already that OR (e.g. associate CRM),
      *                           so layering stays redundant instead of narrowing to assigned-only.
      *                           Ignored by privileged/manager/department branches.
+     * @param string $associateCol Optional second-id-space column (dual-ID OR, precedence
+     *                           over $createdCol). @param int $associateId Its id value
+     *                           (e.g. associates.id); 0 falls back to single-owner scope.
      * @return array{where: string, params: array<int, mixed>}
      */
-    public function getDataScope(string $table = '', string $userCol = '', string $deptCol = '', string $createdCol = ''): array
+    public function getDataScope(string $table = '', string $userCol = '', string $deptCol = '', string $createdCol = '', string $associateCol = '', int $associateId = 0): array
     {
         $role = $this->currentUserRole();
         $userId = $this->currentUserId();
@@ -189,8 +192,19 @@ trait DataScopeTrait
         // Own-row scope for own-data branches; widens to
         // "(owner = current OR creator = current)" when $createdCol is
         // passed and valid. Invalid createdCol falls back to owner-only.
-        $ownScope = function (string $fallbackCol) use (&$where, &$params, $userCol, $createdCol, $userId): void {
+        // Dual-ID mode (Phase 3 Unit 1): when $associateCol + $associateId
+        // are given, the second operand uses that DIFFERENT id space
+        // (e.g. plot_bookings: created_by=users.id OR associate_id=
+        // associates.id) and takes precedence over $createdCol.
+        $ownScope = function (string $fallbackCol) use (&$where, &$params, $userCol, $createdCol, $associateCol, $associateId, $userId): void {
             $col = $this->scopeColumn($userCol, $fallbackCol);
+            $assoc = $associateCol !== '' ? $this->scopeColumn($associateCol, '') : '';
+            if ($assoc !== '' && $associateId > 0) {
+                $where[] = "({$col} = ? OR {$assoc} = ?)";
+                $params[] = $userId;
+                $params[] = $associateId;
+                return;
+            }
             $created = $createdCol !== '' ? $this->scopeColumn($createdCol, '') : '';
             if ($created !== '') {
                 $where[] = "({$col} = ? OR {$created} = ?)";
@@ -282,10 +296,12 @@ trait DataScopeTrait
      * @param string              $userCol    Owner column (optional; alias.column allowed)
      * @param string              $deptCol    Department column (optional)
      * @param string              $createdCol Optional creator column for OR-widening (see getDataScope)
+     * @param string              $associateCol Optional dual-ID second column (see getDataScope)
+     * @param int                 $associateId Dual-ID second value (0 = disabled)
      */
-    public function applyDataScope(string &$query, array &$params, string $table = '', string $userCol = '', string $deptCol = '', string $createdCol = ''): void
+    public function applyDataScope(string &$query, array &$params, string $table = '', string $userCol = '', string $deptCol = '', string $createdCol = '', string $associateCol = '', int $associateId = 0): void
     {
-        $scope = $this->getDataScope($table, $userCol, $deptCol, $createdCol);
+        $scope = $this->getDataScope($table, $userCol, $deptCol, $createdCol, $associateCol, $associateId);
         $scopeWhere = $scope['where'];
 
         if ($scopeWhere === '' || $scopeWhere === '1=1') {
