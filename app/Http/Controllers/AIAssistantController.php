@@ -265,7 +265,13 @@ class AIAssistantController extends BaseController
                 "INSERT INTO leads (name, email, phone, message, source, status, created_at) VALUES (?, ?, ?, ?, 'extension', 'new', NOW())"
             );
             $stmt->execute(['Extension Lead', $email, $phone, mb_substr($selection, 0, 2000) . "\n[via: {$url}]"]);
-            echo json_encode(['success' => true, 'lead_id' => (int)$this->db->lastInsertId()]);
+            $extLeadId = (int)$this->db->lastInsertId();
+            try {
+                $slaStmt = $this->db->prepare("SELECT lead_category, priority, lead_score FROM leads WHERE id = ? LIMIT 1");
+                $slaStmt->execute([$extLeadId]);
+                (new \App\Services\SLATriggerService())->onLeadCreated($extLeadId, $slaStmt->fetch() ?: []);
+            } catch (\Throwable $e) { error_log('AIAssistant SLA onLeadCreated: ' . $e->getMessage()); }
+            echo json_encode(['success' => true, 'lead_id' => $extLeadId]);
         } catch (\Throwable $e) {
             error_log('AIAssistantController::saveLead: ' . $e->getMessage());
             http_response_code(500);

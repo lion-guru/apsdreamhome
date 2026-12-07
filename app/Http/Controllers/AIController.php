@@ -162,6 +162,12 @@ class AIController extends AdminController
                 $input['message'] ?? '',
                 $input['created_by']
             ], $tenantInsert));
+            try {
+                $aiLeadId = (int)$db->lastInsertId();
+                $slaStmt = $db->prepare("SELECT lead_category, priority, lead_score FROM leads WHERE id = ? LIMIT 1");
+                $slaStmt->execute([$aiLeadId]);
+                (new \App\Services\SLATriggerService())->onLeadCreated($aiLeadId, $slaStmt->fetch() ?: []);
+            } catch (\Throwable $e) { error_log('AIController SLA onLeadCreated: ' . $e->getMessage()); }
             echo json_encode(['success' => true, 'message' => 'Lead saved successfully']);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => 'Failed to save lead']);
