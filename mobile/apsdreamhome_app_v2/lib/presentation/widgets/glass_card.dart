@@ -140,13 +140,21 @@ class _MeshGradientBackgroundState extends State<MeshGradientBackground>
           Color(0xFFFDFBF7), // Warm Pearl Ivory
         ];
 
+    // stops must match colors length or Gradient throws ArgumentError
+    // at paint time (real crash reports id 16/17 from custom-color
+    // callers). Only pass stops for the default 5-color palette.
+    final effectiveColors = gradientColors.isEmpty
+        ? const [Color(0xFFFDFBF7), Color(0xFFF5EFE3)]
+        : gradientColors;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: gradientColors,
-          stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+          colors: effectiveColors,
+          stops: effectiveColors.length == 5
+              ? const [0.0, 0.25, 0.5, 0.75, 1.0]
+              : null,
         ),
       ),
       child: AnimatedBuilder(

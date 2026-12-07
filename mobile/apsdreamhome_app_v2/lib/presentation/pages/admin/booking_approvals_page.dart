@@ -285,7 +285,7 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
         'N/A';
     final plot = booking['plot_number']?.toString() ?? 'N/A';
     final colony = booking['colony_name']?.toString() ?? '';
-    final amount = (booking['total_amount'] as num?)?.toDouble() ?? 0;
+    final amount = double.tryParse('${booking['total_amount'] ?? ''}') ?? 0;
     final createdAt = booking['created_at']?.toString();
 
     return Card(
