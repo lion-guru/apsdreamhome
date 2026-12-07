@@ -331,6 +331,12 @@ class RAGService
 
             $chunks[] = trim(mb_substr($text, $start, $end - $start, 'UTF-8'));
 
+            // Final chunk consumed the tail — stop instead of stepping
+            // 1 char at a time through the overlap zone (junk chunks).
+            if ($end >= $len) {
+                break;
+            }
+
             $nextStart = $end - $overlap;
             $start = max($nextStart, $start + 1);
             if ($start >= $len) break;

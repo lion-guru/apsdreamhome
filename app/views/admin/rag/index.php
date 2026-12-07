@@ -170,6 +170,28 @@ $stored = $health['stored_models'] ?? [];
     </div>
     <?php endif; ?>
 
+    <!-- Upload document -->
+    <div class="card mb-3">
+        <div class="card-header"><h5 class="mb-0"><i class="fas fa-upload me-2"></i>Upload document to knowledge base</h5></div>
+        <div class="card-body">
+            <form method="post" action="<?= $base ?>/admin/rag/upload" enctype="multipart/form-data" class="row g-3 align-items-end">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+                <div class="col-md-4">
+                    <label class="form-label small" for="ragDocument">File (.txt, .md)</label>
+                    <input class="form-control" type="file" id="ragDocument" name="document" accept=".txt,.md,text/plain,text/markdown" required>
+                    <div class="form-text">Max 5MB. PDF is not supported yet (no PDF text extractor is installed) — upload PDF content as .txt/.md instead. The file is stored with a server-generated name, then chunked and embedded with the current provider.</div>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label small" for="ragTitle">Title (optional)</label>
+                    <input class="form-control" type="text" id="ragTitle" name="title" maxlength="255" placeholder="Defaults to the file name">
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-upload me-1"></i>Upload &amp; index</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Documents -->
     <div class="card">
         <div class="card-header"><h5 class="mb-0"><i class="fas fa-book me-2"></i>Indexed documents</h5></div>

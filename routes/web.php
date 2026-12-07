@@ -943,6 +943,12 @@ $router->get('/user/senior-friendly', 'Front\\CustomerInsightsController@seniorF
 $router->get('/user/construction-track', 'Front\\CustomerInsightsController@constructionTrack');
 $router->get('/user/society-grievances', 'Front\\CustomerInsightsController@societyGrievances');
 $router->post('/user/society-grievances/submit', 'Front\\CustomerInsightsController@submitGrievance');
+$router->get('/user/will-draft', 'Front\\CustomerInsightsController@willDraft');
+$router->get('/admin/disbursement', 'App\\Http\\Controllers\\Admin\\DisbursementRegisterController@index');
+$router->get('/admin/market-intel', 'Admin\\MarketIntelController@index');
+$router->post('/admin/market-intel/store', 'Admin\\MarketIntelController@store');
+$router->get('/admin/marketing/roi', 'Admin\\MarketingRoiController@index');
+$router->post('/admin/marketing/roi/store', 'Admin\\MarketingRoiController@store');
 $router->get('/user/tax-dues', 'App\\Http\\Controllers\\Front\\PropertyTaxController@myDues');
 $router->get('/user/society-dues', 'Front\\CustomerInsightsController@societyDues');
 $router->get('/user/rera-complaint', 'Front\\CustomerInsightsController@reraHelper');
@@ -6060,6 +6066,8 @@ $router->get('/admin/security/fraud-alerts', 'Admin\\FraudFlagsController@index'
 $router->get('/admin/gst-itc', 'Admin\\GstItcController@index');
 $router->post('/admin/gst-itc/store', 'Admin\\GstItcController@store');
 $router->get('/admin/society/billing', 'Admin\\SocietyBillingController@index');
+$router->get('/admin/society/grievances', 'Admin\\SocietyGrievanceController@index');
+$router->post('/admin/society/grievances/{id}/update', 'Admin\\SocietyGrievanceController@update');
 $router->post('/admin/society/billing/generate', 'Admin\\SocietyBillingController@generate');
 $router->get('/admin/commission/disputes', 'Admin\\CommissionDisputeController@index');
 $router->post('/admin/commission/disputes/{id}/status', 'Admin\\CommissionDisputeController@updateStatus');
@@ -6931,6 +6939,7 @@ $router->post('/admin/ai_settings/test_provider', 'App\\Http\\Controllers\\Admin
 $router->post('/admin/rag/set-model', 'App\\Http\\Controllers\\Admin\\RAGAdminController@setModel');
 $router->post('/admin/rag/test-provider', 'App\\Http\\Controllers\\Admin\\RAGAdminController@testProvider');
 $router->post('/admin/rag/reembed', 'App\\Http\\Controllers\\Admin\\RAGAdminController@reembed');
+$router->post('/admin/rag/upload', 'App\\Http\\Controllers\\Admin\\RAGAdminController@upload');
 $router->post('/admin/service-configs/test/{service}', 'App\\Http\\Controllers\\Admin\\ServiceConfigController@testConnection');
 $router->post('/admin/service-configs/reset/{service}', 'App\\Http\\Controllers\\Admin\\ServiceConfigController@resetService');
 $router->post('/admin/coding-challenges/update/{id}', 'App\\Http\\Controllers\\Admin\\CodingChallengeController@update');
