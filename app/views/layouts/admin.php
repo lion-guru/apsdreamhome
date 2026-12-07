@@ -1,5 +1,17 @@
-<?php
-$GLOBALS['_html_doc_started'] = true;
+<?php
+$GLOBALS['_html_doc_started'] = true;
+$faviconHref = (defined('BASE_URL') ? BASE_URL : '') . '/assets/images/logo/apslogonew.jpg';
+try {
+    if (!isset($GLOBALS['_site_settings_cache'])) {
+        $GLOBALS['_site_settings_cache'] = [];
+        $scPdo = \App\Core\Database\Database::getInstance()->getPdo();
+        $GLOBALS['_site_settings_cache'] = $scPdo->query("SELECT content_key, content_value FROM site_content WHERE section = 'settings' AND is_active = 1")->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+    $fav = trim((string)($GLOBALS['_site_settings_cache']['favicon_url'] ?? ''));
+    if ($fav !== '') {
+        $faviconHref = preg_match('#^https?://#i', $fav) ? $fav : (defined('BASE_URL') ? BASE_URL : '') . (str_starts_with($fav, '/') ? $fav : '/' . $fav);
+    }
+} catch (\Throwable $e) { }
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -11,7 +23,7 @@ $GLOBALS['_html_doc_started'] = true;
         $tenantTitleName = class_exists('\App\Core\Middleware\TenantContext') ? \App\Core\Middleware\TenantContext::getName() : 'APS Dream Home';
         echo $page_title ?? ($tenantTitleName . ' - Admin');
     ?></title>
-    <link rel="icon" type="image/jpeg" href="<?= BASE_URL ?>/assets/images/logo/apslogonew.jpg">
+    <link rel="icon" type="image/jpeg" href="<?= htmlspecialchars($faviconHref) ?>">
     <meta name="description" content="<?php echo $page_description ?? 'Admin Panel'; ?>">
     <meta name="csrf-token" content="<?= $_SESSION['csrf_token'] ?? '' ?>">
     <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">window.BASE_URL = '<?= defined('BASE_URL') ? BASE_URL : '' ?>';</script>

@@ -47,7 +47,8 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
     <meta name="apple-mobile-web-app-title" content="APS Dream">
     <link rel="apple-touch-icon" href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/images/logo-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/images/logo-192.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/images/favicon-32.png">
+    <?php $faviconHref = $sc('favicon_url', ''); $faviconHref = $faviconHref === '' ? ((defined('BASE_URL') ? BASE_URL : '') . '/assets/images/favicon-32.png') : (preg_match('#^https?://#i', $faviconHref) ? $faviconHref : (defined('BASE_URL') ? BASE_URL : '') . (str_starts_with($faviconHref, '/') ? $faviconHref : '/' . $faviconHref)); ?>
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= htmlspecialchars($faviconHref) ?>">
     <?php if (isset($_SESSION['user_id'])): ?>
     <meta name="user-id" content="<?= (int)$_SESSION['user_id'] ?>">
     <?php endif; ?>

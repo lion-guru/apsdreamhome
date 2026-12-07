@@ -30,7 +30,7 @@ $nav = \App\Helpers\NavigationHelper::getInstance();
 // Ensure proper HTML document structure
 if (!isset($GLOBALS['_html_doc_started'])) {
     $GLOBALS['_html_doc_started'] = true;
-    $page_title = $page_title ?? 'APS Dream Home';
+    $page_title = $page_title ?? $sc('brand_name', 'APS Dream Home');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -72,7 +72,7 @@ if (!isset($GLOBALS['_html_doc_started'])) {
 
     <?php if (isset($seo) && is_array($seo)): ?>
     <!-- SEO Auto-Injected Meta Tags -->
-    <title><?= htmlspecialchars($seo['title'] ?? 'APS Dream Home') ?></title>
+    <title><?= htmlspecialchars($seo['title'] ?? $sc('brand_name', 'APS Dream Home')) ?></title>
     <meta name="description" content="<?= htmlspecialchars($seo['description'] ?? '') ?>">
     <meta name="keywords" content="<?= htmlspecialchars($seo['keywords'] ?? '') ?>">
     <link rel="canonical" href="<?= htmlspecialchars($seo['canonical'] ?? '') ?>">

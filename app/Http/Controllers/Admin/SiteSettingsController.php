@@ -53,7 +53,16 @@ class SiteSettingsController extends AdminController
                 $settings[$row['setting_key']] = $row['setting_value'] ?? $row['value'] ?? '';
             }
         } catch (\Throwable $e) {
-            error_log('SiteSettingsController::appearance: ' . $e->getMessage());
+            error_log('SiteSettingsController::appearance(settings): ' . $e->getMessage());
+        }
+        try {
+            $stmt = $this->db->prepare("SELECT content_key, content_value FROM site_content WHERE section = 'settings' AND content_key IN ('brand_name','logo_url','favicon_url','nav_json','social_json','footer_html')");
+            $stmt->execute();
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                $settings[$row['content_key']] = $row['content_value'] ?? '';
+            }
+        } catch (\Throwable $e) {
+            error_log('SiteSettingsController::appearance(content): ' . $e->getMessage());
         }
         $this->render('admin/settings/appearance', [
             'page_title' => 'Appearance Settings',
@@ -76,6 +85,8 @@ class SiteSettingsController extends AdminController
 
         try {
             $stmt = $this->db->prepare("SELECT id FROM site_settings WHERE setting_key = ?");
+            $contentStmt = $this->db->prepare("SELECT id FROM site_content WHERE section = 'settings' AND content_key = ? AND tenant_id = ?");
+            $tid = (int)$this->tenantId();
             foreach (['brand_name', 'logo_url', 'favicon_url', 'nav_json', 'social_json', 'footer_html'] as $key) {
                 $value = trim((string)($_POST[$key] ?? ''));
                 if ($value === '') continue;
@@ -84,6 +95,14 @@ class SiteSettingsController extends AdminController
                     $this->db->execute("UPDATE site_settings SET setting_value = ?, `value` = ?, updated_at = NOW() WHERE setting_key = ?", [$value, $value, $key]);
                 } else {
                     $this->db->execute("INSERT INTO site_settings (setting_key, setting_value, `value`, category, created_at, updated_at) VALUES (?, ?, ?, 'appearance', NOW(), NOW())", [$key, $value, $value]);
+                }
+                // Layouts read appearance keys from site_content via $sc();
+                // keep that store in sync so saved values actually render.
+                $contentStmt->execute([$key, $tid]);
+                if ($contentStmt->fetchColumn()) {
+                    $this->db->execute("UPDATE site_content SET content_value = ?, content_type = 'text', content_group = 'appearance', is_active = 1, updated_at = NOW() WHERE section = 'settings' AND content_key = ? AND tenant_id = ?", [$value, $key, $tid]);
+                } else {
+                    $this->db->execute("INSERT INTO site_content (section, content_key, content_value, content_type, content_group, sort_order, is_active, tenant_id) VALUES ('settings', ?, ?, 'text', 'appearance', 0, 1, ?)", [$key, $value, $tid]);
                 }
             }
             $this->setFlash('success', 'Appearance settings saved.');
