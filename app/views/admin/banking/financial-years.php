@@ -63,9 +63,10 @@ $page_title = 'Financial Years Management';
                         <div class="card-footer bg-white border-top-0">
                             <div class="d-flex gap-2">
                                 <?php if (($fy['is_active'] ?? $fy['status'] ?? '') !== 'active'): ?>
-                                    <a href="<?php echo BASE_URL; ?>/admin/banking/financial-years/activate/<?php echo e($fy['id']); ?>" class="btn btn-sm btn-success">
-                                        <i class="fas fa-check me-1"></i>Activate
-                                    </a>
+                                    <form method="POST" action="<?php echo BASE_URL; ?>/admin/banking/financial-years/activate/<?php echo e($fy['year'] ?? $fy['name'] ?? ''); ?>" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                        <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-check me-1"></i>Activate</button>
+                                    </form>
                                 <?php endif; ?>
                                 <a href="<?php echo BASE_URL; ?>/admin/banking?financial_year=<?php echo urlencode($fy['year'] ?? $fy['name'] ?? ''); ?>" class="btn btn-sm btn-outline-info">
                                     <i class="fas fa-eye me-1"></i>View Transactions

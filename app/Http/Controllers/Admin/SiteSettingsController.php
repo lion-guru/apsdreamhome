@@ -42,6 +42,57 @@ class SiteSettingsController extends AdminController
         unset($_SESSION['site_settings_success'], $_SESSION['site_settings_error']);
     }
 
+    public function appearance()
+    {
+        $this->requireAdmin();
+        $settings = [];
+        try {
+            $stmt = $this->db->prepare("SELECT setting_key, setting_value, `value` FROM site_settings WHERE setting_key IN ('brand_name','logo_url','favicon_url','nav_json','social_json','footer_html')");
+            $stmt->execute();
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                $settings[$row['setting_key']] = $row['setting_value'] ?? $row['value'] ?? '';
+            }
+        } catch (\Throwable $e) {
+            error_log('SiteSettingsController::appearance: ' . $e->getMessage());
+        }
+        $this->render('admin/settings/appearance', [
+            'page_title' => 'Appearance Settings',
+            'settings' => $settings,
+        ]);
+    }
+
+    public function saveAppearance()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        foreach (['nav_json', 'social_json'] as $jsonKey) {
+            $raw = trim((string)($_POST[$jsonKey] ?? ''));
+            if ($raw !== '' && json_decode($raw) === null && json_last_error() !== JSON_ERROR_NONE) {
+                $this->setFlash('error', 'Invalid JSON in ' . $jsonKey . '.');
+                return $this->redirect('/admin/settings/appearance');
+            }
+        }
+
+        try {
+            $stmt = $this->db->prepare("SELECT id FROM site_settings WHERE setting_key = ?");
+            foreach (['brand_name', 'logo_url', 'favicon_url', 'nav_json', 'social_json', 'footer_html'] as $key) {
+                $value = trim((string)($_POST[$key] ?? ''));
+                if ($value === '') continue;
+                $stmt->execute([$key]);
+                if ($stmt->fetchColumn()) {
+                    $this->db->execute("UPDATE site_settings SET setting_value = ?, `value` = ?, updated_at = NOW() WHERE setting_key = ?", [$value, $value, $key]);
+                } else {
+                    $this->db->execute("INSERT INTO site_settings (setting_key, setting_value, `value`, category, created_at, updated_at) VALUES (?, ?, ?, 'appearance', NOW(), NOW())", [$key, $value, $value]);
+                }
+            }
+            $this->setFlash('success', 'Appearance settings saved.');
+        } catch (\Throwable $e) {
+            $this->setFlash('error', 'Failed to save appearance settings: ' . $e->getMessage());
+        }
+        return $this->redirect('/admin/settings/appearance');
+    }
+
     public function update()
     {
         $this->requireAdmin();

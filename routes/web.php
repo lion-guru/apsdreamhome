@@ -2279,6 +2279,8 @@ $router->post('/admin/settings/maintenance/toggle', 'App\\Http\\Controllers\\Adm
 $router->post('/admin/settings/maintenance/ips/add', 'App\\Http\\Controllers\\Admin\\MaintenanceController@addIp');
 $router->post('/admin/settings/maintenance/ips/remove', 'App\\Http\\Controllers\\Admin\\MaintenanceController@removeIp');
 $router->get('/admin/settings/maintenance/status', 'App\\Http\\Controllers\\Admin\\MaintenanceController@status');
+$router->get('/admin/settings/appearance', 'App\\Http\\Controllers\\Admin\\SiteSettingsController@appearance');
+$router->post('/admin/settings/appearance', 'App\\Http\\Controllers\\Admin\\SiteSettingsController@saveAppearance');
 $router->get('/admin/settings/sms', 'App\\Http\\Controllers\\Admin\\SiteSettingsController@index');
 $router->post('/admin/settings/sms', 'App\\Http\\Controllers\\Admin\\SiteSettingsController@update');
 $router->get('/admin/settings/export', 'App\\Http\\Controllers\\Admin\\SiteSettingsController@export')
@@ -3333,6 +3335,7 @@ $router->post('/admin/sales/bookings/{id}/co-owners/delete/{coOwnerId}',
 $router->get('/admin/sales/bookings/{id}/schedule',               'App\\Http\\Controllers\\Admin\\BookingLifecycleController@paymentSchedule');
 $router->post('/admin/sales/bookings/{id}/schedule/regenerate',   'App\\Http\\Controllers\\Admin\\BookingLifecycleController@regenerateSchedule');
 $router->post('/admin/sales/bookings/{id}/cancel',                'App\\Http\\Controllers\\Admin\\BookingLifecycleController@cancelBookingStore');
+$router->post('/admin/sales/bookings/{id}/nominee',               'App\\Http\\Controllers\\Admin\\BookingLifecycleController@updateNominee');
 $router->get('/admin/sales/bookings/{id}/cancel',                 'App\\Http\\Controllers\\Admin\\BookingLifecycleController@cancelBookingForm');
 $router->post('/admin/sales/bookings/{id}/transfer',              'App\\Http\\Controllers\\Admin\\BookingLifecycleController@transferBookingStore');
 $router->get('/admin/sales/bookings/{id}/transfer',               'App\\Http\\Controllers\\Admin\\BookingLifecycleController@transferBookingForm');
@@ -4982,6 +4985,9 @@ $router->get('/admin/banking/{id}', 'App\\Http\\Controllers\\Admin\\BankingContr
 $router->get('/admin/banking/reconciliation', 'App\\Http\\Controllers\\Admin\\BankingController@reconciliation');
 $router->post('/admin/banking/reconcile', 'App\\Http\\Controllers\\Admin\\BankingController@reconcile');
 $router->get('/admin/banking/financial-years', 'App\\Http\\Controllers\\Admin\\BankingController@financialYears');
+$router->post('/admin/banking/bulk-reconcile', 'App\\Http\\Controllers\\Admin\\BankingController@bulkReconcile');
+$router->post('/admin/banking/financial-years/store', 'App\\Http\\Controllers\\Admin\\BankingController@storeFinancialYear');
+$router->post('/admin/banking/financial-years/activate/{year}', 'App\\Http\\Controllers\\Admin\\BankingController@activateFinancialYear');
 
 // •Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â•Â
 // MLM REWARDS & RANK CRITERIA
