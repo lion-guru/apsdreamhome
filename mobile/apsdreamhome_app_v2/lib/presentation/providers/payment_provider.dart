@@ -149,18 +149,25 @@ class PaymentTransaction {
   factory PaymentTransaction.fromJson(Map<String, dynamic> json) {
     // MySQL decimals/ints arrive as Strings (and ids may be ints):
     // never cast, always parse leniently.
+    // Unknown method strings stay null — previously they fell back to
+    // razorpay, labelling them "Card/Net Banking" in history views.
+    PaymentMethod? parsedMethod;
+    final methodRaw = json['method']?.toString();
+    if (methodRaw != null) {
+      for (final e in PaymentMethod.values) {
+        if (e.name == methodRaw) {
+          parsedMethod = e;
+          break;
+        }
+      }
+    }
     return PaymentTransaction(
       id: '${json['id'] ?? ''}',
       orderId: '${json['order_id'] ?? ''}',
       amount: double.tryParse('${json['amount'] ?? ''}') ?? 0,
       currency: json['currency']?.toString() ?? 'INR',
       status: json['status']?.toString() ?? 'unknown',
-      method: json['method'] != null
-          ? PaymentMethod.values.firstWhere(
-              (e) => e.name == json['method'].toString(),
-              orElse: () => PaymentMethod.razorpay,
-            )
-          : null,
+      method: parsedMethod,
       transactionRefId: json['transaction_ref_id']?.toString(),
       entityType: json['entity_type']?.toString(),
       entityId: int.tryParse('${json['entity_id'] ?? ''}'),
