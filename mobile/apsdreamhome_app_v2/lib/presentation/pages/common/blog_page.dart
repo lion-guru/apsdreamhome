@@ -17,81 +17,6 @@ class _BlogPageState extends ConsumerState<BlogPage> {
   List<Map<String, dynamic>> _posts = [];
   String? _selectedCategory;
 
-  static const _mockPosts = [
-    {
-      'title': 'Top 10 Tips for First-Time Home Buyers',
-      'excerpt':
-          'Buying your first home? Our comprehensive guide covers budgeting, location selection, legal checks, and everything you need to know before making the big decision.',
-      'slug': 'tips-first-time-home-buyers',
-      'category': 'Buying Guide',
-      'reading_time': '5',
-      'published_at': '2026-06-28',
-      'author': 'APS Dream Home',
-      'featured_image':
-          'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600',
-    },
-    {
-      'title': 'Why Gorakhpur is the Next Real Estate Hotspot',
-      'excerpt':
-          'With new infrastructure projects and growing employment opportunities, Gorakhpur is emerging as a prime destination for real estate investment in 2026.',
-      'slug': 'gorakhpur-real-estate-hotspot',
-      'category': 'Market Insights',
-      'reading_time': '4',
-      'published_at': '2026-06-20',
-      'author': 'APS Dream Home',
-      'featured_image':
-          'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=600',
-    },
-    {
-      'title': 'Understanding Property Registration Process',
-      'excerpt':
-          'A step-by-step guide to property registration in India, including stamp duty, circle rates, required documents, and common pitfalls to avoid.',
-      'slug': 'property-registration-process',
-      'category': 'Legal',
-      'reading_time': '6',
-      'published_at': '2026-06-15',
-      'author': 'APS Dream Home',
-      'featured_image':
-          'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600',
-    },
-    {
-      'title': '5 Benefits of Investing in Plots vs Apartments',
-      'excerpt':
-          'Should you invest in a plot or an apartment? We break down the pros and cons of each option based on appreciation, flexibility, and long-term returns.',
-      'slug': 'plots-vs-apartments-benefits',
-      'category': 'Investment',
-      'reading_time': '3',
-      'published_at': '2026-06-10',
-      'author': 'APS Dream Home',
-      'featured_image':
-          'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600',
-    },
-    {
-      'title': 'Home Loan Guide 2026: Everything You Need',
-      'excerpt':
-          'From eligibility criteria to interest rates and tax benefits, this guide covers all aspects of home loans in India to help you make an informed decision.',
-      'slug': 'home-loan-guide-2026',
-      'category': 'Finance',
-      'reading_time': '7',
-      'published_at': '2026-06-05',
-      'author': 'APS Dream Home',
-      'featured_image':
-          'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=600',
-    },
-    {
-      'title': 'RERA Compliance: What Buyers Should Know',
-      'excerpt':
-          'Real Estate Regulatory Authority (RERA) protects homebuyers. Learn about RERA registration, project status tracking, and your rights as a buyer.',
-      'slug': 'rera-compliance-buyers-guide',
-      'category': 'Legal',
-      'reading_time': '4',
-      'published_at': '2026-05-28',
-      'author': 'APS Dream Home',
-      'featured_image':
-          'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600',
-    },
-  ];
-
   List<String> get _categories {
     final cats = _posts
         .map((p) => p['category']?.toString() ?? '')
@@ -131,9 +56,11 @@ class _BlogPageState extends ConsumerState<BlogPage> {
         return;
       }
     } catch (_) {}
+    // No fabricated posts: failure/empty keeps the honest empty state
+    // ('No blog posts yet' + Refresh) instead of invented articles.
     if (mounted) {
       setState(() {
-        _posts = _mockPosts.map((e) => Map<String, dynamic>.from(e)).toList();
+        _posts = [];
         _isLoading = false;
       });
     }

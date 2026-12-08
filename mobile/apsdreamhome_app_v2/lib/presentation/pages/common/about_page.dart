@@ -138,22 +138,22 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     final items = [
       {
         'icon': Icons.location_city,
-        'value': '${_stats['projects'] ?? 4}',
+        'value': '${_stats['projects'] ?? '—'}',
         'label': 'Projects',
       },
       {
         'icon': Icons.grid_view,
-        'value': '${_stats['plots'] ?? 5000}',
+        'value': '${_stats['plots'] ?? '—'}',
         'label': 'Plots',
       },
       {
         'icon': Icons.people,
-        'value': '${_stats['families'] ?? 500}',
+        'value': '${_stats['families'] ?? '—'}',
         'label': 'Families',
       },
       {
         'icon': Icons.flag,
-        'value': '${_stats['colonies'] ?? 4}',
+        'value': '${_stats['colonies'] ?? '—'}',
         'label': 'Colonies',
       },
     ];
