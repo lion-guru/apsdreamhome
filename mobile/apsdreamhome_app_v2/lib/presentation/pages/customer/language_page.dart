@@ -136,7 +136,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                   const SizedBox(height: 16),
                   _buildCurrentLanguageCard(),
                   const SizedBox(height: 20),
-                  _buildSectionHeader('Available Languages'),
+                  _buildSectionHeader('Interface Language'),
                   const SizedBox(height: 8),
                   _buildLanguageList(),
                   const SizedBox(height: 20),
@@ -276,12 +276,28 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
     final name = lang['name'] as String;
     final nativeName = lang['nativeName'] as String;
     final flag = lang['flag'] as String;
+    // The app has no localization wired up yet — English is the only real
+    // interface language. Other tiles are reference-only until their
+    // translations land (selecting them previously stored a pref and
+    // showed a false "Language updated" success).
+    final isAvailable = code == 'en';
+    final effectivelySelected = isAvailable && isSelected;
 
     return GestureDetector(
-      onTap: () => _selectLanguage(code),
+      onTap: isAvailable
+          ? () => _selectLanguage(code)
+          : () => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'The app interface is currently in English only. $name translation is coming soon.',
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                  duration: const Duration(seconds: 3),
+                ),
+              ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        color: isSelected
+        color: effectivelySelected
             ? AppTheme.primaryColor.withValues(alpha: 0.04)
             : null,
         child: Row(
@@ -300,14 +316,16 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
-                      color: isSelected
+                      color: effectivelySelected
                           ? AppTheme.primaryColor
-                          : AppTheme.textPrimaryLight,
+                          : isAvailable
+                              ? AppTheme.textPrimaryLight
+                              : Colors.grey.shade400,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    nativeName,
+                    isAvailable ? nativeName : '$nativeName · Coming soon',
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.grey.shade500,
@@ -316,7 +334,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                 ],
               ),
             ),
-            if (isSelected)
+            if (effectivelySelected)
               Container(
                 width: 24,
                 height: 24,
@@ -329,6 +347,12 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                   color: Colors.white,
                   size: 16,
                 ),
+              )
+            else if (!isAvailable)
+              Icon(
+                Icons.hourglass_empty_rounded,
+                size: 18,
+                color: Colors.grey.shade400,
               )
             else
               Container(
@@ -371,9 +395,8 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Language preference is saved locally on this device. '
-              'Some content may still appear in English until translations are available. '
-              'More languages coming soon!',
+              'The app interface is currently available in English only. '
+              'Other languages are listed for reference and will become selectable when their translations are ready.',
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.grey.shade700,

@@ -315,13 +315,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(
             children: [
-              ListTile(
-                leading: const Icon(
+              const ListTile(
+                leading: Icon(
                   Icons.language,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Language'),
-                subtitle: Text(_selectedLanguage == 'hi' ? 'हिंदी' : 'English'),
+                title: Text('Language'),
+                subtitle: Text('English — interface language'),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 56, right: 16, bottom: 12),
@@ -329,7 +329,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   children: [
                     Expanded(child: _languageTile('English', 'en')),
                     const SizedBox(width: 12),
-                    Expanded(child: _languageTile('हिंदी', 'hi')),
+                    Expanded(child: _languageTile('हिंदी', 'hi', comingSoon: true)),
                   ],
                 ),
               ),
@@ -354,10 +354,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
-  Widget _languageTile(String label, String code) {
-    final isSelected = _selectedLanguage == code;
+  Widget _languageTile(String label, String code, {bool comingSoon = false}) {
+    final isSelected = !comingSoon && _selectedLanguage == code;
     return GestureDetector(
       onTap: () {
+        if (comingSoon) {
+          // No interface localization exists yet; selecting Hindi here
+          // previously only stored a pref and pretended the UI switched.
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('The app interface is currently in English only. Hindi translation is coming soon.'),
+              duration: Duration(seconds: 3),
+            ),
+          );
+          return;
+        }
         setState(() => _selectedLanguage = code);
         _savePref('pref_language', code);
         _postUserPreferences();
@@ -378,21 +389,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
+              comingSoon
+                  ? Icons.hourglass_empty_rounded
+                  : isSelected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
               size: 18,
               color: isSelected ? AppTheme.primaryColor : Colors.grey,
             ),
             const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected
-                    ? AppTheme.primaryColor
-                    : Colors.grey.shade700,
+            Flexible(
+              child: Text(
+                comingSoon ? '$label · Soon' : label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected
+                      ? AppTheme.primaryColor
+                      : Colors.grey.shade700,
+                ),
               ),
             ),
           ],
