@@ -170,74 +170,28 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
         }
       }
 
-      // API failed — fall back to local calculation
-      _calculateLocal(value);
+      // API failed: honest error, never locally-invented figures
+      // presented as the official calculation (the old fallback even
+      // applied one gender-blind rate per state and UP's 7% to any
+      // unknown state).
+      _showCalculateError();
     } catch (e) {
-      // Network error — fall back to local calculation
-      _calculateLocal(value);
+      _showCalculateError();
     }
 
     setState(() => _loading = false);
   }
 
-  /// Local fallback calculation (same logic as backend)
-  void _calculateLocal(double value) {
-    final rates = _getLocalRates(_selectedState);
-    double stampRate = rates['stampDuty']!;
-
-    if (_buyerType == 'NRI') {
-      stampRate += rates['nriSurcharge']!;
-    }
-
-    final regRate = rates['registration']!;
-
-    _stampDuty = value * stampRate / 100;
-    _registrationFee = value * regRate / 100;
-    _surcharge = 0;
-    _cess = 0;
-    _totalCost = _stampDuty + _registrationFee;
-    _propertyValue = value;
-    _stampDutyRate = stampRate;
-    _registrationRate = regRate;
-
-    setState(() => _calculated = true);
-  }
-
-  Map<String, double> _getLocalRates(String state) {
-    const rateMap = {
-      'Uttar Pradesh': {
-        'stampDuty': 7.0,
-        'registration': 1.0,
-        'nriSurcharge': 0.0,
-      },
-      'Maharashtra': {
-        'stampDuty': 6.0,
-        'registration': 1.0,
-        'nriSurcharge': 0.0,
-      },
-      'Karnataka': {'stampDuty': 5.6, 'registration': 1.0, 'nriSurcharge': 0.0},
-      'Delhi': {'stampDuty': 4.0, 'registration': 1.0, 'nriSurcharge': 0.0},
-      'Gujarat': {'stampDuty': 4.9, 'registration': 1.0, 'nriSurcharge': 0.0},
-      'Tamil Nadu': {
-        'stampDuty': 7.0,
-        'registration': 1.0,
-        'nriSurcharge': 0.0,
-      },
-      'Rajasthan': {'stampDuty': 5.0, 'registration': 1.0, 'nriSurcharge': 0.0},
-      'Madhya Pradesh': {
-        'stampDuty': 5.0,
-        'registration': 1.0,
-        'nriSurcharge': 0.0,
-      },
-      'Bihar': {'stampDuty': 6.0, 'registration': 1.0, 'nriSurcharge': 0.0},
-      'West Bengal': {
-        'stampDuty': 6.0,
-        'registration': 1.0,
-        'nriSurcharge': 0.0,
-      },
-    };
-    return rateMap[state] ??
-        {'stampDuty': 7.0, 'registration': 1.0, 'nriSurcharge': 0.0};
+  void _showCalculateError() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+            'Could not calculate right now. Please check your connection and try again.'),
+        backgroundColor: AppTheme.errorColor,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   void _shareResult() {

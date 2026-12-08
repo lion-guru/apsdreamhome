@@ -21,7 +21,14 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
 
   String _selectedState = 'Uttar Pradesh';
   String _propertyType = 'Residential';
-  String _cityCategory = 'Metro';
+  String _selectedCity = 'Gorakhpur';
+  String _selectedZone = '';
+  // States/cities that actually have tax rates (filled from the API;
+  // Gorakhpur fallback is a verified rate row, not an invented one).
+  Map<String, List<String>> _citiesByState = const {
+    'Uttar Pradesh': ['Gorakhpur'],
+  };
+  List<String> _zones = const [];
   bool _calculated = false;
   bool _loading = false;
 
@@ -48,19 +55,12 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     'West Bengal': 'WB',
   };
 
-  // City name → city (API expects city name, not category)
-  static const Map<String, String> _cityCategoryMap = {
-    'Metro': 'Metro',
-    'City': 'City',
-    'Town': 'Town',
-  };
-
-  // Local fallback rates per sqft per year
-  static const Map<String, Map<String, double>> _localRates = {
-    'Residential': {'Metro': 12.0, 'City': 9.0, 'Town': 6.0},
-    'Commercial': {'Metro': 24.0, 'City': 18.0, 'Town': 12.0},
-    'Industrial': {'Metro': 18.0, 'City': 15.0, 'Town': 9.0},
-  };
+  // Property types the tax API knows (lowercased when sent).
+  static const List<String> _propertyTypes = [
+    'Residential',
+    'Commercial',
+    'Industrial',
+  ];
 
   @override
   void initState() {
@@ -75,7 +75,7 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     super.dispose();
   }
 
-  /// Fetch available states from API
+  /// Fetch the states/cities that actually have tax rates in the API.
   Future<void> _fetchStates() async {
     try {
       final url = '${AppConstants.baseUrl}/api/property-tax/states';
@@ -83,42 +83,84 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        if (data is Map && data['data'] != null) {
-          final statesData = data['data'];
-          if (statesData is Map && statesData['states'] != null) {
-            final rawList = statesData['states'];
-            final statesList = rawList is List
-                ? rawList.cast<Map<String, dynamic>>()
-                : <Map<String, dynamic>>[];
-            final stateNames = statesList
-                .map((s) => s['state_code']?.toString() ?? '')
-                .where((s) => s.isNotEmpty)
-                .toSet()
-                .toList();
-            // Map codes back to names
-            final nameList = _stateCodeMap.entries
-                .where((e) => stateNames.contains(e.value))
-                .map((e) => e.key)
-                .toList();
-            if (nameList.isNotEmpty) {
-              setState(() {
-                _states = nameList;
-              });
-              return;
+        final statesData = data is Map ? data['data'] : null;
+        if (statesData is Map && statesData['states'] is List) {
+          final byState = <String, List<String>>{};
+          for (final row
+              in (statesData['states'] as List).cast<Map<String, dynamic>>()) {
+            final name = _stateNameForCode(row['state_code']?.toString() ?? '');
+            final city = row['city']?.toString() ?? '';
+            if (name != null &&
+                city.isNotEmpty &&
+                !(byState[name]?.contains(city) ?? false)) {
+              (byState[name] ??= []).add(city);
             }
+          }
+          if (byState.isNotEmpty && mounted) {
+            setState(() {
+              _citiesByState = byState;
+              _states = byState.keys.toList();
+              if (!byState.containsKey(_selectedState)) {
+                _selectedState = _states.first;
+              }
+              final cities = byState[_selectedState]!;
+              if (!cities.contains(_selectedCity)) {
+                _selectedCity = cities.first;
+              }
+            });
           }
         }
       }
     } catch (e) {
-      // Fall back to hardcoded list
+      // Keep the verified Gorakhpur fallback; calculation surfaces any
+      // server error honestly instead of inventing local rates.
     }
-
-    setState(() {
-      _states = _stateCodeMap.keys.toList();
-    });
+    _fetchZones();
   }
 
-  /// Calculate property tax via API
+  String? _stateNameForCode(String code) {
+    for (final entry in _stateCodeMap.entries) {
+      if (entry.value == code) return entry.key;
+    }
+    return null;
+  }
+
+  /// Zones that have a rate for the current state/city/type (from API).
+  Future<void> _fetchZones() async {
+    final code = _stateCodeMap[_selectedState] ?? 'UP';
+    try {
+      final url =
+          '${AppConstants.baseUrl}/api/property-tax/rates?state_code=$code'
+          '&city=${Uri.encodeQueryComponent(_selectedCity)}'
+          '&property_type=${_propertyType.toLowerCase()}';
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode != 200 || !mounted) return;
+      final data = json.decode(response.body);
+      final rates = data is Map && data['data'] is Map
+          ? (data['data']['rates'] as List?)?.cast<Map<String, dynamic>>()
+          : null;
+      if (rates == null) return;
+      final zones = <String>{};
+      for (final r in rates) {
+        final z = r['zone']?.toString() ?? '';
+        if (z.isNotEmpty) zones.add(z);
+      }
+      final sorted = zones.toList()..sort();
+      setState(() {
+        _zones = sorted;
+        _selectedZone = sorted.contains(_selectedZone)
+            ? _selectedZone
+            : (sorted.isNotEmpty ? sorted.first : '');
+      });
+    } catch (e) {
+      // Zones stay empty; calculate() surfaces the server error honestly.
+    }
+  }
+
+  /// Calculate property tax via API (server rates only — the previous
+  /// local fallback invented per-category rates and showed them as the
+  /// official result whenever the API was unreachable or the requested
+  /// city category did not exist in the rates table).
   Future<void> _calculate() async {
     final propertyValue = double.tryParse(_valueController.text) ?? 0;
     if (propertyValue <= 0) {
@@ -133,14 +175,18 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
     }
 
     final area = double.tryParse(_areaController.text) ?? 0;
-    final stateCode = _stateCodeMap[_selectedState] ?? 'UP';
-    final city = _cityCategoryMap[_cityCategory] ?? 'Metro';
+    if (area <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter the built-up area in sq ft'),
+          backgroundColor: AppTheme.errorColor,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
-    // Estimate built-up area: use user input or derive from value
-    final builtUpArea = area > 0
-        ? area
-        : (propertyValue /
-              (_localRates[_propertyType]?[_cityCategory] ?? 12.0));
+    final stateCode = _stateCodeMap[_selectedState] ?? 'UP';
 
     setState(() => _loading = true);
 
@@ -151,61 +197,65 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'state_code': stateCode,
-          'city': city,
-          'zone': '',
+          'city': _selectedCity,
+          'zone': _selectedZone,
           'property_type': _propertyType.toLowerCase(),
-          'built_up_area_sqft': builtUpArea.round(),
+          'built_up_area_sqft': area.round(),
           'assessment_year': DateTime.now().year,
         }),
       );
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data is Map && data['success'] == true) {
-          final result = data['data'] ?? data;
-          setState(() {
-            _taxAmount = double.tryParse('${result['annual_tax'] ?? 0}') ?? 0;
-            _ratePerSqft =
-                double.tryParse('${result['rate_per_sqft'] ?? 0}') ?? 0;
-            _baseTax = double.tryParse('${result['base_tax'] ?? 0}') ?? 0;
-            _rebateAmount =
-                double.tryParse('${result['rebate_amount'] ?? 0}') ?? 0;
-            _penaltyAmount =
-                double.tryParse('${result['penalty_amount'] ?? 0}') ?? 0;
-            _effectiveRate = _ratePerSqft;
-            _calculated = true;
-            _loading = false;
-          });
-          return;
-        }
+      if (!mounted) return;
+
+      final data = response.statusCode == 200 ? json.decode(response.body) : null;
+      if (data is Map && data['success'] == true) {
+        final result = data['data'] ?? data;
+        setState(() {
+          _taxAmount = double.tryParse('${result['annual_tax'] ?? 0}') ?? 0;
+          _ratePerSqft =
+              double.tryParse('${result['rate_per_sqft'] ?? 0}') ?? 0;
+          _baseTax = double.tryParse('${result['base_tax'] ?? 0}') ?? 0;
+          _rebateAmount =
+              double.tryParse('${result['rebate_amount'] ?? 0}') ?? 0;
+          _penaltyAmount =
+              double.tryParse('${result['penalty_amount'] ?? 0}') ?? 0;
+          _effectiveRate = _ratePerSqft;
+          _calculated = true;
+        });
+      } else {
+        final msg = (data is Map
+                ? (data['error'] ?? data['message'])?.toString()
+                : null) ??
+            'Calculation failed. Please try again.';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            backgroundColor: AppTheme.errorColor,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     } catch (e) {
-      // Fall back to local calculation
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'Could not calculate right now. Please check your connection and try again.'),
+            backgroundColor: AppTheme.errorColor,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
-
-    // Local fallback
-    final rate = _localRates[_propertyType]![_cityCategory]!;
-    _ratePerSqft = rate;
-    _effectiveRate = (rate * 100 / (propertyValue / builtUpArea)).clamp(
-      0.01,
-      100.0,
-    );
-    _baseTax = builtUpArea * rate;
-    _taxAmount = _baseTax.clamp(500, double.infinity);
-    _rebateAmount = 0;
-    _penaltyAmount = 0;
-
-    setState(() {
-      _calculated = true;
-      _loading = false;
-    });
   }
 
   void _share() {
     SharePlus.instance.share(ShareParams(text: 'Property Tax Calculation\n'
       'State: $_selectedState\n'
       'Type: $_propertyType\n'
-      'City Category: $_cityCategory\n'
+      'City: $_selectedCity${_selectedZone.isNotEmpty ? ' ($_selectedZone)' : ''}\n'
       'Annual Tax: ₹${_taxAmount.toStringAsFixed(0)}\n'
       'Rate: ₹${_ratePerSqft.toStringAsFixed(2)}/sqft'
       '\nEffective rate: ${_effectiveRate.toStringAsFixed(2)}%'));
@@ -331,10 +381,10 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-              labelText: 'Area in sq ft (optional)',
+              labelText: 'Area in sq ft',
               prefixIcon: const Icon(Icons.square_foot),
               border: const OutlineInputBorder(),
-              hintText: 'Auto-calculated if empty',
+              hintText: 'Built-up area',
               hintStyle: TextStyle(color: Colors.grey.shade400),
             ),
           ),
@@ -382,7 +432,18 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
             items: _states.map((String state) {
               return DropdownMenuItem<String>(value: state, child: Text(state));
             }).toList(),
-            onChanged: (val) => setState(() => _selectedState = val!),
+            onChanged: (val) {
+              setState(() {
+                _selectedState = val!;
+                final cities =
+                    _citiesByState[_selectedState] ?? const ['Gorakhpur'];
+                if (!cities.contains(_selectedCity)) {
+                  _selectedCity = cities.first;
+                }
+                _selectedZone = '';
+              });
+              _fetchZones();
+            },
           ),
           const SizedBox(height: 14),
 
@@ -397,11 +458,14 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
           ),
           const SizedBox(height: 10),
           Row(
-            children: _localRates.keys.map((t) {
+            children: _propertyTypes.map((t) {
               final sel = _propertyType == t;
               return Expanded(
                 child: GestureDetector(
-                  onTap: () => setState(() => _propertyType = t),
+                  onTap: () {
+                    setState(() => _propertyType = t);
+                    _fetchZones();
+                  },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -425,9 +489,12 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
           ),
           const SizedBox(height: 14),
 
-          // City category selector
+          // City selector — cities that actually have rates in the API
+          // (previously Metro/City/Town categories that exist nowhere in
+          // the rates table, so every calculation fell back to invented
+          // local rates).
           const Text(
-            'City Category',
+            'City',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -435,32 +502,59 @@ class _PropertyTaxPageState extends State<PropertyTaxPage> {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: ['Metro', 'City', 'Town'].map((c) {
-              final sel = _cityCategory == c;
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () => setState(() => _cityCategory = c),
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      color: sel ? AppTheme.primaryColor : Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      c,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: sel ? Colors.white : Colors.black54,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              );
+          DropdownButtonFormField<String>(
+            key: ValueKey(
+                'city-$_selectedState-${(_citiesByState[_selectedState] ?? const []).join()}'),
+            initialValue: _selectedCity,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 14,
+              ),
+            ),
+            items: (_citiesByState[_selectedState] ?? const ['Gorakhpur'])
+                .map((String city) {
+              return DropdownMenuItem<String>(value: city, child: Text(city));
             }).toList(),
+            onChanged: (val) {
+              setState(() {
+                _selectedCity = val!;
+                _selectedZone = '';
+              });
+              _fetchZones();
+            },
           ),
+          if (_zones.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            const Text(
+              'Zone',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              key: ValueKey('zone-${_zones.join()}'),
+              initialValue:
+                  _zones.contains(_selectedZone) ? _selectedZone : _zones.first,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+              ),
+              items: _zones.map((String zone) {
+                return DropdownMenuItem<String>(value: zone, child: Text(zone));
+              }).toList(),
+              onChanged: (val) => setState(() => _selectedZone = val!),
+            ),
+          ],
         ],
       ),
     );
