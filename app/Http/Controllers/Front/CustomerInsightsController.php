@@ -1045,6 +1045,234 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Document organizer: my locker documents grouped by type, with
+     * type/tag/status facets and search. Filters run in SQL; facet
+     * counts come from my full document set so they stay stable
+     * while filtering. Tags are edited via the existing locker
+     * endpoint (POST /user/document-locker/{id}/tags).
+     */
+    public function documentOrganizer()
+    {
+        $this->requireCustomerLogin();
+        $uid = (int) $_SESSION['user_id'];
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $tidParams = $tid > 1 ? [$tid] : [];
+
+        $typeFilter = mb_substr(trim((string) ($_GET['type'] ?? '')), 0, 80);
+        $statusFilter = mb_substr(trim((string) ($_GET['status'] ?? '')), 0, 40);
+        $tagFilter = mb_substr(trim((string) ($_GET['tag'] ?? '')), 0, 100);
+        $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 120);
+
+        $typeCounts = [];
+        $statusCounts = [];
+        $tagCounts = [];
+        $documents = [];
+
+        try {
+            $baseWhere = "user_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
+            $baseParams = array_merge([$uid], $tidParams);
+
+            foreach ($this->db->fetchAll(
+                "SELECT COALESCE(NULLIF(document_type, ''), 'other') AS k, COUNT(*) AS c
+                 FROM user_documents WHERE {$baseWhere} GROUP BY k ORDER BY c DESC",
+                $baseParams
+            ) ?: [] as $r) {
+                $typeCounts[(string) $r['k']] = (int) $r['c'];
+            }
+            foreach ($this->db->fetchAll(
+                "SELECT COALESCE(NULLIF(verification_status, ''), 'pending') AS k, COUNT(*) AS c
+                 FROM user_documents WHERE {$baseWhere} GROUP BY k ORDER BY c DESC",
+                $baseParams
+            ) ?: [] as $r) {
+                $statusCounts[(string) $r['k']] = (int) $r['c'];
+            }
+            foreach ($this->db->fetchAll(
+                "SELECT tags FROM user_documents WHERE {$baseWhere} AND tags IS NOT NULL AND tags <> '' LIMIT 500",
+                $baseParams
+            ) ?: [] as $r) {
+                foreach (explode(',', (string) ($r['tags'] ?? '')) as $t) {
+                    $t = trim($t);
+                    if ($t !== '') {
+                        $tagCounts[$t] = ($tagCounts[$t] ?? 0) + 1;
+                    }
+                }
+            }
+            arsort($tagCounts);
+
+            $where = $baseWhere;
+            $params = $baseParams;
+            if ($typeFilter !== '') {
+                $where .= " AND COALESCE(NULLIF(document_type, ''), 'other') = ?";
+                $params[] = $typeFilter;
+            }
+            if ($statusFilter !== '') {
+                $where .= " AND COALESCE(NULLIF(verification_status, ''), 'pending') = ?";
+                $params[] = $statusFilter;
+            }
+            if ($tagFilter !== '') {
+                $where .= " AND tags LIKE ?";
+                $params[] = '%' . $tagFilter . '%';
+            }
+            if ($q !== '') {
+                $where .= " AND document_name LIKE ?";
+                $params[] = '%' . $q . '%';
+            }
+            $documents = $this->db->fetchAll(
+                "SELECT id, document_type, document_name, tags, verification_status, created_at
+                 FROM user_documents WHERE {$where}
+                 ORDER BY COALESCE(NULLIF(document_type, ''), 'other') ASC, created_at DESC LIMIT 200",
+                $params
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('CustomerInsightsController::documentOrganizer failed: ' . $e->getMessage());
+        }
+
+        $grouped = [];
+        foreach ($documents as $d) {
+            $grouped[(string) ($d['document_type'] ?: 'other')][] = $d;
+        }
+
+        $this->render('user/calc/document_organizer', [
+            'page_title' => 'Document Organizer',
+            'grouped' => $grouped,
+            'type_counts' => $typeCounts,
+            'status_counts' => $statusCounts,
+            'tag_counts' => $tagCounts,
+            'filters' => ['type' => $typeFilter, 'status' => $statusFilter, 'tag' => $tagFilter, 'q' => $q],
+            'total' => (int) array_sum($typeCounts),
+        ]);
+    }
+
+    /**
+     * Customer health score: transparent weighted factors computed
+     * from my real records only. Every factor shows its numerator,
+     * denominator and weight on the page; factors with no data are
+     * excluded and the total is renormalized over the rest (labelled
+     * "based on N of 4 factors") rather than silently scoring zero.
+     * Weights are a display convention, printed on the page — they
+     * are not a credit decision.
+     */
+    public function customerHealthScore()
+    {
+        $this->requireCustomerLogin();
+        $uid = (int) $_SESSION['user_id'];
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        $ownBooking = "(pb.customer_id = ? OR pb.user_id = ?)";
+
+        $factors = [];
+
+        // 1. Payment regularity (weight 40): paid / due installments.
+        try {
+            $row = $this->db->fetchOne(
+                "SELECT COUNT(*) AS due_total,
+                        SUM(CASE WHEN s.status = 'paid' THEN 1 ELSE 0 END) AS due_paid
+                 FROM booking_payment_schedules s
+                 JOIN plot_bookings pb ON pb.id = s.booking_id
+                 WHERE s.tenant_id = ? AND {$ownBooking} AND s.due_date <= CURDATE() AND s.deleted_at IS NULL",
+                [$tid, $uid, $uid]
+            ) ?: [];
+            $due = (int) ($row['due_total'] ?? 0);
+            if ($due > 0) {
+                $paid = (int) ($row['due_paid'] ?? 0);
+                $factors[] = [
+                    'key' => 'payments', 'label' => 'Payment regularity',
+                    'detail' => $paid . ' of ' . $due . ' due installments paid on schedule',
+                    'percent' => (int) round($paid * 100 / $due), 'weight' => 40,
+                ];
+            }
+        } catch (\Throwable $e) {
+            error_log('customerHealthScore payments factor failed: ' . $e->getMessage());
+        }
+
+        // 2. Documents verified (weight 25).
+        try {
+            $row = $this->db->fetchOne(
+                "SELECT COUNT(*) AS total,
+                        SUM(CASE WHEN verification_status = 'verified' THEN 1 ELSE 0 END) AS verified
+                 FROM user_documents WHERE user_id = ? AND tenant_id = ?",
+                [$uid, $tid]
+            ) ?: [];
+            $total = (int) ($row['total'] ?? 0);
+            if ($total > 0) {
+                $verified = (int) ($row['verified'] ?? 0);
+                $factors[] = [
+                    'key' => 'documents', 'label' => 'Documents verified',
+                    'detail' => $verified . ' of ' . $total . ' locker documents verified by the desk',
+                    'percent' => (int) round($verified * 100 / $total), 'weight' => 25,
+                ];
+            }
+        } catch (\Throwable $e) {
+            error_log('customerHealthScore documents factor failed: ' . $e->getMessage());
+        }
+
+        // 3. Booking health (weight 20): bookings not cancelled/lost.
+        try {
+            $row = $this->db->fetchOne(
+                "SELECT COUNT(*) AS total,
+                        SUM(CASE WHEN status NOT IN ('cancelled', 'closed_lost') THEN 1 ELSE 0 END) AS active
+                 FROM plot_bookings WHERE tenant_id = ? AND (customer_id = ? OR user_id = ?)",
+                [$tid, $uid, $uid]
+            ) ?: [];
+            $total = (int) ($row['total'] ?? 0);
+            if ($total > 0) {
+                $active = (int) ($row['active'] ?? 0);
+                $factors[] = [
+                    'key' => 'bookings', 'label' => 'Booking health',
+                    'detail' => $active . ' of ' . $total . ' bookings active (not cancelled/lost)',
+                    'percent' => (int) round($active * 100 / $total), 'weight' => 20,
+                ];
+            }
+        } catch (\Throwable $e) {
+            error_log('customerHealthScore bookings factor failed: ' . $e->getMessage());
+        }
+
+        // 4. Support resolution (weight 15): tickets no longer open.
+        try {
+            $row = $this->db->fetchOne(
+                "SELECT COUNT(*) AS total,
+                        SUM(CASE WHEN status NOT IN ('open', 'pending', 'in_progress') THEN 1 ELSE 0 END) AS resolved
+                 FROM helpdesk_tickets WHERE user_id = ? AND tenant_id = ?",
+                [$uid, $tid]
+            ) ?: [];
+            $total = (int) ($row['total'] ?? 0);
+            if ($total > 0) {
+                $resolved = (int) ($row['resolved'] ?? 0);
+                $factors[] = [
+                    'key' => 'support', 'label' => 'Support resolution',
+                    'detail' => $resolved . ' of ' . $total . ' support tickets moved past open (closed/resolved/in-progress-done states)',
+                    'percent' => (int) round($resolved * 100 / $total), 'weight' => 15,
+                ];
+            }
+        } catch (\Throwable $e) {
+            error_log('customerHealthScore support factor failed: ' . $e->getMessage());
+        }
+
+        $weightSum = array_sum(array_column($factors, 'weight'));
+        $score = null;
+        if ($weightSum > 0) {
+            $weighted = 0;
+            foreach ($factors as $f) {
+                $weighted += $f['percent'] * $f['weight'];
+            }
+            $score = (int) round($weighted / $weightSum);
+        }
+
+        $this->render('user/calc/customer_health_score', [
+            'page_title' => 'My Health Score',
+            'factors' => $factors,
+            'score' => $score,
+            'factors_used' => count($factors),
+        ]);
+    }
+
+    /**
      * Create an expiring share link for one of my documents (backlog #5).
      * The raw token is shown to the owner exactly once (flash); only its
      * SHA-256 hash is stored. Anyone with the link can download until

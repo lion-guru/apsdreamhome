@@ -11,7 +11,13 @@ $typeLabels = [
 ];
 ?>
 <div class="container-fluid px-4 py-4">
-    <h4 class="mb-1">My Document Locker</h4>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+        <h4 class="mb-0">My Document Locker</h4>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/user/document-organizer"><i class="fas fa-folder-open me-1"></i>Organizer</a>
+            <a class="btn btn-outline-secondary btn-sm" href="<?= BASE_URL ?>/user/customer-health-score"><i class="fas fa-heart-pulse me-1"></i>Health Score</a>
+        </div>
+    </div>
     <p class="text-muted">Upload your KYC and property documents for desk verification (JPG, PNG, WebP or PDF up to 5 MB). Files are private to your account other than authorised desk verification and share links you create yourself; verification status updates here.</p>
 
     <?php if ($flashSuccess): ?>

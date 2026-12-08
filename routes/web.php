@@ -1007,6 +1007,7 @@ $router->post('/admin/complaints/{id}/status', 'App\\Http\\Controllers\\Admin\\S
 $router->get('/admin/customer-documents', 'App\\Http\\Controllers\\Admin\\DocumentController@userDocuments');
 $router->get('/admin/document-sharing', 'App\\Http\\Controllers\\Admin\\DocumentController@shareLinks');
 $router->post('/admin/document-sharing/{id}/revoke', 'App\\Http\\Controllers\\Admin\\DocumentController@revokeShareLink');
+$router->get('/admin/document-organizer', 'App\\Http\\Controllers\\Admin\\DocumentController@documentOrganizer');
 $router->get('/admin/document-versions', function () { header('Location: ' . BASE_URL . '/admin/rag', true, 301); exit; });
 $router->get('/admin/lead-sla-tracker', 'App\\Http\\Controllers\\Admin\\SLAController@dashboard');
 $router->get('/admin/ai-dynamic-pricing', 'Admin\\PricingPreviewController@index');
@@ -1111,6 +1112,8 @@ $router->get('/channel-partner/dashboard', 'Front\\ChannelPartnerController@dash
 $router->get('/channel-partner/leads', 'Front\\ChannelPartnerController@leads');
 $router->post('/channel-partner/submit-lead', 'Front\\ChannelPartnerController@submitLead');
 $router->get('/user/document-locker', 'Front\\CustomerInsightsController@documentLocker');
+$router->get('/user/document-organizer', 'Front\\CustomerInsightsController@documentOrganizer');
+$router->get('/user/customer-health-score', 'Front\\CustomerInsightsController@customerHealthScore');
 $router->post('/user/document-locker/upload', 'Front\\CustomerInsightsController@uploadDocument');
 $router->get('/user/document-locker/download/{id}', 'Front\\CustomerInsightsController@downloadDocument');
 $router->post('/user/document-locker/delete/{id}', 'Front\\CustomerInsightsController@deleteDocument');

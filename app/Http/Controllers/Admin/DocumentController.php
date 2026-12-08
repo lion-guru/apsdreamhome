@@ -583,6 +583,83 @@ class DocumentController extends AdminController
         ]);
     }
 
+    /**
+     * Document organizer (office side): every customer locker
+     * document in the tenant, grouped by type, with owner/type/
+     * status filters and search. Read-only; customers manage their
+     * own documents in their locker.
+     */
+    public function documentOrganizer()
+    {
+        $this->requireAdmin();
+        $tid = (int) $this->tenantId();
+        $tidSql = $tid > 1 ? ' AND ud.tenant_id = ?' : '';
+
+        $typeFilter = mb_substr(trim((string) ($_GET['type'] ?? '')), 0, 80);
+        $statusFilter = mb_substr(trim((string) ($_GET['status'] ?? '')), 0, 40);
+        $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 120);
+
+        $records = [];
+        $typeCounts = [];
+        $statusCounts = [];
+        try {
+            $db = $this->getDb();
+            $facetParams = $tid > 1 ? [$tid] : [];
+            $stmt = $db->prepare("SELECT COALESCE(NULLIF(document_type, ''), 'other') AS k, COUNT(*) AS c FROM user_documents WHERE 1=1{$tidSql} GROUP BY k ORDER BY c DESC");
+            $stmt->execute($facetParams);
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $r) {
+                $typeCounts[(string) $r['k']] = (int) $r['c'];
+            }
+            $stmt = $db->prepare("SELECT COALESCE(NULLIF(verification_status, ''), 'pending') AS k, COUNT(*) AS c FROM user_documents WHERE 1=1{$tidSql} GROUP BY k ORDER BY c DESC");
+            $stmt->execute($facetParams);
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $r) {
+                $statusCounts[(string) $r['k']] = (int) $r['c'];
+            }
+
+            $where = "1=1{$tidSql}";
+            $params = $facetParams;
+            if ($typeFilter !== '') {
+                $where .= " AND COALESCE(NULLIF(ud.document_type, ''), 'other') = ?";
+                $params[] = $typeFilter;
+            }
+            if ($statusFilter !== '') {
+                $where .= " AND COALESCE(NULLIF(ud.verification_status, ''), 'pending') = ?";
+                $params[] = $statusFilter;
+            }
+            if ($q !== '') {
+                $where .= " AND (ud.document_name LIKE ? OR u.name LIKE ?)";
+                $params[] = '%' . $q . '%';
+                $params[] = '%' . $q . '%';
+            }
+            $stmt = $db->prepare(
+                "SELECT ud.id, ud.document_type, ud.document_name, ud.tags, ud.verification_status, ud.created_at,
+                        u.name AS owner_name
+                 FROM user_documents ud
+                 LEFT JOIN users u ON u.id = ud.user_id
+                 WHERE {$where}
+                 ORDER BY COALESCE(NULLIF(ud.document_type, ''), 'other') ASC, ud.created_at DESC LIMIT 200"
+            );
+            $stmt->execute($params);
+            $records = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('DocumentController::documentOrganizer failed: ' . $e->getMessage());
+        }
+
+        $grouped = [];
+        foreach ($records as $r) {
+            $grouped[(string) ($r['document_type'] ?: 'other')][] = $r;
+        }
+
+        $this->render('admin/documents/organizer', [
+            'page_title' => 'Document Organizer',
+            'grouped' => $grouped,
+            'type_counts' => $typeCounts,
+            'status_counts' => $statusCounts,
+            'filters' => ['type' => $typeFilter, 'status' => $statusFilter, 'q' => $q],
+            'total' => (int) array_sum($typeCounts),
+        ]);
+    }
+
     public function revokeShareLink($id)
     {
         $this->requireAdmin();
