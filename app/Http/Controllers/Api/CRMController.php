@@ -414,8 +414,10 @@ class CRMController extends BaseController
             $tenantParams
         );
 
+        // Labelled "active colonies" in the app — count must match the
+        // colonies list (is_active = 1), not every non-deleted row.
         $stats['total_colonies'] = $count(
-            "SELECT COUNT(*) AS c FROM colonies WHERE deleted_at IS NULL" . $tenantWhere,
+            "SELECT COUNT(*) AS c FROM colonies WHERE is_active = 1 AND deleted_at IS NULL" . $tenantWhere,
             $tenantParams
         );
 
