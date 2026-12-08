@@ -1160,3 +1160,54 @@ Also required on the server: the repo cloned at `PROD_DEPLOY_PATH`, `deploy-to-p
 ---
 
 **Happy deploying!** Questions? Open an issue on GitHub or ping the DevOps channel.
+
+---
+
+## Appendix E: PC (XAMPP/local) se production server par kya badlega — OCR sahit
+
+Yeh section owner ke liye hai: abhi sab is PC par (Windows + XAMPP) chal raha hai.
+Domain/hosting par le jaane par code **waisa hi chalega** — sirf neeche wali cheezein
+server-par settings hain, code me koi badlav nahi chahiye hoga.
+
+### E.1 Jo cheezein server par set karni hongi (ek baar)
+
+1. **Code**: poora repo server par jayega (git clone ya zip upload), `vendor/` ke saath.
+2. **`.env`**: database host/name/user/password, `APP_ENV=production`, `BASE_URL=https://<your-domain>`.
+   - ⚠️ `test_login` bypass sirf development/testing me chalta hai — production me band ho jata hai (suraksha ke liye). Asli admin login credentials use honge.
+3. **Database**: MySQL/MariaDB dump import hoga. Local par jo migrations/scripts chalayi gayi hain
+   (sab `scripts/migrate_*.php`, idempotent hain) — server par bhi ek-ek baar chala sakte ho, koi
+   double-apply ka darr nahi.
+4. **HTTPS + domain**: certificate lagana hoga; `public/.well-known/assetlinks.json` me
+   Play Console wala SHA-256 dalna hoga (mobile app links ke liye) — yeh owner action hai.
+5. **Scheduler**: PC par Windows Task Scheduler hai; Linux server par wahi kaam crontab karega:
+   `15 2 * * * php /path/to/scripts/run_all_crons.php` (roz raat). Master runner hi 54 tasks chalata hai.
+
+### E.2 OCR (Tesseract) server par kaise aayega
+
+- **Website tesseract ke bina bhi poori chalegi.** OCR ek optional feature hai; engine na ho to
+  OCR desk seedha-saaf "engine not installed" dikhayega aur document processing honest-fail hogi —
+  koi nakli data nahi banega, baaki website bilkul normal chalegi.
+- **Linux server (Ubuntu/Debian) par** — ek command:
+  ```bash
+  sudo apt update && sudo apt install -y tesseract-ocr tesseract-ocr-hin poppler-utils
+  ```
+  (`poppler-utils` PDF pages ko image me badalne ke liye — PDF OCR ke liye zaroori hoga;
+  abhi code images padhta hai, PDF ke liye yeh renderer layer baad me judegi.)
+  Phir Apache/PHP ko binary mil jaye — PATH me hoga to code khud dhoondh lega
+  (`where`/`command -v`), ya env me set kar dein: `OCR_TESSERACT_BIN=/usr/bin/tesseract`.
+  Apache restart ke baad OCR desk par banner "tesseract active" dikhega.
+- **Windows server par**: is PC par jo kiya — `winget install -e --id UB-Mannheim.TesseractOCR`
+  (ya installer), phir `OCR_TESSERACT_BIN=C:\Program Files\Tesseract-OCR\tesseract.exe` set karke Apache restart.
+- **Shared hosting par** (jahan shell/binary install nahi hota): tesseract nahi chal payega —
+  wahan do raaste hain: (a) OCR feature band rakho (website baki sab normal), ya
+  (b) cloud vision API lagao (per-page chhota cost + API keys). Yeh faisla hosting lete waqt lena hoga.
+
+### E.3 Short me
+
+| Cheez | PC par (abhi) | Domain/server par |
+|---|---|---|
+| Code | XAMPP `htdocs` | Waisa hi, bas `.env` badlega |
+| Database | Local MariaDB | Server MySQL/MariaDB, dump import |
+| OCR binary | Installed (winget, proven) | `apt install tesseract-ocr` (Linux) — 1 command; na ho to feature honest-off |
+| Cron/Task Scheduler | Windows Task Scheduler | Linux crontab (ek line) |
+| HTTPS | — | Certificate + assetlinks SHA-256 (owner) |
