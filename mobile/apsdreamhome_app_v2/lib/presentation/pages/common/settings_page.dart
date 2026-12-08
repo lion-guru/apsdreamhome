@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
@@ -486,10 +487,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   color: AppTheme.primaryColor,
                 ),
                 title: const Text('Help & Support'),
-                subtitle: const Text('Contact us at +91 92771 21112'),
+                subtitle: const Text('Contact us at +91 ${AppConstants.supportPhone}'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
-                  final uri = Uri.parse('tel:+919277121112');
+                  final uri = Uri.parse('tel:+91${AppConstants.supportPhone}');
                   if (await canLaunchUrl(uri)) {
                     await launchUrl(uri);
                   }

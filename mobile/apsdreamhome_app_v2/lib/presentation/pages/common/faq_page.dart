@@ -27,12 +27,12 @@ class _FaqPageState extends State<FaqPage> {
       {
         'question': 'Which cities do you operate in?',
         'answer':
-            'We currently operate in Uttar Pradesh (Gorakhpur, Lucknow, Varanasi, Kushinagar), Bihar, and Bengal. We are expanding to more cities soon.',
+            'Our colonies are currently in the Gorakhpur region of Uttar Pradesh. Please ask our team about upcoming locations.',
       },
       {
         'question': 'How can I contact customer support?',
         'answer':
-            'You can reach us at +91 92771 21112 or email support@apsdreamhome.com. Our support team is available Monday to Saturday, 9 AM to 7 PM.',
+            'You can reach us at +91 70074 44842 or email support@apsdreamhome.com. Our support team is available Monday to Saturday, 9 AM to 7 PM.',
       },
       {
         'question': 'Do you offer site visits?',
@@ -44,7 +44,7 @@ class _FaqPageState extends State<FaqPage> {
       {
         'question': 'How do I book a plot?',
         'answer':
-            'Select a plot, pay a token amount (starting from ₹25,000), and our team will guide you through the agreement, payment plan, and registration process.',
+            'Select a plot, pay the token amount specified for that plot, and our team will guide you through the agreement, payment plan, and registration process.',
       },
       {
         'question': 'What payment methods are accepted?',
@@ -54,12 +54,12 @@ class _FaqPageState extends State<FaqPage> {
       {
         'question': 'Can I pay in installments (EMI)?',
         'answer':
-            'Yes, we offer flexible EMI plans ranging from 6 to 60 months. Interest rates start from 8.5% p.a. through our partner banks. You can also choose our in-house payment plans.',
+            'Installment plans are available through our partner banks and in-house schedules. Tenure and rates depend on eligibility and are confirmed in writing before booking.',
       },
       {
         'question': 'Is there a refund policy?',
         'answer':
-            'Token amounts are refundable within 7 days of payment. After agreement signing, refunds are processed as per the cancellation policy mentioned in your agreement, minus applicable charges.',
+            'Refund terms are specified in your booking agreement and cancellation policy, which our team will share before you pay any token amount.',
       },
     ],
     'Legal & Documentation': [
@@ -93,12 +93,12 @@ class _FaqPageState extends State<FaqPage> {
       {
         'question': 'Can I visit the property before buying?',
         'answer':
-            'Absolutely. We encourage all buyers to visit the property before making a decision. Schedule a free site visit through the app or contact our sales team at +91 92771 21112.',
+            'Absolutely. We encourage all buyers to visit the property before making a decision. Schedule a free site visit through the app or contact our sales team at +91 70074 44842.',
       },
       {
         'question': 'What is the typical possession timeline?',
         'answer':
-            'Ready-to-move plots are available for immediate possession. For under-construction projects, possession is typically within 12-36 months from the date of booking as per the agreement.',
+            'Ready-to-move plots are available for immediate possession. For under-construction projects, the possession timeline is as specified in your agreement for that project.',
       },
     ],
     'Account & App': [
@@ -115,7 +115,7 @@ class _FaqPageState extends State<FaqPage> {
       {
         'question': 'How do I enable two-factor authentication?',
         'answer':
-            'Go to Profile > Security > Two-Factor Authentication and tap Enable. You will need an authenticator app like Google Authenticator. Scan the QR code and enter the verification code to complete setup.',
+            'Two-factor authentication can be enabled from the web portal (My Account > Two-Factor Authentication) using an authenticator app. Mobile app login does not support 2FA setup yet.',
       },
       {
         'question': 'How do I update my profile information?',

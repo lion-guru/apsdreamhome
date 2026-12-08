@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/cache_service.dart';
 import '../../../core/services/voice_search_service.dart';
@@ -593,7 +594,7 @@ class _RentPageState extends State<RentPage> {
                           final area = item['area_sqft'] != null ? '${item['area_sqft']} sqft' : 'Standard Area';
                           final bhkStr = (int.tryParse('${item['bedrooms']}') ?? 0) > 0 ? '${item['bedrooms']} BHK' : 'Commercial';
                           final furnishedStr = (item['furnished']?.toString() ?? 'unfurnished').toUpperCase();
-                          final phone = (item['owner_phone']?.toString() ?? '9277121112');
+                          final phone = (item['owner_phone']?.toString() ?? AppConstants.supportPhone);
                           final waLink = (item['whatsapp_link']?.toString() ?? 'https://wa.me/91$phone');
 
                           return Card(

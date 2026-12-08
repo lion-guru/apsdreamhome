@@ -8,6 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../core/utils/logger.dart';
 
 /// Receipt Generation Service
@@ -15,11 +16,11 @@ import '../../core/utils/logger.dart';
 class ReceiptService {
   // Company Details
   static const String _companyName = 'APS Dream Home';
-  static const String _companyAddress =
-      '123, ABC Tower, Gorakhpur, UP - 273001';
-  static const String _companyPhone = '+91 92771 21112';
+  // No invented street address/GSTIN: only verified company facts.
+  static const String _companyAddress = 'Gorakhpur, Uttar Pradesh';
+  static const String _companyPhone = '+91 ${AppConstants.supportPhone}';
   static const String _companyEmail = 'info@apsdreamhome.com';
-  static const String _companyGST = '09AABCU9603R1ZX';
+  static const String _companyGST = '';
 
   // ==================== EMI RECEIPT ====================
 
@@ -592,8 +593,9 @@ class ReceiptService {
                   style: const pw.TextStyle(fontSize: 10)),
               pw.Text('Email: $_companyEmail',
                   style: const pw.TextStyle(fontSize: 10)),
-              pw.Text('GSTIN: $_companyGST',
-                  style: const pw.TextStyle(fontSize: 10)),
+              if (_companyGST.isNotEmpty)
+                pw.Text('GSTIN: $_companyGST',
+                    style: const pw.TextStyle(fontSize: 10)),
             ],
           ),
         ],
