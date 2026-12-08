@@ -9,9 +9,9 @@ if (php_sapi_name() !== 'cli') { http_response_code(403); exit('CLI only'); }
  *
  *   Facebook : https://www.facebook.com/AbhaySinghSuryawansi/ (748 followers, "APS Dream Homes | Gorakhpur")
  *   Instagram: https://www.instagram.com/apsdreamhomes/       (343 followers, @apsdreamhomes)
- *   YouTube  : no own channel found — the @apsdreamhome handle 404s and the
- *              "abs dream home" channel belongs to a different company
- *              (ABS Dream Home & Height, Prayagraj); deliberately left unset.
+ *   YouTube  : https://www.youtube.com/@apsdreamhomes         (verified channel; the similar
+ *              "abs dream home" channel is a different company in Prayagraj)
+ *   WhatsApp : company number 917007444842 (footer chat icon via contact_whatsapp)
  *
  * Idempotent. Also clears a previously-seeded dead YouTube URL
  * (youtube.com/@apsdreamhome returned 404 when verified).
@@ -28,6 +28,7 @@ $settings = $svc->getSection('settings');
 $verified = [
     'social_facebook' => 'https://www.facebook.com/AbhaySinghSuryawansi/',
     'social_instagram' => 'https://www.instagram.com/apsdreamhomes/',
+    'contact_whatsapp' => '917007444842',
 ];
 
 foreach ($verified as $key => $url) {
@@ -48,8 +49,22 @@ foreach ($verified as $key => $url) {
     echo "SET $key\n";
 }
 
-// Clear the dead YouTube handle (404 verified 2026-12-08) in both stores.
-$db->execute("UPDATE site_settings SET setting_value = '', `value` = '', updated_at = NOW() WHERE setting_key = 'social_youtube'");
-$db->execute("UPDATE site_content SET content_value = '' WHERE section = 'settings' AND content_key = 'social_youtube'");
-echo "CLEARED social_youtube (dead @apsdreamhome handle)\n";
+// YouTube: set the verified plural handle when unset or pointing at the
+// dead singular @apsdreamhome (404 verified 2026-12-08).
+$currentYt = trim((string) ($settings['social_youtube'] ?? ''));
+if ($currentYt === '' || str_contains($currentYt, '@apsdreamhome') && !str_contains($currentYt, '@apsdreamhomes')) {
+    $ytUrl = 'https://www.youtube.com/@apsdreamhomes';
+    $existing = $db->fetchOne("SELECT id FROM site_settings WHERE setting_key = 'social_youtube'");
+    if ($existing) {
+        $db->execute("UPDATE site_settings SET setting_value = ?, `value` = ?, updated_at = NOW() WHERE setting_key = 'social_youtube'", [$ytUrl, $ytUrl]);
+    } else {
+        $db->execute("INSERT INTO site_settings (setting_key, setting_value, `value`, category, created_at, updated_at) VALUES ('social_youtube', ?, ?, 'appearance', NOW(), NOW())", [$ytUrl, $ytUrl]);
+    }
+    if (!$svc->update('settings', 'social_youtube', $ytUrl)) {
+        $svc->create(['section' => 'settings', 'content_key' => 'social_youtube', 'content_value' => $ytUrl, 'content_type' => 'text', 'content_group' => 'appearance', 'sort_order' => 0, 'is_active' => 1]);
+    }
+    echo "SET social_youtube (verified channel)\n";
+} else {
+    echo "SKIP social_youtube already set\n";
+}
 echo "social seed ready\n";
