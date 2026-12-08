@@ -3,113 +3,78 @@
 namespace App\Http\Controllers\Admin;
 
 /**
- * MarketingRoiController — marketing spend register + per-source ROI (v1).
+ * MarketingRoiController — marketing spend register + period ROI (backlog #22).
  *
- * ROI matching rule (disclosed in the UI): a lead counts for a spend
- * source when leads.source exactly equals the entry's source_name
- * (string match). Converted leads are those with status 'closed_won'
- * or 'converted'. Deleted leads (deleted_at IS NOT NULL) are excluded.
+ * Spend is recorded manually per month/source (marketing_spend_entries).
+ * Cost-per-lead is a PERIOD correlation (that month's spend ÷ that month's
+ * leads created) — explicitly NOT causal per-campaign attribution, since
+ * leads carry no spend-source link. Campaign-level open/click performance
+ * lives on the Campaign Optimizer page.
  */
 class MarketingRoiController extends AdminController
 {
     public function index()
     {
         $this->requireAdmin();
-
         $tid = (int) $this->tenantId();
-        $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
-        $tidParams = $tid > 1 ? [$tid] : [];
+        $scoped = $tid > 1;
 
-        $totalSpend = 0.0;
-        $entryCount = 0;
+        $monthly = [];
         $bySource = [];
-        $monthlySpend = [];
-
+        $recent = [];
+        $totalSpend = 0.0;
         try {
-            $row = $this->db->fetchOne(
-                "SELECT COALESCE(SUM(spend_amount), 0) AS total_spend, COUNT(*) AS entry_count
-                 FROM marketing_spend_entries WHERE 1=1{$tidSql}",
-                $tidParams
+            $spendFilter = $scoped ? ' AND tenant_id = ?' : '';
+            $leadFilter = $scoped ? ' AND tenant_id = ?' : '';
+            $monthly = $this->db->fetchAll(
+                "SELECT s.spend_month,
+                        COALESCE(SUM(s.spend_amount), 0) AS spend,
+                        (SELECT COUNT(*) FROM leads l
+                         WHERE DATE_FORMAT(l.created_at, '%Y-%m') = s.spend_month
+                           AND l.deleted_at IS NULL{$leadFilter}) AS leads_created
+                 FROM marketing_spend_entries s
+                 WHERE 1=1{$spendFilter}
+                 GROUP BY s.spend_month
+                 ORDER BY s.spend_month DESC
+                 LIMIT 12",
+                array_merge($scoped ? [$tid] : [], $scoped ? [$tid] : [])
             ) ?: [];
-            $totalSpend = (float) ($row['total_spend'] ?? 0);
-            $entryCount = (int) ($row['entry_count'] ?? 0);
-        } catch (\Throwable $e) {
-            error_log('MarketingRoiController::index total: ' . $e->getMessage());
-        }
+            foreach ($monthly as &$row) {
+                $spend = (float) ($row['spend'] ?? 0);
+                $leads = (int) ($row['leads_created'] ?? 0);
+                $totalSpend += $spend;
+                $row['cost_per_lead'] = $leads > 0 ? round($spend / $leads, 2) : null;
+            }
+            unset($row);
 
-        try {
             $bySource = $this->db->fetchAll(
-                "SELECT source_name, COUNT(*) AS entries_count,
-                        COALESCE(SUM(spend_amount), 0) AS spend_sum
-                 FROM marketing_spend_entries WHERE 1=1{$tidSql}
+                "SELECT source_name, COALESCE(SUM(spend_amount), 0) AS spend, COUNT(*) AS entries
+                 FROM marketing_spend_entries
+                 WHERE 1=1{$spendFilter}
                  GROUP BY source_name
-                 ORDER BY spend_sum DESC, source_name ASC",
-                $tidParams
+                 ORDER BY spend DESC
+                 LIMIT 15",
+                $scoped ? [$tid] : []
+            ) ?: [];
+
+            $recent = $this->db->fetchAll(
+                "SELECT id, source_name, campaign_name, spend_month, spend_amount, notes, created_at
+                 FROM marketing_spend_entries
+                 WHERE 1=1{$spendFilter}
+                 ORDER BY id DESC
+                 LIMIT 25",
+                $scoped ? [$tid] : []
             ) ?: [];
         } catch (\Throwable $e) {
-            error_log('MarketingRoiController::index bySource: ' . $e->getMessage());
+            error_log('MarketingRoiController::index: ' . $e->getMessage());
         }
 
-        try {
-            $monthlySpend = $this->db->fetchAll(
-                "SELECT spend_month, COUNT(*) AS entries_count,
-                        COALESCE(SUM(spend_amount), 0) AS spend_sum
-                 FROM marketing_spend_entries WHERE 1=1{$tidSql}
-                 GROUP BY spend_month
-                 ORDER BY spend_month ASC",
-                $tidParams
-            ) ?: [];
-        } catch (\Throwable $e) {
-            error_log('MarketingRoiController::index monthly: ' . $e->getMessage());
-        }
-
-        $roiRows = [];
-        foreach ($bySource as $r) {
-            $source = (string) ($r['source_name'] ?? '');
-            if ($source === '') {
-                continue;
-            }
-            $spend = (float) ($r['spend_sum'] ?? 0);
-
-            $leadsCount = 0;
-            $convertedCount = 0;
-            try {
-                $leadsCount = (int) ($this->db->fetchOne(
-                    "SELECT COUNT(*) AS c FROM leads
-                     WHERE source = ? AND deleted_at IS NULL{$tidSql}",
-                    array_merge([$source], $tidParams)
-                )['c'] ?? 0);
-            } catch (\Throwable $e) {
-                error_log('MarketingRoiController::index leads: ' . $e->getMessage());
-            }
-            try {
-                $convertedCount = (int) ($this->db->fetchOne(
-                    "SELECT COUNT(*) AS c FROM leads
-                     WHERE source = ? AND status IN ('closed_won', 'converted') AND deleted_at IS NULL{$tidSql}",
-                    array_merge([$source], $tidParams)
-                )['c'] ?? 0);
-            } catch (\Throwable $e) {
-                error_log('MarketingRoiController::index converted: ' . $e->getMessage());
-            }
-
-            $roiRows[] = [
-                'source_name' => $source,
-                'entries_count' => (int) ($r['entries_count'] ?? 0),
-                'spend_sum' => $spend,
-                'leads_count' => $leadsCount,
-                'converted_count' => $convertedCount,
-                'cpl' => $leadsCount > 0 ? $spend / $leadsCount : null,
-                'conversion_pct' => $leadsCount > 0 ? ($convertedCount / $leadsCount) * 100 : null,
-            ];
-        }
-
-        return $this->render('admin/marketing/roi', [
-            'page_title' => 'Marketing Spend & ROI',
-            'total_spend' => $totalSpend,
-            'entry_count' => $entryCount,
+        return $this->render('admin/marketing_roi/index', [
+            'page_title' => 'Marketing ROI',
+            'monthly' => $monthly,
             'by_source' => $bySource,
-            'monthly_spend' => $monthlySpend,
-            'roi_rows' => $roiRows,
+            'recent' => $recent,
+            'total_spend' => round($totalSpend, 2),
         ]);
     }
 
@@ -118,50 +83,35 @@ class MarketingRoiController extends AdminController
         $this->requireAdmin();
         $this->validateCsrfOrFail();
 
-        $sourceName = trim((string) ($_POST['source_name'] ?? ''));
-        $campaignName = trim((string) ($_POST['campaign_name'] ?? ''));
-        $spendMonth = trim((string) ($_POST['spend_month'] ?? ''));
-        $spendAmountRaw = trim((string) ($_POST['spend_amount'] ?? ''));
-        $notes = trim((string) ($_POST['notes'] ?? ''));
+        $source = mb_substr(trim((string) ($_POST['source_name'] ?? '')), 0, 120);
+        $campaign = mb_substr(trim((string) ($_POST['campaign_name'] ?? '')), 0, 255);
+        $month = trim((string) ($_POST['spend_month'] ?? ''));
+        $amountRaw = trim((string) ($_POST['spend_amount'] ?? ''));
+        $amount = is_numeric($amountRaw) ? (float) $amountRaw : -1.0;
+        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 500);
 
-        if ($sourceName === '') {
-            $this->setFlash('error', 'Source name is required.');
-            $this->redirect('/admin/marketing/roi');
+        $monthOk = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) === 1;
+        if ($source === '' || !$monthOk || $amount < 0 || !is_finite($amount)) {
+            $this->setFlash('error', 'Source, a valid YYYY-MM month and a non-negative amount are required.');
+            $this->redirect('/admin/marketing-roi');
             return;
         }
-
-        if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $spendMonth)) {
-            $this->setFlash('error', 'Spend month must be in YYYY-MM format.');
-            $this->redirect('/admin/marketing/roi');
-            return;
-        }
-
-        if (!is_numeric($spendAmountRaw) || (float) $spendAmountRaw <= 0) {
-            $this->setFlash('error', 'Spend amount must be greater than 0.');
-            $this->redirect('/admin/marketing/roi');
-            return;
-        }
-
-        $createdBy = (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
 
         try {
             $this->db->insert('marketing_spend_entries', [
                 'tenant_id' => (int) $this->tenantId(),
-                'source_name' => mb_substr($sourceName, 0, 120),
-                'campaign_name' => $campaignName !== '' ? mb_substr($campaignName, 0, 255) : null,
-                'spend_month' => $spendMonth,
-                'spend_amount' => round((float) $spendAmountRaw, 2),
-                'notes' => $notes !== '' ? mb_substr($notes, 0, 500) : null,
-                'created_by' => $createdBy > 0 ? $createdBy : null,
+                'source_name' => $source,
+                'campaign_name' => $campaign !== '' ? $campaign : null,
+                'spend_month' => $month,
+                'spend_amount' => round($amount, 2),
+                'notes' => $notes !== '' ? $notes : null,
+                'created_by' => (int) ($_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0),
             ]);
+            $this->setFlash('success', 'Spend entry recorded.');
         } catch (\Throwable $e) {
             error_log('MarketingRoiController::store: ' . $e->getMessage());
-            $this->setFlash('error', 'Could not save the spend entry. Please try again.');
-            $this->redirect('/admin/marketing/roi');
-            return;
+            $this->setFlash('error', 'Could not save the spend entry. Please retry.');
         }
-
-        $this->setFlash('success', 'Marketing spend entry recorded.');
-        $this->redirect('/admin/marketing/roi');
+        $this->redirect('/admin/marketing-roi');
     }
 }

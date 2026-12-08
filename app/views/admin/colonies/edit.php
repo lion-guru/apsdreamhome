@@ -147,6 +147,11 @@ $districts = $districts ?? [];
                         <input aria-label="Longitude" name="longitude" type="number" step="0.00000001" class="form-control" value="<?php echo htmlspecialchars($colony['longitude'] ?? ''); ?>" placeholder="83.3732">
                     </div>
                 </div>
+                <div class="mb-3">
+                    <label class="form-label">RERA Number</label>
+                    <input aria-label="RERA number" name="rera_number" type="text" maxlength="50" class="form-control" value="<?php echo htmlspecialchars($colony['rera_number'] ?? ''); ?>" placeholder="Leave blank until legal desk supplies the real number">
+                    <small class="text-muted">Only enter the real registered number from the legal desk NOC — never placeholder text.</small>
+                </div>
                 <?php include __DIR__ . '/../../partials/location_picker.php'; ?>
                 <div class="mb-3">
                     <label class="form-label">Google Maps Link</label>

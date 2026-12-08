@@ -54,6 +54,7 @@ const MIGRATION_ALLOWLIST = [
     'migrate_legal_enquiries.php',
     'migrate_loan_applications.php',
     'migrate_market_intel.php',
+    'migrate_marketing_spend.php',
     'migrate_material_price_history.php',
     'migrate_media_bookings.php',
     'migrate_moving_requests.php',

@@ -237,6 +237,13 @@ class ColonyController extends AdminController
     /**
      * Store — POST /admin/colonies/store. Only real `colonies` columns.
      */
+    /** Empty/non-numeric lat/lng -> NULL (DECIMAL columns reject ''). */
+    private static function nullableDecimal($value): ?float
+    {
+        $raw = trim((string) ($value ?? ''));
+        return ($raw === '' || !is_numeric($raw)) ? null : (float) $raw;
+    }
+
     public function store()
     {
         $this->requireAdmin();
@@ -309,10 +316,21 @@ class ColonyController extends AdminController
                 (float)($_POST['min_price_per_sqft'] ?? 0),
                 trim($_POST['phase'] ?? 'Phase 1'),
                 (int)($_POST['block_count'] ?? 1),
-                trim($_POST['latitude'] ?? ''),
-                trim($_POST['longitude'] ?? ''),
+                self::nullableDecimal($_POST['latitude'] ?? null),
+                self::nullableDecimal($_POST['longitude'] ?? null),
                 $this->tenantId(),
             ]);
+
+            // RERA number (legal desk supplies real numbers only; empty = NULL,
+            // never store placeholder text — public views suppress placeholders).
+            $reraNumber = mb_substr(trim((string) ($_POST['rera_number'] ?? '')), 0, 50);
+            if ($reraNumber !== '') {
+                $newId = (int) $this->db->lastInsertId();
+                if ($newId > 0) {
+                    $this->db->prepare("UPDATE colonies SET rera_number = ? WHERE id = ?")
+                        ->execute([$reraNumber, $newId]);
+                }
+            }
 
             $this->bustColonyCaches();
 
@@ -431,11 +449,15 @@ class ColonyController extends AdminController
                 (float)($_POST['min_price_per_sqft'] ?? 0),
                 trim($_POST['phase'] ?? 'Phase 1'),
                 (int)($_POST['block_count'] ?? 1),
-                trim($_POST['latitude'] ?? ''),
-                trim($_POST['longitude'] ?? ''),
+                self::nullableDecimal($_POST['latitude'] ?? null),
+                self::nullableDecimal($_POST['longitude'] ?? null),
                 $id,
                 $this->tenantId(),
             ]);
+
+            $reraNumber = mb_substr(trim((string) ($_POST['rera_number'] ?? '')), 0, 50);
+            $this->db->prepare("UPDATE colonies SET rera_number = ? WHERE id = ? AND tenant_id = ?")
+                ->execute([$reraNumber !== '' ? $reraNumber : null, $id, $this->tenantId()]);
 
             $this->bustColonyCaches();
 

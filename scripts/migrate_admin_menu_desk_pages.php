@@ -41,6 +41,7 @@ if ($marketingTemplate) {
 $analyticsTemplate = $db->fetchOne("SELECT id, permission_key, section FROM admin_menu_items WHERE url LIKE '%analytics%' ORDER BY id ASC LIMIT 1") ?: null;
 if ($analyticsTemplate) {
     $newItems[] = ['Analytics', '/admin/analytics-v2', (string) $analyticsTemplate['section'], (string) $analyticsTemplate['permission_key'], 'fas fa-chart-pie', 12, (int) $analyticsTemplate['id']];
+    $newItems[] = ['Marketing ROI', '/admin/marketing-roi', (string) $analyticsTemplate['section'], (string) $analyticsTemplate['permission_key'], 'fas fa-coins', 13, (int) $analyticsTemplate['id']];
 }
 
 foreach ($newItems as [$name, $url, $section, $perm, $icon, $order, $templateId]) {
