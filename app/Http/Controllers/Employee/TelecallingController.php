@@ -69,7 +69,9 @@ class TelecallingController extends AdminController
             $uid = (int)($this->employeeId ?: 0);
             if ($uid > 0) {
                 $arow = $this->db->fetchOne(
-                    "SELECT id FROM agent_profiles WHERE user_id = ? LIMIT 1",
+                    // FK fk_call_logs_agent_id references agents.id, NOT
+                    // agent_profiles.id (1452s when ids diverge).
+                    "SELECT id FROM agents WHERE user_id = ? LIMIT 1",
                     [$uid]
                 );
                 if (!empty($arow['id'])) {

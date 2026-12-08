@@ -92,10 +92,14 @@ class QuickCallController extends \App\Http\Controllers\BaseController
         }
 
         try {
+            // call_logs.agent_id FKs agents.id, not users.id — resolve
+            // the agent profile by user id, else NULL (1452 otherwise).
+            $agentRow = $this->db->fetchOne("SELECT id FROM agents WHERE user_id = ? LIMIT 1", [$userId]);
+            $agentId = $agentRow ? (int) $agentRow['id'] : null;
             $this->db->execute("
                 INSERT INTO call_logs (lead_id, agent_id, call_type, status, duration, notes, call_time)
                 VALUES (?, ?, 'manual_jio', ?, ?, ?, NOW())
-            ", [$leadId, $userId, $outcome, $duration, $notes]);
+            ", [$leadId, $agentId, $outcome, $duration, $notes]);
 
             $newStatus = null;
             if (in_array($outcome, ['interested'])) $newStatus = 'qualified';

@@ -1361,8 +1361,9 @@ class CrmController extends BaseController
             return;
         }
 
-        // agent_id FKs agents.id — resolve via user_id, NULL when absent (column nullable).
-        $agentRow = $db->fetchOne("SELECT id FROM agent_profiles WHERE user_id = ? LIMIT 1", [$userId]);
+        // agent_id FKs agents.id - resolve via user_id, NULL when absent (column nullable).
+        // (Was agent_profiles.id — wrong id space, 1452 risk.)
+        $agentRow = $db->fetchOne("SELECT id FROM agents WHERE user_id = ? LIMIT 1", [$userId]);
         $db->insert('call_logs', [
             'lead_id' => $id,
             'agent_id' => $agentRow ? $agentRow['id'] : null,

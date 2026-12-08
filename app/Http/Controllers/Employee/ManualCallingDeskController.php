@@ -103,10 +103,22 @@ class ManualCallingDeskController extends \App\Http\Controllers\BaseController
         }
 
         try {
+            // call_logs.agent_id FKs agents.id; session employee_id is
+            // employees.id space — resolve employees.user_id -> agents.id,
+            // else NULL (raw employee id caused FK 1452s, see log 2026-12-08).
+            $agentId = null;
+            if ($employeeId > 0) {
+                $empRow = $this->db->fetchOne("SELECT user_id FROM employees WHERE id = ? LIMIT 1", [$employeeId]);
+                $uid = !empty($empRow['user_id']) ? (int) $empRow['user_id'] : 0;
+                if ($uid > 0) {
+                    $agentRow = $this->db->fetchOne("SELECT id FROM agents WHERE user_id = ? LIMIT 1", [$uid]);
+                    $agentId = $agentRow ? (int) $agentRow['id'] : null;
+                }
+            }
             $this->db->execute("
                 INSERT INTO call_logs (lead_id, agent_id, call_type, status, duration, notes, call_time)
                 VALUES (?, ?, 'manual_jio', ?, ?, ?, NOW())
-            ", [$leadId, $employeeId, $outcome, $duration, $notes]);
+            ", [$leadId, $agentId, $outcome, $duration, $notes]);
 
             // Update lead status based on outcome
             $newStatus = null;

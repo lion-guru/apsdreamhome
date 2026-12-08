@@ -92,6 +92,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
           final statesData = data['data'];
           if (statesData is Map && statesData['states'] != null) {
             final rawStates = statesData['states'];
+            if (!mounted) return;
             setState(() {
               _statesFromApi = rawStates is List
                   ? rawStates.cast<Map<String, dynamic>>()
@@ -105,6 +106,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
       // Fall back to hardcoded list
     }
 
+    if (!mounted) return;
     setState(() {});
   }
 
@@ -148,6 +150,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
         final data = json.decode(response.body);
         if (data is Map && data['success'] == true) {
           final result = data['data'] ?? data;
+          if (!mounted) return;
           setState(() {
             _propertyValue = value;
             _stampDuty =
@@ -179,6 +182,7 @@ class _StampDutyCalculatorPageState extends State<StampDutyCalculatorPage> {
       _showCalculateError();
     }
 
+    if (!mounted) return;
     setState(() => _loading = false);
   }
 

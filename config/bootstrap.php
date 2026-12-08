@@ -1,4 +1,11 @@
-<?php header('Content-Type: text/html; charset=UTF-8'); error_reporting(E_ALL);
+<?php
+// HTML content-type only for web SAPIs without output yet — CLI cron
+// scripts that echo progress before requiring bootstrap otherwise
+// emit "headers already sent" warnings into their logs.
+if (php_sapi_name() !== 'cli' && !headers_sent()) {
+    header('Content-Type: text/html; charset=UTF-8');
+}
+error_reporting(E_ALL);
 
 if ((defined('APS_ENV') && APS_ENV === 'development') || getenv('APS_ENV') === 'development' || (defined('ENVIRONMENT') && ENVIRONMENT === 'development')) {
     ini_set('display_errors', 1);
@@ -31,14 +38,20 @@ if (!defined('LOG_PATH')) define('LOG_PATH', STORAGE_PATH . '/logs');
 if (!defined('SESSION_PATH')) define('SESSION_PATH', STORAGE_PATH . '/sessions');
 if (!defined('UPLOAD_PATH')) define('UPLOAD_PATH', PUBLIC_PATH . '/uploads');
 
-// Session configuration - MUST be before session_start()
-if (!ini_get('session.save_handler') || ini_get('session.save_handler') === 'files') {
-    ini_set('session.save_path', SESSION_PATH);
+// Session configuration - MUST be before session_start(). CLI
+// (cron runner) skips this: session.* ini settings cannot be
+// changed after output has been sent, and the master runner echoes
+// progress before bootstrap-adjacent includes — that warning was
+// aborting nightly runs as run_incomplete.
+if (php_sapi_name() !== 'cli') {
+    if (!ini_get('session.save_handler') || ini_get('session.save_handler') === 'files') {
+        ini_set('session.save_path', SESSION_PATH);
+    }
+    ini_set('session.gc_maxlifetime', 3600);
+    ini_set('session.cookie_httponly', 1);
+    ini_set('session.use_strict_mode', 1);
+    ini_set('session.cookie_samesite', 'Lax');
 }
-ini_set('session.gc_maxlifetime', 3600);
-ini_set('session.cookie_httponly', 1);
-ini_set('session.use_strict_mode', 1);
-ini_set('session.cookie_samesite', 'Lax');
 
 if (!defined('BASE_URL')) {
     $envBase = getenv('BASE_URL') ?: (getenv('APP_URL') ?: '');

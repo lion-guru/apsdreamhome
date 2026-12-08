@@ -1234,11 +1234,15 @@ class CustomerInsightsController extends BaseController
         }
 
         // 4. Support resolution (weight 15): tickets no longer open.
+        // Customer tickets live in support_tickets (user_id); the
+        // similarly-named helpdesk_tickets table is the EMPLOYEE
+        // helpdesk (employee_id) — querying it here 1054'd and the
+        // factor silently never computed. Fixed 2026-12-09.
         try {
             $row = $this->db->fetchOne(
                 "SELECT COUNT(*) AS total,
                         SUM(CASE WHEN status NOT IN ('open', 'pending', 'in_progress') THEN 1 ELSE 0 END) AS resolved
-                 FROM helpdesk_tickets WHERE user_id = ? AND tenant_id = ?",
+                 FROM support_tickets WHERE user_id = ? AND tenant_id = ?",
                 [$uid, $tid]
             ) ?: [];
             $total = (int) ($row['total'] ?? 0);
