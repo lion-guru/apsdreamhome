@@ -254,6 +254,20 @@ class AdminAuthController extends BaseController
                 session_regenerate_id(true);
                 $_SESSION['last_regenerate'] = time();
 
+                // Clear portal keys from any previous identity in this
+                // session (regeneration keeps $_SESSION data), mirroring
+                // AuthSessionTrait::establishSession().
+                foreach ([
+                    'admin_id', 'admin_user_id', 'admin_email', 'admin_role',
+                    'admin_name', 'admin_username',
+                    'associate_id', 'agent_id',
+                    'employee_id', 'employee_user_id', 'employee_role',
+                    'employee_needs_resolution',
+                    'farmer_id',
+                ] as $staleKey) {
+                    unset($_SESSION[$staleKey]);
+                }
+
                 $_SESSION['admin_id'] = $user['id'];
                 $_SESSION['admin_user_id'] = $user['id'];
                 $_SESSION['admin_email'] = $user['email'];
@@ -267,23 +281,31 @@ class AdminAuthController extends BaseController
                 $_SESSION['user_phone'] = $user['phone'] ?? '';
                 $_SESSION['logged_in'] = true;
 
-// For employee/telecaller: also set employee_id (employees.id) and employee_user_id (users.id)
+// For employee/telecaller: also set employee_id (employees.id) and employee_user_id (users.id).
+                // Canonical resolution mirrors AuthSessionTrait: employee_profiles.legacy_id
+                // (== employees.id), then employees.user_id. Never copy users.id into
+                // employee_id — different id space, silently hits wrong employee rows.
                 if (in_array($user['role'], ['employee', 'telecaller'])) {
                     try {
                         [$tSql2, $tParams2] = $this->getTenantSql();
-                        $emp = $db->fetchOne("SELECT id FROM employee_profiles WHERE user_id = ? $tSql2", array_merge([$user['id']], $tParams2));
-                        if ($emp) {
-                            $_SESSION['employee_id'] = (int)$emp['id'];
+                        $emp = $db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? $tSql2 LIMIT 1", array_merge([$user['id']], $tParams2));
+                        if ($emp && !empty($emp['legacy_id'])) {
+                            $_SESSION['employee_id'] = (int)$emp['legacy_id'];
                             $_SESSION['employee_user_id'] = (int)$user['id'];
                         } else {
-                            $_SESSION['employee_id'] = (int)$user['id'];
-                            $_SESSION['employee_user_id'] = (int)$user['id'];
-                            $_SESSION['employee_needs_resolution'] = true;
+                            $empRow = $db->fetchOne("SELECT id FROM employees WHERE user_id = ? LIMIT 1", [(int)$user['id']]);
+                            if ($empRow) {
+                                $_SESSION['employee_id'] = (int)$empRow['id'];
+                                $_SESSION['employee_user_id'] = (int)$user['id'];
+                            } else {
+                                $_SESSION['employee_needs_resolution'] = true;
+                                $_SESSION['employee_user_id'] = (int)$user['id'];
+                            }
                         }
                     } catch (\Throwable $e) {
-                        // employee_profiles table may not exist; skip
+                        // employee_profiles table may not exist; never pseudo-grant.
                         error_log($e->getMessage());
-                        $_SESSION['employee_id'] = (int)$user['id'];
+                        $_SESSION['employee_needs_resolution'] = true;
                         $_SESSION['employee_user_id'] = (int)$user['id'];
                     }
                 }

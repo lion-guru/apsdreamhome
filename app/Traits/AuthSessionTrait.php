@@ -100,17 +100,21 @@ trait AuthSessionTrait
                         $_SESSION['employee_id'] = (int)$emp['id'];
                         $_SESSION['employee_user_id'] = (int)$user['id'];
                     } else {
-                        // No employees row yet — fallback to users.id but mark for resolution
-                        $_SESSION['employee_id'] = (int)$user['id'];
-                        $_SESSION['employee_user_id'] = (int)$user['id'];
+                        // No employees row yet — do NOT impersonate an
+                        // employee by copying users.id into employee_id
+                        // (different id space: self-service tables key on
+                        // employees.id, so queries would hit the wrong
+                        // employee or silently return empty). Flag it and
+                        // let requireEmployeeLogin() resolve or deny.
                         $_SESSION['employee_needs_resolution'] = true;
                     }
                 }
                 $_SESSION['employee_role'] = $role;
-            } catch (\Throwable $e) { 
-                error_log("AuthSessionTrait employee lookup error: " . $e->getMessage()); 
-                $_SESSION['employee_id'] = (int)$user['id'];
-                $_SESSION['employee_user_id'] = (int)$user['id'];
+            } catch (\Throwable $e) {
+                error_log("AuthSessionTrait employee lookup error: " . $e->getMessage());
+                // No pseudo-employee fallback on lookup failure either
+                // (see above) — flag for resolution instead.
+                $_SESSION['employee_needs_resolution'] = true;
                 $_SESSION['employee_role'] = $role;
             }
         }

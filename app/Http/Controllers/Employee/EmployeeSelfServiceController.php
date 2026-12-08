@@ -66,23 +66,27 @@ class EmployeeSelfServiceController extends BaseController
     {
         $this->requireLogin();
         if (empty($_SESSION['employee_id'])) {
-            // Try to find employee by user_id or admin_id
-            $userId = $_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0;
+            // Resolve employees.id for the logged-in USER only. (Previously
+            // an admin-role pseudo-grant set employee_id = users.id, a
+            // different id space: self-service queries then silently read
+            // or wrote another employee's rows. It also let any account
+            // carrying admin_id — which AuthSessionTrait sets for many
+            // non-employee roles — into employee self-service.)
+            $userId = (int)($_SESSION['user_id'] ?? 0);
             if ($userId) {
                 // S860: the self-service tables key on employees.id. Prefer
                 // employee_profiles.legacy_id (the same resolution used by
-                // AuthSessionTrait and the dev bypass); profile.id is a third
-                // id space (e.g. 14 vs employees.id 112) and silently returns
-                // empty leave/payslip/attendance lists when used here.
-                $emp = $this->db->fetchOne("SELECT id, legacy_id FROM employee_profiles WHERE user_id = ? LIMIT 1", [$userId]);
-                if ($emp) {
-                    $_SESSION['employee_id'] = !empty($emp['legacy_id']) ? (int)$emp['legacy_id'] : (int)$emp['id'];
+                // AuthSessionTrait); profile.id is a third id space (e.g.
+                // 14 vs employees.id 112) and silently returns empty
+                // leave/payslip/attendance lists when used here.
+                $emp = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? LIMIT 1", [$userId]);
+                if ($emp && !empty($emp['legacy_id'])) {
+                    $_SESSION['employee_id'] = (int)$emp['legacy_id'];
                     return;
                 }
-                // Allow admin/executive testing accounts to access self-service
-                $role = $_SESSION['role'] ?? '';
-                if (in_array($role, self::ADMIN_ROLES, true) || !empty($_SESSION['admin_id'])) {
-                    $_SESSION['employee_id'] = (int)$userId;
+                $empRow = $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? LIMIT 1", [$userId]);
+                if ($empRow) {
+                    $_SESSION['employee_id'] = (int)$empRow['id'];
                     return;
                 }
             }
@@ -1206,10 +1210,10 @@ class EmployeeSelfServiceController extends BaseController
         // to the logged-in user. (The old EmployeeSelfServiceService →
         // DocumentVaultService path had no working upload route and misnamed
         // the user_id parameter — documents() never worked.)
-        $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['employee_id'] ?? 0);
-        if ($userId <= 0) {
-            $userId = (int)($_SESSION['employee_id'] ?? 0);
-        }
+        // documents.user_id is in users.id space — employee_id (employees
+        // space) must never be substituted or another user's documents
+        // could match.
+        $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0);
 
         $tid = (int)$this->tenantId();
         $tSql = ' AND tenant_id = ?';
@@ -1306,7 +1310,7 @@ class EmployeeSelfServiceController extends BaseController
         }
 
         // Outside webroot; served only via documentDownload().
-        $uploadDir = dirname(__DIR__, 4) . '/storage/app/employee_documents/' . (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['employee_id'] ?? 0) . '/';
+        $uploadDir = dirname(__DIR__, 4) . '/storage/app/employee_documents/' . (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0) . '/';
         if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0755, true)) {
             $_SESSION['error'] = 'Could not create upload directory';
             $this->redirect(BASE_URL . '/employee/self-service/documents/upload');
@@ -1314,7 +1318,7 @@ class EmployeeSelfServiceController extends BaseController
         }
 
         $employeeId = (int)($_SESSION['employee_id'] ?? 0);
-        $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $employeeId);
+        $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0);
         $tid = (int)$this->tenantId();
         $fileName = 'emp_' . $employeeId . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
         $dest = $uploadDir . $fileName;
@@ -1352,7 +1356,7 @@ class EmployeeSelfServiceController extends BaseController
                 'expiry_date'        => $expiry,
                 'issued_by'          => substr((string)($_POST['issuing_authority'] ?? ''), 0, 200) ?: null,
                 'verification_status' => 'pending',
-                'url'                => 'employee_documents/' . (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['employee_id'] ?? 0) . '/' . $fileName,
+                'url'                => 'employee_documents/' . (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0) . '/' . $fileName,
                 'is_kyc'             => !empty($_POST['is_confidential']) ? 1 : 0,
             ]);
             $_SESSION['success'] = 'Document uploaded successfully';
@@ -1514,7 +1518,7 @@ class EmployeeSelfServiceController extends BaseController
             // Self-service uploads live in the legacy documents table —
             // without this fallback every self-uploaded doc's detail
             // page 404'd ("Document not found").
-            $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $employeeId);
+            $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0);
             $document = $this->findSelfServiceDocument((int)$id, $userId, (int)$this->tenantId());
             if (!$document) {
                 $_SESSION["error"] = "Document not found";
@@ -1551,7 +1555,7 @@ class EmployeeSelfServiceController extends BaseController
         // today (vault getDocument reads the documents table, which
         // has no employee_id column) but a traversal/header-injection
         // trap if rewired. Removed entirely.
-        $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? $employeeId);
+        $userId = (int)($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0);
         $fallback = $this->findSelfServiceDocument((int)$id, $userId, (int)$this->tenantId());
         if (!$fallback || empty($fallback['_resolved_path'])) {
             $_SESSION["error"] = !$fallback ? "Document not found" : "File not found";
