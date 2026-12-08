@@ -9,7 +9,7 @@
 | Phone | +91 70074 44842 |
 | Email | techguruabhay@gmail.com |
 | Designation | Grievance Officer |
-| Postal address | APS Dream Home, Near Bus Stand, Main Road, Bihar (from company settings on record) |
+| Postal address | APS Dream Homes Pvt. Ltd., C/o Mahesh Chand Agrahri, H.No. 1180, 1st Floor, Virat Bhawan, Sighariya, Kunraghat, Gorakhpur, Uttar Pradesh 273008 (MCA registered office) |
 | Working hours | Mon–Sat, 10:00 AM – 6:00 PM (except public holidays) |
 | Acknowledgement SLA | 2 working days |
 | Resolution SLA | 30 days (subject to verification) |
@@ -19,7 +19,7 @@
 > Name: Abhay  
 > Phone: +91 70074 44842  
 > Email: techguruabhay@gmail.com  
-> Designation: Grievance Officer · Address: APS Dream Home, Near Bus Stand, Main Road, Bihar · Hours: Mon–Sat, 10:00 AM – 6:00 PM (except public holidays)  
+> Designation: Grievance Officer · Address: APS Dream Homes Pvt. Ltd., C/o Mahesh Chand Agrahri, H.No. 1180, 1st Floor, Virat Bhawan, Sighariya, Kunraghat, Gorakhpur, Uttar Pradesh 273008 · Hours: Mon–Sat, 10:00 AM – 6:00 PM (except public holidays)  
 > We acknowledge complaints within 2 working days and resolve them within 30 days (subject to verification).
 
 ## What exists in the app today

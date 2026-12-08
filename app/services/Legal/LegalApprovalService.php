@@ -44,7 +44,7 @@ class LegalApprovalService
         'phone' => '+91 70074 44842',
         'email' => 'techguruabhay@gmail.com',
         'designation' => 'Grievance Officer',
-        'address' => 'APS Dream Home, Near Bus Stand, Main Road, Bihar',
+        'address' => 'APS Dream Homes Pvt. Ltd., C/o Mahesh Chand Agrahri, H.No. 1180, 1st Floor, Virat Bhawan, Sighariya, Kunraghat, Gorakhpur, Uttar Pradesh 273008',
         'hours' => 'Mon-Sat, 10:00 AM - 6:00 PM (except public holidays)',
         'acknowledgement_sla' => '2 working days',
         'resolution_sla' => '30 days (subject to verification)',
