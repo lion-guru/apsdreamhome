@@ -390,6 +390,11 @@ GoRouter createRouter() {
       final isAgreements = uri == '/agreements';
       final isServices = uri == '/services';
       final isToolsHub = uri == '/tools-hub';
+      // QR scanner is reachable from the public Tools Hub, so guests
+      // must be able to open it too (scanning itself needs no account;
+      // targets it opens guard themselves). Without this, guests were
+      // bounced to login from an otherwise public hub (device-verified).
+      final isQrScanner = uri == '/qr-scanner';
       final isProjects = uri == '/projects';
       final isHomeLoanEligibility = uri == '/home-loan-eligibility';
       final isBlog = uri == '/blog';
@@ -488,6 +493,7 @@ final isPublicRoute =
           isAgreements ||
           isServices ||
           isToolsHub ||
+          isQrScanner ||
           isProjects ||
           isHomeLoanEligibility ||
           isContact ||
