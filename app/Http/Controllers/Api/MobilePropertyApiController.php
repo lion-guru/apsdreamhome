@@ -1262,6 +1262,7 @@ class MobilePropertyApiController extends BaseController
                 SELECT c.id, c.name, c.slug, c.description, c.total_plots, c.available_plots,
                        c.starting_price, c.image_path, c.layout_image, c.is_featured, c.is_active,
                        c.latitude, c.longitude, c.map_link,
+                       c.youtube_video_url, c.virtual_tour_url,
                        d.name as district_name, d.id as district_id
                 FROM colonies c
                 LEFT JOIN districts d ON d.id = c.district_id
@@ -1280,6 +1281,9 @@ class MobilePropertyApiController extends BaseController
                 $colony['is_active'] = (bool)($colony['is_active'] ?? false);
                 $colony['latitude'] = isset($colony['latitude']) && is_numeric($colony['latitude']) ? (float)$colony['latitude'] : 26.7606;
                 $colony['longitude'] = isset($colony['longitude']) && is_numeric($colony['longitude']) ? (float)$colony['longitude'] : 83.3730;
+                // Admin-entered public tour links ('' when none recorded).
+                $colony['youtube_video_url'] = trim((string)($colony['youtube_video_url'] ?? ''));
+                $colony['virtual_tour_url'] = trim((string)($colony['virtual_tour_url'] ?? ''));
 
                 // Luxury showcase image fallback if empty
                 $defaultImages = [

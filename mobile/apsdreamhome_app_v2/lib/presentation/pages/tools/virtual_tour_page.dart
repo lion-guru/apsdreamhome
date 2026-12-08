@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -55,22 +56,34 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
               final plots = (c['total_plots'] ?? 0) is int
                   ? (c['total_plots'] ?? 0) as int
                   : int.tryParse('${c['total_plots']}') ?? 0;
+              // Real admin-entered tour links, when recorded in the DB.
+              final virtualTourUrl = (c['virtual_tour_url'] ?? '').toString().trim();
+              final youtubeUrl = (c['youtube_video_url'] ?? '').toString().trim();
+              final tourUrl = virtualTourUrl.isNotEmpty ? virtualTourUrl : youtubeUrl;
+              final hasTour = tourUrl.isNotEmpty;
               return _TourItem(
                 id: (c['id'] ?? i) is int
                     ? (c['id'] ?? i) as int
                     : int.tryParse('${c['id']}') ?? i,
-                title: '$name Walkthrough',
+                title: hasTour ? '$name Walkthrough' : name,
                 // Factual only: no invented descriptions/durations/views
-                // (previously fabricated per-index values).
-                description: district.isNotEmpty
-                    ? 'Video walkthrough of $name, $district'
-                    : 'Video walkthrough of $name',
+                // (previously fabricated per-index values). Colonies
+                // without a recorded tour link are presented as colonies
+                // to visit, not as videos that do not exist.
+                description: hasTour
+                    ? (district.isNotEmpty
+                        ? 'Virtual tour of $name, $district'
+                        : 'Virtual tour of $name')
+                    : (district.isNotEmpty
+                        ? 'Explore $name, $district — book a free site visit'
+                        : 'Explore $name — book a free site visit'),
                 duration: '',
                 views: 0,
                 icon: _tourIcons[i % _tourIcons.length],
                 colonyName: name,
                 district: district,
                 totalPlots: plots,
+                tourUrl: tourUrl,
               );
             }).toList();
 
@@ -178,7 +191,9 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Video tours are coming soon. Meanwhile, book a free site visit to experience a colony in person.',
+            _tours.any((t) => t.hasTour)
+                ? 'Watch a colony tour online, or book a free site visit to experience it in person.'
+                : 'Video tours are coming soon. Meanwhile, book a free site visit to experience a colony in person.',
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -244,14 +259,14 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                       color: Colors.amber.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.star_rounded, size: 14, color: Colors.amber),
-                        SizedBox(width: 4),
+                        const Icon(Icons.star_rounded, size: 14, color: Colors.amber),
+                        const SizedBox(width: 4),
                         Text(
-                          'Featured Tour',
-                          style: TextStyle(
+                          tour.hasTour ? 'Featured Tour' : 'Featured Colony',
+                          style: const TextStyle(
                             fontSize: 11,
                             color: Colors.amber,
                             fontWeight: FontWeight.w600,
@@ -291,18 +306,20 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                         color: Colors.white.withValues(alpha: 0.3),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.play_arrow_rounded,
+                          tour.hasTour
+                              ? Icons.play_arrow_rounded
+                              : Icons.directions_car_rounded,
                           color: Colors.white,
                           size: 20,
                         ),
-                        SizedBox(width: 6),
+                        const SizedBox(width: 6),
                         Text(
-                          'Start Tour',
-                          style: TextStyle(
+                          tour.hasTour ? 'Watch Tour' : 'Plan a Visit',
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                             fontSize: 13,
@@ -433,8 +450,10 @@ class _VirtualTourPageState extends State<VirtualTourPage> {
                         ),
                       ],
                       const Spacer(),
-                      const Icon(
-                        Icons.play_circle_fill_rounded,
+                      Icon(
+                        tour.hasTour
+                            ? Icons.play_circle_fill_rounded
+                            : Icons.directions_car_rounded,
                         size: 18,
                         color: AppTheme.primaryColor,
                       ),
@@ -470,6 +489,11 @@ class _TourItem {
   final String district;
   final int totalPlots;
 
+  /// Real Matterport/YouTube URL from the DB; empty when none recorded.
+  final String tourUrl;
+
+  bool get hasTour => tourUrl.isNotEmpty;
+
   const _TourItem({
     required this.id,
     required this.title,
@@ -480,6 +504,7 @@ class _TourItem {
     this.colonyName = '',
     this.district = '',
     this.totalPlots = 0,
+    this.tourUrl = '',
   });
 }
 
@@ -561,19 +586,55 @@ class _TourPreviewSheet extends StatelessWidget {
                       ),
                     ),
                   const SizedBox(height: 30),
+                  if (tour.hasTour)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          final uri = Uri.tryParse(tour.tourUrl);
+                          if (uri != null &&
+                              await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+                            return;
+                          }
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Could not open the tour link. Please try again.'),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: const Text('Open Virtual Tour'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.accentColor,
+                          foregroundColor: Colors.black,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (tour.hasTour) const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        // No video playback exists yet — previously this
-                        // claimed '360° view loading'. Send to the real
-                        // free site-visit booking instead.
+                        // Colonies without a recorded tour link go straight
+                        // to the real free site-visit booking.
                         Navigator.pop(context);
                         context.push('/book-site-visit');
                       },
                       icon: const Icon(Icons.directions_car_rounded),
-                      label: const Text('Book a Free Site Visit'),
+                      label: Text(tour.hasTour
+                          ? 'Or Book a Free Site Visit'
+                          : 'Book a Free Site Visit'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.accentColor,
                         foregroundColor: Colors.black,
