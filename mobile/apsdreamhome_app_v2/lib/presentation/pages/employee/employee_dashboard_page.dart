@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/employee_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Employee Dashboard — real API data for tasks, attendance, and announcements
 class EmployeeDashboardPage extends ConsumerStatefulWidget {
@@ -66,8 +67,8 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
     final isPunchedIn = att?['punched_in'] == true;
     final isPunchedOut = att?['punched_out'] == true;
     final hoursWorked = att?['hours_worked'];
-    final pendingTasks = tasks?['pending'] as int? ?? 0;
-    final overdueTasks = tasks?['overdue'] as int? ?? 0;
+    final pendingTasks = parseInt(tasks?['pending']);
+    final overdueTasks = parseInt(tasks?['overdue']);
 
     if (_loading && _dashboardData == null) {
       return const Center(child: CircularProgressIndicator());

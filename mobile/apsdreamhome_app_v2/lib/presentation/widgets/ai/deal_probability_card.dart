@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class DealProbabilityCard extends StatelessWidget {
   final double? probability;
@@ -197,7 +198,7 @@ class DealProbabilityCard extends StatelessWidget {
 
   List<Widget> _buildFactors(Map<String, dynamic> factors) {
     return factors.entries.map((entry) {
-      final impact = entry.value['impact'] as num? ?? 0;
+      final impact = parseNum(entry.value['impact']);
       final description = entry.value['description'] as String? ?? '';
       final impactColor = impact > 0 ? Colors.green : Colors.red;
 

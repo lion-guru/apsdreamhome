@@ -5,6 +5,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 final plotTransfersProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
@@ -46,7 +47,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
     final panCtrl = TextEditingController();
     final reasonCtrl = TextEditingController(text: 'Plot resale to family member');
     final amountCtrl = TextEditingController();
-    int? selectedBookingId = (eligibleBookings.first as Map<String, dynamic>)['id'] as int?;
+    int? selectedBookingId = (eligibleBookings.first as Map<String, dynamic>)['id'] == null ? null : parseInt((eligibleBookings.first as Map<String, dynamic>)['id']);
 
     showModalBottomSheet(
       context: context,
@@ -80,7 +81,7 @@ class _PlotTransfersPageState extends ConsumerState<PlotTransfersPage> {
                   items: eligibleBookings.map((b) {
                     final item = b as Map<String, dynamic>;
                     return DropdownMenuItem<int>(
-                      value: item['id'] as int?,
+                      value: item['id'] == null ? null : parseInt(item['id']),
                       child: Text('Plot #${item['plot_number']} — ${item['colony_name']}', style: const TextStyle(fontSize: 13)),
                     );
                   }).toList(),

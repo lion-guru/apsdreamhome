@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
 import '../../../data/services/receipt_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Receipt View Page - Preview, Print, Share receipts
 class ReceiptViewPage extends ConsumerStatefulWidget {
@@ -61,11 +62,11 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
             bookingId: (data['bookingId'] as String?) ?? 'B001',
             plotNumber: (data['plotNumber'] as String?) ?? 'P-001',
             colonyName: (data['colonyName'] as String?) ?? 'Colony Name',
-            emiNumber: (data['emiNumber'] as int?) ?? 1,
-            totalEMIs: (data['totalEMIs'] as int?) ?? 36,
-            emiAmount: (data['emiAmount'] as num?)?.toDouble() ?? 5000.0,
-            lateFee: (data['lateFee'] as num?)?.toDouble() ?? 0.0,
-            totalPaid: (data['totalPaid'] as num?)?.toDouble() ?? 5000.0,
+            emiNumber: data['emiNumber'] == null ? 1 : parseInt(data['emiNumber']),
+            totalEMIs: data['totalEMIs'] == null ? 36 : parseInt(data['totalEMIs']),
+            emiAmount: data['emiAmount'] == null ? 5000.0 : parseDouble(data['emiAmount']),
+            lateFee: parseDouble(data['lateFee']),
+            totalPaid: data['totalPaid'] == null ? 5000.0 : parseDouble(data['totalPaid']),
             paymentDate: (data['paymentDate'] as DateTime?) ?? DateTime.now(),
             paymentMode: (data['paymentMode'] as String?) ?? 'Cash',
             transactionId: data['transactionId'] as String?,
@@ -84,11 +85,11 @@ class _ReceiptViewPageState extends ConsumerState<ReceiptViewPage> {
             plotNumber: (data['plotNumber'] as String?) ?? 'P-001',
             colonyName: (data['colonyName'] as String?) ?? 'Colony Name',
             plotSize: (data['plotSize'] as String?) ?? '100 sq yd',
-            plotPrice: (data['plotPrice'] as num?)?.toDouble() ?? 2500000.0,
-            bookingAmount: (data['bookingAmount'] as num?)?.toDouble() ?? 250000.0,
-            totalPrice: (data['totalPrice'] as num?)?.toDouble() ?? 2500000.0,
-            emiAmount: (data['emiAmount'] as num?)?.toDouble() ?? 7500.0,
-            totalEMIs: (data['totalEMIs'] as int?) ?? 36,
+            plotPrice: data['plotPrice'] == null ? 2500000.0 : parseDouble(data['plotPrice']),
+            bookingAmount: data['bookingAmount'] == null ? 250000.0 : parseDouble(data['bookingAmount']),
+            totalPrice: data['totalPrice'] == null ? 2500000.0 : parseDouble(data['totalPrice']),
+            emiAmount: data['emiAmount'] == null ? 7500.0 : parseDouble(data['emiAmount']),
+            totalEMIs: data['totalEMIs'] == null ? 36 : parseInt(data['totalEMIs']),
             bookingDate: (data['bookingDate'] as DateTime?) ?? DateTime.now(),
             paymentMode: (data['paymentMode'] as String?) ?? 'Online',
             transactionId: (data['transactionId'] as String?) ?? 'TXN123456',

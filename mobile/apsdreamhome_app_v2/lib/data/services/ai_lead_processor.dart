@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../../core/services/api_service.dart';
 import '../../core/utils/logger.dart';
 import '../../data/models/lead_model.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// AI Lead Processor Service
 /// Extracts lead data from photos, documents, contacts
@@ -475,9 +476,9 @@ If a field is not found, use null or empty string. Return ONLY the JSON object, 
           }
         } catch (_) {}
 
-        final totalLeads = (agentData['totalLeads'] as num? ?? 0).toInt();
+        final totalLeads = parseInt(agentData['totalLeads']);
         final convertedLeads =
-            (agentData['convertedLeads'] as num? ?? 0).toInt();
+            parseInt(agentData['convertedLeads']);
         final conversionRate =
             totalLeads > 0 ? convertedLeads / totalLeads : 0.0;
 
@@ -496,7 +497,7 @@ If a field is not found, use null or empty string. Return ONLY the JSON object, 
       if (scoredAgents.isEmpty) return null;
 
       scoredAgents.sort(
-          (a, b) => (b['score'] as double).compareTo(a['score'] as double));
+          (a, b) => parseDouble(b['score']).compareTo(parseDouble(a['score'])));
 
       final bestAgent = scoredAgents.first;
 

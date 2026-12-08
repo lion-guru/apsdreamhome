@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/crm_models.dart';
 import '../../core/services/api_service.dart';
 import '../../core/utils/logger.dart';
+import '../../core/utils/parse_helpers.dart';
 
 class CRMService {
   final ApiService _api = ApiService();
@@ -197,7 +198,7 @@ class CRMService {
   Future<int> autoAssign() async {
     try {
       final res = await _api.post('/crm/auto-assign');
-      return res['data']?['assigned'] as int? ?? 0;
+      return parseInt(res['data']?['assigned']);
     } catch (e, st) {
       AppLogger.error('CRM auto-assign error', e, st);
       return 0;

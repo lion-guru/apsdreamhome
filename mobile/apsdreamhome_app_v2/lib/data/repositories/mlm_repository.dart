@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/database_helper.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// MLM Repository - Handles associate/MLM features
 /// Genealogy, commissions, payouts, incentives
@@ -311,10 +312,8 @@ class MlmSummary {
           ?? double.tryParse('${json['business_volume'] ?? ''}') ?? 0.0,
       currentBalance: double.tryParse('${json['current_balance'] ?? ''}') ?? 0.0,
       thisMonthEarnings: double.tryParse('${json['this_month_earnings'] ?? ''}') ?? 0.0,
-      totalReferrals: (json['total_referrals'] as int?)
-          ?? (json['team_size'] as int?) ?? 0,
-      activeReferrals: (json['active_referrals'] as int?)
-          ?? (json['active_members'] as int?) ?? 0,
+      totalReferrals: parseInt(json['total_referrals'] ?? json['team_size']),
+      activeReferrals: parseInt(json['active_referrals'] ?? json['active_members']),
       currentRank: (json['current_rank'] as String?)
           ?? (json['rank'] as String?) ?? 'Member',
       nextRankProgress: (json['next_rank_progress'] ?? json['next_rank_info']) != null
@@ -407,7 +406,7 @@ class GenealogyTree {
       nodes: (json['nodes'] as List? ?? [])
           .map((n) => GenealogyNode.fromJson(n as Map<String, dynamic>))
           .toList(),
-      totalLevels: (json['total_levels'] as int?) ?? 0,
+      totalLevels: parseInt(json['total_levels']),
     );
   }
 
@@ -449,11 +448,11 @@ class GenealogyNode {
       id: (json['id'] as String?) ?? '',
       name: (json['name'] as String?) ?? '',
       parentId: json['parent_id'] as String?,
-      level: (json['level'] as int?) ?? 0,
+      level: parseInt(json['level']),
       rank: (json['rank'] as String?) ?? 'Member',
       isActive: (json['is_active'] as bool?) ?? false,
-      directCount: (json['direct_count'] as int?) ?? 0,
-      totalCount: (json['total_count'] as int?) ?? 0,
+      directCount: parseInt(json['direct_count']),
+      totalCount: parseInt(json['total_count']),
       totalCommission: double.tryParse('${json['total_commission'] ?? ''}') ?? 0.0,
       monthlyCommission: double.tryParse('${json['monthly_commission'] ?? ''}') ?? 0.0,
       joinedAt: json['joined_at'] != null ? DateTime.tryParse(json['joined_at'] as String) : null,
@@ -703,8 +702,8 @@ class TeamPerformance {
 
   factory TeamPerformance.fromJson(Map<String, dynamic> json) {
     return TeamPerformance(
-      activeMembers: (json['active_members'] as int?) ?? 0,
-      newJoiningsThisMonth: (json['new_joinings_this_month'] as int?) ?? 0,
+      activeMembers: parseInt(json['active_members']),
+      newJoiningsThisMonth: parseInt(json['new_joinings_this_month']),
       teamAverageBusiness: double.tryParse('${json['team_average_business'] ?? ''}') ?? 0.0,
       topPerformers: (json['top_performers'] as List? ?? [])
           .map((p) => TopPerformer.fromJson(p as Map<String, dynamic>))
@@ -741,7 +740,7 @@ class TopPerformer {
       id: (json['id'] as String?) ?? '',
       name: (json['name'] as String?) ?? '',
       business: double.tryParse('${json['business'] ?? ''}') ?? 0.0,
-      rank: (json['rank'] as int?) ?? 0,
+      rank: parseInt(json['rank']),
     );
   }
 }

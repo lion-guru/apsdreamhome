@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'ai_agent_service.dart';
+import '../utils/parse_helpers.dart';
 
 /// AI Employee Task Types
 enum AIEmployeeTask {
@@ -201,7 +202,7 @@ class AIEmployeeAgent {
         'lead_id': lead?['id'],
         'strategy': decision['decision'],
         'reasoning': (decision['reasoning'] as String?),
-        'confidence': (decision['confidence'] as num),
+        'confidence': parseNum(decision['confidence']),
       },
       actions: followUpActions,
       requiresHumanReview: decision['requiresHumanApproval'] == true,
@@ -280,7 +281,7 @@ class AIEmployeeAgent {
         'message': decision['decision'],
         'channel': _determineBestChannel(customer as Map<String, dynamic>),
         'tone':
-            (customer['days_overdue'] as int? ?? 0) > 7 ? 'urgent' : 'friendly',
+            parseInt(customer['days_overdue']) > 7 ? 'urgent' : 'friendly',
       });
     }
 
@@ -378,7 +379,7 @@ class AIEmployeeAgent {
 
     // Sort by priority
     prioritizedTasks
-        .sort((a, b) => (b['priority'] as int).compareTo(a['priority'] as int));
+        .sort((a, b) => parseInt(b['priority']).compareTo(parseInt(a['priority'])));
 
     return AIEmployeeWorkResult(
       success: true,
@@ -466,10 +467,10 @@ class AIEmployeeAgent {
 
       verificationResults.add({
         'document_id': doc['id'],
-        'status': (decision['confidence'] as num) > 0.8 ? 'verified' : 'review_needed',
+        'status': parseNum(decision['confidence']) > 0.8 ? 'verified' : 'review_needed',
         'issues':
             (decision['decision'] as String).contains('issue') ? decision['decision'] : null,
-        'confidence': (decision['confidence'] as num),
+        'confidence': parseNum(decision['confidence']),
       });
     }
 
@@ -519,7 +520,7 @@ class AIEmployeeAgent {
       context: 'Score lead quality and conversion probability',
     );
 
-    final score = ((decision['confidence'] as num) * 100).round();
+    final score = (parseNum(decision['confidence']) * 100).round();
 
     String category;
     if (score >= 80) {
@@ -542,7 +543,7 @@ class AIEmployeeAgent {
         'score': score,
         'category': category,
         'factors': decision['reasoning'],
-        'conversion_probability': '${(decision['confidence'] as num) * 100}%',
+        'conversion_probability': '${parseNum(decision['confidence']) * 100}%',
       },
       actions: [
         if (score >= 80) 'Immediate follow-up required',

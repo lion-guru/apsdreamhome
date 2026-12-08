@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api_service.dart';
+import '../utils/parse_helpers.dart';
 
 /// One admin sidebar entry straight from the web database
 /// (admin_menu_items), already permission-resolved (can_view = 1)
@@ -25,7 +26,7 @@ class AdminMenuEntry {
         name: (json['name'] ?? '').toString(),
         url: (json['url'] ?? '').toString(),
         section: (json['section'] ?? 'main').toString(),
-        orderIndex: (json['order_index'] as num?)?.toInt() ?? 0,
+        orderIndex: parseInt(json['order_index']),
       );
 }
 

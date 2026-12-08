@@ -5,6 +5,7 @@ import '../../core/services/api_service.dart';
 import '../../core/utils/logger.dart';
 import '../../data/models/lead_model.dart';
 import '../../data/models/lead_activity_model.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// Lead Service - CRM Lead Management (MySQL-first, REST API)
 class LeadService {
@@ -269,7 +270,7 @@ class LeadService {
       );
 
       final data = response['data'] as Map<String, dynamic>?;
-      final syncedCount = (data?['synced_count'] as num?)?.toInt() ?? 0;
+      final syncedCount = parseInt(data?['synced_count']);
       AppLogger.info('Batch synced $syncedCount leads');
       return syncedCount;
     } catch (e, stackTrace) {
@@ -289,21 +290,21 @@ class LeadService {
       final raw = response['data'] ?? {};
       final data = raw is Map<String, dynamic> ? raw : <String, dynamic>{};
       return LeadStatistics(
-        totalLeads: (data['total_leads'] as num?)?.toInt() ?? 0,
-        newLeads: (data['new_leads'] as num?)?.toInt() ?? 0,
-        contactedLeads: (data['contacted_leads'] as num?)?.toInt() ?? 0,
-        qualifiedLeads: (data['qualified_leads'] as num?)?.toInt() ?? 0,
-        interestedLeads: (data['interested_leads'] as num?)?.toInt() ?? 0,
-        visitedLeads: (data['visited_leads'] as num?)?.toInt() ?? 0,
-        convertedLeads: (data['converted_leads'] as num?)?.toInt() ?? 0,
-        lostLeads: (data['lost_leads'] as num?)?.toInt() ?? 0,
-        conversionRate: ((data['conversion_rate'] as num?) ?? 0).toDouble(),
+        totalLeads: parseInt(data['total_leads']),
+        newLeads: parseInt(data['new_leads']),
+        contactedLeads: parseInt(data['contacted_leads']),
+        qualifiedLeads: parseInt(data['qualified_leads']),
+        interestedLeads: parseInt(data['interested_leads']),
+        visitedLeads: parseInt(data['visited_leads']),
+        convertedLeads: parseInt(data['converted_leads']),
+        lostLeads: parseInt(data['lost_leads']),
+        conversionRate: parseDouble(data['conversion_rate']),
         bySource: Map<String, int>.from((data['by_source'] as Map?) ?? {}),
         byStatus: Map<String, int>.from((data['by_status'] as Map?) ?? {}),
         byMonth: Map<String, int>.from((data['by_month'] as Map?) ?? {}),
-        averageResponseTime: ((data['average_response_time'] as num?) ?? 0).toDouble(),
-        followUpsDueToday: (data['follow_ups_due_today'] as num?)?.toInt() ?? 0,
-        followUpsOverdue: (data['follow_ups_overdue'] as num?)?.toInt() ?? 0,
+        averageResponseTime: parseDouble(data['average_response_time']),
+        followUpsDueToday: parseInt(data['follow_ups_due_today']),
+        followUpsOverdue: parseInt(data['follow_ups_overdue']),
       );
     } catch (e) {
       AppLogger.error('Error getting lead statistics', e);

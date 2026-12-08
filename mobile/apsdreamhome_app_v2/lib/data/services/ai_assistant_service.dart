@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../core/services/api_service.dart';
 import '../../core/utils/logger.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// AI Assistant Service
 /// Advanced conversational AI that can understand natural language
@@ -312,8 +313,8 @@ class AIAssistantService {
 
   /// Handle EMI calculation
   AIResponse _handleEMICalculation(Map<String, dynamic> entities) {
-    final area = entities['area'] as double?;
-    final price = entities['price'] as double?;
+    final area = entities['area'] == null ? null : parseDouble(entities['area']);
+    final price = entities['price'] == null ? null : parseDouble(entities['price']);
     
     if (area != null && price != null) {
       final pricePerSqft = price / area;
@@ -525,7 +526,7 @@ class AIAssistantService {
 
   /// Handle property valuation
   AIResponse _handlePropertyValuation(Map<String, dynamic> entities) {
-    final area = entities['area'] as double?;
+    final area = entities['area'] == null ? null : parseDouble(entities['area']);
     final colony = entities['colony'] as String?;
     
     if (area != null) {

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/crm_models.dart';
 import '../../../data/services/crm_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class EmployeeCRMPage extends ConsumerStatefulWidget {
   const EmployeeCRMPage({super.key});
@@ -105,14 +106,14 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
       final res = await _crm.getLeads(
         search: params['search'] as String?,
         status: params['status'] as String?,
-        page: params['page'] as int?,
-        perPage: params['per_page'] as int?,
+        page: params['page'] == null ? null : parseInt(params['page']),
+        perPage: params['per_page'] == null ? null : parseInt(params['per_page']),
       );
       final leads = (res['leads'] as List?)
               ?.map((j) => CRMLead.fromJson(j as Map<String, dynamic>))
               .toList() ??
           [];
-      final total = res['total'] as int? ?? 0;
+      final total = parseInt(res['total']);
       setState(() {
         _leadsList = append ? [..._leadsList, ...leads] : leads;
         _hasMore = _leadsList.length < total;

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../data/repositories/property_repository.dart';
 import '../../data/models/property_model.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// Unified App Providers
 /// Exports all providers for easy access
@@ -18,8 +19,8 @@ final propertiesProvider = FutureProvider.autoDispose
   return await repository.getProperties(
     type: filters?['type'] as String?,
     status: filters?['status'] as String?,
-    minPrice: filters?['min_price'] as double?,
-    maxPrice: filters?['max_price'] as double?,
+    minPrice: filters?['min_price'] == null ? null : parseDouble(filters!['min_price']),
+    maxPrice: filters?['max_price'] == null ? null : parseDouble(filters!['max_price']),
     location: filters?['location'] as String?,
     sortBy: filters?['sort_by'] as String?,
   );

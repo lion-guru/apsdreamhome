@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class CheckInPage extends ConsumerStatefulWidget {
   const CheckInPage({super.key});
@@ -91,8 +92,8 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
       final d = _haversineDistance(
         lat,
         lng,
-        (z['latitude'] as num?)?.toDouble() ?? 0,
-        (z['longitude'] as num?)?.toDouble() ?? 0,
+        parseDouble(z['latitude']),
+        parseDouble(z['longitude']),
       );
       if (best == null || d < best) best = d;
     }
@@ -107,8 +108,8 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
       final d = _haversineDistance(
         pos.latitude,
         pos.longitude,
-        (z['latitude'] as num?)?.toDouble() ?? 0,
-        (z['longitude'] as num?)?.toDouble() ?? 0,
+        parseDouble(z['latitude']),
+        parseDouble(z['longitude']),
       );
       if (best == null || d < best) {
         best = d;
@@ -139,8 +140,8 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
           _haversineDistance(
                 pos.latitude,
                 pos.longitude,
-                (z['latitude'] as num?)?.toDouble() ?? 0,
-                (z['longitude'] as num?)?.toDouble() ?? 0,
+                parseDouble(z['latitude']),
+                parseDouble(z['longitude']),
               ) <=
               _zoneRadius(z) + 25,
     );
@@ -238,8 +239,8 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
             final d = _haversineDistance(
               position.latitude,
               position.longitude,
-              (z['latitude'] as num?)?.toDouble() ?? 0,
-              (z['longitude'] as num?)?.toDouble() ?? 0,
+              parseDouble(z['latitude']),
+              parseDouble(z['longitude']),
             );
             if (d < best) {
               best = d;

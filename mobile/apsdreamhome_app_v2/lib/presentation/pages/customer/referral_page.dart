@@ -42,8 +42,8 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
       if (!mounted) return;
       setState(() {
         _referralCode = data['referral_code']?.toString() ?? '';
-        _totalReferrals = data['total_referrals'] as int? ?? 0;
-        _successfulSignups = data['successful_signups'] as int? ?? 0;
+        _totalReferrals = parseInt(data['total_referrals']);
+        _successfulSignups = parseInt(data['successful_signups']);
         _totalEarnings = parseDouble(data['total_earnings']);
         _referralHistory = (data['history'] as List<dynamic>? ?? [])
             .map((e) => Map<String, dynamic>.from(e as Map))

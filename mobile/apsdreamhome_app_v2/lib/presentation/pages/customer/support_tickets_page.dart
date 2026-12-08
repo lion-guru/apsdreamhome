@@ -358,7 +358,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
   }
 
   Widget _buildTicketCard(Map<String, dynamic> ticket) {
-    final id = ticket['id'] as int? ?? 0;
+    final id = parseInt(ticket['id']);
     final subject = ticket['subject']?.toString() ?? '';
     final message = ticket['message']?.toString() ??
         ticket['description']?.toString() ??
@@ -366,9 +366,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
     final status = ticket['status']?.toString() ?? 'open';
     final priority = ticket['priority']?.toString() ?? 'medium';
     final createdAt = ticket['created_at']?.toString() ?? '';
-    final replyCount = ticket['reply_count'] as int? ??
-        (ticket['replies'] as List<dynamic>?)?.length ??
-        0;
+    final replyCount = ticket['reply_count'] == null ? ((ticket['replies'] as List<dynamic>?)?.length ?? 0) : parseInt(ticket['reply_count']);
 
     final statusColor = _getStatusColor(status);
     final priorityColor = _getPriorityColor(priority);

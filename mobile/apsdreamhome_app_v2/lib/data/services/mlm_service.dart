@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/api_service.dart';
 import '../../core/utils/logger.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// MLM Service - Differential Commission Calculation
 /// Matches PHP DifferentialCommissionCalculator Logic
@@ -78,20 +79,20 @@ class MLMService {
         final data = response['data'] as Map<String, dynamic>;
         return CommissionSummary(
           associateId: associateId,
-          totalEarned: ((data['totalEarned'] ?? data['total_commission'] ?? 0) as num).toDouble(),
-          totalPaid: ((data['totalPaid'] ?? data['paid_commission'] ?? 0) as num).toDouble(),
-          totalPending: ((data['totalPending'] ?? data['pending_commission'] ?? 0) as num).toDouble(),
-          totalHold: ((data['totalHold'] ?? 0) as num).toDouble(),
-          count: (data['count'] ?? data['total_sales'] ?? 0) as int,
-          totalSales: (data['totalSales'] ?? data['total_sales'] ?? 0) as int,
-          directSales: (data['directSales'] ?? data['direct_sales'] ?? 0) as int,
-          indirectSales: (data['indirectSales'] ?? data['indirect_sales'] ?? 0) as int,
+          totalEarned: parseDouble(data['totalEarned'] ?? data['total_commission'] ?? 0),
+          totalPaid: parseDouble(data['totalPaid'] ?? data['paid_commission'] ?? 0),
+          totalPending: parseDouble(data['totalPending'] ?? data['pending_commission'] ?? 0),
+          totalHold: parseDouble(data['totalHold'] ?? 0),
+          count: parseInt(data['count'] ?? data['total_sales'] ?? 0),
+          totalSales: parseInt(data['totalSales'] ?? data['total_sales'] ?? 0),
+          directSales: parseInt(data['directSales'] ?? data['direct_sales'] ?? 0),
+          indirectSales: parseInt(data['indirectSales'] ?? data['indirect_sales'] ?? 0),
           byLevel: (data['byLevel'] as Map<String, dynamic>?)?.map(
-                (k, v) => MapEntry(k, (v as num).toDouble()),
+                (k, v) => MapEntry(k, parseDouble(v)),
               ) ??
               {},
           byMonth: (data['byMonth'] as Map<String, dynamic>?)?.map(
-                (k, v) => MapEntry(k, (v as num).toDouble()),
+                (k, v) => MapEntry(k, parseDouble(v)),
               ) ??
               {},
         );
@@ -150,9 +151,9 @@ class MLMService {
 
       for (final item in list) {
         final data = item as Map<String, dynamic>;
-        final amount = ((data['commissionAmount'] ?? data['amount'] ?? 0) as num).toDouble();
+        final amount = parseDouble(data['commissionAmount'] ?? data['amount'] ?? 0);
         final status = data['status'] as String?;
-        final level = (data['level'] as num?)?.toInt() ?? 1;
+        final level = data['level'] == null ? 1 : parseInt(data['level']);
 
         totalEarned += amount;
         if (status == AppConstants.commissionStatusPaid) {
