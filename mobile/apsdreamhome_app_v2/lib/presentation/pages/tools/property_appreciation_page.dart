@@ -38,7 +38,7 @@ class _PropertyAppreciationPageState extends State<PropertyAppreciationPage> {
         const SizedBox(height:12),
         Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color:Colors.blue.shade50, borderRadius: BorderRadius.circular(12)), child: Column(children:[Text('Rent Income Total', style:TextStyle(color:Colors.blue.shade700, fontSize:12)), Text('₹${fmt(rentTotal)}', style:TextStyle(color:Colors.blue.shade700, fontSize:18, fontWeight:FontWeight.bold)), Text('$_years years @ $_rent%', style:TextStyle(color:Colors.grey.shade600, fontSize:11))])),
         const SizedBox(height:16),
-        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color:Colors.amber.shade50, borderRadius: BorderRadius.circular(8), border: Border.all(color:Colors.amber.shade200)), child: Row(children:[Icon(Icons.info, color:Colors.amber.shade700, size:20), const SizedBox(width:8), const Expanded(child: Text('Future = Current \u00D7 (1+rate)^years. Gorakhpur avg 5-7%.', style:TextStyle(fontSize:11)))])),
+        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color:Colors.amber.shade50, borderRadius: BorderRadius.circular(8), border: Border.all(color:Colors.amber.shade200)), child: Row(children:[Icon(Icons.info, color:Colors.amber.shade700, size:20), const SizedBox(width:8), const Expanded(child: Text('Future = Current × (1+rate)^years. Illustration only — assumes a constant rate you set above; actual market movement varies and past trends do not guarantee future returns.', style:TextStyle(fontSize:11)))])),
       ])),
     );
   }
