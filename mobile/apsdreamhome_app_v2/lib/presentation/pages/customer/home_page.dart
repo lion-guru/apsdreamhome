@@ -822,10 +822,10 @@ class _HomePageState extends ConsumerState<HomePage>
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.directions_car_rounded, size: 14, color: AppTheme.primaryColor),
+                    Icon(Icons.calendar_month_rounded, size: 14, color: AppTheme.primaryColor),
                     SizedBox(width: 4),
                     Text(
-                      'VIP COMPLIMENTARY',
+                      'FREE SITE VISIT',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
@@ -852,7 +852,7 @@ class _HomePageState extends ConsumerState<HomePage>
           ),
           const SizedBox(height: 12),
           const Text(
-            'Free AC Car Pickup & Site Visit',
+            'Book a Free Site Visit',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
@@ -862,7 +862,7 @@ class _HomePageState extends ConsumerState<HomePage>
           ),
           const SizedBox(height: 4),
           const Text(
-            'Pickup available from Railway Station, Airport, Mohaddipur or Home. Experience your future plot in person.',
+            'Pick a colony and a time that works for you — our team confirms your visit. Experience your future plot in person.',
             style: TextStyle(
               fontSize: 12,
               color: AppTheme.slateLight,
