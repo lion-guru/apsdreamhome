@@ -652,6 +652,18 @@ class EmailService
     }
 
     /**
+     * Send support ticket status-change notification
+     * Template: support_ticket_status
+     */
+    public function sendSupportTicketStatus(int $userId, array $data = []): bool
+    {
+        return $this->sendTemplateByUser($userId, 'support_ticket_status', 'Ticket #' . ($data['ticket_id'] ?? '') . ' Status: ' . ($data['status_label'] ?? ''), $data, [
+            'ticket_id' => '0000', 'subject' => 'Support Request', 'status_label' => '',
+            'ticket_url' => BASE_URL . '/user/support/tickets/',
+        ]);
+    }
+
+    /**
      * Send EMI reminder notification
      * Template: emi_reminder
      */
