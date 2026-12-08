@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/providers/theme_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
@@ -307,6 +308,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   // ─── 3. Appearance Section ────────────────────────────────────────────
   Widget _buildAppearanceSection() {
+    final isDark = ref.watch(themeModeProvider) == ThemeMode.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -334,17 +336,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
               ),
               const Divider(height: 1, indent: 56),
-              // Disabled honestly: the app has no dark theme wired up yet,
-              // so a working-looking toggle would only pretend.
-              const SwitchListTile(
+              // Live toggle: drives themeModeProvider, which MaterialApp
+              // watches, and persists to pref_dark_mode. (The dark
+              // ThemeData was built long ago but pinned off.)
+              SwitchListTile(
                 secondary: Icon(
-                  Icons.dark_mode_outlined,
+                  isDark ? Icons.dark_mode : Icons.light_mode,
                   color: AppTheme.primaryColor,
                 ),
-                title: Text('Dark Mode'),
-                subtitle: Text('Not available in the app yet'),
-                value: false,
-                onChanged: null,
+                title: const Text('Dark Mode'),
+                subtitle: Text(isDark ? 'Dark theme enabled' : 'Light theme enabled'),
+                value: isDark,
+                onChanged: (val) =>
+                    ref.read(themeModeProvider.notifier).setDark(val),
               ),
             ],
           ),
