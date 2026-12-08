@@ -24,6 +24,34 @@ class WhatsAppService
         $this->accessToken = $config['access_token'] ?? $_ENV['WHATSAPP_ACCESS_TOKEN'] ?? '';
         $this->phoneNumberId = $config['phone_number_id'] ?? $_ENV['WHATSAPP_PHONE_NUMBER_ID'] ?? '';
         $this->webhookVerifyToken = $config['verify_token'] ?? $_ENV['WHATSAPP_VERIFY_TOKEN'] ?? '';
+
+        // DB-settings fallback (same merge pattern as WhatsAppSenderService):
+        // credentials pasted in WhatsApp Settings live in site_settings, not
+        // env. Without this, every no-config caller (OTP, EMI dunning,
+        // payment receipts, greetings) silently saw "not configured" even
+        // with a valid saved token. Config/env still win when present.
+        if (empty($this->accessToken) || empty($this->phoneNumberId) || empty($this->webhookVerifyToken)) {
+            try {
+                $rows = Database::getInstance()->fetchAll(
+                    "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('whatsapp_access_token', 'whatsapp_phone_number_id', 'whatsapp_webhook_verify_token')"
+                ) ?: [];
+                foreach ($rows as $row) {
+                    $val = trim((string) ($row['setting_value'] ?? ''));
+                    if ($val === '') {
+                        continue;
+                    }
+                    if ($row['setting_key'] === 'whatsapp_access_token' && empty($this->accessToken)) {
+                        $this->accessToken = $val;
+                    } elseif ($row['setting_key'] === 'whatsapp_phone_number_id' && empty($this->phoneNumberId)) {
+                        $this->phoneNumberId = $val;
+                    } elseif ($row['setting_key'] === 'whatsapp_webhook_verify_token' && empty($this->webhookVerifyToken)) {
+                        $this->webhookVerifyToken = $val;
+                    }
+                }
+            } catch (\Throwable $e) {
+                // No DB/settings available in this context — keep config/env values.
+            }
+        }
     }
 
     /**
