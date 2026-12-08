@@ -56,8 +56,12 @@ services:
     # No container_name - required for replicas > 1 in production override
     restart: unless-stopped
     env_file:
-      - .env
-      - production.env
+      # Optional so CI config validation works without secret files;
+      # production server provides real .env / production.env.
+      - path: .env
+        required: false
+      - path: production.env
+        required: false
     environment:
       <<: *app-env
     volumes:
@@ -104,8 +108,12 @@ services:
     # No container_name - allows scaling via production override
     restart: unless-stopped
     env_file:
-      - .env
-      - production.env
+      # Optional so CI config validation works without secret files;
+      # production server provides real .env / production.env.
+      - path: .env
+        required: false
+      - path: production.env
+        required: false
     environment:
       <<: *app-env
     depends_on:
