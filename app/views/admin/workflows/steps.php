@@ -34,6 +34,20 @@
                 <div class="col-md-1"><label class="form-label small mb-0" for="wf_approver_id">Approver user #</label><input id="wf_approver_id" type="number" name="approver_id" class="form-control form-control-sm" min="1"></div>
                 <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-plus me-1"></i>Add step</button></div>
             </form>
+            <?php if (!empty($steps)): ?>
+            <div class="mb-4 p-3 bg-light rounded">
+                <div class="small fw-semibold text-muted mb-2"><i class="fas fa-diagram-project me-1"></i>Approval flow preview</div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <?php foreach ($steps as $i => $step): ?>
+                        <?php if ($i > 0): ?><i class="fas fa-arrow-right text-muted" aria-hidden="true"></i><?php endif; ?>
+                        <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle rounded-pill px-3 py-2">
+                            <?= $i + 1 ?>. <?= htmlspecialchars($step['title'] ?? $step['step_name'] ?? ('Step ' . ($i + 1))) ?>
+                            <span class="text-muted">· <?= htmlspecialchars($step['approver_role'] ?? $step['assigned_to_name'] ?? 'Unassigned') ?></span>
+                        </span>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
             <div class="row g-4">
                 <?php if (empty($steps)): ?>
                     <div class="col-12 text-center py-4 text-muted"><i class="fas fa-list-check fa-3x d-block mb-3"></i>No steps defined for this workflow</div>
