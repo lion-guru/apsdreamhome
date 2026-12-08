@@ -294,6 +294,7 @@ class SocialMediaController extends AdminController
             'fb_app_secret' => $_POST['fb_app_secret'] ?? '',
             'meta_fb_page_id' => trim((string) ($_POST['meta_fb_page_id'] ?? '')),
             'meta_fb_page_token' => trim((string) ($_POST['meta_fb_page_token'] ?? '')),
+            'meta_ig_user_id' => trim((string) ($_POST['meta_ig_user_id'] ?? '')),
             'li_client_id' => $_POST['li_client_id'] ?? '',
             'li_client_secret' => $_POST['li_client_secret'] ?? '',
             'wa_phone_id' => $_POST['wa_phone_id'] ?? '',

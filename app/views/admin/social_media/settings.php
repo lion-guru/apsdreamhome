@@ -45,6 +45,11 @@ $get = fn($k) => htmlspecialchars($configs[$k] ?? '');
                         </div>
                         <div class="form-text">Used by Social Content Queue "Publish now" for Facebook posts. Guide: <code>docs/SOCIAL_AUTOPOST_SETUP.md</code></div>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Instagram User ID (auto-post, optional)</label>
+                        <input aria-label="Meta ig user id" type="text" name="meta_ig_user_id" class="form-control" value="<?= $get('meta_ig_user_id') ?>" placeholder="Numeric IG account ID — after linking IG Business/Creator account to the FB Page">
+                        <div class="form-text">Only needed for Instagram auto-post: link the IG Business/Creator account to your Facebook Page first, then paste its numeric ID here. Instagram posts also need a public photo URL on the draft.</div>
+                    </div>
                     <details class="mb-3">
                         <summary class="fw-semibold">Token kaise banayein? (5 steps, free)</summary>
                         <ol class="small mt-2 mb-1">

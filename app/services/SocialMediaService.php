@@ -556,18 +556,20 @@ class SocialMediaService
 
     /**
      * Resolve Facebook page credentials: env first, then the admin settings
-     * store (Social Media Settings paste-once values).
+     * store (Social Media Settings paste-once values). The Instagram user
+     * id (linked Business/Creator account) resolves the same way.
      *
-     * @return array{page_id:string,token:string}
+     * @return array{page_id:string,token:string,ig_user_id:string}
      */
     public function metaCredentials(): array
     {
         $pageId = trim((string) getenv('META_FB_PAGE_ID'));
         $token = trim((string) getenv('META_ACCESS_TOKEN'));
-        if ($pageId === '' || $token === '') {
+        $igUserId = trim((string) getenv('META_IG_USER_ID'));
+        if ($pageId === '' || $token === '' || $igUserId === '') {
             try {
                 $rows = $this->db->fetchAll(
-                    "SELECT content_key, content_value FROM site_content WHERE section = 'social_media' AND content_key IN ('meta_fb_page_id', 'meta_fb_page_token')"
+                    "SELECT content_key, content_value FROM site_content WHERE section = 'social_media' AND content_key IN ('meta_fb_page_id', 'meta_fb_page_token', 'meta_ig_user_id')"
                 ) ?: [];
                 foreach ($rows as $row) {
                     if ($row['content_key'] === 'meta_fb_page_id' && trim((string) ($row['content_value'] ?? '')) !== '') {
@@ -576,12 +578,15 @@ class SocialMediaService
                     if ($row['content_key'] === 'meta_fb_page_token' && trim((string) ($row['content_value'] ?? '')) !== '') {
                         $token = trim((string) $row['content_value']);
                     }
+                    if ($row['content_key'] === 'meta_ig_user_id' && trim((string) ($row['content_value'] ?? '')) !== '') {
+                        $igUserId = trim((string) $row['content_value']);
+                    }
                 }
             } catch (\Throwable $e) {
                 error_log('SocialMediaService settings fallback: ' . $e->getMessage());
             }
         }
-        return ['page_id' => $pageId, 'token' => $token];
+        return ['page_id' => $pageId, 'token' => $token, 'ig_user_id' => $igUserId];
     }
 
     public function isMetaConfigured(): bool
@@ -631,9 +636,109 @@ class SocialMediaService
     }
 
     /**
+     * Publish to Instagram via the Graph API media-container flow:
+     * POST /{ig-user-id}/media (image_url + caption) -> container id,
+     * then POST /{ig-user-id}/media_publish with creation_id.
+     * Requires: IG Business/Creator account linked to the FB Page,
+     * instagram_basic + instagram_content_publish on the token, and a
+     * publicly reachable image_url on the post (IG has no text-only posts).
+     * Missing prerequisites return an honest hint WITHOUT marking the
+     * post failed, so it stays scheduled for retry after setup.
+     *
+     * @param array<string,mixed> $post
+     * @return array{success:bool,message:string}
+     */
+    private function publishInstagram(array $post): array
+    {
+        $creds = $this->metaCredentials();
+        $igId = $creds['ig_user_id'];
+        $token = $creds['token'];
+        if ($igId === '' || $token === '') {
+            return ['success' => false, 'message' => 'Instagram not linked yet. Link the IG Business/Creator account to your Facebook Page, then paste its Instagram User ID in Social Media Settings (with a token that includes instagram_content_publish).'];
+        }
+        $imageUrl = trim((string) ($post['image_url'] ?? ''));
+        if ($imageUrl === '') {
+            return ['success' => false, 'message' => 'Instagram needs a public photo URL on this post (text-only posts are not supported by the API). Attach an image URL to the draft, or post it manually.'];
+        }
+
+        $postId = (int) ($post['id'] ?? 0);
+        try {
+            // Step 1: create media container.
+            [$code1, $dec1] = $this->graphPost($igId . '/media', [
+                'image_url' => $imageUrl,
+                'caption' => (string) ($post['post_content'] ?? ''),
+                'access_token' => $token,
+            ]);
+            $containerId = is_array($dec1) ? (string) ($dec1['id'] ?? '') : '';
+            if ($code1 !== 200 || $containerId === '') {
+                $this->setPostStatus($postId, 'failed');
+                $metaError = is_array($dec1) && isset($dec1['error']['message']) ? ' Meta says: ' . mb_substr((string) $dec1['error']['message'], 0, 180) : '';
+                return ['success' => false, 'message' => 'Instagram container error (HTTP ' . $code1 . ').' . $metaError];
+            }
+
+            // Step 2: publish the container.
+            [$code2, $dec2] = $this->graphPost($igId . '/media_publish', [
+                'creation_id' => $containerId,
+                'access_token' => $token,
+            ]);
+            $mediaId = is_array($dec2) ? (string) ($dec2['id'] ?? '') : '';
+            if ($code2 !== 200 || $mediaId === '') {
+                $this->setPostStatus($postId, 'failed');
+                $metaError = is_array($dec2) && isset($dec2['error']['message']) ? ' Meta says: ' . mb_substr((string) $dec2['error']['message'], 0, 180) : '';
+                return ['success' => false, 'message' => 'Instagram publish error (HTTP ' . $code2 . ').' . $metaError];
+            }
+
+            // Best-effort permalink fetch (public post URL for the record).
+            $permalink = null;
+            [$code3, $dec3] = $this->graphGet($mediaId . '?fields=permalink', $token);
+            if ($code3 === 200 && is_array($dec3) && !empty($dec3['permalink'])) {
+                $permalink = (string) $dec3['permalink'];
+            }
+            $this->setPostStatus($postId, 'published', null, $permalink);
+            return ['success' => true, 'message' => 'Posted to Instagram' . ($permalink !== null ? ': ' . $permalink : '.')];
+        } catch (\Throwable $e) {
+            error_log('SocialMediaService::publishInstagram: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Instagram publish failed: ' . $e->getMessage()];
+        }
+    }
+
+    /** @return array{0:int,1:array<string,mixed>|null} [httpCode, decoded] */
+    private function graphPost(string $path, array $params): array
+    {
+        $ch = curl_init('https://graph.facebook.com/v21.0/' . $path);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_POSTFIELDS => http_build_query($params),
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $decoded = is_string($response) ? json_decode($response, true) : null;
+        return [$httpCode, is_array($decoded) ? $decoded : null];
+    }
+
+    /** @return array{0:int,1:array<string,mixed>|null} [httpCode, decoded] */
+    private function graphGet(string $path, string $token): array
+    {
+        $ch = curl_init('https://graph.facebook.com/v21.0/' . $path . '&access_token=' . urlencode($token));
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $decoded = is_string($response) ? json_decode($response, true) : null;
+        return [$httpCode, is_array($decoded) ? $decoded : null];
+    }
+
+    /**
      * Attempt a real Facebook page post when Meta credentials are configured.
-     * Instagram/YouTube auto-posting is not wired (media containers/uploads
-     * need the owner's Meta app review) — those return an honest manual hint.
+     * Instagram uses publishInstagram() (linked Business/Creator account +
+     * public image). YouTube auto-upload is not wired (needs Google OAuth
+     * app review) — it returns an honest manual hint.
      *
      * @return array{success:bool,message:string}
      */
@@ -650,8 +755,12 @@ class SocialMediaService
         if (($post['status'] ?? '') !== 'scheduled') {
             return ['success' => false, 'message' => 'Only scheduled (approved) posts can be published.'];
         }
-        if (($post['platform'] ?? '') !== 'facebook') {
-            return ['success' => false, 'message' => 'Auto-posting is wired for Facebook only. Post this manually on ' . ($post['platform'] ?? '') . ' and mark it posted.'];
+        $platform = (string) ($post['platform'] ?? '');
+        if ($platform === 'instagram') {
+            return $this->publishInstagram($post);
+        }
+        if ($platform !== 'facebook') {
+            return ['success' => false, 'message' => 'Auto-posting is wired for Facebook and Instagram. Post this manually on ' . $platform . ' and mark it posted.'];
         }
         ['page_id' => $pageId, 'token' => $token] = $this->metaCredentials();
         if ($pageId === '' || $token === '') {

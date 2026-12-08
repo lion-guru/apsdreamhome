@@ -69,6 +69,7 @@ const MIGRATION_ALLOWLIST = [
     'migrate_renovation_requests.php',
     'migrate_rental_enquiries.php',
     'migrate_smart_home_requests.php',
+    'migrate_social_image_url.php',
     'migrate_rental_listings.php',
     'migrate_muhurat_dates.php',
     'migrate_snagging_photos_assign.php',
