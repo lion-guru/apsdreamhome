@@ -147,6 +147,7 @@ import '../../presentation/pages/ai/smart_routing_page.dart';
 import '../../presentation/pages/ai/email_classification_page.dart';
 import '../../presentation/pages/ai/document_scanner_page.dart';
 import '../../presentation/pages/ai/voice_call_page.dart';
+import '../../presentation/pages/common/qr_scanner_page.dart';
 
 // Payment
 import '../../presentation/pages/payment/payment_page.dart';
@@ -1571,6 +1572,10 @@ isDisclaimer ||
       GoRoute(
         path: '/ai-document-scanner',
         builder: (context, state) => const DocumentScannerPage(),
+      ),
+      GoRoute(
+        path: '/qr-scanner',
+        builder: (context, state) => const QrScannerPage(),
       ),
       GoRoute(
         path: '/ai-voice-call',

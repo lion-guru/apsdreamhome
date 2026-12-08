@@ -136,6 +136,12 @@ class ToolsHubPage extends StatelessWidget {
       Color(0xFFFF9800),
       [
         _ToolItem(
+          'Scan QR Code',
+          'Open property or referral links from a QR',
+          Icons.qr_code_scanner,
+          '/qr-scanner',
+        ),
+        _ToolItem(
           'Document Gallery',
           'Sample agreements & forms',
           Icons.folder_open_rounded,
