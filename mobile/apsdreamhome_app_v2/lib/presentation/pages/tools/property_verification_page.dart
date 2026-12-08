@@ -61,7 +61,7 @@ class PropertyVerificationPage extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Trust verified properties with complete legal clarity',
+            'How our legal team checks a property before listing',
             style: TextStyle(
               fontSize: 13,
               color: Colors.white.withValues(alpha: 0.85),
@@ -108,7 +108,7 @@ class PropertyVerificationPage extends StatelessWidget {
         _buildStepCard(
           '4',
           'Badge Awarded',
-          'Property gets a verified badge visible on all listings',
+          'Verified properties are marked on their listing page',
           Icons.verified_rounded,
           const Color(0xFF6A1B9A),
         ),
@@ -183,6 +183,11 @@ class PropertyVerificationPage extends StatelessWidget {
           'Verification Levels',
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
         ),
+        const SizedBox(height: 4),
+        const Text(
+          'Scope grows with each level. Fees for deeper checks are confirmed by our team before work begins.',
+          style: TextStyle(fontSize: 12, color: Colors.grey),
+        ),
         const SizedBox(height: 12),
         _buildLevelCard(
           'Basic Verified',
@@ -208,7 +213,7 @@ class PropertyVerificationPage extends StatelessWidget {
           ],
           const Color(0xFF1565C0),
           Icons.shield_rounded,
-          '₹999',
+          'On request',
         ),
         const SizedBox(height: 10),
         _buildLevelCard(
@@ -223,7 +228,7 @@ class PropertyVerificationPage extends StatelessWidget {
           ],
           const Color(0xFFF9A825),
           Icons.verified_rounded,
-          '₹2,499',
+          'On request',
         ),
         const SizedBox(height: 10),
         _buildLevelCard(
@@ -234,11 +239,10 @@ class PropertyVerificationPage extends StatelessWidget {
             'Legal indemnity cover',
             'RERA compliance check',
             'Structural engineer report',
-            'Title insurance worth ₹10L',
           ],
           const Color(0xFF6A1B9A),
           Icons.diamond_rounded,
-          '₹4,999',
+          'On request',
         ),
       ],
     );
@@ -347,8 +351,8 @@ class PropertyVerificationPage extends StatelessWidget {
             Expanded(
               child: _buildBenefitCard(
                 Icons.verified_user_rounded,
-                'Zero Fraud Risk',
-                'Every document verified',
+                'Document Checks',
+                'Deed, identity and records verified before listing',
                 const Color(0xFF2E7D32),
               ),
             ),
@@ -356,8 +360,8 @@ class PropertyVerificationPage extends StatelessWidget {
             Expanded(
               child: _buildBenefitCard(
                 Icons.timer_rounded,
-                'Fast Processing',
-                '48hr turnaround',
+                'Case-by-Case Timelines',
+                'Turnaround depends on records and site checks',
                 const Color(0xFF1565C0),
               ),
             ),
@@ -378,8 +382,8 @@ class PropertyVerificationPage extends StatelessWidget {
             Expanded(
               child: _buildBenefitCard(
                 Icons.trending_up_rounded,
-                'Higher Resale',
-                'Verified = better price',
+                'Clearer Resale',
+                'Verified documents make resale smoother',
                 const Color(0xFFE65100),
               ),
             ),

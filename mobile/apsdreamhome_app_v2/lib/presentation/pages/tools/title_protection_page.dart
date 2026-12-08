@@ -165,7 +165,7 @@ class TitleProtectionPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'What\'s Covered',
+            'What Title Insurance Typically Covers',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
@@ -273,29 +273,32 @@ class TitleProtectionPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Protection Plans',
+            'Before You Enrol: What to Confirm',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
+          const SizedBox(height: 8),
+          const Text(
+            'Title protection is arranged through insurers and our legal desk. '
+            'Coverage amount, duration, exclusions and premium vary by insurer and property — '
+            'confirm all of them in writing before enrolment. Indicative tiers usually structured as:',
+            style: TextStyle(fontSize: 13, color: Colors.grey),
+          ),
           const SizedBox(height: 16),
-          _planCard('Basic', '₹5,000', 'Coverage up to ₹25 Lakhs', [
-            'Coverage for title defects',
-            'Legal defense up to ₹5 Lakhs',
-            'Valid for 10 years',
+          _planCard('Basic checks', '', 'Document-level review', [
+            'Title deed and chain-of-title review',
+            'Encumbrance certificate check',
           ], Colors.blue),
           const SizedBox(height: 12),
-          _planCard('Standard', '₹10,000', 'Coverage up to ₹50 Lakhs', [
-            'Everything in Basic',
-            'Legal defense up to ₹10 Lakhs',
-            'Valid for 15 years',
-            'Document verification included',
+          _planCard('Legal review', '', 'Deeper legal scrutiny', [
+            'Everything in Basic checks',
+            'Litigation and dispute search',
+            'Legal opinion before registry',
           ], Colors.orange),
           const SizedBox(height: 12),
-          _planCard('Premium', '₹20,000', 'Coverage up to ₹1 Crore', [
-            'Everything in Standard',
-            'Legal defense up to ₹25 Lakhs',
-            'Valid for 20 years',
-            'Document verification & storage',
-            'Priority claim processing',
+          _planCard('Full assistance', '', 'End-to-end support', [
+            'Everything in Legal review',
+            'Document custody and follow-up',
+            'Assistance through registry',
           ], Colors.green),
         ],
       ),
@@ -349,6 +352,7 @@ class TitleProtectionPage extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (price.isNotEmpty)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -423,22 +427,22 @@ class TitleProtectionPage extends StatelessWidget {
           const SizedBox(height: 16),
           _faqItem(
             'Is title protection mandatory?',
-            'No, but it is highly recommended. All APS Dream Home properties have clear verified titles.',
+            'No. RERA status is colony-wise — verify a specific colony at up-rera.in or ask our legal desk before booking.',
           ),
           const SizedBox(height: 12),
           _faqItem(
             'How long does coverage last?',
-            'Plans cover you for 10-20 years depending on the plan selected. Coverage lasts for the entire policy term.',
+            'Duration depends on the insurer and plan chosen. It is stated in your policy document — confirm it before enrolment.',
           ),
           const SizedBox(height: 12),
           _faqItem(
             'Can I transfer the policy?',
-            'Yes, title protection is transferable. If you sell the property, the new owner can take over the remaining coverage.',
+            'Transferability depends on the insurer\'s terms. Confirm with the insurer before enrolment.',
           ),
           const SizedBox(height: 12),
           _faqItem(
             'When should I buy?',
-            'Ideally at the time of property purchase. Premium is a one-time payment at closing.',
+            'Discuss options with our legal desk before registry. Premium and terms are confirmed in writing.',
           ),
         ],
       ),

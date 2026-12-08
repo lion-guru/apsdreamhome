@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
-import '../../widgets/status_badge.dart';
 
 class ARPlotOverlayPage extends ConsumerWidget {
   const ARPlotOverlayPage({super.key});
@@ -12,7 +12,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AR Plot Overlay'),
+        title: const Text('AR Plot Preview'),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -90,7 +90,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Point camera at plot area to see AR overlay',
+                      'Preview only — the AR camera is not active in this build. The boundaries below are illustrative, not real plots.',
                       style: TextStyle(
                         color: AppTheme.primaryColor,
                         fontWeight: FontWeight.w600,
@@ -115,14 +115,15 @@ class ARPlotOverlayPage extends ConsumerWidget {
       const Offset(350, 380),
     ];
 
+    // Illustrative preview markers only — not real plots or statuses.
     final plotNames = [
-      'Plot A-12',
-      'Plot B-05',
-      'Plot C-08',
-      'Plot D-03',
-      'Plot E-11'
+      'Preview 1',
+      'Preview 2',
+      'Preview 3',
+      'Preview 4',
+      'Preview 5'
     ];
-    final statuses = ['Available', 'Booked', 'Sold', 'Available', 'Hold'];
+    final statuses = ['Preview', 'Preview', 'Preview', 'Preview', 'Preview'];
     final colors = [
       Colors.green,
       Colors.orange,
@@ -210,11 +211,11 @@ class ARPlotOverlayPage extends ConsumerWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'AR ON',
+                  'AR OFF',
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryColor,
+                    color: Color(0xFF757575),
                   ),
                 ),
               ],
@@ -276,6 +277,8 @@ class ARPlotOverlayPage extends ConsumerWidget {
   }
 
   Widget _buildPlotInfoOverlay(BuildContext context) {
+    // Honest preview state: no plot is selected and no camera is active
+    // in this build, so no invented plot facts are shown.
     return Positioned(
       bottom: 160,
       left: 20,
@@ -287,43 +290,36 @@ class ARPlotOverlayPage extends ConsumerWidget {
             Row(
               children: [
                 const Icon(
-                  Icons.location_on,
+                  Icons.view_in_ar_outlined,
                   color: AppTheme.primaryColor,
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Plot A-12',
+                  'No plot selected',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppTheme.primaryColor,
                       ),
                 ),
-                const Spacer(),
-                const StatusBadge(
-                  status: 'Available',
-                  color: Colors.green,
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'This is an AR preview surface. Browse real colonies and plots to see actual sizes, prices and availability.',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => context.go('/colonies'),
+                icon: const Icon(Icons.apartment_rounded),
+                label: const Text('Browse Colonies'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor,
+                  foregroundColor: Colors.white,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _buildInfoItem('Size', '2,500 sq ft'),
-                const SizedBox(width: 16),
-                _buildInfoItem('Price', '₹45L'),
-                const SizedBox(width: 16),
-                _buildInfoItem('Type', 'Residential'),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _buildInfoItem('Dimensions', '50x50 ft'),
-                const SizedBox(width: 16),
-                _buildInfoItem('Facing', 'North'),
-                const SizedBox(width: 16),
-                _buildInfoItem('Road', '30 ft'),
-              ],
+              ),
             ),
           ],
         ),
@@ -331,25 +327,12 @@ class ARPlotOverlayPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoItem(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.grey.shade600,
-          ),
-        ),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
+  void _showPreviewNotice(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+            'AR preview only — capture, share and navigation arrive with the camera release.'),
+      ),
     );
   }
 
@@ -363,9 +346,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
           Expanded(
             child: GlassCard(
               child: InkWell(
-                onTap: () {
-                  // Take screenshot
-                },
+                onTap: () => _showPreviewNotice(context),
                 borderRadius: BorderRadius.circular(12),
                 child: const Padding(
                   padding: EdgeInsets.all(16),
@@ -395,9 +376,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
           Expanded(
             child: GlassCard(
               child: InkWell(
-                onTap: () {
-                  // Share AR view
-                },
+                onTap: () => _showPreviewNotice(context),
                 borderRadius: BorderRadius.circular(12),
                 child: const Padding(
                   padding: EdgeInsets.all(16),
@@ -427,9 +406,7 @@ class ARPlotOverlayPage extends ConsumerWidget {
           Expanded(
             child: GlassCard(
               child: InkWell(
-                onTap: () {
-                  // Get directions
-                },
+                onTap: () => _showPreviewNotice(context),
                 borderRadius: BorderRadius.circular(12),
                 child: const Padding(
                   padding: EdgeInsets.all(16),
