@@ -4728,12 +4728,13 @@ class MobileUserApiController extends BaseController
             $listingType = (string)($input['listing_type'] ?? 'sell');
             if (!in_array($listingType, ['sell', 'rent', 'lease'], true)) $listingType = 'sell';
 
-            $phone = preg_replace('/[^0-9+]/', '', (string)($input['phone'] ?? ''));
-            if ($phone === '') {
-                $s = $this->db->prepare("SELECT phone FROM users WHERE id = ? LIMIT 1");
-                $s->execute([$userId]);
-                $phone = preg_replace('/[^0-9+]/', '', (string)($s->fetchColumn() ?: ''));
-            }
+            // Contact phone always comes from the authenticated user's
+            // own profile — a body-supplied number would let a seller
+            // point telecaller follow-up at someone else's phone
+            // (security audit 2026-12-09). The app does not send one.
+            $s = $this->db->prepare("SELECT phone FROM users WHERE id = ? LIMIT 1");
+            $s->execute([$userId]);
+            $phone = preg_replace('/[^0-9+]/', '', (string)($s->fetchColumn() ?: ''));
             if ($phone === '') {
                 // No invented placeholder numbers on listings — buyers
                 // must be able to reach the poster.

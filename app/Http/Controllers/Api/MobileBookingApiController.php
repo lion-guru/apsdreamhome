@@ -161,6 +161,17 @@ class MobileBookingApiController extends BaseController
             if (!empty($errors)) {
                 $this->validationError($errors);
             }
+            // Identity comes from the validated token only — a
+            // client-supplied customer_id must never attribute the
+            // visit (or its notifications) to another user
+            // (security audit 2026-12-09).
+            $authUserId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if ($authUserId <= 0) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Unauthorized']);
+                return;
+            }
+            $validated['customer_id'] = $authUserId;
             $bookingId = $this->createSiteVisitBooking($validated);
             echo json_encode(['success' => true, 'booking_id' => $bookingId]);
         } catch (\Throwable $e) {

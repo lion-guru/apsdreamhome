@@ -450,8 +450,8 @@ class MobileAgentApiController extends BaseController
             }
 
             $tid = $this->tenantId();
-            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
-            $params = $tid > 1 ? [$userId, $tid] : [$userId];
+            $tidSql = $tid > 1 ? " AND sv.tenant_id = ?" : "";
+            $params = $tid > 1 ? [$userId, $userId, $tid] : [$userId, $userId];
 
             $visits = [];
             try {
@@ -469,7 +469,7 @@ class MobileAgentApiController extends BaseController
                     LEFT JOIN plots pl ON pl.id = sv.plot_id
                     LEFT JOIN leads l ON l.id = sv.lead_id
                     LEFT JOIN users u ON u.id = sv.user_id
-                    WHERE sv.agent_id = ?{$tidSql}
+                    WHERE (sv.assigned_to = ? OR (sv.assigned_to IS NULL AND sv.agent_id = ?)){$tidSql}
                     ORDER BY sv.visit_date DESC, sv.visit_time DESC
                 ");
                 $stmt->execute($params);

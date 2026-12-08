@@ -35,8 +35,31 @@ class SiteVisitDispatchApiController extends BaseController
             return null;
         }
         if (!$user || ($user['status'] ?? '') !== 'active') return null;
-        if (!in_array(($user['role'] ?? ''), self::ADMIN_ROLES, true)) return null;
+        // Any active authenticated user may authenticate here; the
+        // per-action gates (isDispatchManager / canActOnVisit) decide
+        // what they may do: assign = managers only, outcome/send-pin
+        // = managers or the visit's assignee. (Previously ADMIN_ROLES
+        // membership was required, which excluded agent/associate
+        // assignees from acting on their own visits at all.)
         return $user;
+    }
+
+    /** Assign/send-pin are manager actions; outcome is manager or the
+     *  visit's own assignee (security audit 2026-12-09: ADMIN_ROLES
+     *  includes plain employee/telecaller, too broad for dispatch). */
+    private function isDispatchManager(array $staff): bool
+    {
+        return in_array(($staff['role'] ?? ''), ['admin', 'super_admin', 'manager'], true);
+    }
+
+    private function canActOnVisit(array $staff, ?array $visit): bool
+    {
+        if ($this->isDispatchManager($staff)) {
+            return true;
+        }
+        return $visit !== null
+            && !empty($visit['assigned_to'])
+            && (int) $visit['assigned_to'] === (int) $staff['id'];
     }
 
     private function apiInput(): array
@@ -62,6 +85,9 @@ class SiteVisitDispatchApiController extends BaseController
             if (!$staff) {
                 return $this->jsonError('Unauthorized', 401);
             }
+            if (!$this->isDispatchManager($staff)) {
+                return $this->jsonError('Only admins/managers can assign visits', 403);
+            }
             $in = $this->apiInput();
             $id = (int)$id;
             $executiveId = (int)($in['executive_id'] ?? 0);
@@ -75,8 +101,8 @@ class SiteVisitDispatchApiController extends BaseController
             $this->ensureVisitColumns($pdo);
             $cols = $this->visitColumns($pdo);
             $tid = (int)$this->tenantId();
-            $tSql = $tid > 1 ? ' AND tenant_id = ?' : '';
-            $tParams = $tid > 1 ? [$tid] : [];
+            $tSql = ' AND tenant_id = ?';
+            $tParams = [$tid];
 
             $vStmt = $pdo->prepare("SELECT * FROM site_visits WHERE id = ?{$tSql} LIMIT 1");
             $vStmt->execute(array_merge([$id], $tParams));
@@ -84,8 +110,8 @@ class SiteVisitDispatchApiController extends BaseController
             if (!$visitRow) {
                 return $this->jsonError('Site visit not found', 404);
             }
-            $execStmt = $pdo->prepare("SELECT id, name, phone FROM users WHERE id = ? LIMIT 1");
-            $execStmt->execute([$executiveId]);
+            $execStmt = $pdo->prepare("SELECT id, name, phone FROM users WHERE id = ? AND tenant_id = ? AND status = 'active' LIMIT 1");
+            $execStmt->execute([$executiveId, $tid]);
             if (!$execStmt->fetch(\PDO::FETCH_ASSOC)) {
                 return $this->jsonError('Executive not found', 404);
             }
@@ -158,13 +184,17 @@ class SiteVisitDispatchApiController extends BaseController
     public function sendPin($id)
     {
         try {
-            if (!$this->staffUser()) {
+            $staff = $this->staffUser();
+            if (!$staff) {
                 return $this->jsonError('Unauthorized', 401);
             }
             $pdo = $this->pdo();
             $dispatch = $this->loadDispatch($pdo, (int)$id, (int)$this->tenantId());
             if (!$dispatch) {
                 return $this->jsonError('Site visit not found', 404);
+            }
+            if (!$this->canActOnVisit($staff, $dispatch)) {
+                return $this->jsonError('Only admins/managers or the assigned executive can send the visit pin', 403);
             }
             $result = $this->dispatchWhatsApp($dispatch, (string)($dispatch['cab_details'] ?? ''), (string)($dispatch['pickup_time'] ?? ''));
             $result['success'] = true;
@@ -202,14 +232,17 @@ class SiteVisitDispatchApiController extends BaseController
             $this->ensureVisitColumns($pdo);
             $cols = $this->visitColumns($pdo);
             $tid = (int)$this->tenantId();
-            $tSql = $tid > 1 ? ' AND tenant_id = ?' : '';
-            $tParams = $tid > 1 ? [$tid] : [];
+            $tSql = ' AND tenant_id = ?';
+            $tParams = [$tid];
 
             $vStmt = $pdo->prepare("SELECT * FROM site_visits WHERE id = ?{$tSql} LIMIT 1");
             $vStmt->execute(array_merge([$id], $tParams));
             $visit = $vStmt->fetch(\PDO::FETCH_ASSOC);
             if (!$visit) {
                 return $this->jsonError('Site visit not found', 404);
+            }
+            if (!$this->canActOnVisit($staff, $visit)) {
+                return $this->jsonError('Only admins/managers or the assigned executive can record this outcome', 403);
             }
 
             $line = 'Outcome: ' . $outcome
@@ -308,7 +341,7 @@ class SiteVisitDispatchApiController extends BaseController
     private function loadDispatch(\PDO $pdo, int $id, int $tid): ?array
     {
         try {
-            $tSql = $tid > 1 ? ' AND sv.tenant_id = ?' : '';
+            $tSql = ' AND sv.tenant_id = ?';
             $stmt = $pdo->prepare(
                 "SELECT sv.*, c.name AS colony_name, c.location AS colony_location,
                         c.map_link AS colony_map_link, c.latitude AS colony_lat, c.longitude AS colony_lng,
@@ -319,7 +352,7 @@ class SiteVisitDispatchApiController extends BaseController
                  LEFT JOIN leads l ON l.id = sv.lead_id
                  WHERE sv.id = ?{$tSql} LIMIT 1"
             );
-            $stmt->execute($tid > 1 ? [$id, $tid] : [$id]);
+            $stmt->execute([$id, $tid]);
             return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
         } catch (\Throwable $e) {
             error_log('SiteVisitDispatchApiController::loadDispatch: ' . $e->getMessage());

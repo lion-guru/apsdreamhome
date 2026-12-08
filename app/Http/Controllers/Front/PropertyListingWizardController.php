@@ -429,7 +429,9 @@ class PropertyListingWizardController extends BaseController
             header('Location: ' . BASE_URL . '/list-property/step8?published=' . $newId);
             exit;
         } catch (\Throwable $e) {
-            $_SESSION['listing_errors'] = ['Publish failed: ' . $e->getMessage()];
+            // Generic user-facing message; exception detail stays in logs.
+            error_log('PropertyListingWizard publish failed: ' . $e->getMessage());
+            $_SESSION['listing_errors'] = ['We could not publish your listing right now. Please try again or contact support.'];
             header('Location: ' . BASE_URL . '/list-property/step8');
             exit;
         }

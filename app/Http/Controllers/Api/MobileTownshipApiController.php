@@ -32,12 +32,14 @@ class MobileTownshipApiController extends BaseController
 
     private function getUserId(): ?int
     {
-        // 1. Session user_id
-        if (!empty($_SESSION['user_id'])) {
-            return (int)$_SESSION['user_id'];
-        }
-
-        // 2. Bearer token / ApiAuthMiddleware user
+        // Bearer token only (security fix 2026-12-09): the previous
+        // session-cookie fallback enabled ambient-credential CSRF on
+        // this skipCsrf controller, the $_REQUEST['user_id'] fallback
+        // let any caller act as any user, and the expired-token retry
+        // accepted dead credentials as authenticated. The mobile app
+        // always sends a valid Bearer token when logged in; guests
+        // get null (bookSiteVisit treats that as an anonymous booking
+        // with user_id NULL — never attributed to a spoofed account).
         $headers = function_exists('getallheaders') ? getallheaders() : [];
         $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? ($_SERVER['HTTP_AUTHORIZATION'] ?? '');
         if (preg_match('/Bearer\s+(\S+)/i', $authHeader, $matches)) {
@@ -51,20 +53,9 @@ class MobileTownshipApiController extends BaseController
                 $stmt->execute([hash('sha256', $token)]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if ($row) return (int)$row['user_id'];
-
-                // Expired token - resolve the owner so the caller can 401.
-                $stmt = $this->pdo->prepare("SELECT user_id FROM api_tokens WHERE token = ? LIMIT 1");
-                $stmt->execute([hash('sha256', $token)]);
-                $row = $stmt->fetch(PDO::FETCH_ASSOC);
-                if ($row) return (int)$row['user_id'];
             } catch (\Throwable $e) {
                 error_log('[TownshipApi] getUserId: ' . $e->getMessage());
             }
-        }
-
-        // 3. User ID in request params (for test/offline fallback)
-        if (!empty($_REQUEST['user_id'])) {
-            return (int)$_REQUEST['user_id'];
         }
 
         return null;
@@ -397,10 +388,10 @@ class MobileTownshipApiController extends BaseController
             $this->jsonResponse(['success' => false, 'message' => 'Visitor name and mobile phone are required.'], 422);
         }
 
+        // TenantContext defaults to the primary tenant for
+        // unauthenticated calls (single-tenant deployment today);
+        // never override it with a literal here.
         $tid = (int) \App\Core\Middleware\TenantContext::getId();
-        if ($tid <= 0) {
-            $tid = 1;
-        }
 
         // Best-effort dispatch chain (booking must never fail because
         // of it): link an existing lead by phone and auto-assign the

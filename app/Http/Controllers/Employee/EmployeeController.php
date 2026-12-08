@@ -1010,8 +1010,14 @@ class EmployeeController extends BaseController
     {
         $employeeId = (int) ($_SESSION['employee_id'] ?? 0);
         $role = (string) ($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '');
-        $canSeeAll = in_array($role, ['manager', 'admin', 'super_admin', 'hr_manager', 'hr'], true)
-            || !empty($_SESSION['admin_id']); // admin preview (test_login/admin session)
+        // NOTE: $_SESSION['admin_id'] is set for EVERY staff role by
+        // AuthSessionTrait (employee/telecaller included) — it must
+        // never be used as a see-all signal (security audit 2026-12-09).
+        $canSeeAll = in_array($role, ['manager', 'admin', 'super_admin', 'hr_manager', 'hr'], true);
+        if ($employeeId <= 0 && !$canSeeAll) {
+            $this->redirect('/employee/login');
+            return;
+        }
 
         $date = (string) ($_GET['date'] ?? date('Y-m-d'));
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
@@ -1024,12 +1030,9 @@ class EmployeeController extends BaseController
         if ($employeeId > 0 || $canSeeAll) {
             try {
                 $tid = (int) $this->tenantId();
-                $tidSql = $tid > 1 ? ' AND c.tenant_id = ?' : '';
+                $tidSql = ' AND c.tenant_id = ?';
                 $where = " WHERE c.work_date = ?{$tidSql}";
-                $params = [$date];
-                if ($tid > 1) {
-                    $params[] = $tid;
-                }
+                $params = [$date, $tid];
                 if (!$canSeeAll) {
                     $where .= ' AND c.employee_id = ?';
                     $params[] = $employeeId;
@@ -1039,10 +1042,10 @@ class EmployeeController extends BaseController
                         $where .= ' AND c.employee_id = ?';
                         $params[] = $filterId;
                     }
-                    $tidSqlEmp = $tid > 1 ? ' AND e.tenant_id = ?' : '';
+                    $tidSqlEmp = ' AND e.tenant_id = ?';
                     $employees = $this->db->fetchAll(
                         "SELECT e.id, e.name FROM employees e WHERE e.status = 'active'{$tidSqlEmp} ORDER BY e.name ASC LIMIT 300",
-                        $tid > 1 ? [$tid] : []
+                        [$tid]
                     ) ?: [];
                 }
 
@@ -1087,12 +1090,13 @@ class EmployeeController extends BaseController
         ]);
     }
 
-    /** Manager/HR/admin gate for inventory mutations. */
+    /** Manager/HR/admin gate for inventory mutations. Role list only:
+     *  $_SESSION['admin_id'] exists for every staff role (see
+     *  fieldVisitGps note) and must not widen this gate. */
     private function equipmentCanManage(): bool
     {
         $role = (string) ($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '');
-        return in_array($role, ['manager', 'admin', 'super_admin', 'hr_manager', 'hr'], true)
-            || !empty($_SESSION['admin_id']);
+        return in_array($role, ['manager', 'admin', 'super_admin', 'hr_manager', 'hr'], true);
     }
 
     /**
@@ -1105,17 +1109,18 @@ class EmployeeController extends BaseController
     {
         $employeeId = (int) ($_SESSION['employee_id'] ?? 0);
         $canManage = $this->equipmentCanManage();
+        if ($employeeId <= 0 && !$canManage) {
+            $this->redirect('/employee/login');
+            return;
+        }
         $items = [];
         $employees = [];
         $stats = ['total' => 0, 'available' => 0, 'assigned' => 0, 'maintenance' => 0];
         if ($employeeId > 0 || $canManage) {
             try {
                 $tid = (int) $this->tenantId();
-                $tidSql = $tid > 1 ? ' AND ei.tenant_id = ?' : '';
-                $params = [];
-                if ($tid > 1) {
-                    $params[] = $tid;
-                }
+                $tidSql = ' AND ei.tenant_id = ?';
+                $params = [$tid];
                 $where = '';
                 if (!$canManage) {
                     $where = ' AND ei.assigned_to = ?';
@@ -1138,10 +1143,10 @@ class EmployeeController extends BaseController
                     }
                 }
                 if ($canManage) {
-                    $tidSqlEmp = $tid > 1 ? ' AND e2.tenant_id = ?' : '';
+                    $tidSqlEmp = ' AND e2.tenant_id = ?';
                     $employees = $this->db->fetchAll(
                         "SELECT e2.id, e2.name FROM employees e2 WHERE e2.status = 'active'{$tidSqlEmp} ORDER BY e2.name ASC LIMIT 300",
-                        $tid > 1 ? [$tid] : []
+                        [$tid]
                     ) ?: [];
                 }
             } catch (\Throwable $e) {

@@ -553,15 +553,18 @@ class DocumentController extends AdminController
         try {
             $db = $this->getDb();
             $tid = (int) $this->tenantId();
-            $tidSql = $tid > 1 ? ' AND s.tenant_id = ?' : '';
+            $tidSql = ' AND s.tenant_id = ?';
+            // Locker documents live in user_documents (customer shares
+            // are created/confirmed against it) — document_locker was
+            // the wrong join and rendered empty titles.
             $stmt = $db->prepare("SELECT s.id, s.document_id, s.user_id, s.expires_at, s.revoked_at, s.last_accessed_at, s.access_count, s.created_at,
-                                         dl.title AS doc_title, dl.document_name AS doc_name, u.name AS owner_name
+                                         ud.title AS doc_title, ud.document_name AS doc_name, u.name AS owner_name
                                   FROM document_share_links s
-                                  LEFT JOIN document_locker dl ON dl.id = s.document_id
+                                  LEFT JOIN user_documents ud ON ud.id = s.document_id
                                   LEFT JOIN users u ON u.id = s.user_id
                                   WHERE 1=1{$tidSql}
                                   ORDER BY s.created_at DESC LIMIT 100");
-            $stmt->execute($tid > 1 ? [$tid] : []);
+            $stmt->execute([$tid]);
             $records = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
             foreach ($records as $r) {
                 $stats['total']++;
@@ -593,7 +596,7 @@ class DocumentController extends AdminController
     {
         $this->requireAdmin();
         $tid = (int) $this->tenantId();
-        $tidSql = $tid > 1 ? ' AND ud.tenant_id = ?' : '';
+        $tidSql = ' AND ud.tenant_id = ?';
 
         $typeFilter = mb_substr(trim((string) ($_GET['type'] ?? '')), 0, 80);
         $statusFilter = mb_substr(trim((string) ($_GET['status'] ?? '')), 0, 40);
@@ -604,13 +607,15 @@ class DocumentController extends AdminController
         $statusCounts = [];
         try {
             $db = $this->getDb();
-            $facetParams = $tid > 1 ? [$tid] : [];
-            $stmt = $db->prepare("SELECT COALESCE(NULLIF(document_type, ''), 'other') AS k, COUNT(*) AS c FROM user_documents WHERE 1=1{$tidSql} GROUP BY k ORDER BY c DESC");
+            $facetParams = [$tid];
+            // Facets alias the table as ud — the shared $tidSql names
+            // ud.tenant_id, which failed unaliased for tenant > 1.
+            $stmt = $db->prepare("SELECT COALESCE(NULLIF(ud.document_type, ''), 'other') AS k, COUNT(*) AS c FROM user_documents ud WHERE 1=1{$tidSql} GROUP BY k ORDER BY c DESC");
             $stmt->execute($facetParams);
             foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $r) {
                 $typeCounts[(string) $r['k']] = (int) $r['c'];
             }
-            $stmt = $db->prepare("SELECT COALESCE(NULLIF(verification_status, ''), 'pending') AS k, COUNT(*) AS c FROM user_documents WHERE 1=1{$tidSql} GROUP BY k ORDER BY c DESC");
+            $stmt = $db->prepare("SELECT COALESCE(NULLIF(ud.verification_status, ''), 'pending') AS k, COUNT(*) AS c FROM user_documents ud WHERE 1=1{$tidSql} GROUP BY k ORDER BY c DESC");
             $stmt->execute($facetParams);
             foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $r) {
                 $statusCounts[(string) $r['k']] = (int) $r['c'];
