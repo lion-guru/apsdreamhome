@@ -47,7 +47,7 @@ class AnalyticsV2Controller extends AdminController
                 ['label' => 'Leads created today', 'value' => $count("SELECT COUNT(*) c FROM leads WHERE DATE(created_at) = ?", [$today]), 'link' => '/admin/leads'],
                 ['label' => 'Leads created last 7 days', 'value' => $count("SELECT COUNT(*) c FROM leads WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND deleted_at IS NULL"), 'link' => '/admin/leads'],
                 ['label' => 'Open leads', 'value' => $count("SELECT COUNT(*) c FROM leads WHERE status NOT IN ('closed_won','closed_lost','converted') AND deleted_at IS NULL"), 'link' => '/admin/leads'],
-                ['label' => 'Followups due (pending, up to today)', 'value' => $count("SELECT COUNT(*) c FROM followups WHERE status = 'pending' AND followup_date <= CURDATE()"), 'link' => '/admin/followups'],
+                ['label' => 'Followups due (pending, up to today)', 'value' => $count("SELECT COUNT(*) c FROM followups WHERE status = 'pending' AND followup_date <= CURDATE()"), 'link' => '/admin/leads'],
                 ['label' => 'Site visits today', 'value' => $count("SELECT COUNT(*) c FROM site_visits WHERE visit_date = ? AND status IN ('scheduled','confirmed')", [$today]), 'link' => '/admin/site-visits'],
                 ['label' => 'High/critical churn-risk leads', 'value' => $count("SELECT COUNT(*) c FROM lead_churn_predictions WHERE risk_level IN ('high','critical')"), 'link' => '/admin/ai-morning-brief'],
             ];

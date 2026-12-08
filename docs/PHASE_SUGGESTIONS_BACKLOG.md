@@ -15,7 +15,7 @@
 | Customer self-service | `/user/emi-tracker`, `/user/documents` + downloads, `/user/site-visits` + book, `/user/tickets`, `/user/support` |
 | Lead journey lifecycle | CustomerLeadExtrasController `/admin/customer-lead/journeys` |
 | WhatsApp campaigns | CampaignController, WhatsAppManagerService, `whatsapp_campaigns` |
-| SLA dashboard | SLAController `/admin/crm/sla/dashboard`; stale-lead auto-reassign script `scripts/reassign_stale_leads.php` (dry-run default) + daily fairness cap in SmartLeadAssignmentService |
+| SLA dashboard | SLAController `/admin/crm/sla`; stale-lead auto-reassign script `scripts/reassign_stale_leads.php` (dry-run default) + daily fairness cap in SmartLeadAssignmentService |
 | RAG knowledge base | RAGAdminController `/admin/rag` (upload capability: verify before building) |
 | Geo check-in | GeoCheckinService, work zones, site-visit GPS check-in |
 | NPS/feedback | NpsController, testimonials |
