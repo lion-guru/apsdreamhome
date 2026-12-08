@@ -6,6 +6,7 @@ $money = static fn($v) => '₹' . number_format((float)$v);
 <div class="container-fluid px-4 py-4">
     <h4 class="mb-1">Insurance Plans</h4>
     <p class="text-muted">Catalogue from our insurance partners. Purchase assistance is available through your relationship manager.</p>
+    <p><a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/user/insurance-claims"><i class="fas fa-file-contract me-1"></i>File / track a claim</a></p>
 
     <?php if (!empty($myPolicies)): ?>
     <div class="card border-0 shadow-sm mb-4"><div class="card-body">

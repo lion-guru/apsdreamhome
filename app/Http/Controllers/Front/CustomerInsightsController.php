@@ -1700,6 +1700,127 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Insurance claims (Round-3 #1): file a claim against my own policy
+     * and track its desk review status. Policies/plans already existed
+     * (catalogue + enrol); this adds claim filing only. The final claim
+     * decision and any payout stay with the insurer/desk — this system
+     * records the filing and the recorded outcome.
+     */
+    private const CLAIM_TYPES = ['damage', 'theft', 'fire', 'water', 'other'];
+
+    public function insuranceClaims()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND p.tenant_id = ?" : "";
+
+        $myPolicies = $this->db->fetchAll(
+            "SELECT p.id, p.policy_number, p.status, p.start_date, p.end_date, p.sum_insured, pl.plan_name
+             FROM insurance_policies p
+             LEFT JOIN insurance_plans pl ON pl.id = p.plan_id
+             WHERE p.user_id = ?{$tidSql}
+             ORDER BY p.created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $tidSqlC = $tid > 1 ? " AND c.tenant_id = ?" : "";
+        $myClaims = $this->db->fetchAll(
+            "SELECT c.id, c.claim_type, c.incident_date, c.estimated_loss, c.description,
+                    c.status, c.payout_amount, c.admin_notes, c.created_at, p.policy_number
+             FROM insurance_claims c
+             LEFT JOIN insurance_policies p ON p.id = c.policy_id
+             WHERE c.customer_id = ?{$tidSqlC}
+             ORDER BY c.created_at DESC LIMIT 20",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $this->render('user/calc/insurance_claims', [
+            'page_title' => 'Insurance Claims',
+            'my_policies' => $myPolicies,
+            'my_claims' => $myClaims,
+        ]);
+    }
+
+    public function submitInsuranceClaim()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+
+        $policyId = (int) ($_POST['policy_id'] ?? 0);
+        $claimType = (string) ($_POST['claim_type'] ?? '');
+        $incidentDate = trim((string) ($_POST['incident_date'] ?? ''));
+        $estimatedLoss = (float) ($_POST['estimated_loss'] ?? 0);
+        $description = mb_substr(trim((string) ($_POST['description'] ?? '')), 0, 2000);
+
+        $back = '/user/insurance-claims';
+        if (!in_array($claimType, self::CLAIM_TYPES, true)) {
+            $this->setFlash('error', 'Please choose a claim type.');
+            $this->redirect($back);
+            return;
+        }
+        if ($description === '') {
+            $this->setFlash('error', 'Please describe what happened (damage/theft details).');
+            $this->redirect($back);
+            return;
+        }
+        $parsedDate = \DateTimeImmutable::createFromFormat('Y-m-d', $incidentDate);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $incidentDate || $incidentDate > date('Y-m-d')) {
+            $this->setFlash('error', 'Incident date must be a valid date not in the future.');
+            $this->redirect($back);
+            return;
+        }
+        if (!is_finite($estimatedLoss) || $estimatedLoss < 0 || $estimatedLoss > 100000000) {
+            $this->setFlash('error', 'Estimated loss must be between 0 and ₹10 crore.');
+            $this->redirect($back);
+            return;
+        }
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+        $policy = $this->db->fetchOne(
+            "SELECT id, status, start_date, end_date, sum_insured FROM insurance_policies
+             WHERE id = ? AND user_id = ?{$tidSql} LIMIT 1",
+            array_merge([$policyId, (int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        );
+        if (!$policy) {
+            $this->setFlash('error', 'That policy was not found on your account.');
+            $this->redirect($back);
+            return;
+        }
+        if (!empty($policy['start_date']) && $incidentDate < (string) $policy['start_date']) {
+            $this->setFlash('error', 'Incident date is before this policy started (' . $policy['start_date'] . ').');
+            $this->redirect($back);
+            return;
+        }
+        if (!empty($policy['end_date']) && $incidentDate > (string) $policy['end_date']) {
+            $this->setFlash('error', 'Incident date is after this policy ended (' . $policy['end_date'] . ').');
+            $this->redirect($back);
+            return;
+        }
+
+        try {
+            $this->db->insert('insurance_claims', [
+                'tenant_id' => $tid,
+                'policy_id' => (int) $policy['id'],
+                'customer_id' => (int) $_SESSION['user_id'],
+                'claim_type' => $claimType,
+                'incident_date' => $incidentDate,
+                'estimated_loss' => $estimatedLoss > 0 ? round($estimatedLoss, 2) : null,
+                'description' => $description,
+                'status' => 'pending',
+            ]);
+            $this->setFlash('success', 'Claim filed. Our insurance desk will review it and update you here — supporting documents (e.g. photos, FIR where applicable) will be asked for during review.');
+        } catch (\Throwable $e) {
+            error_log('CustomerInsightsController::submitInsuranceClaim: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not file the claim. Please try again.');
+        }
+        $this->redirect($back);
+    }
+
+    /**
      * Smart-home catalogue (iot_device_catalog) + devices installed on
      * my booked plots. Read-only v1 (no purchase/install transaction).
      */

@@ -170,3 +170,31 @@ dobara mat banana; sirf gap bharna hai:
 - Money paths (commission adjustments #2, dynamic pricing #15) need extra
   care: read-only preview first, writes only behind explicit approval.
 - Duplicate-check before building anything: `docs/ai-team/SYSTEM_MAP.md`.
+
+## Round 3 suggestions (noted 2026-12-08, deduped vs code)
+
+Owner ne purane 60+ suggestions ke baad ke 4 naye batches diye; har item
+code-se verify kiya gaya (routes + schema probe 2026-12-08). "Already built"
+wale dobara nahi banaye gaye.
+
+| Suggestion | Status |
+|---|---|
+| Insurance claims module (`/user/insurance-claims`, `/admin/insurance-claims`) | 🔨 BUILDING v1 this round: plans/policies pehle se the (R2-3 catalogue+enrol), claim filing nahi thi. Nayi `insurance_claims` table; customer apni policy par claim file karega (type, incident date ≤ today, description, estimated loss; documents insurer desk par), admin desk review → approved (payout amount recorded) / rejected, CAS transitions. Payout system se nahi jata — insurer/desk decision record hota hai. |
+| Builder/developer onboarding portal (`/admin/builder-onboarding`) | 🔨 BUILDING v1: public apply form (`/builder-apply`: firm, contact, city, PAN/GST/RERA numbers as text) → `builder_applications` → admin desk approve kare to existing `developers` register mein row banta hai (kyc_status pending; document vault product decision pending) / reject. External builder self-service project listing abhi nahi — pehle apply+approve loop. |
+| Mutation/khata tracker | ✅ Already built (R2-51 `/admin/mutation-tracker`). |
+| Nurture optimizer A/B (`/admin/nurture-optimizer`) | ✅ Already built: campaign optimizer (#16) + drip A/B tracking (#23) + nurture visibility (R2-48). |
+| Customer complaint/grievance (`/user/complaints`, `/admin/complaints`) | ✅ Already exists as helpdesk tickets: `/user/tickets` create + `/admin/support-tickets` (assign/status/reply) + SLA deadlines (#21). Alag `/complaints` module duplicate hota — nahi banaya. |
+| Rental management full (lease generate, rent collection) | ⚠️ v1 enquiry only (R2-41). `leases`/`rental_payments` tables exist nahi karte; tenancy agreements legal review ke bina nahi banenge. |
+| Customer sentiment analysis | ⏸ Spec-gated: notes par keyword heuristic ban sakta hai lekin wordlists + alert threshold owner-approved hone chahiye; bina spec ke jhoothi accuracy nahi dikhayi. Deferred, honestly noted. |
+| Post-possession society module | ✅ v1 built (R2-21 dues/billing/formation + `/user/society-grievances`). |
+| Construction quality photo AI + daily-log auto work order | ⚠️ AI vision blocked (#11, provider/creds owner-gated). Quality score capture (R2-55), geo-tag (R2-15), defect photo+assign (R2-27) pehle se hain. Auto-defect-detect vision aane par hi hoga. |
+| Lead-to-cash bottleneck analyzer (`/admin/lead-to-cash`) | 🔨 BUILDING v1 read-only: funnel counts + avg days lead→first visit (site_visits.lead_id), lead→converted (leads.converted_at), stuck leads >30d. Jahan direct FK nahi, wahan N/A honest label. |
+| Agent performance heatmap by location (`/admin/agent-heatmap`) | 🔨 BUILDING v1 read-only: assigned_to × colony conversion counts/rates from leads; suggested-best-colony per agent labelled with sample size. Existing `/admin/leads/commission-heatmap` is revenue-based, alag hai. |
+| Customer investment portfolio (`/user/investment-portfolio`) | 🔨 BUILDING v1 read-only: own bookings ka paid/pending/next-EMI summary from booking_payment_schedules; current-value estimate sirf jab plot size + colony price data maujood ho, warna "unavailable" honest label. |
+| Booking transfer/resale marketplace | ✅ v1 built (R2-13: `/user/resell` submit + `/admin/resell` moderation). Transfer fee/commission split pending (money decision). |
+| Document expiry & renewal tracker (`/admin/document-expiry`) | 🔨 BUILDING v1 read-only: `legal_documents.expiry_date`/`expires_at` + `insurance_policies.end_date` over next 30/7 days + already-expired buckets. Auto-email/SMS nahi (dry-run policy). |
+| Agent commission forecast (`/agent/commission-forecast`) | ⚠️ Associate commissions page par projection preview pehle se hai (line 26). Agent-specific forecast ke conversion assumptions owner-ratified hone chahiye — invented % nahi lagaya. Deferred. |
+| RAG document version control | ✅ Done (#12). |
+| Secure document share links | ✅ Done (#5). |
+| Document tags/organization | ✅ Done (#6). |
+| Automated lead reassignment SLA | ✅ Done v1 (#21 SLA + #7 escalation matrix + `reassign_stale_leads.php` dry-run). Auto-unassign action owner ratification pending (#7 note). |

@@ -971,6 +971,8 @@ $router->get('/admin/developers', 'Admin\\DeveloperController@index');
 $router->get('/admin/pricing-preview', 'Admin\\PricingPreviewController@index');
 $router->get('/admin/rental-enquiries', 'Admin\\RentalEnquiryController@index');
 $router->post('/admin/rental-enquiries/{id}/update', 'Admin\\RentalEnquiryController@update');
+$router->get('/admin/insurance-claims', 'Admin\\InsuranceClaimController@index');
+$router->post('/admin/insurance-claims/{id}/update', 'Admin\\InsuranceClaimController@update');
 $router->get('/admin/cp-partners', 'Admin\\ChannelPartnerController@index');
 $router->get('/admin/cp-partners/create', 'Admin\\ChannelPartnerController@create');
 $router->post('/admin/cp-partners/store', 'Admin\\ChannelPartnerController@store');
@@ -1015,6 +1017,8 @@ $router->get('/user/loan-application', 'Front\\CustomerInsightsController@loanAp
 $router->post('/user/loan-application/submit', 'Front\\CustomerInsightsController@submitLoanApplication');
 $router->get('/user/rental-enquiry', 'Front\\CustomerInsightsController@rentalEnquiry');
 $router->post('/user/rental-enquiry/submit', 'Front\\CustomerInsightsController@submitRentalEnquiry');
+$router->get('/user/insurance-claims', 'Front\\CustomerInsightsController@insuranceClaims');
+$router->post('/user/insurance-claims/submit', 'Front\\CustomerInsightsController@submitInsuranceClaim');
 $router->get('/channel-partner/login', 'Front\\ChannelPartnerController@login');
 $router->post('/channel-partner/login', 'Front\\ChannelPartnerController@doLogin');
 $router->get('/channel-partner/register', 'Front\\ChannelPartnerController@register');
