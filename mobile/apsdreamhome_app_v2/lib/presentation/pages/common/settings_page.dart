@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +27,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _smsEnabled = false;
   String _selectedLanguage = 'en';
   bool _twoFactorEnabled = false;
+  bool _biometricEnabled = false;
   String _appVersion = '2.0.0';
   String _buildNumber = '1';
 
@@ -44,6 +46,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       _smsEnabled = prefs.getBool('pref_sms_notifications') ?? false;
       _selectedLanguage = prefs.getString('pref_language') ?? 'en';
       _twoFactorEnabled = prefs.getBool('pref_two_factor') ?? false;
+      _biometricEnabled = prefs.getBool('pref_biometric') ?? false;
     });
   }
 
@@ -452,17 +455,36 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 },
               ),
               const Divider(height: 1, indent: 56),
-              // Disabled honestly: fingerprint/face login is not wired up;
-              // a toggle here would only store an unused preference.
-              const SwitchListTile(
-                secondary: Icon(
+              // Live toggle: the login screen's biometric unlock reads
+              // pref_biometric. Enabling requires saved credentials
+              // (Remember me at sign-in), since biometrics only guard
+              // those — never enable it into a dead end.
+              SwitchListTile(
+                secondary: const Icon(
                   Icons.fingerprint,
                   color: AppTheme.primaryColor,
                 ),
-                title: Text('Biometric Login'),
-                subtitle: Text('Not available in the app yet'),
-                value: false,
-                onChanged: null,
+                title: const Text('Biometric Login'),
+                subtitle: const Text('Unlock sign-in with fingerprint or face'),
+                value: _biometricEnabled,
+                onChanged: (val) async {
+                  if (val) {
+                    const storage = FlutterSecureStorage();
+                    final remember = await storage.read(key: 'remember_me');
+                    if (!mounted) return;
+                    if (remember != 'true') {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Sign in once with Remember me first — biometric unlock needs saved credentials.'),
+                          duration: Duration(seconds: 3),
+                        ),
+                      );
+                      return;
+                    }
+                  }
+                  setState(() => _biometricEnabled = val);
+                  _savePref('pref_biometric', val);
+                },
               ),
               const Divider(height: 1, indent: 56),
               ListTile(

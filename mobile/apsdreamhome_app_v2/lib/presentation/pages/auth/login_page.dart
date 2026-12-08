@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -32,6 +33,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _secureStorage = const FlutterSecureStorage();
   final _biometricService = BiometricAuthService();
   bool _biometricAvailable = false;
+  bool _biometricEnabled = false;
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _rememberMe = false;
@@ -53,8 +55,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       setState(() => _rememberMe = true);
     }
     final available = await _biometricService.checkBiometricAvailability();
+    // Biometric unlock is opt-in via Settings (pref_biometric); the
+    // button only appears when the user enabled it there.
+    final prefs = await SharedPreferences.getInstance();
+    final bioEnabled = prefs.getBool('pref_biometric') ?? false;
     if (mounted) {
-      setState(() => _biometricAvailable = available);
+      setState(() {
+        _biometricAvailable = available;
+        _biometricEnabled = bioEnabled;
+      });
     }
   }
 
@@ -627,6 +636,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ),
             if (_biometricAvailable &&
+                _biometricEnabled &&
                 _rememberMe &&
                 _passwordController.text.isNotEmpty) ...[
               const SizedBox(height: 12),
