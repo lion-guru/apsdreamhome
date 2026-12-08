@@ -2,7 +2,7 @@
 // Idempotent: union telecalling status vocabulary into leads.status ENUM.
 // Existing CRM values preserved untouched; adds pending/follow_up/converted/
 // not_interested which TelecallingController queries/writes. Additive only.
-require_once 'C:/xampp/htdocs/apsdreamhome/config/bootstrap.php';
+require_once __DIR__ . '/../config/bootstrap.php';
 
 $want = ['new', 'contacted', 'qualified', 'proposal', 'negotiation',
     'closed_won', 'closed_lost', 'nurture',

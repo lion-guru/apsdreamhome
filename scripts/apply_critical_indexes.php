@@ -6,7 +6,20 @@
 
 require_once __DIR__ . '/../config/bootstrap.php';
 
-$pdo = new PDO('mysql:host=127.0.0.1;port=3306;dbname=apsdreamhome', 'root', '', [
+// Credentials: env overrides first (CI), then config/database.php,
+// then local-dev defaults (previously hardcoded root/empty-password).
+$cfgIdx = [];
+if (is_file(__DIR__ . '/../config/database.php')) {
+    $maybeIdxCfg = require __DIR__ . '/../config/database.php';
+    if (is_array($maybeIdxCfg)) $cfgIdx = $maybeIdxCfg;
+}
+$idxDsn = 'mysql:host=' . (getenv('DB_HOST') ?: ($cfgIdx['host'] ?? '127.0.0.1'))
+    . ';port=' . (getenv('DB_PORT') ?: ($cfgIdx['port'] ?? '3306'))
+    . ';dbname=' . (getenv('DB_DATABASE') ?: ($cfgIdx['database'] ?? 'apsdreamhome'))
+    . ';charset=utf8mb4';
+$idxUser = getenv('DB_USERNAME') ?: ($cfgIdx['username'] ?? 'root');
+$idxPass = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : ($cfgIdx['password'] ?? '');
+$pdo = new PDO($idxDsn, $idxUser, $idxPass, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);

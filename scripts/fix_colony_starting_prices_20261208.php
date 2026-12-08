@@ -6,7 +6,7 @@
 // Backup taken first (colonies_backup_20261208), mirroring the
 // Colony-3 plot-price fix precedent. Run once; idempotent because
 // the >10000 guard excludes already-normalized rows afterwards.
-$config = require 'C:/xampp/htdocs/apsdreamhome/config/database.php';
+$config = require __DIR__ . '/../config/database.php';
 $dsn = $config['dsn'] ?? ('mysql:host=' . ($config['host'] ?? 'localhost') . ';dbname=' . ($config['database'] ?? 'apsdreamhome'));
 $pdo = new PDO($dsn, $config['username'] ?? 'root', $config['password'] ?? '');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

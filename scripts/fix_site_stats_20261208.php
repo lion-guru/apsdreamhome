@@ -3,7 +3,7 @@
 // 2000+ families) with real DB counts, per owner decision 2026-12-08.
 // stat_years is left untouched: no DB source for founding year.
 // Backup: site_content_backup_20261208 (idempotent updates).
-$config = require 'C:/xampp/htdocs/apsdreamhome/config/database.php';
+$config = require __DIR__ . '/../config/database.php';
 $dsn = $config['dsn'] ?? ('mysql:host=' . ($config['host'] ?? 'localhost') . ';dbname=' . ($config['database'] ?? 'apsdreamhome'));
 $pdo = new PDO($dsn, $config['username'] ?? 'root', $config['password'] ?? '');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

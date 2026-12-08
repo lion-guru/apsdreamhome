@@ -3,11 +3,20 @@
  * Seed Default System Configurations
  */
 
-$dbHost = '127.0.0.1';
-$dbPort = 3306;
-$dbName = 'apsdreamhome';
-$dbUser = 'root';
-$dbPass = '';
+// Credentials: env overrides first (CI), then config/database.php,
+// then local-dev defaults. (Previously hardcoded root/empty-password
+// against a fixed database name, which fails everywhere except one
+// specific local XAMPP setup.)
+$cfgSeed = [];
+if (is_file(__DIR__ . '/../config/database.php')) {
+    $maybeSeedCfg = require __DIR__ . '/../config/database.php';
+    if (is_array($maybeSeedCfg)) $cfgSeed = $maybeSeedCfg;
+}
+$dbHost = getenv('DB_HOST') ?: ($cfgSeed['host'] ?? '127.0.0.1');
+$dbPort = (int)(getenv('DB_PORT') ?: ($cfgSeed['port'] ?? 3306));
+$dbName = getenv('DB_DATABASE') ?: ($cfgSeed['database'] ?? 'apsdreamhome');
+$dbUser = getenv('DB_USERNAME') ?: ($cfgSeed['username'] ?? 'root');
+$dbPass = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : ($cfgSeed['password'] ?? '');
 
 $dsn = "mysql:host=$dbHost;port=$dbPort;dbname=$dbName;charset=utf8mb4";
 $pdo = new PDO($dsn, $dbUser, $dbPass, [

@@ -1,6 +1,6 @@
 <?php
 // Idempotent: allow 'sajra_scan' in colony_media.media_type (revenue map scans).
-require_once 'C:/xampp/htdocs/apsdreamhome/config/bootstrap.php';
+require_once __DIR__ . '/../config/bootstrap.php';
 $db = \App\Core\Database\Database::getInstance();
 try {
     $cur = $db->fetchOne("SHOW COLUMNS FROM colony_media LIKE 'media_type'");

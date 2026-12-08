@@ -115,6 +115,7 @@ _backup_legacy_files/
 # (S463: the blanket *.sql rule silently hid them and the CI job would
 # have failed on a missing file.)
 !database/schema_current.sql
+!database/schema_structure.sql
 !database/seed_visual_test_users.sql
 *.zip
 *.tar.gz

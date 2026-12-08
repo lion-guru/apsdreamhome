@@ -3,7 +3,7 @@
 // counts (owner decision 2026-12-08), backing up first. stat_experience
 // is left alone (no DB source for founding year; owner-managed in
 // admin settings UI).
-$config = require 'C:/xampp/htdocs/apsdreamhome/config/database.php';
+$config = require __DIR__ . '/../config/database.php';
 $dsn = $config['dsn'] ?? ('mysql:host=' . ($config['host'] ?? 'localhost') . ';dbname=' . ($config['database'] ?? 'apsdreamhome'));
 $pdo = new PDO($dsn, $config['username'] ?? 'root', $config['password'] ?? '');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

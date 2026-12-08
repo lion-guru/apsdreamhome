@@ -1,7 +1,7 @@
 <?php
 // Idempotent: township society maintenance billing (makes RegistryNocService
 // checkNoDues real instead of tolerated-missing).
-require_once 'C:/xampp/htdocs/apsdreamhome/config/bootstrap.php';
+require_once __DIR__ . '/../config/bootstrap.php';
 $db = \App\Core\Database\Database::getInstance();
 try {
     $db->execute("

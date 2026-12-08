@@ -1,6 +1,6 @@
 <?php
 // Idempotent: colony media hub (drone video, site photos, 3D layout, embeds).
-require_once 'C:/xampp/htdocs/apsdreamhome/config/bootstrap.php';
+require_once __DIR__ . '/../config/bootstrap.php';
 $db = \App\Core\Database\Database::getInstance();
 try {
     $db->execute("

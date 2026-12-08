@@ -51,6 +51,50 @@ $fail = 0;
 $skipped = 0;
 $failures = [];
 
+// Step 0: import the base structure dump when the DB is empty. Fresh
+// CI databases start with no tables; the migration/seed scripts below
+// assume the production schema shape already exists. Structure-only
+// dump (no data): database/schema_structure.sql.
+$log('');
+$log('[0/3] Base schema check...');
+try {
+    $cfg0 = [];
+    if (is_file($root . '/config/database.php')) {
+        $maybeCfg = require $root . '/config/database.php';
+        if (is_array($maybeCfg)) $cfg0 = $maybeCfg;
+    }
+    $dbName0 = getenv('DB_DATABASE') ?: ($cfg0['database'] ?? 'apsdreamhome_test');
+    $dsn0 = 'mysql:host=' . (getenv('DB_HOST') ?: ($cfg0['host'] ?? '127.0.0.1'))
+        . ';port=' . (getenv('DB_PORT') ?: ($cfg0['port'] ?? '3306'))
+        . ';dbname=' . $dbName0 . ';charset=utf8mb4';
+    $user0 = getenv('DB_USERNAME') ?: ($cfg0['username'] ?? 'root');
+    $pass0 = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : ($cfg0['password'] ?? '');
+    $pdo0 = new PDO($dsn0, $user0, $pass0, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::MYSQL_ATTR_MULTI_STATEMENTS => true,
+    ]);
+    $hasUsers = (bool)$pdo0->query("SHOW TABLES LIKE 'users'")->fetch();
+    if (!$hasUsers) {
+        $dump0 = $root . '/database/schema_structure.sql';
+        if (is_file($dump0)) {
+            $log('  Importing base structure from database/schema_structure.sql ...');
+            $pdo0->exec(file_get_contents($dump0));
+            $log('  Base structure imported.');
+            $pass++;
+        } else {
+            $log('  ! schema dump missing - migrations will likely fail');
+            $skipped++;
+        }
+    } else {
+        $log('  Base tables present - skipping import.');
+        $skipped++;
+    }
+} catch (\Throwable $e) {
+    $log('  ! base schema step failed: ' . $e->getMessage());
+    $fail++;
+    $failures[] = 'base_schema_import';
+}
+
 // Step 1: bootstrap the migration tracking table
 $log('');
 $log('[1/3] Creating _migrations tracking table...');
@@ -80,6 +124,9 @@ foreach ($patterns as $p) {
     foreach (glob($root . '/scripts/' . $p) ?: [] as $f) {
         $base = basename($f);
         if (in_array($base, $excluded, true)) continue;
+        // Dated one-off production data fixes (fix_*_YYYYMMDD.php) are not
+        // schema migrations and must never run against a fresh CI database.
+        if (preg_match('/_20\d{6}\.php$/', $base)) { $skipped++; continue; }
         $scripts[$base] = $f;
     }
 }
@@ -100,6 +147,7 @@ $log('');
 $log('[3/3] Running seed scripts...');
 foreach (glob($root . '/scripts/seed_*.php') ?: [] as $f) {
     $name = basename($f);
+    if (preg_match('/_20\d{6}\.php$/', $name)) { $skipped++; continue; }
     $log("  - $name");
     $code = runStep($f, $log);
     if ($code === 0) {

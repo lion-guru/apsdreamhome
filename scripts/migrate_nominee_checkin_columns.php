@@ -1,7 +1,7 @@
 <?php
 // Idempotent: nominee columns on plot_bookings + GPS check-in columns on
 // site_visits + colony_price_revisions table (P3).
-require_once 'C:/xampp/htdocs/apsdreamhome/config/bootstrap.php';
+require_once __DIR__ . '/../config/bootstrap.php';
 $db = \App\Core\Database\Database::getInstance();
 
 function ensureColumn($db, $table, $col, $ddl) {
