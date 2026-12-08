@@ -56,6 +56,7 @@ $failures = [];
 // assume the production schema shape already exists. Structure-only
 // dump (no data): database/schema_structure.sql.
 $log('');
+$importedBase = false;
 $log('[0/3] Base schema check...');
 try {
     $cfg0 = [];
@@ -78,7 +79,27 @@ try {
         $dump0 = $root . '/database/schema_structure.sql';
         if (is_file($dump0)) {
             $log('  Importing base structure from database/schema_structure.sql ...');
-            $pdo0->exec(file_get_contents($dump0));
+            $sql0 = file_get_contents($dump0);
+            // Portability safety net: the dump is generated from a local
+            // MariaDB, which accepts bare function defaults such as
+            // DEFAULT curdate() and literal defaults on TEXT columns.
+            // MySQL 8 (the CI service image) rejects both; the only
+            // valid form there is a parenthesized expression default.
+            // Normalizing at import time keeps a regenerated dump from
+            // silently breaking CI again. (current_timestamp() is
+            // deliberately untouched: MySQL 8 accepts it bare.)
+            $sql0 = preg_replace(
+                '/DEFAULT (curdate|current_date|now|sysdate|uuid|json_array|json_object)\(\)/i',
+                'DEFAULT ($1())',
+                $sql0
+            );
+            $sql0 = preg_replace(
+                "/(`\\w+`\\s+(?:tinytext|text|mediumtext|longtext|tinyblob|blob|mediumblob|longblob)\\b[^,\\n]*?)DEFAULT ''/i",
+                "$1DEFAULT ('')",
+                $sql0
+            );
+            $pdo0->exec($sql0);
+            $importedBase = true;
             $log('  Base structure imported.');
             $pass++;
         } else {
@@ -155,6 +176,42 @@ foreach (glob($root . '/scripts/seed_*.php') ?: [] as $f) {
     } else {
         $fail++;
         $failures[] = $name;
+    }
+}
+
+// Step 4: minimal fixture rows, ONLY when this run imported the base
+// structure into an empty database. The lifecycle tests in testing/
+// (maker-checker, wallet payments, customer portal) exercise real
+// booking flows and need an admin, an associate, a customer and an
+// available plot to exist; on a developer database those come from
+// real data and this step is skipped entirely. Clearly-labelled CI
+// rows (ci-*@example.com, "CI Test Colony", CI- plots) — never seeded
+// into a pre-existing database.
+if ($importedBase && isset($pdo0) && $pdo0 instanceof PDO) {
+    $log('');
+    $log('[4/4] Seeding CI fixture rows (fresh database only)...');
+    try {
+        // INSERT IGNORE throughout: the step-3 seed scripts already
+        // insert reference rows (e.g. district id=1) into a fresh DB.
+        $pdo0->exec(
+            "INSERT IGNORE INTO districts (id, code, name) VALUES (1, 'GRK', 'Gorakhpur');"
+            . "INSERT IGNORE INTO colonies (id, tenant_id, district_id, name, is_active) VALUES (1, 1, 1, 'CI Test Colony', 1);"
+            . "INSERT IGNORE INTO users (id, tenant_id, name, email, phone, password, role, status) VALUES "
+            . "(1, 1, 'CI Admin', 'ci-admin@example.com', '9000000001', 'x', 'admin', 'active'),"
+            . "(2, 1, 'CI Associate', 'ci-assoc@example.com', '9000000002', 'x', 'associate', 'active'),"
+            . "(3, 1, 'CI Customer', 'ci-customer@example.com', '9000000003', 'x', 'customer', 'active');"
+            . "INSERT IGNORE INTO associates (user_id, tenant_id) VALUES (2, 1);"
+            . "INSERT IGNORE INTO plots (colony_id, tenant_id, plot_number, status, is_active, total_price) VALUES "
+            . "(1, 1, 'CI-1', 'available', 1, 500000),"
+            . "(1, 1, 'CI-2', 'available', 1, 600000),"
+            . "(1, 1, 'CI-3', 'available', 1, 700000);"
+        );
+        $log('  Fixture rows inserted (district/colony/users/associate/plots).');
+        $pass++;
+    } catch (\Throwable $e) {
+        $log('  ! fixture seed failed: ' . $e->getMessage());
+        $fail++;
+        $failures[] = 'ci_fixture_seed';
     }
 }
 

@@ -11,25 +11,16 @@ echo "=== Testing Customer Portal Booking Resolution & Schedule Accuracy ===\n";
 
 $db = \App\Core\Database\Database::getInstance()->getPdo();
 
-// 1. Verify baseline before test
+// 1. Capture baseline before test. (Previously hardcoded dev-DB
+// counts — users=77 etc. — which can never match a fresh CI
+// database. The zero-drift guarantee is unchanged: the post-test
+// probe below compares against these captured counts.)
 $tables = ['users', 'plot_bookings', 'leads', 'transactions', 'mlm_commission_ledger', 'email_queue'];
-$expectedBaseline = [
-    'users' => 77,
-    'plot_bookings' => 23,
-    'leads' => 50,
-    'transactions' => 5,
-    'mlm_commission_ledger' => 358,
-    'email_queue' => 14,
-];
-
+$expectedBaseline = [];
 foreach ($tables as $t) {
-    $c = (int)$db->query("SELECT COUNT(*) FROM {$t}")->fetchColumn();
-    if ($c !== $expectedBaseline[$t]) {
-        echo "❌ FAILED: Pre-test baseline drift on {$t}: expected {$expectedBaseline[$t]}, got {$c}\n";
-        exit(1);
-    }
+    $expectedBaseline[$t] = (int)$db->query("SELECT COUNT(*) FROM {$t}")->fetchColumn();
 }
-echo "✅ PASS: Pre-test baseline verified (all 6 core tables exact).\n";
+echo "✅ PASS: Pre-test baseline captured (all 6 core tables).\n";
 
 // 2. Test Customer Booking Discovery via Phone/Email Resolution
 $testUser = $db->query("SELECT id, name, email, phone, role FROM users WHERE role = 'customer' AND phone IS NOT NULL AND phone != '' LIMIT 1")->fetch(\PDO::FETCH_ASSOC);

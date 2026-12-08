@@ -3,11 +3,13 @@
  * Create contracts_amc table for AMC/Contract renewal tracking
  * Run: php scripts/create_contracts_amc_table.php
  */
-$host = '127.0.0.1';
-$port = 3306;
-$user = 'root';
-$pass = '';
-$db   = 'apsdreamhome';
+// Credentials: env overrides first (CI), then the original
+// local-dev defaults below. (Previously hardcoded root/'')
+$host = getenv('DB_HOST') ?: '127.0.0.1';
+$port = (int)(getenv('DB_PORT') ?: 3306);
+$user = getenv('DB_USERNAME') ?: 'root';
+$pass = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '';
+$db = getenv('DB_DATABASE') ?: 'apsdreamhome';
 
 try {
     $pdo = new PDO("mysql:host=$host;port=$port;dbname=$db;charset=utf8mb4", $user, $pass, [

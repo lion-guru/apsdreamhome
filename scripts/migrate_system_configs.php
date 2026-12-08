@@ -3,11 +3,13 @@
  * Migration: System Configs Table
  */
 
-$dbHost = '127.0.0.1';
-$dbPort = 3306;
-$dbName = 'apsdreamhome';
-$dbUser = 'root';
-$dbPass = '';
+// Credentials: env overrides first (CI), then the original
+// local-dev defaults below. (Previously hardcoded root/'')
+$dbHost = getenv('DB_HOST') ?: '127.0.0.1';
+$dbPort = (int)(getenv('DB_PORT') ?: 3306);
+$dbName = getenv('DB_DATABASE') ?: 'apsdreamhome';
+$dbUser = getenv('DB_USERNAME') ?: 'root';
+$dbPass = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '';
 
 $dsn = "mysql:host=$dbHost;port=$dbPort;dbname=$dbName;charset=utf8mb4";
 $pdo = new PDO($dsn, $dbUser, $dbPass, [

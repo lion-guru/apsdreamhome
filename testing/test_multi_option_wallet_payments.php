@@ -38,25 +38,18 @@ function logMsg($msg, $pass = null) {
     }
 }
 
-// 1. Pre-Test Baseline Probe
-$expectedBaseline = [
-    'users'                 => 77,
-    'plot_bookings'         => 23,
-    'leads'                 => 50,
-    'transactions'          => 5,
-    'mlm_commission_ledger' => 358,
-    'email_queue'           => 14,
-];
+// 1. Pre-Test Baseline Probe. Counts are captured, not hardcoded:
+// the previous constants (users=77 etc.) were dev-DB snapshots and
+// can never match a fresh CI database. Zero-drift semantics are
+// unchanged — the post-test probe compares to these captured counts.
+$baselineTables = ['users', 'plot_bookings', 'leads', 'transactions', 'mlm_commission_ledger', 'email_queue'];
 
-logMsg("Step 1: Checking Pre-Test Database Baseline...");
-foreach ($expectedBaseline as $tbl => $expCount) {
-    $act = (int)$pdo->query("SELECT COUNT(*) FROM `$tbl`")->fetchColumn();
-    if ($act !== $expCount) {
-        logMsg("Pre-test baseline mismatch on $tbl: expected $expCount, got $act", false);
-        exit(1);
-    }
+logMsg("Step 1: Capturing Pre-Test Database Baseline...");
+$expectedBaseline = [];
+foreach ($baselineTables as $tbl) {
+    $expectedBaseline[$tbl] = (int)$pdo->query("SELECT COUNT(*) FROM `$tbl`")->fetchColumn();
 }
-logMsg("Pre-test baseline perfectly matches expected counts.", true);
+logMsg("Pre-test baseline captured for " . count($expectedBaseline) . " core tables.", true);
 
 // 2. Select Test Associate & Customer
 $assocUser = $pdo->query("SELECT u.id, u.name, a.id as assoc_id FROM users u JOIN associates a ON u.id = a.user_id WHERE u.status = 'active' LIMIT 1")->fetch(PDO::FETCH_ASSOC);

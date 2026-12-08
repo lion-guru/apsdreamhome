@@ -30,6 +30,14 @@ if (class_exists('\App\Core\Middleware\TenantContext')) {
 $ownSt = $pdo->prepare("SELECT 1 FROM colonies WHERE id = 6 AND tenant_id = ? LIMIT 1");
 $ownSt->execute([$tid]);
 if ($ownSt->fetchColumn() === false) {
+    if (!$execute) {
+        // Dry-run against a database without colony 6 (fresh CI/test DB)
+        // has nothing to audit: clean no-op, not a failure. The abort
+        // below stays for --execute, where a missing colony means the
+        // operator is pointing at the wrong database.
+        echo "Colony 6 iske tenant ({$tid}) me nahi mili — dry-run skip, koi write nahi.\n";
+        exit(0);
+    }
     fwrite(STDERR, "Colony 6 iske tenant ({$tid}) me nahi mili — abort.\n");
     exit(1);
 }

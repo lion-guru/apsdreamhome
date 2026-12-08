@@ -116,9 +116,15 @@ class ConfigService
                     // Remove quotes if present
                     $value = trim($value, '"\'');
 
-                    // Set environment variable
-                    putenv("$key=$value");
-                    $_ENV[$key] = $value;
+                    // Set environment variable. A value already present
+                    // in the real process environment wins over .env:
+                    // previously putenv() ran unconditionally, so a
+                    // stale .env file silently overrode CI/Docker env
+                    // (DB credentials included) whenever both existed.
+                    if (getenv($key) === false) {
+                        putenv("$key=$value");
+                    }
+                    $_ENV[$key] = getenv($key);
                 }
             }
         }
