@@ -1285,18 +1285,10 @@ class MobilePropertyApiController extends BaseController
                 $colony['youtube_video_url'] = trim((string)($colony['youtube_video_url'] ?? ''));
                 $colony['virtual_tour_url'] = trim((string)($colony['virtual_tour_url'] ?? ''));
 
-                // Luxury showcase image fallback if empty
-                $defaultImages = [
-                    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1000&auto=format&fit=crop&q=80',
-                    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000&auto=format&fit=crop&q=80',
-                    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1000&auto=format&fit=crop&q=80',
-                    'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1000&auto=format&fit=crop&q=80',
-                    'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1000&auto=format&fit=crop&q=80',
-                ];
-                $fallbackImg = $defaultImages[((int)$colony['id']) % count($defaultImages)];
-
-                $colony['image_url'] = $colony['image_path'] ? (str_starts_with((string)$colony['image_path'], 'http') ? $colony['image_path'] : BASE_URL . '/' . ltrim($colony['image_path'], '/')) : $fallbackImg;
-                $colony['layout_image_url'] = $colony['layout_image'] ? (str_starts_with((string)$colony['layout_image'], 'http') ? $colony['layout_image'] : BASE_URL . '/' . ltrim($colony['layout_image'], '/')) : 'https://images.unsplash.com/photo-1524230572899-a752b3835840?w=1000&auto=format&fit=crop&q=80';
+                // No stock-photo stand-ins: colonies without a recorded
+                // image return null and the app shows a placeholder.
+                $colony['image_url'] = $colony['image_path'] ? (str_starts_with((string)$colony['image_path'], 'http') ? $colony['image_path'] : BASE_URL . '/' . ltrim($colony['image_path'], '/')) : null;
+                $colony['layout_image_url'] = $colony['layout_image'] ? (str_starts_with((string)$colony['layout_image'], 'http') ? $colony['layout_image'] : BASE_URL . '/' . ltrim($colony['layout_image'], '/')) : null;
             }
 
             echo json_encode([

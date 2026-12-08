@@ -118,14 +118,23 @@ class _PlotsPageState extends ConsumerState<PlotsPage> {
                         child: SizedBox(
                           width: 68,
                           height: 68,
-                          child: Image.network(
-                            colony.displayImages.first,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Image.network(
-                              colony.luxuryHeroImage,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                          child: colony.displayImages.isNotEmpty
+                              ? Image.network(
+                                  colony.displayImages.first,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Center(
+                                    child: Icon(
+                                      Icons.landscape_outlined,
+                                      color: Colors.grey.shade400,
+                                    ),
+                                  ),
+                                )
+                              : Center(
+                                  child: Icon(
+                                    Icons.landscape_outlined,
+                                    color: Colors.grey.shade400,
+                                  ),
+                                ),
                         ),
                       ),
                       const SizedBox(width: 14),

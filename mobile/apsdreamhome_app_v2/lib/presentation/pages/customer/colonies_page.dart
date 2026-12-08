@@ -195,16 +195,27 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                   width: double.infinity,
                   height: MediaQuery.of(context).size.width > 600 ? 180 : 140,
                   color: Colors.grey.shade200,
-                  child: Image.network(
-                    colony.displayImages.first,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Image.network(
-                        colony.luxuryHeroImage,
-                        fit: BoxFit.cover,
-                      );
-                    },
-                  ),
+                  child: colony.displayImages.isNotEmpty
+                      ? Image.network(
+                          colony.displayImages.first,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Center(
+                              child: Icon(
+                                Icons.landscape_outlined,
+                                size: 40,
+                                color: Colors.grey.shade400,
+                              ),
+                            );
+                          },
+                        )
+                      : Center(
+                          child: Icon(
+                            Icons.landscape_outlined,
+                            size: 40,
+                            color: Colors.grey.shade400,
+                          ),
+                        ),
                 ),
               ),
               Positioned(

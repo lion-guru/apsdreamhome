@@ -63,17 +63,30 @@ class ColonyDetailPage extends ConsumerWidget {
                   background: Stack(
                     fit: StackFit.expand,
                     children: [
-                      // Background Image
-                      Image.network(
-                        colony.displayImages.first,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Image.network(
-                            colony.luxuryHeroImage,
-                            fit: BoxFit.cover,
-                          );
-                        },
-                      ),
+                      // Background Image (only the colony's own photo;
+                      // placeholder when none is recorded)
+                      if (colony.displayImages.isNotEmpty)
+                        Image.network(
+                          colony.displayImages.first,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Center(
+                              child: Icon(
+                                Icons.landscape_outlined,
+                                size: 56,
+                                color: Colors.white54,
+                              ),
+                            );
+                          },
+                        )
+                      else
+                        const Center(
+                          child: Icon(
+                            Icons.landscape_outlined,
+                            size: 56,
+                            color: Colors.white54,
+                          ),
+                        ),
 
                       // Gradient Overlay
                       Container(

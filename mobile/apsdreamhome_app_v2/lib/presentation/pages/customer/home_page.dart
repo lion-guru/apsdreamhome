@@ -1281,31 +1281,16 @@ class _HomePageState extends ConsumerState<HomePage>
     );
   }
 
-  static const _luxuryColonyImages = [
-    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=800&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800&auto=format&fit=crop&q=80',
-  ];
-
-  String _getFallbackColonyImage(int id) {
-    final idx = (id > 0 ? id - 1 : 0) % _luxuryColonyImages.length;
-    return _luxuryColonyImages[idx];
-  }
+  // No stock photography: colonies without their own API image get an
+  // honest icon placeholder (see _colonyPlaceholder), never a random
+  // Unsplash villa presented as the colony.
+  String _getFallbackColonyImage(int id) => '';
 
   Widget _colonyPlaceholder([int id = 0]) {
-    final imgUrl = _getFallbackColonyImage(id);
-    return Image.network(
-      imgUrl,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => Container(
-        color: AppTheme.surfaceWarm,
-        child: const Center(
-          child: Icon(Icons.home_work_rounded, color: AppTheme.accentColor, size: 36),
-        ),
+    return Container(
+      color: AppTheme.surfaceWarm,
+      child: const Center(
+        child: Icon(Icons.home_work_rounded, color: AppTheme.accentColor, size: 36),
       ),
     );
   }
@@ -1347,11 +1332,14 @@ class _HomePageState extends ConsumerState<HomePage>
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.network(
-                      imgUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => _colonyPlaceholder(colony.id),
-                    ),
+                    if (imgUrl.isNotEmpty)
+                      Image.network(
+                        imgUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _colonyPlaceholder(colony.id),
+                      )
+                    else
+                      _colonyPlaceholder(colony.id),
                     // Gradient overlay at bottom
                     Positioned(
                       bottom: 0,
