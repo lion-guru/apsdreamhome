@@ -505,72 +505,80 @@ class MobileMLMApiController extends BaseController
         }
 
         try {
-            // Get current rank from mlm_profiles
-            $profileSql = "SELECT current_level, lifetime_sales as total_sales, total_commission FROM mlm_profiles WHERE user_id = ?";
-            $profileStmt = $this->db->prepare($profileSql);
-            $profileStmt->execute([$userId]);
-            $profile = $profileStmt->fetch(PDO::FETCH_ASSOC);
+            // Rank thresholds come from mlm_ranks (min_gbv) — the same
+            // table the commission engine uses. Previously hardcoded
+            // fantasy thresholds (Rs25k sales to Sr. Associate vs the
+            // real Rs10L GBV in mlm_ranks) drove this progress.
+            $rankRows = [];
+            try {
+                $rankRows = $this->db->fetchAll("SELECT rank_name, min_gbv FROM mlm_ranks ORDER BY min_gbv ASC") ?: [];
+            } catch (\Throwable $e) {
+                $rankRows = [];
+            }
+
+            $slugify = static function ($v) {
+                $v = strtolower(trim((string)$v));
+                $v = str_replace(['_', '.'], ' ', $v);
+                return preg_replace('/\s+/', ' ', $v) ?? $v;
+            };
+
+            $profile = $this->db->fetchOne("SELECT current_level, lifetime_sales as total_sales, total_commission FROM mlm_profiles WHERE user_id = ?", [$userId]);
 
             if (!$profile) {
                 echo json_encode([
                     'success' => true,
-                    'data' => ['current_rank' => 'Associate', 'overall_progress_pct' => 0],
+                    'data' => [
+                        'current_rank' => $rankRows[0]['rank_name'] ?? 'Associate',
+                        'overall_progress_pct' => 0,
+                    ],
                 ]);
                 return;
             }
 
-            $currentRank = $profile['current_level'] ?? 'associate';
+            $currentRankLabel = (string)($profile['current_level'] ?? 'associate');
             $totalSales = (float)($profile['total_sales'] ?? 0);
             $totalCommission = (float)($profile['total_commission'] ?? 0);
 
-            // Define rank thresholds (matching mlm_rank_benefits)
-            $rankThresholds = [
-                'associate' => ['sales' => 0, 'commission' => 0, 'directs' => 0],
-                'senior_associate' => ['sales' => 25000, 'commission' => 5000, 'directs' => 1],
-                'bdm' => ['sales' => 100000, 'commission' => 25000, 'directs' => 2],
-                'sr_bdm' => ['sales' => 300000, 'commission' => 75000, 'directs' => 3],
-                'vice_president' => ['sales' => 800000, 'commission' => 250000, 'directs' => 4],
-                'president' => ['sales' => 2000000, 'commission' => 750000, 'directs' => 5],
-                'site_manager' => ['sales' => 5000000, 'commission' => 2000000, 'directs' => 6],
-            ];
+            $currentIndex = null;
+            foreach ($rankRows as $i => $r) {
+                if ($slugify($r['rank_name']) === $slugify($currentRankLabel)) {
+                    $currentIndex = $i;
+                    break;
+                }
+            }
+            if ($currentIndex === null) {
+                // GBV-derived fallback: highest rank whose threshold is met.
+                $currentIndex = 0;
+                foreach ($rankRows as $i => $r) {
+                    if ((float)$r['min_gbv'] <= $totalSales) {
+                        $currentIndex = $i;
+                    }
+                }
+            }
 
-            $rankOrder = array_keys($rankThresholds);
-            $currentIndex = array_search(strtolower($currentRank), $rankOrder);
-            if ($currentIndex === false) $currentIndex = 0;
+            $currentRankName = $rankRows[$currentIndex]['rank_name'] ?? $currentRankLabel;
+            $nextRankRow = $rankRows[$currentIndex + 1] ?? null;
 
-            $nextRank = $currentIndex < count($rankOrder) - 1 ? $rankOrder[$currentIndex + 1] : null;
-            
             $progress = [
-                'current_rank' => $currentRank,
+                'current_rank' => $currentRankName,
                 'total_sales' => $totalSales,
                 'total_commission' => $totalCommission,
                 'direct_count' => (int)($this->db->fetchOne("SELECT COUNT(*) FROM mlm_network_tree WHERE parent_id = ?", [$userId])['COUNT(*)'] ?? 0),
-                'next_rank' => $nextRank,
+                'next_rank' => $nextRankRow['rank_name'] ?? null,
             ];
 
-            if ($nextRank) {
-                $nextThreshold = $rankThresholds[$nextRank];
-                $salesProgress = min(100, ($totalSales / max(1, $nextThreshold['sales'])) * 100);
-                $commissionProgress = min(100, ($totalCommission / max(1, $nextThreshold['commission'])) * 100);
-                $directsProgress = min(100, ($progress['direct_count'] / max(1, $nextThreshold['directs'])) * 100);
-                
-                $progress['next_rank_thresholds'] = $nextThreshold;
-                $progress['sales_progress_pct'] = round($salesProgress, 1);
-                $progress['commission_progress_pct'] = round($commissionProgress, 1);
-                $progress['directs_progress_pct'] = round($directsProgress, 1);
-                $progress['overall_progress_pct'] = round(($salesProgress + $commissionProgress + $directsProgress) / 3, 1);
-                $progress['sales_remaining'] = max(0, $nextThreshold['sales'] - $totalSales);
-                $progress['commission_remaining'] = max(0, $nextThreshold['commission'] - $totalCommission);
-                $progress['directs_remaining'] = max(0, $nextThreshold['directs'] - $progress['direct_count']);
+            if ($nextRankRow) {
+                $need = (float)$nextRankRow['min_gbv'];
+                $pct = $need > 0 ? min(100, ($totalSales / $need) * 100) : 100;
+                $progress['next_rank_thresholds'] = ['sales' => $need, 'min_gbv' => $need];
+                $progress['sales_progress_pct'] = round($pct, 1);
+                $progress['overall_progress_pct'] = round($pct, 1);
+                $progress['sales_remaining'] = max(0, $need - $totalSales);
             } else {
                 $progress['next_rank_thresholds'] = null;
                 $progress['sales_progress_pct'] = 100;
-                $progress['commission_progress_pct'] = 100;
-                $progress['directs_progress_pct'] = 100;
                 $progress['overall_progress_pct'] = 100;
                 $progress['sales_remaining'] = 0;
-                $progress['commission_remaining'] = 0;
-                $progress['directs_remaining'] = 0;
             }
 
             echo json_encode(['success' => true, 'data' => $progress]);
