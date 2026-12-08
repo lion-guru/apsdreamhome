@@ -78,47 +78,58 @@ class _PublicVerifyPageState extends State<PublicVerifyPage> {
 
   Widget _verifiedCard() {
     final doc = _doc!;
-    String field(String k) => (doc[k] ?? '').toString();
+    String field(String k) => (doc[k] ?? '').toString().trim();
+
+    // Only rows the backend actually returned — a verified card with five
+    // blank rows told the holder nothing.
+    final rows = <(String, String)>[
+      ('Reference', field('ref')),
+      ('Date', field('date')),
+      ('Customer', field('who')),
+      ('Plot', field('plot')),
+      ('Details', field('amount')),
+    ].where((r) => r.$2.isNotEmpty).toList();
+
+    final label = field('label');
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.verified_rounded, size: 96, color: Colors.green),
-            const SizedBox(height: 16),
-            Text('${field('label')} Verified',
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.green)),
-            const SizedBox(height: 4),
-            Text('APS Dream Home — authentic document',
-                style: TextStyle(color: Colors.grey.shade700)),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                border: Border.all(color: Colors.green.shade300, width: 1.5),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _row('Reference', field('ref')),
-                  const SizedBox(height: 8),
-                  _row('Date', field('date')),
-                  const SizedBox(height: 8),
-                  _row('Customer', field('who')),
-                  const SizedBox(height: 8),
-                  _row('Plot', field('plot')),
-                  const SizedBox(height: 8),
-                  _row('Details', field('amount')),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text('Reference ID: ${widget.ref}',
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.verified_rounded, size: 96, color: Colors.green),
+              const SizedBox(height: 16),
+              Text(label.isEmpty ? 'Document Verified' : '$label Verified',
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.green)),
+              const SizedBox(height: 4),
+              Text('APS Dream Home — authentic document',
+                  style: TextStyle(color: Colors.grey.shade700)),
+              if (rows.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade50,
+                    border: Border.all(color: Colors.green.shade300, width: 1.5),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < rows.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 8),
+                        _row(rows[i].$1, rows[i].$2),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              Text('Reference ID: ${widget.ref}',
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+            ],
+          ),
         ),
       ),
     );

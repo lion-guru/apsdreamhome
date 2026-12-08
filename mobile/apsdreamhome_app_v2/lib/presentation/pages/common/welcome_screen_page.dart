@@ -1,12 +1,15 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
 /// Animated welcome screen shown after first registration on mobile.
 /// Gives a "special feel" with celebration particles, feature highlights,
-/// and notification channel confirmation (Email + SMS + WhatsApp + Push).
+/// and the notification channels the account can be reached on
+/// (Email + SMS + WhatsApp registered contacts; Push reflects the real
+/// OS permission state and can be enabled by tapping its badge).
 class WelcomeScreenPage extends StatefulWidget {
   final String userName;
   final String role;
@@ -29,6 +32,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
   late AnimationController _fadeController;
   late AnimationController _slideController;
   int _currentStep = 0;
+  bool _pushGranted = false;
 
   final List<_WelcomeFeature> _features = [
     const _WelcomeFeature(
@@ -53,7 +57,7 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
       icon: Icons.notifications_active_rounded,
       title: 'Stay Updated',
       description:
-          'Get real-time alerts on WhatsApp, SMS, and push notifications',
+          'Get real-time alerts in the app, plus updates on your registered email, SMS and WhatsApp',
       color: Color(0xFF3B82F6),
     ),
   ];
@@ -75,6 +79,21 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     )..forward();
+    _loadPushStatus();
+  }
+
+  Future<void> _loadPushStatus() async {
+    final status = await Permission.notification.status;
+    if (mounted) {
+      setState(() => _pushGranted = status.isGranted || status.isProvisional);
+    }
+  }
+
+  Future<void> _requestPush() async {
+    final status = await Permission.notification.request();
+    if (mounted) {
+      setState(() => _pushGranted = status.isGranted || status.isProvisional);
+    }
   }
 
   @override
@@ -225,35 +244,45 @@ class _WelcomeScreenPageState extends State<WelcomeScreenPage>
   }
 
   Widget _buildNotificationBadges() {
-    return const GlassCard(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    // Email/SMS/WhatsApp are the registered account contacts. Push is the
+    // one channel with a real on-device state: show its actual permission,
+    // dimmed until granted, and let a tap request it (previously all four
+    // were static decorations implying every channel was already live).
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       opacity: 0.08,
       blur: 6,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _NotificationBadge(
+          const _NotificationBadge(
             icon: Icons.email_rounded,
             label: 'Email',
             color: Color(0xFF3B82F6),
           ),
-          SizedBox(width: 12),
-          _NotificationBadge(
+          const SizedBox(width: 12),
+          const _NotificationBadge(
             icon: Icons.sms_rounded,
             label: 'SMS',
             color: Color(0xFF22C55E),
           ),
-          SizedBox(width: 12),
-          _NotificationBadge(
+          const SizedBox(width: 12),
+          const _NotificationBadge(
             icon: Icons.chat_rounded,
             label: 'WhatsApp',
             color: Color(0xFF25D366),
           ),
-          SizedBox(width: 12),
-          _NotificationBadge(
-            icon: Icons.notifications_active_rounded,
-            label: 'Push',
-            color: Color(0xFFF59E0B),
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: _pushGranted ? null : _requestPush,
+            child: _NotificationBadge(
+              icon: Icons.notifications_active_rounded,
+              label: _pushGranted ? 'Push' : 'Push (tap to enable)',
+              color: _pushGranted
+                  ? const Color(0xFFF59E0B)
+                  : Colors.white.withValues(alpha: 0.45),
+              showCheck: _pushGranted,
+            ),
           ),
         ],
       ),
@@ -414,11 +443,13 @@ class _NotificationBadge extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color color;
+  final bool showCheck;
 
   const _NotificationBadge({
     required this.icon,
     required this.label,
     required this.color,
+    this.showCheck = false,
   });
 
   @override
@@ -436,6 +467,10 @@ class _NotificationBadge extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
+        if (showCheck) ...[
+          const SizedBox(width: 3),
+          Icon(Icons.check_circle_rounded, size: 13, color: color),
+        ],
       ],
     );
   }
