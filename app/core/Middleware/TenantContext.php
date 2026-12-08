@@ -7,7 +7,7 @@ use App\Services\TenantService;
  * TenantContext — Resolves and sets tenant context for every request.
  *
  * Priority order:
- * 1. HTTP header: X-Tenant-ID or X-Tenant-Slug (API/mobile)
+ * 1. HTTP header: X-Tenant-ID or X-Tenant-Slug (authenticated API only)
  * 2. Custom domain: crm.theirbrand.com (white-label)
  * 3. Subdomain: {tenant}.apsdreamhome.com
  * 4. Query param: ?tenant_id=N (admin switching)
@@ -30,16 +30,26 @@ class TenantContext
 
         $db = \App\Core\Database\Database::getInstance()->getConnection();
 
-        // 1. HTTP Header (API/Mobile)
+        // 1. HTTP Header (API/Mobile) — authenticated API requests only.
+        // The mobile app never sends X-Tenant-* headers (tenant comes from
+        // the authenticated user), and middleware runs before controllers
+        // set $GLOBALS['api_user_id']. Honoring these headers anonymously
+        // let anyone choose — and via the session write in setById,
+        // persist — another tenant, unlike the admin-gated ?tenant_id
+        // path below. Header-resolved tenants are also not persisted to
+        // the session: API auth is stateless Bearer, so a header must
+        // never poison later session requests.
         $headerId = $_SERVER['HTTP_X_TENANT_ID'] ?? null;
         $headerSlug = $_SERVER['HTTP_X_TENANT_SLUG'] ?? null;
+        $isAuthedApi = !empty($GLOBALS['api_user_id']);
 
-        if ($headerId && is_numeric($headerId)) {
-            self::setById((int)$headerId, $db);
+        if (($headerId || $headerSlug) && !$isAuthedApi) {
+            error_log('TenantContext: blocked unauthenticated X-Tenant header spoof attempt');
+        } elseif ($headerId && is_numeric($headerId)) {
+            self::setById((int)$headerId, $db, false);
             return;
-        }
-        if ($headerSlug) {
-            self::setBySlug($headerSlug, $db);
+        } elseif ($headerSlug) {
+            self::setBySlug($headerSlug, $db, false);
             return;
         }
 
@@ -92,8 +102,10 @@ class TenantContext
 
     /**
      * Force-set tenant by ID (used for single-tenant mode).
+     * $persist=false resolves for this request only (header path) without
+     * writing the tenant into the session.
      */
-    public static function setById(int $id, ?\PDO $db = null): void
+    public static function setById(int $id, ?\PDO $db = null, bool $persist = true): void
     {
         if ($db === null) {
             $db = \App\Core\Database\Database::getInstance()->getConnection();
@@ -109,7 +121,9 @@ class TenantContext
         }
 
         self::$tenantId = self::$tenant ? (int)self::$tenant['id'] : 1;
-        $_SESSION['tenant_id'] = self::$tenantId;
+        if ($persist) {
+            $_SESSION['tenant_id'] = self::$tenantId;
+        }
 
         // Set in TenantService
         if (self::$tenant) {
@@ -120,7 +134,7 @@ class TenantContext
     /**
      * Force-set tenant by slug.
      */
-    public static function setBySlug(string $slug, ?\PDO $db = null): void
+    public static function setBySlug(string $slug, ?\PDO $db = null, bool $persist = true): void
     {
         if ($db === null) {
             $db = \App\Core\Database\Database::getInstance()->getConnection();
@@ -136,7 +150,9 @@ class TenantContext
         }
 
         self::$tenantId = self::$tenant ? (int)self::$tenant['id'] : 1;
-        $_SESSION['tenant_id'] = self::$tenantId;
+        if ($persist) {
+            $_SESSION['tenant_id'] = self::$tenantId;
+        }
 
         if (self::$tenant) {
             TenantService::getInstance()->setCurrentTenant(self::$tenantId);
