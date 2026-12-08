@@ -276,7 +276,7 @@ class PlotCutterService
                     $plot['dimension_label'], round($plot['width_ft'], 2), round($plot['length_ft'], 2),
                     0, 0, 0,
                     $plot['facing'], $plot['corner_plot'] ? 1 : 0, $plot['park_facing'] ? 1 : 0, $plot['road_width_ft'] ?? 0,
-                    'available', 1, $createdBy, 'NOW()', 'NOW()'
+                    'available', 1, $createdBy, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')
                 ], $tenantVals));
             }
 

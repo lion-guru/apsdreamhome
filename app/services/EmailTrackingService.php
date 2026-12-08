@@ -31,7 +31,7 @@ class EmailTrackingService
             $existing = $this->db->fetch("SELECT id FROM email_tracking WHERE email_id = ? AND recipient = ? AND event_type = 'opened'" . $this->tenantSql(), array_merge([$emailId, $recipient], $this->tenantId() > 1 ? [$this->tenantId()] : []));
             if (!$existing) {
                 $insertCols = array_merge(['email_id', 'recipient', 'event_type', 'ip_address', 'user_agent', 'event_at'], array_keys($this->tenantInsertData()));
-                $insertVals = array_merge([$emailId, $recipient, 'opened', $ipAddress, $userAgent, 'NOW()'], array_values($this->tenantInsertData()));
+                $insertVals = array_merge([$emailId, $recipient, 'opened', $ipAddress, $userAgent, date('Y-m-d H:i:s')], array_values($this->tenantInsertData()));
                 $placeholders = implode(',', array_fill(0, count($insertCols), '?'));
                 $this->db->query(
                     "INSERT INTO email_tracking (" . implode(', ', $insertCols) . ") VALUES (" . $placeholders . ")",
@@ -47,7 +47,7 @@ class EmailTrackingService
     public function trackClick($emailId, $recipient, $linkUrl, $ipAddress, $userAgent) {
         try {
         $insertCols = array_merge(['email_id', 'recipient', 'event_type', 'link_url', 'ip_address', 'user_agent', 'event_at'], array_keys($this->tenantInsertData()));
-        $insertVals = array_merge([$emailId, $recipient, 'clicked', $linkUrl, $ipAddress, $userAgent, 'NOW()'], array_values($this->tenantInsertData()));
+        $insertVals = array_merge([$emailId, $recipient, 'clicked', $linkUrl, $ipAddress, $userAgent, date('Y-m-d H:i:s')], array_values($this->tenantInsertData()));
         $placeholders = implode(',', array_fill(0, count($insertCols), '?'));
         $this->db->query(
             "INSERT INTO email_tracking (" . implode(', ', $insertCols) . ") VALUES (" . $placeholders . ")",

@@ -370,7 +370,7 @@ class PropertyComparisonService
     public function saveComparison(int $userId, array $propertyIds): int
     {
             $insertCols = array_merge(['user_id', 'property_ids', 'created_at'], array_keys($this->tenantInsertData()));
-            $insertVals = array_merge([$userId, json_encode($propertyIds), 'NOW()'], array_values($this->tenantInsertData()));
+            $insertVals = array_merge([$userId, json_encode($propertyIds), date('Y-m-d H:i:s')], array_values($this->tenantInsertData()));
             $placeholders = implode(',', array_fill(0, count($insertCols), '?'));
             $this->db->query("INSERT INTO property_comparisons (" . implode(', ', $insertCols) . ") VALUES (" . $placeholders . ")", $insertVals);
 

@@ -73,7 +73,7 @@ class SLAService
             if ($existing) return ['success' => true, 'log_id' => $existing['id']];
 
             $insertCols = array_merge(['lead_id', 'sla_rule_id', 'started_at', 'status'], array_keys($this->tenantInsertData()));
-            $insertVals = array_merge([$leadId, $ruleId, 'NOW()', 'pending'], array_values($this->tenantInsertData()));
+            $insertVals = array_merge([$leadId, $ruleId, date('Y-m-d H:i:s'), 'pending'], array_values($this->tenantInsertData()));
             $placeholders = implode(',', array_fill(0, count($insertCols), '?'));
             $this->db->query(
                 "INSERT INTO crm_sla_logs (" . implode(', ', $insertCols) . ") VALUES (" . $placeholders . ")",
