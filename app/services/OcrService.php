@@ -285,6 +285,12 @@ class OcrService
         if (is_string($envBin) && $envBin !== '' && is_file($envBin)) {
             return ['available' => true, 'binary' => $envBin];
         }
+        // Standard installer locations (PATH is often stale after install).
+        foreach (['C:\\Program Files\\Tesseract-OCR\\tesseract.exe', 'C:\\Program Files (x86)\\Tesseract-OCR\\tesseract.exe', '/usr/bin/tesseract'] as $known) {
+            if (is_file($known)) {
+                return ['available' => true, 'binary' => $known];
+            }
+        }
         $isWindows = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN';
         $cmd = $isWindows ? 'where tesseract 2>NUL' : 'command -v tesseract 2>/dev/null';
         $out = @shell_exec($cmd);

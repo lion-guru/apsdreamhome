@@ -1202,6 +1202,19 @@ server-par settings hain, code me koi badlav nahi chahiye hoga.
   wahan do raaste hain: (a) OCR feature band rakho (website baki sab normal), ya
   (b) cloud vision API lagao (per-page chhota cost + API keys). Yeh faisla hosting lete waqt lena hoga.
 
+### E.2b Ek command auto-setup (jo bhi chahiye khud install)
+
+Server par code + `.env` + DB dump import ke baad, ek hi command baaki sab kar deta hai:
+
+```bash
+bash deploy/setup-server.sh --cron   # Ubuntu/Debian VPS: packages + composer + migrations + cron
+php scripts/setup_production.php --yes  # sirf app-side: checks + storage dirs + 40 audited migrations
+```
+
+- `setup_production.php` pehle plan/checks dikhata hai (PHP version, extensions, `.env` keys bina values dikhaye, storage dirs, OCR engine), `--yes` par hi audited idempotent migrations chalata hai.
+- Historical one-off scripts (phase* / drop / archive / data-fix wale) **auto nahi chalte** — script unhe "manual review" list me dikhata hai; import kiya hua DB dump unka kaam pehle se kar chuka hota hai, isliye unhe dobara chalane ki zaroorat nahi.
+- `setup-server.sh` system packages ke liye root/sudo maangta hai (isliye shared hosting par nahi chalega — wahan sirf `setup_production.php --yes` chalega, tesseract wala hissa honest-skip hoga).
+
 ### E.3 Short me
 
 | Cheez | PC par (abhi) | Domain/server par |
