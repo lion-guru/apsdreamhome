@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/services/chat_service.dart';
 
-/// Live Chat Page with real backend API + graceful mock fallback.
+/// Live Chat Page with real backend API (no mock fallback).
 class LiveChatPage extends ConsumerStatefulWidget {
   const LiveChatPage({super.key});
 
