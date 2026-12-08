@@ -90,7 +90,10 @@ class NSDLVerificationService
         $this->apiSecret = $_ENV['NSDL_API_SECRET'] ?? '';
         $this->baseUrl = $_ENV['NSDL_API_BASE_URL'] ?? 'https://tin-nsdl.com/api/v1';
         $this->subEntityCode = $_ENV['NSDL_SUB_ENTITY_CODE'] ?? '';
-        $this->testMode = ($_ENV['NSDL_TEST_MODE'] ?? 'true') === 'true';
+        // Production-safe default (2026-12-08): mock ONLY on explicit opt-in.
+        // Was 'true' by default — every PAN "verified via NSDL" without any
+        // real call. Set NSDL_TEST_MODE=true in .env for local development.
+        $this->testMode = ($_ENV['NSDL_TEST_MODE'] ?? 'false') === 'true';
     }
 
     /**
@@ -163,7 +166,7 @@ class NSDLVerificationService
         $maskedPan = substr($pan, 0, 5) . '****' . substr($pan, -1);
         return [
             'success' => true,
-            'message' => 'PAN verified successfully via NSDL',
+            'message' => 'PAN verified (MOCK mode - no NSDL call was made)',
             'data' => [
                 'pan' => $pan,
                 'name_on_card' => $name ?: strtoupper('Verified User'),
