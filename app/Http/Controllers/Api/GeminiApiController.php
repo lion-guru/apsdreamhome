@@ -333,11 +333,11 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'loan') !== false || strpos($msg, 'finance') !== false || strpos($msg, 'emi') !== false || strpos($msg, 'bank') !== false) {
-            return "**Home Loan Assistance:**\n\nWe can guide you with bank loan documentation.\n\n* Eligibility, rates and loan amount depend on the bank's approval\n* Our team will help you with the paperwork\n\nWould you like to speak with our loan expert? Call +91 70074 44842";
+            return "**Home Loan Assistance:**\n\nWe can guide you with bank loan documentation.\n\n* Eligibility, rates and loan amount depend on the bank's approval\n* Our team will help you with the paperwork\n\nWould you like to speak with our loan expert? Call +91 92771 21112";
         }
 
         if (strpos($msg, 'contact') !== false || strpos($msg, 'phone') !== false || strpos($msg, 'number') !== false || strpos($msg, 'call') !== false || strpos($msg, 'mobile') !== false) {
-            return "**Contact Us:**\n\n- **Phone/WhatsApp:**\n+91 70074 44842\n\n- **Email:**\ninfo@apsdreamhome.com\n\n- **Office:**\n1st Floor, Singhariya Chauraha\nKunraghat, Gorakhpur, UP - 273008\n\nCall now for free consultation!";
+            return "**Contact Us:**\n\n- **Phone/WhatsApp:**\n+91 92771 21112\n\n- **Email:**\ninfo@apsdreamhome.com\n\n- **Office:**\n1st Floor, Singhariya Chauraha\nKunraghat, Gorakhpur, UP - 273008\n\nCall now for free consultation!";
         }
 
         if (strpos($msg, 'service') !== false || strpos($msg, 'legal') !== false || strpos($msg, 'registry') !== false || strpos($msg, 'mutation') !== false) {
@@ -353,15 +353,15 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'sell') !== false || strpos($msg, 'sale') !== false || strpos($msg, 'bechna') !== false) {
-            return "**Sell Your Property:**\n\nList your property with us — fill the short form and our team will verify the details and assist you.\n\nVisit:\n- " . rtrim(BASE_URL, '/') . "/list-property\n\nOr call us at +91 70074 44842";
+            return "**Sell Your Property:**\n\nList your property with us — fill the short form and our team will verify the details and assist you.\n\nVisit:\n- " . rtrim(BASE_URL, '/') . "/list-property\n\nOr call us at +91 92771 21112";
         }
 
         if (strpos($msg, 'rent') !== false || strpos($msg, 'kiraya') !== false || strpos($msg, 'lease') !== false) {
-            return "**Rental Properties:**\n\nTell me what you need — shop, office, flat or farm house — and our team will check current availability for you.\n\nCall us at +91 70074 44842";
+            return "**Rental Properties:**\n\nTell me what you need — shop, office, flat or farm house — and our team will check current availability for you.\n\nCall us at +91 92771 21112";
         }
 
         // Default response
-        return "I didn't understand that. Let me help you with:\n\n- Find properties\n- Locations\n- Prices\n- Home loans\n- Contact details\n\nOr type 'help' to see all options!\n\nYou can also call us directly:\n+91 70074 44842";
+        return "I didn't understand that. Let me help you with:\n\n- Find properties\n- Locations\n- Prices\n- Home loans\n- Contact details\n\nOr type 'help' to see all options!\n\nYou can also call us directly:\n+91 92771 21112";
     }
 
     /**
@@ -440,7 +440,7 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'contact') !== false || strpos($msg, 'phone') !== false || strpos($msg, 'call') !== false) {
-            return ['+91 70074 44842', 'WhatsApp', 'Email', 'Visit Office'];
+            return ['+91 92771 21112', 'WhatsApp', 'Email', 'Visit Office'];
         }
 
         // Default suggestions for guests

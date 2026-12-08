@@ -324,7 +324,9 @@ class MobileFeatureEndpointsController extends BaseController
 
         $plotId = (int)$booking['plot_id'];
         $tenantId = (int)($booking['tenant_id'] ?? 1);
-        $transferFee = 25000.00;
+        // Fee not yet confirmed by owner (2026-12-08): record 0 pending
+        // finance confirmation instead of inventing a Rs25,000 due.
+        $transferFee = 0.00;
 
         $stmt = $this->pdo->prepare(
             "INSERT INTO plot_transfers 
@@ -481,8 +483,8 @@ class MobileFeatureEndpointsController extends BaseController
         $this->jsonResponse([
             'success' => true,
             'data' => [
-                'nri_hotline' => '+91 70074 44842',
-                'nri_whatsapp' => 'https://wa.me/917007444842?text=Hi+APS+Dream+Home,+I+am+an+NRI+interested+in+property+investment',
+                'nri_hotline' => '+91 92771 21112',
+                'nri_whatsapp' => 'https://wa.me/919277121112?text=Hi+APS+Dream+Home,+I+am+an+NRI+interested+in+property+investment',
                 'currency_rates' => $rates,
                 'faqs' => $faq,
                 'liaison_desk' => [
@@ -662,7 +664,7 @@ class MobileFeatureEndpointsController extends BaseController
                 'id' => $userId,
                 'name' => 'APS Dream Home Associate',
                 'email' => 'associate@apsdreamhome.com',
-                'phone' => '+91 70074 44842',
+                'phone' => '+91 92771 21112',
                 'role' => 'associate',
                 'referral_code' => 'APS' . str_pad((string)$userId, 5, '0', STR_PAD_LEFT),
                 'created_at' => '2025-01-01'
@@ -687,7 +689,7 @@ class MobileFeatureEndpointsController extends BaseController
                 'company_info' => [
                     'name' => 'APS Dream Home Developers Pvt. Ltd.',
                     'office' => 'Medical College Road, Mohaddipur, Gorakhpur, UP - 273008',
-                    'helpline' => '+91 70074 44842',
+                    'helpline' => '+91 92771 21112',
                     'website' => 'https://apsdreamhome.com'
                 ]
             ]
@@ -702,7 +704,7 @@ class MobileFeatureEndpointsController extends BaseController
     {
         $userId = $this->requireUserId();
         $user = $this->pdo->query("SELECT name, phone, referral_code FROM users WHERE id = {$userId} LIMIT 1")->fetch(PDO::FETCH_ASSOC) ?: [
-            'name' => 'APS Dream Home', 'phone' => '+91 70074 44842', 'referral_code' => ''
+            'name' => 'APS Dream Home', 'phone' => '+91 92771 21112', 'referral_code' => ''
         ];
 
         // Posters are generated from live colonies only. (Previously four
@@ -1899,7 +1901,7 @@ class MobileFeatureEndpointsController extends BaseController
             $ownerPhone = preg_replace('/\D/', '', (string)($r['phone'] ?? ''));
             if (strlen($ownerPhone) === 12 && str_starts_with($ownerPhone, '91')) $ownerPhone = substr($ownerPhone, 2);
             if (strlen($ownerPhone) === 11 && str_starts_with($ownerPhone, '0')) $ownerPhone = substr($ownerPhone, 1);
-            if ($ownerPhone === '') $ownerPhone = '7007444842';
+            if ($ownerPhone === '') $ownerPhone = '9277121112';
             $rentals[] = [
                 'id' => (int)$r['id'],
                 'name' => $r['name'],
