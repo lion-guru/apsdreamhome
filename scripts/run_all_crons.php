@@ -450,11 +450,17 @@ try {
                 100 => 10000,
             ];
 
+            // Real schema (checked 2026-12-08): booking_payments has no
+            // `amount`/`status` columns — payments live in `payment_amount`
+            // and every row is a recorded payment. mlm_commission_ledger
+            // has no `user_id`/`description`/`metadata` — beneficiary and
+            // source are separate NOT NULL columns, text goes in `notes`,
+            // and the milestone payload rides in `plan_snapshot`.
             $stmt = $pdo->prepare("
                 SELECT pb.id, pb.customer_id, pb.associate_id, pb.total_plot_value,
-                       COALESCE(SUM(bp.amount), 0) AS total_paid
+                       COALESCE(SUM(bp.payment_amount), 0) AS total_paid
                 FROM plot_bookings pb
-                LEFT JOIN booking_payments bp ON bp.booking_id = pb.id AND bp.status = 'completed'
+                LEFT JOIN booking_payments bp ON bp.booking_id = pb.id
                 WHERE pb.status NOT IN ('cancelled')
                 GROUP BY pb.id
                 HAVING total_paid > 0
@@ -470,18 +476,24 @@ try {
 
                 foreach ($milestones as $threshold => $bonusAmount) {
                     if ($pctPaid >= $threshold) {
-                        $existing = $pdo->prepare("SELECT id FROM mlm_commission_ledger WHERE booking_id = ? AND commission_type = 'milestone_bonus' AND JSON_EXTRACT(metadata, '$.milestone_pct') = ?{$tenantSql}");
-                        $existing->execute([$booking['id'], $threshold]);
+                        $noteText = "Milestone bonus: {$threshold}% payment reached";
+                        $existing = $pdo->prepare("SELECT id FROM mlm_commission_ledger WHERE booking_id = ? AND commission_type = 'milestone_bonus' AND notes = ?{$tenantSql}");
+                        $existing->execute([$booking['id'], $noteText]);
                         if (!$existing->fetch()) {
+                            $beneficiary = (int)($booking['associate_id'] ?? $booking['customer_id'] ?? 0);
+                            if ($beneficiary <= 0) {
+                                continue;
+                            }
                             $pdo->prepare("
                                 INSERT INTO mlm_commission_ledger
-                                (user_id, booking_id, commission_type, amount, status, description, metadata{$tenantCol}, created_at)
-                                VALUES (?, ?, 'milestone_bonus', ?, 'pending', ?, ?{$tenantVal}, NOW())
+                                (beneficiary_user_id, source_user_id, booking_id, commission_type, amount, status, notes, plan_snapshot{$tenantCol}, created_at)
+                                VALUES (?, ?, ?, 'milestone_bonus', ?, 'pending', ?, ?{$tenantVal}, NOW())
                             ")->execute([
-                                $booking['associate_id'] ?? $booking['customer_id'],
+                                $beneficiary,
+                                $beneficiary,
                                 $booking['id'],
                                 $bonusAmount,
-                                "Milestone bonus: {$threshold}% payment reached",
+                                $noteText,
                                 json_encode(['milestone_pct' => $threshold, 'bonus_amount' => $bonusAmount])
                             ]);
                             $credited++;
