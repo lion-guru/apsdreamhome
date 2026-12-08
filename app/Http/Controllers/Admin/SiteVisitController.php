@@ -36,12 +36,21 @@ class SiteVisitController extends AdminController
         $visits = [];
 
         try {
+            // Tenant scope (was unscoped: every tenant's visits leaked
+            // into every admin's stats/list once a second tenant exists).
+            [$tWhere, $tParams] = $this->tenantWhere();
+            $countStmt = static function (string $sql) use ($pdo, $tParams): int {
+                $st = $pdo->prepare($sql);
+                $st->execute($tParams);
+                return (int) $st->fetchColumn();
+            };
+
             // Stats
-            $stats['total'] = (int)$pdo->query("SELECT COUNT(*) FROM site_visits")->fetchColumn();
-            $stats['today'] = (int)$pdo->query("SELECT COUNT(*) FROM site_visits WHERE visit_date = CURDATE() AND status NOT IN ('cancelled','completed')")->fetchColumn();
-            $stats['upcoming'] = (int)$pdo->query("SELECT COUNT(*) FROM site_visits WHERE visit_date > CURDATE() AND status NOT IN ('cancelled','completed')")->fetchColumn();
-            $stats['completed'] = (int)$pdo->query("SELECT COUNT(*) FROM site_visits WHERE status = 'completed'")->fetchColumn();
-            $stats['cancelled'] = (int)$pdo->query("SELECT COUNT(*) FROM site_visits WHERE status = 'cancelled'")->fetchColumn();
+            $stats['total'] = $countStmt("SELECT COUNT(*) FROM site_visits WHERE 1=1{$tWhere}");
+            $stats['today'] = $countStmt("SELECT COUNT(*) FROM site_visits WHERE visit_date = CURDATE() AND status NOT IN ('cancelled','completed'){$tWhere}");
+            $stats['upcoming'] = $countStmt("SELECT COUNT(*) FROM site_visits WHERE visit_date > CURDATE() AND status NOT IN ('cancelled','completed'){$tWhere}");
+            $stats['completed'] = $countStmt("SELECT COUNT(*) FROM site_visits WHERE status = 'completed'{$tWhere}");
+            $stats['cancelled'] = $countStmt("SELECT COUNT(*) FROM site_visits WHERE status = 'cancelled'{$tWhere}");
 
             // Query
             $sql = "SELECT sv.*, l.name as lead_name, l.phone as lead_phone,
@@ -49,9 +58,9 @@ class SiteVisitController extends AdminController
                     FROM site_visits sv
                     LEFT JOIN leads l ON l.id = sv.lead_id
                     LEFT JOIN users u ON u.id = sv.assigned_to
-                    WHERE 1=1";
+                    WHERE 1=1{$tWhere}";
 
-            $params = [];
+            $params = $tParams;
 
             if ($tab === 'today') {
                 $sql .= " AND sv.visit_date = CURDATE() AND sv.status NOT IN ('cancelled','completed')";

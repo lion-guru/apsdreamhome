@@ -610,25 +610,127 @@ private function getUserSiteVisits($userId)
         return $row ?: null;
     }
 
+    /**
+     * Existing lead id for a visitor phone (digits-normalized last-10
+     * match, tenant-scoped), or null. Mirrors the dispatch chain in
+     * MobileTownshipApiController::bookSiteVisit.
+     */
+    private function findLeadIdByPhoneForVisit(int $tid, string $phone): ?int
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        $tail = strlen($digits) > 10 ? substr($digits, -10) : $digits;
+        if ($tail === '') {
+            return null;
+        }
+        $stmt = $this->db->prepare(
+            "SELECT id FROM leads
+             WHERE tenant_id = ? AND deleted_at IS NULL
+               AND RIGHT(REGEXP_REPLACE(phone, '[^0-9]', ''), 10) = ?
+             ORDER BY id DESC LIMIT 1"
+        );
+        $stmt->execute([$tid, $tail]);
+        $id = $stmt->fetchColumn();
+        return $id ? (int) $id : null;
+    }
+
+    /**
+     * Least-loaded active telecaller today (fallback associate, then
+     * null = admin manual-assign queue). Returns [user_id, role]|null.
+     */
+    private function pickVisitAssigneeForBooking(int $tid): ?array
+    {
+        foreach ([['telecaller', 'telecalling_executive'], ['associate']] as $roles) {
+            $placeholders = implode(',', array_fill(0, count($roles), '?'));
+            $stmt = $this->db->prepare(
+                "SELECT u.id, u.role, COUNT(sv.id) AS load_today
+                 FROM users u
+                 LEFT JOIN site_visits sv
+                   ON sv.assigned_to = u.id AND sv.tenant_id = ?
+                  AND DATE(sv.visit_date) = CURDATE()
+                  AND sv.status IN ('scheduled', 'confirmed')
+                 WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ({$placeholders})
+                 GROUP BY u.id, u.role
+                 ORDER BY load_today ASC, u.id ASC LIMIT 1"
+            );
+            $stmt->execute(array_merge([$tid, $tid], $roles));
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                return [(int) $row['id'], (string) $row['role']];
+            }
+        }
+        return null;
+    }
+
+    private function notifyBookedSiteVisit(int $tid, int $visitId, string $visitorName, string $visitDate, ?array $assignee, int $bookerId): void
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+             SELECT ?, u.id, 'site_visit_new', 'New site visit booked', ?, 'admin', 'high', ?, 'site_visit', '/admin/site-visits', NOW()
+             FROM users u
+             WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ('admin', 'super_admin')"
+        );
+        $stmt->execute([$tid, $visitorName . ' booked a site visit on ' . $visitDate . '.', $visitId, $tid]);
+
+        if ($assignee !== null) {
+            [$assigneeId, $assigneeRole] = $assignee;
+            $url = $assigneeRole === 'associate' ? '/associate/site-visits' : '/employee/site-visits/calendar';
+            $stmt = $this->db->prepare(
+                "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                 VALUES (?, ?, 'site_visit_assigned', 'Site visit assigned to you', ?, 'staff', 'high', ?, 'site_visit', ?, NOW())"
+            );
+            $stmt->execute([$tid, $assigneeId, $visitorName . ' — ' . $visitDate . '. Open your site-visits queue to coordinate.', $visitId, $url]);
+        }
+
+        if ($bookerId > 0) {
+            $stmt = $this->db->prepare(
+                "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                 VALUES (?, ?, 'site_visit_booked', 'Site visit booked', ?, 'customer', 'normal', ?, 'site_visit', '/user/site-visits', NOW())"
+            );
+            $stmt->execute([$tid, $bookerId, 'Your free site visit on ' . $visitDate . ' is scheduled. Our executive will contact you for pickup coordination.', $visitId]);
+        }
+    }
+
     private function createSiteVisitBooking(array $data): int
     {
         // Slot may arrive as display format ('10:00 AM') — TIME column needs H:i:s.
         $slotTs = strtotime((string) ($data['slot'] ?? ''));
         $data['slot'] = $slotTs ? date('H:i:s', $slotTs) : '10:00:00';
         $tid = (int)$this->tenantId();
+
+        // Best-effort dispatch (never fails the booking): link lead by
+        // phone, auto-assign least-loaded telecaller/associate.
+        $leadId = null;
+        $assignee = null;
+        try {
+            $leadId = $this->findLeadIdByPhoneForVisit($tid, (string)$data['phone']);
+            $assignee = $this->pickVisitAssigneeForBooking($tid);
+        } catch (\Throwable $e) {
+            error_log('site-visit dispatch pre-assign failed: ' . $e->getMessage());
+        }
+
         $stmt = $this->db->prepare(
-            "INSERT INTO site_visits (tenant_id, property_id, user_id, visitor_name, visitor_phone, visit_date, visit_time, status, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 'scheduled', NOW())"
+            "INSERT INTO site_visits (tenant_id, property_id, user_id, lead_id, assigned_to, visitor_name, visitor_phone, visit_date, visit_time, status, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', NOW())"
         );
         $stmt->execute([
             $tid,
             (int)$data['property_id'],
             (int)$data['customer_id'],
+            $leadId,
+            $assignee[0] ?? null,
             (string)$data['name'],
             (string)$data['phone'],
             (string)$data['date'],
             (string)$data['slot'],
         ]);
-        return (int)$this->db->lastInsertId();
+        $visitId = (int)$this->db->lastInsertId();
+
+        try {
+            $this->notifyBookedSiteVisit($tid, $visitId, (string)$data['name'], (string)$data['date'], $assignee, (int)$data['customer_id']);
+        } catch (\Throwable $e) {
+            error_log('site-visit dispatch notify failed: ' . $e->getMessage());
+        }
+
+        return $visitId;
     }
 }
