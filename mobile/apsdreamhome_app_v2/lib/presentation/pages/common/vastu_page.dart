@@ -128,7 +128,7 @@ class _VastuPageState extends State<VastuPage> {
               colors: [Colors.white, Color(0xFFE1BEE7)],
             ).createShader(bounds),
             child: Text(
-              'Vastu-Compliant Homes',
+              'Vastu Basics for Buyers',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
@@ -215,7 +215,7 @@ class _VastuPageState extends State<VastuPage> {
             const SizedBox(height: 16),
             const Text(
               'Vastu Shastra is the ancient Indian science of architecture that harmonizes buildings with natural forces. '
-              'Our colonies are designed with Vastu principles to ensure:',
+              'Buyers commonly look for:',
               style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 14, height: 1.6),
             ),
             const SizedBox(height: 16),
@@ -271,7 +271,7 @@ class _VastuPageState extends State<VastuPage> {
         children: [
           Text('Core Vastu Principles', style: AppTheme.titleLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          const Text('Fundamental guidelines applied in all our projects', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          const Text('Fundamental guidelines buyers commonly ask about', style: TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -333,11 +333,20 @@ class _VastuPageState extends State<VastuPage> {
           blur: 8,
           child: Column(
             children: [
-              const Icon(Icons.construction_rounded, size: 48, color: Color(0xFFBDBDBD)),
+              const Icon(Icons.compass_calibration_rounded, size: 48, color: Color(0xFFBDBDBD)),
               const SizedBox(height: 12),
-              Text('Vastu-Compliant Colonies', style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
+              Text('Vastu & Our Colonies', style: AppTheme.titleLarge.copyWith(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              const Text('Our Vastu-verified colonies are coming soon. Check back later!', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 13), textAlign: TextAlign.center),
+              const Text(
+                'We don\'t publish a Vastu certification for our colonies. Ask our team about a specific colony or plot, or browse all colonies and check the facing shown on each plot.',
+                style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 13),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => context.go('/colonies'),
+                child: const Text('View All Colonies', style: TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600)),
+              ),
             ],
           ),
         ),
@@ -360,7 +369,7 @@ class _VastuPageState extends State<VastuPage> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text('Projects designed with Vastu principles for harmonious living', style: TextStyle(color: Colors.white70, fontSize: 14)),
+          const Text('Marked Vastu-compliant by our team — please confirm details for a specific plot with us before booking.', style: TextStyle(color: Colors.white70, fontSize: 14)),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -501,7 +510,7 @@ class _VastuPageState extends State<VastuPage> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Our Vastu experts can help you choose the perfect plot in our Vastu-compliant colonies.',
+              'Call or WhatsApp our team with your Vastu questions about a specific colony or plot.',
               style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13),
               textAlign: TextAlign.center,
             ),
@@ -607,11 +616,11 @@ class _VastuPageState extends State<VastuPage> {
     },
     {
       'question': 'What if my plot is not perfectly rectangular?',
-      'answer': 'Irregular plots can be corrected with Vastu remedies like pyramids, mirrors, plants, and color therapy. Our experts provide plot-specific solutions.',
+      'answer': 'Irregular plots can be corrected with Vastu remedies like pyramids, mirrors, plants, and color therapy. Our team can discuss options for a specific plot — call us to talk it through.',
     },
     {
       'question': 'Do all your colonies follow Vastu?',
-      'answer': 'Yes, all APS Dream Home colonies are planned with Vastu principles — from plot orientation to road layout, water bodies, and green spaces.',
+      'answer': 'We do not publish a Vastu certification for our colonies, so we cannot claim every colony follows Vastu. Plot facing and layout details are shown for each plot — ask our team about a specific colony or plot before booking.',
     },
   ];
 
