@@ -15,6 +15,34 @@ class ProjectsPage extends ConsumerStatefulWidget {
 class _ProjectsPageState extends ConsumerState<ProjectsPage> {
   bool _isLoading = true;
   List<Map<String, dynamic>> _colonies = [];
+  String _selectedFilter = 'All';
+
+  static const _filters = ['All', 'Active', 'Coming Soon', 'Featured', 'Available'];
+
+  /// Real client-side filtering over the loaded colony maps (status /
+  /// features come straight from the API payload).
+  List<Map<String, dynamic>> get _filteredColonies {
+    switch (_selectedFilter) {
+      case 'Active':
+        return _colonies.where((c) => c['status'] == 'Active').toList();
+      case 'Coming Soon':
+        return _colonies.where((c) => c['status'] == 'Coming Soon').toList();
+      case 'Featured':
+        return _colonies
+            .where((c) => (c['features'] as List? ?? []).contains('Featured'))
+            .toList();
+      case 'Available':
+        return _colonies
+            .where(
+              (c) => (c['features'] as List? ?? []).any(
+                (f) => f.toString().contains('Available'),
+              ),
+            )
+            .toList();
+      default:
+        return _colonies;
+    }
+  }
 
 
   @override
@@ -89,6 +117,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
     if (colony['is_featured'] == true) features.add('Featured');
 
     return {
+      'id': colony['id']?.toString() ?? '',
       'name': name,
       'location': shortLocation,
       'type': 'Residential Plots',
@@ -124,12 +153,29 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                         const SizedBox(height: 24),
                         _buildFilterChips(),
                         const SizedBox(height: 20),
-                        ..._colonies.map(
-                          (p) => Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: _buildProjectCard(context, p),
+                        if (_filteredColonies.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 40),
+                            child: Center(
+                              child: Text(
+                                _colonies.isEmpty
+                                    ? 'No colonies available right now. Pull to refresh.'
+                                    : 'No colonies match “$_selectedFilter”.',
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 15,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          )
+                        else
+                          ..._filteredColonies.map(
+                            (p) => Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: _buildProjectCard(context, p),
+                            ),
                           ),
-                        ),
                         const SizedBox(height: 24),
                         _buildCTASection(context),
                         const SizedBox(height: 40),
@@ -212,19 +258,20 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
   }
 
   Widget _buildFilterChips() {
-    final filters = ['All', 'Active', 'Plots', 'Residential', 'Featured'];
     return SizedBox(
       height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: filters.length,
+        itemCount: _filters.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final isSelected = index == 0;
+          final isSelected = _selectedFilter == _filters[index];
           return FilterChip(
-            label: Text(filters[index]),
+            label: Text(_filters[index]),
             selected: isSelected,
-            onSelected: (_) {},
+            onSelected: (_) {
+              setState(() => _selectedFilter = _filters[index]);
+            },
             backgroundColor: Colors.black.withValues(alpha: 0.05),
             selectedColor: AppTheme.primaryColor,
             labelStyle: TextStyle(
@@ -242,6 +289,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
   }
 
   Widget _buildProjectCard(BuildContext context, Map<String, dynamic> project) {
+    final colonyId = project['id']?.toString() ?? '';
     final name = project['name']?.toString() ?? '';
     final location = project['location']?.toString() ?? '';
     final type = project['type']?.toString() ?? '';
@@ -400,9 +448,22 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => context.push(
-                    '/colony-detail/${name.toLowerCase().replaceAll(' ', '-')}',
-                  ),
+                  onPressed: () {
+                    // Routes/API expect the numeric colony id; a name slug
+                    // here produced "Colony Not Found" (detail) / crashed
+                    // int.parse (plots).
+                    if (colonyId.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Colony details are unavailable right now. Pull to refresh.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    context.push('/colony-detail/$colonyId');
+                  },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: BorderSide(
@@ -422,9 +483,22 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () => context.push(
-                    '/colony-plots/${name.toLowerCase().replaceAll(' ', '-')}',
-                  ),
+                  onPressed: () {
+                    if (colonyId.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Colony plots are unavailable right now. Pull to refresh.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    context.push(
+                      '/colony-plots/$colonyId',
+                      extra: {'colonyName': name},
+                    );
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,
                     foregroundColor: Colors.white,

@@ -117,6 +117,7 @@ class FavoritesNotifier extends StateNotifier<FavoritesUIState> {
 
   Future<void> toggleFavorite(PropertyModel property) async {
     final isCurrentlyFavorite = state.isFavorite(property.id);
+    final previousFavorites = state.favorites;
 
     // Optimistic update
     final updatedFavorites = isCurrentlyFavorite
@@ -128,9 +129,12 @@ class FavoritesNotifier extends StateNotifier<FavoritesUIState> {
     try {
       await _repository.toggleFavorite(property.id);
     } catch (e) {
-      // Revert on error
-      state = state.copyWith(favorites: state.favorites);
-      state = state.copyWith(error: 'Failed to update favorite: $e');
+      // Revert to the pre-toggle list (previously this copied the already
+      // optimistic state back onto itself — a no-op that kept the lie).
+      state = state.copyWith(
+        favorites: previousFavorites,
+        error: 'Failed to update favorite: $e',
+      );
     }
   }
 

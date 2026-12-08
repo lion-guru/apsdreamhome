@@ -120,7 +120,11 @@ class PropertyRepository {
   Future<bool> toggleFavorite(String propertyId) async {
     // Get current property
     final propertyData = await _dbHelper.getPropertyById(propertyId);
-    if (propertyData == null) return false;
+    if (propertyData == null) {
+      // Throwing lets the caller's optimistic update revert properly;
+      // returning false was indistinguishable from "now unfavorited".
+      throw StateError('Property $propertyId is not cached locally');
+    }
 
     final currentFavorite = propertyData['is_favorite'] == 1;
     final newStatus = !currentFavorite;

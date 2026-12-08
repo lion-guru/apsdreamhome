@@ -105,16 +105,15 @@ class FavoritesNotifier extends StateNotifier<FavoritesState> {
             favorites: state.favorites.where((p) => p.id != plot.id).toList(),
           );
         }
+      } else {
+        // Server did not confirm — surface the error, keep server truth.
+        state = state.copyWith(error: 'Failed to update favorite');
       }
     } catch (e) {
-      // Fall back to local toggle if API fails
-      if (state.isFavorite(plot.id)) {
-        state = state.copyWith(
-          favorites: state.favorites.where((p) => p.id != plot.id).toList(),
-        );
-      } else {
-        state = state.copyWith(favorites: [...state.favorites, plot]);
-      }
+      // No silent local fallback: toggling only in-memory state made the
+      // heart lie (it vanished on reload). Keep the last server-confirmed
+      // list and report the failure instead.
+      state = state.copyWith(error: 'Failed to update favorite: $e');
     }
   }
 
