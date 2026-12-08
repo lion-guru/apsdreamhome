@@ -3,9 +3,12 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\BaseController;
 use App\Services\TotpService;
+use App\Traits\AuthSessionTrait;
 
 class TwoFactorController extends BaseController
 {
+    use AuthSessionTrait;
+
     public function __construct() { parent::__construct(); }
 
     public function setup()
@@ -162,13 +165,19 @@ class TwoFactorController extends BaseController
             exit;
         }
 
-        // Success — set the regular session vars and clear the pending 2FA state.
-        session_regenerate_id(true);
-        $_SESSION['user_id'] = $userId;
-        $_SESSION['role']    = $pendingRole;
-        $_SESSION['logged_in'] = true;
+        // Success — establish the full canonical session (stale portal
+        // keys cleared, role IDs resolved via legacy_id/employees) and
+        // clear the pending 2FA state. Previously only user_id/role were
+        // set, leaving portal ids unset or stale from an earlier identity.
+        $userRow = $this->db->fetchOne("SELECT * FROM users WHERE id = ? LIMIT 1", [$userId]);
+        if (!$userRow) {
+            unset($_SESSION['pending_2fa_user'], $_SESSION['pending_2fa_secret'], $_SESSION['pending_2fa_role'], $_SESSION['pending_2fa_attempts']);
+            $_SESSION['flash_error'] = 'Account not found. Please log in again.';
+            header('Location: ' . BASE_URL . '/login');
+            exit;
+        }
+        $this->establishSession($userRow, (string)($userRow['email'] ?? ''), 'password');
         $_SESSION['2fa_verified'] = true;
-        $_SESSION['last_regenerate'] = time();
 
         unset($_SESSION['pending_2fa_user'], $_SESSION['pending_2fa_secret'], $_SESSION['pending_2fa_role'], $_SESSION['pending_2fa_attempts']);
 
@@ -254,13 +263,17 @@ class TwoFactorController extends BaseController
             exit;
         }
 
-        session_regenerate_id(true);
-        $_SESSION['user_id'] = $userId;
-        $_SESSION['role'] = $pendingRole;
-        $_SESSION['logged_in'] = true;
+        // Same canonical establishment as verify() (see above).
+        $userRow = $this->db->fetchOne("SELECT * FROM users WHERE id = ? LIMIT 1", [$userId]);
+        if (!$userRow) {
+            unset($_SESSION['pending_2fa_user'], $_SESSION['pending_2fa_secret'], $_SESSION['pending_2fa_role'], $_SESSION['pending_2fa_attempts']);
+            $_SESSION['flash_error'] = 'Account not found. Please log in again.';
+            header('Location: ' . BASE_URL . '/login');
+            exit;
+        }
+        $this->establishSession($userRow, (string)($userRow['email'] ?? ''), 'password');
         $_SESSION['2fa_verified'] = true;
         $_SESSION['2fa_used_backup'] = true;
-        $_SESSION['last_regenerate'] = time();
 
         unset($_SESSION['pending_2fa_user'], $_SESSION['pending_2fa_secret'], $_SESSION['pending_2fa_role'], $_SESSION['pending_2fa_attempts']);
 

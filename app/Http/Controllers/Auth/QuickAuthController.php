@@ -225,12 +225,31 @@ private function getTenantSql(): array
 
         $newUserId = (int)($result['user_id'] ?? 0);
 
-        // Resolve associate profile row for portal sessions
+        // Resolve associate profile row for portal sessions. Canonical id
+        // is associate_profiles.legacy_id (== associates.id), mirroring
+        // AuthSessionTrait; profile.id is a different id space.
         $assocId = 0;
         try {
-            $row = $this->db->fetchOne("SELECT id FROM associate_profiles WHERE user_id = ?" . $this->getTenantSql()[0] . " LIMIT 1", array_merge([$newUserId], $this->getTenantSql()[1]));
-            if ($row) $assocId = (int)$row['id'];
+            $row = $this->db->fetchOne("SELECT legacy_id FROM associate_profiles WHERE user_id = ?" . $this->getTenantSql()[0] . " LIMIT 1", array_merge([$newUserId], $this->getTenantSql()[1]));
+            if ($row && !empty($row['legacy_id'])) {
+                $assocId = (int)$row['legacy_id'];
+            } else {
+                $row2 = $this->db->fetchOne("SELECT id FROM associates WHERE user_id = ? LIMIT 1", [$newUserId]);
+                if ($row2) $assocId = (int)$row2['id'];
+            }
         } catch (\Throwable $e) { error_log('QuickAuthController: associate_profiles lookup failed: ' . $e->getMessage()); }
+
+        // Clear portal keys from any previous identity in this session.
+        foreach ([
+            'admin_id', 'admin_user_id', 'admin_email', 'admin_role',
+            'admin_name', 'admin_username',
+            'associate_id', 'agent_id',
+            'employee_id', 'employee_user_id', 'employee_role',
+            'employee_needs_resolution',
+            'farmer_id',
+        ] as $staleKey) {
+            unset($_SESSION[$staleKey]);
+        }
 
         $_SESSION['user_id'] = $newUserId;
         $_SESSION['user_name'] = $name;

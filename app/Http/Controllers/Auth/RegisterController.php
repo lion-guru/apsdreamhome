@@ -163,6 +163,19 @@ class RegisterController extends BaseController
             $_SESSION['role'] = $result['user']['role'];
             $_SESSION['logged_in'] = true;
 
+            // Clear portal keys from any previous identity in this
+            // session (mirrors AuthSessionTrait::establishSession()).
+            foreach ([
+                'admin_id', 'admin_user_id', 'admin_email', 'admin_role',
+                'admin_name', 'admin_username',
+                'associate_id', 'agent_id',
+                'employee_id', 'employee_user_id', 'employee_role',
+                'employee_needs_resolution',
+                'farmer_id',
+            ] as $staleKey) {
+                unset($_SESSION[$staleKey]);
+            }
+
             // Load role-specific IDs
             $db = \App\Core\Database\Database::getInstance();
             $tid = 1;
@@ -173,22 +186,37 @@ class RegisterController extends BaseController
 
             if (in_array($role, ['agent', 'associate'], true)) {
                 try {
-                    $ass = $db->fetchOne("SELECT id FROM associate_profiles WHERE user_id = ?" . $tenantSql . " LIMIT 1", $params);
-                    if ($ass) {
-                        $_SESSION['associate_id'] = (int)$ass['id'];
-                        if ($role === 'agent') $_SESSION['agent_id'] = (int)$ass['id'];
+                    // Canonical: associate_profiles.legacy_id (== associates.id),
+                    // mirroring AuthSessionTrait. profile.id is a different id space.
+                    $ass = $db->fetchOne("SELECT legacy_id FROM associate_profiles WHERE user_id = ?" . $tenantSql . " LIMIT 1", $params);
+                    if ($ass && !empty($ass['legacy_id'])) {
+                        $_SESSION['associate_id'] = (int)$ass['legacy_id'];
+                        if ($role === 'agent') $_SESSION['agent_id'] = (int)$ass['legacy_id'];
+                    } else {
+                        $assRow = $db->fetchOne("SELECT id FROM associates WHERE user_id = ? LIMIT 1", [$result['user_id']]);
+                        if ($assRow) {
+                            $_SESSION['associate_id'] = (int)$assRow['id'];
+                            if ($role === 'agent') $_SESSION['agent_id'] = (int)$assRow['id'];
+                        }
                     }
                 } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
             } elseif ($role === 'employee' || $role === 'telecaller') {
                 try {
-                    $emp = $db->fetchOne("SELECT id FROM employee_profiles WHERE user_id = ?" . $tenantSql . " LIMIT 1", $params);
-                    if ($emp) {
-                        $_SESSION['employee_id'] = (int)$emp['id'];
+                    // Canonical: employee_profiles.legacy_id (== employees.id),
+                    // then employees.user_id. Never users.id as employee_id.
+                    $emp = $db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ?" . $tenantSql . " LIMIT 1", $params);
+                    if ($emp && !empty($emp['legacy_id'])) {
+                        $_SESSION['employee_id'] = (int)$emp['legacy_id'];
                         $_SESSION['employee_user_id'] = (int)$result['user_id'];
                     } else {
-                        $_SESSION['employee_id'] = (int)$result['user_id'];
-                        $_SESSION['employee_user_id'] = (int)$result['user_id'];
-                        $_SESSION['employee_needs_resolution'] = true;
+                        $empRow = $db->fetchOne("SELECT id FROM employees WHERE user_id = ? LIMIT 1", [$result['user_id']]);
+                        if ($empRow) {
+                            $_SESSION['employee_id'] = (int)$empRow['id'];
+                            $_SESSION['employee_user_id'] = (int)$result['user_id'];
+                        } else {
+                            $_SESSION['employee_needs_resolution'] = true;
+                            $_SESSION['employee_user_id'] = (int)$result['user_id'];
+                        }
                     }
                 } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
             }
