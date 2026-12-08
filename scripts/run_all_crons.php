@@ -92,6 +92,11 @@
  *   - Action: C:\xampp\php\php.exe C:\xampp\htdocs\apsdreamhome\scripts\run_all_crons.php --mode=monthly
  */
 
+// Match app bootstrap (app/Core/Bootstrap/base.php) + Windows local time.
+// php.ini defaults to Europe/Berlin, which made this runner's log
+// timestamps 4.5h behind IST vs Task Scheduler / Windows clock.
+date_default_timezone_set('Asia/Kolkata');
+
 $root   = dirname(__DIR__);
 $config = require $root . '/config/database.php';
 
@@ -110,7 +115,7 @@ foreach ($argv as $arg) {
 }
 
 if ($mode === 'auto') {
-    $mode = (date('j') === 1) ? 'monthly' : 'daily';
+    $mode = ((int) date('j') === 1) ? 'monthly' : 'daily';
 }
 
 $startTime = microtime(true);
@@ -231,19 +236,19 @@ if ($statusOnly || $dryRun) {
             try {
                 $r = $pdo->query("SELECT COUNT(*) FROM booking_payment_schedules WHERE status = 'overdue' AND accrued_penalty > 0")->fetchColumn();
                 echo "Overdue installments with penalty: $r" . PHP_EOL;
-            } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
+            } catch (\Throwable $e) { error_log('run_all_crons:status' . ': ' . $e->getMessage()); }
 
             // Active investments nearing maturity
             try {
                 $r = $pdo->query("SELECT COUNT(*) FROM investments WHERE maturity_status = 'active' AND maturity_date <= DATE_ADD(NOW(), INTERVAL 7 DAY)")->fetchColumn();
                 echo "Investments maturing in 7 days: $r" . PHP_EOL;
-            } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
+            } catch (\Throwable $e) { error_log('run_all_crons:status' . ': ' . $e->getMessage()); }
 
             // Inactive agents (90+ days)
             try {
                 $r = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'agent' AND status = 'active' AND last_login_at < DATE_SUB(NOW(), INTERVAL 90 DAY)")->fetchColumn();
                 echo "Agents inactive 90+ days: $r" . PHP_EOL;
-            } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
+            } catch (\Throwable $e) { error_log('run_all_crons:status' . ': ' . $e->getMessage()); }
 
             // Royalty pool
             try {
@@ -252,8 +257,8 @@ if ($statusOnly || $dryRun) {
                 $r->execute([$thisMonth]);
                 $pool = $r->fetch(PDO::FETCH_ASSOC);
                 echo "This month royalty pool: ₹" . number_format($pool['total_pool_amount'] ?? 0) . " (" . ($pool['distributed_status'] ?? 'none') . ")" . PHP_EOL;
-            } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
-        } catch (\Throwable $e) { error_log(__METHOD__ . ': ' . $e->getMessage()); }
+            } catch (\Throwable $e) { error_log('run_all_crons:status' . ': ' . $e->getMessage()); }
+        } catch (\Throwable $e) { error_log('run_all_crons:status' . ': ' . $e->getMessage()); }
     }
     exit(0);
 }
@@ -1062,7 +1067,7 @@ echo PHP_EOL;
         echo "{$taskNum}/14  Leadership Salary Payouts" . PHP_EOL;
         echo "==========================================================================================================" . PHP_EOL;
         try {
-            $leadershipSalary = new \App\Services\MLM\LeadershipSalaryService($pdo);
+            $leadershipSalary = new \App\Services\MLM\LeadershipSalaryService();
             $salaryResult     = $leadershipSalary->processMonthlyPayouts();
             if ($salaryResult['processed'] > 0) {
                 echo "  [OK] {$salaryResult['processed']} users paid, Rs" . number_format($salaryResult['total_amount'], 2) . PHP_EOL;
@@ -1149,14 +1154,14 @@ echo PHP_EOL;
                     public function log($level, $message, array $context = []): void {
                         echo date('[Y-m-d H:i:s]') . ' ' . strtoupper($level) . ": $message" . PHP_EOL;
                     }
-                    public function emergency(string $message, array $context = []): void { $this->log('emergency', $message, $context); }
-                    public function alert(string $message, array $context = []): void { $this->log('alert', $message, $context); }
-                    public function critical(string $message, array $context = []): void { $this->log('critical', $message, $context); }
-                    public function error(string $message, array $context = []): void { $this->log('error', $message, $context); }
-                    public function warning(string $message, array $context = []): void { $this->log('warning', $message, $context); }
-                    public function notice(string $message, array $context = []): void { $this->log('notice', $message, $context); }
-                    public function info(string $message, array $context = []): void { $this->log('info', $message, $context); }
-                    public function debug(string $message, array $context = []): void { $this->log('debug', $message, $context); }
+                    public function emergency(\Stringable|string $message, array $context = []): void { $this->log('emergency', $message, $context); }
+                    public function alert(\Stringable|string $message, array $context = []): void { $this->log('alert', $message, $context); }
+                    public function critical(\Stringable|string $message, array $context = []): void { $this->log('critical', $message, $context); }
+                    public function error(\Stringable|string $message, array $context = []): void { $this->log('error', $message, $context); }
+                    public function warning(\Stringable|string $message, array $context = []): void { $this->log('warning', $message, $context); }
+                    public function notice(\Stringable|string $message, array $context = []): void { $this->log('notice', $message, $context); }
+                    public function info(\Stringable|string $message, array $context = []): void { $this->log('info', $message, $context); }
+                    public function debug(\Stringable|string $message, array $context = []): void { $this->log('debug', $message, $context); }
                 },
                 $_ENV['DEAD_LETTER_ALERT_EMAIL'] ?? '',
                 (int)($_ENV['DEAD_LETTER_THRESHOLD'] ?? 10),
@@ -1165,22 +1170,22 @@ echo PHP_EOL;
             
             // Show stats
             $stats = $monitor->getStats();
-            echo "  Failed messages: {$stats['total_failed']} (threshold: {$monitor->thresholdCount})" . PHP_EOL;
+            echo "  Failed messages: {$stats['total_failed']} (threshold: {$monitor->getThresholdCount()})" . PHP_EOL;
             
             // Send alert if threshold exceeded
-            if ($stats['total_failed'] >= $monitor->thresholdCount && $monitor->alertEmail) {
+            if ($stats['total_failed'] >= $monitor->getThresholdCount() && $monitor->getAlertEmail()) {
                 $monitor->sendAlertIfNeeded();
-                echo "  [ALERT] Threshold exceeded - alert sent to {$monitor->alertEmail}" . PHP_EOL;
+                echo "  [ALERT] Threshold exceeded - alert sent to {$monitor->getAlertEmail()}" . PHP_EOL;
             }
             
             // Cleanup old messages
             $deleted = $monitor->cleanupOldMessages();
-            echo "  [OK] Cleaned up $deleted old failed messages (older than {$monitor->retentionDays} days)" . PHP_EOL;
+            echo "  [OK] Cleaned up $deleted old failed messages (older than {$monitor->getRetentionDays()} days)" . PHP_EOL;
             
             $log['dead_letter_monitor'] = [
                 'total_failed' => $stats['total_failed'],
-                'threshold' => $monitor->thresholdCount,
-                'alert_sent' => $stats['total_failed'] >= $monitor->thresholdCount,
+                'threshold' => $monitor->getThresholdCount(),
+                'alert_sent' => $stats['total_failed'] >= $monitor->getThresholdCount(),
                 'cleaned_up' => $deleted,
             ];
         } catch (\Throwable $e) {
