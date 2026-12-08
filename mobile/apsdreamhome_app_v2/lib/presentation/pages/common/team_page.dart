@@ -18,7 +18,7 @@ class _TeamPageState extends State<TeamPage>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
-  List<_TeamMember> _teamMembers = _defaultTeamMembers;
+  List<_TeamMember> _teamMembers = [];
 
   @override
   void initState() {
@@ -134,141 +134,6 @@ class _TeamPageState extends State<TeamPage>
     super.dispose();
   }
 
-  static const _defaultTeamMembers = [
-    _TeamMember(
-      'Abhaay Singh',
-      'Founder & Director',
-      'Founder and main director of APS Dream Home. Leading strategic operations, land acquisition, and technology-driven growth across Eastern UP. 15+ years in real estate development.',
-      Icons.business_rounded,
-      Color(0xFF1A237E),
-      linkedIn: 'https://www.linkedin.com/in/abhaay-singh-867944210/',
-      twitter: 'https://twitter.com/abhaaysingh',
-      email: 'abhaay@apsdreamhome.com',
-      phone: '+91-9918061919',
-      initials: 'AS',
-      expertise: [
-        'Land Acquisition',
-        'Strategic Planning',
-        'Business Development',
-        'AI in Real Estate',
-      ],
-    ),
-    _TeamMember(
-      'Praveen Prabhat',
-      'Senior Property Advisor',
-      'Expert in land registry, property verification, and acquisition. Core advisor on all land-related matters and legal documentation. 20+ years experience in property law.',
-      Icons.balance_rounded,
-      Color(0xFF283593),
-      linkedIn: 'https://linkedin.com/in/praveenprabhat',
-      email: 'praveen@apsdreamhome.com',
-      initials: 'PP',
-      expertise: [
-        'Land Registry',
-        'Property Verification',
-        'Legal Documentation',
-        'Title Search',
-      ],
-    ),
-    _TeamMember(
-      'Pramod Sharma',
-      'Head of Marketing & Sales',
-      'Driving brand growth through innovative marketing strategies. Expert in real estate marketing, lead generation, and digital campaigns. Built 5000+ customer base.',
-      Icons.campaign_rounded,
-      Color(0xFF3949AB),
-      linkedIn: 'https://linkedin.com/in/pramodsharma',
-      twitter: 'https://twitter.com/pramodsharma_re',
-      email: 'pramod@apsdreamhome.com',
-      initials: 'PS',
-      expertise: [
-        'Digital Marketing',
-        'Lead Generation',
-        'Brand Strategy',
-        'Sales Operations',
-      ],
-    ),
-    _TeamMember(
-      'Anuj Srivastava',
-      'Head of Finance & Accounts',
-      'Managing financial operations, EMI tracking, TDS/GST compliance, and ensuring transparent accounting for all stakeholders. CA with 12+ years experience.',
-      Icons.account_balance_rounded,
-      Color(0xFF5C6BC0),
-      linkedIn: 'https://linkedin.com/in/anuj-srivastava-ca',
-      email: 'anuj@apsdreamhome.com',
-      initials: 'AS',
-      expertise: [
-        'Financial Planning',
-        'Tax Compliance',
-        'EMI Management',
-        'Audit & Assurance',
-      ],
-    ),
-    _TeamMember(
-      'Shushant Srivastava',
-      'Head of Legal & Compliance',
-      'Expert in property law, RERA compliance, title verification, and documentation. Property law, RERA compliance, title verification and documentation.',
-      Icons.gavel_rounded,
-      Color(0xFF7986CB),
-      linkedIn: 'https://linkedin.com/in/shushantsrivastava-law',
-      email: 'shushant@apsdreamhome.com',
-      initials: 'SS',
-      expertise: [
-        'Property Law',
-        'RERA Compliance',
-        'Title Verification',
-        'Litigation',
-      ],
-    ),
-    _TeamMember(
-      'Vijay Verma',
-      'CTO & Head of IT and AI',
-      'Building next-gen real estate platform with AI-powered tools, automation, and data-driven insights. AI tooling, automation and data-driven platforms.',
-      Icons.computer_rounded,
-      Color(0xFF9FA8DA),
-      linkedIn: 'https://linkedin.com/in/vijayverma-tech',
-      twitter: 'https://twitter.com/vijayverma_ai',
-      email: 'vijay@apsdreamhome.com',
-      initials: 'VV',
-      expertise: [
-        'AI/ML',
-        'Platform Architecture',
-        'Mobile Development',
-        'Data Analytics',
-      ],
-    ),
-    _TeamMember(
-      'Rachna Gupta',
-      'Head of Customer Relations',
-      'Empowering customers with world-class support. Leading the Nari Shakti women empowerment initiative. 10+ years in customer success.',
-      Icons.star_rounded,
-      Color(0xFFCE93D8),
-      linkedIn: 'https://linkedin.com/in/rachna-gupta-cs',
-      email: 'rachna@apsdreamhome.com',
-      initials: 'RG',
-      expertise: [
-        'Customer Success',
-        'Nari Shakti Program',
-        'Grievance Redressal',
-        'Retention',
-      ],
-    ),
-    _TeamMember(
-      'Praveen Singh',
-      'Senior Advisor',
-      'Seasoned advisor with deep expertise in real estate markets, business strategy, and market expansion. Former Director at major developer.',
-      Icons.lightbulb_rounded,
-      Color(0xFFB39DDB),
-      linkedIn: 'https://linkedin.com/in/praveensingh-advisor',
-      email: 'praveen.singh@apsdreamhome.com',
-      initials: 'PS',
-      expertise: [
-        'Market Strategy',
-        'Business Expansion',
-        'Investment Advisory',
-        'Partnerships',
-      ],
-    ),
-  ];
-
   Future<void> _launchUrl(String url) async {
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
@@ -284,6 +149,18 @@ class _TeamPageState extends State<TeamPage>
           child: CustomScrollView(
             slivers: [
               SliverToBoxAdapter(child: _buildHeader(context)),
+              if (_teamMembers.isEmpty)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                    child: Center(
+                      child: Text(
+                        'Team profiles will appear here once published.',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
                 sliver: SliverGrid(

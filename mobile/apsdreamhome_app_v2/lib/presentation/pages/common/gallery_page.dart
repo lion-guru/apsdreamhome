@@ -14,33 +14,6 @@ class _GalleryPageState extends State<GalleryPage> {
   List<_AlbumData> _albums = [];
   bool _loading = true;
 
-  // Unsplash photo pools by category
-  static const _colonyPhotos = [
-    'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400',
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400',
-    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400',
-    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400',
-    'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=400',
-  ];
-  static const _interiorPhotos = [
-    'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?w=400',
-    'https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=400',
-    'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=400',
-    'https://images.unsplash.com/photo-1600585153490-76fb20a32601?w=400',
-  ];
-  static const _landscapePhotos = [
-    'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=400',
-    'https://images.unsplash.com/photo-1600573472581-1ee6b68d14c68?w=400',
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400',
-    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400',
-  ];
-  static const _clubPhotos = [
-    'https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=400',
-    'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=400',
-    'https://images.unsplash.com/photo-1600585154084-4e5fe7c39198?w=400',
-    'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=400',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -64,43 +37,21 @@ class _GalleryPageState extends State<GalleryPage> {
             final c = colonies[i] as Map<String, dynamic>;
             final name = c['name'] ?? 'Colony ${i + 1}';
             final totalPlots = c['total_plots'] ?? 0;
-            // Cycle through photo pools
-            final photos = (i % 2 == 0) ? _colonyPhotos : _interiorPhotos;
+            // Only real colony imagery from the API — previously stock
+            // Unsplash photos were cycled onto colony names and plot
+            // counts were mislabelled as photo counts.
+            final image = (c['image'] ?? c['image_url'] ?? c['cover_image'] ?? '')
+                .toString();
+            if (image.isEmpty) continue;
             albums.add(
               _AlbumData(
                 name.toString(),
-                '$totalPlots photos',
-                photos.first,
-                photos,
+                '$totalPlots plots',
+                image,
+                [image],
               ),
             );
           }
-
-          // Add static album categories
-          albums.add(
-            _AlbumData(
-              'Club & Amenities',
-              '20 photos',
-              _clubPhotos.first,
-              _clubPhotos,
-            ),
-          );
-          albums.add(
-            _AlbumData(
-              'Landscape & Parks',
-              '18 photos',
-              _landscapePhotos.first,
-              _landscapePhotos,
-            ),
-          );
-          albums.add(
-            _AlbumData(
-              'Interior Designs',
-              '15 photos',
-              _interiorPhotos.first,
-              _interiorPhotos,
-            ),
-          );
 
           setState(() {
             _albums = albums;
