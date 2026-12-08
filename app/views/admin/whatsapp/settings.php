@@ -163,7 +163,8 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                         </button>
                     </div>
                     <div class="mt-2 small text-muted">
-                        <strong>Verify Token:</strong> <code><?php echo htmlspecialchars($settings['whatsapp_webhook_verify_token'] ?? $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN'] ?? 'apsdreamhome_webhook_2026'); ?></code>
+                        <?php $waVerifyToken = trim((string) ($settings['whatsapp_webhook_verify_token'] ?? $_ENV['WHATSAPP_WEBHOOK_VERIFY_TOKEN'] ?? '')); ?>
+                        <strong>Verify Token:</strong> <code><?= $waVerifyToken !== '' ? '••••' . htmlspecialchars(substr($waVerifyToken, -4), ENT_QUOTES, 'UTF-8') : 'not set' ?></code>
                     </div>
                 </div>
             </div>

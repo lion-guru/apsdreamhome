@@ -106,7 +106,7 @@ class BookingNotificationService
         // above still cover the customer).
         $result['whatsapp'] = false;
         try {
-            $tpl = $this->db->fetchOne("SELECT id FROM whatsapp_templates WHERE template_name = 'payment_received' AND status = 'active' LIMIT 1");
+            $tpl = $this->db->fetchOne("SELECT id FROM whatsapp_templates WHERE template_name = 'payment_received' AND status = 'active'" . $this->tenantWhere() . " LIMIT 1", $this->tenantParams());
             if ($tpl) {
                 $sender = new \App\Services\Communication\WhatsAppSenderService();
                 if ($sender->isConfigured()) {

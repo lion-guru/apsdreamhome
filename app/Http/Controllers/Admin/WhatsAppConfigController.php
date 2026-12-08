@@ -31,7 +31,8 @@ class WhatsAppConfigController extends AdminController
                 $settings[$r['setting_key']] = $r['setting_value'];
             }
 
-            $row = $this->db->fetch("SELECT COUNT(*) as cnt, SUM(created_at >= DATE_FORMAT(NOW(), '%Y-%m-01')) as month_cnt, MAX(created_at) as last_at FROM whatsapp_messages");
+            [$twSql, $twParams] = $this->tenantWhere();
+            $row = $this->db->fetch("SELECT COUNT(*) as cnt, SUM(created_at >= DATE_FORMAT(NOW(), '%Y-%m-01')) as month_cnt, MAX(created_at) as last_at FROM whatsapp_messages WHERE 1=1{$twSql}", $twParams);
             $msgCount = (int)($row['cnt'] ?? 0);
             $sentThisMonth = (int)($row['month_cnt'] ?? 0);
             $lastSentAt = $row['last_at'] ?? null;
@@ -71,6 +72,7 @@ class WhatsAppConfigController extends AdminController
     public function saveSettings()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
 
         $keys = [
             'whatsapp_phone_number_id',
@@ -115,6 +117,7 @@ class WhatsAppConfigController extends AdminController
     public function testMessage()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
 
         $phone = $_POST['test_phone'] ?? '';
         $message = $_POST['test_message'] ?? '';
@@ -149,8 +152,10 @@ class WhatsAppConfigController extends AdminController
         $error = null;
 
         try {
+            [$twSql, $twParams] = $this->tenantWhere();
             $templates = $this->db->fetchAll(
-                "SELECT * FROM whatsapp_templates ORDER BY template_name ASC"
+                "SELECT * FROM whatsapp_templates WHERE 1=1{$twSql} ORDER BY template_name ASC",
+                $twParams
             );
         } catch (\Throwable $e) {
             $error = $e->getMessage();
@@ -166,6 +171,7 @@ class WhatsAppConfigController extends AdminController
     public function syncTemplates()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
 
         if (!$this->whatsapp->isConfigured()) {
             $this->setFlash('error', 'Configure WhatsApp API credentials first');
@@ -203,6 +209,7 @@ class WhatsAppConfigController extends AdminController
 
         $data = json_decode($response, true);
         $synced = 0;
+        [$twSql, $twParams] = $this->tenantWhere();
 
         try {
             foreach ($data['data'] ?? [] as $tmpl) {
@@ -210,8 +217,8 @@ class WhatsAppConfigController extends AdminController
                 if (empty($name)) continue;
 
                 $existing = $this->db->fetch(
-                    "SELECT id FROM whatsapp_templates WHERE template_name = ?",
-                    [$name]
+                    "SELECT id FROM whatsapp_templates WHERE template_name = ?{$twSql}",
+                    [$name, ...$twParams]
                 );
 
                 $content = $tmpl['components'][0]['text'] ?? '';
@@ -228,15 +235,15 @@ class WhatsAppConfigController extends AdminController
 
                 if ($existing) {
                     $this->db->execute(
-                        "UPDATE whatsapp_templates SET template_content = ?, category = ?, language = ?, status = ?, whatsapp_template_id = COALESCE(?, whatsapp_template_id) WHERE id = ?",
-                        [$content, $category, $language, $localStatus, $metaTemplateId, $existing['id']]
+                        "UPDATE whatsapp_templates SET template_content = ?, category = ?, language = ?, status = ?, whatsapp_template_id = COALESCE(?, whatsapp_template_id) WHERE id = ?{$twSql}",
+                        [$content, $category, $language, $localStatus, $metaTemplateId, $existing['id'], ...$twParams]
                     );
                 } else {
                     // template_code is NOT NULL without a default — omitting
                     // it here made every sync insert fail with error 1364.
                     $this->db->execute(
-                        "INSERT INTO whatsapp_templates (template_name, template_code, template_content, category, language, status, whatsapp_template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())",
-                        [$name, $name, $content, $category, $language, $localStatus, $metaTemplateId]
+                        "INSERT INTO whatsapp_templates (template_name, template_code, template_content, category, language, status, whatsapp_template_id, tenant_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())",
+                        [$name, $name, $content, $category, $language, $localStatus, $metaTemplateId, $this->tenantId()]
                     );
                 }
                 $synced++;
