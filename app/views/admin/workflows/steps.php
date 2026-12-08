@@ -39,12 +39,12 @@
                     <div class="col-12 text-center py-4 text-muted"><i class="fas fa-list-check fa-3x d-block mb-3"></i>No steps defined for this workflow</div>
                 <?php else: ?>
                     <?php foreach ($steps as $i => $step): ?>
-                    <div class="col-md-6">
-                        <div class="card border-start border-3 border-<?= ($step['status'] ?? 'pending') === 'completed' ? 'success' : (($step['status'] ?? 'pending') === 'in_progress' ? 'primary' : 'secondary') ?> shadow-sm h-100">
+                    <div class="col-md-6 step-card-wrap">
+                        <div class="card border-start border-3 border-<?= ($step['status'] ?? 'pending') === 'completed' ? 'success' : (($step['status'] ?? 'pending') === 'in_progress' ? 'primary' : 'secondary') ?> shadow-sm h-100" draggable="true" data-step-index="<?= $i ?>" data-step-id="<?= (int)($step['id'] ?? 0) ?>" style="cursor:grab" title="Drag to reorder">
                             <div class="card-body aps-cp-card-body">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <h6 class="mb-1"><?= $i+1 ?>. <?= htmlspecialchars($step['title'] ?? $step['step_name'] ?? 'Step '.($i+1)) ?></h6>
+                                        <h6 class="mb-1"><i class="fas fa-grip-vertical text-muted me-1" aria-hidden="true"></i><?= $i+1 ?>. <?= htmlspecialchars($step['title'] ?? $step['step_name'] ?? 'Step '.($i+1)) ?></h6>
                                         <p class="text-muted small mb-0"><?= $step['description'] ?? '' ?></p>
                                     </div>
                                     <span class="badge bg-<?= ($step['status'] ?? 'pending') === 'completed' ? 'success' : (($step['status'] ?? 'pending') === 'in_progress' ? 'primary' : 'secondary') ?>-subtle text-<?= ($step['status'] ?? 'pending') === 'completed' ? 'success' : (($step['status'] ?? 'pending') === 'in_progress' ? 'primary' : 'secondary') ?> rounded-pill"><?= ucfirst(str_replace('_', ' ', $step['status'] ?? 'Pending')) ?></span>
@@ -75,7 +75,51 @@
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
+            <p class="text-muted small mt-3 mb-0"><i class="fas fa-hand-pointer me-1"></i>Tip: drag a step card onto another position to reorder. The up/down buttons remain as fallback.</p>
         </div>
     </div>
+    <script>
+    (function () {
+        var cards = Array.prototype.slice.call(document.querySelectorAll('[data-step-id]'));
+        if (cards.length < 2) return;
+        var tokenInput = document.querySelector('input[name="csrf_token"]');
+        var token = tokenInput ? tokenInput.value : '';
+        var dragIndex = null;
+        cards.forEach(function (card) {
+            card.addEventListener('dragstart', function (e) {
+                dragIndex = parseInt(card.getAttribute('data-step-index'), 10);
+                card.style.opacity = '0.5';
+                if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; }
+            });
+            card.addEventListener('dragend', function () { card.style.opacity = ''; });
+            card.addEventListener('dragover', function (e) { e.preventDefault(); });
+            card.addEventListener('drop', function (e) {
+                e.preventDefault();
+                if (dragIndex === null) return;
+                var toIndex = parseInt(card.getAttribute('data-step-index'), 10);
+                var stepId = cards[dragIndex].getAttribute('data-step-id');
+                var from = dragIndex;
+                dragIndex = null;
+                if (from === toIndex) return;
+                var direction = toIndex > from ? 'down' : 'up';
+                var swaps = Math.abs(toIndex - from);
+                var action = document.querySelector('form[action*="/steps"]');
+                var url = action ? action.getAttribute('action') : window.location.pathname;
+                var chain = Promise.resolve();
+                for (var i = 0; i < swaps; i++) {
+                    chain = chain.then(function () {
+                        var body = new URLSearchParams();
+                        body.set('csrf_token', token);
+                        body.set('action', 'reorder');
+                        body.set('step_id', stepId);
+                        body.set('direction', direction);
+                        return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), credentials: 'same-origin' });
+                    });
+                }
+                chain.then(function () { window.location.reload(); }).catch(function () { window.location.reload(); });
+            });
+        });
+    })();
+    </script>
     <?php endif; ?>
 </div>
