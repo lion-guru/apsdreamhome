@@ -25,6 +25,22 @@ trait AuthSessionTrait
         session_regenerate_id(true);
         $_SESSION['last_regenerate'] = time();
 
+        // Clear portal-specific keys from any previous identity in this
+        // session (regeneration keeps $_SESSION data). Without this, an
+        // earlier login's admin_id/employee_id can survive into a later
+        // login by a different-role user in the same browser session.
+        // The role branches below re-set exactly the new role's keys.
+        foreach ([
+            'admin_id', 'admin_user_id', 'admin_email', 'admin_role',
+            'admin_name', 'admin_username',
+            'associate_id', 'agent_id',
+            'employee_id', 'employee_user_id', 'employee_role',
+            'employee_needs_resolution',
+            'farmer_id',
+        ] as $staleKey) {
+            unset($_SESSION[$staleKey]);
+        }
+
         // Core session data
         $_SESSION['user_id'] = (int)$user['id'];
         $_SESSION['customer_id'] = $user['customer_id'] ?? $user['id'];
