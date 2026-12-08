@@ -19,6 +19,8 @@ class WhatsAppConfigController extends AdminController
 
         $settings = [];
         $msgCount = 0;
+        $sentThisMonth = 0;
+        $lastSentAt = null;
         $error = null;
 
         try {
@@ -29,8 +31,10 @@ class WhatsAppConfigController extends AdminController
                 $settings[$r['setting_key']] = $r['setting_value'];
             }
 
-            $row = $this->db->fetch("SELECT COUNT(*) as cnt FROM whatsapp_messages");
+            $row = $this->db->fetch("SELECT COUNT(*) as cnt, SUM(created_at >= DATE_FORMAT(NOW(), '%Y-%m-01')) as month_cnt, MAX(created_at) as last_at FROM whatsapp_messages");
             $msgCount = (int)($row['cnt'] ?? 0);
+            $sentThisMonth = (int)($row['month_cnt'] ?? 0);
+            $lastSentAt = $row['last_at'] ?? null;
         } catch (\Throwable $e) {
             $error = $e->getMessage();
         }
@@ -39,6 +43,8 @@ class WhatsAppConfigController extends AdminController
             'page_title' => 'WhatsApp Settings',
             'settings' => $settings,
             'message_count' => $msgCount,
+            'sent_this_month' => $sentThisMonth,
+            'last_sent_at' => $lastSentAt,
             'is_configured' => $this->whatsapp->isConfigured(),
             'error' => $error,
         ]);

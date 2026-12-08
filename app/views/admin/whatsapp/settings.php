@@ -1,13 +1,27 @@
 <?php
 $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
 $settings = $settings ?? [];
-$isConfigured = $isConfigured ?? false;
+$isConfigured = $isConfigured ?? ($is_configured ?? false);
 $messageCount = $messageCount ?? 0;
 $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
 ?>
 
 <div class="container-fluid px-4">
     <h4 class="mb-4"><i class="fab fa-whatsapp me-2 text-success"></i>WhatsApp Settings</h4>
+
+    <?php if ($isConfigured): ?>
+        <div class="alert alert-success">
+            <strong><i class="fas fa-signal me-1"></i>WhatsApp: Active</strong> — API configured hai, messages ja sakte hain.
+            <span class="d-block mt-1">Messages logged: <strong><?= (int) ($messageCount ?? 0) ?> total</strong> • Is mahine: <strong><?= (int) ($sentThisMonth ?? 0) ?></strong> • Last sent: <strong><?= htmlspecialchars((string) ($lastSentAt ?? 'kabhi nahi'), ENT_QUOTES, 'UTF-8') ?></strong></span>
+            <span class="small d-block mt-1">Meta per template message charge karta hai — ye count hi aapka andaz kharcha batayega. Bina template approve kiye marketing message nahi jayega.</span>
+        </div>
+    <?php else: ?>
+        <div class="alert alert-warning">
+            <strong><i class="fas fa-pause-circle me-1"></i>WhatsApp: Inactive</strong> — setup baaki hai (Phone Number ID + Access Token chahiye).
+            <span class="d-block mt-1">Messages logged: <strong><?= (int) ($messageCount ?? 0) ?> total</strong> • Is mahine: <strong><?= (int) ($sentThisMonth ?? 0) ?></strong> • Last sent: <strong><?= htmlspecialchars((string) ($lastSentAt ?? 'kabhi nahi'), ENT_QUOTES, 'UTF-8') ?></strong></span>
+            <span class="small d-block mt-1">Setup complete hone tak koi message nahi jayega aur koi paisa nahi lagega.</span>
+        </div>
+    <?php endif; ?>
 
     <div class="row">
         <div class="col-md-8">
