@@ -1340,6 +1340,57 @@ class MobilePropertyApiController extends BaseController
         }
     }
 
+    /**
+     * Approved testimonials for the mobile Testimonials page.
+     * Public (same visibility as the website testimonial sections);
+     * only rows the admin has approved are exposed, with DB column
+     * names normalized to the keys the app renders. Returns an empty
+     * list — never invented reviews — when none are approved yet.
+     */
+    public function getTestimonials()
+    {
+        $this->setCorsHeaders();
+        try {
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $stmt = $pdo->prepare("
+                SELECT id, customer_name, client_name, rating, content, testimonial,
+                       project_name, location, created_at
+                FROM testimonials
+                WHERE status = 'approved'
+                ORDER BY COALESCE(featured, is_featured, 0) DESC, created_at DESC
+                LIMIT 50
+            ");
+            $stmt->execute();
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $data = [];
+            foreach ($rows as $row) {
+                $text = trim((string)($row['content'] ?? ''));
+                if ($text === '') {
+                    $text = trim((string)($row['testimonial'] ?? ''));
+                }
+                $name = trim((string)($row['client_name'] ?? ''));
+                if ($name === '') {
+                    $name = trim((string)($row['customer_name'] ?? ''));
+                }
+                $data[] = [
+                    'id' => (int)$row['id'],
+                    'name' => $name !== '' ? $name : 'Anonymous',
+                    'text' => $text,
+                    'rating' => max(0, min(5, (int)($row['rating'] ?? 0))),
+                    'location' => trim((string)($row['location'] ?? '')),
+                    'project_name' => trim((string)($row['project_name'] ?? '')),
+                    'date' => (string)($row['created_at'] ?? ''),
+                ];
+            }
+
+            echo json_encode(['success' => true, 'data' => $data]);
+        } catch (\Throwable $e) {
+            error_log('getTestimonials error: ' . $e->getMessage());
+            echo json_encode(['success' => true, 'data' => []]);
+        }
+    }
+
     public function getColonyDetail($id)
     {
         $this->setCorsHeaders();

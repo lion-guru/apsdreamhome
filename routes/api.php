@@ -511,6 +511,7 @@ $router->get('/api/v2/mobile/colonies/{id}/stats', 'Api\MobilePropertyApiControl
 $router->get('/api/v2/mobile/colonies/{id}/plots', 'Api\MobilePropertyApiController@getColonyPlots');
 $router->get('/api/v2/mobile/colonies/{id}/health', 'Api\MobilePropertyApiController@getColonyHealth');
 $router->get('/api/v2/mobile/colonies/health/all', 'Api\MobilePropertyApiController@getAllColoniesHealth');
+$router->get('/api/v2/mobile/testimonials', 'Api\MobilePropertyApiController@getTestimonials');
 
 $router->get('/api/v2/mobile/plots/{id}', 'Api\MobilePropertyApiController@getPlotDetail');
 $router->post('/api/v2/mobile/plots/{id}/hold', 'Api\MobilePropertyApiController@holdPlot')->middleware('App\Http\Middleware\ApiAuthMiddleware');
