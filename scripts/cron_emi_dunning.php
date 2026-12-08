@@ -132,18 +132,20 @@ foreach ($postStats as $row) {
     echo "{$row['status']}: {$row['cnt']} installments, penalty: " . number_format((float)($row['penalty'] ?? 0)) . "\n";
 }
 
-// 4. Show dunning log today
+// 4. Show dunning log today (real columns: action_type/notes — this
+// table has no dunning_tier/channel/status columns; the old query
+// 1054-fatalled at the end of every run).
 $dunningToday = $pdo->query(
-    "SELECT dunning_tier, channel, status, COUNT(*) AS cnt
+    "SELECT action_type, COUNT(*) AS cnt
      FROM dunning_log
      WHERE DATE(created_at) = CURDATE()
-     GROUP BY dunning_tier, channel, status"
+     GROUP BY action_type"
 )->fetchAll(\PDO::FETCH_ASSOC);
 
 if ($dunningToday) {
     echo "\n--- Dunning Log (Today) ---\n";
     foreach ($dunningToday as $row) {
-        echo "{$row['dunning_tier']} ({$row['channel']}): {$row['cnt']} {$row['status']}\n";
+        echo "{$row['action_type']}: {$row['cnt']}\n";
     }
 }
 
