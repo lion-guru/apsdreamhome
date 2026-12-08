@@ -941,6 +941,7 @@ $router->post('/api/v2/mobile/voice-assistant/query', 'App\Http\Controllers\Api\
 // Telecaller API (Mobile App)
 $router->get('/api/v2/mobile/telecaller/dashboard', 'App\Http\Controllers\Api\MobileTelecallerApiController@dashboard')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/telecaller/report', 'App\Http\Controllers\Api\MobileTelecallerApiController@report')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/telecaller/report', 'App\Http\Controllers\Api\MobileTelecallerApiController@submitReport')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Gemini Chatbot API (separate from GeminiApiController)
 $router->post('/api/gemini/chatbot/message', 'Api\GeminiChatbotController@message');

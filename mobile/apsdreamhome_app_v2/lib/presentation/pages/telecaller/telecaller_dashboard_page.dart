@@ -498,25 +498,45 @@ class _TelecallerDashboardPageState
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () async {
+                  // Success is shown only when the server confirms the
+                  // report landed. (Previously the catch swallowed the
+                  // failure — the endpoint didn't even exist for POST —
+                  // and a green "submitted successfully" showed anyway.)
                   try {
                     final api = ApiService();
-                    await api.post(
+                    final res = await api.post(
                       AppConstants.telecallerReportEndpoint,
                       data: {
                         'date': DateTime.now().toIso8601String(),
                         'type': 'daily_report',
                       },
                     );
+                    if (!mounted) return;
+                    if (res['success'] == true) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Report submitted successfully'),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                              'Report was not saved by the server. Please try again.'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
                   } catch (e) {
-                    // Continue even if API fails
-                  }
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Report submitted successfully'),
-                        backgroundColor: Colors.green,
-                      ),
-                    );
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Failed to submit report: $e'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
                   }
                 },
                 child: const Text('Submit Report'),
@@ -1075,14 +1095,15 @@ class _TelecallerDashboardPageState
   void _submitDailyReport() async {
     try {
       final api = ApiService();
-      await api.post(
+      final res = await api.post(
         AppConstants.telecallerReportEndpoint,
         data: {
           'date': DateTime.now().toIso8601String(),
           'timestamp': DateTime.now().toIso8601String(),
         },
       );
-      if (mounted) {
+      if (!mounted) return;
+      if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Report submitted successfully'),
@@ -1091,18 +1112,24 @@ class _TelecallerDashboardPageState
         );
         setState(() => _selectedIndex = 2);
         ref.invalidate(telecallerDashboardProvider);
+      } else {
+        // No fake offline success: nothing is queued, so claiming
+        // submission here would lose the report silently.
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Report was not saved by the server. Please try again.'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Report submitted',
-            ), // Show success even if API fails (offline support)
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: Text('Failed to submit report: $e'),
+            backgroundColor: Colors.red,
           ),
         );
-        setState(() => _selectedIndex = 2);
       }
     }
   }
