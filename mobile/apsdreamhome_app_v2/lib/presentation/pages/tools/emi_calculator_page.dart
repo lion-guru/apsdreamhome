@@ -36,7 +36,9 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
   // Selected bank
   String _selectedBank = 'SBI';
 
-  // Bank interest rates
+  // Bank interest rates (indicative presets for estimation only —
+  // the disclaimer under the bank chips says so on-screen; confirm
+  // current rates with the bank before applying).
   final Map<String, double> _bankRates = {
     'SBI': 8.45,
     'HDFC': 8.50,
@@ -227,6 +229,11 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
               ),
             );
           }).toList(),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Indicative rates for estimation only — confirm the current rate with your bank before applying.',
+          style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
       ],
     );

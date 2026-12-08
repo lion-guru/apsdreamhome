@@ -304,7 +304,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
             const SizedBox(height: 20),
 
             // Pickup Option
-            _buildSectionHeader('3. AC Vehicle Pickup Options'),
+            _buildSectionHeader('3. Pickup Assistance'),
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
@@ -314,8 +314,8 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 child: SwitchListTile(
-                  title: const Text('Require Free Car Pickup & Drop', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
-                  subtitle: const Text('We provide comfortable sanitized vehicle pickup for you & family', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                  title: const Text('Need pickup assistance?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
+                  subtitle: const Text('Our executive will call to coordinate pickup & drop for you and family', style: TextStyle(fontSize: 11, color: Colors.grey)),
                   value: _pickupRequired,
                   activeThumbColor: const Color(0xFF0B194C),
                   onChanged: (val) => setState(() => _pickupRequired = val),

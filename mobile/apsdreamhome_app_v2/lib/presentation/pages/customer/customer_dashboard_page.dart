@@ -381,8 +381,8 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
         () => context.push('/colonies'),
       ),
       _buildActionTile(
-        Icons.directions_car_rounded,
-        'Free Car\nSite Visit',
+        Icons.event_available_outlined,
+        'Book\nSite Visit',
         AppTheme.accentColor,
         () => context.push('/book-site-visit'),
       ),
