@@ -555,6 +555,82 @@ class SocialMediaService
     }
 
     /**
+     * Resolve Facebook page credentials: env first, then the admin settings
+     * store (Social Media Settings paste-once values).
+     *
+     * @return array{page_id:string,token:string}
+     */
+    public function metaCredentials(): array
+    {
+        $pageId = trim((string) getenv('META_FB_PAGE_ID'));
+        $token = trim((string) getenv('META_ACCESS_TOKEN'));
+        if ($pageId === '' || $token === '') {
+            try {
+                $rows = $this->db->fetchAll(
+                    "SELECT content_key, content_value FROM site_content WHERE section = 'social_media' AND content_key IN ('meta_fb_page_id', 'meta_fb_page_token')"
+                ) ?: [];
+                foreach ($rows as $row) {
+                    if ($row['content_key'] === 'meta_fb_page_id' && trim((string) ($row['content_value'] ?? '')) !== '') {
+                        $pageId = trim((string) $row['content_value']);
+                    }
+                    if ($row['content_key'] === 'meta_fb_page_token' && trim((string) ($row['content_value'] ?? '')) !== '') {
+                        $token = trim((string) $row['content_value']);
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('SocialMediaService settings fallback: ' . $e->getMessage());
+            }
+        }
+        return ['page_id' => $pageId, 'token' => $token];
+    }
+
+    public function isMetaConfigured(): bool
+    {
+        $creds = $this->metaCredentials();
+        return $creds['page_id'] !== '' && $creds['token'] !== '';
+    }
+
+    /**
+     * Live-check the configured Facebook page token (GET page name).
+     * Returns the page name on success; Meta's own error text on failure.
+     *
+     * @return array{success:bool,message:string,page_name?:string}
+     */
+    public function testMetaConnection(): array
+    {
+        ['page_id' => $pageId, 'token' => $token] = $this->metaCredentials();
+        if ($pageId === '' || $token === '') {
+            return ['success' => false, 'message' => 'Not configured yet — paste Page ID + Page Token below and save first.'];
+        }
+        try {
+            $ch = curl_init('https://graph.facebook.com/v21.0/' . urlencode($pageId) . '?fields=name&access_token=' . urlencode($token));
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 30,
+            ]);
+            $response = curl_exec($ch);
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            $decoded = is_string($response) ? json_decode($response, true) : null;
+            if ($httpCode === 200 && is_array($decoded) && !empty($decoded['name'])) {
+                return [
+                    'success' => true,
+                    'message' => 'Connected — auto-post ready for page "' . (string) $decoded['name'] . '".',
+                    'page_name' => (string) $decoded['name'],
+                ];
+            }
+            $metaError = '';
+            if (is_array($decoded) && isset($decoded['error']['message'])) {
+                $metaError = ' Meta says: ' . mb_substr((string) $decoded['error']['message'], 0, 180);
+            }
+            return ['success' => false, 'message' => 'Connection failed (HTTP ' . $httpCode . ').' . $metaError];
+        } catch (\Throwable $e) {
+            error_log('SocialMediaService::testMetaConnection: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Connection test failed: ' . $e->getMessage()];
+        }
+    }
+
+    /**
      * Attempt a real Facebook page post when Meta credentials are configured.
      * Instagram/YouTube auto-posting is not wired (media containers/uploads
      * need the owner's Meta app review) — those return an honest manual hint.
@@ -577,26 +653,7 @@ class SocialMediaService
         if (($post['platform'] ?? '') !== 'facebook') {
             return ['success' => false, 'message' => 'Auto-posting is wired for Facebook only. Post this manually on ' . ($post['platform'] ?? '') . ' and mark it posted.'];
         }
-        $pageId = trim((string) getenv('META_FB_PAGE_ID'));
-        $token = trim((string) getenv('META_ACCESS_TOKEN'));
-        if ($pageId === '' || $token === '') {
-            // Fallback: admin settings (Social Media Settings page paste-once values).
-            try {
-                $conflict = $this->db->fetchAll(
-                    "SELECT content_key, content_value FROM site_content WHERE section = 'social_media' AND content_key IN ('meta_fb_page_id', 'meta_fb_page_token')"
-                ) ?: [];
-                foreach ($conflict as $row) {
-                    if ($row['content_key'] === 'meta_fb_page_id' && trim((string) ($row['content_value'] ?? '')) !== '') {
-                        $pageId = trim((string) $row['content_value']);
-                    }
-                    if ($row['content_key'] === 'meta_fb_page_token' && trim((string) ($row['content_value'] ?? '')) !== '') {
-                        $token = trim((string) $row['content_value']);
-                    }
-                }
-            } catch (\Throwable $e) {
-                error_log('SocialMediaService settings fallback: ' . $e->getMessage());
-            }
-        }
+        ['page_id' => $pageId, 'token' => $token] = $this->metaCredentials();
         if ($pageId === '' || $token === '') {
             return ['success' => false, 'message' => 'Auto-post not configured. Paste Page ID + Page Token in Social Media Settings (or set META_FB_PAGE_ID / META_ACCESS_TOKEN env), then Publish again — or post manually and mark published.'];
         }

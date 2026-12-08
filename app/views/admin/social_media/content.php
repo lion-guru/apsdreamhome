@@ -21,6 +21,12 @@ $statusCls = ['draft' => 'warning', 'scheduled' => 'primary', 'published' => 'su
         </div>
     </div>
 
+    <?php if (empty($meta_configured)): ?>
+        <div class="alert alert-warning">Facebook auto-post abhi <strong>configured nahi</strong> hai — "Publish now" se manual post karna padega. Token jodna hai to <a href="<?= $base ?>/admin/social-media/settings">Social Media Settings</a> me Page ID + Token daalo (guide wahi page par hai).</div>
+    <?php else: ?>
+        <div class="alert alert-success">Facebook auto-post <strong>configured</strong> hai — scheduled posts par "Publish now" dabate hi seedha Facebook page par chale jayenge.</div>
+    <?php endif; ?>
+
     <?php if ($flashSuccess): ?>
         <div class="alert alert-success alert-dismissible fade show"><?= $esc($flashSuccess) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
     <?php endif; ?>

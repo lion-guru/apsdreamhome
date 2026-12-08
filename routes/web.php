@@ -5960,6 +5960,7 @@ $router->post('/admin/social-media/content/{id}/approve', 'Admin\SocialMediaCont
 $router->post('/admin/social-media/content/{id}/reject', 'Admin\SocialMediaController@rejectDraft');
 $router->post('/admin/social-media/content/{id}/publish', 'Admin\SocialMediaController@publishDraft');
 $router->post('/admin/social-media/content/{id}/mark-posted', 'Admin\SocialMediaController@markPosted');
+$router->post('/admin/social-media/settings/test-meta', 'Admin\SocialMediaController@testMetaConnection');
 $router->get('/admin/social-media/insights/{accountId}', 'Admin\SocialMediaController@insights');
 
 $router->get('/admin/social-media/settings', 'Admin\SocialMediaController@settings');

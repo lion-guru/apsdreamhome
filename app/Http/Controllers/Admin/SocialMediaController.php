@@ -278,6 +278,7 @@ class SocialMediaController extends AdminController
         $this->render('admin/social_media/settings', [
             'page_title' => 'Social Media Settings',
             'configs' => $configs,
+            'meta_configured' => $this->service->isMetaConfigured(),
         ]);
     }
 
@@ -299,7 +300,17 @@ class SocialMediaController extends AdminController
             'wa_token' => $_POST['wa_token'] ?? '',
         ];
 
+        // Secret fields: blank = keep existing saved value (matches the
+        // form placeholders). Explicit clear via the clear-token checkbox.
+        $secretKeys = ['fb_app_secret', 'li_client_secret', 'wa_token', 'meta_fb_page_token'];
+        $clearToken = !empty($_POST['clear_meta_token']);
         foreach ($configs as $key => $value) {
+            if (in_array($key, $secretKeys, true) && trim((string) $value) === '' && !$clearToken) {
+                continue;
+            }
+            if ($key === 'meta_fb_page_token' && $clearToken) {
+                $value = '';
+            }
             $db->execute(
                 "INSERT INTO site_content (section, content_key, content_value, content_type, content_group) VALUES ('social_media', ?, ?, 'text', 'social_media') ON DUPLICATE KEY UPDATE content_value = VALUES(content_value)",
                 [$key, $value]
@@ -307,6 +318,16 @@ class SocialMediaController extends AdminController
         }
 
         $_SESSION['success'] = 'Settings saved!';
+        $this->redirect('/admin/social-media/settings');
+    }
+
+    /** One-click live check of the configured Facebook page token. */
+    public function testMetaConnection()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $result = $this->service->testMetaConnection();
+        $this->setFlash(!empty($result['success']) ? 'success' : 'error', (string) ($result['message'] ?? 'Connection test finished.'));
         $this->redirect('/admin/social-media/settings');
     }
 
@@ -324,6 +345,7 @@ class SocialMediaController extends AdminController
             'page_title' => 'Social Content Queue',
             'posts' => $this->service->getDrafts($status, 50),
             'status' => $status,
+            'meta_configured' => $this->service->isMetaConfigured(),
         ]);
     }
 
