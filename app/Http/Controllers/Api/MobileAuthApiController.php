@@ -512,6 +512,18 @@ class MobileAuthApiController extends BaseController
 
             // Establish session (same as password login)
             session_regenerate_id(true);
+            // Clear portal keys from any previous identity in this
+            // session (mirrors AuthSessionTrait::establishSession()).
+            foreach ([
+                'admin_id', 'admin_user_id', 'admin_email', 'admin_role',
+                'admin_name', 'admin_username',
+                'associate_id', 'agent_id',
+                'employee_id', 'employee_user_id', 'employee_role',
+                'employee_needs_resolution',
+                'farmer_id',
+            ] as $staleKey) {
+                unset($_SESSION[$staleKey]);
+            }
             $_SESSION['user_id'] = (int)$user['id'];
             $_SESSION['role'] = $user['role'];
             $_SESSION['tenant_id'] = $tid;
