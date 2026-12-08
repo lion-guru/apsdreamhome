@@ -24,9 +24,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _emailEnabled = true;
   bool _smsEnabled = false;
   String _selectedLanguage = 'en';
-  bool _darkMode = false;
   bool _twoFactorEnabled = false;
-  bool _biometricEnabled = false;
   String _appVersion = '2.0.0';
   String _buildNumber = '1';
 
@@ -44,9 +42,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       _emailEnabled = prefs.getBool('pref_email_notifications') ?? true;
       _smsEnabled = prefs.getBool('pref_sms_notifications') ?? false;
       _selectedLanguage = prefs.getString('pref_language') ?? 'en';
-      _darkMode = prefs.getBool('pref_dark_mode') ?? false;
       _twoFactorEnabled = prefs.getBool('pref_two_factor') ?? false;
-      _biometricEnabled = prefs.getBool('pref_biometric') ?? false;
     });
   }
 
@@ -338,20 +334,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
               ),
               const Divider(height: 1, indent: 56),
-              SwitchListTile(
+              // Disabled honestly: the app has no dark theme wired up yet,
+              // so a working-looking toggle would only pretend.
+              const SwitchListTile(
                 secondary: Icon(
-                  _darkMode ? Icons.dark_mode : Icons.light_mode,
+                  Icons.dark_mode_outlined,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Dark Mode'),
-                subtitle: Text(
-                  _darkMode ? 'Dark theme enabled' : 'Light theme enabled',
-                ),
-                value: _darkMode,
-                onChanged: (val) {
-                  setState(() => _darkMode = val);
-                  _savePref('pref_dark_mode', val);
-                },
+                title: Text('Dark Mode'),
+                subtitle: Text('Not available in the app yet'),
+                value: false,
+                onChanged: null,
               ),
             ],
           ),
@@ -424,7 +417,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   color: AppTheme.primaryColor,
                 ),
                 title: const Text('Two-Factor Authentication'),
-                subtitle: const Text('Add an extra layer of security'),
+                subtitle: const Text('Set up from the web portal (My Account → Two-Factor)'),
                 value: _twoFactorEnabled,
                 onChanged: (val) {
                   if (val) {
@@ -439,18 +432,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 },
               ),
               const Divider(height: 1, indent: 56),
-              SwitchListTile(
-                secondary: const Icon(
+              // Disabled honestly: fingerprint/face login is not wired up;
+              // a toggle here would only store an unused preference.
+              const SwitchListTile(
+                secondary: Icon(
                   Icons.fingerprint,
                   color: AppTheme.primaryColor,
                 ),
-                title: const Text('Biometric Login'),
-                subtitle: const Text('Use fingerprint or face to sign in'),
-                value: _biometricEnabled,
-                onChanged: (val) {
-                  setState(() => _biometricEnabled = val);
-                  _savePref('pref_biometric', val);
-                },
+                title: Text('Biometric Login'),
+                subtitle: Text('Not available in the app yet'),
+                value: false,
+                onChanged: null,
               ),
               const Divider(height: 1, indent: 56),
               ListTile(
