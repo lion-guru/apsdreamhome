@@ -11,6 +11,14 @@ WORKDIR /app
 # Copy composer files first for better layer caching
 COPY composer.json composer.lock* ./
 
+# composer.json autoload declares a classmap over app/ (needed because
+# the tracked dirs are lowercase app/core while PSR-4 expects app/Core;
+# on Linux the classmap is what resolves App\ classes). The optimized
+# autoloader generation scans app/, so it must exist in this stage or
+# composer install dies with: Could not scan for classes inside "app/".
+# Only the generated vendor/ is copied onward — this copy is discardable.
+COPY app/ ./app/
+
 # Install production dependencies (no dev) with autoload optimization
 RUN composer install \
         --no-dev \
