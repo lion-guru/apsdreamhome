@@ -48,7 +48,8 @@ class WorkflowEngineService
         // Workflow steps
         $sql2 = "CREATE TABLE IF NOT EXISTS workflow_steps (
             id INT AUTO_INCREMENT PRIMARY KEY,
-            workflow_id INT NOT NULL,
+            workflow_id INT NULL,
+            definition_id INT NULL,
             step_order INT NOT NULL,
             step_name VARCHAR(100) NOT NULL,
             description TEXT NULL,
@@ -63,9 +64,10 @@ class WorkflowEngineService
             tenant_id INT UNSIGNED NOT NULL DEFAULT 1,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_workflow (workflow_id),
+            INDEX idx_definition (definition_id),
             INDEX idx_order (step_order),
             INDEX idx_tenant (tenant_id),
-            FOREIGN KEY (workflow_id) REFERENCES workflow_definitions(id) ON DELETE CASCADE
+            FOREIGN KEY (definition_id) REFERENCES workflow_definitions(id) ON DELETE SET NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
 
         $this->database->getConnection()->exec($sql2);
@@ -108,7 +110,7 @@ class WorkflowEngineService
         $workflowId = $this->createWorkflow('booking_approval', 'Booking Approval', 'booking',
             'Multi-level approval process for property bookings');
 
-        if ($workflowId) {
+        if ($workflowId && empty($this->getWorkflowSteps($workflowId))) {
             $this->addWorkflowStep($workflowId, 1, 'Sales Manager Review', 'user', null, 'sales_manager');
             $this->addWorkflowStep($workflowId, 2, 'Finance Verification', 'role', null, 'finance');
             $this->addWorkflowStep($workflowId, 3, 'Final Approval', 'role', null, 'admin');
@@ -118,7 +120,7 @@ class WorkflowEngineService
         $workflowId2 = $this->createWorkflow('commission_approval', 'Commission Approval', 'commission',
             'Approval process for associate commission payouts');
 
-        if ($workflowId2) {
+        if ($workflowId2 && empty($this->getWorkflowSteps($workflowId2))) {
             $this->addWorkflowStep($workflowId2, 1, 'Sales Verification', 'role', null, 'sales_manager');
             $this->addWorkflowStep($workflowId2, 2, 'Finance Approval', 'role', null, 'finance');
         }
@@ -127,7 +129,7 @@ class WorkflowEngineService
         $workflowId3 = $this->createWorkflow('refund_approval', 'Refund Approval', 'refund',
             'Approval process for booking cancellations and refunds');
 
-        if ($workflowId3) {
+        if ($workflowId3 && empty($this->getWorkflowSteps($workflowId3))) {
             $this->addWorkflowStep($workflowId3, 1, 'Initial Review', 'role', null, 'customer_service');
             $this->addWorkflowStep($workflowId3, 2, 'Manager Approval', 'role', null, 'manager');
             $this->addWorkflowStep($workflowId3, 3, 'Finance Processing', 'role', null, 'finance');
@@ -171,7 +173,9 @@ class WorkflowEngineService
     {
         try {
             $insertData = $this->tenantInsertData();
-            $cols = "workflow_id, step_order, step_name, approver_type, approver_id, approver_role" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
+            // Unified on definitions (2026-12-07): steps key off definition_id;
+            // legacy workflow_id (workflows table) is no longer written.
+            $cols = "definition_id, step_order, step_name, approver_type, approver_id, approver_role" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
             $ph = "?, ?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
             $sql = "INSERT INTO workflow_steps ($cols)
                     VALUES ($ph)";
@@ -415,7 +419,7 @@ class WorkflowEngineService
         $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_steps
-                WHERE workflow_id = ? AND is_active = 1" . $tsql . "
+                WHERE definition_id = ? AND is_active = 1" . $tsql . "
                 ORDER BY step_order ASC, id ASC";
 
         $stmt = $this->database->prepare($sql);
@@ -533,7 +537,7 @@ class WorkflowEngineService
         $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_steps
-                WHERE workflow_id = ? AND step_order = ? AND is_active = 1" . $tsql;
+                WHERE definition_id = ? AND step_order = ? AND is_active = 1" . $tsql;
 
         $stmt = $this->database->prepare($sql);
         $params = [$workflowId, $stepOrder];
@@ -551,7 +555,7 @@ class WorkflowEngineService
         $tid = $this->tenantId();
         $tsql = $this->tenantSql();
         $sql = "SELECT * FROM workflow_steps
-                WHERE workflow_id = ? AND step_order > ? AND is_active = 1" . $tsql . "
+                WHERE definition_id = ? AND step_order > ? AND is_active = 1" . $tsql . "
                 ORDER BY step_order LIMIT 1";
 
         $stmt = $this->database->prepare($sql);
@@ -591,7 +595,7 @@ class WorkflowEngineService
         $sql = "SELECT wi.*, wd.workflow_name, ws.step_name, ws.approver_role
                 FROM workflow_instances wi
                 JOIN workflow_definitions wd ON wi.workflow_id = wd.id
-                JOIN workflow_steps ws ON ws.workflow_id = wd.id AND ws.step_order = wi.current_step
+                JOIN workflow_steps ws ON ws.definition_id = wd.id AND ws.step_order = wi.current_step
                 WHERE wi.status IN ('pending', 'in_progress')" . $tsql . "
                 AND (ws.approver_id = ? OR ws.approver_role = ?)
                 ORDER BY wi.requested_at DESC";
