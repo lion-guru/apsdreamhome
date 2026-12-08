@@ -1015,20 +1015,6 @@ class MobileFeatureEndpointsController extends BaseController
         $bStmt->execute([$userId]);
         $eligibleBookings = $bStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-        if (empty($eligibleBookings)) {
-            // Curated fallback for demo preview
-            $eligibleBookings = [
-                [
-                    'id' => 1,
-                    'booking_number' => 'BK-GKP-2026-089',
-                    'plot_number' => 'A-108',
-                    'colony_name' => 'Ayodhya Enclave, Gorakhpur',
-                    'total_plot_value' => 1850000.00,
-                    'status' => 'fully_paid'
-                ]
-            ];
-        }
-
         $sroOffices = [
             'SRO Sadar Gorakhpur (Near Collectorate)',
             'SRO Chauri Chaura',
@@ -1484,7 +1470,17 @@ class MobileFeatureEndpointsController extends BaseController
         $colStmt->execute([$today]);
         $todayCashReceipts = (float)$colStmt->fetchColumn();
 
-        $openingCash = 5000.00;
+        // Opening cash chains from the previous day's physical closing
+        // (0 when no prior closing exists) — never an invented float.
+        $openingCash = 0.00;
+        try {
+            $oStmt = $this->pdo->prepare("SELECT physical_closing FROM cash_drawer_closings WHERE closing_date < ? ORDER BY closing_date DESC LIMIT 1");
+            $oStmt->execute([$today]);
+            $prevClosing = $oStmt->fetchColumn();
+            $openingCash = $prevClosing !== false ? (float)$prevClosing : 0.00;
+        } catch (\Throwable $e) {
+            $openingCash = 0.00;
+        }
         $expenses = 0.00;
         $deposits = 0.00;
         $systemClosing = $openingCash + $todayCashReceipts - $expenses - $deposits;
@@ -1528,7 +1524,16 @@ class MobileFeatureEndpointsController extends BaseController
         );
         $colStmt->execute([$today]);
         $todayReceipts = (float)$colStmt->fetchColumn();
-        $systemClosing = 5000.00 + $todayReceipts;
+        $openingCash = 0.00;
+        try {
+            $oStmt2 = $this->pdo->prepare("SELECT physical_closing FROM cash_drawer_closings WHERE closing_date < ? ORDER BY closing_date DESC LIMIT 1");
+            $oStmt2->execute([$today]);
+            $prevClosing2 = $oStmt2->fetchColumn();
+            $openingCash = $prevClosing2 !== false ? (float)$prevClosing2 : 0.00;
+        } catch (\Throwable $e) {
+            $openingCash = 0.00;
+        }
+        $systemClosing = $openingCash + $todayReceipts;
         $discrepancy = $physicalTotal - ($systemClosing - $bankDeposit);
 
         $denomsJson = json_encode([
@@ -1572,48 +1577,6 @@ class MobileFeatureEndpointsController extends BaseController
              LEFT JOIN properties p ON p.id = a.property_id
              ORDER BY a.starts_at DESC LIMIT 30"
         )->fetchAll(PDO::FETCH_ASSOC);
-
-        // If no auctions in DB, provide realistic curated showcase plots for bidding
-        if (empty($auctions)) {
-            $auctions = [
-                [
-                    'id' => 1,
-                    'title' => 'Prime Corner Commercial Plot A-01 (Ramgarh Tal View)',
-                    'description' => 'Direct 60-ft wide four-lane road frontage with clear commercial registry NOC. Ideal for multi-story hospital, showroom or bank branch.',
-                    'auction_type' => 'english',
-                    'start_price' => 4500000.00,
-                    'reserve_price' => 5200000.00,
-                    'current_bid' => 4850000.00,
-                    'bid_increment' => 50000.00,
-                    'buy_now_price' => 6000000.00,
-                    'deposit_amount' => 100000.00,
-                    'starts_at' => date('Y-m-d H:i:s', strtotime('-1 day')),
-                    'ends_at' => date('Y-m-d H:i:s', strtotime('+2 days 4 hours')),
-                    'status' => 'live',
-                    'bid_count' => 8,
-                    'image_url' => 'assets/images/township_corner.jpg',
-                    'property_location' => 'NH-28 Gorakhpur Deoria Road'
-                ],
-                [
-                    'id' => 2,
-                    'title' => 'Park-Facing Luxury Villa Plot P-14 (Ayodhya Greens)',
-                    'description' => 'East-facing 2400 sq.ft residential plot situated right opposite the central musical fountain and herbal jogging park.',
-                    'auction_type' => 'english',
-                    'start_price' => 2800000.00,
-                    'reserve_price' => 3100000.00,
-                    'current_bid' => 2950000.00,
-                    'bid_increment' => 25000.00,
-                    'buy_now_price' => 3500000.00,
-                    'deposit_amount' => 50000.00,
-                    'starts_at' => date('Y-m-d H:i:s', strtotime('+3 days')),
-                    'ends_at' => date('Y-m-d H:i:s', strtotime('+6 days')),
-                    'status' => 'scheduled',
-                    'bid_count' => 0,
-                    'image_url' => 'assets/images/township_gate.jpg',
-                    'property_location' => 'Medical College Road, Gorakhpur'
-                ]
-            ];
-        }
 
         $live = array_values(array_filter($auctions, fn($a) => in_array($a['status'], ['live', 'active'])));
         $upcoming = array_values(array_filter($auctions, fn($a) => in_array($a['status'], ['scheduled', 'draft'])));
@@ -1723,45 +1686,6 @@ class MobileFeatureEndpointsController extends BaseController
             $totalPaid += (float)($h['payment_received'] ?? 0);
             $acqAmount = (float)($h['acquisition_amount'] ?? $h['land_value'] ?? 0);
             $totalPending += max(0, $acqAmount - (float)($h['payment_received'] ?? 0));
-        }
-
-        // If holdings empty, provide initial baseline stats for demonstration
-        if (empty($holdings)) {
-            $totalArea = 14.5;
-            $totalPaid = 4250000.00;
-            $totalPending = 1750000.00;
-            $holdings = [
-                [
-                    'id' => 101,
-                    'khasra_number' => '412/1 & 412/2',
-                    'land_area' => 5.25,
-                    'land_area_unit' => 'Bigha',
-                    'land_type' => 'agricultural',
-                    'village' => 'Mohaddipur Extension',
-                    'tehsil' => 'Sadar',
-                    'district' => 'Gorakhpur',
-                    'acquisition_status' => 'acquired',
-                    'payment_status' => 'completed',
-                    'payment_received' => 2500000.00,
-                    'acquisition_amount' => 2500000.00,
-                    'remarks' => 'Clean mutation deed recorded with Gorakhpur revenue tehsildar.'
-                ],
-                [
-                    'id' => 102,
-                    'khasra_number' => '789/Ka',
-                    'land_area' => 9.25,
-                    'land_area_unit' => 'Bigha',
-                    'land_type' => 'residential',
-                    'village' => 'Bargadwa Road',
-                    'tehsil' => 'Campierganj',
-                    'district' => 'Gorakhpur',
-                    'acquisition_status' => 'under_negotiation',
-                    'payment_status' => 'partial',
-                    'payment_received' => 1750000.00,
-                    'acquisition_amount' => 3500000.00,
-                    'remarks' => 'Advance token disbursed; 50% second tranche payable upon demarcation.'
-                ]
-            ];
         }
 
         $this->jsonResponse([

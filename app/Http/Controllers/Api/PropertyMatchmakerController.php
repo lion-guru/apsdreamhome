@@ -59,7 +59,10 @@ class PropertyMatchmakerController extends \App\Http\Controllers\BaseController
                     'price' => $match['price'] ?? $match['total_price'] ?? 0,
                     'price_formatted' => $this->formatPrice($match['price'] ?? $match['total_price'] ?? 0),
                     'image' => $match['image'] ?? $match['image_path'] ?? '',
-                    'ai_score' => $match['score'] ?? $match['match_score'] ?? rand(70, 95),
+                    // No invented score: when the matcher returns none,
+                    // this stays null instead of a random 70-95 dressed
+                    // up as an AI judgement.
+                    'ai_score' => $match['score'] ?? $match['match_score'] ?? null,
                 ];
             }
 
