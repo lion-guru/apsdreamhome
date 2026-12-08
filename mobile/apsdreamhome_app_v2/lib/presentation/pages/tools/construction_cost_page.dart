@@ -361,6 +361,14 @@ class _ConstructionCostPageState extends State<ConstructionCostPage> {
             '₹${_format(_miscCost)}',
             Colors.orangeAccent,
           ),
+          const SizedBox(height: 12),
+          Text(
+            'Indicative rates for planning only — actual contractor quotes vary by material, design and locality.',
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          ),
         ],
       ),
     );
