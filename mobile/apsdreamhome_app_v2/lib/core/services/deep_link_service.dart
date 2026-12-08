@@ -108,6 +108,26 @@ class DeepLinkService {
         final id = strictId(segs[1]);
         return id == null ? null : '/property-detail/$id';
       }
+      // Generic public paths (printed QR/poster links): allowlisted
+      // first segment only, id segments strict-checked above via
+      // colony-plots/property cases. Everything else stays unmapped.
+      const publicSingles = {
+        'home', 'colonies', 'properties', 'tools-hub', 'qr-scanner',
+        'stamp-duty-calculator', 'emi-calculator', 'property-auctions',
+        'offers', 'login', 'register', 'site-visit', 'book-site-visit',
+        'testimonials', 'plot-converter',
+      };
+      if (segs.length == 1 && publicSingles.contains(segs[0])) {
+        return '/${segs[0]}';
+      }
+      if (segs.length >= 2 && (segs[0] == 'colony-detail' || segs[0] == 'colony')) {
+        final id = strictId(segs[1]);
+        return id == null ? null : '/colony-detail/$id';
+      }
+      if (segs.length >= 2 && segs[0] == 'booking') {
+        final id = strictId(segs[1]);
+        return id == null ? null : '/booking/$id';
+      }
       return null;
     }
 
@@ -158,6 +178,18 @@ class DeepLinkService {
       case 'tools':
       case 'tools-hub':
         return '/tools-hub';
+      case 'qr-scanner':
+        return '/qr-scanner';
+      case 'stamp-duty-calculator':
+        return '/stamp-duty-calculator';
+      case 'property-auctions':
+        return '/property-auctions';
+      case 'site-visit':
+        return '/site-visit';
+      case 'book-site-visit':
+        return '/book-site-visit';
+      case 'testimonials':
+        return '/testimonials';
       case 'emi-calculator':
         return '/emi-calculator';
       case 'plot-converter':
