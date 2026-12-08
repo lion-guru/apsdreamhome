@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -289,7 +290,12 @@ class AssociateDashboardPage extends ConsumerWidget {
                           style: TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                         Text(
-                          user.referralCode ?? 'APSXXXXXX',
+                          // Honest empty state (was a fake APSXXXXXX
+                          // placeholder that even "copied" successfully).
+                          (user.referralCode != null &&
+                                  user.referralCode!.isNotEmpty)
+                              ? user.referralCode!
+                              : 'Not issued yet',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -301,12 +307,22 @@ class AssociateDashboardPage extends ConsumerWidget {
                     ),
                   ),
                   ElevatedButton.icon(
-                    onPressed: () {
-                      // Copy referral code
-                      AppWidgets.showSuccessSnackBar(
-                        context,
-                        'Referral code copied!',
-                      );
+                    onPressed: () async {
+                      final code = user.referralCode;
+                      if (code == null || code.isEmpty) {
+                        AppWidgets.showSuccessSnackBar(
+                          context,
+                          'Your referral code has not been issued yet. Please ask your admin to enable referrals for your account.',
+                        );
+                        return;
+                      }
+                      await Clipboard.setData(ClipboardData(text: code));
+                      if (context.mounted) {
+                        AppWidgets.showSuccessSnackBar(
+                          context,
+                          'Referral code copied!',
+                        );
+                      }
                     },
                     icon: const Icon(Icons.copy, size: 16),
                     label: const Text('Copy'),
