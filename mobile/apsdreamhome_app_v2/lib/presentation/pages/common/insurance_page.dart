@@ -12,34 +12,26 @@ class InsurancePage extends StatelessWidget {
     _InsurancePlan(
       'Property Shield',
       'Comprehensive coverage for your property against fire, theft, and natural disasters.',
-      '₹5,999/yr',
       Icons.shield_rounded,
       Color(0xFF4CAF50),
-      90,
     ),
     _InsurancePlan(
       'Construction Guard',
       'Coverage during construction phase including material theft and structural damage.',
-      '₹3,499/yr',
       Icons.construction_rounded,
       Color(0xFFFF9800),
-      75,
     ),
     _InsurancePlan(
       'Title Protect',
       'Legal title insurance protecting your ownership rights against disputes.',
-      '₹7,999/yr',
       Icons.description_rounded,
       Color(0xFF2196F3),
-      85,
     ),
     _InsurancePlan(
       'Earthquake Cover',
       'Specialized coverage for earthquake and seismic event damage.',
-      '₹2,999/yr',
       Icons.landslide_rounded,
       Color(0xFF9C27B0),
-      60,
     ),
   ];
 
@@ -195,30 +187,15 @@ class InsurancePage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      plan.price,
-                      style: const TextStyle(
+                    const Text(
+                      'Quote on request',
+                      style: TextStyle(
                         color: AppTheme.accentColor,
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
                       ),
                     ),
                   ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: plan.color.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '${plan.coverage}%',
-                  style: TextStyle(
-                    color: plan.color,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
                 ),
               ),
             ],
@@ -401,34 +378,30 @@ class InsurancePage extends StatelessWidget {
 class _InsurancePlan {
   final String name;
   final String description;
-  final String price;
   final IconData icon;
   final Color color;
-  final int coverage;
   const _InsurancePlan(
     this.name,
     this.description,
-    this.price,
     this.icon,
     this.color,
-    this.coverage,
   );
 }
 
 final _benefits = [
   const _BenefitData(
     Icons.check_circle_rounded,
-    'Coverage up to ₹50L for structural damage',
+    'Coverage options for structural damage — limits vary by insurer policy',
   ),
   const _BenefitData(
     Icons.check_circle_rounded,
-    '24/7 claim support and quick settlement',
+    'Claim assistance from our team during office hours',
   ),
   const _BenefitData(
     Icons.check_circle_rounded,
-    'Zero depreciation cover on select plans',
+    'Add-on covers may be available — terms confirmed at quote',
   ),
-  const _BenefitData(Icons.check_circle_rounded, 'Transferable if property is sold'),
+  const _BenefitData(Icons.check_circle_rounded, 'Transfer terms depend on insurer policy'),
   const _BenefitData(
     Icons.check_circle_rounded,
     'Add-on covers for natural disasters',

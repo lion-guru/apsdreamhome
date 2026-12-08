@@ -5,34 +5,33 @@ import '../../widgets/glass_card.dart';
 class InvestPage extends StatelessWidget {
   const InvestPage({super.key});
 
+  // No return percentages: they were invented marketing figures with
+  // no source, period, or disclaimer. Options describe the product
+  // type only; returns depend on market conditions.
   static const _options = [
     _InvestOption(
       'Plot Investment',
-      'Buy land in developing colonies with high appreciation potential',
+      'Buy land in developing colonies — appreciation depends on market conditions',
       Icons.map,
       Colors.green,
-      '12-18%',
     ),
     _InvestOption(
       'Under-Construction',
-      'Book early and benefit from lower prices',
+      'Book early in under-construction projects',
       Icons.construction,
       Colors.orange,
-      '15-25%',
     ),
     _InvestOption(
       'Rental Income',
-      'Earn regular rental income from ready properties',
+      'Earn rental income from ready properties, subject to occupancy',
       Icons.currency_rupee,
       Colors.blue,
-      '8-10%',
     ),
     _InvestOption(
       'Commercial',
-      'Invest in commercial spaces for higher returns',
+      'Invest in commercial spaces in developing areas',
       Icons.business,
       Colors.purple,
-      '10-15%',
     ),
   ];
 
@@ -80,9 +79,9 @@ class InvestPage extends StatelessWidget {
                       children: [
                         _buildStat('EMI', 'Flexible Plans'),
                         const SizedBox(width: 24),
-                        _buildStat('6', 'Active Colonies'),
+                        _buildStat('Title', 'Review Before Sale'),
                         const SizedBox(width: 24),
-                        _buildStat('100%', 'Title Review'),
+                        _buildStat('Transparent', 'Pricing'),
                       ],
                     ),
                   ],
@@ -134,30 +133,16 @@ class InvestPage extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Column(
-                          children: [
-                            Text(
-                              o.returnRate,
-                              style: TextStyle(
-                                color: Colors.green[700],
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                            Text(
-                              'returns',
-                              style: TextStyle(
-                                color: Colors.grey[500],
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
                 ),
               ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Returns are not guaranteed and depend on market conditions, location and holding period. Please review colony documents and speak with our team before investing.',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
             ),
             const SizedBox(height: 24),
             const Text(
@@ -252,12 +237,10 @@ class _InvestOption {
   final String desc;
   final IconData icon;
   final Color color;
-  final String returnRate;
   const _InvestOption(
     this.title,
     this.desc,
     this.icon,
     this.color,
-    this.returnRate,
   );
 }
