@@ -660,9 +660,9 @@ class MobileFeatureEndpointsController extends BaseController
         if (!$user) {
             $user = [
                 'id' => $userId,
-                'name' => 'APS Star Associate',
+                'name' => 'APS Dream Home Associate',
                 'email' => 'associate@apsdreamhome.com',
-                'phone' => '+91-9876543210',
+                'phone' => '+91 70074 44842',
                 'role' => 'associate',
                 'referral_code' => 'APS' . str_pad((string)$userId, 5, '0', STR_PAD_LEFT),
                 'created_at' => '2025-01-01'
@@ -678,16 +678,16 @@ class MobileFeatureEndpointsController extends BaseController
                 'associate_name' => $user['name'],
                 'associate_code' => $refCode,
                 'designation' => 'Authorized Channel Partner / Associate',
-                'rank' => 'Gold Crown Partner',
+                'rank' => 'Associate',
                 'phone' => $user['phone'],
                 'email' => $user['email'],
                 'joined_date' => date('d M Y', strtotime($user['created_at'] ?? '2025-01-01')),
-                'valid_till' => '31 Dec 2027',
+                'valid_till' => date('d M Y', strtotime('+1 year', strtotime($user['created_at'] ?? 'now'))),
                 'qr_code_url' => $qrUrl,
                 'company_info' => [
                     'name' => 'APS Dream Home Developers Pvt. Ltd.',
                     'office' => 'Medical College Road, Mohaddipur, Gorakhpur, UP - 273008',
-                    'helpline' => '+91 9450000000',
+                    'helpline' => '+91 70074 44842',
                     'website' => 'https://apsdreamhome.com'
                 ]
             ]
@@ -702,46 +702,47 @@ class MobileFeatureEndpointsController extends BaseController
     {
         $userId = $this->requireUserId();
         $user = $this->pdo->query("SELECT name, phone, referral_code FROM users WHERE id = {$userId} LIMIT 1")->fetch(PDO::FETCH_ASSOC) ?: [
-            'name' => 'APS Dream Home', 'phone' => '+91 92771 21112', 'referral_code' => ''
+            'name' => 'APS Dream Home', 'phone' => '+91 70074 44842', 'referral_code' => ''
         ];
 
-        $posters = [
-            [
-                'id' => 1,
-                'title' => 'Ganga Township — Gorakhpur Airport Express',
-                'category' => 'Township Launch',
-                'badge' => 'Exclusive Launch',
-                'headline' => 'Own a Villa Plot at ₹1,199/sq.ft.',
-                'image_url' => 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80',
-                'caption' => "🏡 *APS Dream Home — Ganga Township (Gorakhpur Airport Road)*\n\n✨ RERA status colony-wise — verify at up-rera.in\n✨ 40 ft Wide Main Roads + Security Gate\n✨ Free AC Car Site Visit This Weekend!\n\n📞 Call/WhatsApp: {$user['name']} ({$user['phone']})\n🌐 Referral Code: {$user['referral_code']}"
-            ],
-            [
-                'id' => 2,
-                'title' => 'Complimentary VIP AC Car Site Visit',
-                'category' => 'Site Visit Offer',
-                'badge' => 'Free Pickup & Drop',
-                'headline' => 'Free Home/Station Pickup in Chauffeur-Driven AC Car',
-                'image_url' => 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80',
-                'caption' => "🚗 *Plan Your Family Site Visit in Luxury with APS Dream Home!*\n\nGet FREE AC Car pickup from Gorakhpur Junction, Mohaddipur, or Airport.\n\nBook your slot today with:\n👤 {$user['name']}\n📱 {$user['phone']}"
-            ],
-            [
-                'id' => 3,
-                'title' => 'PM Surya Ghar Solar Ready Plots',
-                'category' => 'Green Energy',
-                'badge' => 'Rooftop Solar Support',
-                'headline' => 'PM Surya Ghar subsidy support for rooftop solar',
-                'image_url' => 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80',
-                'caption' => "☀️ *PM Surya Ghar Muft Bijli Yojana + APS Dream Home!*\n\nBuild your dream home with rooftop solar. Central + UP Govt subsidy available as per scheme norms.\n\nContact your trusted advisor:\n{$user['name']} | {$user['phone']}"
-            ],
-            [
-                'id' => 4,
-                'title' => 'Diwali / Dhanteras Shubh Muhurat Plots',
-                'category' => 'Festive Special',
-                'badge' => 'Festive Bonanza',
-                'headline' => 'Festive Muhurat Plot Booking',
-                'image_url' => 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
-                'caption' => "🪔 *Shubh Muhurat Investment with APS Dream Home*\n\nBook your dream plot during the festive season.\n\nFor details, call:\n{$user['name']} ({$user['phone']})"
-            ]
+        // Posters are generated from live colonies only. (Previously four
+        // hardcoded offers with invented township/price/perks and stock
+        // photos that associates could share as if they were real.)
+        $posters = [];
+        try {
+            $cStmt = $this->pdo->query("SELECT c.id, c.name, c.starting_price, c.image_path, d.name AS district_name FROM colonies c LEFT JOIN districts d ON d.id = c.district_id WHERE c.is_active = 1 AND c.deleted_at IS NULL ORDER BY c.is_featured DESC, c.name ASC LIMIT 4");
+            $posterColonies = $cStmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (\Throwable $e) {
+            $posterColonies = [];
+        }
+        foreach ($posterColonies as $col) {
+            $price = (float)($col['starting_price'] ?? 0);
+            $priceTxt = $price > 0
+                ? 'Plots from \u20b9' . number_format($price) . '/sq.ft.'
+                : 'Plots available';
+            $imgPath = (string)($col['image_path'] ?? '');
+            $img = $imgPath !== ''
+                ? (str_starts_with($imgPath, 'http') ? $imgPath : rtrim(BASE_URL, '/') . '/' . ltrim($imgPath, '/'))
+                : '';
+            $posters[] = [
+                'id' => (int)$col['id'],
+                'title' => $col['name'],
+                'category' => 'Colony',
+                'badge' => $price > 0 ? 'From \u20b9' . number_format($price) . '/sq.ft.' : 'Now Selling',
+                'headline' => $priceTxt . (!empty($col['district_name']) ? ' \u2014 ' . $col['district_name'] : ''),
+                'image_url' => $img,
+                'caption' => "\u{1F3E1} *{$col['name']}* by APS Dream Home\n\n\u2728 {$priceTxt}\n\u2728 RERA status colony-wise \u2014 verify at up-rera.in\n\n\u{1F4DE} Call/WhatsApp: {$user['name']} ({$user['phone']})\n\u{1F310} Referral Code: {$user['referral_code']}",
+            ];
+        }
+        // Generic visit poster (site-visit booking is a real app flow).
+        $posters[] = [
+            'id' => 9001,
+            'title' => 'Book a Free Site Visit',
+            'category' => 'Site Visit',
+            'badge' => 'In the App',
+            'headline' => 'See the colony in person \u2014 book from the app',
+            'image_url' => '',
+            'caption' => "\u{1F697} *Plan your visit to any APS Dream Home colony.*\n\nBook a free site visit from the app or call:\n\u{1F464} {$user['name']}\n\u{1F4F1} {$user['phone']}",
         ];
 
         $this->jsonResponse([
