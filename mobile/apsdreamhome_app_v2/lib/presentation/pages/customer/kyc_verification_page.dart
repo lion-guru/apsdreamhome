@@ -41,6 +41,7 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   CameraController? _cameraController;
   List<CameraDescription> _cameras = [];
   bool _isCameraInitialized = false;
+  bool _cameraInitStarted = false;
   bool _isRecording = false;
   int _recordingDuration = 0;
 
@@ -68,8 +69,20 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
       CurvedAnimation(parent: _progressController, curve: Curves.easeInOut),
     );
 
-    _initializeCamera();
+    // Camera is initialized lazily when the Face/Video tab is opened —
+    // requesting the camera permission (and opening the camera) as soon
+    // as this page opens, before the user asked for it, was wrong.
+    _tabController.addListener(_onTabChanged);
     _loadKYCStatus();
+  }
+
+  void _onTabChanged() {
+    if (!_tabController.indexIsChanging &&
+        _tabController.index == 2 &&
+        !_isCameraInitialized &&
+        !_cameraInitStarted) {
+      _initializeCamera();
+    }
   }
 
   @override
@@ -86,8 +99,11 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Future<void> _initializeCamera() async {
+    if (_cameraInitStarted) return;
+    _cameraInitStarted = true;
     try {
-      // Request camera permission
+      // Request camera permission (only reached from the Face/Video tab
+      // or an explicit Capture tap — never on page open).
       final cameraPermission = await Permission.camera.request();
       if (cameraPermission.isGranted) {
         _cameras = await availableCameras();
@@ -95,7 +111,8 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
           _cameraController = CameraController(
             _cameras[0], // Use front camera for selfies
             ResolutionPreset.high,
-            enableAudio: true,
+            // Selfie video must not silently record audio.
+            enableAudio: false,
           );
           await _cameraController!.initialize();
           if (mounted) {
@@ -144,7 +161,10 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Future<void> _captureSelfie() async {
-    if (!_isCameraInitialized || _cameraController == null) return;
+    if (!_isCameraInitialized || _cameraController == null) {
+      await _initializeCamera();
+      if (!_isCameraInitialized || _cameraController == null) return;
+    }
 
     try {
       final image = await _cameraController!.takePicture();
@@ -157,7 +177,10 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
   }
 
   Future<void> _startVideoRecording() async {
-    if (!_isCameraInitialized || _cameraController == null) return;
+    if (!_isCameraInitialized || _cameraController == null) {
+      await _initializeCamera();
+      if (!_isCameraInitialized || _cameraController == null) return;
+    }
 
     try {
       await _cameraController!.startVideoRecording();
@@ -875,11 +898,21 @@ class _KYCVerificationPageState extends ConsumerState<KYCVerificationPage>
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Initializing camera...',
+                          _cameraInitStarted
+                              ? 'Initializing camera...'
+                              : 'Camera is off',
                           style: TextStyle(fontFamily: 'Poppins', 
                             color: Colors.grey[600],
                           ),
                         ),
+                        if (!_cameraInitStarted) ...[
+                          const SizedBox(height: 12),
+                          ElevatedButton.icon(
+                            onPressed: _initializeCamera,
+                            icon: const Icon(Icons.videocam_outlined, size: 18),
+                            label: const Text('Enable Camera'),
+                          ),
+                        ],
                       ],
                     ),
             )

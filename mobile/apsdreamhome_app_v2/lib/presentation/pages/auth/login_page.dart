@@ -102,6 +102,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     super.dispose();
   }
 
+  /// Maps raw auth errors to short, human messages (never raw
+  /// 'Exception: ...' text in the snackbar).
+  String _friendlyLoginError(Object e) {
+    final msg = e.toString().replaceFirst('Exception: ', '').trim();
+    final lower = msg.toLowerCase();
+    if (lower.contains('invalid credentials') ||
+        lower.contains('invalid email or password')) {
+      return 'Email or password is incorrect. Please check and try again.';
+    }
+    if (lower.contains('too many') || lower.contains('try again later')) {
+      return 'Too many attempts. Please wait a minute and try again.';
+    }
+    if (lower.contains('no internet') ||
+        lower.contains('unreachable') ||
+        lower.contains('timeout')) {
+      return 'No internet connection. Please check your network and try again.';
+    }
+    return msg.isEmpty ? 'Login failed. Please try again.' : msg;
+  }
+
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -138,12 +158,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     } on Exception catch (e) {
       AppLogger.error('[LoginPage] Exception', e);
       if (mounted) {
-        AppWidgets.showErrorSnackBar(context, e.toString());
+        AppWidgets.showErrorSnackBar(context, _friendlyLoginError(e));
       }
     } catch (e, stackTrace) {
       AppLogger.error('[LoginPage] Error', e, stackTrace);
       if (mounted) {
-        AppWidgets.showErrorSnackBar(context, 'Unexpected error: $e');
+        AppWidgets.showErrorSnackBar(
+            context, 'Something went wrong. Please try again.');
       }
     } finally {
       if (mounted) {
@@ -1074,13 +1095,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               children: [
                 _buildDemoChip(
                   label: 'Customer',
-                  email: 'testuser@example.com',
+                  email: 'customer1@apsdreamhome.com',
                   pass: 'Aps@2026',
                   icon: Icons.person_rounded,
                 ),
                 _buildDemoChip(
                   label: 'Associate',
-                  email: 'testassociate@example.com',
+                  email: 'agent1@apsdreamhome.com',
                   pass: 'Aps@2026',
                   icon: Icons.handshake_rounded,
                 ),

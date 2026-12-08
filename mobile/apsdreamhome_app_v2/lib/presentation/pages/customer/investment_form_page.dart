@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class InvestmentFormPage extends StatefulWidget {
   final String planId;
@@ -58,7 +59,7 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
         if (found == null) {
           _error = 'Plan not found';
         } else {
-          final minAmt = ((found['min_amount'] as num?) ?? 0).toDouble();
+          final minAmt = parseDouble(found['min_amount']);
           _amountCtrl.text = minAmt.toStringAsFixed(0);
         }
       });
@@ -79,7 +80,7 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
       );
       return;
     }
-    final minAmt = ((_plan?['min_amount'] as num?) ?? 0).toDouble();
+    final minAmt = parseDouble(_plan?['min_amount']);
     if (amount < minAmt) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -171,7 +172,7 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
                                   Expanded(
                                     child: _fact(
                                         'Expected Return',
-                                        '${((_plan!['expected_return_pct'] as num?) ?? 0).toStringAsFixed(1)}% p.a.'),
+                                        '${parseNum(_plan!['expected_return_pct']).toStringAsFixed(1)}% p.a.'),
                                   ),
                                   Expanded(
                                     child: _fact('Tenure',

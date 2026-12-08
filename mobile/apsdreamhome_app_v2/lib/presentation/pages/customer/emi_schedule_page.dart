@@ -143,7 +143,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
   }
 
   Widget _buildEmiTile(Map<String, dynamic> emi) {
-    final String status = emi['status'] as String;
+    final String status = emi['status']?.toString() ?? '';
     final bool isPaid = status == 'paid';
     final bool isOverdue = status == 'overdue';
 
@@ -388,18 +388,28 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
               setState(() => _isLoading = true);
               try {
                 final api = ApiService();
-                await api.post('/customer/pay-emi', data: {
+                final res = await api.post('/customer/pay-emi', data: {
                   'emi_id': emiId,
                   'amount': amount,
                   'utr_number': utr,
                   'payment_method': 'upi',
                 });
-                _fetchSchedule();
-                if (mounted) {
+                if ((res as Map<String, dynamic>?)?['success'] == true) {
+                  _fetchSchedule();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('UTR submitted successfully! Our accounts team will verify shortly.'),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                  }
+                } else if (mounted) {
+                  setState(() => _isLoading = false);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('UTR submitted successfully! Our accounts team will verify shortly.'),
-                      backgroundColor: Colors.green,
+                    SnackBar(
+                      content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? 'UTR submission was rejected by the server').toString()),
+                      backgroundColor: Colors.red,
                     ),
                   );
                 }

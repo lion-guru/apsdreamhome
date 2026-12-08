@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class CustomerInvestmentsPage extends StatefulWidget {
   const CustomerInvestmentsPage({super.key});
@@ -163,8 +164,8 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
 
   Widget _statsCard() {
     final invested =
-        ((_stats['total_invested'] as num?) ?? 0).toDouble();
-    final value = ((_stats['total_value'] as num?) ?? 0).toDouble();
+        parseDouble(_stats['total_invested']);
+    final value = parseDouble(_stats['total_value']);
     final returns = value - invested;
     return GlassCard(
       child: Padding(
@@ -197,15 +198,16 @@ class _CustomerInvestmentsPageState extends State<CustomerInvestmentsPage> {
   }
 
   Widget _investmentCard(Map<String, dynamic> inv) {
-    final int id = (inv['id'] as num?)?.toInt() ?? 0;
+    final int id = parseInt(inv['id']);
     final String planName =
         inv['plan_name']?.toString() ?? 'Investment';
     final String ref = inv['investment_ref']?.toString() ?? '';
     final String status = inv['status']?.toString() ?? 'active';
     final double principal =
-        ((inv['principal_amount'] as num?) ?? 0).toDouble();
-    final double current =
-        ((inv['current_value'] as num?) ?? principal).toDouble();
+        parseDouble(inv['principal_amount']);
+    final double current = inv['current_value'] == null
+        ? principal
+        : parseDouble(inv['current_value']);
     final double gain = current - principal;
     final double gainPct =
         principal > 0 ? (gain / principal) * 100 : 0;

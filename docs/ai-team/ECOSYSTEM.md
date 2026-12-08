@@ -11,6 +11,7 @@ This is a real multi-agent pipeline, not a single chatbot. Each role has a fresh
 | Reviewer | `reviewer` | Correctness bugs, severity ordered | No |
 | Security | `security` | Tenant / SQL / XSS / CSRF / secrets / honesty | No |
 | QA | `qa` | Run gates, report evidence | No (SELECT-only) |
+| Legal | `legal` | Read-only legal document review / gap tracking; never approves or publishes legal text | No |
 | Local helper | `scripts/local_llm.ps1` | Free Ollama text-only first pass (slow, no tools) | No |
 | Orchestrator | `scripts/agentic_loop.php` | Preflight → plan → build → postflight → rollback → log | BACKLOG + LOG |
 

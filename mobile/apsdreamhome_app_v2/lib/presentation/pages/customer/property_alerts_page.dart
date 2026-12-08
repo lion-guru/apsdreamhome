@@ -445,7 +445,7 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
           final isSelected = _frequency == f['value'];
           return Expanded(
             child: GestureDetector(
-              onTap: () => setState(() => _frequency = f['value'] as String),
+              onTap: () => setState(() => _frequency = f['value']?.toString() ?? _frequency),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 margin: EdgeInsets.only(
@@ -667,7 +667,8 @@ class _PropertyAlertsPageState extends ConsumerState<PropertyAlertsPage> {
                   if (isSelected) {
                     _selectedTypes.remove(t['value']);
                   } else {
-                    _selectedTypes.add(t['value'] as String);
+                    final v = t['value']?.toString();
+                    if (v != null && v.isNotEmpty) _selectedTypes.add(v);
                   }
                 });
               },

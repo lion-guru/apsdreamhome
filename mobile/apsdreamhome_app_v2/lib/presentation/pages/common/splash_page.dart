@@ -1,26 +1,30 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../data/models/user_model.dart' show User;
 import '../../../data/services/auth_service.dart';
 import '../../widgets/glass_card.dart';
 
-class SplashPage extends StatefulWidget {
+class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
   @override
-  State<SplashPage> createState() => _SplashPageState();
+  ConsumerState<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage>
+class _SplashPageState extends ConsumerState<SplashPage>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
   bool _navigated = false;
   Timer? _escapeTimer;
+  ProviderSubscription? _authSub;
 
   @override
   void initState() {
@@ -36,50 +40,82 @@ class _SplashPageState extends State<SplashPage>
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
     _controller.forward();
 
-    // Guaranteed escape hatch: the splash must never be visible for long,
-    // even if every storage read or network call hangs (e.g. secure-storage
-    // wedge on emulators). Always fall back to '/home' after 10s.
-    _escapeTimer = Timer(const Duration(seconds: 10), () {
-      _navigate('/home');
+    // React to the Riverpod auth state as soon as it resolves: previously
+    // the splash waited a fixed 3s, then raced secure-storage reads and a
+    // 10s escape that dumped *signed-in* users on the guest '/home' page
+    // (shell-less guest UI) whenever storage was slow (emulators) — the
+    // session token itself was fine. Now: navigate the moment a user is
+    // known, otherwise fall back after a bounded repository check.
+    _authSub = ref.listenManual(authProvider, (prev, next) {
+      final resolvedUser = next as User?;
+      if (resolvedUser != null) {
+        AuthBridge.instance.currentUser.value = resolvedUser;
+        _navigate(defaultRouteForRole(resolvedUser));
+      }
     });
 
-    Timer(const Duration(seconds: 3), () {
-      _checkAuthAndNavigate();
+    // Guaranteed escape hatch: the splash must never be visible for long,
+    // even if every storage read or network call hangs (e.g. secure-storage
+    // wedge on emulators). Before falling back to '/home', honour any
+    // user the auth provider/bridge has already resolved.
+    _escapeTimer = Timer(const Duration(seconds: 10), () {
+      final bridgeUser = AuthBridge.instance.currentUser.value;
+      if (bridgeUser != null) {
+        _navigate(defaultRouteForRole(bridgeUser));
+      } else {
+        _navigate('/home');
+      }
     });
+
+    _checkAuthAndNavigate();
   }
 
   void _navigate(String route) {
     if (!mounted || _navigated) return;
     _navigated = true;
     _escapeTimer?.cancel();
+    _authSub?.close();
     context.go(route);
   }
 
   Future<void> _checkAuthAndNavigate() async {
+    final stopwatch = Stopwatch()..start();
     try {
       final authService = AuthService();
-      await authService.refreshLoginState();
-      final isLoggedIn = authService.currentUser != null;
-      if (isLoggedIn) {
-        final userData = await authService.getCurrentUserData();
-        if (mounted) {
-          AuthBridge.instance.currentUser.value = userData;
-          if (userData != null) {
-            _navigate(defaultRouteForRole(userData));
-          } else {
-            _navigate('/home');
-          }
-        }
+      final userData = await authService.getCurrentUserData().timeout(
+        const Duration(seconds: 6),
+        onTimeout: () => null,
+      );
+      // Already routed by the auth listener?
+      if (_navigated) return;
+      // Keep the branding animation visible briefly on fast loads.
+      final elapsed = stopwatch.elapsed.inMilliseconds;
+      if (elapsed < 1400) {
+        await Future.delayed(Duration(milliseconds: 1400 - elapsed));
+      }
+      if (_navigated || !mounted) return;
+      if (userData != null) {
+        AuthBridge.instance.currentUser.value = userData;
+        _navigate(defaultRouteForRole(userData));
       } else {
-        _navigate('/home');
+        // Repository says guest — but the provider may still be loading.
+        // Give it one short grace window before the guest landing.
+        final providerUser = ref.read(authProvider);
+        if (providerUser != null) {
+          AuthBridge.instance.currentUser.value = providerUser;
+          _navigate(defaultRouteForRole(providerUser));
+        } else {
+          _navigate('/home');
+        }
       }
     } catch (_) {
-      _navigate('/home');
+      if (!_navigated) _navigate('/home');
     }
   }
 
   @override
   void dispose() {
+    _authSub?.close();
     _controller.dispose();
     _escapeTimer?.cancel();
     super.dispose();

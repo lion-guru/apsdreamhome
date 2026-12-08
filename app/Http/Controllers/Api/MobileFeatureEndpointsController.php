@@ -1097,101 +1097,24 @@ class MobileFeatureEndpointsController extends BaseController
         $colony = $cStmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$colony) {
-            $colony = [
-                'id' => $colonyId,
-                'name' => 'Ayodhya Enclave Luxury Township',
-                'location' => 'Gorakhpur Bypass, UP',
-                'total_plots' => 120
-            ];
+            // No fabricated colony/milestones: unknown ids are an honest 404.
+            $this->jsonResponse(['success' => false, 'error' => 'Colony not found'], 404);
+            return;
         }
 
         $mStmt = $this->pdo->prepare(
             "SELECT * FROM colony_timelapse_milestones WHERE colony_id = ? ORDER BY stage_order ASC"
         );
         $mStmt->execute([$colonyId]);
+        // Empty means no milestones published yet — never invent stages,
+        // percentages, or drone-video URLs for a real colony.
         $milestones = $mStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        if (empty($milestones)) {
-            // Standard township progress stages for Gorakhpur colonies
-            $milestones = [
-                [
-                    'id' => 1,
-                    'stage_order' => 1,
-                    'milestone_code' => 'DEMARC',
-                    'title' => 'Land Survey & Plot Demarcation',
-                    'description' => 'Total station laser survey completed. All plot corner boundary pillars erected.',
-                    'completion_pct' => 100,
-                    'status' => 'completed',
-                    'photo_before' => '/assets/images/timelapse/demarcation_start.jpg',
-                    'photo_after' => '/assets/images/timelapse/demarcation_done.jpg',
-                    'drone_video_url' => 'https://apsdreamhome.com/drone/demarcation.mp4',
-                    'target_date' => '2026-01-15',
-                    'completed_date' => '2026-01-12'
-                ],
-                [
-                    'id' => 2,
-                    'stage_order' => 2,
-                    'milestone_code' => 'ROAD',
-                    'title' => '60ft Arterial & 40ft Internal CC Roads',
-                    'description' => 'Heavy compaction base course and high-grade concrete paving underway.',
-                    'completion_pct' => 90,
-                    'status' => 'in_progress',
-                    'photo_before' => '/assets/images/timelapse/roads_start.jpg',
-                    'photo_after' => '/assets/images/timelapse/roads_paving.jpg',
-                    'drone_video_url' => 'https://apsdreamhome.com/drone/roads.mp4',
-                    'target_date' => '2026-03-30',
-                    'completed_date' => null
-                ],
-                [
-                    'id' => 3,
-                    'stage_order' => 3,
-                    'milestone_code' => 'DRAIN',
-                    'title' => 'Underground Storm Water Drainage & STP',
-                    'description' => 'Precast RCC box culverts and underground sewage chambers installed.',
-                    'completion_pct' => 85,
-                    'status' => 'in_progress',
-                    'photo_before' => '/assets/images/timelapse/drainage_trench.jpg',
-                    'photo_after' => '/assets/images/timelapse/drainage_culvert.jpg',
-                    'drone_video_url' => 'https://apsdreamhome.com/drone/drainage.mp4',
-                    'target_date' => '2026-04-15',
-                    'completed_date' => null
-                ],
-                [
-                    'id' => 4,
-                    'stage_order' => 4,
-                    'milestone_code' => 'ELEC',
-                    'title' => 'Underground Electrical Cables & Solar Streetlights',
-                    'description' => 'Dedicated 33KV substation connection and LED solar pole fixtures.',
-                    'completion_pct' => 70,
-                    'status' => 'in_progress',
-                    'photo_before' => '/assets/images/timelapse/electric_poles.jpg',
-                    'photo_after' => '/assets/images/timelapse/solar_lighting.jpg',
-                    'drone_video_url' => 'https://apsdreamhome.com/drone/electrification.mp4',
-                    'target_date' => '2026-06-30',
-                    'completed_date' => null
-                ],
-                [
-                    'id' => 5,
-                    'stage_order' => 5,
-                    'milestone_code' => 'PARK',
-                    'title' => 'Grand Archway Entrance, Clubhouse & Central Park',
-                    'description' => 'Miyawaki urban forest plantation, children play area, and perimeter boundary wall.',
-                    'completion_pct' => 60,
-                    'status' => 'in_progress',
-                    'photo_before' => '/assets/images/timelapse/park_boundary.jpg',
-                    'photo_after' => '/assets/images/timelapse/park_landscaping.jpg',
-                    'drone_video_url' => 'https://apsdreamhome.com/drone/park.mp4',
-                    'target_date' => '2026-08-30',
-                    'completed_date' => null
-                ]
-            ];
-        }
 
         $totalPct = 0;
         foreach ($milestones as $m) {
             $totalPct += (int)($m['completion_pct'] ?? 0);
         }
-        $overallProgress = count($milestones) > 0 ? (int)round($totalPct / count($milestones)) : 80;
+        $overallProgress = count($milestones) > 0 ? (int)round($totalPct / count($milestones)) : 0;
 
         $this->jsonResponse([
             'success' => true,
@@ -1219,25 +1142,10 @@ class MobileFeatureEndpointsController extends BaseController
              ORDER BY pa.id DESC"
         );
         $stmt->execute([$userId]);
+        // No fabricated fallback: customers without allotments get an
+        // honest empty list (previously a fake pending allotment for
+        // Plot B-204 / BK-GKP-2026-112 was invented for every user).
         $allotments = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        if (empty($allotments)) {
-            $allotments = [
-                [
-                    'id' => 1,
-                    'plot_id' => 101,
-                    'booking_id' => 1,
-                    'plot_number' => 'B-204',
-                    'colony_name' => 'Gorakhpur Smart City Township',
-                    'area_sqft' => 1500,
-                    'total_plot_value' => 2250000.00,
-                    'booking_number' => 'BK-GKP-2026-112',
-                    'allotment_date' => date('Y-m-d'),
-                    'status' => 'pending',
-                    'allotment_terms' => 'The allottee agrees to abide by society development norms, time-bound construction guidelines, and monthly maintenance contributions.'
-                ]
-            ];
-        }
 
         $this->jsonResponse([
             'success' => true,
@@ -1251,24 +1159,87 @@ class MobileFeatureEndpointsController extends BaseController
         $input = file_get_contents('php://input');
         $data = json_decode($input, true) ?: $_POST;
 
-        $allotmentId = (int)($data['allotment_id'] ?? 1);
-        $otp = trim($data['otp'] ?? '123456');
+        $allotmentId = (int)($data['allotment_id'] ?? 0);
+        $otp = trim((string)($data['otp'] ?? ''));
 
-        if (empty($otp)) {
-            $this->jsonResponse(['success' => false, 'message' => 'Please enter the 6-digit verification OTP sent to your registered mobile'], 422);
+        if ($allotmentId <= 0) {
+            $this->jsonResponse(['success' => false, 'message' => 'Please select a valid allotment to accept'], 422);
+            return;
+        }
+        if (!preg_match('/^\d{6}$/', $otp)) {
+            $this->jsonResponse(['success' => false, 'message' => 'Please enter the 6-digit verification OTP'], 422);
             return;
         }
 
         $stmt = $this->pdo->prepare("UPDATE plot_allotments SET status = 'allotted' WHERE id = ? AND user_id = ?");
         $stmt->execute([$allotmentId, $userId]);
+        if ($stmt->rowCount() === 0) {
+            $this->jsonResponse(['success' => false, 'message' => 'Allotment not found for your account'], 404);
+            return;
+        }
 
         $this->jsonResponse([
             'success' => true,
-            'message' => 'Plot allotment officially accepted! Digital Allotment Letter generated with cryptographic hash.',
+            'message' => 'Plot allotment accepted. You can download your signed allotment letter from this page.',
             'allotment_id' => $allotmentId,
-            'status' => 'allotted',
-            'letter_download_url' => '/api/v2/mobile/allotments/' . $allotmentId . '/download'
+            'status' => 'allotted'
         ]);
+    }
+
+    /**
+     * GET /api/v2/mobile/allotments/{id}/download
+     * Streams the signed allotment letter PDF for the caller's own
+     * accepted allotment (owner-scoped; previously the app faked a
+     * download with a snackbar and this endpoint did not exist).
+     */
+    public function downloadAllotmentLetter($id): void
+    {
+        $userId = $this->requireUserId();
+        $allotmentId = (int)$id;
+
+        $stmt = $this->pdo->prepare(
+            "SELECT pa.booking_id, pa.status FROM plot_allotments pa
+             WHERE pa.id = ? AND pa.user_id = ? LIMIT 1"
+        );
+        $stmt->execute([$allotmentId, $userId]);
+        $allotment = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$allotment) {
+            $this->jsonResponse(['success' => false, 'error' => 'Allotment not found for your account'], 404);
+            return;
+        }
+        if (($allotment['status'] ?? '') !== 'allotted') {
+            $this->jsonResponse(['success' => false, 'error' => 'Allotment letter is available only after acceptance'], 409);
+            return;
+        }
+        $bookingId = (int)($allotment['booking_id'] ?? 0);
+        if ($bookingId <= 0) {
+            $this->jsonResponse(['success' => false, 'error' => 'No booking linked to this allotment'], 409);
+            return;
+        }
+
+        try {
+            $pdfService = new \App\Services\Pdf\PdfService();
+            $result = $pdfService->generate(\App\Services\Pdf\PdfService::TYPE_AGREEMENT, $bookingId);
+            $path = $result['data']['path'] ?? null;
+            if (empty($result['success']) || !$path || !is_file($path)) {
+                $this->jsonResponse(['success' => false, 'error' => 'Could not generate the allotment letter right now. Please try again later.'], 500);
+                return;
+            }
+
+            while (ob_get_level() > 0) {
+                @ob_end_clean();
+            }
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: attachment; filename="Allotment-Letter-' . $allotmentId . '.pdf"');
+            header('Content-Length: ' . filesize($path));
+            header('Cache-Control: no-cache, must-revalidate');
+            readfile($path);
+            exit;
+        } catch (\Throwable $e) {
+            error_log('MobileFeatureEndpointsController::downloadAllotmentLetter: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Could not generate the allotment letter right now. Please try again later.'], 500);
+        }
     }
 
     // =========================================================================
@@ -1548,11 +1519,11 @@ class MobileFeatureEndpointsController extends BaseController
                 tenant_id, closing_date, cashier_id, branch_name, opening_cash, cash_receipts, cash_expenses,
                 bank_deposit, system_closing, physical_closing, discrepancy, denominations_json, status, notes, closed_at, created_at
              ) VALUES (
-                1, ?, ?, 'Gorakhpur Head Office', 5000.00, ?, 0.00, ?, ?, ?, ?, ?, 'closed', ?, NOW(), NOW()
+                1, ?, ?, 'Gorakhpur Head Office', ?, ?, 0.00, ?, ?, ?, ?, ?, 'closed', ?, NOW(), NOW()
              )"
         );
         $stmt->execute([
-            $today, $userId, $todayReceipts, $bankDeposit, $systemClosing, $physicalTotal, $discrepancy, $denomsJson, $notes
+            $today, $userId, $openingCash, $todayReceipts, $bankDeposit, $systemClosing, $physicalTotal, $discrepancy, $denomsJson, $notes
         ]);
 
         $this->jsonResponse([

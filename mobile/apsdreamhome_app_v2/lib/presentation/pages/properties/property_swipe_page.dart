@@ -417,8 +417,9 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
               ],
             ),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 _buildPill('💰 ${property['price']}'),
                 _buildPill('📐 ${property['size']}'),

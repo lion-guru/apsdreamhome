@@ -1296,14 +1296,38 @@ class MobileUserApiController extends BaseController
         $stmt = $this->db->prepare("
             SELECT b.id, b.booking_date, b.amount, b.status, b.created_at,
                    p.title as property_title,
-                   p.price as property_price
+                   p.title as property_name,
+                   p.price as property_price,
+                   'bookings' AS source
             FROM bookings b
             LEFT JOIN properties p ON b.property_id = p.id
             WHERE b.customer_id = ?
             ORDER BY b.created_at DESC
         ");
         $stmt->execute([$userId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        // Canonical plot bookings (the app's EMI/passbook flows read these;
+        // previously this list only read the legacy table, so plot buyers
+        // saw "No bookings found" despite having an active booking).
+        $stmt = $this->db->prepare("
+            SELECT pb.id, pb.booking_date, pb.total_plot_value AS amount, pb.status, pb.created_at,
+                   CONCAT(COALESCE(c.name, 'Colony'), ' • Plot ', COALESCE(p.plot_number, '-')) AS property_title,
+                   CONCAT(COALESCE(c.name, 'Colony'), ' • Plot ', COALESCE(p.plot_number, '-')) AS property_name,
+                   pb.total_plot_value AS property_price,
+                   'plot_bookings' AS source
+            FROM plot_bookings pb
+            LEFT JOIN plots p ON p.id = pb.plot_id
+            LEFT JOIN colonies c ON c.id = pb.colony_id
+            WHERE pb.customer_id = ? AND pb.deleted_at IS NULL
+            ORDER BY pb.created_at DESC
+        ");
+        $stmt->execute([$userId]);
+        $plotRows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $merged = array_merge($rows, $plotRows);
+        usort($merged, static fn($a, $b) => strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? '')));
+        return $merged;
     }
 
     private function getEmiScheduleData($userId, $bookingId = 0)

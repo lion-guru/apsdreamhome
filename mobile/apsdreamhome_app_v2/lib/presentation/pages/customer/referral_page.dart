@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class ReferralPage extends ConsumerStatefulWidget {
   const ReferralPage({super.key});
@@ -43,7 +44,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
         _referralCode = data['referral_code']?.toString() ?? '';
         _totalReferrals = data['total_referrals'] as int? ?? 0;
         _successfulSignups = data['successful_signups'] as int? ?? 0;
-        _totalEarnings = (data['total_earnings'] as num?)?.toDouble() ?? 0;
+        _totalEarnings = parseDouble(data['total_earnings']);
         _referralHistory = (data['history'] as List<dynamic>? ?? [])
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
@@ -742,7 +743,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
     final name = item['name']?.toString() ?? '';
     final date = item['date']?.toString() ?? '';
     final status = item['status']?.toString() ?? 'pending';
-    final earnings = (item['earnings'] as num?)?.toDouble() ?? 0;
+    final earnings = parseDouble(item['earnings']);
     final isCompleted = status.toLowerCase() == 'completed';
 
     return Container(

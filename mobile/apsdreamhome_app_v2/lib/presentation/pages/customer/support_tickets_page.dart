@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/parse_helpers.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
 enum TicketStatus { all, open, inProgress, resolved, closed }
@@ -513,7 +514,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
   }
 
   void _showTicketDetail(Map<String, dynamic> ticket) {
-    _fetchTicketDetail(ticket['id'] as int);
+    _fetchTicketDetail(parseInt(ticket['id']));
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

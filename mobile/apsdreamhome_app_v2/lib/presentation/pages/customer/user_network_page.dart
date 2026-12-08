@@ -5,6 +5,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class UserNetworkPage extends ConsumerStatefulWidget {
   const UserNetworkPage({super.key});
@@ -66,6 +67,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: MeshGradientBackground(
+        colors: const [Color(0xFF0B194C), Color(0xFF1B2A6B), Color(0xFF2A1A5E), Color(0xFF0B194C)],
         child: SafeArea(
           child: _isLoading
               ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
@@ -195,7 +197,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   Widget _buildRankCard() {
     final rank = _networkData!['my_rank']?.toString() ?? 'Associate';
     final nextRank = _networkData!['next_rank']?.toString() ?? 'Sr. Associate';
-    final progress = (_networkData!['rank_progress'] as num?)?.toDouble() ?? 0.0;
+    final progress = parseDouble(_networkData!['rank_progress']);
 
     return GlassCard(
       padding: const EdgeInsets.all(20),
@@ -274,7 +276,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
       {'label': 'Total Team', 'value': _networkData!['total_team']?.toString() ?? '0', 'icon': Icons.people_rounded, 'color': const Color(0xFF2196F3)},
       {'label': 'Direct Referrals', 'value': _networkData!['direct_referrals']?.toString() ?? '0', 'icon': Icons.person_add_rounded, 'color': const Color(0xFF4CAF50)},
       {'label': 'Active Members', 'value': _networkData!['active_members']?.toString() ?? '0', 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF66BB6A)},
-      {'label': 'Team Business', 'value': _formatCurrency(_networkData!['team_business_volume'] as num? ?? 0), 'icon': Icons.trending_up_rounded, 'color': const Color(0xFFFF9800)},
+      {'label': 'Team Business', 'value': _formatCurrency(parseNum(_networkData!['team_business_volume'])), 'icon': Icons.trending_up_rounded, 'color': const Color(0xFFFF9800)},
     ];
 
     return GridView.builder(
@@ -325,7 +327,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildTeamVolumeCard() {
-    final volume = _networkData!['team_business_volume'] as num? ?? 0;
+    final volume = parseNum(_networkData!['team_business_volume']);
     return GlassCard(
       padding: const EdgeInsets.all(20),
       opacity: 0.1,
@@ -425,7 +427,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
     final name = ref['name']?.toString() ?? '';
     final rank = ref['rank']?.toString() ?? 'Associate';
     final joinDate = ref['join_date']?.toString() ?? '';
-    final business = ref['business'] as num? ?? 0;
+    final business = parseNum(ref['business']);
     final status = ref['status']?.toString() ?? 'inactive';
 
     final statusColor = status == 'active' ? AppTheme.successColor : Colors.grey;

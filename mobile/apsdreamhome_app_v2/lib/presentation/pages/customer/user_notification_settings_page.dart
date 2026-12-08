@@ -90,6 +90,7 @@ class _UserNotificationSettingsPageState extends ConsumerState<UserNotificationS
   Widget build(BuildContext context) {
     return Scaffold(
       body: MeshGradientBackground(
+        colors: const [Color(0xFF0B194C), Color(0xFF1B2A6B), Color(0xFF2A1A5E), Color(0xFF0B194C)],
         child: SafeArea(
           child: _isLoading
               ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))

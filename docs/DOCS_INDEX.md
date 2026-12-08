@@ -35,6 +35,10 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `WINDOWS_TASK_SCHEDULER.md` | [`WINDOWS_TASK_SCHEDULER.md`](WINDOWS_TASK_SCHEDULER.md) | Exists — Windows Task Scheduler setup for `scripts/cron_salary_grants.php` (monthly, 1st) |
 | `MYSQL_REPAIR_RUNBOOK.md` | [`MYSQL_REPAIR_RUNBOOK.md`](MYSQL_REPAIR_RUNBOOK.md) | Exists — MySQL/MariaDB repair **record**, not current truth; its header claims repaired + verified 2026-11-17 → re-verify before relying on it |
 | `DEAD_VIEWS_REGISTER.md` | [`DEAD_VIEWS_REGISTER.md`](DEAD_VIEWS_REGISTER.md) | Exists — dead/orphan view audit; resolution 2026-12-05: 7 zero-reference views, 6 archived to `_archive/dead_views/`, 1 wired |
+| `DO_NOT_DELETE.md` | [`ai-team/DO_NOT_DELETE.md`](ai-team/DO_NOT_DELETE.md) | Exists — read-before-archive safety protocol (mandatory; cited by `ai-team/RULES.md`) |
+| `QA_ACCOUNTS.md` | [`ai-team/QA_ACCOUNTS.md`](ai-team/QA_ACCOUNTS.md) | Exists — QA/test account registry (test_login mode→account map + do-not-delete automation accounts) |
+| `ORG_STRUCTURE.md` | [`ai-team/ORG_STRUCTURE.md`](ai-team/ORG_STRUCTURE.md) | Exists — canonical departments & roles map (point-in-time 2026-12-05) |
+| `ECOSYSTEM.md` | [`ai-team/ECOSYSTEM.md`](ai-team/ECOSYSTEM.md) | Exists — pipeline summary of `ai-team/SYSTEM_MAP.md` §3/§9b; not a second registry |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 

@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
@@ -17,6 +21,41 @@ class CustomerShell extends StatefulWidget {
 
 class _CustomerShellState extends State<CustomerShell> {
   int _currentIndex = 0;
+  bool _isOnline = true;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+
+  @override
+  void initState() {
+    super.initState();
+    _initConnectivity();
+  }
+
+  Future<void> _initConnectivity() async {
+    try {
+      final results = await Connectivity().checkConnectivity();
+      if (mounted) {
+        setState(
+          () => _isOnline =
+              results.isNotEmpty && !results.contains(ConnectivityResult.none),
+        );
+      }
+    } catch (_) {
+      // Keep optimistic default; the stream below will correct it.
+    }
+    _connectivitySub = Connectivity().onConnectivityChanged.listen((results) {
+      if (!mounted) return;
+      setState(
+        () => _isOnline =
+            results.isNotEmpty && !results.contains(ConnectivityResult.none),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _connectivitySub?.cancel();
+    super.dispose();
+  }
 
   static const _tabs = [
     '/customer-dashboard',
@@ -37,6 +76,11 @@ class _CustomerShellState extends State<CustomerShell> {
   void _syncIndexFromRoute() {
     // Match on the path only - query strings (e.g. /plots?colonyId=3) must not break tab sync
     final location = GoRouterState.of(context).uri.path;
+    // '/home' (guest-style HomePage) lives in this shell too — highlight Home.
+    if (location == '/home') {
+      if (_currentIndex != 0) setState(() => _currentIndex = 0);
+      return;
+    }
     for (var i = 0; i < _tabs.length; i++) {
       if (location == _tabs[i] || location.startsWith('${_tabs[i]}/')) {
         if (_currentIndex != i) {
@@ -62,111 +106,127 @@ class _CustomerShellState extends State<CustomerShell> {
       return widget.child;
     }
 
-    // Authenticated customer: full shell with bottom nav
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.home_work, color: Colors.white, size: 18),
-            ),
-            const SizedBox(width: 10),
-            Text(_tabTitles[_currentIndex]),
-          ],
-        ),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+    // Authenticated customer: full shell with bottom nav.
+    // Root-BACK handling: previously back on a tab root popped the
+    // GoRouter stack to the guest '/home' page, silently ejecting the
+    // signed-in customer into guest UI (no shell, login on profile tap)
+    // even though the session token was intact. Now back on a non-Home
+    // tab returns to Home tab; back on Home exits the app.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (_currentIndex != 0) {
+          context.go(_tabs[0]);
+        } else {
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
+                  gradient: const LinearGradient(
+                    colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
+                  ),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
-                  user.name.split(' ').first,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
+                child: const Icon(
+                  Icons.home_work,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(_tabTitles[_currentIndex]),
+            ],
+          ),
+          backgroundColor: AppTheme.primaryColor,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: true,
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    user.name.split(' ').first,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          // Notifications bell available on every tab — customers always see it
-          IconButton(
-            onPressed: () => context.push('/notifications'),
-            icon: const Icon(Icons.notifications_outlined, size: 22),
-            tooltip: 'Notifications',
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Connectivity Indicator
-          AppWidgets.connectivityIndicator(
-            isOnline: true,
-          ),
-          Expanded(
-            child: widget.child,
-          ),
-        ],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => context.go(_tabs[index]),
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: AppTheme.primaryColor,
-        unselectedItemColor: AppTheme.textSecondaryLight,
-        selectedFontSize: 11,
-        unselectedFontSize: 11,
-        elevation: 8,
-        backgroundColor: Colors.white,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.apartment_outlined),
-            activeIcon: Icon(Icons.apartment),
-            label: 'Colonies',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view_outlined),
-            activeIcon: Icon(Icons.grid_view),
-            label: 'Plots',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.villa_outlined),
-            activeIcon: Icon(Icons.villa),
-            label: 'Properties',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+            // Notifications bell available on every tab — customers always see it
+            IconButton(
+              onPressed: () => context.push('/notifications'),
+              icon: const Icon(Icons.notifications_outlined, size: 22),
+              tooltip: 'Notifications',
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            // Connectivity Indicator (real state, not a hardcoded "Online")
+            AppWidgets.connectivityIndicator(isOnline: _isOnline),
+            Expanded(child: widget.child),
+          ],
+        ),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: (index) => context.go(_tabs[index]),
+          type: BottomNavigationBarType.fixed,
+          selectedItemColor: AppTheme.primaryColor,
+          unselectedItemColor: AppTheme.textSecondaryLight,
+          selectedFontSize: 11,
+          unselectedFontSize: 11,
+          elevation: 8,
+          backgroundColor: Colors.white,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined),
+              activeIcon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.apartment_outlined),
+              activeIcon: Icon(Icons.apartment),
+              label: 'Colonies',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.grid_view_outlined),
+              activeIcon: Icon(Icons.grid_view),
+              label: 'Plots',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.villa_outlined),
+              activeIcon: Icon(Icons.villa),
+              label: 'Properties',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person),
+              label: 'Profile',
+            ),
+          ],
+        ),
       ),
     );
   }

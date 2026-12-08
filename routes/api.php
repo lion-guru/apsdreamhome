@@ -578,6 +578,7 @@ $router->get('/api/v2/mobile/colony/{id}/timelapse', 'Api\MobileFeatureEndpoints
 // Digital Allotment Letter Acceptance
 $router->get('/api/v2/mobile/allotments', 'Api\MobileFeatureEndpointsController@getAllotments');
 $router->post('/api/v2/mobile/allotments/accept', 'Api\MobileFeatureEndpointsController@acceptAllotment');
+$router->get('/api/v2/mobile/allotments/{id}/download', 'Api\MobileFeatureEndpointsController@downloadAllotmentLetter');
 
 // Associate Commission Advances & Festival Loans
 $router->get('/api/v2/mobile/associate/advances', 'Api\MobileFeatureEndpointsController@getAssociateAdvances');

@@ -4,6 +4,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Curated display fields per utility desk. Keeps the detail view readable
 /// instead of dumping every raw column.
@@ -211,8 +212,8 @@ class _TownshipUtilityDetailPageState extends State<TownshipUtilityDetailPage> {
   }
 
   Widget _buildBody() {
-    final count = ((_summary['record_count'] ?? 0) as num).toInt();
-    final colonies = ((_summary['colonies_covered'] ?? 0) as num).toInt();
+    final count = parseInt(_summary['record_count']);
+    final colonies = parseInt(_summary['colonies_covered']);
     final latest = (_summary['latest_date'] ?? '').toString();
 
     return ListView(

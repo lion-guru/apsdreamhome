@@ -357,12 +357,12 @@ class _OfferCard extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(Icons.copy,
-                                    size: 14, color: AppTheme.primaryColor),
+                                    size: 14, color: Colors.white),
                                 SizedBox(width: 4),
                                 Text(
                                   'COPY',
                                   style: TextStyle(
-                                    color: AppTheme.textPrimaryLight,
+                                    color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
                                   ),

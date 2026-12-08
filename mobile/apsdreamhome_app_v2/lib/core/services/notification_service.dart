@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../utils/logger.dart';
 import 'api_service.dart';
+import 'deep_link_service.dart';
 
 /// Global navigator key — set in main() via MaterialApp.router
 GlobalKey<NavigatorState>? _navigatorKey;
@@ -253,11 +254,13 @@ class NotificationService {
 
       switch (type) {
         case 'booking':
+        case 'booking_approved':
         case 'booking_confirmed':
         case 'booking_payment':
           goRouter.push('/my-bookings');
           break;
         case 'commission':
+        case 'commission_earned':
         case 'commission_credit':
           goRouter.push('/associate/commission');
           break;
@@ -276,7 +279,14 @@ class NotificationService {
         case 'emi_reminder':
           goRouter.push('/emi-schedule');
           break;
+        case 'new_plot_available':
+          goRouter.push('/properties');
+          break;
+        case 'rank_upgraded':
+          goRouter.push('/associate/dashboard');
+          break;
         case 'property':
+        case 'price_drop':
         case 'property_alert':
           if (entityId.isNotEmpty) {
             goRouter.push('/property-detail/$entityId', extra: extra);
@@ -291,6 +301,7 @@ class NotificationService {
           goRouter.push('/kyc-status');
           break;
         case 'payout':
+        case 'payout_processed':
         case 'payout_initiated':
         case 'payout_completed':
           goRouter.push('/associate/payout');
@@ -301,6 +312,7 @@ class NotificationService {
           goRouter.push('/associate/team');
           break;
         case 'document':
+        case 'document_verified':
         case 'document_ready':
         case 'document_signed':
           goRouter.push('/documents');
@@ -320,17 +332,18 @@ class NotificationService {
           goRouter.push('/notifications-center');
           break;
         case 'security_alert':
-          goRouter.push('/settings/security');
+          // Was '/settings/security' — no such route (hard 404).
+          goRouter.push('/settings');
           break;
         default:
-          // Try to use action_url from payload if available
-          final actionUrl = (data['action_url'] as String?) ?? '';
-          if (actionUrl.isNotEmpty) {
-            goRouter.push(actionUrl);
-          } else {
-            // Default to notifications center
-            goRouter.push('/notifications-center');
-          }
+          // Backend action_url is pushed only after DeepLinkService
+          // validation/mapping; unmappable values fall back to the
+          // notifications center instead of the router error page.
+          final actionUrl = (data['action_url']?.toString() ?? '');
+          final mapped = actionUrl.isNotEmpty
+              ? DeepLinkService.parseRoute(actionUrl)
+              : null;
+          goRouter.push(mapped ?? '/notifications-center');
           break;
       }
       AppLogger.info('Navigated to screen for notification type: $type');
@@ -350,7 +363,28 @@ class NotificationService {
       '@mipmap/ic_launcher',
     );
     const initSettings = InitializationSettings(android: androidSettings);
-    await _localNotifications.initialize(settings: initSettings);
+    await _localNotifications.initialize(
+      settings: initSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        // Foreground local-notification tap: decode the JSON payload
+        // and route exactly like an FCM tap (previously no callback was
+        // registered, so these taps were dead).
+        final raw = response.payload;
+        if (raw == null || raw.isEmpty) return;
+        try {
+          final decoded = jsonDecode(raw);
+          if (decoded is Map<String, dynamic>) {
+            final type = (decoded['type'] ?? '').toString();
+            final id = (decoded['id'] ?? decoded['entity_id'] ?? '').toString();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _navigateFromNotification(type, id, decoded);
+            });
+          }
+        } catch (_) {
+          // Malformed payload: ignore rather than crash on tap.
+        }
+      },
+    );
 
     const androidDetails = AndroidNotificationDetails(
       'aps_dreamhome_channel',

@@ -9,6 +9,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/app_widgets.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class CustomerDashboardPage extends ConsumerStatefulWidget {
   const CustomerDashboardPage({super.key});
@@ -44,22 +45,11 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
         });
       }
     } catch (e) {
+      // Surface the failure (retry state) instead of silently showing
+      // fabricated zeros as if they were the customer's real numbers.
       if (mounted) {
         setState(() {
-          _dashboardData = {
-            'bookings': {
-              'active': 0,
-              'total_value': 0,
-              'pending_emis': 0,
-              'items': [],
-            },
-            'stats': {
-              'total_bookings': 0,
-              'total_inquiries': 0,
-              'saved_properties': 0,
-            },
-          };
-          _error = null;
+          _error = e.toString();
           _loading = false;
         });
       }
@@ -114,17 +104,25 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: AppTheme.errorColor),
+            const Icon(
+              Icons.error_outline,
+              size: 48,
+              color: AppTheme.errorColor,
+            ),
             const SizedBox(height: 16),
             Text(
               'Something went wrong',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               _error ?? 'Unknown error',
               textAlign: TextAlign.center,
-              style: AppTheme.bodyMedium.copyWith(color: AppTheme.textSecondaryLight),
+              style: AppTheme.bodyMedium.copyWith(
+                color: AppTheme.textSecondaryLight,
+              ),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -132,10 +130,18 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: const Text('Retry', style: TextStyle(fontWeight: FontWeight.w600)),
+              child: const Text(
+                'Retry',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),
@@ -176,7 +182,11 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                     width: 1,
                   ),
                 ),
-                child: const Icon(Icons.person_outline, size: 30, color: Colors.white),
+                child: const Icon(
+                  Icons.person_outline,
+                  size: 30,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -204,7 +214,10 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                     ),
                     const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.accentColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
@@ -236,9 +249,11 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   Widget _buildQuickStats() {
     final data = _dashboardData ?? {};
     final bookings = (data['bookings'] as Map<String, dynamic>?) ?? {};
-    final activeBookings = ((bookings['active'] as num?) ?? 0).toInt();
-    final totalPaid = ((bookings['total_value'] as num?) ?? 0).toDouble();
-    final pendingEmis = ((bookings['pending_emis'] as num?) ?? 0).toInt();
+    final activeBookings = parseInt(bookings['active']);
+    final totalPaid = parseDouble(
+      bookings['total_paid'] ?? bookings['total_value'],
+    );
+    final pendingEmis = parseInt(bookings['pending_emis']);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -298,12 +313,19 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                 ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Icon(Icons.trending_up_rounded, color: color.withValues(alpha: 0.6), size: 14),
+                  child: Icon(
+                    Icons.trending_up_rounded,
+                    color: color.withValues(alpha: 0.6),
+                    size: 14,
+                  ),
                 ),
               ],
             ),
@@ -336,39 +358,159 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   Widget _buildQuickActions() {
     final data = _dashboardData ?? {};
     final bookings = (data['bookings'] as Map<String, dynamic>?) ?? {};
-    final hasBookings = ((bookings['active'] as num?) ?? 0) > 0;
+    final hasBookings = parseInt(bookings['active']) > 0;
 
     // Discovery tier — always visible, useful when the customer has no booking yet.
     final tiles = <Widget>[
-      _buildActionTile(Icons.style_rounded, 'Discover\nHomes', AppTheme.pink, () => context.push('/swipe')),
-      _buildActionTile(Icons.grid_view_rounded, 'Verified\nPlots', AppTheme.successColor, () => context.push('/plots')),
-      _buildActionTile(Icons.apartment, 'Browse\nTownships', AppTheme.infoColor, () => context.push('/colonies')),
-      _buildActionTile(Icons.directions_car_rounded, 'Free Car\nSite Visit', AppTheme.accentColor, () => context.push('/book-site-visit')),
-      _buildActionTile(Icons.local_offer_rounded, 'Festive\nOffers', AppTheme.warningColor, () => context.push('/offers')),
-      _buildActionTile(Icons.gavel_rounded, 'Live Plot\nAuctions', Colors.orange, () => context.push('/property-auctions')),
-      _buildActionTile(Icons.psychology_outlined, 'AI\nAssistant', AppTheme.accentColor, () => context.push('/ai-chatbot')),
-      _buildActionTile(Icons.recommend_outlined, 'For You', AppTheme.goldColor, () => context.push('/user/ai-suggestions')),
-      _buildActionTile(Icons.sms_rounded, 'Quick\nSend', Colors.teal, () => context.push('/quick-send')),
+      _buildActionTile(
+        Icons.style_rounded,
+        'Discover\nHomes',
+        AppTheme.pink,
+        () => context.push('/swipe'),
+      ),
+      _buildActionTile(
+        Icons.grid_view_rounded,
+        'Verified\nPlots',
+        AppTheme.successColor,
+        () => context.push('/plots'),
+      ),
+      _buildActionTile(
+        Icons.apartment,
+        'Browse\nTownships',
+        AppTheme.infoColor,
+        () => context.push('/colonies'),
+      ),
+      _buildActionTile(
+        Icons.directions_car_rounded,
+        'Free Car\nSite Visit',
+        AppTheme.accentColor,
+        () => context.push('/book-site-visit'),
+      ),
+      _buildActionTile(
+        Icons.local_offer_rounded,
+        'Festive\nOffers',
+        AppTheme.warningColor,
+        () => context.push('/offers'),
+      ),
+      _buildActionTile(
+        Icons.gavel_rounded,
+        'Live Plot\nAuctions',
+        Colors.orange,
+        () => context.push('/property-auctions'),
+      ),
+      _buildActionTile(
+        Icons.psychology_outlined,
+        'AI\nAssistant',
+        AppTheme.accentColor,
+        () => context.push('/ai-chatbot'),
+      ),
+      _buildActionTile(
+        Icons.recommend_outlined,
+        'For You',
+        AppTheme.goldColor,
+        () => context.push('/user/ai-suggestions'),
+      ),
+      _buildActionTile(
+        Icons.sms_rounded,
+        'Quick\nSend',
+        Colors.teal,
+        () => context.push('/quick-send'),
+      ),
     ];
 
     // Owning tier — only meaningful once the customer has an active booking.
     if (hasBookings) {
       tiles.addAll([
-        _buildActionTile(Icons.book_outlined, 'My\nBookings', AppTheme.primaryColor, () => context.push('/customer-bookings')),
-        _buildActionTile(Icons.payment, 'Pay\nEMI', AppTheme.warningColor, () => context.push('/emi-schedule')),
-        _buildActionTile(Icons.menu_book_rounded, 'Digital\nPassbook', AppTheme.goldColor, () => context.push('/customer-passbook')),
-        _buildActionTile(Icons.timeline_rounded, 'Milestone\nJourney', AppTheme.accentColor, () => context.push('/customer-bookings')),
-        _buildActionTile(Icons.event_available_rounded, 'Registry\nAppointment', AppTheme.secondaryColor, () => context.push('/registry-appointments')),
-        _buildActionTile(Icons.how_to_reg, 'SRO Registry\nDesk', Colors.teal, () => context.push('/registry-desk')),
-        _buildActionTile(Icons.videocam_outlined, 'Site\nTimelapse', Colors.deepPurple, () => context.push('/colony-timelapse')),
-        _buildActionTile(Icons.verified_outlined, 'Digital\nAllotment', AppTheme.successColor, () => context.push('/allotment-acceptance')),
-        _buildActionTile(Icons.receipt_long_rounded, 'Maintenance\nDues', AppTheme.secondaryColor, () => context.push('/maintenance-dues')),
-        _buildActionTile(Icons.support_agent_rounded, 'Resident\nHelpdesk', Colors.red, () => context.push('/township-grievances')),
-        _buildActionTile(Icons.swap_horiz_rounded, 'Plot\nTransfer', Colors.teal, () => context.push('/plot-transfers')),
-        _buildActionTile(Icons.wb_sunny_outlined, 'Solar\nSubsidy', Colors.orange, () => context.push('/solar-subsidy')),
-        _buildActionTile(Icons.savings_rounded, 'Loan\nClose 5%', AppTheme.primaryColor, () => context.push('/loan-foreclosure')),
-        _buildActionTile(Icons.public_rounded, 'NRI Global\nDesk', Colors.indigo, () => context.push('/nri-desk')),
-        _buildActionTile(Icons.tune_outlined, 'Alert\nPreferences', Colors.pink, () => context.push('/notification-preferences')),
+        _buildActionTile(
+          Icons.book_outlined,
+          'My\nBookings',
+          AppTheme.primaryColor,
+          () => context.push('/customer-bookings'),
+        ),
+        _buildActionTile(
+          Icons.payment,
+          'Pay\nEMI',
+          AppTheme.warningColor,
+          () => context.push('/emi-schedule'),
+        ),
+        _buildActionTile(
+          Icons.menu_book_rounded,
+          'Digital\nPassbook',
+          AppTheme.goldColor,
+          () => context.push('/customer-passbook'),
+        ),
+        _buildActionTile(
+          Icons.timeline_rounded,
+          'Milestone\nJourney',
+          AppTheme.accentColor,
+          () => context.push('/customer-bookings'),
+        ),
+        _buildActionTile(
+          Icons.event_available_rounded,
+          'Registry\nAppointment',
+          AppTheme.secondaryColor,
+          () => context.push('/registry-appointments'),
+        ),
+        _buildActionTile(
+          Icons.how_to_reg,
+          'SRO Registry\nDesk',
+          Colors.teal,
+          () => context.push('/registry-desk'),
+        ),
+        _buildActionTile(
+          Icons.videocam_outlined,
+          'Site\nTimelapse',
+          Colors.deepPurple,
+          () => context.push('/colony-timelapse'),
+        ),
+        _buildActionTile(
+          Icons.verified_outlined,
+          'Digital\nAllotment',
+          AppTheme.successColor,
+          () => context.push('/allotment-acceptance'),
+        ),
+        _buildActionTile(
+          Icons.receipt_long_rounded,
+          'Maintenance\nDues',
+          AppTheme.secondaryColor,
+          () => context.push('/maintenance-dues'),
+        ),
+        _buildActionTile(
+          Icons.support_agent_rounded,
+          'Resident\nHelpdesk',
+          Colors.red,
+          () => context.push('/township-grievances'),
+        ),
+        _buildActionTile(
+          Icons.swap_horiz_rounded,
+          'Plot\nTransfer',
+          Colors.teal,
+          () => context.push('/plot-transfers'),
+        ),
+        _buildActionTile(
+          Icons.wb_sunny_outlined,
+          'Solar\nSubsidy',
+          Colors.orange,
+          () => context.push('/solar-subsidy'),
+        ),
+        _buildActionTile(
+          Icons.savings_rounded,
+          'Loan\nClose 5%',
+          AppTheme.primaryColor,
+          () => context.push('/loan-foreclosure'),
+        ),
+        _buildActionTile(
+          Icons.public_rounded,
+          'NRI Global\nDesk',
+          Colors.indigo,
+          () => context.push('/nri-desk'),
+        ),
+        _buildActionTile(
+          Icons.tune_outlined,
+          'Alert\nPreferences',
+          Colors.pink,
+          () => context.push('/notification-preferences'),
+        ),
       ]);
     }
 
@@ -379,7 +521,11 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
         children: [
           const Text(
             'Quick Actions',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimaryLight),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textPrimaryLight,
+            ),
           ),
           const SizedBox(height: 16),
           GridView.count(
@@ -396,7 +542,12 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
     );
   }
 
-  Widget _buildActionTile(IconData icon, String label, Color color, VoidCallback onTap) {
+  Widget _buildActionTile(
+    IconData icon,
+    String label,
+    Color color,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Column(
@@ -406,14 +557,22 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
             height: 52,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [color.withValues(alpha: 0.15), color.withValues(alpha: 0.05)],
+                colors: [
+                  color.withValues(alpha: 0.15),
+                  color.withValues(alpha: 0.05),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
               boxShadow: [
-                BoxShadow(color: color.withValues(alpha: 0.12), blurRadius: 8, spreadRadius: 0, offset: const Offset(0, 3)),
+                BoxShadow(
+                  color: color.withValues(alpha: 0.12),
+                  blurRadius: 8,
+                  spreadRadius: 0,
+                  offset: const Offset(0, 3),
+                ),
               ],
             ),
             child: Icon(icon, color: color, size: 24),
@@ -439,7 +598,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   Widget _buildRecentBookings() {
     final data = _dashboardData ?? {};
     final bookings = (data['bookings'] as Map<String, dynamic>?) ?? {};
-    final isActive = ((bookings['active'] as num?) ?? 0) > 0;
+    final isActive = parseInt(bookings['active']) > 0;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -451,16 +610,28 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
             children: [
               const Text(
                 'Your Bookings',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimaryLight),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimaryLight,
+                ),
               ),
               TextButton(
                 onPressed: () => context.push('/customer-bookings'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppTheme.primaryColor,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-                child: const Text('View All', style: TextStyle(fontWeight: FontWeight.w600)),
+                child: const Text(
+                  'View All',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -478,12 +649,20 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                         color: AppTheme.goldColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Icon(Icons.home_outlined, size: 32, color: AppTheme.goldColor),
+                      child: const Icon(
+                        Icons.home_outlined,
+                        size: 32,
+                        color: AppTheme.goldColor,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     const Text(
                       'No active bookings yet',
-                      style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: AppTheme.textSecondaryLight,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -495,12 +674,20 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                     ElevatedButton.icon(
                       onPressed: () => context.push('/colonies'),
                       icon: const Icon(Icons.search, size: 18),
-                      label: const Text('Browse Colonies', style: TextStyle(fontWeight: FontWeight.w600)),
+                      label: const Text(
+                        'Browse Colonies',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryColor,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                   ],
@@ -526,10 +713,19 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                 gradient: AppTheme.goldGradient,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
-                  BoxShadow(color: AppTheme.accentColor.withValues(alpha: 0.3), blurRadius: 12, spreadRadius: 0, offset: const Offset(0, 4)),
+                  BoxShadow(
+                    color: AppTheme.accentColor.withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    spreadRadius: 0,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
               ),
-              child: const Icon(Icons.support_agent, color: AppTheme.textPrimaryLight, size: 26),
+              child: const Icon(
+                Icons.support_agent,
+                color: AppTheme.textPrimaryLight,
+                size: 26,
+              ),
             ),
             const SizedBox(width: 16),
             const Expanded(
@@ -538,21 +734,38 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                 children: [
                   Text(
                     'Need Help?',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimaryLight),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimaryLight,
+                    ),
                   ),
                   SizedBox(height: 4),
                   Text(
                     'Our team is here to assist you',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondaryLight),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.textSecondaryLight,
+                    ),
                   ),
                 ],
               ),
             ),
             Row(
               children: [
-                _supportButton(Icons.phone, 'Call Us', () => _launchUrl('tel:+91${AppConstants.supportPhone}')),
+                _supportButton(
+                  Icons.phone,
+                  'Call Us',
+                  () => _launchUrl('tel:+91${AppConstants.supportPhone}'),
+                ),
                 const SizedBox(width: 10),
-                _supportButton(Icons.chat, 'WhatsApp', () => _launchUrl('https://wa.me/91${AppConstants.supportPhone}?text=Hi, I need help')),
+                _supportButton(
+                  Icons.chat,
+                  'WhatsApp',
+                  () => _launchUrl(
+                    'https://wa.me/91${AppConstants.supportPhone}?text=Hi, I need help',
+                  ),
+                ),
               ],
             ),
           ],
@@ -565,10 +778,20 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
     return OutlinedButton.icon(
       onPressed: onTap,
       icon: Icon(icon, size: 16, color: AppTheme.primaryColor),
-      label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+      label: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: AppTheme.primaryColor,
+        ),
+      ),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppTheme.primaryColor,
-        side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.4), width: 1),
+        side: BorderSide(
+          color: AppTheme.primaryColor.withValues(alpha: 0.4),
+          width: 1,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.03),

@@ -77,7 +77,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
         context,
         ok
             ? 'Inquiry sent! The seller will get in touch with you soon.'
-            : ((res['error'] ?? 'Could not send inquiry') as String),
+            : (res['error']?.toString() ?? 'Could not send inquiry'),
       );
       if (ok && mounted) context.pop();
     } catch (e) {

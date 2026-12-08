@@ -342,26 +342,32 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'APS AI Assistant',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B194C),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'APS AI Assistant',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0B194C),
+                        ),
                       ),
-                    ),
-                    Text(
-                      'Multi-provider AI with RAG',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.normal,
-                        color: Color(0xFF64748B),
+                      Text(
+                        'Multi-provider AI with RAG',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.normal,
+                          color: Color(0xFF64748B),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -419,7 +425,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Provider: ${_selectedProvider.toUpperCase()} ${_isLoading ? 'â¢ Thinking...' : 'â¢ Ready'}',
+                  'Provider: ${_selectedProvider.toUpperCase()} ${_isLoading ? '\u2022 Thinking...' : '\u2022 Ready'}',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,

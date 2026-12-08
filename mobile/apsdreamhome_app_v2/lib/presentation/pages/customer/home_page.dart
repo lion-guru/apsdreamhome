@@ -16,6 +16,7 @@ import '../../widgets/app_widgets.dart';
 import '../../widgets/support/support_fab.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/shimmer_skeletons.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Global plots provider — fetches all plots across colonies via colony-scoped endpoints
 final allPlotsProvider = FutureProvider<List<Map<String, dynamic>>>((
@@ -714,7 +715,7 @@ class _HomePageState extends ConsumerState<HomePage>
     final colony = (rec['colony_name'] ?? rec['city'] ?? '').toString();
     final price = rec['total_price'] ?? rec['price'];
     final reason = (rec['reason'] ?? '').toString();
-    final confidence = (rec['confidence'] as num? ?? 0) * 100;
+    final confidence = parseNum(rec['confidence']) * 100;
 
     return Container(
       width: 180,

@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 final _registryProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, bookingId) async {
   final api = ApiService();
@@ -38,8 +39,8 @@ class RegistryTimelinePage extends ConsumerWidget {
     final booking = (data['booking'] as Map<String, dynamic>?) ?? {};
     final stages = (data['stages'] as List<dynamic>?) ?? [];
     final canDownload = data['can_download_certificate'] == true || data['can_download'] == true;
-    final progress = (data['progress_pct'] as num?)?.toDouble() ?? 0;
-    final completed = (data['completed_count'] as num?)?.toInt() ?? 0;
+    final progress = parseDouble(data['progress_pct']);
+    final completed = parseInt(data['completed_count']);
     final plotNo = booking['plot_number']?.toString() ?? '-';
     final colony = booking['colony_name']?.toString() ?? '-';
     final bookingNo = booking['booking_number']?.toString() ?? '#$bookingId';

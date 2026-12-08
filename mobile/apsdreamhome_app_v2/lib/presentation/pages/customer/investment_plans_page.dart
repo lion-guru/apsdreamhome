@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class InvestmentPlansPage extends StatefulWidget {
   const InvestmentPlansPage({super.key});
@@ -92,13 +93,13 @@ class _InvestmentPlansPageState extends State<InvestmentPlansPage> {
   }
 
   Widget _buildPlanCard(BuildContext context, Map<String, dynamic> plan) {
-    final int id = (plan['id'] as num?)?.toInt() ?? 0;
+    final int id = parseInt(plan['id']);
     final String name = plan['plan_name']?.toString() ?? 'Investment Plan';
     final String description = plan['description']?.toString() ?? '';
-    final double minAmount = (plan['min_amount'] as num?)?.toDouble() ?? 0;
+    final double minAmount = parseDouble(plan['min_amount']);
     final double expectedReturn =
-        (plan['expected_return_pct'] as num?)?.toDouble() ?? 0;
-    final int tenure = (plan['tenure_months'] as num?)?.toInt() ?? 0;
+        parseDouble(plan['expected_return_pct']);
+    final int tenure = parseInt(plan['tenure_months']);
     final String category =
         (plan['plan_category']?.toString() ?? 'general').toLowerCase();
     final String riskLevel =

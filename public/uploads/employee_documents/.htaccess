@@ -1,0 +1,5 @@
+# Private employee documents (legacy location). New uploads store under
+# storage/app/employee_documents and are served only via the
+# authenticated self-service download action. Block direct static access.
+Require all denied
+Deny from all

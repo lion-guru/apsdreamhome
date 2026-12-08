@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -42,8 +42,23 @@ void main() async {
     originalOnError?.call(details);
   };
   // Never hide any error widget behind a shrink - it made a whole class of
-  // push failures invisible. Debug builds keep the full error surface.
+  // push failures invisible. Debug/profile builds keep the full error
+  // surface; release builds show a friendly message instead of raw
+  // exception text to end users.
   ErrorWidget.builder = (FlutterErrorDetails details) {
+    if (kReleaseMode) {
+      return const Material(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Something went wrong.\nPlease restart the app.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
     return ErrorWidget(details.exception);
   };
 

@@ -40,7 +40,7 @@ AI agents **can**:
 - Draft documents, policies, and code
 - Run verification gates (lint, PHPStan, integrity, schema)
 - Monitor error logs and document crash signatures
-- Manage the autonomous task backlog (A01-A30 done)
+- Manage the autonomous task backlog (`docs/ai-team/BACKLOG.md` is the only intake; completed task IDs are listed in `docs/ai-team/AUTONOMOUS_LOG.md`)
 
 ---
 

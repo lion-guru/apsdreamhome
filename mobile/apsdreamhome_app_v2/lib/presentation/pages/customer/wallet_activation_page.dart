@@ -6,6 +6,7 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 final _inr = NumberFormat('#,##,###');
 
@@ -96,7 +97,7 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
   }
 
   Future<void> _purchase(Map<String, dynamic> pkg) async {
-    final packageId = (pkg['id'] as num?)?.toInt() ?? 0;
+    final packageId = parseInt(pkg['id']);
     if (packageId <= 0 || _purchasingId) return;
     setState(() {
       _purchasingId = true;
@@ -109,12 +110,12 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
       if (res['success'] != true) {
         throw Exception(res['message']?.toString() ?? 'Failed to start payment');
       }
-      final purchaseId = (res['purchase_id'] as num?)?.toInt() ?? 0;
+      final purchaseId = parseInt(res['purchase_id']);
       final orderId = res['order_id']?.toString() ??
           res['payment_ref']?.toString() ??
           '';
       final keyId = res['key_id']?.toString() ?? '';
-      final amount = (res['amount'] as num?)?.toDouble() ?? 0;
+      final amount = parseDouble(res['amount']);
       if (purchaseId <= 0 || orderId.isEmpty || keyId.isEmpty) {
         throw Exception('Payment order incomplete. Please try again.');
       }
@@ -350,14 +351,14 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
   }
 
   Widget _buildPackageCard(Map<String, dynamic> pkg) {
-    final id = (pkg['id'] as num?)?.toInt() ?? 0;
+    final id = parseInt(pkg['id']);
     final name = pkg['name']?.toString() ?? 'Package';
     final slug = pkg['slug']?.toString() ?? '';
     final desc = pkg['description']?.toString() ?? '';
-    final price = (pkg['price'] as num?)?.toDouble() ?? 0;
-    final reward = (pkg['referral_reward'] as num?)?.toDouble() ?? 0;
-    final pctL1 = (pkg['referral_pct_l1'] as num?)?.toDouble() ?? 0;
-    final pctL2 = (pkg['referral_pct_l2'] as num?)?.toDouble() ?? 0;
+    final price = parseDouble(pkg['price']);
+    final reward = parseDouble(pkg['referral_reward']);
+    final pctL1 = parseDouble(pkg['referral_pct_l1']);
+    final pctL2 = parseDouble(pkg['referral_pct_l2']);
     String fmtPct(double v) =>
         v.toStringAsFixed(v.truncateToDouble() == v ? 0 : 2);
     final features = Map<String, dynamic>.from(pkg['features'] as Map? ?? {});

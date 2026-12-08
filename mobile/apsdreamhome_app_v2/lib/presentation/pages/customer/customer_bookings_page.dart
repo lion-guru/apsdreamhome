@@ -19,7 +19,7 @@ final customerBookingsProvider = FutureProvider<List<dynamic>>((ref) async {
     return [];
   } catch (e) {
     AppLogger.error('Error fetching customer bookings', e);
-    return [];
+    rethrow;
   }
 });
 

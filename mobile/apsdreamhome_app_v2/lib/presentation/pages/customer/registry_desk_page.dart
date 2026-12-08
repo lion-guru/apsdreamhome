@@ -283,15 +283,22 @@ class _RegistryDeskPageState extends ConsumerState<RegistryDeskPage> {
                       ),
                       const Divider(color: Colors.white24, height: 24),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Stamp Duty Rate', style: TextStyle(color: Colors.white60, fontSize: 11)),
-                              Text(data['stamp_duty_rate']?.toString() ?? '7% Male, 6% Female', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 12)),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Stamp Duty Rate', style: TextStyle(color: Colors.white60, fontSize: 11)),
+                                Text(
+                                  data['stamp_duty_rate']?.toString() ?? '7% Male, 6% Female',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700, fontSize: 12),
+                                ),
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: 12),
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFFD4AF37),

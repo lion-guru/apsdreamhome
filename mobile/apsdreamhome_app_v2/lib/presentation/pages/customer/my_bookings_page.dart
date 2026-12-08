@@ -20,7 +20,9 @@ final myBookingsProvider = FutureProvider<List<dynamic>>((ref) async {
     }
     return [];
   } catch (e) {
-    return [];
+    // Surface failures in the error state instead of pretending the
+    // customer simply has no bookings.
+    rethrow;
   }
 });
 
@@ -126,9 +128,13 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage>
         return status == 'confirmed' ||
             status == 'pending' ||
             status == 'token_paid' ||
-            status == 'emi_active';
+            status == 'emi_active' ||
+            status == 'agreement_signed' ||
+            status == 'partially_paid';
       } else if (filter == 'completed') {
-        return status == 'completed' || status == 'registration_done';
+        return status == 'completed' ||
+            status == 'registration_done' ||
+            status == 'fully_paid';
       }
       return true;
     }).toList();

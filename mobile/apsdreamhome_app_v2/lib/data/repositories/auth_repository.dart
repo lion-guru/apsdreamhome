@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../core/errors/failures.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/database_helper.dart';
 import '../../core/utils/logger.dart';
@@ -23,7 +24,9 @@ class AuthRepository {
 
       AppLogger.info('[AuthRepo] Response success: ${response['success']}');
       if (response['success'] != true) {
-        throw Exception(response['message'] ?? 'Login failed');
+        throw Exception(response['message']?.toString() ??
+            response['error']?.toString() ??
+            'Login failed. Please try again.');
       }
 
       final userData = response['data']['user'] as Map<String, dynamic>;
@@ -62,7 +65,22 @@ class AuthRepository {
       return user;
     } catch (e, stackTrace) {
       AppLogger.error('[AuthRepo] LOGIN FAILED', e, stackTrace);
-      throw Exception('Login failed: $e');
+      // Surface the server's message cleanly — previously this wrapped
+      // every failure as 'Login failed: Login failed' (raw exception
+      // text in the snackbar, no hint whether it was credentials,
+      // lockout, or network).
+      if (e is Failure) {
+        final msg = e.message.trim();
+        throw Exception(msg.isEmpty ? 'Login failed. Please try again.' : msg);
+      }
+      if (e is Exception) {
+        var msg = e.toString().replaceFirst('Exception: ', '').trim();
+        if (msg.startsWith('Login failed:')) {
+          msg = msg.substring('Login failed:'.length).trim();
+        }
+        throw Exception(msg.isEmpty ? 'Login failed. Please try again.' : msg);
+      }
+      rethrow;
     }
   }
 

@@ -5,6 +5,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Township Operations & Utilities — the mobile surface for the utility desks
 /// that previously existed only on the web ERP (STP, water, power, security,
@@ -156,9 +157,9 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
     }
 
     final totalRecords =
-        _desks.fold<int>(0, (sum, d) => sum + ((d['record_count'] ?? 0) as num).toInt());
+        _desks.fold<int>(0, (sum, d) => sum + parseInt(d['record_count']));
     final liveDesks =
-        _desks.where((d) => ((d['record_count'] ?? 0) as num) > 0).length;
+        _desks.where((d) => parseInt(d['record_count']) > 0).length;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -221,7 +222,7 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
   }
 
   Widget _deskCard(Map<String, dynamic> desk) {
-    final count = ((desk['record_count'] ?? 0) as num).toInt();
+    final count = parseInt(desk['record_count']);
     final headline = (desk['latest_headline'] ?? '').toString();
     final label = (desk['label'] ?? 'Utility').toString();
     final unit = (desk['unit'] ?? '').toString();

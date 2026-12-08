@@ -79,17 +79,27 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
       });
       final resData = response;
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _isEditing = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text((resData['message'] ?? 'Bank details saved successfully!').toString()),
-            backgroundColor: AppTheme.successColor,
-          ),
-        );
-        _fetchBankDetails();
+        if (resData['success'] == true) {
+          setState(() {
+            _isLoading = false;
+            _isEditing = false;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text((resData['message'] ?? 'Bank details saved successfully!').toString()),
+              backgroundColor: AppTheme.successColor,
+            ),
+          );
+          _fetchBankDetails();
+        } else {
+          setState(() => _isLoading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text((resData['error'] ?? resData['message'] ?? 'Bank details were rejected by the server').toString()),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -116,6 +126,7 @@ class _UserBankDetailsPageState extends ConsumerState<UserBankDetailsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: MeshGradientBackground(
+        colors: const [Color(0xFF0B194C), Color(0xFF1B2A6B), Color(0xFF2A1A5E), Color(0xFF0B194C)],
         child: SafeArea(
           child: _isLoading && _bankDetails == null
               ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))

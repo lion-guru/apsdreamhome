@@ -136,7 +136,7 @@ $document = $document ?? [];
         <div class="card-body">
             <div class="d-flex gap-3">
                 <?php if (!empty($document['file_path'])): ?>
-                    <a href="<?= BASE_URL . '/' . $document['file_path'] ?>" target="_blank" class="btn btn-primary">
+                    <a href="<?= BASE_URL ?>/employee/self-service/documents/<?= $document['id'] ?>/download" target="_blank" class="btn btn-primary">
                         <i class="fas fa-external-link-alt me-1"></i> Open in New Tab
                     </a>
                     <a href="<?= BASE_URL ?>/employee/self-service/documents/<?= $document['id'] ?>/download" class="btn btn-info">
@@ -155,14 +155,19 @@ $document = $document ?? [];
             <h5 class="mb-0 fw-semibold"><i class="fas fa-history me-2"></i>Verification History</h5>
         </div>
         <div class="card-body">
-            <?php 
-            $verificationHistory = $db->fetchAll("
-                SELECT dv.*, u.name as verifier_name 
-                FROM document_verification_log dv
-                LEFT JOIN users u ON dv.verified_by = u.id
-                WHERE dv.document_id = ? AND dv.tenant_id = ?
-                ORDER BY dv.verified_at DESC
-            ", [$document['id'], $tenantId ?? 1]);
+            <?php
+            // Verification log is keyed to vault document ids — only
+            // query it for vault docs (controller passes [] otherwise,
+            // and same-id collisions across tables would show wrong rows).
+            if ($isVaultDoc ?? true) {
+                $verificationHistory = $db->fetchAll("
+                    SELECT dv.*, u.name as verifier_name
+                    FROM document_verification_log dv
+                    LEFT JOIN users u ON dv.verified_by = u.id
+                    WHERE dv.document_id = ? AND dv.tenant_id = ?
+                    ORDER BY dv.verified_at DESC
+                ", [$document['id'], $tenantId ?? 1]);
+            }
             
             if (empty($verificationHistory)): ?>
             <div class="text-center py-4 text-muted">No verification history</div>

@@ -401,6 +401,25 @@ class ApiService {
     return {'success': true, 'bytes': response.data, 'filename': 'document_$id'};
   }
 
+  /// Authenticated download of the signed allotment letter PDF
+  /// (owner-scoped server-side). Returns bytes + filename.
+  Future<Map<String, dynamic>> downloadAllotmentLetter(int allotmentId) async {
+    var path = '${AppConstants.apiVersion}/allotments/$allotmentId/download';
+    if (path.startsWith('/')) path = path.substring(1);
+    if (path.startsWith('api/v2/mobile/')) {
+      path = path.substring('api/v2/mobile/'.length);
+    }
+    final response = await _dio.get(
+      path,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return {
+      'success': true,
+      'bytes': response.data,
+      'filename': 'Allotment-Letter-$allotmentId.pdf',
+    };
+  }
+
   Future<Map<String, dynamic>> getProfile() async {
     return get(AppConstants.profileEndpoint);
   }

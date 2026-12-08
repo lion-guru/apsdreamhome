@@ -327,7 +327,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final displayName = _apiName.isNotEmpty ? _apiName : (user?.name ?? 'User');
     final displayEmail = _apiEmail.isNotEmpty ? _apiEmail : (user?.email ?? '');
     final displayPhone = _apiPhone.isNotEmpty ? _apiPhone : (user?.phone ?? '');
-    final displayRank = _apiRank.isNotEmpty ? _apiRank : (user?.rank ?? '');
+    final rawRank = _apiRank.isNotEmpty ? _apiRank : (user?.rank ?? '');
+    // Pure customers have no MLM rank — the backend default ('Associate'
+    // from mlm_profiles) mislabels them. Show their actual role instead.
+    final displayRank = (user?.isCustomer ?? false) ? 'Customer' : rawRank;
     final displayAvatar = _apiAvatar.isNotEmpty ? _apiAvatar : (user?.avatar);
     final displayReferral = _apiReferralCode.isNotEmpty
         ? _apiReferralCode

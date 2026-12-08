@@ -844,7 +844,9 @@ isDisclaimer ||
       GoRoute(
         path: '/customer-journey/:bookingId',
         builder: (context, state) {
-          final bookingId = int.tryParse(state.pathParameters['bookingId'] ?? '') ?? 1;
+          // Invalid id must NOT fall back to booking 1 (another customer's
+          // journey) — 0 makes the provider surface an honest error.
+          final bookingId = int.tryParse(state.pathParameters['bookingId'] ?? '') ?? 0;
           return CustomerJourneyPage(bookingId: bookingId);
         },
       ),
@@ -963,18 +965,18 @@ isDisclaimer ||
           return CustomTransitionPage<void>(
             child: PropertyDetailPage(
               propertyId: state.pathParameters['propertyId']!,
-              title: extra?['title'] as String? ?? '',
-              price: (extra?['price'] as num?)?.toDouble() ?? 0,
-              location: extra?['location'] as String? ?? '',
-              area: (extra?['area'] as num?)?.toDouble() ?? 0,
-              type: extra?['type'] as String? ?? '',
-              description: extra?['description'] as String? ?? '',
-              image: extra?['image'] as String? ?? '',
-              images:
-                  (extra?['images'] as List<dynamic>?)
-                      ?.map((e) => e.toString())
-                      .toList() ??
-                  [],
+              // extra may come from FCM data (all values are Strings) —
+              // never force-cast, parse leniently.
+              title: extra?['title']?.toString() ?? '',
+              price: double.tryParse('${extra?['price'] ?? ''}') ?? 0,
+              location: extra?['location']?.toString() ?? '',
+              area: double.tryParse('${extra?['area'] ?? ''}') ?? 0,
+              type: extra?['type']?.toString() ?? '',
+              description: extra?['description']?.toString() ?? '',
+              image: extra?['image']?.toString() ?? '',
+              images: extra?['images'] is List
+                  ? (extra!['images'] as List).map((e) => e.toString()).toList()
+                  : [],
             ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
@@ -1879,47 +1881,6 @@ isDisclaimer ||
           leadId: state.uri.queryParameters['leadId'] != null
               ? int.tryParse(state.uri.queryParameters['leadId']!)
               : null,
-        ),
-      ),
-
-      // ─── Web Parity & Township Ops Customer Routes ───
-      GoRoute(
-        path: '/customer-journey/:bookingId',
-        builder: (context, state) {
-          final id = int.tryParse(state.pathParameters['bookingId'] ?? '1') ?? 1;
-          return CustomerJourneyPage(bookingId: id);
-        },
-      ),
-      GoRoute(
-        path: '/colony-timelapse',
-        builder: (context, state) => const ColonyTimelapsePage(),
-      ),
-      GoRoute(
-        path: '/allotment-acceptance',
-        builder: (context, state) => const AllotmentAcceptancePage(),
-      ),
-      GoRoute(
-        path: '/notification-preferences',
-        builder: (context, state) => const NotificationPreferencesPage(),
-      ),
-      GoRoute(
-        path: '/township-operations/:type',
-        builder: (context, state) => TownshipUtilityDetailPage(
-          type: state.pathParameters['type'] ?? '',
-        ),
-      ),
-      GoRoute(
-        path: '/solar-subsidy',
-        builder: (context, state) => const SolarSubsidyPage(),
-      ),
-      GoRoute(
-        path: '/registry-appointments',
-        builder: (context, state) => const RegistryAppointmentsPage(),
-      ),
-      GoRoute(
-        path: '/registry-appointment-slip/:id',
-        builder: (context, state) => RegistryAppointmentSlipPage(
-          appointmentId: state.pathParameters['id'] ?? '',
         ),
       ),
 

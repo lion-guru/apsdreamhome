@@ -90,11 +90,20 @@ class _PayoutRequestDialogState extends ConsumerState<PayoutRequestDialog> {
       final result = await ref
           .read(mlmProvider.notifier)
           .requestPayout(amount, _remarksController.text);
-      if (mounted) {
+      if (!mounted) return;
+      if (result['success'] == true) {
         Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text((result['message'] as String?) ?? 'Request submitted!')),
-          );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text((result['message']?.toString()) ?? 'Request submitted!')),
+        );
+      } else {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text((result['error'] ?? result['message'] ?? 'Payout request was rejected by the server')
+                  .toString())),
+        );
       }
     } catch (e) {
       if (mounted) {

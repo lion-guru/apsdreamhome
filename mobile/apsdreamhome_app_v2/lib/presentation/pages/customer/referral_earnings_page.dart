@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 final _inr = NumberFormat('#,##,###');
 
@@ -299,14 +300,14 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
       {
         'label': 'Total Earned',
         'value':
-            '₹${_inr.format((_summary['total_earned'] as num?)?.toDouble() ?? 0)}',
+            '₹${_inr.format(parseDouble(_summary['total_earned']))}',
         'icon': Icons.savings_rounded,
         'color': Colors.blue,
       },
       {
         'label': 'This Month',
         'value':
-            '₹${_inr.format((_summary['this_month'] as num?)?.toDouble() ?? 0)}',
+            '₹${_inr.format(parseDouble(_summary['this_month']))}',
         'icon': Icons.calendar_month_rounded,
         'color': Colors.purple,
       },
@@ -406,9 +407,9 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
               ..._byType.map((t) {
                 final type = t['type']?.toString() ?? '';
                 final label = t['label']?.toString() ?? type;
-                final count = (t['count'] as num?)?.toInt() ?? 0;
+                final count = parseInt(t['count']);
                 final amount =
-                    (t['amount'] as num?)?.toDouble() ?? 0;
+                    parseDouble(t['amount']);
                 final color = _typeColor(type);
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 7),
@@ -493,7 +494,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
               ..._recent.take(5).map((r) {
                 final type = r['type']?.toString() ?? 'referral';
                 final amount =
-                    (r['amount'] as num?)?.toDouble() ?? 0;
+                    parseDouble(r['amount']);
                 final status = r['status']?.toString() ?? 'pending';
                 final paid = status == 'paid';
                 return Padding(
@@ -562,7 +563,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
       );
 
   Widget _buildLeaderboard() {
-    final myRank = (_myRank['rank'] as num?)?.toInt() ?? 0;
+    final myRank = parseInt(_myRank['rank']);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -621,7 +622,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
             )
           else
             ..._leaderboard.take(5).map((e) {
-              final rank = (e['rank'] as num?)?.toInt() ?? 0;
+              final rank = parseInt(e['rank']);
               final medal = rank == 1
                   ? '🥇'
                   : (rank == 2
@@ -645,7 +646,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
                       ),
                     ),
                     Text(
-                      '₹${_inr.format((e['total_earned'] as num?)?.toDouble() ?? 0)}',
+                      '₹${_inr.format(parseDouble(e['total_earned']))}',
                       style: const TextStyle(
                           fontWeight: FontWeight.w700, fontSize: 13),
                     ),

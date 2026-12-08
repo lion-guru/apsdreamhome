@@ -53,7 +53,10 @@ class MobileAuthApiController extends BaseController
         if ($result['success']) {
             return $this->jsonSuccess($result['data'] ?? $result, $result['message'] ?? 'Login successful');
         } else {
-            return $this->jsonError($result['error'] ?? 'Login failed', 401);
+            // ApiAuthService reports failures under 'message' (lockout /
+            // invalid credentials / internal error) — surface it instead
+            // of a generic 'Login failed' the app cannot explain.
+            return $this->jsonError($result['message'] ?? $result['error'] ?? 'Login failed. Please check your credentials.', 401);
         }
     }
 
