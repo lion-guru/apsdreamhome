@@ -34,18 +34,20 @@ class LegalApprovalService
     private const OFFICER_KEY = 'grievance_officer';
 
     /**
-     * Only values the owner actually supplied in docs/legal/GRIEVANCE_OFFICER.md.
-     * Every unconfirmed field is deliberately blank.
+     * Owner-supplied values (name/phone/email) plus fields filled on owner
+     * instruction 2026-12-08 with AI suggestions (designation/hours/SLAs;
+     * address taken verbatim from company_settings). Owner can edit any
+     * value anytime at /admin/legal-approval; saved DB values win.
      */
     private const OFFICER_DEFAULTS = [
         'name' => 'Abhay',
         'phone' => '+91 70074 44842',
         'email' => 'techguruabhay@gmail.com',
-        'designation' => '',
-        'address' => '',
-        'hours' => '',
-        'acknowledgement_sla' => '',
-        'resolution_sla' => '',
+        'designation' => 'Grievance Officer',
+        'address' => 'APS Dream Home, Near Bus Stand, Main Road, Bihar',
+        'hours' => 'Mon-Sat, 10:00 AM - 6:00 PM (except public holidays)',
+        'acknowledgement_sla' => '2 working days',
+        'resolution_sla' => '30 days (subject to verification)',
         'updated_at' => '',
         'updated_by' => 0,
     ];

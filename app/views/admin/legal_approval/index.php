@@ -194,11 +194,11 @@ $badge = static function (string $status) use ($esc): string {
                         'name' => 'Name',
                         'phone' => 'Phone',
                         'email' => 'Email',
-                        'designation' => 'Designation [owner to confirm]',
-                        'address' => 'Postal address [owner to confirm]',
-                        'hours' => 'Working hours [owner to confirm]',
-                        'acknowledgement_sla' => 'Acknowledgement SLA [owner / legal to confirm]',
-                        'resolution_sla' => 'Resolution SLA [owner / legal to confirm]',
+                        'designation' => 'Designation',
+                        'address' => 'Postal address',
+                        'hours' => 'Working hours',
+                        'acknowledgement_sla' => 'Acknowledgement SLA',
+                        'resolution_sla' => 'Resolution SLA',
                     ];
                     ?>
                     <form method="POST" action="<?= $base ?>/admin/legal-approval/grievance-officer">

@@ -1,25 +1,26 @@
 # Grievance Officer — details supplied by owner
 
-**Interim entry, supplied by the owner on 2026-12-01.** Not yet published on the public website, not legally reviewed. Placeholders that were not supplied remain marked.
+**Interim entry, supplied by the owner on 2026-12-01; remaining fields filled on owner instruction 2026-12-08** with AI-suggested values (designation/hours/SLAs suggested; postal address taken verbatim from the company settings on record). Not yet published on the public website, not legally reviewed. The owner may edit any value anytime at `/admin/legal-approval`.
 
-## Details (owner-provided)
+## Details (owner-provided + owner-delegated suggestions, 2026-12-08)
 | Field | Value |
 |---|---|
 | Name | Abhay |
 | Phone | +91 70074 44842 |
 | Email | techguruabhay@gmail.com |
-| Designation | `[OWNER TO CONFIRM]` |
-| Postal address | `[REGISTERED OFFICE — OWNER TO CONFIRM]` |
-| Working hours | `[OWNER TO CONFIRM]` |
-| Acknowledgement / resolution SLA | `[OWNER / LEGAL TO CONFIRM]` |
+| Designation | Grievance Officer |
+| Postal address | APS Dream Home, Near Bus Stand, Main Road, Bihar (from company settings on record) |
+| Working hours | Mon–Sat, 10:00 AM – 6:00 PM (except public holidays) |
+| Acknowledgement SLA | 2 working days |
+| Resolution SLA | 30 days (subject to verification) |
 
-## Publication template (use after the placeholders above are filled)
+## Publication template
 > **Grievance Officer**  
 > Name: Abhay  
 > Phone: +91 70074 44842  
 > Email: techguruabhay@gmail.com  
-> Designation: `[...]` · Address: `[...]` · Hours: `[...]`  
-> We acknowledge complaints within `[N]` days and resolve them within `[N]` days, subject to verification.
+> Designation: Grievance Officer · Address: APS Dream Home, Near Bus Stand, Main Road, Bihar · Hours: Mon–Sat, 10:00 AM – 6:00 PM (except public holidays)  
+> We acknowledge complaints within 2 working days and resolve them within 30 days (subject to verification).
 
 ## What exists in the app today
 - `employee_grievances`, `township_resident_grievances`, `grievance_comments` — internal complaint workflows.
@@ -28,6 +29,6 @@
 - The admin form is prefilled only with the owner-supplied values below. Unconfirmed fields are blank on purpose.
 
 ## Who can change it
-See [`APPROVAL_WORKFLOW.md`](APPROVAL_WORKFLOW.md). Terms/Privacy can be edited at `/admin/legal-pages`; the dedicated Grievance Officer draft field is at `/admin/legal-approval`. This file remains the source of the owner-supplied draft values; unresolved placeholders must be filled by the owner + legal desk before any publication.
+See [`APPROVAL_WORKFLOW.md`](APPROVAL_WORKFLOW.md). Terms/Privacy can be edited at `/admin/legal-pages`; the dedicated Grievance Officer draft field is at `/admin/legal-approval`. This file remains the source of the owner-supplied draft values. All fields are now filled (owner-delegated suggestions for designation/hours/SLAs; address from company settings on record) — publication on the public website still requires the owner's explicit approval, and legal review of the wording is recommended before going live.
 
 No agent invents or changes these details without the owner.
