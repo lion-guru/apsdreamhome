@@ -169,7 +169,8 @@ class AdminWorkflowController extends AdminController
                 trim((string)($_POST['step_name'] ?? '')),
                 (string)($_POST['approver_type'] ?? 'role'),
                 !empty($_POST['approver_id']) ? (int)$_POST['approver_id'] : null,
-                !empty($_POST['approver_role']) ? trim((string)$_POST['approver_role']) : null
+                !empty($_POST['approver_role']) ? trim((string)$_POST['approver_role']) : null,
+                !empty($_POST['parent_step_id']) ? (int)$_POST['parent_step_id'] : null
             );
 
             // addWorkflowStep swallows DB errors into false — surface that
@@ -183,7 +184,8 @@ class AdminWorkflowController extends AdminController
         $this->render('admin/workflows/steps', [
             'title' => 'Workflow Steps',
             'workflow' => $workflow,
-            'steps' => $steps
+            'steps' => $steps,
+            'step_tree' => $this->workflowService->getWorkflowTree($workflowId)
         ]);
     }
     

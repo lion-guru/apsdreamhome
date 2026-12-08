@@ -32,20 +32,39 @@
                     </select></div>
                 <div class="col-md-2"><label class="form-label small mb-0" for="wf_approver_role">Approver role</label><input id="wf_approver_role" type="text" name="approver_role" class="form-control form-control-sm" maxlength="50" placeholder="e.g. finance_manager"></div>
                 <div class="col-md-1"><label class="form-label small mb-0" for="wf_approver_id">Approver user #</label><input id="wf_approver_id" type="number" name="approver_id" class="form-control form-control-sm" min="1"></div>
+                <div class="col-md-2"><label class="form-label small mb-0" for="wf_parent_step">Branch under (optional)</label>
+                    <select id="wf_parent_step" name="parent_step_id" class="form-select form-select-sm">
+                        <option value="">Top level (main flow)</option>
+                        <?php foreach (($steps ?? []) as $sIdx => $sStep): ?>
+                            <option value="<?= (int)($sStep['id'] ?? 0) ?>"><?= $sIdx + 1 ?>. <?= htmlspecialchars($sStep['step_name'] ?? ('Step ' . ($sIdx + 1))) ?></option>
+                        <?php endforeach; ?>
+                    </select></div>
                 <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-plus me-1"></i>Add step</button></div>
             </form>
-            <?php if (!empty($steps)): ?>
+            <?php if (!empty($step_tree)): ?>
             <div class="mb-4 p-3 bg-light rounded">
-                <div class="small fw-semibold text-muted mb-2"><i class="fas fa-diagram-project me-1"></i>Approval flow preview</div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <?php foreach ($steps as $i => $step): ?>
-                        <?php if ($i > 0): ?><i class="fas fa-arrow-right text-muted" aria-hidden="true"></i><?php endif; ?>
-                        <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle rounded-pill px-3 py-2">
-                            <?= $i + 1 ?>. <?= htmlspecialchars($step['title'] ?? $step['step_name'] ?? ('Step ' . ($i + 1))) ?>
-                            <span class="text-muted">· <?= htmlspecialchars($step['approver_role'] ?? $step['assigned_to_name'] ?? 'Unassigned') ?></span>
+                <div class="small fw-semibold text-muted mb-2"><i class="fas fa-diagram-project me-1"></i>Approval flow designer <span class="fw-normal">(indented steps are branches under their parent; execution currently runs the main linear order)</span></div>
+                <?php
+                $renderNode = static function (array $node, int $depth) use (&$renderNode): void {
+                    $indent = $depth * 30;
+                    $isBranch = $depth > 0;
+                    ?>
+                    <div class="d-flex align-items-center gap-2 mb-1" style="margin-left:<?= $indent ?>px">
+                        <?php if ($isBranch): ?><span class="text-muted">↳</span><?php elseif ($depth === 0): ?><i class="fas fa-arrow-right text-muted" aria-hidden="true"></i><?php endif; ?>
+                        <span class="badge <?= $isBranch ? 'bg-info-subtle text-info-emphasis border border-info-subtle' : 'bg-primary-subtle text-primary-emphasis border border-primary-subtle' ?> rounded-pill px-3 py-2">
+                            <?= (int) ($node['step_order'] ?? 0) ?>. <?= htmlspecialchars($node['title'] ?? $node['step_name'] ?? 'Step') ?>
+                            <span class="text-muted">· <?= htmlspecialchars($node['approver_role'] ?? $node['assigned_to_name'] ?? 'Unassigned') ?></span>
+                            <?php if ($isBranch): ?><span class="badge bg-secondary ms-1">branch</span><?php endif; ?>
                         </span>
+                    </div>
+                    <?php foreach (($node['children'] ?? []) as $child): ?>
+                        <?php $renderNode($child, $depth + 1); ?>
                     <?php endforeach; ?>
-                </div>
+                    <?php
+                };
+                foreach ($step_tree as $rootNode): ?>
+                    <?php $renderNode($rootNode, 0); ?>
+                <?php endforeach; ?>
             </div>
             <?php endif; ?>
             <div class="row g-4">
@@ -58,7 +77,7 @@
                             <div class="card-body aps-cp-card-body">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <h6 class="mb-1"><i class="fas fa-grip-vertical text-muted me-1" aria-hidden="true"></i><?= $i+1 ?>. <?= htmlspecialchars($step['title'] ?? $step['step_name'] ?? 'Step '.($i+1)) ?></h6>
+                                        <h6 class="mb-1"><i class="fas fa-grip-vertical text-muted me-1" aria-hidden="true"></i><?= $i+1 ?>. <?= htmlspecialchars($step['title'] ?? $step['step_name'] ?? 'Step '.($i+1)) ?><?php if (!empty($step['parent_step_id'])): ?> <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">branch</span><?php endif; ?></h6>
                                         <p class="text-muted small mb-0"><?= $step['description'] ?? '' ?></p>
                                     </div>
                                     <span class="badge bg-<?= ($step['status'] ?? 'pending') === 'completed' ? 'success' : (($step['status'] ?? 'pending') === 'in_progress' ? 'primary' : 'secondary') ?>-subtle text-<?= ($step['status'] ?? 'pending') === 'completed' ? 'success' : (($step['status'] ?? 'pending') === 'in_progress' ? 'primary' : 'secondary') ?> rounded-pill"><?= ucfirst(str_replace('_', ' ', $step['status'] ?? 'Pending')) ?></span>

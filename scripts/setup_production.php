@@ -71,6 +71,7 @@ const MIGRATION_ALLOWLIST = [
     'migrate_visitor_blacklist.php',
     'migrate_visitor_entries.php',
     'migrate_workflow_unification.php',
+    'migrate_workflow_branches.php',
 ];
 
 $root = dirname(__DIR__);

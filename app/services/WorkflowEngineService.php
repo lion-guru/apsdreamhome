@@ -169,19 +169,32 @@ class WorkflowEngineService
      */
     public function addWorkflowStep(int $workflowId, int $order, string $name,
                                     string $approverType, ?int $approverId = null,
-                                    ?string $approverRole = null): bool
+                                    ?string $approverRole = null, ?int $parentStepId = null): bool
     {
         try {
+            // Branch parent must belong to the same definition (tenant-scoped).
+            if ($parentStepId !== null && $parentStepId > 0) {
+                $tid = $this->tenantId();
+                $parent = $this->database->fetchOne(
+                    "SELECT id FROM workflow_steps WHERE id = ? AND definition_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1",
+                    $tid > 1 ? [$parentStepId, $workflowId, $tid] : [$parentStepId, $workflowId]
+                );
+                if (!$parent) {
+                    $parentStepId = null;
+                }
+            } else {
+                $parentStepId = null;
+            }
             $insertData = $this->tenantInsertData();
             // Unified on definitions (2026-12-07): steps key off definition_id;
             // legacy workflow_id (workflows table) is no longer written.
-            $cols = "definition_id, step_order, step_name, approver_type, approver_id, approver_role" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
-            $ph = "?, ?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
+            $cols = "definition_id, parent_step_id, step_order, step_name, approver_type, approver_id, approver_role" . (count($insertData) > 0 ? ', ' . implode(', ', array_keys($insertData)) : '');
+            $ph = "?, ?, ?, ?, ?, ?, ?" . (count($insertData) > 0 ? ', ' . implode(', ', array_fill(0, count($insertData), '?')) : '');
             $sql = "INSERT INTO workflow_steps ($cols)
                     VALUES ($ph)";
 
             $stmt = $this->database->prepare($sql);
-            $params = [$workflowId, $order, $name, $approverType, $approverId, $approverRole];
+            $params = [$workflowId, $parentStepId, $order, $name, $approverType, $approverId, $approverRole];
             if (!empty($insertData)) $params = array_merge($params, array_values($insertData));
             $stmt->execute($params);
 
@@ -444,6 +457,49 @@ class WorkflowEngineService
         $stmt->execute($params);
 
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Steps as a nested tree (roots = parent_step_id NULL or parent missing
+     * from this definition), each node carrying 'children'. Depth-guarded
+     * against corrupt cycles.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getWorkflowTree(int $workflowId): array
+    {
+        $steps = $this->getWorkflowSteps($workflowId);
+        $byId = [];
+        foreach ($steps as $step) {
+            $byId[(int) $step['id']] = $step;
+        }
+        $childrenOf = [];
+        $roots = [];
+        foreach ($steps as $step) {
+            $pid = isset($step['parent_step_id']) ? (int) $step['parent_step_id'] : 0;
+            if ($pid > 0 && isset($byId[$pid])) {
+                $childrenOf[$pid][] = (int) $step['id'];
+            } else {
+                $roots[] = (int) $step['id'];
+            }
+        }
+        $build = static function (int $id, array $byId, array $childrenOf, int $depth) use (&$build): array {
+            $node = $byId[$id];
+            $node['children'] = [];
+            if ($depth < 6) {
+                foreach ($childrenOf[$id] ?? [] as $childId) {
+                    if (isset($byId[$childId])) {
+                        $node['children'][] = $build($childId, $byId, $childrenOf, $depth + 1);
+                    }
+                }
+            }
+            return $node;
+        };
+        $tree = [];
+        foreach ($roots as $rootId) {
+            $tree[] = $build($rootId, $byId, $childrenOf, 0);
+        }
+        return $tree;
     }
 
     /**
