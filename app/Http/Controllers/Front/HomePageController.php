@@ -69,11 +69,13 @@ class HomePageController extends BaseController
             'colonies_delivered' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_colonies_value'] ?? (string)$colonyCount) ?: $colonyCount,
             'years_trust' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_years_sold_value'] ?? (string)$yearsTrust) ?: $yearsTrust,
         ];
+        // No invented fallbacks: unset CMS overrides derive from the
+        // live DB counts computed above (awards have no data source -> 0).
         $hero_stats = [
-            'years_experience' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_experience_value'] ?? '15') ?: 15,
-            'projects_completed' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_projects_value'] ?? '50') ?: 50,
-            'happy_customers' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_families_value'] ?? '1000') ?: 1000,
-            'awards_won' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_properties_value'] ?? '25') ?: 25,
+            'years_experience' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_experience_value'] ?? (string)$yearsTrust) ?: $yearsTrust,
+            'projects_completed' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_projects_value'] ?? (string)$colonyCount) ?: $colonyCount,
+            'happy_customers' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_families_value'] ?? (string)$buyerCount) ?: $buyerCount,
+            'awards_won' => (int) preg_replace('/[^0-9]/', '', $scStats['stat_properties_value'] ?? '0') ?: 0,
         ];
 
         // Get featured properties from database (hot-path cached, 15 min TTL)
