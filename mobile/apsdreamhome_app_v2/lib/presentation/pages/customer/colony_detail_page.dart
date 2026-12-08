@@ -176,6 +176,40 @@ class ColonyDetailPage extends ConsumerWidget {
                             '₹${colony.pricePerSqft.toStringAsFixed(0)} per sqft',
                       ),
 
+                      // Block-wise starting rates (from actual plot rows)
+                      if (colony.blockWisePricing != null &&
+                          colony.blockWisePricing!.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'Block-wise pricing (per sqft, starting from)',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: colony.blockWisePricing!.entries.map((e) {
+                            return Chip(
+                              label: Text(
+                                'Block ${e.key} · ₹${e.value.toStringAsFixed(0)}',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                              backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.08),
+                              side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.25)),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Premium corner / commercial plots within a block are priced higher — exact price is shown on each plot.',
+                          style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                        ),
+                      ],
+
                       const SizedBox(height: 24),
 
                       // Description

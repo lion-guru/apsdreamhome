@@ -27,30 +27,42 @@ class PropertyCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image Section
-            if (property.imageUrl != null)
-              ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(12)),
-                child: CachedNetworkImage(
-                  imageUrl: property.imageUrl!,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
-                    height: 180,
-                    color: Colors.grey.shade300,
-                    child: const Center(
-                      child: CircularProgressIndicator(),
+            // Image Section (always rendered: listings without a photo
+            // previously collapsed to a text-only strip, breaking the
+            // visual rhythm of the marketplace grid)
+            ClipRRect(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(12)),
+              child: (property.imageUrl != null &&
+                      property.imageUrl!.isNotEmpty)
+                  ? CachedNetworkImage(
+                      imageUrl: property.imageUrl!,
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        height: 180,
+                        color: Colors.grey.shade300,
+                        child: const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        height: 180,
+                        color: Colors.grey.shade300,
+                        child: const Icon(Icons.image_not_supported, size: 48),
+                      ),
+                    )
+                  : Container(
+                      height: 180,
+                      width: double.infinity,
+                      color: Colors.grey.shade200,
+                      child: const Center(
+                        child: Icon(Icons.photo_outlined,
+                            size: 48, color: Colors.grey),
+                      ),
                     ),
-                  ),
-                  errorWidget: (context, url, error) => Container(
-                    height: 180,
-                    color: Colors.grey.shade300,
-                    child: const Icon(Icons.image_not_supported, size: 48),
-                  ),
-                ),
-              ),
+            ),
 
             // Content Section
             Padding(
@@ -159,6 +171,22 @@ class PropertyCard extends StatelessWidget {
                                   color: AppTheme.primaryColor,
                                 ),
                           ),
+                          // Per-sqft comparison line (buyers compare
+                          // rates, not totals) when both price and size
+                          // are recorded.
+                          if (property.price > 0 &&
+                              property.size != null &&
+                              property.size! > 0)
+                            Text(
+                              '₹${(property.price / property.size!).round()}/sqft',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: Colors.grey.shade600,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
                           if (property.description.isNotEmpty) ...[
                             const SizedBox(height: 4),
                             Text(

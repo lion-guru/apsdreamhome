@@ -327,6 +327,20 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                   ),
                   const SizedBox(height: 4),
                   Text('per sqft', style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                  // Block-wise starting rates (from actual plot rows):
+                  // the headline number is only the cheapest block.
+                  if (colony.blockWisePricing != null &&
+                      colony.blockWisePricing!.length > 1) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      colony.blockWisePricing!.entries
+                          .map((e) => '${e.key} ₹${e.value.toStringAsFixed(0)}')
+                          .join(' · '),
+                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
+                      textAlign: TextAlign.end,
+                    ),
+                    Text('per block /sqft', style: TextStyle(fontSize: 9, color: Colors.grey.shade500)),
+                  ],
                 ],
               ),
             ],

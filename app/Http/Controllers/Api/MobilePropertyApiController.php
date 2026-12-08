@@ -1273,7 +1273,46 @@ class MobilePropertyApiController extends BaseController
             $stmt->execute($params);
             $colonies = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+            // Block-wise pricing from actual plot rows (blocks differ:
+            // e.g. Raghunath Nagri A from 1500, B from 1250, C from 999
+            // per sqft; corner/commercial plots inside a block price
+            // higher, visible as max > min). Block letter is extracted
+            // from plot_number (both "B-12" and "RN-B-001" series).
+            $blockPricing = [];
+            if (!empty($colonies)) {
+                $ids = implode(',', array_map('intval', array_column($colonies, 'id')));
+                $bpStmt = $pdo->query("
+                    SELECT colony_id,
+                           CASE WHEN plot_number REGEXP '^[A-Z]+-[A-Z]-' THEN SUBSTRING_INDEX(SUBSTRING_INDEX(plot_number, '-', 2), '-', -1)
+                                WHEN plot_number REGEXP '^[A-Z]-' THEN LEFT(plot_number, 1)
+                                ELSE 'Other' END AS blk,
+                           COUNT(*) AS plots,
+                           SUM(status = 'available') AS available,
+                           MIN(price_per_sqft) AS min_ppsf,
+                           MAX(price_per_sqft) AS max_ppsf
+                    FROM plots
+                    WHERE colony_id IN ($ids) AND price_per_sqft > 0
+                    GROUP BY colony_id, blk
+                    ORDER BY colony_id, blk
+                ");
+                foreach ($bpStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $b) {
+                    $blockPricing[(int) $b['colony_id']][] = [
+                        'block' => (string) $b['blk'],
+                        'plots' => (int) $b['plots'],
+                        'available' => (int) $b['available'],
+                        'min_price_per_sqft' => (float) $b['min_ppsf'],
+                        'max_price_per_sqft' => (float) $b['max_ppsf'],
+                    ];
+                }
+            }
+
             foreach ($colonies as &$colony) {
+                $colony['block_pricing'] = $blockPricing[(int) $colony['id']] ?? [];
+                $blockWise = [];
+                foreach ($colony['block_pricing'] as $bp) {
+                    $blockWise[(string) $bp['block']] = (float) $bp['min_price_per_sqft'];
+                }
+                $colony['block_wise_pricing'] = $blockWise;
                 $colony['total_plots'] = (int)($colony['total_plots'] ?? 0);
                 $colony['available_plots'] = (int)($colony['available_plots'] ?? 0);
                 $colony['starting_price'] = (float)($colony['starting_price'] ?? 0);
@@ -1408,6 +1447,37 @@ class MobilePropertyApiController extends BaseController
             $colony['layout_image_url'] = $colony['layout_image'] ? (str_starts_with((string)$colony['layout_image'], 'http') ? $colony['layout_image'] : BASE_URL . '/' . ltrim($colony['layout_image'], '/')) : null;
             $colony['latitude'] = $colony['latitude'] ? (float)$colony['latitude'] : null;
             $colony['longitude'] = $colony['longitude'] ? (float)$colony['longitude'] : null;
+            // Block-wise pricing (same computation as the list endpoint):
+            // block_wise_pricing = {letter: min price/sqft} for the app's
+            // existing ColonyModel field; block_pricing = full rows.
+            $bpStmt = $pdo->prepare("
+                SELECT CASE WHEN plot_number REGEXP '^[A-Z]+-[A-Z]-' THEN SUBSTRING_INDEX(SUBSTRING_INDEX(plot_number, '-', 2), '-', -1)
+                            WHEN plot_number REGEXP '^[A-Z]-' THEN LEFT(plot_number, 1)
+                            ELSE 'Other' END AS blk,
+                       COUNT(*) AS plots,
+                       SUM(status = 'available') AS available,
+                       MIN(price_per_sqft) AS min_ppsf,
+                       MAX(price_per_sqft) AS max_ppsf
+                FROM plots
+                WHERE colony_id = ? AND price_per_sqft > 0
+                GROUP BY blk
+                ORDER BY blk
+            ");
+            $bpStmt->execute([(int)$id]);
+            $blockPricing = [];
+            $blockWise = [];
+            foreach ($bpStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $b) {
+                $blockPricing[] = [
+                    'block' => (string) $b['blk'],
+                    'plots' => (int) $b['plots'],
+                    'available' => (int) $b['available'],
+                    'min_price_per_sqft' => (float) $b['min_ppsf'],
+                    'max_price_per_sqft' => (float) $b['max_ppsf'],
+                ];
+                $blockWise[(string) $b['blk']] = (float) $b['min_ppsf'];
+            }
+            $colony['block_pricing'] = $blockPricing;
+            $colony['block_wise_pricing'] = $blockWise;
             echo json_encode(['success' => true, 'data' => $colony]);
         } catch (\Throwable $e) {
             error_log('getColonyDetail error: ' . $e->getMessage());

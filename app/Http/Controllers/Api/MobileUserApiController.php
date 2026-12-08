@@ -4766,6 +4766,86 @@ class MobileUserApiController extends BaseController
                 Security::sanitize((string)($input['description'] ?? '')),
             ]);
             $newId = (int)$this->db->lastInsertId();
+
+            // Seller tracking (best-effort, never fails the listing):
+            // the poster becomes a CRM lead assigned to the
+            // least-loaded telecaller (fallback associate), office
+            // admins + assignee + poster are notified — same dispatch
+            // pattern as site-visit booking, so calling starts from
+            // the telecaller queue instead of the listing rotting in
+            // the pending pile unseen.
+            try {
+                $s = $this->db->prepare("SELECT name, email FROM users WHERE id = ? LIMIT 1");
+                $s->execute([$userId]);
+                $owner = $s->fetch(\PDO::FETCH_ASSOC) ?: [];
+
+                $assignee = null;
+                foreach ([['telecaller', 'telecalling_executive'], ['associate']] as $roles) {
+                    $placeholders = implode(',', array_fill(0, count($roles), '?'));
+                    $stmt = $this->db->prepare(
+                        "SELECT u.id, u.role, COUNT(l.id) AS open_load
+                         FROM users u
+                         LEFT JOIN leads l
+                           ON l.assigned_to = u.id AND l.tenant_id = ?
+                          AND l.deleted_at IS NULL
+                          AND l.status IN ('new', 'contacted', 'qualified', 'follow_up', 'pending')
+                         WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ({$placeholders})
+                         GROUP BY u.id, u.role
+                         ORDER BY open_load ASC, u.id ASC LIMIT 1"
+                    );
+                    $stmt->execute(array_merge([$tid, $tid], $roles));
+                    $picked = $stmt->fetch(\PDO::FETCH_ASSOC);
+                    if ($picked) {
+                        $assignee = [(int) $picked['id'], (string) $picked['role']];
+                        break;
+                    }
+                }
+
+                $leadData = [
+                    'name' => (string) ($owner['name'] ?? 'Property seller'),
+                    'phone' => $phone,
+                    'email' => (string) ($owner['email'] ?? ''),
+                    'source' => 'property_listing',
+                    'status' => 'new',
+                    'created_by' => $userId,
+                    'tenant_id' => $tid,
+                    'notes' => 'Owner listing #' . $newId . ': ' . $name
+                        . ' at ' . (string) ($input['location'] ?? '')
+                        . ' — asking ₹' . number_format($price)
+                        . '. Pending verification at /admin/user-properties.',
+                    'created_at' => date('Y-m-d H:i:s'),
+                ];
+                if ($assignee !== null) {
+                    $leadData['assigned_to'] = $assignee[0];
+                }
+                $leadId = (int) $this->db->insert('leads', $leadData);
+
+                $stmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                     SELECT ?, u.id, 'property_listing_new', 'New owner property listing', ?, 'admin', 'high', ?, 'property_listing', '/admin/user-properties', NOW()
+                     FROM users u
+                     WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ('admin', 'super_admin')"
+                );
+                $stmt->execute([$tid, $name . ' submitted a listing for verification (asking ₹' . number_format($price) . ').', $newId, $tid]);
+
+                if ($assignee !== null) {
+                    $url = $assignee[1] === 'associate' ? '/associate/dashboard' : '/telecaller/dashboard';
+                    $stmt = $this->db->prepare(
+                        "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                         VALUES (?, ?, 'property_listing_assigned', 'Seller lead assigned to you', ?, 'staff', 'high', ?, 'lead', ?, NOW())"
+                    );
+                    $stmt->execute([$tid, $assignee[0], 'Call ' . ($owner['name'] ?? 'the seller') . ' about listing #' . $newId . ' (' . $name . ').', $leadId, $url]);
+                }
+
+                $stmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                     VALUES (?, ?, 'property_listing_submitted', 'Listing submitted', ?, 'customer', 'normal', ?, 'property_listing', '/properties', NOW())"
+                );
+                $stmt->execute([$tid, $userId, 'Your property listing is submitted and awaiting verification. It becomes visible to buyers once approved.', $newId]);
+            } catch (\Throwable $e) {
+                error_log('[MobileUserApiController::createOwnerListing] tracking dispatch failed: ' . $e->getMessage());
+            }
+
             echo json_encode([
                 'success' => true,
                 'message' => 'Property submitted for verification. It becomes visible to buyers once approved.',
