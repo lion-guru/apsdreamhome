@@ -197,19 +197,43 @@ class OcrService
                 return ['ok' => false, 'error' => 'Document not found.'];
             }
 
+            $processingParams = [':id' => $docId];
+            if ($tid > 1) {
+                $processingParams[':tid'] = $tid;
+            }
             $this->db->prepare("UPDATE ocr_documents SET ocr_status = 'processing', updated_at = NOW() WHERE id = :id" . ($tid > 1 ? " AND tenant_id = :tid" : ""))
-                ->execute([':id' => $docId, ':tid' => $tid]);
+                ->execute($processingParams);
 
             $fileName = $doc['original_name'] ?? $doc['file_name'] ?? '';
             $docType = $doc['document_type'] ?? 'unknown';
             $filePath = $_SERVER['DOCUMENT_ROOT'] . '/apsdreamhome' . ($doc['file_path'] ?? '');
 
-            $extractedText = $this->simulateOcr($filePath, $fileName, $docType);
+            // Real extraction only (2026-12-07): the previous simulated OCR
+            // returned fabricated sample PII as if extracted. When no engine
+            // binary exists we fail honestly instead of inventing fields.
+            $engine = $this->ocrEngineStatus();
+            if (!$engine['available']) {
+                $message = 'OCR engine not installed on this server. Install tesseract (or set OCR_TESSERACT_BIN) to enable extraction.';
+                $failParams = [':err' => $message, ':id' => $docId];
+                if ($tid > 1) {
+                    $failParams[':tid'] = $tid;
+                }
+                $this->db->prepare("
+                    UPDATE ocr_documents SET ocr_status = 'failed', error_message = :err, updated_at = NOW()
+                    WHERE id = :id" . ($tid > 1 ? " AND tenant_id = :tid" : "") . "
+                ")->execute($failParams);
+                return ['ok' => false, 'error' => $message, 'engine' => 'unavailable'];
+            }
+            $extractedText = $this->extractTextReal($filePath) ?? '';
 
             $fields = $this->extractFields($docType, $extractedText);
             $confidence = $this->calculateConfidence($fields);
             $jsonFields = json_encode($fields, JSON_UNESCAPED_UNICODE);
 
+            $doneParams = [':text' => $extractedText, ':data' => $jsonFields, ':conf' => $confidence, ':id' => $docId];
+            if ($tid > 1) {
+                $doneParams[':tid'] = $tid;
+            }
             $this->db->prepare("
                 UPDATE ocr_documents
                 SET ocr_status = 'completed',
@@ -218,8 +242,8 @@ class OcrService
                     confidence_score = :conf,
                     processed_at = NOW(),
                     updated_at = NOW()
-                WHERE id = :id" . $this->_tWhere() . "
-            ")->execute([':text' => $extractedText, ':data' => $jsonFields, ':conf' => $confidence, ':id' => $docId]);
+                WHERE id = :id" . ($tid > 1 ? " AND tenant_id = :tid" : "") . "
+            ")->execute($doneParams);
 
             $this->db->prepare("DELETE FROM ocr_extracted_fields WHERE ocr_document_id = :oid")
                 ->execute([':oid' => $docId]);
@@ -235,33 +259,69 @@ class OcrService
 
             $this->classifyDocument($docId, $docType, $confidence);
 
-            return ['ok' => true, 'fields' => $fields, 'confidence' => $confidence];
+            return ['ok' => true, 'fields' => $fields, 'confidence' => $confidence, 'engine' => 'tesseract'];
         } catch (\Throwable $e) {
+            $catchParams = [':err' => $e->getMessage(), ':id' => $docId];
+            $catchTid = $this->getTenantId();
+            if ($catchTid > 1) {
+                $catchParams[':tid'] = $catchTid;
+            }
             $this->db->prepare("
-                UPDATE ocr_documents SET ocr_status = 'failed', error_message = :err, updated_at = NOW() WHERE id = :id" . $this->_tWhere() . "
-            ")->execute([':err' => $e->getMessage(), ':id' => $docId]);
+                UPDATE ocr_documents SET ocr_status = 'failed', error_message = :err, updated_at = NOW() WHERE id = :id" . ($catchTid > 1 ? " AND tenant_id = :tid" : "") . "
+            ")->execute($catchParams);
             return ['ok' => false, 'error' => $e->getMessage()];
         }
     }
 
-    private function simulateOcr(string $filePath, string $fileName, string $docType): string
+    /**
+     * Locate a tesseract binary: OCR_TESSERACT_BIN env override first, then
+     * PATH lookup (where/command -v). No binary = no extraction (honest).
+     *
+     * @return array{available:bool,binary:?string}
+     */
+    public function ocrEngineStatus(): array
     {
-        $base = pathinfo($fileName, PATHINFO_FILENAME);
-        $text = str_replace(['_', '-'], ' ', $base) . "\n";
+        $envBin = getenv('OCR_TESSERACT_BIN');
+        if (is_string($envBin) && $envBin !== '' && is_file($envBin)) {
+            return ['available' => true, 'binary' => $envBin];
+        }
+        $isWindows = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN';
+        $cmd = $isWindows ? 'where tesseract 2>NUL' : 'command -v tesseract 2>/dev/null';
+        $out = @shell_exec($cmd);
+        $first = is_string($out) ? trim(explode(PHP_EOL, $out)[0] ?? '') : '';
+        if ($first !== '' && is_file($first)) {
+            return ['available' => true, 'binary' => $first];
+        }
+        return ['available' => false, 'binary' => null];
+    }
 
-        $samples = [
-            'aadhaar' => "Name: Rajesh Kumar Sharma\nDOB: 15/08/1990\nGender: Male\nAadhaar Number: 4523 6789 0123\nAddress: 45, Rajaji Nagar, Lucknow, Uttar Pradesh - 226001",
-            'pan' => "Name: Priya Singh\nFather Name: Mr. Vijay Singh\nDOB: 22/03/1988\nPAN: BVGPS1234K",
-            'passport' => "Name: Amit Kumar Verma\nPassport No: R7894561\nDOB: 10/12/1985\nNationality: Indian\nDate of Issue: 15/06/2022\nDate of Expiry: 14/06/2032",
-            'driving_license' => "Name: Sunita Devi\nDL No: UP32 2019 0012345\nDOB: 05/11/1992\nValid Upto: 04/11/2032\nClass of Vehicle: MCWG, LMV",
-            'cheque' => "State Bank of India\nCheque No: 987654\nA/C No: 30214567890\nIFSC: SBIN0005678\nPay to: Raj Construction\nRupees Two Lakh Fifty Thousand Only ₹2,50,000.00",
-            'invoice' => "Tax Invoice\nInvoice No: INV-2024-0456\nInvoice Date: 18/09/2024\nBilled To: Sharma Builders Pvt Ltd\nGSTIN: 09AABCS1234F1Z5\nTotal: ₹3,75,000.00\nGST Amount: ₹67,500.00",
-            'contract' => "This Agreement is entered into between Mr. Praveen Prabhat (Party A) and Mrs. Sunita Sharma (Party B)\nProperty Details: Plot No. 12, Suryoday Colony, Sector 7, Lucknow\nDated: 01/03/2024\nStamp Duty: ₹75,000",
-        ];
-
-        $text .= $samples[$docType] ?? "Document Type: {$docType}\nFile: {$fileName}\nThis is a sample OCR extracted text for processing.";
-
-        return $text;
+    /**
+     * Run tesseract on an image file and return stdout text, or null when the
+     * file type is unsupported (PDF needs a renderer layer — not configured)
+     * or the engine run fails.
+     */
+    private function extractTextReal(string $filePath): ?string
+    {
+        $status = $this->ocrEngineStatus();
+        if (!$status['available'] || !is_file($filePath)) {
+            return null;
+        }
+        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'tif', 'tiff'], true)) {
+            return null;
+        }
+        $cmd = escapeshellarg((string) $status['binary']) . ' ' . escapeshellarg($filePath) . ' stdout -l eng 2>NUL';
+        if (strtoupper(substr(PHP_OS, 0, 3)) !== 'WIN') {
+            $cmd = escapeshellarg((string) $status['binary']) . ' ' . escapeshellarg($filePath) . ' stdout -l eng 2>/dev/null';
+        }
+        $output = [];
+        $code = 0;
+        exec($cmd, $output, $code);
+        if ($code !== 0) {
+            error_log('OcrService tesseract failed (exit ' . $code . ') for ' . basename($filePath));
+            return null;
+        }
+        return trim(implode("\n", $output));
     }
 
     public function extractFields(string $documentType, string $extractedText): array
