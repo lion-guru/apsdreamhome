@@ -329,15 +329,15 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'plot') !== false || strpos($msg, 'land') !== false || strpos($msg, 'jameen') !== false || strpos($msg, 'naksha') !== false) {
-            return "**Available Plots:**\n\n* Residential plots: 451-5000 sq ft\n* Commercial plots: 500-2000 sq ft\n* Farm houses: 1-5 acres\n* Starting from Rs.5.5 Lakhs\n\nWe have plots in Gorakhpur, Lucknow, Kushinagar & Varanasi.\n\nInterested in any specific size?";
+            return "**Available Plots:**\n\nOur colonies are in the Gorakhpur region of Uttar Pradesh. Plot sizes and prices vary by colony — please browse current listings at " . rtrim(BASE_URL, '/') . "/properties or tell me your budget and preferred size and I'll point you to matching options.";
         }
 
         if (strpos($msg, 'loan') !== false || strpos($msg, 'finance') !== false || strpos($msg, 'emi') !== false || strpos($msg, 'bank') !== false) {
-            return "**Home Loan Assistance:**\n\nWe can guide you with bank loan documentation.\n\n* Eligibility, rates and loan amount depend on the bank's approval\n* Our team will help you with the paperwork\n\nWould you like to speak with our loan expert? Call +91 92771 21112";
+            return "**Home Loan Assistance:**\n\nWe can guide you with bank loan documentation.\n\n* Eligibility, rates and loan amount depend on the bank's approval\n* Our team will help you with the paperwork\n\nWould you like to speak with our loan expert? Call +91 70074 44842";
         }
 
         if (strpos($msg, 'contact') !== false || strpos($msg, 'phone') !== false || strpos($msg, 'number') !== false || strpos($msg, 'call') !== false || strpos($msg, 'mobile') !== false) {
-            return "**Contact Us:**\n\n- **Phone/WhatsApp:**\n+91 92771 21112\n+91 70074 44842\n\n- **Email:**\ninfo@apsdreamhome.com\n\n- **Office:**\n1st Floor, Singhariya Chauraha\nKunraghat, Gorakhpur, UP - 273008\n\nCall now for free consultation!";
+            return "**Contact Us:**\n\n- **Phone/WhatsApp:**\n+91 70074 44842\n\n- **Email:**\ninfo@apsdreamhome.com\n\n- **Office:**\n1st Floor, Singhariya Chauraha\nKunraghat, Gorakhpur, UP - 273008\n\nCall now for free consultation!";
         }
 
         if (strpos($msg, 'service') !== false || strpos($msg, 'legal') !== false || strpos($msg, 'registry') !== false || strpos($msg, 'mutation') !== false) {
@@ -353,15 +353,15 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'sell') !== false || strpos($msg, 'sale') !== false || strpos($msg, 'bechna') !== false) {
-            return "**Sell Your Property:**\n\nList your property with us — fill the short form and our team will verify the details and assist you.\n\nVisit:\n- " . rtrim(BASE_URL, '/') . "/list-property\n\nOr call us at +91 92771 21112";
+            return "**Sell Your Property:**\n\nList your property with us — fill the short form and our team will verify the details and assist you.\n\nVisit:\n- " . rtrim(BASE_URL, '/') . "/list-property\n\nOr call us at +91 70074 44842";
         }
 
         if (strpos($msg, 'rent') !== false || strpos($msg, 'kiraya') !== false || strpos($msg, 'lease') !== false) {
-            return "**Rental Properties:**\n\nTell me what you need — shop, office, flat or farm house — and our team will check current availability for you.\n\nCall us at +91 92771 21112";
+            return "**Rental Properties:**\n\nTell me what you need — shop, office, flat or farm house — and our team will check current availability for you.\n\nCall us at +91 70074 44842";
         }
 
         // Default response
-        return "I didn't understand that. Let me help you with:\n\n- Find properties\n- Locations\n- Prices\n- Home loans\n- Contact details\n\nOr type 'help' to see all options!\n\nYou can also call us directly:\n+91 92771 21112";
+        return "I didn't understand that. Let me help you with:\n\n- Find properties\n- Locations\n- Prices\n- Home loans\n- Contact details\n\nOr type 'help' to see all options!\n\nYou can also call us directly:\n+91 70074 44842";
     }
 
     /**
@@ -424,7 +424,7 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'location') !== false || strpos($msg, 'kaha') !== false || strpos($msg, 'address') !== false) {
-            return ['Gorakhpur', 'Lucknow', 'Kushinagar', 'Varanasi'];
+            return ['Gorakhpur', 'Suryoday Colony', 'Raghunath Nagri'];
         }
 
         if (strpos($msg, 'loan') !== false || strpos($msg, 'emi') !== false || strpos($msg, 'finance') !== false) {
@@ -436,11 +436,11 @@ class GeminiApiController extends BaseController
         }
 
         if (strpos($msg, 'project') !== false || strpos($msg, 'suryoday') !== false || strpos($msg, 'raghunath') !== false) {
-            return ['Suryoday Heights', 'Raghunath City', 'Braj Radha', 'All Projects'];
+            return ['Suryoday Colony', 'Raghunath Nagri', 'Braj Radha Nagri', 'All Projects'];
         }
 
         if (strpos($msg, 'contact') !== false || strpos($msg, 'phone') !== false || strpos($msg, 'call') !== false) {
-            return ['+91 92771 21112', 'WhatsApp', 'Email', 'Visit Office'];
+            return ['+91 70074 44842', 'WhatsApp', 'Email', 'Visit Office'];
         }
 
         // Default suggestions for guests
