@@ -1316,7 +1316,7 @@ class MobileFeatureEndpointsController extends BaseController
         $tenure = (int)($data['tenure_months'] ?? 3);
         $purpose = trim($data['purpose'] ?? 'Festival / Medical Emergency');
 
-        if ($amount <= 0 || $amount > 100000) {
+        if ($amount < 5000 || $amount > 100000) {
             $this->jsonResponse(['success' => false, 'message' => 'Requested advance amount must be between ₹5,000 and ₹1,00,000'], 422);
             return;
         }
