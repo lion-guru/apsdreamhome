@@ -104,7 +104,22 @@ try {
     
     $paymentSent = 0;
     $paymentFailed = 0;
-    
+
+    // WhatsApp-first channel order (2026-12-08): Meta-configured sender
+    // (DB settings token) -> approved utility template -> free-form text
+    // (free inside the 24h service window) -> SMS fallback. Previously
+    // SMS was tried first and WhatsApp only ran on an SMS exception, so
+    // the free window was never used even when WhatsApp was configured.
+    $waSender = null;
+    $emiTemplateActive = false;
+    try {
+        $waSender = new \App\Services\Communication\WhatsAppSenderService();
+        $tpl = $pdo->query("SELECT status FROM whatsapp_templates WHERE template_name = 'emi_reminder_due' LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+        $emiTemplateActive = is_array($tpl) && ($tpl['status'] ?? '') === 'active';
+    } catch (\Throwable $e) {
+        $waSender = null;
+    }
+
     foreach ($overdue as $emi) {
         $daysOverdue = (int)((time() - strtotime($emi['due_date'])) / 86400);
         $message = "Dear {$emi['customer_name']}, your EMI installment #{$emi['installment_number']} of ₹" . number_format($emi['amount']) . " was due on " . date('d M Y', strtotime($emi['due_date'])) . ". {$daysOverdue} days overdue";
@@ -114,18 +129,36 @@ try {
         }
         $message .= ". Please pay at the earliest to avoid further charges. - APS Dream Home";
         
-        // Send via available channel
+        // Send via best available channel: WhatsApp (template if approved,
+        // else free-form text inside the 24h window) -> SMS fallback.
         $sent = false;
+        $via = '';
         if (!empty($emi['customer_phone'])) {
-            try {
-                $smsResult = $auto->sendMessage('sms', $emi['customer_phone'], $message);
-                $sent = $smsResult['success'] ?? false;
-            } catch (\Throwable $e) {
-                // Try WhatsApp
+            if ($waSender !== null && $waSender->isConfigured()) {
                 try {
-                    $waResult = $auto->sendMessage('whatsapp', $emi['customer_phone'], $message);
-                    $sent = $waResult['success'] ?? false;
-                } catch (\Throwable $e2) { error_log(__METHOD__ . ': ' . $e2->getMessage()); }
+                    if ($emiTemplateActive) {
+                        $waResult = $waSender->sendTemplate($emi['customer_phone'], 'emi_reminder_due', [
+                            number_format((float) $emi['amount']),
+                            date('d M Y', strtotime($emi['due_date'])),
+                        ]);
+                        if (!empty($waResult['success'])) { $sent = true; $via = 'whatsapp-template'; }
+                    }
+                    if (!$sent) {
+                        $waResult = $waSender->sendMessage($emi['customer_phone'], $message);
+                        if (!empty($waResult['success'])) { $sent = true; $via = 'whatsapp-text'; }
+                    }
+                } catch (\Throwable $e) {
+                    error_log('automation_messaging WhatsApp: ' . $e->getMessage());
+                }
+            }
+            if (!$sent) {
+                try {
+                    $smsResult = $auto->sendMessage('sms', $emi['customer_phone'], $message);
+                    $sent = $smsResult['success'] ?? false;
+                    if ($sent) { $via = 'sms'; }
+                } catch (\Throwable $e) {
+                    error_log('automation_messaging SMS: ' . $e->getMessage());
+                }
             }
         }
         
@@ -135,7 +168,7 @@ try {
         
         if ($sent) {
             $paymentSent++;
-            logMsg("  Payment reminder sent: EMI #{$emi['installment_number']} for {$emi['customer_name']} ({$daysOverdue}d overdue)");
+            logMsg("  Payment reminder sent via {$via}: EMI #{$emi['installment_number']} for {$emi['customer_name']} ({$daysOverdue}d overdue)");
         } else {
             $paymentFailed++;
             logMsg("  Payment reminder FAILED: EMI #{$emi['installment_number']} for {$emi['customer_name']}");

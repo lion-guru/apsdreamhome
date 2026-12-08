@@ -99,7 +99,30 @@ class BookingNotificationService
         if (!empty($extra['receipt_url'])) {
             $waText .= " View receipt: {$extra['receipt_url']}";
         }
-        $result['whatsapp'] = $this->sendWhatsapp($user['phone'] ?? '', $waText);
+        // Template-first (2026-12-08): when the approved utility template
+        // exists, pay the small per-message utility charge for reliable
+        // delivery outside the 24h window; otherwise free-form text
+        // (free inside the window, Meta rejects outside it -> SMS/email
+        // above still cover the customer).
+        $result['whatsapp'] = false;
+        try {
+            $tpl = $this->db->fetchOne("SELECT id FROM whatsapp_templates WHERE template_name = 'payment_received' AND status = 'active' LIMIT 1");
+            if ($tpl) {
+                $sender = new \App\Services\Communication\WhatsAppSenderService();
+                if ($sender->isConfigured()) {
+                    $tplRes = $sender->sendTemplate($user['phone'] ?? '', 'payment_received', [
+                        number_format($amount),
+                        (string) $transactionId,
+                    ]);
+                    $result['whatsapp'] = !empty($tplRes['success']);
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('[BookingNotificationService] payment template send failed: ' . $e->getMessage());
+        }
+        if (!$result['whatsapp']) {
+            $result['whatsapp'] = $this->sendWhatsapp($user['phone'] ?? '', $waText);
+        }
 
         // Best-effort receipt-PDF document dispatch. Fires only when the
         // caller supplies a PUBLIC receipt_pdf_url (no public receipt-file
