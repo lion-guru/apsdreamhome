@@ -284,12 +284,15 @@ class SocialMediaController extends AdminController
     public function saveSettings()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->redirect('/admin/social-media/settings'); return; }
 
         $db = \App\Core\Database\Database::getInstance();
         $configs = [
             'fb_app_id' => $_POST['fb_app_id'] ?? '',
             'fb_app_secret' => $_POST['fb_app_secret'] ?? '',
+            'meta_fb_page_id' => trim((string) ($_POST['meta_fb_page_id'] ?? '')),
+            'meta_fb_page_token' => trim((string) ($_POST['meta_fb_page_token'] ?? '')),
             'li_client_id' => $_POST['li_client_id'] ?? '',
             'li_client_secret' => $_POST['li_client_secret'] ?? '',
             'wa_phone_id' => $_POST['wa_phone_id'] ?? '',

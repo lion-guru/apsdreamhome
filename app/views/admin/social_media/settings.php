@@ -26,6 +26,15 @@ $get = fn($k) => htmlspecialchars($configs[$k] ?? '');
                         <label class="form-label">App Secret</label>
                         <input aria-label="Fb app secret" type="password" name="fb_app_secret" class="form-control" value="<?= $get('fb_app_secret') ?>" placeholder="Leave blank to keep existing">
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Facebook Page ID (auto-post)</label>
+                        <input aria-label="Meta fb page id" type="text" name="meta_fb_page_id" class="form-control" value="<?= $get('meta_fb_page_id') ?>" placeholder="Numeric page ID from Graph API Explorer /me/accounts">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Facebook Page Access Token (auto-post)</label>
+                        <input aria-label="Meta fb page token" type="password" name="meta_fb_page_token" class="form-control" value="<?= $get('meta_fb_page_token') ?>" placeholder="Long-lived page token — treat like a password">
+                        <div class="form-text">Used by Social Content Queue "Publish now" for Facebook posts. Guide: <code>docs/SOCIAL_AUTOPOST_SETUP.md</code></div>
+                    </div>
 
                     <hr>
                     <h6 class="text-info"><i class="fab fa-linkedin me-1"></i> LinkedIn</h6>

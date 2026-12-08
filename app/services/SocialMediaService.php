@@ -580,7 +580,25 @@ class SocialMediaService
         $pageId = trim((string) getenv('META_FB_PAGE_ID'));
         $token = trim((string) getenv('META_ACCESS_TOKEN'));
         if ($pageId === '' || $token === '') {
-            return ['success' => false, 'message' => 'Auto-post not configured (set META_FB_PAGE_ID + META_ACCESS_TOKEN). Post manually and mark published.'];
+            // Fallback: admin settings (Social Media Settings page paste-once values).
+            try {
+                $conflict = $this->db->fetchAll(
+                    "SELECT content_key, content_value FROM site_content WHERE section = 'social_media' AND content_key IN ('meta_fb_page_id', 'meta_fb_page_token')"
+                ) ?: [];
+                foreach ($conflict as $row) {
+                    if ($row['content_key'] === 'meta_fb_page_id' && trim((string) ($row['content_value'] ?? '')) !== '') {
+                        $pageId = trim((string) $row['content_value']);
+                    }
+                    if ($row['content_key'] === 'meta_fb_page_token' && trim((string) ($row['content_value'] ?? '')) !== '') {
+                        $token = trim((string) $row['content_value']);
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('SocialMediaService settings fallback: ' . $e->getMessage());
+            }
+        }
+        if ($pageId === '' || $token === '') {
+            return ['success' => false, 'message' => 'Auto-post not configured. Paste Page ID + Page Token in Social Media Settings (or set META_FB_PAGE_ID / META_ACCESS_TOKEN env), then Publish again — or post manually and mark published.'];
         }
         try {
             $ch = curl_init('https://graph.facebook.com/v21.0/' . urlencode($pageId) . '/feed');
@@ -603,7 +621,11 @@ class SocialMediaService
                 return ['success' => true, 'message' => 'Posted to Facebook: https://www.facebook.com/' . $fbId];
             }
             $this->setPostStatus($postId, 'failed');
-            return ['success' => false, 'message' => 'Facebook API error (HTTP ' . $httpCode . ').'];
+            $metaError = '';
+            if (is_array($decoded) && isset($decoded['error']['message'])) {
+                $metaError = ' Meta says: ' . mb_substr((string) $decoded['error']['message'], 0, 180);
+            }
+            return ['success' => false, 'message' => 'Facebook API error (HTTP ' . $httpCode . ').' . $metaError];
         } catch (\Throwable $e) {
             error_log('SocialMediaService::attemptPost: ' . $e->getMessage());
             return ['success' => false, 'message' => 'Auto-post failed: ' . $e->getMessage()];
