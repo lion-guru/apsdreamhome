@@ -1087,6 +1087,164 @@ class EmployeeController extends BaseController
         ]);
     }
 
+    /** Manager/HR/admin gate for inventory mutations. */
+    private function equipmentCanManage(): bool
+    {
+        $role = (string) ($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '');
+        return in_array($role, ['manager', 'admin', 'super_admin', 'hr_manager', 'hr'], true)
+            || !empty($_SESSION['admin_id']);
+    }
+
+    /**
+     * Equipment inventory (planner): tools/devices issued to staff.
+     * Managers/HR see the tenant inventory and can add/assign/return;
+     * employees see what is issued to them. Backed by the
+     * equipment_inventory table (scripts/create_equipment_inventory_table.php).
+     */
+    public function equipment()
+    {
+        $employeeId = (int) ($_SESSION['employee_id'] ?? 0);
+        $canManage = $this->equipmentCanManage();
+        $items = [];
+        $employees = [];
+        $stats = ['total' => 0, 'available' => 0, 'assigned' => 0, 'maintenance' => 0];
+        if ($employeeId > 0 || $canManage) {
+            try {
+                $tid = (int) $this->tenantId();
+                $tidSql = $tid > 1 ? ' AND ei.tenant_id = ?' : '';
+                $params = [];
+                if ($tid > 1) {
+                    $params[] = $tid;
+                }
+                $where = '';
+                if (!$canManage) {
+                    $where = ' AND ei.assigned_to = ?';
+                    $params[] = $employeeId;
+                }
+                $items = $this->db->fetchAll(
+                    "SELECT ei.id, ei.name, ei.category, ei.serial_no, ei.status, ei.assigned_to,
+                            ei.assigned_at, ei.condition_notes, e.name AS employee_name
+                     FROM equipment_inventory ei
+                     LEFT JOIN employees e ON e.id = ei.assigned_to
+                     WHERE 1=1{$tidSql}{$where}
+                     ORDER BY ei.status ASC, ei.name ASC LIMIT 300",
+                    $params
+                ) ?: [];
+                foreach ($items as $it) {
+                    $stats['total']++;
+                    $st = (string) ($it['status'] ?? 'available');
+                    if (isset($stats[$st])) {
+                        $stats[$st]++;
+                    }
+                }
+                if ($canManage) {
+                    $tidSqlEmp = $tid > 1 ? ' AND e2.tenant_id = ?' : '';
+                    $employees = $this->db->fetchAll(
+                        "SELECT e2.id, e2.name FROM employees e2 WHERE e2.status = 'active'{$tidSqlEmp} ORDER BY e2.name ASC LIMIT 300",
+                        $tid > 1 ? [$tid] : []
+                    ) ?: [];
+                }
+            } catch (\Throwable $e) {
+                error_log('EmployeeController::equipment: ' . $e->getMessage());
+                $items = [];
+            }
+        }
+
+        $this->render('employee_leads/equipment', [
+            'page_title' => 'Equipment Inventory',
+            'page_description' => 'Tools and devices issued to staff',
+            'items' => $items,
+            'employees' => $employees,
+            'can_manage' => $canManage,
+            'stats' => $stats,
+        ]);
+    }
+
+    public function storeEquipment()
+    {
+        if (!$this->equipmentCanManage()) {
+            $this->setFlash('error', 'Only managers/HR can add equipment');
+            $this->redirect('/employee/equipment');
+            return;
+        }
+        $this->validateCsrfOrFail();
+        $name = trim((string) ($_POST['name'] ?? ''));
+        if ($name === '') {
+            $this->setFlash('error', 'Equipment name is required');
+            $this->redirect('/employee/equipment');
+            return;
+        }
+        $tid = (int) $this->tenantId();
+        $this->db->insert('equipment_inventory', [
+            'tenant_id' => $tid,
+            'name' => $name,
+            'category' => trim((string) ($_POST['category'] ?? '')) ?: null,
+            'serial_no' => trim((string) ($_POST['serial_no'] ?? '')) ?: null,
+            'status' => 'available',
+            'condition_notes' => trim((string) ($_POST['condition_notes'] ?? '')) ?: null,
+            'created_by' => (int) ($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0) ?: null,
+        ]);
+        $this->setFlash('success', 'Equipment added to inventory');
+        $this->redirect('/employee/equipment');
+    }
+
+    public function assignEquipment($id)
+    {
+        if (!$this->equipmentCanManage()) {
+            $this->setFlash('error', 'Only managers/HR can assign equipment');
+            $this->redirect('/employee/equipment');
+            return;
+        }
+        $this->validateCsrfOrFail();
+        $id = (int) $id;
+        $tid = (int) $this->tenantId();
+        $employeeId = (int) ($_POST['employee_id'] ?? 0);
+        $emp = $employeeId > 0 ? $this->db->fetchOne(
+            "SELECT id, name FROM employees WHERE id = ? AND tenant_id = ? AND status = 'active' LIMIT 1",
+            [$employeeId, $tid]
+        ) : null;
+        if (!$emp) {
+            $this->setFlash('error', 'Selected employee not found');
+            $this->redirect('/employee/equipment');
+            return;
+        }
+        $this->db->execute(
+            "UPDATE equipment_inventory SET status = 'assigned', assigned_to = ?, assigned_at = NOW(), updated_at = NOW()
+             WHERE id = ? AND tenant_id = ? AND status = 'available'",
+            [$employeeId, $id, $tid]
+        );
+        $this->setFlash('success', 'Equipment assigned to ' . (string) ($emp['name'] ?? 'employee'));
+        $this->redirect('/employee/equipment');
+    }
+
+    public function returnEquipment($id)
+    {
+        $this->validateCsrfOrFail();
+        $id = (int) $id;
+        $tid = (int) $this->tenantId();
+        $myEmployeeId = (int) ($_SESSION['employee_id'] ?? 0);
+        if ($this->equipmentCanManage()) {
+            $this->db->execute(
+                "UPDATE equipment_inventory SET status = 'available', assigned_to = NULL, assigned_at = NULL, updated_at = NOW()
+                 WHERE id = ? AND tenant_id = ? AND status = 'assigned'",
+                [$id, $tid]
+            );
+        } elseif ($myEmployeeId > 0) {
+            // Employees can only return their own issued items.
+            $this->db->execute(
+                "UPDATE equipment_inventory SET status = 'available', assigned_to = NULL, assigned_at = NULL, updated_at = NOW()
+                 WHERE id = ? AND tenant_id = ? AND assigned_to = ? AND status = 'assigned'",
+                [$id, $tid, $myEmployeeId]
+            );
+        } else {
+            $this->setFlash('error', 'Please sign in to return equipment');
+            $this->redirect('/employee/equipment');
+            return;
+        }
+        $this->setFlash('success', 'Equipment marked as returned');
+        $this->redirect('/employee/equipment');
+    }
+
     // ── Employee Activities ──
     public function activities()
     {

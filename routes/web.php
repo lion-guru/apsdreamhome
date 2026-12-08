@@ -1644,6 +1644,10 @@ $router->get('/employee/tasks/kanban', 'Employee\\EmployeeController@taskKanban'
 $router->get('/employee/site-visits/calendar', 'Employee\\EmployeeController@visitCalendar');
 $router->get('/employee/cross-department', 'Employee\\EmployeeController@crossDept');
 $router->get('/employee/field-visit-gps', 'Employee\\EmployeeController@fieldVisitGps');
+$router->get('/employee/equipment', 'Employee\\EmployeeController@equipment');
+$router->post('/employee/equipment/store', 'Employee\\EmployeeController@storeEquipment');
+$router->post('/employee/equipment/{id}/assign', 'Employee\\EmployeeController@assignEquipment');
+$router->post('/employee/equipment/{id}/return', 'Employee\\EmployeeController@returnEquipment');
 $router->get('/employee/activities', 'Employee\\EmployeeController@activities');
 $router->get('/employee/attendance', 'Employee\\EmployeeController@attendance');
 $router->get('/employee/performance-page', 'Employee\\EmployeeController@performancePage');
