@@ -1005,6 +1005,8 @@ $router->get('/admin/complaints/{id}', 'App\\Http\\Controllers\\Admin\\SupportTi
 $router->post('/admin/complaints/{id}/assign', 'App\\Http\\Controllers\\Admin\\SupportTicketController@assign');
 $router->post('/admin/complaints/{id}/status', 'App\\Http\\Controllers\\Admin\\SupportTicketController@updateStatus');
 $router->get('/admin/customer-documents', 'App\\Http\\Controllers\\Admin\\DocumentController@userDocuments');
+$router->get('/admin/document-sharing', 'App\\Http\\Controllers\\Admin\\DocumentController@shareLinks');
+$router->post('/admin/document-sharing/{id}/revoke', 'App\\Http\\Controllers\\Admin\\DocumentController@revokeShareLink');
 $router->get('/admin/document-versions', function () { header('Location: ' . BASE_URL . '/admin/rag', true, 301); exit; });
 $router->get('/admin/lead-sla-tracker', 'App\\Http\\Controllers\\Admin\\SLAController@dashboard');
 $router->get('/admin/ai-dynamic-pricing', 'Admin\\PricingPreviewController@index');

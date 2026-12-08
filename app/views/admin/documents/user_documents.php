@@ -2,6 +2,7 @@
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0"><i class="fas fa-users me-2"></i>User Documents</h1>
+        <a href="<?= BASE_URL ?>/admin/document-sharing" class="btn btn-outline-primary"><i class="fas fa-share-nodes me-1"></i>Share Links</a>
         <a href="<?= BASE_URL ?>/admin/documents" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back</a>
     </div>
 

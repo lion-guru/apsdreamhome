@@ -539,6 +539,69 @@ class DocumentController extends AdminController
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------
+    // DOCUMENT SHARES (locker share-link oversight)
+    // Customers create share links from their document locker
+    // (/user/document-locker/share/{id}); this is the office-side
+    // audit + revoke surface over the same document_share_links rows.
+    // ------------------------------------------------------------------------------------------------------------------------------
+
+    public function shareLinks()
+    {
+        $this->requireAdmin();
+        $records = [];
+        $stats = ['active' => 0, 'expired' => 0, 'revoked' => 0, 'total' => 0];
+        try {
+            $db = $this->getDb();
+            $tid = (int) $this->tenantId();
+            $tidSql = $tid > 1 ? ' AND s.tenant_id = ?' : '';
+            $stmt = $db->prepare("SELECT s.id, s.document_id, s.user_id, s.expires_at, s.revoked_at, s.last_accessed_at, s.access_count, s.created_at,
+                                         dl.title AS doc_title, dl.document_name AS doc_name, u.name AS owner_name
+                                  FROM document_share_links s
+                                  LEFT JOIN document_locker dl ON dl.id = s.document_id
+                                  LEFT JOIN users u ON u.id = s.user_id
+                                  WHERE 1=1{$tidSql}
+                                  ORDER BY s.created_at DESC LIMIT 100");
+            $stmt->execute($tid > 1 ? [$tid] : []);
+            $records = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            foreach ($records as $r) {
+                $stats['total']++;
+                if (!empty($r['revoked_at'])) {
+                    $stats['revoked']++;
+                } elseif (strtotime((string) ($r['expires_at'] ?? '')) <= time()) {
+                    $stats['expired']++;
+                } else {
+                    $stats['active']++;
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('DocumentController::shareLinks failed: ' . $e->getMessage());
+        }
+        $this->render('admin/documents/share_links', [
+            'page_title' => 'Document Share Links',
+            'records' => $records,
+            'stats' => $stats,
+        ]);
+    }
+
+    public function revokeShareLink($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $id = (int) $id;
+        $tid = (int) $this->tenantId();
+        try {
+            $db = $this->getDb();
+            $stmt = $db->prepare("UPDATE document_share_links SET revoked_at = NOW() WHERE id = ? AND tenant_id = ? AND revoked_at IS NULL");
+            $stmt->execute([$id, $tid]);
+            $this->setFlash('success', 'Share link revoked — the public link stops working immediately');
+        } catch (\Throwable $e) {
+            error_log('DocumentController::revokeShareLink failed: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not revoke share link');
+        }
+        $this->redirect('/admin/document-sharing');
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------------
     // PROPERTY DOCUMENTS
     // ------------------------------------------------------------------------------------------------------------------------------
 
