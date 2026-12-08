@@ -22,7 +22,7 @@ try {
     <div class="container">
         <div class="row text-center">
             <div class="col-6 col-md-3 mb-2 mb-md-0">
-                <div class="fs-3 fw-bold"><?= max(0, (int)date('Y') - 2020) ?>+</div>
+                <div class="fs-3 fw-bold"><?= max(0, (int)date('Y') - 2019) ?>+</div>
                 <div class="small opacity-75"><?= __('years_experience') ?></div>
             </div>
             <div class="col-6 col-md-3 mb-2 mb-md-0">
