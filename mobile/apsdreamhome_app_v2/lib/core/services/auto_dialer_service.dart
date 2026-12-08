@@ -22,8 +22,6 @@ class AutoDialerService {
     ),
   );
 
-  final bool _useMock = false;
-
   Map<String, dynamic> _handleResponse(Response<dynamic> response) {
     final data = response.data;
     if (data is Map<String, dynamic>) return data;
@@ -41,13 +39,6 @@ class AutoDialerService {
     String priority = 'medium',
     String leadName = '',
   }) async {
-    if (_useMock) {
-      return {
-        'success': true,
-        'schedule_id': DateTime.now().millisecondsSinceEpoch,
-        'message': 'Call scheduled (mock)',
-      };
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/schedule',
@@ -76,9 +67,6 @@ class AutoDialerService {
     String scriptTemplate = 'property_introduction',
     String priority = 'medium',
   }) async {
-    if (_useMock) {
-      return {'success': true, 'scheduled': leads.length, 'failed': 0};
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/bulk-schedule',
@@ -103,7 +91,6 @@ class AutoDialerService {
     int limit = 50,
     int offset = 0,
   }) async {
-    if (_useMock) return _mockSchedule();
     try {
       final params = <String, dynamic>{'limit': limit, 'offset': offset};
       if (status != null) params['status'] = status;
@@ -129,9 +116,6 @@ class AutoDialerService {
 
   /// Cancel a scheduled call
   Future<Map<String, dynamic>> cancelSchedule(int scheduleId) async {
-    if (_useMock) {
-      return {'success': true, 'message': 'Cancelled (mock)'};
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/cancel/$scheduleId',
@@ -148,9 +132,6 @@ class AutoDialerService {
     required String newDate,
     String newTime = '10:00:00',
   }) async {
-    if (_useMock) {
-      return {'success': true, 'message': 'Rescheduled (mock)'};
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/reschedule/$scheduleId',
@@ -164,7 +145,6 @@ class AutoDialerService {
 
   /// Get auto-dialer stats
   Future<Map<String, dynamic>> getStats() async {
-    if (_useMock) return _mockStats();
     try {
       final response = await _dio.get(
         '${AppConstants.apiVersion}/auto-dialer/stats',
@@ -182,7 +162,6 @@ class AutoDialerService {
     int limit = 20,
     int offset = 0,
   }) async {
-    if (_useMock) return [];
     try {
       final response = await _dio.get(
         '${AppConstants.apiVersion}/auto-dialer/history',
@@ -202,9 +181,6 @@ class AutoDialerService {
 
   /// Process the auto-dialer queue
   Future<Map<String, dynamic>> processQueue() async {
-    if (_useMock) {
-      return {'success': true, 'processed': 3, 'message': 'Processed 3 (mock)'};
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/process',
@@ -221,9 +197,6 @@ class AutoDialerService {
     required String message,
     String? templateCode,
   }) async {
-    if (_useMock) {
-      return {'success': true, 'message': 'SMS sent (mock)'};
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/send-sms',
@@ -245,9 +218,6 @@ class AutoDialerService {
     required String message,
     String? templateName,
   }) async {
-    if (_useMock) {
-      return {'success': true, 'message': 'WhatsApp sent (mock)'};
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/send-whatsapp',
@@ -269,9 +239,6 @@ class AutoDialerService {
     required String message,
     String? templateCode,
   }) async {
-    if (_useMock) {
-      return {'success': true, 'sent': leads.length, 'failed': 0};
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/bulk-sms',
@@ -293,9 +260,6 @@ class AutoDialerService {
     required String message,
     String? templateName,
   }) async {
-    if (_useMock) {
-      return {'success': true, 'sent': leads.length, 'failed': 0};
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/bulk-whatsapp',
@@ -318,15 +282,6 @@ class AutoDialerService {
     String? scheduledDate,
     String scheduledTime = '10:00:00',
   }) async {
-    if (_useMock) {
-      return {
-        'success': true,
-        'scheduled': 3,
-        'failed': 0,
-        'total_scored': 5,
-        'message': 'AI scheduled 3 calls (mock)',
-      };
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/auto-dialer/ai-schedule',
@@ -345,44 +300,9 @@ class AutoDialerService {
     }
   }
 
-  // ─── Mock Data ───
 
   /// Call analytics from calls_log (outcomes, methods, daily volume).
   Future<Map<String, dynamic>> callStats({int days = 30}) async {
-    if (_useMock) {
-      return {
-        'success': true,
-        'data': {
-          'totals': {
-            'total': 42,
-            'connected': 18,
-            'not_answered': 12,
-            'busy': 5,
-            'call_later': 7,
-            'whatsapp': 9,
-            'sms': 14,
-          },
-          'outcomes': [
-            {'outcome': 'connected', 'total': 18},
-            {'outcome': 'not_answered', 'total': 12},
-            {'outcome': 'call_later', 'total': 7},
-            {'outcome': 'busy', 'total': 5},
-          ],
-          'methods': [
-            {'method': 'app', 'total': 19},
-            {'method': 'whatsapp', 'total': 9},
-            {'method': 'sms', 'total': 14},
-          ],
-          'daily': [
-            {
-              'day': DateTime.now().toString().split(' ')[0],
-              'total': 6,
-              'connected': 3,
-            },
-          ],
-        },
-      };
-    }
     try {
       final response = await _dio.get(
         '${AppConstants.apiVersion}/calls/stats',
@@ -402,17 +322,6 @@ class AutoDialerService {
     int? sessionId,
     int? leadId,
   }) async {
-    if (_useMock) {
-      return {
-        'success': true,
-        'session_id': sessionId ?? 1,
-        'reply':
-            'नमस्ते! मैं आपकी मदद कर सकता हूँ। क्या आप प्लॉट या प्रॉपर्टी के बारे में जानना चाहते हैं?',
-        'intent': 'greeting',
-        'sentiment': 'positive',
-        'engine': 'mock',
-      };
-    }
     try {
       final response = await _dio.post(
         '${AppConstants.apiVersion}/voice-chat',
@@ -427,49 +336,5 @@ class AutoDialerService {
       developer.log('Voice chat error: ${e.message}', name: 'AutoDialer');
       return {'success': false, 'error': e.message ?? 'Network error'};
     }
-  }
-
-  List<Map<String, dynamic>> _mockSchedule() {
-    return [
-      {
-        'id': 1,
-        'lead_name': 'Rahul Sharma',
-        'phone': '+919876543210',
-        'scheduled_date': DateTime.now()
-            .add(const Duration(hours: 2))
-            .toString()
-            .split(' ')[0],
-        'scheduled_time': '14:00:00',
-        'status': 'pending',
-        'priority': 'high',
-        'script_template': 'property_introduction',
-      },
-      {
-        'id': 2,
-        'lead_name': 'Priya Singh',
-        'phone': '+919876543211',
-        'scheduled_date': DateTime.now()
-            .add(const Duration(hours: 4))
-            .toString()
-            .split(' ')[0],
-        'scheduled_time': '16:00:00',
-        'status': 'pending',
-        'priority': 'medium',
-        'script_template': 'emi_followup',
-      },
-    ];
-  }
-
-  Map<String, dynamic> _mockStats() {
-    return {
-      'total_scheduled': 25,
-      'completed_today': 8,
-      'pending_today': 5,
-      'failed_today': 1,
-      'connected': 6,
-      'not_answered': 2,
-      'busy': 1,
-      'call_later': 3,
-    };
   }
 }
