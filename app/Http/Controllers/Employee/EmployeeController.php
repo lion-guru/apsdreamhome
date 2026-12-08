@@ -1000,6 +1000,93 @@ class EmployeeController extends BaseController
         ]);
     }
 
+    /**
+     * Field-visit GPS review: employee check-ins with location, zone
+     * verdicts and mock/out-of-zone flags. Employees see their own;
+     * manager/admin/HR roles see the tenant (optional employee
+     * filter). Read-only — attendance review stays in Attendance.
+     */
+    public function fieldVisitGps()
+    {
+        $employeeId = (int) ($_SESSION['employee_id'] ?? 0);
+        $role = (string) ($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '');
+        $canSeeAll = in_array($role, ['manager', 'admin', 'super_admin', 'hr_manager', 'hr'], true)
+            || !empty($_SESSION['admin_id']); // admin preview (test_login/admin session)
+
+        $date = (string) ($_GET['date'] ?? date('Y-m-d'));
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+            $date = date('Y-m-d');
+        }
+
+        $rows = [];
+        $employees = [];
+        $stats = ['total' => 0, 'valid' => 0, 'flagged' => 0, 'mock' => 0];
+        if ($employeeId > 0 || $canSeeAll) {
+            try {
+                $tid = (int) $this->tenantId();
+                $tidSql = $tid > 1 ? ' AND c.tenant_id = ?' : '';
+                $where = " WHERE c.work_date = ?{$tidSql}";
+                $params = [$date];
+                if ($tid > 1) {
+                    $params[] = $tid;
+                }
+                if (!$canSeeAll) {
+                    $where .= ' AND c.employee_id = ?';
+                    $params[] = $employeeId;
+                } else {
+                    $filterId = (int) ($_GET['employee_id'] ?? 0);
+                    if ($filterId > 0) {
+                        $where .= ' AND c.employee_id = ?';
+                        $params[] = $filterId;
+                    }
+                    $tidSqlEmp = $tid > 1 ? ' AND e.tenant_id = ?' : '';
+                    $employees = $this->db->fetchAll(
+                        "SELECT e.id, e.name FROM employees e WHERE e.status = 'active'{$tidSqlEmp} ORDER BY e.name ASC LIMIT 300",
+                        $tid > 1 ? [$tid] : []
+                    ) ?: [];
+                }
+
+                $rows = $this->db->fetchAll(
+                    "SELECT c.id, c.employee_id, c.work_date, c.check_in_at, c.check_out_at,
+                            c.check_in_lat, c.check_in_lng, c.check_in_accuracy_m,
+                            c.is_mock_gps, c.inside_zone, c.zone_name, c.distance_from_zone_m,
+                            c.status, c.review_note, e.name AS employee_name
+                     FROM employee_checkins c
+                     LEFT JOIN employees e ON e.id = c.employee_id
+                     {$where}
+                     ORDER BY c.check_in_at DESC LIMIT 200",
+                    $params
+                ) ?: [];
+
+                foreach ($rows as $r) {
+                    $stats['total']++;
+                    if (($r['status'] ?? '') === 'valid') {
+                        $stats['valid']++;
+                    } else {
+                        $stats['flagged']++;
+                    }
+                    if (!empty($r['is_mock_gps'])) {
+                        $stats['mock']++;
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('EmployeeController::fieldVisitGps: ' . $e->getMessage());
+                $rows = [];
+            }
+        }
+
+        $this->render('employee_leads/field_visit_gps', [
+            'page_title' => 'Field Visit GPS',
+            'page_description' => 'Check-ins with location and zone verdicts',
+            'rows' => $rows,
+            'employees' => $employees,
+            'can_see_all' => $canSeeAll,
+            'selected_employee' => (int) ($_GET['employee_id'] ?? 0),
+            'selected_date' => $date,
+            'stats' => $stats,
+        ]);
+    }
+
     // ── Employee Activities ──
     public function activities()
     {
