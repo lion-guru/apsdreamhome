@@ -567,6 +567,14 @@ class _AdminShellState extends State<AdminShell> {
       'label': 'Settings',
       'route': '/admin/settings',
     };
+    // Admins often need the buyer-facing app (check what customers
+    // see, test posting flows) without logging out — there was no
+    // switch back from the admin shell before.
+    final customerHome = {
+      'icon': Icons.home_outlined,
+      'label': 'Customer Home',
+      'route': '/home',
+    };
 
     bool match(List<String> keys) => keys.any(subRole.contains);
 
@@ -585,23 +593,24 @@ class _AdminShellState extends State<AdminShell> {
         payouts,
         accounts,
         settings,
+        customerHome,
       ];
     }
     if (match(const ['account', 'finance', 'cfo', 'billing'])) {
-      return [dashboard, bookings, commissions, payouts, accounts, reports, settings];
+      return [dashboard, bookings, commissions, payouts, accounts, reports, settings, customerHome];
     }
     if (match(const ['hr', 'people', 'recruit'])) {
-      return [dashboard, employees, workZones, reports, settings];
+      return [dashboard, employees, workZones, reports, settings, customerHome];
     }
     if (match(const ['sales', 'crm', 'marketing', 'lead'])) {
-      return [dashboard, crm, bookings, customers, reports, settings];
+      return [dashboard, crm, bookings, customers, reports, settings, customerHome];
     }
     if (match(const ['manager', 'ops', 'coo'])) {
-      return [dashboard, crm, bookings, customers, employees, workZones, reports, settings];
+      return [dashboard, crm, bookings, customers, employees, workZones, reports, settings, customerHome];
     }
     // Unknown admin sub-role: safe read-mostly baseline rather than leaking
     // payouts/commissions/accounts to a role that must not see them.
-    return [dashboard, crm, bookings, customers, reports, settings];
+    return [dashboard, crm, bookings, customers, reports, settings, customerHome];
   }
 
   bool _isCurrentRoute(String route) {
