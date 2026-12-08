@@ -110,6 +110,35 @@ class TelecallerPortalController extends BaseController
         $this->applyDataScope($followupsQuery, $followupsParams, 'followups', 'f.assigned_to');
         $followups = $this->db->fetchAll($followupsQuery, $followupsParams) ?: [];
 
+        // Site visits assigned to me (auto-dispatch from bookings and
+        // manual admin assigns land here): next 7 days + today's,
+        // soonest first. Telecallers previously had no visit surface
+        // in this portal at all (only the employee calendar).
+        $myVisits = [];
+        try {
+            $agentId = $this->resolveCallAgentId();
+            $visitParams = [$uid, $agentId ?: 0];
+            $visitWhere = "(sv.assigned_to = ? OR sv.agent_id = ?)"
+                . ($tid > 1 ? " AND sv.tenant_id = ?" : "");
+            if ($tid > 1) {
+                $visitParams[] = $tid;
+            }
+            $myVisits = $this->db->fetchAll(
+                "SELECT sv.id, sv.visit_date, sv.visit_time, sv.status, sv.visitor_name, sv.visitor_phone,
+                        sv.pickup_required, sv.pickup_location, c.name AS colony_name
+                 FROM site_visits sv
+                 LEFT JOIN colonies c ON c.id = sv.colony_id
+                 WHERE {$visitWhere}
+                   AND sv.visit_date >= CURDATE()
+                   AND sv.status IN ('scheduled', 'confirmed', 'rescheduled')
+                 ORDER BY sv.visit_date ASC, sv.visit_time ASC LIMIT 10",
+                $visitParams
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('TelecallerPortalController::dashboard visits failed: ' . $e->getMessage());
+            $myVisits = [];
+        }
+
         // Calls-today counts this portal's own outcome logs (lead_activities
         // written by logOutcome) — call_logs.agent_id is agents.id-space and
         // most telecallers have no agents row, so counting there undercounts.
@@ -124,6 +153,7 @@ class TelecallerPortalController extends BaseController
             'queue' => $queue,
             'pool' => $pool,
             'followups' => $followups,
+            'my_visits' => $myVisits,
             'calls_today' => $callsToday,
         ]);
     }

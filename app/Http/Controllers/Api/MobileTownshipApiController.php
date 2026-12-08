@@ -318,8 +318,29 @@ class MobileTownshipApiController extends BaseController
      * executive, and the logged-in booker. Best-effort by design —
      * the booking itself must never fail because a notification did.
      */
-    private function notifySiteVisit(int $tid, int $visitId, string $visitorName, string $visitDate, ?array $assignee, ?int $bookerId): void
+    private function notifySiteVisit(int $tid, int $visitId, string $visitorName, string $visitDate, ?array $assignee, ?int $bookerId, ?int $leadId = null, string $visitTime = ''): void
     {
+        // Task on assign: the executive's work queue (crm_tasks) gets
+        // a 'visit' task due on the visit date, so the reminder sweep
+        // and task lists surface it — not just the notification bell.
+        if ($assignee !== null) {
+            try {
+                $when = trim($visitDate . ' ' . $visitTime);
+                $stmt = $this->pdo->prepare(
+                    "INSERT INTO crm_tasks (tenant_id, lead_id, assigned_to, created_by, task_type, title, description, priority, status, due_date, due_time, reminder_at, created_at, updated_at)
+                     VALUES (?, ?, ?, ?, 'visit', ?, ?, 'high', 'pending', ?, ?, ?, NOW(), NOW())"
+                );
+                $stmt->execute([
+                    $tid, $leadId, $assignee[0], $assignee[0],
+                    'Conduct site visit — ' . $visitorName,
+                    'Site visit #' . $visitId . ' on ' . $visitDate . ($visitTime !== '' ? ' at ' . $visitTime : '') . '. Coordinate pickup with the visitor.',
+                    $visitDate, $visitTime !== '' ? $visitTime : null, $when !== '' ? $when : null,
+                ]);
+            } catch (\Throwable $e) {
+                error_log('site-visit task create failed: ' . $e->getMessage());
+            }
+        }
+
         $stmt = $this->pdo->prepare(
             "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
              SELECT ?, u.id, 'site_visit_new', 'New site visit booked', ?, 'admin', 'high', ?, 'site_visit', '/admin/site-visits', NOW()
@@ -419,7 +440,7 @@ class MobileTownshipApiController extends BaseController
         $visitId = (int)$this->pdo->lastInsertId();
 
         try {
-            $this->notifySiteVisit($tid, $visitId, $visitorName, $visitDate, $assignee, $userId);
+            $this->notifySiteVisit($tid, $visitId, $visitorName, $visitDate, $assignee, $userId, $leadId, $visitTime);
         } catch (\Throwable $e) {
             error_log('site-visit dispatch notify failed: ' . $e->getMessage());
         }

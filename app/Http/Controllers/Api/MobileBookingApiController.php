@@ -661,8 +661,29 @@ private function getUserSiteVisits($userId)
         return null;
     }
 
-    private function notifyBookedSiteVisit(int $tid, int $visitId, string $visitorName, string $visitDate, ?array $assignee, int $bookerId): void
+    private function notifyBookedSiteVisit(int $tid, int $visitId, string $visitorName, string $visitDate, ?array $assignee, int $bookerId, ?int $leadId = null, string $visitTime = ''): void
     {
+        // Task on assign (mirrors MobileTownshipApiController): the
+        // executive's crm_tasks queue gets a 'visit' task due on the
+        // visit date so reminders/tasks surface it, not just the bell.
+        if ($assignee !== null) {
+            try {
+                $when = trim($visitDate . ' ' . $visitTime);
+                $stmt = $this->db->prepare(
+                    "INSERT INTO crm_tasks (tenant_id, lead_id, assigned_to, created_by, task_type, title, description, priority, status, due_date, due_time, reminder_at, created_at, updated_at)
+                     VALUES (?, ?, ?, ?, 'visit', ?, ?, 'high', 'pending', ?, ?, ?, NOW(), NOW())"
+                );
+                $stmt->execute([
+                    $tid, $leadId, $assignee[0], $assignee[0],
+                    'Conduct site visit — ' . $visitorName,
+                    'Site visit #' . $visitId . ' on ' . $visitDate . ($visitTime !== '' ? ' at ' . $visitTime : '') . '. Coordinate pickup with the visitor.',
+                    $visitDate, $visitTime !== '' ? $visitTime : null, $when !== '' ? $when : null,
+                ]);
+            } catch (\Throwable $e) {
+                error_log('site-visit task create failed: ' . $e->getMessage());
+            }
+        }
+
         $stmt = $this->db->prepare(
             "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
              SELECT ?, u.id, 'site_visit_new', 'New site visit booked', ?, 'admin', 'high', ?, 'site_visit', '/admin/site-visits', NOW()
@@ -726,7 +747,7 @@ private function getUserSiteVisits($userId)
         $visitId = (int)$this->db->lastInsertId();
 
         try {
-            $this->notifyBookedSiteVisit($tid, $visitId, (string)$data['name'], (string)$data['date'], $assignee, (int)$data['customer_id']);
+            $this->notifyBookedSiteVisit($tid, $visitId, (string)$data['name'], (string)$data['date'], $assignee, (int)$data['customer_id'], $leadId, (string)$data['slot']);
         } catch (\Throwable $e) {
             error_log('site-visit dispatch notify failed: ' . $e->getMessage());
         }

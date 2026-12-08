@@ -120,4 +120,41 @@ $outcomes = [
             </table>
         </div>
     </div>
+
+    <?php $myVisits = $my_visits ?? []; ?>
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><i class="fas fa-location-dot me-2 text-primary"></i>Site Visits Assigned to Me</span>
+            <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/employee/site-visits/calendar">Open visit calendar</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">When</th><th scope="col">Visitor</th><th scope="col">Colony</th><th scope="col">Pickup</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                <?php if (empty($myVisits)): ?>
+                    <tr><td colspan="5" class="text-center text-muted py-4">No upcoming site visits assigned to you.</td></tr>
+                <?php endif; ?>
+                <?php foreach ($myVisits as $v): ?>
+                    <tr>
+                        <td>
+                            <div class="fw-bold"><?= htmlspecialchars(!empty($v['visit_date']) ? date('d M Y', strtotime($v['visit_date'])) : '—') ?></div>
+                            <?php if (!empty($v['visit_time'])): ?>
+                                <div class="text-muted small"><?= htmlspecialchars(date('h:i A', strtotime($v['visit_time']))) ?></div>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div><?= htmlspecialchars($v['visitor_name'] ?? 'Visitor') ?></div>
+                            <?php if (!empty($v['visitor_phone'])): ?>
+                                <div class="text-muted small"><?= htmlspecialchars($v['visitor_phone']) ?></div>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= htmlspecialchars($v['colony_name'] ?? '—') ?></td>
+                        <td><?= !empty($v['pickup_required']) ? htmlspecialchars($v['pickup_location'] ?: 'Pickup requested') : '<span class="text-muted">—</span>' ?></td>
+                        <td><span class="badge bg-primary"><?= htmlspecialchars($v['status'] ?? 'scheduled') ?></span></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

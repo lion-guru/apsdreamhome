@@ -58,7 +58,8 @@ class SiteVisitDispatchApiController extends BaseController
     public function assign($id)
     {
         try {
-            if (!$this->staffUser()) {
+            $staff = $this->staffUser();
+            if (!$staff) {
                 return $this->jsonError('Unauthorized', 401);
             }
             $in = $this->apiInput();
@@ -79,7 +80,8 @@ class SiteVisitDispatchApiController extends BaseController
 
             $vStmt = $pdo->prepare("SELECT * FROM site_visits WHERE id = ?{$tSql} LIMIT 1");
             $vStmt->execute(array_merge([$id], $tParams));
-            if (!$vStmt->fetch(\PDO::FETCH_ASSOC)) {
+            $visitRow = $vStmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$visitRow) {
                 return $this->jsonError('Site visit not found', 404);
             }
             $execStmt = $pdo->prepare("SELECT id, name, phone FROM users WHERE id = ? LIMIT 1");
@@ -101,6 +103,37 @@ class SiteVisitDispatchApiController extends BaseController
             $params[] = $id;
             $pdo->prepare('UPDATE site_visits SET ' . implode(', ', $sets) . " WHERE id = ?{$tSql}")
                 ->execute(array_merge($params, $tParams));
+
+            // Executive-side chain (best-effort): bell notification +
+            // crm_tasks 'visit' task so the assignment surfaces in the
+            // executive's queue/reminders, not only via client WhatsApp.
+            try {
+                $vName = (string) ($visitRow['visitor_name'] ?? 'Visitor');
+                $vDate = (string) ($visitRow['visit_date'] ?? '');
+                $vTime = (string) ($visitRow['visit_time'] ?? '');
+                $pdo->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                     VALUES (?, ?, 'site_visit_assigned', 'Site visit assigned to you', ?, 'staff', 'high', ?, 'site_visit', '/employee/site-visits/calendar', NOW())"
+                )->execute([$tid, $executiveId, $vName . ' — ' . $vDate . ($vTime !== '' ? ' at ' . $vTime : '') . '. Open your site-visits calendar to coordinate.', $id]);
+
+                $when = trim($vDate . ' ' . $vTime);
+                $pdo->prepare(
+                    "INSERT INTO crm_tasks (tenant_id, lead_id, assigned_to, created_by, task_type, title, description, priority, status, due_date, due_time, reminder_at, created_at, updated_at)
+                     VALUES (?, ?, ?, ?, 'visit', ?, ?, 'high', 'pending', ?, ?, ?, NOW(), NOW())"
+                )->execute([
+                    $tid,
+                    !empty($visitRow['lead_id']) ? (int) $visitRow['lead_id'] : null,
+                    $executiveId, (int) $staff['id'],
+                    'Conduct site visit — ' . $vName,
+                    'Site visit #' . $id . ' assigned manually. Coordinate pickup with the visitor.',
+                    $vDate !== '' ? $vDate : null,
+                    $vTime !== '' ? $vTime : null,
+                    $when !== '' ? $when : null,
+                ]);
+            } catch (\Throwable $e) {
+                error_log('SiteVisitDispatchApiController::assign notify/task failed: ' . $e->getMessage());
+            }
+
             try {
                 $pdo->prepare("UPDATE site_visits SET confirmation_sent = 1 WHERE id = ?{$tSql}")
                     ->execute(array_merge([$id], $tParams));
@@ -149,7 +182,8 @@ class SiteVisitDispatchApiController extends BaseController
     public function outcome($id)
     {
         try {
-            if (!$this->staffUser()) {
+            $staff = $this->staffUser();
+            if (!$staff) {
                 return $this->jsonError('Unauthorized', 401);
             }
             $in = $this->apiInput();
@@ -206,6 +240,57 @@ class SiteVisitDispatchApiController extends BaseController
             $oppId = 0;
             if (in_array($outcome, ['interested', 'token_booked'], true)) {
                 $oppId = $this->createOpportunity($pdo, $visit, $outcome, $budgetFb, $tid);
+            }
+
+            // Post-outcome chain (best-effort; outcome already saved):
+            // notify the booker what happened, and for interested /
+            // rescheduled visits put a follow-up on the assignee's
+            // schedule queue (followup_schedules) so the next step
+            // has an owner and a date instead of living in feedback text.
+            try {
+                if (!empty($visit['user_id'])) {
+                    $outcomeMessages = [
+                        'completed' => 'Your site visit is complete. Our executive will share the next steps with you.',
+                        'interested' => 'Thank you for visiting! Our executive will call you with the next steps.',
+                        'token_booked' => 'Your token booking is noted. Our executive will call you to confirm the next steps.',
+                        'not_interested' => 'Thank you for visiting. We have noted your feedback.',
+                    ];
+                    if ($outcome === 'rescheduled') {
+                        $msg = 'Your site visit has been rescheduled' . (preg_match('/^\d{4}-\d{2}-\d{2}$/', $followupDate) ? ' to ' . date('d M Y', strtotime($followupDate)) : '') . '. Our executive will coordinate with you.';
+                    } else {
+                        // $outcome was validated against the known list
+                        // up-front and 'rescheduled' handled above, so
+                        // the key is guaranteed here.
+                        $msg = $outcomeMessages[$outcome];
+                    }
+                    $pdo->prepare(
+                        "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                         VALUES (?, ?, 'site_visit_outcome', 'Site visit update', ?, 'customer', 'normal', ?, 'site_visit', '/user/site-visits', NOW())"
+                    )->execute([$tid, (int) $visit['user_id'], $msg, $id]);
+                }
+
+                if (!empty($visit['lead_id']) && in_array($outcome, ['interested', 'rescheduled'], true)) {
+                    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $followupDate)) {
+                        $when = $followupDate . ' 10:00:00';
+                    } elseif ($outcome === 'interested') {
+                        $when = date('Y-m-d 10:00:00', strtotime('+1 day'));
+                    } else {
+                        $when = '';
+                    }
+                    if ($when !== '') {
+                        $pdo->prepare(
+                            "INSERT INTO followup_schedules (tenant_id, lead_id, scheduled_for, followup_type, status, priority, assigned_to, notes, created_by, created_at, updated_at)
+                             VALUES (?, ?, ?, 'call', 'pending', 'medium', ?, ?, ?, NOW(), NOW())"
+                        )->execute([
+                            $tid, (int) $visit['lead_id'], $when,
+                            (int) ($visit['assigned_to'] ?? 0) ?: (int) $staff['id'],
+                            'Follow-up after site visit #' . $id . ' (outcome: ' . $outcome . ')',
+                            (int) $staff['id'],
+                        ]);
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('SiteVisitDispatchApiController::outcome chain failed: ' . $e->getMessage());
             }
             $this->jsonResponse([
                 'success' => true, 'message' => 'Visit outcome recorded.',
