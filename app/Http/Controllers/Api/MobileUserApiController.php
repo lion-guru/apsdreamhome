@@ -1739,9 +1739,23 @@ class MobileUserApiController extends BaseController
                 $stmt2 = $this->db->query("SELECT id, name, position, photo, bio, experience, expertise, linkedin, facebook_url, instagram_url, category, group_name, sort_order FROM team_members WHERE status = 'active' ORDER BY sort_order ASC, id ASC LIMIT 10");
                 $team = $stmt2->fetchAll(PDO::FETCH_ASSOC);
             } catch (\Throwable $e) { error_log("MobileUserApiController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
-            echo json_encode(['success' => true, 'data' => ['content' => $content, 'team' => $team, 'stats' => ['projects' => 4, 'plots' => 5000, 'families' => 500, 'colonies' => 4]]]);
+            // Real counts from the DB (previously hardcoded 4/5000/500/4):
+            // colonies/projects = active colonies (the app's Projects page
+            // lists colonies), plots = rows in plots, families = distinct
+            // buyers recorded in plot_bookings.
+            $coloniesCount = (int)$this->db->query("SELECT COUNT(*) FROM colonies WHERE is_active = 1 AND deleted_at IS NULL")->fetchColumn();
+            $plotsCount = (int)$this->db->query("SELECT COUNT(*) FROM plots")->fetchColumn();
+            $familiesCount = (int)$this->db->query("SELECT COUNT(DISTINCT customer_id) FROM plot_bookings WHERE customer_id IS NOT NULL")->fetchColumn();
+            $stats = [
+                'projects' => $coloniesCount,
+                'plots' => $plotsCount,
+                'families' => $familiesCount,
+                'colonies' => $coloniesCount,
+            ];
+            echo json_encode(['success' => true, 'data' => ['content' => $content, 'team' => $team, 'stats' => $stats]]);
         } catch (\Throwable $e) {
-            echo json_encode(['success' => true, 'data' => ['content' => [], 'team' => [], 'stats' => ['projects' => 4, 'plots' => 5000, 'families' => 500, 'colonies' => 4]]]);
+            // No invented numbers on failure: empty stats hides the row.
+            echo json_encode(['success' => true, 'data' => ['content' => [], 'team' => [], 'stats' => []]]);
         }
     }
 
