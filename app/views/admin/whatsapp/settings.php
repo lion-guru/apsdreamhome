@@ -2,6 +2,9 @@
 $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
 $settings = $settings ?? [];
 $isConfigured = $isConfigured ?? ($is_configured ?? false);
+$whatsappLiveStatus = $whatsapp_live_status ?? null;
+$liveOk = is_array($whatsappLiveStatus) && !empty($whatsappLiveStatus['success']);
+$liveMessage = is_array($whatsappLiveStatus) ? (string) ($whatsappLiveStatus['message'] ?? '') : '';
 $messageCount = $messageCount ?? 0;
 $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
 ?>
@@ -9,11 +12,20 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
 <div class="container-fluid px-4">
     <h4 class="mb-4"><i class="fab fa-whatsapp me-2 text-success"></i>WhatsApp Settings</h4>
 
-    <?php if ($isConfigured): ?>
+    <?php if ($isConfigured && $liveOk): ?>
         <div class="alert alert-success">
-            <strong><i class="fas fa-signal me-1"></i>WhatsApp: Active</strong> — API configured hai, messages ja sakte hain.
+            <strong><i class="fas fa-signal me-1"></i>WhatsApp: Connected (live-checked)</strong> — Token saved hai aur Meta ne abhi accept kiya hai, messages ja sakte hain.
             <span class="d-block mt-1">Messages logged: <strong><?= (int) ($messageCount ?? 0) ?> total</strong> • Is mahine: <strong><?= (int) ($sentThisMonth ?? 0) ?></strong> • Last sent: <strong><?= htmlspecialchars((string) ($lastSentAt ?? 'kabhi nahi'), ENT_QUOTES, 'UTF-8') ?></strong></span>
             <span class="small d-block mt-1">Meta per template message charge karta hai — ye count hi aapka andaz kharcha batayega. Bina template approve kiye marketing message nahi jayega.</span>
+        </div>
+    <?php elseif ($isConfigured): ?>
+        <div class="alert alert-danger">
+            <strong><i class="fas fa-exclamation-triangle me-1"></i>WhatsApp: Saved, lekin Meta reject kar raha hai</strong> — Token saved hai isliye pehle "Active" dikhta tha, lekin live check fail hai. Tab tak WhatsApp messages nahi jayenge.
+            <?php if ($liveMessage !== ''): ?>
+                <span class="d-block mt-1 small">Meta: <?= htmlspecialchars($liveMessage, ENT_QUOTES, 'UTF-8') ?></span>
+            <?php endif; ?>
+            <span class="d-block mt-1 small">Fix: aps-system ka naya system token banao aur yahan paste karke Save karo. Token expired/invalid hone par yahi hal dikhega.</span>
+            <span class="d-block mt-1">Messages logged: <strong><?= (int) ($messageCount ?? 0) ?> total</strong> • Is mahine: <strong><?= (int) ($sentThisMonth ?? 0) ?></strong> • Last sent: <strong><?= htmlspecialchars((string) ($lastSentAt ?? 'kabhi nahi'), ENT_QUOTES, 'UTF-8') ?></strong></span>
         </div>
     <?php else: ?>
         <div class="alert alert-warning">
@@ -98,6 +110,10 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                         <div class="alert alert-info mt-3 mb-0 py-2">
                             <i class="fas fa-info-circle me-1"></i> No API credentials configured. Test messages will be <strong>logged to the database</strong> but not actually sent.
                         </div>
+                    <?php elseif (!$liveOk): ?>
+                        <div class="alert alert-warning mt-3 mb-0 py-2">
+                            <i class="fas fa-exclamation-triangle me-1"></i> Saved token abhi Meta par reject ho raha hai — test message fail hoga. Pehle naya token save karo.
+                        </div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -111,8 +127,10 @@ $webhookUrl = rtrim($base, '/') . '/api/communication/whatsapp-webhook';
                 <div class="card-body aps-cp-card-body">
                     <div class="d-flex align-items-center mb-3">
                         <div class="me-3">
-                            <?php if ($isConfigured): ?>
-                                <span class="badge bg-success fs-6"><i class="fas fa-check-circle me-1"></i> Connected</span>
+                            <?php if ($isConfigured && $liveOk): ?>
+                                <span class="badge bg-success fs-6"><i class="fas fa-check-circle me-1"></i> Connected (live)</span>
+                            <?php elseif ($isConfigured): ?>
+                                <span class="badge bg-warning text-dark fs-6"><i class="fas fa-exclamation-triangle me-1"></i> Saved · Meta rejected</span>
                             <?php else: ?>
                                 <span class="badge bg-secondary fs-6"><i class="fas fa-times-circle me-1"></i> Disconnected</span>
                             <?php endif; ?>

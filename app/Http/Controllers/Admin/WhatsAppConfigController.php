@@ -39,6 +39,23 @@ class WhatsAppConfigController extends AdminController
             $error = $e->getMessage();
         }
 
+        // "Saved" is not "working": an expired/rejected token still counts
+        // as configured. Live-check against Meta (read-only GET) so the
+        // banner can distinguish Connected from Saved-but-rejected.
+        $liveStatus = null;
+        try {
+            $liveStatus = $this->whatsapp->checkConnection();
+        } catch (\Throwable $e) {
+            $liveStatus = [
+                'success' => false,
+                'configured' => $this->whatsapp->isConfigured(),
+                'http_code' => 0,
+                'message' => $e->getMessage(),
+                'verified_name' => null,
+                'status' => null,
+            ];
+        }
+
         return $this->render('admin/whatsapp/settings', [
             'page_title' => 'WhatsApp Settings',
             'settings' => $settings,
@@ -46,6 +63,7 @@ class WhatsAppConfigController extends AdminController
             'sent_this_month' => $sentThisMonth,
             'last_sent_at' => $lastSentAt,
             'is_configured' => $this->whatsapp->isConfigured(),
+            'whatsapp_live_status' => $liveStatus,
             'error' => $error,
         ]);
     }

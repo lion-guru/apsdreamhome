@@ -50,6 +50,80 @@ class WhatsAppSenderService
         return !empty($this->accessToken) && !empty($this->phoneNumberId);
     }
 
+    /**
+     * Live-check the saved credentials against Meta (read-only GET on the
+     * phone-number object). "Saved" (isConfigured) only means a token and
+     * phone id exist in settings; Meta can still reject an expired token.
+     * Sends nothing and writes nothing to the DB.
+     *
+     * @return array{success:bool,configured:bool,http_code:int,message:string,verified_name:?string,status:?string}
+     */
+    public function checkConnection(): array
+    {
+        if (empty($this->accessToken) || empty($this->phoneNumberId)) {
+            return [
+                'success' => false,
+                'configured' => false,
+                'http_code' => 0,
+                'message' => 'Phone Number ID + Access Token saved nahi hai.',
+                'verified_name' => null,
+                'status' => null,
+            ];
+        }
+
+        $url = $this->apiUrl . urlencode((string) $this->phoneNumberId) . '?fields=verified_name,display_phone_number,status';
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $this->accessToken],
+        ]);
+        $response = curl_exec($ch);
+        $curlError = curl_error($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($response === false) {
+            return [
+                'success' => false,
+                'configured' => true,
+                'http_code' => $httpCode,
+                'message' => 'Meta tak connection nahi bana: ' . ($curlError !== '' ? $curlError : 'unknown curl error'),
+                'verified_name' => null,
+                'status' => null,
+            ];
+        }
+
+        $data = json_decode((string) $response, true);
+        if ($httpCode === 200 && is_array($data)) {
+            return [
+                'success' => true,
+                'configured' => true,
+                'http_code' => $httpCode,
+                'message' => 'Meta live check passed.',
+                'verified_name' => isset($data['verified_name']) ? (string) $data['verified_name'] : null,
+                'status' => isset($data['status']) ? (string) $data['status'] : null,
+            ];
+        }
+
+        $errorMsg = '';
+        if (is_array($data)) {
+            $errorMsg = (string) ($data['error']['message'] ?? $data['error']['error_user_msg'] ?? '');
+        }
+        if ($errorMsg === '') {
+            $errorMsg = 'HTTP ' . $httpCode;
+        }
+
+        return [
+            'success' => false,
+            'configured' => true,
+            'http_code' => $httpCode,
+            'message' => substr($errorMsg, 0, 220),
+            'verified_name' => null,
+            'status' => null,
+        ];
+    }
+
     public function sendMessage($to, $message, $templateName = null)
     {
         $phone = $this->cleanPhone($to);
