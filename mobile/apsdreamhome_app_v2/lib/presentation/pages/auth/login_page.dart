@@ -175,7 +175,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    // Back from login must land on Home, not exit the app: the auth
+    // guard reaches this page via go() (empty stack), so the system
+    // back gesture had nothing to pop and closed the app.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          context.go('/home');
+        }
+      },
+      child: Scaffold(
       body: MeshGradientBackground(
         child: SafeArea(
           child: SingleChildScrollView(
@@ -224,7 +234,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildHeader() {
