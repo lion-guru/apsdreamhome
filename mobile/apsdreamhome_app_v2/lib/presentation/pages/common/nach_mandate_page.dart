@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -13,26 +15,28 @@ class NACHMandatePage extends StatefulWidget {
 class _NACHMandatePageState extends State<NACHMandatePage> {
   final int _currentStep = 0;
 
+  // NACH setup is completed with our team (in-app mandate creation is
+  // not built yet), so the steps describe the assisted process honestly.
   static const _steps = [
     _NachStepData(
       Icons.account_balance_rounded,
       'Select Bank',
-      'Choose your bank from our verified partner list or enter manually.',
+      'Pick your bank — our team will take it from there.',
     ),
     _NachStepData(
       Icons.edit_note_rounded,
       'Fill Details',
-      'Provide your account number, IFSC code, and authorize the mandate.',
+      'Provide your account number and IFSC code to our team.',
     ),
     _NachStepData(
       Icons.verified_rounded,
       'Verify & Submit',
-      'Confirm your details and submit for e-signature or Aadhaar OTP.',
+      'Confirm your details and e-sign (or Aadhaar OTP) with our team.',
     ),
     _NachStepData(
       Icons.check_circle_rounded,
       'Active',
-      'Your NACH mandate will be active within 2-3 working days.',
+      'Your mandate becomes active after bank approval, usually within 2-3 working days.',
     ),
   ];
 
@@ -82,7 +86,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                _buildSectionTitle('Partner Banks'),
+                _buildSectionTitle('Major Banks'),
                 const SizedBox(height: 12),
                 _buildBankGrid(),
                 const SizedBox(height: 24),
@@ -345,11 +349,20 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
               ),
               child: ElevatedButton(
                 onPressed: () {
+                  // In-app mandate creation is not built yet — wire the
+                  // CTA to the real assisted path: call the office.
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'NACH mandate creation coming soon. Visit our office to set up auto-pay.',
+                    SnackBar(
+                      content: const Text(
+                        'NACH setup is done with our team. Tap CALL to start.',
                       ),
+                      action: SnackBarAction(
+                        label: 'CALL',
+                        onPressed: () => launchUrl(
+                          Uri.parse('tel:+91${AppConstants.supportPhone}'),
+                        ),
+                      ),
+                      duration: const Duration(seconds: 5),
                     ),
                   );
                 },
@@ -393,7 +406,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '100% Secure',
+                  'Regulated System',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -401,7 +414,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                   ),
                 ),
                 Text(
-                  'NACH mandates are RBI-regulated and bank-grade secure',
+                  'NACH is operated by NPCI under RBI oversight. Setup is completed with our team.',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 12,
