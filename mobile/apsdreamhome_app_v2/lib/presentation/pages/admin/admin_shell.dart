@@ -101,6 +101,17 @@ class _AdminShellState extends State<AdminShell> {
                   'section': e.section,
                 })
             .toList();
+    // Customer-facing app switch for admins (the synced web menu has
+    // no such entry, and admins previously had to log out to see the
+    // buyer home). Fallback lists already include it; dedupe by route.
+    if (!menuItems.any((e) => e['route'] == '/home')) {
+      menuItems.add({
+        'icon': Icons.home_outlined,
+        'label': 'Customer Home',
+        'route': '/home',
+        'section': 'SETTINGS',
+      });
+    }
 
     return Container(
       color: const Color(0xFF1E293B),
