@@ -144,6 +144,15 @@ class AdminWorkflowController extends AdminController
         $steps = $this->workflowService->getWorkflowSteps($workflowId);
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') { $this->validateCsrfOrFail();
+            if (($_POST['action'] ?? '') === 'delete_step') {
+                $deleted = $this->workflowService->deleteWorkflowStep(
+                    $workflowId,
+                    (int)($_POST['step_id'] ?? 0)
+                );
+                $this->flashMessage($deleted ? 'Step deleted' : 'Could not delete step', $deleted ? 'success' : 'error');
+                redirect("/admin/workflows/{$workflowId}/steps");
+                exit;
+            }
             if (($_POST['action'] ?? '') === 'reorder') {
                 $result = $this->workflowService->reorderStep(
                     $workflowId,

@@ -82,6 +82,12 @@
                                         <input type="hidden" name="direction" value="down">
                                         <button type="submit" class="btn btn-sm btn-outline-secondary" <?= $i === count($steps) - 1 ? 'disabled' : '' ?>><i class="fas fa-arrow-down"></i></button>
                                     </form>
+                                    <form method="POST" action="<?= BASE_URL ?>/admin/workflows/<?= (int)($workflow['id'] ?? 0) ?>/steps" class="d-inline" onsubmit="return confirm('Delete this step permanently?');">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="action" value="delete_step">
+                                        <input type="hidden" name="step_id" value="<?= (int)($step['id'] ?? 0) ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                    </form>
                                 </div>
                             </div>
                         </div>

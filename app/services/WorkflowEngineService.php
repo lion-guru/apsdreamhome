@@ -192,6 +192,22 @@ class WorkflowEngineService
         }
     }
 
+    /** Delete a step from a definition (tenant-scoped; order gaps are fine — reads sort by step_order). */
+    public function deleteWorkflowStep(int $workflowId, int $stepId): bool
+    {
+        try {
+            $tid = $this->tenantId();
+            $stmt = $this->database->prepare(
+                "DELETE FROM workflow_steps WHERE id = ? AND definition_id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "")
+            );
+            $stmt->execute($tid > 1 ? [$stepId, $workflowId, $tid] : [$stepId, $workflowId]);
+            return $stmt->rowCount() > 0;
+        } catch (\Throwable $e) {
+            error_log('WorkflowEngineService::deleteWorkflowStep: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     /**
      * Start workflow instance
      */
