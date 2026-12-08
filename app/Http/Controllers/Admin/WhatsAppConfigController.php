@@ -173,8 +173,17 @@ class WhatsAppConfigController extends AdminController
             return;
         }
 
-        $url = 'https://graph.facebook.com/v18.0/' . urlencode($_ENV['WHATSAPP_BUSINESS_ACCOUNT_ID'] ?? '') . '/message_templates';
-        $accessToken = $_ENV['WHATSAPP_ACCESS_TOKEN'] ?? '';
+        // Credentials live in site_settings (pasted via Settings page);
+        // env vars are only a fallback. The service already merges both
+        // sources (DB settings win), so read effective values from it.
+        $businessAccountId = $this->whatsapp->getBusinessAccountId();
+        $accessToken = $this->whatsapp->getAccessToken();
+        if ($businessAccountId === '' || $accessToken === '') {
+            $this->setFlash('error', 'WhatsApp Business Account ID / Access Token saved nahi hai — pehle WhatsApp Settings me save karo');
+            $this->redirect('/admin/whatsapp/settings');
+            return;
+        }
+        $url = rtrim($this->whatsapp->getApiUrl(), '/') . '/' . urlencode($businessAccountId) . '/message_templates';
 
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: Bearer ' . $accessToken]);
@@ -208,17 +217,26 @@ class WhatsAppConfigController extends AdminController
                 $content = $tmpl['components'][0]['text'] ?? '';
                 $category = $tmpl['category'] ?? 'MARKETING';
                 $language = $tmpl['language'] ?? 'en';
-                $status = $tmpl['status'] ?? 'PENDING';
+                $metaStatus = $tmpl['status'] ?? 'PENDING';
+                $localStatus = match (strtoupper((string) $metaStatus)) {
+                    'APPROVED' => 'active',
+                    'PENDING' => 'pending_approval',
+                    'REJECTED' => 'rejected',
+                    default => 'inactive',
+                };
+                $metaTemplateId = isset($tmpl['id']) ? (string) $tmpl['id'] : null;
 
                 if ($existing) {
                     $this->db->execute(
-                        "UPDATE whatsapp_templates SET template_content = ?, category = ?, language = ?, status = ? WHERE id = ?",
-                        [$content, $category, $language, $status === 'APPROVED' ? 'active' : 'inactive', $existing['id']]
+                        "UPDATE whatsapp_templates SET template_content = ?, category = ?, language = ?, status = ?, whatsapp_template_id = COALESCE(?, whatsapp_template_id) WHERE id = ?",
+                        [$content, $category, $language, $localStatus, $metaTemplateId, $existing['id']]
                     );
                 } else {
+                    // template_code is NOT NULL without a default — omitting
+                    // it here made every sync insert fail with error 1364.
                     $this->db->execute(
-                        "INSERT INTO whatsapp_templates (template_name, template_content, category, language, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())",
-                        [$name, $content, $category, $language, $status === 'APPROVED' ? 'active' : 'inactive']
+                        "INSERT INTO whatsapp_templates (template_name, template_code, template_content, category, language, status, whatsapp_template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())",
+                        [$name, $name, $content, $category, $language, $localStatus, $metaTemplateId]
                     );
                 }
                 $synced++;

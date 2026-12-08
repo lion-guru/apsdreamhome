@@ -50,6 +50,27 @@ class WhatsAppSenderService
         return !empty($this->accessToken) && !empty($this->phoneNumberId);
     }
 
+    /** Effective access token (DB settings win over env — see loadConfig). */
+    public function getAccessToken(): string
+    {
+        return (string) ($this->accessToken ?? '');
+    }
+
+    public function getPhoneNumberId(): string
+    {
+        return (string) ($this->phoneNumberId ?? '');
+    }
+
+    public function getBusinessAccountId(): string
+    {
+        return (string) ($this->businessAccountId ?? '');
+    }
+
+    public function getApiUrl(): string
+    {
+        return (string) ($this->apiUrl ?? 'https://graph.facebook.com/v18.0/');
+    }
+
     /**
      * Live-check the saved credentials against Meta (read-only GET on the
      * phone-number object). "Saved" (isConfigured) only means a token and
