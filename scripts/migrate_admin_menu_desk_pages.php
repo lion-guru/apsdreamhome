@@ -38,6 +38,10 @@ $marketingTemplate = $db->fetchOne("SELECT id, permission_key, section FROM admi
 if ($marketingTemplate) {
     $newItems[] = ['Campaign Optimizer', '/admin/campaign-optimizer', (string) $marketingTemplate['section'], (string) $marketingTemplate['permission_key'], 'fas fa-chart-line', 11, (int) $marketingTemplate['id']];
 }
+$analyticsTemplate = $db->fetchOne("SELECT id, permission_key, section FROM admin_menu_items WHERE url LIKE '%analytics%' ORDER BY id ASC LIMIT 1") ?: null;
+if ($analyticsTemplate) {
+    $newItems[] = ['Analytics', '/admin/analytics-v2', (string) $analyticsTemplate['section'], (string) $analyticsTemplate['permission_key'], 'fas fa-chart-pie', 12, (int) $analyticsTemplate['id']];
+}
 
 foreach ($newItems as [$name, $url, $section, $perm, $icon, $order, $templateId]) {
     $exists = $db->fetchOne("SELECT id FROM admin_menu_items WHERE url = ? LIMIT 1", [$url]);
