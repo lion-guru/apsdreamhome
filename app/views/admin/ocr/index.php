@@ -77,6 +77,12 @@ $doc_type_labels = $doc_type_labels ?? [];
     </div>
 
     <div class="container-fluid px-4">
+        <?php $ocrEngine = $ocr_engine ?? ['available' => false, 'binary' => null]; ?>
+        <?php if (!empty($ocrEngine['available'])): ?>
+            <div class="alert alert-success mt-3">OCR engine: <strong>tesseract</strong> active (<?= htmlspecialchars((string) ($ocrEngine['binary'] ?? '')) ?>). Uploaded images are extracted for real.</div>
+        <?php else: ?>
+            <div class="alert alert-warning mt-3">OCR engine: <strong>not installed</strong> on this server. Processing will fail honestly with an engine-missing message — install tesseract or set <code>OCR_TESSERACT_BIN</code> to enable real extraction. No sample data is fabricated.</div>
+        <?php endif; ?>
         <div class="row g-3 mb-4">
             <div class="col-6 col-md-2">
                 <div class="ocr-stat-card">

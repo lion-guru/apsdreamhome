@@ -40,6 +40,7 @@ class DocumentOCRController extends AdminController
             'status' => $status,
             'doctype' => $doctype,
             'search' => $search,
+            'ocr_engine' => $this->ocrService->ocrEngineStatus(),
             'doc_types' => $this->ocrService->getDocTypes(),
             'doc_type_labels' => [
                 'aadhaar' => 'Aadhaar Card',
