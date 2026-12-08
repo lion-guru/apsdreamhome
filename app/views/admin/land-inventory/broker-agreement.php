@@ -205,7 +205,7 @@ $rateDesc = $contract['rate_description'] ?? 'As per agreed terms';
                 CIN: U70109UP2020PTC123456 | Registered Office: <?php echo htmlspecialchars($company['address'] ?? 'Singhariya, Gorakhpur, UP'); ?>
             </p>
             <p class="mb-0 text-muted small">
-                Phone: <?php echo htmlspecialchars($company['phone'] ?? '+91-9450000000'); ?> | Email: legal@apsdreamhome.com | Jurisdiction: Gorakhpur (U.P.)
+                Phone: <?php echo htmlspecialchars($company['phone'] ?? '+91 70074 44842'); ?> | Email: legal@apsdreamhome.com | Jurisdiction: Gorakhpur (U.P.)
             </p>
             <hr class="my-2" style="border-color: #0f766e; opacity: 0.25;">
             <h5 class="contract-title mt-2 mb-1">LAND BROKER ENGAGEMENT, DUE DILIGENCE & INDEMNITY CONTRACT</h5>
