@@ -91,7 +91,11 @@ class _AdminShellState extends State<AdminShell> {
   Widget _buildSidebar(BuildContext context, User user) {
     final subRole = (user.role ?? user.rank).toLowerCase();
     final synced = _syncedMenu;
-    final menuItems = synced == null
+    // Explicit element type: the synced branch infers
+    // Map<String, Object> (nullable route value) while the fallback
+    // is Map<String, dynamic> — mixing them made the append below
+    // throw a type-cast error at runtime and crash the shell.
+    final List<Map<String, dynamic>> menuItems = synced == null
         ? _getMenuItems(subRole)
         : synced
             .map((e) => {
