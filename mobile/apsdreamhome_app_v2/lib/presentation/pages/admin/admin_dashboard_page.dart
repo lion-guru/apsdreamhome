@@ -209,9 +209,12 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    // Theme-aware surface: a hardcoded white tile made
+                    // the (theme-inherited, near-white in dark mode)
+                    // title invisible in Dark Mode.
+                    color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey.shade200),
+                    border: Border.all(color: Theme.of(context).dividerColor),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -225,7 +228,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
                         child: Icon(action['icon'] as IconData, color: action['color'] as Color, size: 28),
                       ),
                       const SizedBox(height: 8),
-                      Text(action['title'] as String, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12), textAlign: TextAlign.center),
+                      Text(action['title'] as String, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Theme.of(context).colorScheme.onSurface), textAlign: TextAlign.center),
                       const SizedBox(height: 2),
                       Text(action['subtitle'] as String, style: TextStyle(fontSize: 10, color: Colors.grey.shade500), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
                     ],

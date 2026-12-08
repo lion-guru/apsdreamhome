@@ -366,7 +366,7 @@ class _ReferralPageState extends ConsumerState<ReferralPage> {
                   onPressed: () => _showQrDialog(context),
                   icon: const Icon(Icons.qr_code_2_rounded, size: 18),
                   label: const Text(
-                    'Scan QR',
+                    'My Referral QR',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   style: OutlinedButton.styleFrom(
