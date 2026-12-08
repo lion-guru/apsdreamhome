@@ -5,10 +5,10 @@
 ## Details (owner-provided + owner-delegated suggestions, 2026-12-08)
 | Field | Value |
 |---|---|
-| Name | Abhay |
+| Name | Abhay Kumar Singh (MCA director record) |
 | Phone | +91 70074 44842 |
 | Email | techguruabhay@gmail.com |
-| Designation | Grievance Officer |
+| Designation | Director & Grievance Officer |
 | Postal address | APS Dream Homes Pvt. Ltd., C/o Mahesh Chand Agrahri, H.No. 1180, 1st Floor, Virat Bhawan, Sighariya, Kunraghat, Gorakhpur, Uttar Pradesh 273008 (MCA registered office) |
 | Working hours | Mon–Sat, 10:00 AM – 6:00 PM (except public holidays) |
 | Acknowledgement SLA | 2 working days |
@@ -16,10 +16,10 @@
 
 ## Publication template
 > **Grievance Officer**  
-> Name: Abhay  
+> Name: Abhay Kumar Singh  
 > Phone: +91 70074 44842  
 > Email: techguruabhay@gmail.com  
-> Designation: Grievance Officer · Address: APS Dream Homes Pvt. Ltd., C/o Mahesh Chand Agrahri, H.No. 1180, 1st Floor, Virat Bhawan, Sighariya, Kunraghat, Gorakhpur, Uttar Pradesh 273008 · Hours: Mon–Sat, 10:00 AM – 6:00 PM (except public holidays)  
+> Designation: Director & Grievance Officer · Address: APS Dream Homes Pvt. Ltd., C/o Mahesh Chand Agrahri, H.No. 1180, 1st Floor, Virat Bhawan, Sighariya, Kunraghat, Gorakhpur, Uttar Pradesh 273008 · Hours: Mon–Sat, 10:00 AM – 6:00 PM (except public holidays)  
 > We acknowledge complaints within 2 working days and resolve them within 30 days (subject to verification).
 
 ## What exists in the app today

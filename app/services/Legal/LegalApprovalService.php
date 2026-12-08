@@ -40,10 +40,10 @@ class LegalApprovalService
      * value anytime at /admin/legal-approval; saved DB values win.
      */
     private const OFFICER_DEFAULTS = [
-        'name' => 'Abhay',
+        'name' => 'Abhay Kumar Singh',
         'phone' => '+91 70074 44842',
         'email' => 'techguruabhay@gmail.com',
-        'designation' => 'Grievance Officer',
+        'designation' => 'Director & Grievance Officer',
         'address' => 'APS Dream Homes Pvt. Ltd., C/o Mahesh Chand Agrahri, H.No. 1180, 1st Floor, Virat Bhawan, Sighariya, Kunraghat, Gorakhpur, Uttar Pradesh 273008',
         'hours' => 'Mon-Sat, 10:00 AM - 6:00 PM (except public holidays)',
         'acknowledgement_sla' => '2 working days',
