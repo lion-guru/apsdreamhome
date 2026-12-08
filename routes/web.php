@@ -29,6 +29,14 @@ if (file_exists(__DIR__ . '/../app/Http/Controllers/Admin/GodModeController.php'
 $router->get('/', 'Front\\PageController@home');
 $router->get('/3d-tour', 'Front\\PageController@threeDTour');
 
+// Health probe: deploy verification (deploy.yml post-deploy loop) and
+// uptime monitors poll GET /health and expect HTTP 200 JSON.
+$router->get('/health', function () {
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'ok', 'service' => 'apsdreamhome', 'time' => date('c')]);
+    exit;
+});
+
 // Redirect /public to /
 $router->get('/public', function () {
     header('Location: /', true, 301);
