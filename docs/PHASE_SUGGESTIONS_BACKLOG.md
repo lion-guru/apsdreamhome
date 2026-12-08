@@ -315,6 +315,7 @@ alag points yahan note hain:
 | Rental full management | ✅ DONE v1+ (R2-41 updated): listings + payments register; agreements offline/legal labelled. |
 | Muhurat calendar | ✅ DONE (desk-entered dates only, koi fabricated panchang nahi). |
 | Promo AI activation | ✅ DONE: ai_employees id=16 paused→active (scope social_draft unchanged). Nightly runner task 55 draft banayega; Content Queue mein approve hoga. |
+| Ticket status-change customer notification | ✅ DONE (2026-12-08, E2E audit se mila gap): admin status change par customer ko `support_ticket_status` email (naya template + EmailService method, best-effort try/catch — email failure desk flow nahi rokta). Reply email pehle se tha. Probe PASS (status flip + koi template error nahi, cleaned). |
 | Disbursement D1–D10 thresholds | ✅ DECIDED (dev defaults ratified): bands ₹1L/₹5L jo DisbursementService mein hain hi, maker≠verifier≠checker≠releaser segregation ke saath. Live-money use se pehle owner ek baar numbers confirm karega — code default ab ratified mana jayega. |
 | Delete policy | ✅ DECIDED: soft-delete everywhere (deleted_at pattern) — hard delete sirf probe/test rows par. |
 | Lead assignment policy | ✅ DECIDED: smart routing primary (existing intake wiring), round-robin/pool fallback, DAILY_LEAD_CAP=20 fairness cap. |

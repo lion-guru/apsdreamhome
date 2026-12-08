@@ -666,6 +666,22 @@ class SupportTicketController extends AdminController
             $service = new \App\Services\SupportTicketService();
             $service->updateStatus($ticketId, $status);
 
+            // Notify the customer of the status change (best-effort:
+            // email failure must never block the desk's status update).
+            try {
+                $ticket = $service->getTicket($ticketId);
+                if (!empty($ticket['user_id'])) {
+                    $emailSvc = new \App\Services\Communication\EmailService();
+                    $emailSvc->sendSupportTicketStatus((int) $ticket['user_id'], [
+                        'ticket_id' => $ticket['ticket_number'] ?? $ticketId,
+                        'subject' => $ticket['subject'] ?? 'Support Request',
+                        'status_label' => ucwords(str_replace('_', ' ', $status)),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                $this->loggingService->error("Support Ticket Status email failed: " . $e->getMessage());
+            }
+
             $this->loggingService->logUserActivity($_SESSION['user_id'] ?? 0, 'support_ticket_status_changed', [
                 'ticket_id' => $ticketId,
                 'new_status' => $status,
