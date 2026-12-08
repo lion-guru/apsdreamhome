@@ -1333,9 +1333,31 @@ class MobilePropertyApiController extends BaseController
                 $colony['layout_image_url'] = $colony['layout_image'] ? (str_starts_with((string)$colony['layout_image'], 'http') ? $colony['layout_image'] : BASE_URL . '/' . ltrim($colony['layout_image'], '/')) : null;
             }
 
+            // Home-screen stats from live tables (the app previously
+            // hardcoded 33+ booked / 87+ families — both invented;
+            // real counts are single digits / 25 today).
+            $homeStats = ['active_colonies' => 0, 'plots_booked' => 0, 'happy_families' => 0];
+            try {
+                $tid = (int) \App\Core\Middleware\TenantContext::getId();
+                $tParams = $tid > 1 ? [$tid] : [];
+                $tSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+                $st = $pdo->prepare("SELECT COUNT(*) FROM colonies WHERE is_active = 1{$tSql}");
+                $st->execute($tParams);
+                $homeStats['active_colonies'] = (int) $st->fetchColumn();
+                $st = $pdo->prepare("SELECT COUNT(*) FROM plots WHERE status IN ('booked', 'sold'){$tSql}");
+                $st->execute($tParams);
+                $homeStats['plots_booked'] = (int) $st->fetchColumn();
+                $st = $pdo->prepare("SELECT COUNT(DISTINCT customer_id) FROM plot_bookings WHERE customer_id IS NOT NULL{$tSql}");
+                $st->execute($tParams);
+                $homeStats['happy_families'] = (int) $st->fetchColumn();
+            } catch (\Throwable $e) {
+                error_log('getColonies home-stats failed: ' . $e->getMessage());
+            }
+
             echo json_encode([
                 'success' => true,
                 'data' => $colonies,
+                'stats' => $homeStats,
                 'pagination' => [
                     'page' => $page,
                     'limit' => $limit,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/api_service.dart';
 import '../../core/utils/logger.dart';
+import '../../core/utils/parse_helpers.dart';
 import '../models/colony_model.dart';
 import '../models/plot_model.dart';
 
@@ -321,6 +322,23 @@ final colonyServiceProvider = Provider<ColonyService>((ref) => ColonyService());
 final coloniesProvider = FutureProvider<List<ColonyModel>>((ref) async {
   final colonyService = ref.watch(colonyServiceProvider);
   return colonyService.getColonies();
+});
+
+/// Home-screen counters (active colonies / plots booked / buyer
+/// families) from the colonies endpoint's `stats` block — live
+/// table counts, never hardcoded marketing numbers.
+final coloniesStatsProvider = FutureProvider<Map<String, int>>((ref) async {
+  final colonyService = ref.watch(colonyServiceProvider);
+  try {
+    final response = await colonyService._api.get(AppConstants.coloniesEndpoint);
+    final stats = response['stats'];
+    if (stats is Map) {
+      return stats.map((k, v) => MapEntry(k.toString(), parseInt(v)));
+    }
+  } catch (e, st) {
+    AppLogger.error('[Colonies] stats fetch failed', e, st);
+  }
+  return {};
 });
 
 final colonyProvider = FutureProvider.family<ColonyModel?, String>(

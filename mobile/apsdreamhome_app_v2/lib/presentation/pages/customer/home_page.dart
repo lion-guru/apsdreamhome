@@ -2095,10 +2095,19 @@ class _HomePageState extends ConsumerState<HomePage>
   // ───────────────────────────── STATS COUNTER ─────────────────────────────
 
   Widget _buildStatsCounter(BuildContext context) {
+    // Live counts from the colonies endpoint stats block. (Previously
+    // hardcoded '33+' booked / '87+' families — invented numbers;
+    // real counts today are single-digit booked plots.)
+    final live = ref.watch(coloniesStatsProvider).when(
+      data: (m) => m,
+      loading: () => null,
+      error: (_, _) => null,
+    );
+    String fmt(String key) => live == null ? '—' : '${live[key] ?? 0}';
     final stats = [
-      const _StatData('6', 'Active Colonies', Icons.location_city_rounded, AppTheme.emeraldDeep),
-      const _StatData('33+', 'Plots Booked', Icons.grid_on_rounded, AppTheme.lightBlue),
-      const _StatData('87+', 'Happy Families', Icons.people_rounded, AppTheme.orangeMaterial),
+      _StatData(fmt('active_colonies'), 'Active Colonies', Icons.location_city_rounded, AppTheme.emeraldDeep),
+      _StatData(fmt('plots_booked'), 'Plots Booked', Icons.grid_on_rounded, AppTheme.lightBlue),
+      _StatData(fmt('happy_families'), 'Happy Families', Icons.people_rounded, AppTheme.orangeMaterial),
       const _StatData('24/7', 'Site Visits', Icons.directions_car_rounded, AppTheme.purple),
     ];
 

@@ -194,7 +194,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                       color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.directions_car, color: Color(0xFFD4AF37), size: 28),
+                    child: const Icon(Icons.handshake_outlined, color: Color(0xFFD4AF37), size: 28),
                   ),
                   const SizedBox(width: 14),
                   const Expanded(
@@ -202,12 +202,12 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Complimentary AC Car Pickup',
+                          'Free Guided Site Visit',
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Doorstep pickup & drop from Station, Airport, or Home. Free guided township walkthrough with plot advisor.',
+                          'An executive will call to coordinate your visit and pickup. Free guided township walkthrough with plot advisor.',
                           style: TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                       ],

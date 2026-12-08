@@ -115,7 +115,9 @@ class _AdminShellState extends State<AdminShell> {
         'icon': Icons.home_outlined,
         'label': 'Customer Home',
         'route': '/home',
-        'section': 'SETTINGS',
+        // Lowercase like the synced web-menu sections ('settings');
+        // a differently-cased duplicate rendered a second header.
+        'section': 'settings',
       });
     }
 
