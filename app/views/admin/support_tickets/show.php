@@ -202,7 +202,7 @@ $priorityBadge = match($ticket['priority'] ?? 'medium') {
                                 <option value="">-- Unassigned --</option>
                                 <?php foreach ($staffMembers as $staff): ?>
                                     <option value="<?= (int)$staff['id'] ?>" <?= (int)($ticket['assigned_to'] ?? 0) === (int)$staff['id'] ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($staff['name'] ?? '') ?> (<?= htmlspecialchars($staff['email'] ?? '') ?>)
+                                        <?= htmlspecialchars($staff['name'] ?? '') ?> (<?= htmlspecialchars($staff['role'] ?? '') ?> · <?= htmlspecialchars($staff['email'] ?? '') ?>)
                                     </option>
                                 <?php endforeach; ?>
                             </select>

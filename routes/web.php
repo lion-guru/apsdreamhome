@@ -976,6 +976,14 @@ $router->post('/admin/insurance-claims/{id}/update', 'Admin\\InsuranceClaimContr
 $router->get('/admin/builder-onboarding', 'Admin\\BuilderOnboardingController@index');
 $router->post('/admin/builder-onboarding/{id}/approve', 'Admin\\BuilderOnboardingController@approve');
 $router->post('/admin/builder-onboarding/{id}/reject', 'Admin\\BuilderOnboardingController@reject');
+$router->get('/admin/lead-to-cash', 'Admin\\LeadToCashController@index');
+$router->get('/admin/agent-heatmap', 'Admin\\AgentHeatmapController@index');
+$router->get('/admin/document-expiry', 'Admin\\DocumentExpiryController@index');
+$router->get('/admin/smart-home-requests', 'Admin\\SmartHomeRequestController@index');
+$router->post('/admin/smart-home-requests/{id}/update', 'Admin\\SmartHomeRequestController@update');
+$router->get('/admin/asset-assignments', 'Admin\\AssetAssignmentController@index');
+$router->post('/admin/asset-assignments/assign', 'Admin\\AssetAssignmentController@assign');
+$router->post('/admin/asset-assignments/{id}/return', 'Admin\\AssetAssignmentController@returnAsset');
 $router->get('/admin/cp-partners', 'Admin\\ChannelPartnerController@index');
 $router->get('/admin/cp-partners/create', 'Admin\\ChannelPartnerController@create');
 $router->post('/admin/cp-partners/store', 'Admin\\ChannelPartnerController@store');
@@ -998,6 +1006,7 @@ $router->post('/user/snagging/submit', 'Front\\CustomerInsightsController@submit
 $router->get('/user/snagging-photo/{id}', 'Front\\CustomerInsightsController@snaggingPhoto');
 $router->get('/user/vendors', 'Front\\CustomerInsightsController@vendors');
 $router->get('/user/smart-home', 'Front\\CustomerInsightsController@smartHome');
+$router->post('/user/smart-home/interest', 'Front\\SmartHomeInterestController@submit');
 $router->get('/user/legal-services', 'Front\\CustomerInsightsController@legalServices');
 $router->post('/user/legal-enquiry/submit', 'Front\\CustomerInsightsController@submitLegalEnquiry');
 $router->get('/user/moving', 'Front\\CustomerInsightsController@moving');
@@ -1022,6 +1031,7 @@ $router->get('/user/rental-enquiry', 'Front\\CustomerInsightsController@rentalEn
 $router->post('/user/rental-enquiry/submit', 'Front\\CustomerInsightsController@submitRentalEnquiry');
 $router->get('/user/insurance-claims', 'Front\\CustomerInsightsController@insuranceClaims');
 $router->post('/user/insurance-claims/submit', 'Front\\CustomerInsightsController@submitInsuranceClaim');
+$router->get('/user/investment-portfolio', 'Front\\CustomerInsightsController@investmentPortfolio');
 $router->get('/builder-apply', 'Front\\BuilderApplyController@apply');
 $router->post('/builder-apply/submit', 'Front\\BuilderApplyController@submit');
 $router->get('/channel-partner/login', 'Front\\ChannelPartnerController@login');
@@ -1302,6 +1312,7 @@ $router->post('/agent/leads/{id}/status', 'Agent\\AgentDashboardController@updat
 $router->post('/agent/leads/{id}/note', 'Agent\\AgentDashboardController@addLeadNote');
 $router->get('/agent/properties', 'Agent\\AgentDashboardController@properties');
 $router->get('/agent/commissions', 'Agent\\AgentDashboardController@commissions');
+$router->get('/agent/complaints', 'Agent\\ComplaintController@index');
 $router->get('/agent/offers', 'App\\Http\\Controllers\\Agent\\OfferController@index');
 $router->get('/agent/salary', 'App\\Http\\Controllers\\Agent\\SalaryController@index');
 $router->get('/agent/profile', 'Agent\\AgentDashboardController@profile');
@@ -1338,6 +1349,8 @@ $router->post('/associate/add-property', 'App\\Http\\Controllers\\Associate\\Pro
 $router->get('/associate/leads', 'App\\Http\\Controllers\\Associate\\CrmController@leads');
 $router->get('/associate/crm', 'App\\Http\\Controllers\\Associate\\CrmController@crmDashboard');
 $router->get('/associate/commissions', 'App\\Http\\Controllers\\Associate\\CommissionController@commissions');
+$router->get('/associate/complaints', 'App\\Http\\Controllers\\Associate\\ComplaintController@index');
+$router->get('/associate/social-posts', 'App\\Http\\Controllers\\Associate\\SocialPostsController@index');
 $router->get('/associate/offers', 'App\\Http\\Controllers\\Associate\\OfferController@index');
 $router->post('/associate/offers/{id}/claim', 'App\\Http\\Controllers\\Associate\\OfferController@claim');
 $router->get('/associate/properties', 'App\\Http\\Controllers\\Associate\\PropertyController@properties');
@@ -1559,6 +1572,8 @@ $router->get('/employee/inquiries/{id}', 'Employee\\EmployeeController@inquiryDe
 $router->post('/employee/inquiries/{id}/status', 'Employee\\EmployeeController@updateInquiryStatus');
 $router->post('/employee/inquiries/{id}/followup', 'Employee\\EmployeeController@addInquiryFollowup');
 $router->get('/employee/tasks', 'Employee\\EmployeeController@tasks');
+$router->get('/employee/tasks/kanban', 'Employee\\EmployeeController@taskKanban');
+$router->get('/employee/site-visits/calendar', 'Employee\\EmployeeController@visitCalendar');
 $router->get('/employee/activities', 'Employee\\EmployeeController@activities');
 $router->get('/employee/attendance', 'Employee\\EmployeeController@attendance');
 $router->get('/employee/performance-page', 'Employee\\EmployeeController@performancePage');
@@ -1627,6 +1642,9 @@ $router->get('/telecaller/dashboard', 'Telecaller\\TelecallerPortalController@da
 $router->post('/telecaller/leads/{id}/claim', 'Telecaller\\TelecallerPortalController@claimLead');
 $router->post('/telecaller/leads/{id}/release', 'Telecaller\\TelecallerPortalController@releaseLead');
 $router->post('/telecaller/leads/{id}/outcome', 'Telecaller\\TelecallerPortalController@logOutcome');
+$router->get('/telecaller/scripts', 'Telecaller\\TelecallerPortalController@scripts');
+$router->get('/telecaller/performance', 'Telecaller\\TelecallerPortalController@performance');
+$router->get('/telecaller/recordings', 'Telecaller\\TelecallerPortalController@recordings');
 $router->post('/employee/telecalling/log-call', 'Employee\\TelecallingController@logCall');
 $router->get('/employee/telecalling/desk', 'Employee\\TelecallingController@callingDesk');
 $router->post('/employee/telecalling/book-site-visit', 'Employee\\TelecallingController@bookSiteVisit');

@@ -48,6 +48,25 @@ if ($analyticsTemplate) {
     $newItems[] = ['Marketing ROI', '/admin/marketing-roi', (string) $analyticsTemplate['section'], (string) $analyticsTemplate['permission_key'], 'fas fa-coins', 13, (int) $analyticsTemplate['id']];
 }
 
+$legalTemplate = $db->fetchOne("SELECT id, permission_key, section FROM admin_menu_items WHERE url LIKE '%legal%' ORDER BY id ASC LIMIT 1") ?: null;
+// Round-3/4 desks (2026-12-08): templates copied from analogous items.
+$newItems[] = ['Insurance Claims', '/admin/insurance-claims', 'services', 'services.view', 'fas fa-file-contract', 15, 102];
+$newItems[] = ['Smart Home Requests', '/admin/smart-home-requests', 'services', 'services.view', 'fas fa-microchip', 16, 102];
+$newItems[] = ['Lead-to-Cash', '/admin/lead-to-cash', 'finance', 'financial.view', 'fas fa-filter', 105, 60];
+$newItems[] = ['Agent Heatmap', '/admin/agent-heatmap', 'finance', 'financial.view', 'fas fa-map-marked-alt', 106, 60];
+if ($legalTemplate) {
+    $newItems[] = ['Document Expiry', '/admin/document-expiry', (string) $legalTemplate['section'], (string) $legalTemplate['permission_key'], 'fas fa-hourglass-half', 17, (int) $legalTemplate['id']];
+}
+if ($projectsTemplate) {
+    $newItems[] = ['Builder Onboarding', '/admin/builder-onboarding', 'projects', (string) $projectsTemplate['permission_key'], 'fas fa-hard-hat', 5, (int) $projectsTemplate['id']];
+}
+$hrTemplate = $db->fetchOne("SELECT id, permission_key, section FROM admin_menu_items WHERE url LIKE '%hrm%' ORDER BY id ASC LIMIT 1") ?: null;
+if ($hrTemplate) {
+    $newItems[] = ['Asset Assignments', '/admin/asset-assignments', (string) $hrTemplate['section'], (string) $hrTemplate['permission_key'], 'fas fa-laptop', 18, (int) $hrTemplate['id']];
+} else {
+    $newItems[] = ['Asset Assignments', '/admin/asset-assignments', 'services', 'services.view', 'fas fa-laptop', 18, 102];
+}
+
 foreach ($newItems as [$name, $url, $section, $perm, $icon, $order, $templateId]) {
     $exists = $db->fetchOne("SELECT id FROM admin_menu_items WHERE url = ? LIMIT 1", [$url]);
     if ($exists) {

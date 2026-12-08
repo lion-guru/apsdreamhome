@@ -1821,6 +1821,106 @@ class CustomerInsightsController extends BaseController
     }
 
     /**
+     * Investment portfolio (Round-3): one-page summary of my bookings —
+     * paid-to-date from the payment schedule, pending installments, next
+     * due, and a clearly-labelled current-value ESTIMATE (colony average
+     * listed ₹/sqft × plot area, same basis as Instant Valuation) shown
+     * only when plot area and colony pricing data exist. Read-only.
+     */
+    public function investmentPortfolio()
+    {
+        $this->requireCustomerLogin();
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? " AND pb.tenant_id = ?" : "";
+
+        $bookings = $this->db->fetchAll(
+            "SELECT pb.id, pb.booking_number, pb.status, pb.created_at,
+                    pb.total_plot_value, pb.booking_amount,
+                    p.plot_number, p.area_sqft, p.total_price AS plot_listed_price,
+                    c.id AS colony_id, c.name AS colony_name, c.city AS colony_city
+             FROM plot_bookings pb
+             LEFT JOIN plots p ON p.id = pb.plot_id
+             LEFT JOIN colonies c ON c.id = COALESCE(pb.colony_id, p.colony_id)
+             WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+             ORDER BY pb.created_at DESC LIMIT 50",
+            array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
+        ) ?: [];
+
+        $rows = [];
+        $totals = ['paid' => 0.0, 'agreement' => 0.0, 'estimate' => 0.0, 'estimate_count' => 0];
+        $psfByColony = [];
+        foreach ($bookings as $b) {
+            $bid = (int) $b['id'];
+            $agg = $this->db->fetchOne(
+                "SELECT COALESCE(SUM(paid_amount), 0) AS paid_total,
+                        COALESCE(SUM(amount), 0) AS scheduled_total,
+                        SUM(CASE WHEN status IN ('pending','overdue','partial') THEN 1 ELSE 0 END) AS pending_count,
+                        SUM(CASE WHEN status = 'overdue' THEN 1 ELSE 0 END) AS overdue_count
+                 FROM booking_payment_schedules WHERE booking_id = ?",
+                [$bid]
+            ) ?: [];
+            $nextDue = $this->db->fetchOne(
+                "SELECT due_date, amount, status FROM booking_payment_schedules
+                 WHERE booking_id = ? AND status IN ('pending','overdue','partial')
+                 ORDER BY due_date ASC LIMIT 1",
+                [$bid]
+            );
+
+            $estimate = null;
+            $psf = null;
+            $area = (float) ($b['area_sqft'] ?? 0);
+            $colonyId = (int) ($b['colony_id'] ?? 0);
+            if ($area > 0 && $colonyId > 0) {
+                if (!array_key_exists($colonyId, $psfByColony)) {
+                    $plotTid = $tid > 1 ? " AND p.tenant_id = ?" : "";
+                    $row = $this->db->fetchOne(
+                        "SELECT AVG(COALESCE(NULLIF(p.final_price_per_sqft, 0), p.price_per_sqft)) AS avg_psf,
+                                COUNT(*) AS plots_used
+                         FROM plots p
+                         WHERE p.colony_id = ? AND p.area_sqft > 0 AND p.deleted_at IS NULL
+                           AND (p.final_price_per_sqft > 0 OR p.price_per_sqft > 0){$plotTid}",
+                        array_merge([$colonyId], $tid > 1 ? [$tid] : [])
+                    );
+                    $psfByColony[$colonyId] = [
+                        'psf' => (float) ($row['avg_psf'] ?? 0),
+                        'plots_used' => (int) ($row['plots_used'] ?? 0),
+                    ];
+                }
+                $psf = $psfByColony[$colonyId]['psf'];
+                if ($psf > 0) {
+                    $estimate = round($psf * $area, 2);
+                }
+            }
+
+            $paid = round((float) ($agg['paid_total'] ?? 0), 2);
+            $agreement = (float) ($b['total_plot_value'] ?? 0);
+            $rows[] = [
+                'booking' => $b,
+                'paid' => $paid,
+                'scheduled_total' => round((float) ($agg['scheduled_total'] ?? 0), 2),
+                'pending_count' => (int) ($agg['pending_count'] ?? 0),
+                'overdue_count' => (int) ($agg['overdue_count'] ?? 0),
+                'next_due' => $nextDue ?: null,
+                'estimate' => $estimate,
+                'estimate_psf' => $psf,
+                'estimate_plots_used' => $psfByColony[$colonyId]['plots_used'] ?? 0,
+            ];
+            $totals['paid'] += $paid;
+            $totals['agreement'] += $agreement;
+            if ($estimate !== null) {
+                $totals['estimate'] += $estimate;
+                $totals['estimate_count']++;
+            }
+        }
+
+        $this->render('user/calc/portfolio', [
+            'page_title' => 'My Investment Portfolio',
+            'rows' => $rows,
+            'totals' => $totals,
+        ]);
+    }
+
+    /**
      * Smart-home catalogue (iot_device_catalog) + devices installed on
      * my booked plots. Read-only v1 (no purchase/install transaction).
      */

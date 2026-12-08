@@ -31,6 +31,7 @@ function taskStatusBadge($status) {
             <h4 class="mb-1 fw-bold"><i class="fas fa-tasks me-2 text-primary"></i>My Tasks</h4>
             <p class="text-muted mb-0 small">View and manage your assigned tasks</p>
         </div>
+        <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/employee/tasks/kanban"><i class="fas fa-columns me-1"></i>Kanban board</a>
     </div>
 
     <div class="row g-3 mb-4">

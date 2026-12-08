@@ -468,6 +468,74 @@ class EmployeeController extends BaseController
     }
 
     /**
+     * Optional browser geolocation from a web check-in/out request.
+     * Returns a sanitized position array, or null when no usable coords
+     * were sent (denied permission, unsupported browser, non-secure
+     * context) — web check-in must never depend on location consent.
+     */
+    private function geoPositionFromRequest(): ?array
+    {
+        $raw = file_get_contents('php://input') ?: '';
+        $body = [];
+        if ($raw !== '') {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $body = $decoded;
+            }
+        }
+        if (empty($body)) {
+            $body = $_POST;
+        }
+        $lat = $body['latitude'] ?? $body['lat'] ?? null;
+        $lng = $body['longitude'] ?? $body['lng'] ?? null;
+        if (!is_numeric($lat) || !is_numeric($lng)) {
+            return null;
+        }
+        $lat = (float) $lat;
+        $lng = (float) $lng;
+        if ($lat == 0.0 && $lng == 0.0) {
+            return null;
+        }
+        if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+            return null;
+        }
+        $pos = ['latitude' => $lat, 'longitude' => $lng];
+        foreach (['accuracy_m', 'altitude_m', 'speed_kmh'] as $key) {
+            if (isset($body[$key]) && is_numeric($body[$key])) {
+                $pos[$key] = (float) $body[$key];
+            }
+        }
+        return $pos;
+    }
+
+    /**
+     * Additive geo side-write for web check-in/out (Round-6): records the
+     * same employee_checkins row the mobile geo-attendance API writes.
+     * Legacy employee_attendance stays the payroll record of truth and
+     * is always written first; geo failures are logged, never surfaced.
+     */
+    private function geoSideWrite(string $action, ?array $pos): void
+    {
+        if ($pos === null) {
+            return;
+        }
+        try {
+            $userId = (int) ($_SESSION['employee_user_id'] ?? $_SESSION['user_id'] ?? 0);
+            if ($userId <= 0) {
+                return;
+            }
+            $service = new \App\Services\HR\GeoCheckinService();
+            if ($action === 'in') {
+                $service->checkIn($userId, $pos);
+            } else {
+                $service->checkOut($userId, $pos);
+            }
+        } catch (\Throwable $e) {
+            error_log('EmployeeController geo side-write (' . $action . ') failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Record employee attendance (check-in)
      */
     public function checkIn()
@@ -489,6 +557,10 @@ class EmployeeController extends BaseController
             // Insert attendance record
             $query = "INSERT INTO employee_attendance (employee_id, attendance_date, check_in_time, status) VALUES (?, CURDATE(), ?, 'present')";
             $this->db->execute($query, [$employeeId, $checkInTime]);
+
+            // Additive geo record (same employee_checkins row as mobile);
+            // legacy attendance above stays the payroll record of truth.
+            $this->geoSideWrite('in', $this->geoPositionFromRequest());
 
             $this->jsonResponse([
                 'success' => true,
@@ -535,6 +607,9 @@ class EmployeeController extends BaseController
 
             $updateQuery = "UPDATE employee_attendance SET check_out_time = ?, hours_worked = ? WHERE id = ?";
             $this->db->execute($updateQuery, [$checkOutTime, $hoursWorked, $attendance['id']]);
+
+            // Additive geo checkout stamp (same row as mobile geo-attendance).
+            $this->geoSideWrite('out', $this->geoPositionFromRequest());
 
             $this->jsonResponse([
                 'success' => true,
@@ -790,6 +865,100 @@ class EmployeeController extends BaseController
             'page_description' => 'View and manage your assigned tasks',
             'tasks' => $tasks,
             'stats' => $stats,
+        ]);
+    }
+
+    /**
+     * Task kanban board (Round-4 verify A): same tasks table + same
+     * status-update endpoint as the list view, arranged in
+     * Pending / In Progress / Completed columns.
+     */
+    public function taskKanban()
+    {
+        $employeeId = $_SESSION['employee_id'] ?? 0;
+        $taskOwnerId = (int)($_SESSION['employee_user_id'] ?? $employeeId);
+        $columns = ['pending' => [], 'in_progress' => [], 'completed' => [], 'other' => []];
+        if ($taskOwnerId > 0) {
+            try {
+                $tasks = $this->db->fetchAll(
+                    "SELECT t.*, u.name AS assigned_by_name FROM tasks t LEFT JOIN users u ON t.created_by = u.id WHERE t.assigned_to = ? ORDER BY FIELD(t.priority, 'high', 'medium', 'low'), t.due_date ASC",
+                    [$taskOwnerId]
+                ) ?: [];
+                foreach ($tasks as $t) {
+                    $s = strtolower(trim((string) ($t['status'] ?? 'pending')));
+                    if ($s === 'completed') {
+                        $columns['completed'][] = $t;
+                    } elseif ($s === 'in progress' || $s === 'in_progress') {
+                        $columns['in_progress'][] = $t;
+                    } elseif ($s === 'pending' || $s === '') {
+                        $columns['pending'][] = $t;
+                    } else {
+                        $columns['other'][] = $t;
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('EmployeeController::taskKanban: ' . $e->getMessage());
+            }
+        }
+        $this->render('employee_leads/task_kanban', [
+            'page_title' => 'Task Board',
+            'page_description' => 'Kanban view of your assigned tasks',
+            'columns' => $columns,
+        ]);
+    }
+
+    /**
+     * My site-visit calendar (Round-4 verify A): month grid of visits
+     * assigned to me. Read-only; admin calendar stays the full view.
+     */
+    public function visitCalendar()
+    {
+        $employeeId = $_SESSION['employee_id'] ?? 0;
+        $me = (int) ($_SESSION['employee_user_id'] ?? $employeeId);
+
+        $monthParam = (string) ($_GET['month'] ?? date('Y-m'));
+        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $monthParam) !== 1) {
+            $monthParam = date('Y-m');
+        }
+        $start = $monthParam . '-01';
+        $end = date('Y-m-t', strtotime($start));
+
+        $byDate = [];
+        $total = 0;
+        if ($me > 0) {
+            try {
+                $tid = (int) $this->tenantId();
+                $tidSql = $tid > 1 ? ' AND sv.tenant_id = ?' : '';
+                $visits = $this->db->fetchAll(
+                    "SELECT sv.id, sv.visit_date, sv.visit_time, sv.duration_minutes, sv.status,
+                            sv.visitor_name, sv.visitor_phone, c.name AS colony_name
+                     FROM site_visits sv
+                     LEFT JOIN colonies c ON c.id = sv.colony_id
+                     WHERE (sv.assigned_to = ? OR sv.agent_id = ?)
+                       AND sv.visit_date BETWEEN ? AND ?{$tidSql}
+                     ORDER BY sv.visit_date ASC, sv.visit_time ASC",
+                    array_merge([$me, $me, $start, $end], $tid > 1 ? [$tid] : [])
+                ) ?: [];
+                foreach ($visits as $v) {
+                    $byDate[$v['visit_date']][] = $v;
+                }
+                $total = count($visits);
+            } catch (\Throwable $e) {
+                error_log('EmployeeController::visitCalendar: ' . $e->getMessage());
+            }
+        }
+
+        $this->render('employee_leads/visit_calendar', [
+            'page_title' => 'My Site Visit Calendar',
+            'page_description' => 'Site visits assigned to you, by day',
+            'month_param' => $monthParam,
+            'month_label' => date('F Y', strtotime($start)),
+            'by_date' => $byDate,
+            'first_dow' => (int) date('N', strtotime($start)),
+            'days_in_month' => (int) date('t', strtotime($start)),
+            'prev_month' => date('Y-m', strtotime($start . ' -1 month')),
+            'next_month' => date('Y-m', strtotime($start . ' +1 month')),
+            'total_visits' => $total,
         ]);
     }
 

@@ -799,10 +799,35 @@ return [
             );
         } catch (\Throwable $e) { error_log('Agent commissions error: ' . $e->getMessage()); }
 
+        // Month projection (Round-4 verify B): mirrors the associate
+        // pattern — this month's approved average from MY OWN ledger
+        // only, labelled an estimate in the UI. No invented rates.
+        $projection = ['month_count' => 0, 'month_earned' => 0, 'avg_per_row' => 0, 'two_more_est' => 0];
+        try {
+            $tid = $this->tenantId();
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $monthRow = $this->db->fetchOne(
+                "SELECT COUNT(*) as c, COALESCE(SUM(amount),0) as s
+                 FROM mlm_commission_ledger
+                 WHERE beneficiary_user_id = ? AND status = 'approved'
+                   AND YEAR(created_at) = YEAR(CURDATE()) AND MONTH(created_at) = MONTH(CURDATE()){$tidSql}",
+                array_merge([$userId], $tid > 1 ? [$tid] : [])
+            ) ?: [];
+            $monthCount = (int) ($monthRow['c'] ?? 0);
+            $monthSum = (float) ($monthRow['s'] ?? 0);
+            $projection = [
+                'month_count' => $monthCount,
+                'month_earned' => round($monthSum, 2),
+                'avg_per_row' => $monthCount > 0 ? round($monthSum / $monthCount, 2) : 0,
+                'two_more_est' => $monthCount > 0 ? round(($monthSum / $monthCount) * 2, 2) : 0,
+            ];
+        } catch (\Throwable $e) { error_log('Agent commission projection error: ' . $e->getMessage()); }
+
         return $this->render('agent/commissions', [
             'page_title' => 'Commissions',
             'commissions' => $commissions,
             'total_earned' => $total,
+            'projection' => $projection,
         ]);
     }
 

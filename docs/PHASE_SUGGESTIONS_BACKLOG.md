@@ -179,22 +179,128 @@ wale dobara nahi banaye gaye.
 
 | Suggestion | Status |
 |---|---|
-| Insurance claims module (`/user/insurance-claims`, `/admin/insurance-claims`) | 🔨 BUILDING v1 this round: plans/policies pehle se the (R2-3 catalogue+enrol), claim filing nahi thi. Nayi `insurance_claims` table; customer apni policy par claim file karega (type, incident date ≤ today, description, estimated loss; documents insurer desk par), admin desk review → approved (payout amount recorded) / rejected, CAS transitions. Payout system se nahi jata — insurer/desk decision record hota hai. |
-| Builder/developer onboarding portal (`/admin/builder-onboarding`) | 🔨 BUILDING v1: public apply form (`/builder-apply`: firm, contact, city, PAN/GST/RERA numbers as text) → `builder_applications` → admin desk approve kare to existing `developers` register mein row banta hai (kyc_status pending; document vault product decision pending) / reject. External builder self-service project listing abhi nahi — pehle apply+approve loop. |
+| Insurance claims module (`/user/insurance-claims`, `/admin/insurance-claims`) | ✅ DONE v1 (2026-12-08, commit e012248d6): nayi `insurance_claims` table; customer apni policy par claim file karta hai (incident policy validity ke andar hi, ownership server-check), admin desk CAS review → approved (payout recorded, sum-insured cap) / rejected. Payout system se nahi — insurer/desk settle karta hai, yahan record hota hai. Probe PASS (future-date reject, approve+payout, over-sum reject, cleanup). |
+| Builder/developer onboarding portal (`/admin/builder-onboarding`) | ✅ DONE v1 Phase-1 (2026-12-08, commit 9cb96304f): public apply (`/builder-apply`) → `builder_applications` → admin approve = `developers` register row (kyc pending, developer_id recorded, CAS double-approve block) / reject. Phase-2 builder login/project self-listing alag product decision. Probe PASS. |
 | Mutation/khata tracker | ✅ Already built (R2-51 `/admin/mutation-tracker`). |
 | Nurture optimizer A/B (`/admin/nurture-optimizer`) | ✅ Already built: campaign optimizer (#16) + drip A/B tracking (#23) + nurture visibility (R2-48). |
-| Customer complaint/grievance (`/user/complaints`, `/admin/complaints`) | ✅ Already exists as helpdesk tickets: `/user/tickets` create + `/admin/support-tickets` (assign/status/reply) + SLA deadlines (#21). Alag `/complaints` module duplicate hota — nahi banaya. |
+| Customer complaint/grievance (`/user/complaints`, `/admin/complaints`) | ✅ Exists as support tickets (`/user/tickets` + `/admin/support-tickets` + SLA #21) AND access widened 2026-12-08 (Round-4 verify B): assign pool now super_admin/admin/employee/associate/agent; associate `/associate/complaints` + agent `/agent/complaints` assigned-to-me queues (read-only v1, probe PASS with seeded tickets, cleaned). Alag `/complaints` module duplicate hota — nahi banaya. |
 | Rental management full (lease generate, rent collection) | ⚠️ v1 enquiry only (R2-41). `leases`/`rental_payments` tables exist nahi karte; tenancy agreements legal review ke bina nahi banenge. |
 | Customer sentiment analysis | ⏸ Spec-gated: notes par keyword heuristic ban sakta hai lekin wordlists + alert threshold owner-approved hone chahiye; bina spec ke jhoothi accuracy nahi dikhayi. Deferred, honestly noted. |
 | Post-possession society module | ✅ v1 built (R2-21 dues/billing/formation + `/user/society-grievances`). |
 | Construction quality photo AI + daily-log auto work order | ⚠️ AI vision blocked (#11, provider/creds owner-gated). Quality score capture (R2-55), geo-tag (R2-15), defect photo+assign (R2-27) pehle se hain. Auto-defect-detect vision aane par hi hoga. |
-| Lead-to-cash bottleneck analyzer (`/admin/lead-to-cash`) | 🔨 BUILDING v1 read-only: funnel counts + avg days lead→first visit (site_visits.lead_id), lead→converted (leads.converted_at), stuck leads >30d. Jahan direct FK nahi, wahan N/A honest label. |
-| Agent performance heatmap by location (`/admin/agent-heatmap`) | 🔨 BUILDING v1 read-only: assigned_to × colony conversion counts/rates from leads; suggested-best-colony per agent labelled with sample size. Existing `/admin/leads/commission-heatmap` is revenue-based, alag hai. |
-| Customer investment portfolio (`/user/investment-portfolio`) | 🔨 BUILDING v1 read-only: own bookings ka paid/pending/next-EMI summary from booking_payment_schedules; current-value estimate sirf jab plot size + colony price data maujood ho, warna "unavailable" honest label. |
+| Lead-to-cash bottleneck analyzer (`/admin/lead-to-cash`) | ✅ DONE v1 (2026-12-08, read-only): funnel counts + avg days lead→first visit (site_visits.lead_id) / lead→converted (leads.converted_at) with sample sizes + source breakdown + stuck>30d list. Lead→booking direct FK nahi hai, isliye booking/possession separate counts hain (page par labelled). HTTP probe PASS. |
+| Agent performance heatmap by location (`/admin/agent-heatmap`) | ✅ DONE v1 (2026-12-08, read-only): assigned_to × colony conversion counts/rates; best-colony suggestion recorded conversions se, sample size ke saath ("small sample" label <3). Existing `/admin/leads/commission-heatmap` revenue-based hai, alag hai. HTTP probe PASS. |
+| Customer investment portfolio (`/user/investment-portfolio`) | ✅ DONE v1 (2026-12-08, read-only): own plot_bookings ka paid (schedule SUM), balance vs agreement value, pending/overdue counts, next due; current-value ESTIMATE = colony avg listed ₹/sqft × plot area (Instant Valuation wala basis, ± labelled), data na ho to "unavailable". Portal menu mein My Portfolio link. HTTP probe PASS. |
 | Booking transfer/resale marketplace | ✅ v1 built (R2-13: `/user/resell` submit + `/admin/resell` moderation). Transfer fee/commission split pending (money decision). |
-| Document expiry & renewal tracker (`/admin/document-expiry`) | 🔨 BUILDING v1 read-only: `legal_documents.expiry_date`/`expires_at` + `insurance_policies.end_date` over next 30/7 days + already-expired buckets. Auto-email/SMS nahi (dry-run policy). |
-| Agent commission forecast (`/agent/commission-forecast`) | ⚠️ Associate commissions page par projection preview pehle se hai (line 26). Agent-specific forecast ke conversion assumptions owner-ratified hone chahiye — invented % nahi lagaya. Deferred. |
+| Document expiry & renewal tracker (`/admin/document-expiry`) | ✅ DONE v1 (2026-12-08, read-only, sub-agent built + main verified): legal_documents (COALESCE expires_at/expiry_date) + insurance_policies end dates in expired / ≤7d / 8–30d / later-count buckets. Auto-email/SMS nahi (dry-run policy). HTTP probe PASS; sidebar entry id=568. |
+| Agent commission forecast | ✅ DONE v1 (2026-12-08): agent commissions page par associate-wala hi projection banner (own ledger month average → "2 more closes ≈ ₹X", estimate labelled, koi invented % nahi). Probe PASS (seeded approved row → banner 5,000, cleaned). |
 | RAG document version control | ✅ Done (#12). |
 | Secure document share links | ✅ Done (#5). |
 | Document tags/organization | ✅ Done (#6). |
 | Automated lead reassignment SLA | ✅ Done v1 (#21 SLA + #7 escalation matrix + `reassign_stale_leads.php` dry-run). Auto-unassign action owner ratification pending (#7 note). |
+
+## Round 4 suggestions (noted 2026-12-08, portal-wise gap batches)
+
+Owner ne 6 portals ke gap-analysis ke 4 aur batches diye (admin/associate/
+agent/employee/customer/telecaller + master plan + naya Builder Portal
+proposal). Zyadatar "missing" claims pehle se built systems ko dobara
+ginti karte hain — verdicts code-se:
+
+| Batch ka claim | Verdict (2026-12-08) |
+|---|---|
+| Customer complaint system (sab portals) | ✅ EXISTS as helpdesk tickets: customer `/user/tickets`, admin `/admin/support-tickets` (assign/status/reply), SLA #21. Associate/agent ko assigned tickets dikhne ka access — verify pending (Round-4 verify A/B). |
+| Customer document upload / locker | ✅ DONE (#3 `/user/document-locker`, OCR auto-wire). |
+| E-sign portal | ⚠️ v1 acknowledgement records DONE (#1); real e-sign provider/legal validity owner/legal decision pending (backlog #1). |
+| Document version control | ✅ RAG DONE (#12). General legal-doc versions = `legal_documents.version` column exists; UI pending if needed. |
+| Document sharing (secure links) | ✅ DONE (#5, customer locker). Agent-side sharing = same locker links customer generate karta hai. |
+| Document organization/tags | ✅ DONE (#6 tags + filter). |
+| Inter-dept handoff | ✅ DONE (DepartmentHandoffService + lead panel). |
+| Lead reassignment SLA | ✅ DONE v1 (#21+#7, dry-run script). Auto-unassign action = owner ratification. |
+| Marketing ROI / spend ledger / source attribution | ✅ DONE (#22 `/admin/marketing-roi` + spend register). |
+| Email A/B testing | ✅ DONE (#23 drip A/B + tracking). |
+| AI nurture optimizer | ✅ DONE v1 (#16 campaign optimizer, manual winner). |
+| Scheduled code review / executive briefings | ✅ DONE (#17/#18, runner tasks 51/54). |
+| RERA automation | ⚠️ Blocked: real colony RERA numbers hi pending (legal desk NOCs); portal auto-fetch legal decision. Entry field DONE (#19). |
+| Visual workflow builder | ⚠️ PARTIAL DONE: unified definitions + drag-reorder + branches + delete + preview (2026-12-08). Full drag canvas = large build, spec-gated. |
+| Scheduled workflow triggers | ✅ DONE v1 (#10 runner task 49, allowlist). Instance-schedule = spec-gated. |
+| AI dynamic pricing | ✅ Read-only preview DONE (#15); auto-apply intentionally nahi (owner policy). |
+| Voice STT/TTS | 🔒 Creds/cost gated (#14). |
+| True computer vision (property photos; construction defect AI) | 🔒 Vision provider gated (#11). Filename inference only today — honestly labelled. |
+| Geo-fenced site visit / field GPS | ✅ GeoCheckinService + work zones + site-visit GPS exist (backlog line 20); employee field-flow wiring verify pending (Round-4 verify A). |
+| WhatsApp campaign manager | ✅ EXISTS (CampaignController/WhatsAppManagerService, backlog line 17). Delivery tracking = existing campaign stats. |
+| Lead distribution fairness cap | ✅ EXISTS (SmartLeadAssignmentService DAILY_LEAD_CAP=20 + stale reassign dry-run). |
+| Commission preview | ✅ EXISTS (associate commissions projection banner). Agent forecast = assumptions ratification pending (Round-3 note). |
+| Site visit calendar | ⚠️ Admin assign+status desk + calendar exist (R2-47 audit); dedicated calendar view = verify/enhance later. |
+| Admin audit log viewer | ✅ EXISTS (AuditLogController `/admin/audit-logs` + CSV + unified `/admin/audit`). |
+| Telecaller dedicated portal | ✅ COMPLETED 2026-12-08 (verify A + build): claim/release/outcome pehle se the; naye pages `/telecaller/scripts` (ai_calling_scripts library), `/telecaller/performance` (own call counts + outcome breakdown, no invented targets), `/telecaller/recordings` (recording metadata QA list; playback associate portal mein hi rehta hai). Dashboard se links jode. Follow-up automation = existing nurture/drip machinery. Probes PASS. |
+| C-suite dashboards | ✅ EXISTS (backlog line 11; richer KPIs spec-gated #8). |
+| Associate action-endpoint checks / DataScope finance | ✅ DataScope pilots live 13 pages + finance desks tenant-scoped; full endpoint audit = ongoing QA, koi specific broken endpoint known nahi. |
+| Role-based permission matrix UI | ✅ EXISTS (`/admin/menu-permissions`). |
+| Associate: tax calculator / renovation / commission disputes / nurture / AI scoring | ✅ Customer tax calc DONE; renovation desk DONE (R2-34); disputes DONE (#2); nurture DONE (R2-48); lead ai_score columns exist. Associate-facing duplicates nahi banenge — existing surfaces hi sahi jagah hain. |
+| Associate social media campaign tools | ✅ DONE v1 (2026-12-08, verify B confirmed missing): `/associate/social-posts` read-only — scheduled/published company posts with Copy-caption + View-live-post. Company-page posting admin/Promo AI ke paas hi rehta hai (brand safety). Probe PASS. |
+| Agent: virtual staging | 🔒 Image-gen provider gated (R2-57). |
+| Agent: smart home booking | ✅ DONE v1 (2026-12-08, verify B confirmed missing): customer device card se interest request (`smart_home_requests`, device snapshot + preferred date) → admin desk `/admin/smart-home-requests` contacted/closed CAS. Probe PASS (file→admin contact→cleanup). |
+| Agent: complaint access / doc upload / sharing | ❓ Verify B: tickets assigned visibility + locker customer-side hai; agent ko apne customers ke docs dikhne ka scope decision pending. |
+| Employee: equipment inventory | ✅ DONE v1 (2026-12-08, verify A): EmployeeAssetService + assignments table pehle se the par admin UI unwired tha. Naya desk `/admin/asset-assignments` (assign/return via service, stats) — probe mein service ka latent bug mila aur fix hua: `getEmployeeProfile` ko anyRole=true pass kiya (bina iske ceo/manager-role staff par assign reject hota tha). FNF assets register alag, untouched. |
+| Employee: task kanban | ✅ DONE v1 (2026-12-08, verify A): `/employee/tasks/kanban` Pending/In Progress/Completed columns, existing status endpoint reuse. List view se link joda. Probe PASS. |
+| Employee: site-visit calendar | ✅ DONE v1 (2026-12-08, verify A): `/employee/site-visits/calendar` own visits month grid (admin calendar pehle se tha, employee side missing tha). Probe PASS. |
+| Employee: cross-dept visibility / self-service enhance | ⚠️ Department dashboards + DataScope pilots exist; cross-dept = handoff trail DONE. Enhancement spec-gated. |
+| Customer: neighborhood/senior/valuation/vastu/community/EC/EMI-risk/resale/health | ✅ Sab DONE v1 (R2-36/39/42/43/44/11/12/13/16). Muhurat calendar data source pending (R2-43 note). |
+| Customer: home loan marketplace | ⚠️ Application tracking DONE (R2-40); bank marketplace comparison = partner spec pending. |
+| Customer: rental management | ⚠️ Enquiry v1 (R2-41); leases legal-gated. |
+| Customer: auto email/SMS on status change | ⚠️ Partial: payment confirmation + CRM notifications exist; per-entity status notifications = channel policy (dry-run default) decision pending. |
+| Builder/Developer Portal (NEW portal proposal) | 🔨 Phase-1 DONE this round: public apply → admin approve → developers register (Round-3 #2). Phase-2 (builder login account, project self-listing, commission dashboard, document vault) = separate product decision — developers register mein kyc_status flow pehle verify hoga. |
+| Vendor/Supplier Portal, Legal Advisor Portal | ⏸ Future proposals (master plan Phase-4): PO/vendor register admin-side exists (R2-23); external portals tabhi jab business case + login model decide ho. |
+| Master-plan new tables (`customer_complaints`, `customer_documents`, `document_versions`, `document_shares`, `referral_commissions`, `lead_sla_tracking`, `construction_quality`, `site_visit_gps`, `marketing_spend`, `document_expiry_tracker`, `customer_investment_portfolio`) | ⚠️ Zyadatar inke equivalents EXIST karte hain dusre naamon se (helpdesk_tickets, user_documents, ai_knowledge_versions, document_share_links, referrals/mlm ledger, crm_sla_*, construction_progress quality score, site_visits geo columns, marketing_spend_entries). Duplicate tables NAHI banengi; gaps milne par existing table extend hogi. Document expiry read-only dashboard Round-3 mein building hai. |
+| Master-plan owner decisions (disbursement D1-D10, delete policy, firebase sync, lead assignment policy, RERA numbers, EMI backfill, live dialing) | 🔒 Owner-only, AGENTS.md pending list mein already tracked. Code-side dry-run/reporting sab ready hai. |
+
+## Round 5 suggestions (noted 2026-12-08, E2E workflow + agentic AI)
+
+Owner ne portal-gap batches ke saath do aur cheezein di: (1) end-to-end
+workflow plan — complaint/lead/booking/document har entity ka
+submitted→assigned→in_progress→reviewed→resolved→closed chain, role-wise
+views, SLA + escalation + notifications; (2) agentic AI analysis — kaun sa
+AI agent kahan kaam karega (lead nurture, doc verification, complaint
+triage, commission calc, price suggestion). Interlinking decision (code-se
+verify karke): **nayi parallel `workflow_instances`/`ai_agent_*` tables
+NAHI banengi** — ye systems pehle se hain, inhi ko jodna hai:
+
+| Proposal | Existing system jo yehi kaam karta hai | Gap jo bharna hai |
+|---|---|---|
+| `workflow_instances` + stage history + assignments | `workflow_definitions`/`workflow_steps` unified engine (2026-12-08) + `department_handoffs` (assigned→legal_review→finance_approval→registration_ready→completed + lead panel) + `agent_tasks`/`agent_executions` | Complaint entity ko is chain se jodna: helpdesk ticket par definition-based stages — naya engine nahi, complaint workflow definition + stage trail on ticket updates. |
+| `sla_rules` table | `crm_sla_rules` + `crm_sla_escalations` + support-ticket `sla_deadline`/`sla_breached` (#21/#7) | Customer tickets par priority-based deadline pehle se (#21). Escalation tiers admin-defined hain. |
+| Auto-assign complaint by department | SupportTicket assign (admin manual, pool=admin+employee) | 🔨 Pool mein associate/agent widen + associate/agent "assigned to me" pages (Round-4 verify B). Department-wise auto-assign = category→role mapping owner ratification ke baad. |
+| Email/SMS/WhatsApp on status change | NotificationService + payment confirmation bridge + CRM notifications (dry-run default) | Per-ticket status notifications = channel policy decision (dry-run hi rahega jab tak owner order na ho). |
+| Lead auto-assign agent | SmartLeadAssignmentService (top-3 advisory + intake wiring parallel lane) + DAILY_LEAD_CAP | ✅ EXISTS. |
+| Lead nurture agent (welcome→photos→visit offer→assign) | Drip campaigns + A/B (#23) + LeadNurtureService + enroll script (R2-48) + AI employee followup_draft | ✅ EXISTS (sending existing machinery; WhatsApp timing rules = campaign config). |
+| Document verification agent (OCR→validate→notify) | Locker→OCR wiring + tesseract real extraction + OCR desk | ⚠️ Extraction DONE; auto-validity decision (PAN format etc.) + customer re-upload notify = chhota follow-up, OCR desk par manual verify hi safe v1 hai. |
+| Complaint triage agent (category→dept→SLA→escalate) | Tickets category enum + SLA #21 + escalation matrix #7 | Category auto-detect (NLP) = sentiment wali spec-gated cheez; manual category + auto-deadline pehle se hai. |
+| Commission calculation agent | MLM ledger auto-posting on bookings (existing commission flows) | ✅ EXISTS. Bank transfer automation = money path, owner-gated (disbursement pattern hi sahi raasta hai). |
+| Price optimization agent (suggest ±%) | Pricing preview read-only (#15) + DemandForecastService | ✅ Suggestion-only v1 EXISTS; auto-apply intentionally nahi. |
+| Churn prediction agent | LeadChurnPredictionService + nightly refresh (task 16) + Morning Brief panel | ✅ EXISTS. |
+| Call analysis / script suggestion agent (telecaller) | ai_calling_scripts table (5 scripts) + employee telecalling desk | 🔨 Telecaller scripts page + own performance page (Round-4 verify A) — data-driven, koi invented scoring nahi. Real-time call assist = voice pipeline creds gated. |
+| Fraud detection agent | `/admin/security/fraud-alerts` rule queues (R2-18) | ✅ EXISTS v1 (read-only review prompts). |
+| AI employees framework (`ai_agent_tasks/logs/rules/approvals`) | `ai_employees` + `ai_employee_tasks` + approval gate + enabled_task_types + Promo AI (social) | ✅ EXISTS — naye agents isi desk par judenge (jaise Promo AI juda), parallel framework nahi banega. |
+
+Ecosystem interlink map (kaun kisse judta hai, verify kiya hua):
+- Lead intake → SmartAssign (advisory/intake) → telecaller claim pool → outcome → followup (crm_tasks) → site visit → booking → EMI schedule → possession/registry (mutation tracker) → society dues.
+- Complaint: customer ticket → SLA deadline (#21) → assign (pool widening pending) → status/reply → escalation matrix (#7) → handoff chain agar department change ho.
+- Documents: locker upload → OCR (tesseract) → desk verify; share links customer-generated; acknowledgement records.
+- AI: hourly/daily AI employees (qualify/followup/social drafts) approval gate se; churn cache nightly; demand forecast Morning Brief mein.
+- Money: bookings → commission ledger auto → disputes desk; refunds desk recording-only; disbursement maker-checker (D1-D10 ratification pending).
+
+## Round 6 suggestions (noted 2026-12-08, master-prompt batch)
+
+Owner ne ek aur comprehensive master-prompt bheja (6 portals, phases 1-6,
+nahi tables list, verification gates). Ye zyadatar Round 3/4/5 ka hi
+consolidated roop hai — har item upar triage ho chuka hai. Sirf naye/
+alag points yahan note hain:
+
+| Item | Status |
+|---|---|
+| Master prompt mein diye gaye exact URLs (`/user/complaints`, `/admin/complaints`, `/telecaller/script-library`, exact controller names) | ⚠️ URL-naam suggestions hain, existing canonical routes hi sahi hain (tickets, locker, /telecaller/scripts). Duplicate alias routes nahi banaye — confusion hoga. |
+| Proposed schema changes (`leads.sla_start_at` etc., `bookings.resale_*`, `users.sentiment_score`, `plots.resale_*`) | ⚠️ Naam-matra ke columns kisi kaam ke nahi jab existing systems (crm_sla_*, resell flow, ticket SLA) yehi data rakhte hain. Jahan asal gap mila (asset service anyRole bug, complaint assign pool), wahan existing schema par fix kiya. |
+| Telecaller follow-up automation (callback → scheduled follow-up) | ✅ DONE (2026-12-08): callback_requested par crm_tasks follow_up + followups row (dashboard panel wali table) dono bante hain, due tomorrow. Probe ne pre-existing FK bug pakda — call_logs.agent_id users.id bhejta tha (FK agents.id par) → ab employee-desk pattern par resolve (warna NULL), aur counters lead_activities-based (attribution sahi). Probe PASS (followups=1, crm_tasks=1, cleaned). |
+| Employee web check-in GPS | ✅ DONE additive (2026-12-08): web check-in/out ke baad optional browser geolocation usi employee_checkins row par jati hai jo mobile geo API likhta hai; legacy employee_attendance (payroll) hamesha pehle likhta hai, geo fail kabhi attendance nahi rokta. Dashboard JS best-effort (5s timeout, denial = legacy-only). Service-level probe PASS (out_of_zone review row + checkout stamp, cleanup). Test-bypass employee (employees row hi nahi) par HTTP probe middleware se rukta hai — pre-existing, real employee login par flow khula hai. |
+| Phase 5-6 special items (voice pipeline, computer vision, geo-fence, fairness, journey viz) | 🔒 Pehle se gated/scope-decided: voice creds, vision provider, fairness = DAILY_LEAD_CAP exists, journey = lead lifecycle pages exist. Master-plan Phase-4 list bhi Round-4 mein triage hai. |
+| Verification gates list (lint → PHPStan → integrity → master → schema → live probe → zero-drift) | ✅ Yahi house gates hain (docs/ai-team/TESTING.md), har unit par follow hote hain. |

@@ -11,6 +11,15 @@ $base = BASE_URL ?? ('/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/'));
     </div>
 </div>
 
+<?php if (!empty($projection) && ($projection['month_count'] ?? 0) > 0): ?>
+<div class="alert alert-light border mb-4">
+    <i class="fas fa-chart-line me-2 text-primary"></i>
+    <strong>This month so far:</strong>
+    ₹<?= number_format((float) $projection['month_earned']) ?> from <?= (int) $projection['month_count'] ?> approved commission rows.
+    At your current average, 2 more closes ≈ <strong>₹<?= number_format((float) $projection['two_more_est']) ?></strong> (estimate from your own ledger average, not a payout promise).
+</div>
+<?php endif; ?>
+
 <div class="row mb-4">
     <div class="col-md-4 mb-3">
         <div class="card border-0 shadow-sm h-100">

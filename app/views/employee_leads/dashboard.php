@@ -424,9 +424,30 @@ $rankNumber = (int)($user_rank ?? (!empty($gamify['rank']) && $gamify['rank'] > 
 <script>
 // S836: router gates every POST; a native fetch() must carry the session token.
 const ATT_CSRF = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
+// Best-effort browser geolocation for the geo-attendance record (same
+// employee_checkins row as the mobile app). Denial/timeout/unsupported
+// resolves to {} and check-in/out proceed legacy-only — location consent
+// must never block attendance.
+function getGeoPosition() {
+    return new Promise(function (resolve) {
+        if (!navigator.geolocation) { resolve({}); return; }
+        var timer = setTimeout(function () { resolve({}); }, 5000);
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            clearTimeout(timer);
+            resolve({
+                latitude: pos.coords.latitude,
+                longitude: pos.coords.longitude,
+                accuracy_m: pos.coords.accuracy,
+                altitude_m: pos.coords.altitude,
+                speed_kmh: pos.coords.speed !== null ? pos.coords.speed * 3.6 : null
+            });
+        }, function () { clearTimeout(timer); resolve({}); }, { timeout: 4500, maximumAge: 60000 });
+    });
+}
 async function checkIn() {
     try {
-        const res = await fetch('<?= BASE_URL ?>/employee/checkin', { method: 'POST', headers: {'Content-Type':'application/json', 'X-CSRF-Token': ATT_CSRF} });
+        const pos = await getGeoPosition();
+        const res = await fetch('<?= BASE_URL ?>/employee/checkin', { method: 'POST', headers: {'Content-Type':'application/json', 'X-CSRF-Token': ATT_CSRF}, body: JSON.stringify(pos) });
         const data = await res.json();
         if (data.success) { showToast('success', 'Checked in successfully!'); setTimeout(() => location.reload(), 1000); }
         else { showToast('error', data.message || 'Check-in failed'); }
@@ -435,7 +456,8 @@ async function checkIn() {
 
 async function checkOut() {
     try {
-        const res = await fetch('<?= BASE_URL ?>/employee/checkout', { method: 'POST', headers: {'Content-Type':'application/json', 'X-CSRF-Token': ATT_CSRF} });
+        const pos = await getGeoPosition();
+        const res = await fetch('<?= BASE_URL ?>/employee/checkout', { method: 'POST', headers: {'Content-Type':'application/json', 'X-CSRF-Token': ATT_CSRF}, body: JSON.stringify(pos) });
         const data = await res.json();
         if (data.success) { showToast('success', 'Checked out successfully!'); setTimeout(() => location.reload(), 1000); }
         else { showToast('error', data.message || 'Check-out failed'); }

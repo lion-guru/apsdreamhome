@@ -271,7 +271,10 @@ class SupportTicketController extends AdminController
 
             // Get staff members for assignment dropdown
             [$tidSql, $tidParams] = $this->tenantWhere();
-            $staffStmt = $this->db->prepare("SELECT id, name, email FROM users WHERE role IN ('admin','employee'){$tidSql} ORDER BY name");
+            // Assignable pool includes associates/agents (Round-4 verify B:
+            // they could never be assigned customer tickets before) and
+            // super_admin (previously excluded by omission).
+            $staffStmt = $this->db->prepare("SELECT id, name, email, role FROM users WHERE role IN ('super_admin','admin','employee','associate','agent'){$tidSql} ORDER BY name");
             $staffStmt->execute($tidParams);
             $staffMembers = $staffStmt->fetchAll(\PDO::FETCH_ASSOC);
 

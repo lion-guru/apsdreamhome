@@ -26,6 +26,9 @@ $outcomes = [
             <span class="badge bg-warning text-dark fs-6"><?= count($followups) ?> Follow-ups due</span>
             <span class="badge bg-success fs-6"><?= $callsToday ?> Calls today</span>
             <a class="btn btn-outline-primary btn-sm" href="<?= $base ?>/employee/telecalling-desk"><i class="fas fa-headset me-1"></i>Calling scripts &amp; live desk</a>
+            <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/telecaller/scripts"><i class="fas fa-scroll me-1"></i>Scripts</a>
+            <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/telecaller/performance"><i class="fas fa-chart-line me-1"></i>My performance</a>
+            <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/telecaller/recordings"><i class="fas fa-microphone me-1"></i>Recordings</a>
         </div>
     </div>
 

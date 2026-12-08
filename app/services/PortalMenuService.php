@@ -157,7 +157,9 @@ class PortalMenuService
             $this->item('referral', 'Support', 'Refer & Earn', '/user/referral', 'fas fa-user-friends'),
             $this->item('autopilot', 'Support', 'Auto Outreach', '/user/autopilot', 'fas fa-robot'),
             $this->item('insurance', 'Support', 'Insurance', '/user/insurance', 'fas fa-shield-alt'),
+            $this->item('insurance-claims', 'Support', 'Insurance Claims', '/user/insurance-claims', 'fas fa-file-contract'),
             $this->item('investment', 'Support', 'Investments', '/user/investment-plans', 'fas fa-chart-line'),
+            $this->item('investment-portfolio', 'Support', 'My Portfolio', '/user/investment-portfolio', 'fas fa-chart-pie'),
 
             // Resident & Township Services
             $this->item('documents', 'Resident Services', 'My Documents', '/user/documents', self::ICON_FOLDER_OPEN),

@@ -98,7 +98,10 @@ class EmployeeAssetService
         $empUserId = $identity->resolveEmployeeUserId($employeeId);
         $emp = null;
         if ($empUserId > 0 && $identity->getEmployeeStatus($empUserId) === 'active') {
-            $profile = $identity->getEmployeeProfile($empUserId, true);
+            // anyRole=true: staff hold many historic role strings (ceo,
+            // hr_manager, telecaller, ...); the employee record, not the
+            // role string, decides — same fix as the menu services.
+            $profile = $identity->getEmployeeProfile($empUserId, true, true);
             if ($profile) {
                 $emp = ['id' => $employeeId, 'name' => $profile['name'] ?? $profile['employee_code'] ?? ''];
             }
