@@ -112,7 +112,7 @@ class PlotDetailPage extends ConsumerWidget {
                         'Namaste APS Dream Home! I am interested in Plot #${plot.plotNumber} in ${plot.colonyName} (${plot.formattedPrice}, ${plot.areaSqft.toStringAsFixed(0)} sqft). Please share deal terms & site visit.',
                       );
                       launchUrl(
-                        Uri.parse('https://wa.me/917007444842?text=$message'),
+                        Uri.parse('https://wa.me/919277121112?text=$message'),
                         mode: LaunchMode.externalApplication,
                       );
                     },
@@ -170,7 +170,7 @@ class PlotDetailPage extends ConsumerWidget {
                           },
                         );
                       } else {
-                        launchUrl(Uri.parse('tel:+917007444842'));
+                        launchUrl(Uri.parse('tel:+919277121112'));
                       }
                     },
                     style: ElevatedButton.styleFrom(

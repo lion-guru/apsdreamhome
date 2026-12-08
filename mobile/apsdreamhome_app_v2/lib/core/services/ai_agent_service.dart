@@ -159,12 +159,12 @@ class AIAgentService {
             data['response']?.toString() ??
             data['message']?.toString() ??
             data['data']?['response']?.toString() ??
-            'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
+            'AI assistant is currently unavailable. Please try again in a moment or call us at +91 92771 21112.';
       }
-      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
+      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 92771 21112.';
     } catch (e) {
       developer.log('AI sendMessage network fallback: $e');
-      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
+      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 92771 21112.';
     }
   }
 
@@ -271,12 +271,12 @@ class AIAgentService {
             data['response']?.toString() ??
             data['message']?.toString() ??
             data['data']?['response']?.toString() ??
-            'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
+            'AI assistant is currently unavailable. Please try again in a moment or call us at +91 92771 21112.';
       }
-      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
+      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 92771 21112.';
     } catch (e) {
       developer.log('AI processMessage network fallback: $e');
-      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 70074 44842.';
+      return 'AI assistant is currently unavailable. Please try again in a moment or call us at +91 92771 21112.';
     }
   }
 

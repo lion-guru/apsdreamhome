@@ -614,7 +614,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
-                        'Contact our team at 7007444842 or visit the office to submit a land proposal',
+                        'Contact our team at 9277121112 or visit the office to submit a land proposal',
                       ),
                       backgroundColor: AppTheme.successColor,
                     ),

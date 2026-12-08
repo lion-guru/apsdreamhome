@@ -61,7 +61,7 @@ class TermsConditionsPage extends StatelessWidget {
     ),
     _LegalSection(
       'Contact Information',
-      'For questions about these Terms, please contact us at:\n\nEmail: legal@apsdreamhome.com\nPhone: +91 70074 44842\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      'For questions about these Terms, please contact us at:\n\nEmail: legal@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
     ),
   ];
 

@@ -69,7 +69,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage>
         'name': 'Welcome New Lead',
         'category': 'welcome',
         'message':
-            'Hello {{name}}! Welcome to APS Dream Home. We have exciting properties for you. Call us at 7007444842 for details.',
+            'Hello {{name}}! Welcome to APS Dream Home. We have exciting properties for you. Call us at 9277121112 for details.',
         'variables': ['name'],
       },
       {

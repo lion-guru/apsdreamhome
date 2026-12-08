@@ -45,7 +45,7 @@ class PrivacyPolicyPage extends StatelessWidget {
     ),
     _PrivacySection(
       'Contact Us',
-      'If you have questions about this Privacy Policy or our data practices, please contact us at:\n\nEmail: privacy@apsdreamhome.com\nPhone: +91 70074 44842\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      'If you have questions about this Privacy Policy or our data practices, please contact us at:\n\nEmail: privacy@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
     ),
   ];
 

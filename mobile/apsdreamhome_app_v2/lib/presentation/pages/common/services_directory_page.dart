@@ -579,7 +579,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text(
-                      'List your business by contacting 7007444842',
+                      'List your business by contacting 9277121112',
                     ),
                     backgroundColor: AppTheme.successColor,
                   ),

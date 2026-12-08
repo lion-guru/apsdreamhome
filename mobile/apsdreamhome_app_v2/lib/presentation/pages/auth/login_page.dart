@@ -1180,7 +1180,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       child: InkWell(
         onTap: () async {
           final uri = Uri.parse(
-            'https://wa.me/917007444842?text=Hello%20APS%20Dream%20Home%2C%20I%20need%20assistance%20with%20the%20app',
+            'https://wa.me/919277121112?text=Hello%20APS%20Dream%20Home%2C%20I%20need%20assistance%20with%20the%20app',
           );
           if (await canLaunchUrl(uri)) {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -1207,7 +1207,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
               SizedBox(width: 8),
               Text(
-                'WhatsApp Support: +91 7007444842',
+                'WhatsApp Support: +91 9277121112',
                 style: TextStyle(
                   color: Color(0xFF1E824C),
                   fontSize: 12,

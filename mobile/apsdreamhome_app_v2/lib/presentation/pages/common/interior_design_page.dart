@@ -137,7 +137,7 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
         setState(() => _submitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Failed to submit. Please call 7007444842 directly.'),
+            content: Text('Failed to submit. Please call 9277121112 directly.'),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -816,11 +816,11 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
             Row(
               children: [
                 Expanded(
-                  child: _contactItem(Icons.phone_rounded, 'Call Us', '7007444842', () => _launchPhone()),
+                  child: _contactItem(Icons.phone_rounded, 'Call Us', '9277121112', () => _launchPhone()),
                 ),
                 Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
-                  child: _contactItem(Icons.chat_rounded, 'WhatsApp', '7007444842', () => _launchWhatsApp()),
+                  child: _contactItem(Icons.chat_rounded, 'WhatsApp', '9277121112', () => _launchWhatsApp()),
                 ),
                 Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
@@ -868,12 +868,12 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }
 
   Future<void> _launchPhone() async {
-    await launchUrl(Uri.parse('tel:7007444842'));
+    await launchUrl(Uri.parse('tel:9277121112'));
   }
 
 
   Future<void> _launchWhatsApp() async {
-    await launchUrl(Uri.parse('https://wa.me/917007444842'));
+    await launchUrl(Uri.parse('https://wa.me/919277121112'));
   }
 
   void _showPortfolioDetail(Map<String, dynamic> item) {

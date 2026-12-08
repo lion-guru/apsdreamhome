@@ -40,7 +40,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
       {
         'name': 'Welcome New Lead',
         'message':
-            'Hello {{name}}! Welcome to APS Dream Home. Call us at 7007444842 for exciting property deals.',
+            'Hello {{name}}! Welcome to APS Dream Home. Call us at 9277121112 for exciting property deals.',
       },
       {
         'name': 'Site Visit Reminder',

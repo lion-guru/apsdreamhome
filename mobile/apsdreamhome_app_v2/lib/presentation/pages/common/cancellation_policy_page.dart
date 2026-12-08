@@ -41,7 +41,7 @@ class CancellationPolicyPage extends StatelessWidget {
     ),
     _LegalSection(
       'Contact for Cancellations',
-      'For cancellation-related queries or assistance:\n\nEmail: cancellations@apsdreamhome.com\nPhone: +91 70074 44842\nWhatsApp: +91 70074 44842\nOffice Hours: Monday-Saturday, 10:00 AM - 6:00 PM',
+      'For cancellation-related queries or assistance:\n\nEmail: cancellations@apsdreamhome.com\nPhone: +91 92771 21112\nWhatsApp: +91 92771 21112\nOffice Hours: Monday-Saturday, 10:00 AM - 6:00 PM',
     ),
   ];
 

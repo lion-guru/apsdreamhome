@@ -437,7 +437,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                   label: 'Call Instead',
                   color: const Color(0xFF007AFF),
                   onTap: () async {
-                    final uri = Uri.parse('tel:7007444842');
+                    final uri = Uri.parse('tel:9277121112');
                     if (await canLaunchUrl(uri)) await launchUrl(uri);
                   },
                 ),
@@ -450,7 +450,7 @@ class _LiveChatPageState extends ConsumerState<LiveChatPage> {
                   color: const Color(0xFF25D366),
                   onTap: () async {
                     final uri = Uri.parse(
-                      'https://wa.me/917007444842?text=Hi%20APS%20Dream%20Home%2C%20I%20need%20help',
+                      'https://wa.me/919277121112?text=Hi%20APS%20Dream%20Home%2C%20I%20need%20help',
                     );
                     if (await canLaunchUrl(uri)) await launchUrl(uri);
                   },

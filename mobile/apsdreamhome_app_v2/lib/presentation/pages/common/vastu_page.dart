@@ -573,11 +573,11 @@ class _VastuPageState extends State<VastuPage> {
   }
 
   Future<void> _launchPhone() async {
-    await launchUrl(Uri.parse('tel:7007444842'));
+    await launchUrl(Uri.parse('tel:9277121112'));
   }
 
   Future<void> _launchWhatsApp() async {
-    await launchUrl(Uri.parse('https://wa.me/917007444842'));
+    await launchUrl(Uri.parse('https://wa.me/919277121112'));
   }
 
   String _formatPrice(dynamic price) {

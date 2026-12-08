@@ -540,7 +540,7 @@ class ColonyDetailPage extends ConsumerWidget {
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     onPressed: () => launchUrl(
-                                      Uri.parse('tel:+917007444842'),
+                                      Uri.parse('tel:+919277121112'),
                                     ),
                                     icon: const Icon(Icons.phone_outlined),
                                     label: const Text('Call'),
@@ -551,7 +551,7 @@ class ColonyDetailPage extends ConsumerWidget {
                                   child: ElevatedButton.icon(
                                     onPressed: () => launchUrl(
                                       Uri.parse(
-                                        'https://wa.me/917007444842?text=Hi, I\'m interested in your colonies',
+                                        'https://wa.me/919277121112?text=Hi, I\'m interested in your colonies',
                                       ),
                                       mode: LaunchMode.externalApplication,
                                     ),

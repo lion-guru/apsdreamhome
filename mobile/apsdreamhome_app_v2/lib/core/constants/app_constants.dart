@@ -423,7 +423,7 @@ class AppConstants {
 
   // App Info — keep in sync with pubspec.yaml:4 version: 1.2.2+1
   static const String appName = 'APS Dream Home';
-  static const String supportPhone = '7007444842';
+  static const String supportPhone = '9277121112';
   static const String version = '1.2.2+1';
 
   // Validation Constants

@@ -41,7 +41,7 @@ class DisclaimerPage extends StatelessWidget {
     ),
     _LegalSection(
       'Contact Us',
-      'If you have any questions about this Disclaimer, please contact us at:\n\nEmail: legal@apsdreamhome.com\nPhone: +91 70074 44842\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
+      'If you have any questions about this Disclaimer, please contact us at:\n\nEmail: legal@apsdreamhome.com\nPhone: +91 92771 21112\nAddress: APS Dream Home, Gorakhpur, Uttar Pradesh',
     ),
   ];
 

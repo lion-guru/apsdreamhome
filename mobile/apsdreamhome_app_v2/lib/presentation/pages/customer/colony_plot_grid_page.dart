@@ -423,7 +423,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
                             'Namaste APS Dream Home! I am interested in Plot #${plot.plotNumber} in ${plot.colonyName} (${plot.formattedPrice}). Please share deal details.',
                           );
                           launchUrl(
-                            Uri.parse('https://wa.me/917007444842?text=$msg'),
+                            Uri.parse('https://wa.me/919277121112?text=$msg'),
                             mode: LaunchMode.externalApplication,
                           );
                         },
@@ -534,7 +534,7 @@ class PlotDetailBottomSheet extends StatelessWidget {
                         'Hi APS Dream Home! Is Plot #${plot.plotNumber} in ${plot.colonyName} opening for re-booking or transfer?',
                       );
                       launchUrl(
-                        Uri.parse('https://wa.me/917007444842?text=$msg'),
+                        Uri.parse('https://wa.me/919277121112?text=$msg'),
                         mode: LaunchMode.externalApplication,
                       );
                     },

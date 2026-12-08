@@ -126,7 +126,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
         setState(() => _submitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Failed to submit. Please call 7007444842 directly.'),
+            content: Text('Failed to submit. Please call 9277121112 directly.'),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -683,7 +683,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
             Row(
               children: [
                 Expanded(
-                  child: _contactItem(Icons.phone_rounded, 'Call Us', '7007444842', () => _launchPhone()),
+                  child: _contactItem(Icons.phone_rounded, 'Call Us', '9277121112', () => _launchPhone()),
                 ),
                 Container(width: 1, height: 40, color: Colors.black.withValues(alpha: 0.12)),
                 Expanded(
@@ -735,7 +735,7 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
   }
 
   Future<void> _launchPhone() async {
-    await launchUrl(Uri.parse('tel:7007444842'));
+    await launchUrl(Uri.parse('tel:9277121112'));
   }
 
   Future<void> _launchEmail() async {

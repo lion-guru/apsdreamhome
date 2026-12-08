@@ -32,7 +32,7 @@ class _FaqPageState extends State<FaqPage> {
       {
         'question': 'How can I contact customer support?',
         'answer':
-            'You can reach us at +91 70074 44842 or email support@apsdreamhome.com. Our support team is available Monday to Saturday, 9 AM to 7 PM.',
+            'You can reach us at +91 92771 21112 or email support@apsdreamhome.com. Our support team is available Monday to Saturday, 9 AM to 7 PM.',
       },
       {
         'question': 'Do you offer site visits?',
@@ -93,7 +93,7 @@ class _FaqPageState extends State<FaqPage> {
       {
         'question': 'Can I visit the property before buying?',
         'answer':
-            'Absolutely. We encourage all buyers to visit the property before making a decision. Schedule a free site visit through the app or contact our sales team at +91 70074 44842.',
+            'Absolutely. We encourage all buyers to visit the property before making a decision. Schedule a free site visit through the app or contact our sales team at +91 92771 21112.',
       },
       {
         'question': 'What is the typical possession timeline?',
