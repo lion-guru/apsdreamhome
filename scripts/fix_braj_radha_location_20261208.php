@@ -15,8 +15,9 @@ try {
     $before = $db->fetchOne("SELECT id, name, city, address, latitude, longitude FROM colonies WHERE id = 3");
     echo "BEFORE: " . json_encode($before) . "\n";
 
+    // district_id 6 = Deoria (districts table; was 5 = Gorakhpur).
     $db->execute(
-        "UPDATE colonies SET city = 'Deoria', address = 'Budhiya Mata Mandir, Deoria', latitude = 26.4239911, longitude = 83.7638578
+        "UPDATE colonies SET city = 'Deoria', district_id = 6, address = 'Budhiya Mata Mandir, Deoria', latitude = 26.4239911, longitude = 83.7638578
          WHERE id = 3"
     );
 
