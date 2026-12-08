@@ -39,7 +39,8 @@ class SalaryService
     {
         try {
             $this->createPayrollTables();
-            $this->insertSampleData();
+            // No sample seeding: a fabricated salary structure for the admin
+            // user must never be created implicitly on first construction.
             $this->logger->info('Payroll system initialized');
         } catch (\Throwable $e) {
             $this->logger->error('Failed to initialize payroll system', ['error' => $e->getMessage()]);
@@ -105,44 +106,6 @@ class SalaryService
                     'error' => $e->getMessage()
                 ]);
             }
-        }
-    }
-
-    /**
-     * Insert sample data
-     */
-    private function insertSampleData(): void
-    {
-        try {
-            $result = $this->db->fetchOne("SELECT COUNT(*) as count FROM employee_salary_structure");
-            
-            if ($result['count'] == 0) {
-                $admin = $this->db->fetchOne("SELECT id FROM users WHERE role = 'admin' AND tenant_id = ? LIMIT 1", [$this->getTenantId()]);
-                
-                if ($admin) {
-                    $sampleStructure = [
-                        'employee_id' => $admin['id'],
-                        'basic_salary' => 50000,
-                        'hra' => 15000,
-                        'da' => 5000,
-                        'ta' => 3000,
-                        'medical_allowance' => 2000,
-                        'special_allowance' => 5000,
-                        'pf_deduction' => 6000,
-                        'esi_deduction' => 750,
-                        'professional_tax' => 200,
-                        'tds_deduction' => 5000,
-                        'gross_salary' => 78000,
-                        'net_salary' => 65050,
-                        'effective_from' => date('Y-m-d'),
-                        'created_by' => $admin['id']
-                    ];
-
-                    $this->createSalaryStructure($sampleStructure);
-                }
-            }
-        } catch (\Throwable $e) {
-            $this->logger->warning("Failed to insert sample data", ['error' => $e->getMessage()]);
         }
     }
 

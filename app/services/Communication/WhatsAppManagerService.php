@@ -566,8 +566,7 @@ class WhatsAppManagerService
             $data['text'] = ['body' => $messageData['content']];
         }
 
-        // In a real implementation, you would use cURL to send to WhatsApp API
-        // For demo purposes, we'll simulate the API call
+        // Real WhatsApp Cloud API call (fails honestly when token/URL unset)
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));

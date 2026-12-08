@@ -61,6 +61,13 @@ class ESignService
      * }
      * @return array
      */
+    /** Real provider configured only when ESIGN_PROVIDER names one (not 'mock'). */
+    private function providerConfigured(): bool
+    {
+        $provider = strtolower(trim((string) getenv('ESIGN_PROVIDER')));
+        return $provider !== '' && $provider !== 'mock';
+    }
+
     public function initiateESign(array $data): array
     {
         $bookingId = (int)($data['booking_id'] ?? 0);
@@ -88,6 +95,14 @@ class ESignService
         $phoneClean = preg_replace('/\D/', '', $signerPhone);
         if (strlen($phoneClean) < 10) {
             return ['success' => false, 'error' => 'Invalid phone number.'];
+        }
+
+        // No real provider is configured (mock only): never claim an OTP was
+        // sent or create a transaction for a flow that cannot complete.
+        // Customer e-sign stays acknowledgement-only until a provider is set
+        // via the ESIGN_PROVIDER env var.
+        if (!$this->providerConfigured()) {
+            return ['success' => false, 'error' => 'eSign provider not configured on this server (mock mode). No OTP was sent.', 'provider' => 'mock'];
         }
 
         // Generate document hash
@@ -140,6 +155,9 @@ class ESignService
     {
         if (!$this->db) {
             return ['success' => false, 'error' => 'Database not available'];
+        }
+        if (!$this->providerConfigured()) {
+            return ['success' => false, 'error' => 'eSign provider not configured (mock mode) — OTP verification unavailable. No document was signed.'];
         }
 
         try {
@@ -245,6 +263,9 @@ class ESignService
 
             if (!$transaction) {
                 return ['success' => false, 'error' => 'Signed document not found'];
+            }
+            if (($transaction['esign_provider'] ?? '') === 'mock') {
+                return ['success' => false, 'error' => 'This transaction was created in mock mode and was never genuinely signed.'];
             }
 
             // Generate PDF with signature

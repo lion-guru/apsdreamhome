@@ -1332,6 +1332,41 @@ class CustomerInsightsController extends BaseController
                 'document_path' => $relativeDir . '/' . $storedName,
                 'verification_status' => 'pending',
             ]);
+            // Locker -> OCR pipeline registration (best-effort, never blocks
+            // the upload): mirror the file into ocr_documents so the OCR desk
+            // can extract fields; auto-process only when an engine exists.
+            try {
+                $ocrTypeMap = [
+                    'aadhaar' => 'aadhar',
+                    'pan' => 'pan',
+                    'passport' => 'passport',
+                    'income_proof' => 'salary_slip',
+                    'bank_statement' => 'bank_statement',
+                    'property_doc' => 'other',
+                    'other' => 'other',
+                ];
+                $this->db->insert('ocr_documents', [
+                    'tenant_id' => $tid,
+                    'document_type' => $ocrTypeMap[$docType],
+                    'file_path' => '/storage/app/' . $relativeDir . '/' . $storedName,
+                    'file_name' => $storedName,
+                    'original_name' => $originalName !== '' ? $originalName : 'document',
+                    'file_size' => (int) $file['size'],
+                    'mime_type' => $mime,
+                    'ocr_status' => 'pending',
+                    'validation_status' => 'pending',
+                    'uploaded_by' => (int) $_SESSION['user_id'],
+                ]);
+                $ocrId = (int) ($this->db->fetchOne("SELECT LAST_INSERT_ID() AS id")['id'] ?? 0);
+                if ($ocrId > 0) {
+                    $ocrService = new \App\Services\OcrService($this->db);
+                    if (!empty($ocrService->ocrEngineStatus()['available'])) {
+                        $ocrService->processDocument($ocrId);
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('CustomerInsightsController locker OCR registration: ' . $e->getMessage());
+            }
             $this->setFlash('success', 'Document uploaded. Our team will verify it and update the status here.');
         } catch (\Throwable $e) {
             @unlink($absolutePath);

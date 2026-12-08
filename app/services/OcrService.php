@@ -207,6 +207,12 @@ class OcrService
             $fileName = $doc['original_name'] ?? $doc['file_name'] ?? '';
             $docType = $doc['document_type'] ?? 'unknown';
             $filePath = $_SERVER['DOCUMENT_ROOT'] . '/apsdreamhome' . ($doc['file_path'] ?? '');
+            // Locker-mirrored files live under project storage/app — resolve
+            // against the project root when the webroot-relative path misses.
+            $projectPath = dirname(__DIR__, 2) . ($doc['file_path'] ?? '');
+            if (!is_file($filePath) && is_file($projectPath)) {
+                $filePath = $projectPath;
+            }
 
             // Real extraction only (2026-12-07): the previous simulated OCR
             // returned fabricated sample PII as if extracted. When no engine
@@ -302,9 +308,9 @@ class OcrService
     }
 
     /**
-     * Run tesseract on an image file and return stdout text, or null when the
-     * file type is unsupported (PDF needs a renderer layer — not configured)
-     * or the engine run fails.
+     * Extract text from an image (direct tesseract) or a PDF (pdftoppm page
+     * render + tesseract per page). Returns null when unsupported/the engine
+     * run fails; an empty string when it ran but found no text.
      */
     private function extractTextReal(string $filePath): ?string
     {
@@ -313,13 +319,19 @@ class OcrService
             return null;
         }
         $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        if ($ext === 'pdf') {
+            return $this->extractTextFromPdf($filePath, (string) $status['binary']);
+        }
         if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'tif', 'tiff'], true)) {
             return null;
         }
-        $cmd = escapeshellarg((string) $status['binary']) . ' ' . escapeshellarg($filePath) . ' stdout -l eng 2>NUL';
-        if (strtoupper(substr(PHP_OS, 0, 3)) !== 'WIN') {
-            $cmd = escapeshellarg((string) $status['binary']) . ' ' . escapeshellarg($filePath) . ' stdout -l eng 2>/dev/null';
-        }
+        return $this->runTesseract((string) $status['binary'], $filePath);
+    }
+
+    private function runTesseract(string $binary, string $filePath): ?string
+    {
+        $errRedirect = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN' ? '2>NUL' : '2>/dev/null';
+        $cmd = escapeshellarg($binary) . ' ' . escapeshellarg($filePath) . ' stdout -l eng ' . $errRedirect;
         $output = [];
         $code = 0;
         exec($cmd, $output, $code);
@@ -330,9 +342,66 @@ class OcrService
         return trim(implode("\n", $output));
     }
 
+    private function extractTextFromPdf(string $filePath, string $binary): ?string
+    {
+        $renderer = $this->locateBinary('OCR_PDFTOPPM_BIN', 'pdftoppm', [
+            'C:\\Program Files\\poppler\\bin\\pdftoppm.exe',
+            '/usr/bin/pdftoppm',
+        ]);
+        if ($renderer === null) {
+            return null;
+        }
+        $tmpBase = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ocrpdf_' . bin2hex(random_bytes(4));
+        $errRedirect = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN' ? '2>NUL' : '2>/dev/null';
+        $cmd = escapeshellarg($renderer) . ' -png -r 200 ' . escapeshellarg($filePath) . ' ' . escapeshellarg($tmpBase) . ' ' . $errRedirect;
+        $ignored = [];
+        $code = 0;
+        exec($cmd, $ignored, $code);
+        if ($code !== 0) {
+            error_log('OcrService pdftoppm failed (exit ' . $code . ') for ' . basename($filePath));
+            return null;
+        }
+        $pages = glob($tmpBase . '*.png') ?: [];
+        sort($pages);
+        if ($pages === []) {
+            return null;
+        }
+        $texts = [];
+        foreach ($pages as $page) {
+            $text = $this->runTesseract($binary, $page);
+            if ($text !== null && $text !== '') {
+                $texts[] = $text;
+            }
+            @unlink($page);
+        }
+        return trim(implode("\n", $texts));
+    }
+
+    private function locateBinary(string $envKey, string $name, array $knownPaths): ?string
+    {
+        $envBin = getenv($envKey);
+        if (is_string($envBin) && $envBin !== '' && is_file($envBin)) {
+            return $envBin;
+        }
+        foreach ($knownPaths as $known) {
+            if (is_file($known)) {
+                return $known;
+            }
+        }
+        $isWindows = strtoupper(substr(PHP_OS, 0, 3)) === 'WIN';
+        $cmd = $isWindows ? 'where ' . $name . ' 2>NUL' : 'command -v ' . $name . ' 2>/dev/null';
+        $out = @shell_exec($cmd);
+        $first = is_string($out) ? trim(explode(PHP_EOL, $out)[0] ?? '') : '';
+        return ($first !== '' && is_file($first)) ? $first : null;
+    }
+
     public function extractFields(string $documentType, string $extractedText): array
     {
         $fields = [];
+        // DB enum spells it 'aadhar'; pattern keys use 'aadhaar'.
+        if ($documentType === 'aadhar') {
+            $documentType = 'aadhaar';
+        }
         $patterns = self::DOC_TYPE_PATTERNS[$documentType] ?? null;
 
         if ($patterns) {

@@ -38,8 +38,12 @@ class AIAggregatorService
     {
         $results = ['success' => 0, 'failed' => 0, 'logs' => []];
 
-        // Fetch raw listings (In production, replace this array with a cURL request to external public APIs or RSS feeds)
+        // Fetch raw listings (replace with a real external API/RSS source when configured)
         $externalListings = $this->fetchExternalListings($limit);
+        if ($externalListings === []) {
+            $results['logs'][] = 'No external listing source configured — nothing fetched.';
+            return $results;
+        }
 
         foreach ($externalListings as $listing) {
             try {
@@ -79,51 +83,23 @@ class AIAggregatorService
 
     private function rewriteWithAI($title, $description)
     {
-        // Dummy AI rewrite logic (Replace with real Gemini API call when API Key is active)
-        return [
-            'title' => '🌟 Exclusive: ' . $title,
-            'description' => "This is a premium property listing verified by our aggregator system. \n\n" . preg_replace('/[0-9]{10}/', '[HIDDEN]', $description) . "\n\n*Listed via APS AI Aggregator.*"
-        ];
+        // No AI key configured — return the source text unchanged rather than
+        // stamping a fake "verified/premium" rewrite onto listings.
+        if (empty($this->geminiKey)) {
+            return ['title' => $title, 'description' => $description];
+        }
+        // Gemini rewrite not wired yet: identity passthrough until it is.
+        return ['title' => $title, 'description' => $description];
     }
 
     private function fetchExternalListings($limit)
     {
-        // Simulated payload of external raw listings (Replace with Scraper Logic)
-        $simulated = [
-            [
-                'title' => 'Modern 3 BHK Flat in Gomti Nagar',
-                'description' => 'Spacious 3bhk available for immediate sale. High floor, amazing view. Owner shifting abroad. Call me directly at 9876543210.',
-                'price' => 7500000,
-                'location' => 'Gomti Nagar',
-                'city' => 'Lucknow',
-                'state' => 'Uttar Pradesh',
-                'type' => 'apartment',
-                'property_type_id' => 1,
-                'bedrooms' => 3,
-                'bathrooms' => 2,
-                'area' => 1500,
-                'contact' => '+91 9876543210',
-                'url' => 'https://external-site.com/prop/1'
-            ],
-            [
-                'title' => 'Prime Commercial Shop in Civil Lines',
-                'description' => 'Best shop for investment. High footfall area. Urgent sale by owner. Direct buyers only contact 8888888888.',
-                'price' => 4500000,
-                'location' => 'Civil Lines',
-                'city' => 'Gorakhpur',
-                'state' => 'Uttar Pradesh',
-                'type' => 'commercial',
-                'property_type_id' => 4,
-                'bedrooms' => 0,
-                'bathrooms' => 1,
-                'area' => 400,
-                'contact' => '+91 8888888888',
-                'url' => 'https://external-site.com/prop/2'
-            ]
-        ];
-
-        // Randomize to simulate fresh data fetching
-        shuffle($simulated);
-        return array_slice($simulated, 0, $limit);
+        // HONEST EMPTY (2026-12-08): no external source is configured. The
+        // previous implementation returned fabricated listings (fake phones,
+        // prices, URLs) that runAggregator inserted as real inventory.
+        // Wire a real API/RSS/scraper source here when one is sanctioned;
+        // until then the aggregator fetches nothing.
+        error_log('AIAggregatorService: no external listing source configured — returning empty.');
+        return [];
     }
 }
