@@ -87,6 +87,21 @@ jobs:
             [ -e "$f" ] || continue
             php "$f" > /dev/null 2>&1 || echo "  (skipped: $f)"
           done
+          # Dec-8 recurrence: feature tables are created by idempotent
+          # scripts/migrate_*.php + scripts/create_*.php (builder portal,
+          # rental listings, muhurat, equipment inventory), NOT by
+          # database/migrations. tests/migrate.php (php.yml/deploy.yml)
+          # runs those globs, so those workflows stayed green while this
+          # scanner compared code against the stale dump snapshot and
+          # failed CI with phantom tables on every feature commit.
+          # Run the same globs here (dated one-off data fixes excluded,
+          # failures tolerated like the loop above) so the CI schema
+          # converges on the live one without a manual dump regeneration.
+          for f in scripts/migrate_*.php scripts/create_*.php scripts/add_*.php; do
+            [ -e "$f" ] || continue
+            case "$f" in *_20[0-9][0-9][0-9][0-9][0-9][0-9].php) echo "  (dated one-off skipped: $f)"; continue;; esac
+            timeout 60 php "$f" > /dev/null 2>&1 || echo "  (skipped: $f)"
+          done
           echo "migrations applied"
         env:
           DB_HOST: 127.0.0.1

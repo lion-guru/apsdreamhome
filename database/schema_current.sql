@@ -175,7 +175,7 @@ CREATE TABLE `ab_events` (
   KEY `idx_exp_user` (`experiment_id`,`user_id`),
   KEY `idx_ab_exp_event_type` (`experiment_id`,`event_type`),
   KEY `idx_ab_events_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=72520 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=76600 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -431,7 +431,7 @@ CREATE TABLE `admin_menu_items` (
   KEY `idx_menu_section_parent` (`section`,`parent_id`,`is_active`),
   KEY `idx_admin_menu_items_tenant_id` (`tenant_id`),
   KEY `idx_active_order` (`is_active`,`order_index`)
-) ENGINE=InnoDB AUTO_INCREMENT=564 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=581 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -458,7 +458,7 @@ CREATE TABLE `admin_role_menu_permissions` (
   KEY `idx_menu_item` (`menu_item_id`),
   KEY `idx_admin_role_menu_permissions_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_role_perm_menu` FOREIGN KEY (`menu_item_id`) REFERENCES `admin_menu_items` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=12768 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12907 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -717,7 +717,7 @@ CREATE TABLE `agent_insights` (
   KEY `idx_agent` (`agent_type`),
   KEY `idx_date` (`created_at`),
   KEY `idx_agent_insights_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=135 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=138 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -842,7 +842,7 @@ CREATE TABLE `agent_task_logs` (
   KEY `idx_status` (`status`),
   KEY `idx_date` (`created_at`),
   KEY `idx_agent_task_logs_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=583 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=594 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1025,7 +1025,7 @@ CREATE TABLE `ai_alerts` (
   PRIMARY KEY (`id`),
   KEY `idx_type` (`alert_type`),
   KEY `idx_tenant` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2757,7 +2757,7 @@ CREATE TABLE `api_tokens` (
   KEY `idx_expires` (`expires_at`),
   KEY `idx_api_tokens_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_api_tokens_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3578 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3612 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2788,7 +2788,7 @@ CREATE TABLE `app_crash_reports` (
   KEY `idx_platform` (`platform`),
   KEY `idx_created_at` (`created_at`),
   KEY `idx_error_type` (`error_type`)
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=39 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3119,7 +3119,7 @@ CREATE TABLE `associate_profiles` (
   KEY `idx_associate_profiles_tenant` (`tenant_id`),
   KEY `idx_associate_profiles_legacy` (`legacy_id`),
   CONSTRAINT `associate_profiles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6813 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6928 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3585,7 +3585,7 @@ CREATE TABLE `audit_logs` (
   KEY `idx_audit_logs_tenant_id` (`tenant_id`),
   KEY `idx_audit_logs_user_created` (`user_id`,`created_at`),
   KEY `idx_audit_logs_entity_created` (`entity_type`,`entity_id`,`created_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=4028 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4056 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -4332,7 +4332,7 @@ CREATE TABLE `bhulekh_fetch_jobs` (
   KEY `idx_bhulekh_jobs_status` (`status`),
   KEY `idx_bhulekh_jobs_record` (`record_id`),
   KEY `idx_bhulekh_jobs_colony` (`colony_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -4686,7 +4686,7 @@ CREATE TABLE `booking_emi_agreements` (
   KEY `idx_booking` (`booking_id`),
   KEY `idx_status` (`status`),
   KEY `idx_booking_emi_agreements_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1414 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1437 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -4718,7 +4718,7 @@ CREATE TABLE `booking_emi_installments` (
   KEY `idx_due_date` (`due_date`),
   KEY `idx_booking_emi_installments_tenant_id` (`tenant_id`),
   CONSTRAINT `booking_emi_installments_ibfk_1` FOREIGN KEY (`agreement_id`) REFERENCES `booking_emi_agreements` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=16945 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17221 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -5194,6 +5194,81 @@ CREATE TABLE `bookings` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `bookings_backup_20261208_testcolony`
+--
+
+DROP TABLE IF EXISTS `bookings_backup_20261208_testcolony`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `bookings_backup_20261208_testcolony` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `plot_id` int(11) NOT NULL,
+  `colony_id` int(11) DEFAULT NULL,
+  `customer_id` bigint(20) unsigned DEFAULT NULL,
+  `lead_id` int(11) DEFAULT NULL,
+  `customer_name` varchar(255) DEFAULT NULL,
+  `customer_email` varchar(255) DEFAULT NULL,
+  `customer_phone` varchar(20) DEFAULT NULL,
+  `customer_address` varchar(255) DEFAULT NULL,
+  `booking_number` varchar(50) NOT NULL,
+  `booking_date` date DEFAULT NULL,
+  `total_plot_value` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `booking_amount` decimal(15,2) DEFAULT 0.00,
+  `discount_amount` decimal(15,2) DEFAULT 0.00,
+  `promotional_offer_id` int(11) DEFAULT NULL,
+  `promo_code_applied` varchar(50) DEFAULT NULL,
+  `agreement_value` decimal(15,2) DEFAULT 0.00,
+  `status` enum('token_paid','agreement_signed','emi_active','partially_paid','fully_paid','cancelled','defaulted','transferred','registration_done','pending') DEFAULT 'pending',
+  `approval_status` varchar(20) DEFAULT 'pending',
+  `approval_notes` text DEFAULT NULL,
+  `approved_by` int(11) DEFAULT NULL,
+  `approved_at` datetime DEFAULT NULL,
+  `sales_manager_id` bigint(20) unsigned DEFAULT NULL,
+  `channel` enum('direct','associate','agent','walk_in','mobile_app') DEFAULT 'direct',
+  `associate_id` bigint(20) unsigned DEFAULT NULL,
+  `commission_pct` decimal(5,2) DEFAULT 0.00,
+  `commission_amount` decimal(15,2) DEFAULT 0.00,
+  `notes` text DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `referred_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL,
+  `esign_document_id` varchar(100) DEFAULT NULL,
+  `esign_status` enum('pending','sent','signed','failed') DEFAULT 'pending',
+  `esign_signed_at` datetime DEFAULT NULL,
+  `esign_url` varchar(500) DEFAULT NULL,
+  `agreement_pdf` varchar(500) DEFAULT NULL,
+  `allotment_pdf` varchar(500) DEFAULT NULL,
+  `nominee_name` varchar(150) DEFAULT NULL,
+  `nominee_relation` varchar(50) DEFAULT NULL,
+  `nominee_dob` date DEFAULT NULL,
+  `nominee_aadhaar` varchar(20) DEFAULT NULL,
+  `nominee_phone` varchar(20) DEFAULT NULL,
+  `guardian_name` varchar(150) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_plot_bookings_tenant` (`tenant_id`),
+  KEY `idx_pb_customer_id` (`customer_id`),
+  KEY `idx_pb_plot_id` (`plot_id`),
+  KEY `idx_pb_lead` (`lead_id`),
+  KEY `idx_plot_bookings_customer_status` (`customer_id`,`status`),
+  KEY `idx_plot_bookings_plot_status` (`plot_id`,`status`),
+  KEY `idx_pb_customer_status` (`customer_id`,`status`),
+  KEY `idx_pb_plot_status` (`plot_id`,`status`),
+  KEY `idx_pb_status_created` (`status`,`created_at`),
+  KEY `idx_bookings_customer_status` (`customer_id`,`status`),
+  KEY `idx_bookings_plot_status` (`plot_id`,`status`),
+  KEY `idx_bookings_created_status` (`created_at`,`status`),
+  KEY `idx_plot_bookings_user_id` (`user_id`),
+  KEY `idx_plot_bookings_colony_id` (`colony_id`),
+  KEY `idx_plot_bookings_associate_id` (`associate_id`),
+  KEY `idx_plot_bookings_sales_mgr_id` (`sales_manager_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2606 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `broken_links`
 --
 
@@ -5299,6 +5374,29 @@ CREATE TABLE `budgets` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `builder_accounts`
+--
+
+DROP TABLE IF EXISTS `builder_accounts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `builder_accounts` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `developer_id` bigint(20) unsigned NOT NULL,
+  `firm_name` varchar(150) NOT NULL,
+  `phone` varchar(30) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `status` enum('active','suspended') NOT NULL DEFAULT 'active',
+  `last_login_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_bacct_tenant_phone` (`tenant_id`,`phone`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `builder_applications`
 --
 
@@ -5328,6 +5426,22 @@ CREATE TABLE `builder_applications` (
   KEY `idx_bapp_status` (`tenant_id`,`status`),
   KEY `idx_bapp_phone` (`tenant_id`,`phone`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `builder_login_attempts`
+--
+
+DROP TABLE IF EXISTS `builder_login_attempts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `builder_login_attempts` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `attempt_key` char(64) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_bla_key_time` (`attempt_key`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -5361,6 +5475,37 @@ CREATE TABLE `builder_packages` (
   UNIQUE KEY `uk_slug` (`slug`),
   KEY `idx_active` (`is_active`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Subscription packages for builders/brokers';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `builder_project_listings`
+--
+
+DROP TABLE IF EXISTS `builder_project_listings`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `builder_project_listings` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `developer_id` bigint(20) unsigned NOT NULL,
+  `account_id` bigint(20) unsigned NOT NULL,
+  `project_name` varchar(200) NOT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `project_type` varchar(50) DEFAULT NULL,
+  `total_plots` int(11) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `rera_number` varchar(50) DEFAULT NULL,
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `admin_notes` varchar(1000) DEFAULT NULL,
+  `project_id` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_bpl_tenant_developer` (`tenant_id`,`developer_id`),
+  KEY `idx_bpl_tenant_status` (`tenant_id`,`status`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -5470,7 +5615,7 @@ CREATE TABLE `call_logs` (
   KEY `idx_call_logs_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_call_logs_agent_id` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_call_logs_lead_id` FOREIGN KEY (`lead_id`) REFERENCES `leads` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6609,7 +6754,7 @@ CREATE TABLE `colonies` (
   KEY `idx_colonies_pipeline_stage` (`pipeline_stage`),
   KEY `idx_colonies_deleted_at` (`deleted_at`),
   CONSTRAINT `fk_colonies_district_id` FOREIGN KEY (`district_id`) REFERENCES `districts` (`id`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=1442 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1465 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6674,6 +6819,278 @@ CREATE TABLE `colonies_backup_20261208` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `colonies_backup_20261208_locfix`
+--
+
+DROP TABLE IF EXISTS `colonies_backup_20261208_locfix`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `colonies_backup_20261208_locfix` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `district_id` int(11) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `slug` varchar(200) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `amenities` text DEFAULT NULL,
+  `key_highlights` longtext DEFAULT NULL,
+  `nearby_places` longtext DEFAULT NULL,
+  `gallery_images` longtext DEFAULT NULL,
+  `youtube_video_url` varchar(500) DEFAULT NULL,
+  `virtual_tour_url` varchar(500) DEFAULT NULL,
+  `meta_title` varchar(200) DEFAULT NULL,
+  `meta_description` text DEFAULT NULL,
+  `map_link` varchar(1000) DEFAULT NULL,
+  `total_plots` int(11) DEFAULT 0,
+  `total_area_acres` decimal(10,2) DEFAULT 0.00,
+  `total_area_sqft` decimal(12,2) DEFAULT 0.00,
+  `land_owner_name` varchar(255) DEFAULT NULL,
+  `estimated_land_cost` decimal(15,2) DEFAULT 0.00,
+  `rera_project_id` int(11) DEFAULT NULL,
+  `rera_number` varchar(50) DEFAULT NULL,
+  `location` varchar(255) DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'planning',
+  `available_plots` int(11) DEFAULT 0,
+  `starting_price` decimal(12,2) DEFAULT 0.00,
+  `image_path` varchar(500) DEFAULT NULL,
+  `layout_image` varchar(500) DEFAULT NULL,
+  `banner_image` varchar(500) DEFAULT NULL,
+  `brochure_path` varchar(500) DEFAULT NULL,
+  `colony_documents` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`colony_documents`)),
+  `is_featured` tinyint(4) DEFAULT 0,
+  `is_active` tinyint(4) DEFAULT 1,
+  `pipeline_stage` varchar(50) DEFAULT 'land_acquisition',
+  `show_plots_publicly` tinyint(1) DEFAULT 0,
+  `contact_phone` varchar(20) DEFAULT NULL,
+  `contact_email` varchar(100) DEFAULT NULL,
+  `land_cost` decimal(15,2) DEFAULT 0.00,
+  `min_price_per_sqft` decimal(10,2) DEFAULT 0.00 COMMENT 'Floor price - cannot price below this',
+  `phase` varchar(50) DEFAULT NULL COMMENT 'Phase name (Phase 1, Phase 2, etc.)',
+  `block_count` int(11) DEFAULT 0,
+  `latitude` decimal(10,8) DEFAULT NULL,
+  `longitude` decimal(11,8) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL,
+  `address` varchar(500) DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `state` varchar(100) DEFAULT NULL,
+  `pincode` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_colonies_district_featured` (`district_id`,`is_featured`,`is_active`),
+  KEY `idx_slug` (`slug`),
+  KEY `idx_colonies_tenant_id` (`tenant_id`),
+  KEY `idx_colonies_district_id` (`district_id`),
+  KEY `idx_colonies_pipeline_stage` (`pipeline_stage`),
+  KEY `idx_colonies_deleted_at` (`deleted_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `colonies_backup_20261208_pricefix`
+--
+
+DROP TABLE IF EXISTS `colonies_backup_20261208_pricefix`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `colonies_backup_20261208_pricefix` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `district_id` int(11) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `slug` varchar(200) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `amenities` text DEFAULT NULL,
+  `key_highlights` longtext DEFAULT NULL,
+  `nearby_places` longtext DEFAULT NULL,
+  `gallery_images` longtext DEFAULT NULL,
+  `youtube_video_url` varchar(500) DEFAULT NULL,
+  `virtual_tour_url` varchar(500) DEFAULT NULL,
+  `meta_title` varchar(200) DEFAULT NULL,
+  `meta_description` text DEFAULT NULL,
+  `map_link` varchar(1000) DEFAULT NULL,
+  `total_plots` int(11) DEFAULT 0,
+  `total_area_acres` decimal(10,2) DEFAULT 0.00,
+  `total_area_sqft` decimal(12,2) DEFAULT 0.00,
+  `land_owner_name` varchar(255) DEFAULT NULL,
+  `estimated_land_cost` decimal(15,2) DEFAULT 0.00,
+  `rera_project_id` int(11) DEFAULT NULL,
+  `rera_number` varchar(50) DEFAULT NULL,
+  `location` varchar(255) DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'planning',
+  `available_plots` int(11) DEFAULT 0,
+  `starting_price` decimal(12,2) DEFAULT 0.00,
+  `image_path` varchar(500) DEFAULT NULL,
+  `layout_image` varchar(500) DEFAULT NULL,
+  `banner_image` varchar(500) DEFAULT NULL,
+  `brochure_path` varchar(500) DEFAULT NULL,
+  `colony_documents` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`colony_documents`)),
+  `is_featured` tinyint(4) DEFAULT 0,
+  `is_active` tinyint(4) DEFAULT 1,
+  `pipeline_stage` varchar(50) DEFAULT 'land_acquisition',
+  `show_plots_publicly` tinyint(1) DEFAULT 0,
+  `contact_phone` varchar(20) DEFAULT NULL,
+  `contact_email` varchar(100) DEFAULT NULL,
+  `land_cost` decimal(15,2) DEFAULT 0.00,
+  `min_price_per_sqft` decimal(10,2) DEFAULT 0.00 COMMENT 'Floor price - cannot price below this',
+  `phase` varchar(50) DEFAULT NULL COMMENT 'Phase name (Phase 1, Phase 2, etc.)',
+  `block_count` int(11) DEFAULT 0,
+  `latitude` decimal(10,8) DEFAULT NULL,
+  `longitude` decimal(11,8) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL,
+  `address` varchar(500) DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `state` varchar(100) DEFAULT NULL,
+  `pincode` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_colonies_district_featured` (`district_id`,`is_featured`,`is_active`),
+  KEY `idx_slug` (`slug`),
+  KEY `idx_colonies_tenant_id` (`tenant_id`),
+  KEY `idx_colonies_district_id` (`district_id`),
+  KEY `idx_colonies_pipeline_stage` (`pipeline_stage`),
+  KEY `idx_colonies_deleted_at` (`deleted_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `colonies_backup_20261208_suryodayfix`
+--
+
+DROP TABLE IF EXISTS `colonies_backup_20261208_suryodayfix`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `colonies_backup_20261208_suryodayfix` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `district_id` int(11) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `slug` varchar(200) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `amenities` text DEFAULT NULL,
+  `key_highlights` longtext DEFAULT NULL,
+  `nearby_places` longtext DEFAULT NULL,
+  `gallery_images` longtext DEFAULT NULL,
+  `youtube_video_url` varchar(500) DEFAULT NULL,
+  `virtual_tour_url` varchar(500) DEFAULT NULL,
+  `meta_title` varchar(200) DEFAULT NULL,
+  `meta_description` text DEFAULT NULL,
+  `map_link` varchar(1000) DEFAULT NULL,
+  `total_plots` int(11) DEFAULT 0,
+  `total_area_acres` decimal(10,2) DEFAULT 0.00,
+  `total_area_sqft` decimal(12,2) DEFAULT 0.00,
+  `land_owner_name` varchar(255) DEFAULT NULL,
+  `estimated_land_cost` decimal(15,2) DEFAULT 0.00,
+  `rera_project_id` int(11) DEFAULT NULL,
+  `rera_number` varchar(50) DEFAULT NULL,
+  `location` varchar(255) DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'planning',
+  `available_plots` int(11) DEFAULT 0,
+  `starting_price` decimal(12,2) DEFAULT 0.00,
+  `image_path` varchar(500) DEFAULT NULL,
+  `layout_image` varchar(500) DEFAULT NULL,
+  `banner_image` varchar(500) DEFAULT NULL,
+  `brochure_path` varchar(500) DEFAULT NULL,
+  `colony_documents` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`colony_documents`)),
+  `is_featured` tinyint(4) DEFAULT 0,
+  `is_active` tinyint(4) DEFAULT 1,
+  `pipeline_stage` varchar(50) DEFAULT 'land_acquisition',
+  `show_plots_publicly` tinyint(1) DEFAULT 0,
+  `contact_phone` varchar(20) DEFAULT NULL,
+  `contact_email` varchar(100) DEFAULT NULL,
+  `land_cost` decimal(15,2) DEFAULT 0.00,
+  `min_price_per_sqft` decimal(10,2) DEFAULT 0.00 COMMENT 'Floor price - cannot price below this',
+  `phase` varchar(50) DEFAULT NULL COMMENT 'Phase name (Phase 1, Phase 2, etc.)',
+  `block_count` int(11) DEFAULT 0,
+  `latitude` decimal(10,8) DEFAULT NULL,
+  `longitude` decimal(11,8) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL,
+  `address` varchar(500) DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `state` varchar(100) DEFAULT NULL,
+  `pincode` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_colonies_district_featured` (`district_id`,`is_featured`,`is_active`),
+  KEY `idx_slug` (`slug`),
+  KEY `idx_colonies_tenant_id` (`tenant_id`),
+  KEY `idx_colonies_district_id` (`district_id`),
+  KEY `idx_colonies_pipeline_stage` (`pipeline_stage`),
+  KEY `idx_colonies_deleted_at` (`deleted_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `colonies_backup_20261208_testcolony`
+--
+
+DROP TABLE IF EXISTS `colonies_backup_20261208_testcolony`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `colonies_backup_20261208_testcolony` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `district_id` int(11) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `slug` varchar(200) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `amenities` text DEFAULT NULL,
+  `key_highlights` longtext DEFAULT NULL,
+  `nearby_places` longtext DEFAULT NULL,
+  `gallery_images` longtext DEFAULT NULL,
+  `youtube_video_url` varchar(500) DEFAULT NULL,
+  `virtual_tour_url` varchar(500) DEFAULT NULL,
+  `meta_title` varchar(200) DEFAULT NULL,
+  `meta_description` text DEFAULT NULL,
+  `map_link` varchar(1000) DEFAULT NULL,
+  `total_plots` int(11) DEFAULT 0,
+  `total_area_acres` decimal(10,2) DEFAULT 0.00,
+  `total_area_sqft` decimal(12,2) DEFAULT 0.00,
+  `land_owner_name` varchar(255) DEFAULT NULL,
+  `estimated_land_cost` decimal(15,2) DEFAULT 0.00,
+  `rera_project_id` int(11) DEFAULT NULL,
+  `rera_number` varchar(50) DEFAULT NULL,
+  `location` varchar(255) DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'planning',
+  `available_plots` int(11) DEFAULT 0,
+  `starting_price` decimal(12,2) DEFAULT 0.00,
+  `image_path` varchar(500) DEFAULT NULL,
+  `layout_image` varchar(500) DEFAULT NULL,
+  `banner_image` varchar(500) DEFAULT NULL,
+  `brochure_path` varchar(500) DEFAULT NULL,
+  `colony_documents` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`colony_documents`)),
+  `is_featured` tinyint(4) DEFAULT 0,
+  `is_active` tinyint(4) DEFAULT 1,
+  `pipeline_stage` varchar(50) DEFAULT 'land_acquisition',
+  `show_plots_publicly` tinyint(1) DEFAULT 0,
+  `contact_phone` varchar(20) DEFAULT NULL,
+  `contact_email` varchar(100) DEFAULT NULL,
+  `land_cost` decimal(15,2) DEFAULT 0.00,
+  `min_price_per_sqft` decimal(10,2) DEFAULT 0.00 COMMENT 'Floor price - cannot price below this',
+  `phase` varchar(50) DEFAULT NULL COMMENT 'Phase name (Phase 1, Phase 2, etc.)',
+  `block_count` int(11) DEFAULT 0,
+  `latitude` decimal(10,8) DEFAULT NULL,
+  `longitude` decimal(11,8) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL,
+  `address` varchar(500) DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `state` varchar(100) DEFAULT NULL,
+  `pincode` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_colonies_district_featured` (`district_id`,`is_featured`,`is_active`),
+  KEY `idx_slug` (`slug`),
+  KEY `idx_colonies_tenant_id` (`tenant_id`),
+  KEY `idx_colonies_district_id` (`district_id`),
+  KEY `idx_colonies_pipeline_stage` (`pipeline_stage`),
+  KEY `idx_colonies_deleted_at` (`deleted_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=1359 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `colony_development_costs`
 --
 
@@ -6714,7 +7131,7 @@ CREATE TABLE `colony_development_costs` (
   KEY `idx_cdc_cost_type` (`cost_type`),
   CONSTRAINT `fk_cdc_colony` FOREIGN KEY (`colony_id`) REFERENCES `colonies` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_colony_development_costs_vendor_id` FOREIGN KEY (`vendor_id`) REFERENCES `vendors` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=4325 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4394 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6845,7 +7262,7 @@ CREATE TABLE `colony_layouts` (
   KEY `idx_colony_layouts_tenant_id` (`tenant_id`),
   KEY `idx_colony_layouts_deleted_at` (`deleted_at`),
   CONSTRAINT `fk_layouts_colony` FOREIGN KEY (`colony_id`) REFERENCES `colonies` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -7241,7 +7658,7 @@ CREATE TABLE `commission_payouts` (
   KEY `ix_commission_payouts_created_at` (`created_at`),
   KEY `ix_commission_payouts_updated_at` (`updated_at`),
   KEY `idx_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1416 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1439 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -7375,7 +7792,7 @@ CREATE TABLE `commissions` (
   CONSTRAINT `fk_commissions_referred_user_id` FOREIGN KEY (`referred_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_commissions_source_user_id` FOREIGN KEY (`source_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_commissions_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=1422 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1445 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -8596,7 +9013,7 @@ CREATE TABLE `crm_tasks` (
   KEY `idx_tenant_id` (`tenant_id`),
   KEY `idx_crm_task_assigned` (`assigned_to`),
   KEY `idx_crm_task_status` (`status`)
-) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -9041,7 +9458,7 @@ CREATE TABLE `daily_metrics_summary` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_metric_date` (`metric_name`,`metric_date`),
   KEY `idx_daily_metrics_summary_tenant` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=350 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=374 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -9531,7 +9948,7 @@ CREATE TABLE `developers` (
   PRIMARY KEY (`id`),
   KEY `idx_dev_tenant_status` (`tenant_id`,`status`),
   KEY `idx_dev_tenant_name` (`tenant_id`,`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -11181,7 +11598,7 @@ CREATE TABLE `employee_asset_assignments` (
   KEY `idx_eaa_emp` (`employee_id`),
   KEY `idx_eaa_status` (`status`),
   KEY `idx_eaa_type` (`asset_type`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -11240,7 +11657,7 @@ CREATE TABLE `employee_attendance` (
   KEY `idx_att_date_status` (`attendance_date`,`status`),
   KEY `idx_employee_attendance_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_employee_attendance_employee_id` FOREIGN KEY (`employee_id`) REFERENCES `employees` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -11353,7 +11770,7 @@ CREATE TABLE `employee_checkins` (
   UNIQUE KEY `uniq_tenant_employee_date` (`tenant_id`,`employee_id`,`work_date`),
   KEY `idx_status` (`status`),
   KEY `idx_employee_date` (`employee_id`,`work_date`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -11789,7 +12206,7 @@ CREATE TABLE `employee_payroll` (
   KEY `idx_payment_status` (`payment_status`),
   KEY `idx_payment_date` (`payment_date`),
   KEY `idx_employee_payroll_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1419 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1442 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -12393,6 +12810,32 @@ CREATE TABLE `engagement_surveys` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `equipment_inventory`
+--
+
+DROP TABLE IF EXISTS `equipment_inventory`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `equipment_inventory` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `name` varchar(150) NOT NULL,
+  `category` varchar(80) DEFAULT NULL,
+  `serial_no` varchar(80) DEFAULT NULL,
+  `status` enum('available','assigned','maintenance','retired') NOT NULL DEFAULT 'available',
+  `assigned_to` bigint(20) unsigned DEFAULT NULL,
+  `assigned_at` datetime DEFAULT NULL,
+  `condition_notes` varchar(255) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_tenant_status` (`tenant_id`,`status`),
+  KEY `idx_assigned` (`assigned_to`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `escalation_rules`
 --
 
@@ -12771,7 +13214,7 @@ CREATE TABLE `expenses` (
   KEY `associate_id` (`associate_id`),
   KEY `idx_expenses_tenant_id` (`tenant_id`),
   KEY `idx_expense_category` (`category`)
-) ENGINE=InnoDB AUTO_INCREMENT=1430 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1453 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -13245,7 +13688,7 @@ CREATE TABLE `farmers` (
   KEY `idx_farmers_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_farmers_district_id` FOREIGN KEY (`district_id`) REFERENCES `districts` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_farmers_state_id` FOREIGN KEY (`state_id`) REFERENCES `states` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -13794,7 +14237,7 @@ CREATE TABLE `followup_schedules` (
   KEY `idx_scheduled` (`scheduled_for`,`status`),
   KEY `idx_assigned` (`assigned_to`,`status`),
   KEY `idx_tenant` (`tenant_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Automated follow-up schedules for interested buyers';
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Automated follow-up schedules for interested buyers';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -13821,7 +14264,7 @@ CREATE TABLE `followups` (
   KEY `idx_assigned` (`assigned_to`),
   KEY `idx_date` (`followup_date`),
   KEY `idx_tenant` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=289 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=290 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -14083,7 +14526,7 @@ CREATE TABLE `gateway_logs` (
   KEY `idx_gw_created` (`created_at`),
   KEY `idx_gateway_logs_gateway_status_created` (`gateway`,`status`,`created_at`),
   KEY `idx_gateway_logs_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=111 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=139 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16194,7 +16637,7 @@ CREATE TABLE `land_brokers` (
   PRIMARY KEY (`id`),
   KEY `idx_active` (`active`),
   KEY `idx_land_brokers_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1420 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1443 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16228,7 +16671,7 @@ CREATE TABLE `land_deal_payments` (
   KEY `idx_deal` (`land_deal_id`),
   KEY `idx_status` (`status`),
   KEY `idx_land_deal_payments_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1419 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1442 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16269,7 +16712,7 @@ CREATE TABLE `land_deals` (
   KEY `idx_land_deals_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_land_deals_colony` FOREIGN KEY (`colony_id`) REFERENCES `colonies` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_land_deals_land_lead_id` FOREIGN KEY (`land_lead_id`) REFERENCES `land_leads` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=1431 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1454 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16342,7 +16785,7 @@ CREATE TABLE `land_leads` (
   KEY `idx_ll_created` (`created_at`),
   KEY `idx_land_leads_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_land_leads_assigned` FOREIGN KEY (`assigned_to`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=1429 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1452 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16372,7 +16815,7 @@ CREATE TABLE `land_legal_opinions` (
   PRIMARY KEY (`id`),
   KEY `idx_lead` (`land_lead_id`),
   KEY `idx_land_legal_opinions_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1419 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1442 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16461,7 +16904,7 @@ CREATE TABLE `land_parcels` (
   KEY `idx_land_parcels_tenant_id` (`tenant_id`),
   KEY `idx_parcels_bhulekh_record` (`bhulekh_record_id`),
   CONSTRAINT `fk_land_parcels_colony_id` FOREIGN KEY (`colony_id`) REFERENCES `colonies` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16564,7 +17007,7 @@ CREATE TABLE `land_site_visits` (
   PRIMARY KEY (`id`),
   KEY `idx_lead` (`land_lead_id`),
   KEY `idx_land_site_visits_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1419 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1442 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16671,7 +17114,7 @@ CREATE TABLE `lead_activities` (
   KEY `idx_tenant_id` (`tenant_id`),
   KEY `idx_lead_activity_lead` (`lead_id`),
   CONSTRAINT `fk_lead_activities_lead_id` FOREIGN KEY (`lead_id`) REFERENCES `leads` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=223 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=230 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16746,7 +17189,7 @@ CREATE TABLE `lead_churn_predictions` (
   KEY `idx_churn_risk_level` (`risk_level`),
   KEY `idx_churn_lead` (`lead_id`),
   KEY `idx_churn_tenant` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1639 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1672 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -17077,7 +17520,7 @@ CREATE TABLE `lead_scores` (
   KEY `idx_lead_scores_model_id` (`model_id`),
   KEY `idx_lead_scores_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_lead_scores_lead_id` FOREIGN KEY (`lead_id`) REFERENCES `leads` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=955 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=988 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -17396,7 +17839,7 @@ CREATE TABLE `leads` (
   CONSTRAINT `fk_leads_converted_by` FOREIGN KEY (`converted_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_leads_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_leads_users` FOREIGN KEY (`assigned_to`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=51444 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=51469 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -19290,7 +19733,7 @@ CREATE TABLE `mlm_commission_ledger` (
   CONSTRAINT `fk_mlm_commission_ledger_beneficiary_user_id` FOREIGN KEY (`beneficiary_user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_mlm_commission_ledger_property_id` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_mlm_commission_ledger_source_user_id` FOREIGN KEY (`source_user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2139 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2141 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -19457,7 +19900,7 @@ CREATE TABLE `mlm_fast_start_achievements` (
   UNIQUE KEY `uq_user_fast_start` (`user_id`),
   KEY `idx_status` (`status`),
   KEY `idx_tenant` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6479 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6504 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -20390,7 +20833,7 @@ CREATE TABLE `mobile_devices` (
   KEY `idx_platform` (`platform`),
   KEY `idx_active` (`is_active`),
   KEY `idx_mobile_devices_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -20500,6 +20943,28 @@ CREATE TABLE `moving_requests` (
   PRIMARY KEY (`id`),
   KEY `idx_tenant_status` (`tenant_id`,`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `muhurat_dates`
+--
+
+DROP TABLE IF EXISTS `muhurat_dates`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `muhurat_dates` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `muhurat_date` date NOT NULL,
+  `label` varchar(150) NOT NULL,
+  `notes` varchar(1000) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_muhurat_tenant_date` (`tenant_id`,`muhurat_date`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -20744,7 +21209,7 @@ CREATE TABLE `notification_logs` (
   KEY `idx_user_id` (`user_id`),
   KEY `idx_channel` (`channel`),
   KEY `idx_notification_logs_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=20178 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20473 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -20904,7 +21369,7 @@ CREATE TABLE `notifications` (
   KEY `idx_notifications_type_created` (`type`,`created_at`),
   KEY `idx_notifications_user_id` (`user_id`),
   CONSTRAINT `fk_notifications_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3826 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3883 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -20977,7 +21442,7 @@ CREATE TABLE `notifications_unified` (
   KEY `idx_created` (`created_at`),
   KEY `idx_notifications_unified_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_notifications_unified_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=2439 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2465 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -21451,7 +21916,7 @@ CREATE TABLE `opportunities` (
   KEY `idx_opportunities_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_opportunities_lead_id` FOREIGN KEY (`lead_id`) REFERENCES `leads` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_opportunities_pipeline_stage_id` FOREIGN KEY (`pipeline_stage_id`) REFERENCES `pipeline_stages` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -22121,7 +22586,7 @@ CREATE TABLE `payments` (
   CONSTRAINT `fk_payments_property_id` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_payments_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_payments_user_id_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=1951 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1974 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -22970,7 +23435,7 @@ CREATE TABLE `plot_bookings` (
   CONSTRAINT `fk_plot_bookings_associate_id_users` FOREIGN KEY (`associate_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_plot_bookings_customer_id_users` FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_plot_bookings_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2689 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2712 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -23051,7 +23516,7 @@ CREATE TABLE `plot_demarcations` (
   UNIQUE KEY `certificate_token` (`certificate_token`),
   KEY `idx_pd_plot` (`plot_id`),
   KEY `idx_pd_status` (`pillar_status`)
-) ENGINE=InnoDB AUTO_INCREMENT=1417 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1440 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -23450,7 +23915,7 @@ CREATE TABLE `plots` (
   CONSTRAINT `fk_plots_colony` FOREIGN KEY (`colony_id`) REFERENCES `colonies` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_plots_project_id` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_plots_site_id` FOREIGN KEY (`site_id`) REFERENCES `sites` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=14474 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14895 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -23529,6 +23994,336 @@ CREATE TABLE `plots_backup_20261207` (
   `negotiated_price_approved_at` datetime DEFAULT NULL,
   `block_premium_pct` decimal(5,2) DEFAULT 0.00 COMMENT 'Per-block premium % override'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `plots_backup_20261208_pricefix`
+--
+
+DROP TABLE IF EXISTS `plots_backup_20261208_pricefix`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `plots_backup_20261208_pricefix` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `project_id` int(11) DEFAULT NULL,
+  `land_holding_id` int(11) DEFAULT NULL,
+  `plot_code` varchar(50) DEFAULT NULL,
+  `colony_id` int(11) NOT NULL,
+  `land_parcel_id` int(11) DEFAULT NULL,
+  `layout_id` int(11) unsigned DEFAULT NULL,
+  `plot_number` varchar(50) NOT NULL,
+  `block` varchar(20) DEFAULT NULL,
+  `gata_number` varchar(50) DEFAULT NULL,
+  `khasra_number` varchar(50) DEFAULT NULL,
+  `khata_number` varchar(50) DEFAULT NULL,
+  `survey_number` varchar(50) DEFAULT NULL,
+  `sector` varchar(20) DEFAULT NULL,
+  `plot_type` enum('residential','commercial','industrial','mixed') DEFAULT 'residential',
+  `area_sqft` decimal(10,2) DEFAULT 0.00,
+  `area_sqm` decimal(10,2) DEFAULT 0.00,
+  `width_ft` decimal(6,2) DEFAULT NULL,
+  `length_ft` decimal(6,2) DEFAULT NULL,
+  `dimension_label` varchar(20) DEFAULT NULL,
+  `frontage_ft` decimal(6,2) DEFAULT 0.00,
+  `depth_ft` decimal(6,2) DEFAULT 0.00,
+  `price_per_sqft` decimal(10,2) DEFAULT 0.00,
+  `base_price_per_sqft` decimal(10,2) DEFAULT NULL,
+  `plc_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `final_price_per_sqft` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_price` decimal(12,2) DEFAULT 0.00,
+  `acquisition_cost_allocated` decimal(15,2) DEFAULT 0.00,
+  `development_cost_allocated` decimal(15,2) DEFAULT 0.00,
+  `negotiated_price` decimal(15,2) DEFAULT NULL,
+  `price_override_reason` text DEFAULT NULL,
+  `price_overridden_by` int(11) DEFAULT NULL,
+  `price_overridden_at` timestamp NULL DEFAULT NULL,
+  `status` enum('available','booked','sold','hold','reserved','under_construction') DEFAULT 'available',
+  `booking_amount` decimal(12,2) DEFAULT 0.00,
+  `total_paid` decimal(12,2) DEFAULT 0.00,
+  `payment_status` enum('pending','partial','completed') DEFAULT 'pending',
+  `customer_id` bigint(20) unsigned DEFAULT NULL,
+  `held_by` bigint(20) unsigned DEFAULT NULL,
+  `held_at` timestamp NULL DEFAULT NULL,
+  `hold_expires_at` datetime DEFAULT NULL,
+  `booking_date` date DEFAULT NULL,
+  `sale_date` date DEFAULT NULL,
+  `possession_date` date DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `features` text DEFAULT NULL,
+  `facing` varchar(20) DEFAULT NULL,
+  `corner_plot` tinyint(4) DEFAULT 0,
+  `park_facing` tinyint(4) DEFAULT 0,
+  `road_width_ft` decimal(6,2) DEFAULT 0.00,
+  `latitude` decimal(10,8) DEFAULT NULL,
+  `longitude` decimal(11,8) DEFAULT NULL,
+  `polygon_coordinates` text DEFAULT NULL,
+  `image_path` varchar(500) DEFAULT NULL,
+  `documents_path` varchar(500) DEFAULT NULL,
+  `is_featured` tinyint(4) DEFAULT 0,
+  `is_active` tinyint(4) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL,
+  `site_id` int(11) DEFAULT NULL,
+  `phase` varchar(50) DEFAULT NULL,
+  `negotiated_price_approved` tinyint(1) DEFAULT 1 COMMENT '0=pending approval, 1=approved',
+  `negotiated_price_approved_by` int(11) DEFAULT NULL,
+  `negotiated_price_approved_at` datetime DEFAULT NULL,
+  `block_premium_pct` decimal(5,2) DEFAULT 0.00 COMMENT 'Per-block premium % override',
+  PRIMARY KEY (`id`),
+  KEY `idx_plots_colony_status` (`colony_id`,`status`,`is_active`),
+  KEY `idx_plots_block_status` (`block`,`status`,`is_active`),
+  KEY `idx_plots_price_range` (`total_price`,`status`),
+  KEY `fk_plot_project` (`project_id`),
+  KEY `fk_plot_land` (`land_holding_id`),
+  KEY `idx_plots_dimensions` (`width_ft`,`length_ft`),
+  KEY `idx_plots_negotiated_price` (`negotiated_price`),
+  KEY `idx_plots_colony` (`colony_id`),
+  KEY `idx_plots_status` (`status`),
+  KEY `idx_plots_area` (`area_sqft`),
+  KEY `fk_plots_site_id` (`site_id`),
+  KEY `fk_plots_customer_id` (`customer_id`),
+  KEY `idx_plots_plot_number` (`plot_number`),
+  KEY `idx_colony_status` (`colony_id`,`status`),
+  KEY `idx_plots_colony_status_area` (`colony_id`,`status`,`area_sqft`),
+  KEY `idx_plots_status_price` (`status`,`total_price`),
+  KEY `idx_layout_id` (`layout_id`),
+  KEY `idx_gata` (`gata_number`),
+  KEY `idx_khasra` (`khasra_number`),
+  KEY `idx_land_parcel` (`land_parcel_id`),
+  KEY `idx_plots_colony_id` (`colony_id`),
+  KEY `idx_held_by` (`held_by`),
+  KEY `idx_tenant_id` (`tenant_id`),
+  KEY `idx_plot_colony` (`colony_id`),
+  KEY `idx_plot_status` (`status`),
+  KEY `idx_plot_number` (`plot_number`),
+  KEY `idx_plots_block` (`block`),
+  KEY `idx_plots_phase` (`phase`),
+  KEY `idx_plots_customer_id` (`customer_id`),
+  KEY `idx_plots_status_block` (`status`,`block`),
+  KEY `idx_plots_deleted_at` (`deleted_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=913 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `plots_backup_20261208_suryodayfix`
+--
+
+DROP TABLE IF EXISTS `plots_backup_20261208_suryodayfix`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `plots_backup_20261208_suryodayfix` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `project_id` int(11) DEFAULT NULL,
+  `land_holding_id` int(11) DEFAULT NULL,
+  `plot_code` varchar(50) DEFAULT NULL,
+  `colony_id` int(11) NOT NULL,
+  `land_parcel_id` int(11) DEFAULT NULL,
+  `layout_id` int(11) unsigned DEFAULT NULL,
+  `plot_number` varchar(50) NOT NULL,
+  `block` varchar(20) DEFAULT NULL,
+  `gata_number` varchar(50) DEFAULT NULL,
+  `khasra_number` varchar(50) DEFAULT NULL,
+  `khata_number` varchar(50) DEFAULT NULL,
+  `survey_number` varchar(50) DEFAULT NULL,
+  `sector` varchar(20) DEFAULT NULL,
+  `plot_type` enum('residential','commercial','industrial','mixed') DEFAULT 'residential',
+  `area_sqft` decimal(10,2) DEFAULT 0.00,
+  `area_sqm` decimal(10,2) DEFAULT 0.00,
+  `width_ft` decimal(6,2) DEFAULT NULL,
+  `length_ft` decimal(6,2) DEFAULT NULL,
+  `dimension_label` varchar(20) DEFAULT NULL,
+  `frontage_ft` decimal(6,2) DEFAULT 0.00,
+  `depth_ft` decimal(6,2) DEFAULT 0.00,
+  `price_per_sqft` decimal(10,2) DEFAULT 0.00,
+  `base_price_per_sqft` decimal(10,2) DEFAULT NULL,
+  `plc_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `final_price_per_sqft` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_price` decimal(12,2) DEFAULT 0.00,
+  `acquisition_cost_allocated` decimal(15,2) DEFAULT 0.00,
+  `development_cost_allocated` decimal(15,2) DEFAULT 0.00,
+  `negotiated_price` decimal(15,2) DEFAULT NULL,
+  `price_override_reason` text DEFAULT NULL,
+  `price_overridden_by` int(11) DEFAULT NULL,
+  `price_overridden_at` timestamp NULL DEFAULT NULL,
+  `status` enum('available','booked','sold','hold','reserved','under_construction') DEFAULT 'available',
+  `booking_amount` decimal(12,2) DEFAULT 0.00,
+  `total_paid` decimal(12,2) DEFAULT 0.00,
+  `payment_status` enum('pending','partial','completed') DEFAULT 'pending',
+  `customer_id` bigint(20) unsigned DEFAULT NULL,
+  `held_by` bigint(20) unsigned DEFAULT NULL,
+  `held_at` timestamp NULL DEFAULT NULL,
+  `hold_expires_at` datetime DEFAULT NULL,
+  `booking_date` date DEFAULT NULL,
+  `sale_date` date DEFAULT NULL,
+  `possession_date` date DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `features` text DEFAULT NULL,
+  `facing` varchar(20) DEFAULT NULL,
+  `corner_plot` tinyint(4) DEFAULT 0,
+  `park_facing` tinyint(4) DEFAULT 0,
+  `road_width_ft` decimal(6,2) DEFAULT 0.00,
+  `latitude` decimal(10,8) DEFAULT NULL,
+  `longitude` decimal(11,8) DEFAULT NULL,
+  `polygon_coordinates` text DEFAULT NULL,
+  `image_path` varchar(500) DEFAULT NULL,
+  `documents_path` varchar(500) DEFAULT NULL,
+  `is_featured` tinyint(4) DEFAULT 0,
+  `is_active` tinyint(4) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL,
+  `site_id` int(11) DEFAULT NULL,
+  `phase` varchar(50) DEFAULT NULL,
+  `negotiated_price_approved` tinyint(1) DEFAULT 1 COMMENT '0=pending approval, 1=approved',
+  `negotiated_price_approved_by` int(11) DEFAULT NULL,
+  `negotiated_price_approved_at` datetime DEFAULT NULL,
+  `block_premium_pct` decimal(5,2) DEFAULT 0.00 COMMENT 'Per-block premium % override',
+  PRIMARY KEY (`id`),
+  KEY `idx_plots_colony_status` (`colony_id`,`status`,`is_active`),
+  KEY `idx_plots_block_status` (`block`,`status`,`is_active`),
+  KEY `idx_plots_price_range` (`total_price`,`status`),
+  KEY `fk_plot_project` (`project_id`),
+  KEY `fk_plot_land` (`land_holding_id`),
+  KEY `idx_plots_dimensions` (`width_ft`,`length_ft`),
+  KEY `idx_plots_negotiated_price` (`negotiated_price`),
+  KEY `idx_plots_colony` (`colony_id`),
+  KEY `idx_plots_status` (`status`),
+  KEY `idx_plots_area` (`area_sqft`),
+  KEY `fk_plots_site_id` (`site_id`),
+  KEY `fk_plots_customer_id` (`customer_id`),
+  KEY `idx_plots_plot_number` (`plot_number`),
+  KEY `idx_colony_status` (`colony_id`,`status`),
+  KEY `idx_plots_colony_status_area` (`colony_id`,`status`,`area_sqft`),
+  KEY `idx_plots_status_price` (`status`,`total_price`),
+  KEY `idx_layout_id` (`layout_id`),
+  KEY `idx_gata` (`gata_number`),
+  KEY `idx_khasra` (`khasra_number`),
+  KEY `idx_land_parcel` (`land_parcel_id`),
+  KEY `idx_plots_colony_id` (`colony_id`),
+  KEY `idx_held_by` (`held_by`),
+  KEY `idx_tenant_id` (`tenant_id`),
+  KEY `idx_plot_colony` (`colony_id`),
+  KEY `idx_plot_status` (`status`),
+  KEY `idx_plot_number` (`plot_number`),
+  KEY `idx_plots_block` (`block`),
+  KEY `idx_plots_phase` (`phase`),
+  KEY `idx_plots_customer_id` (`customer_id`),
+  KEY `idx_plots_status_block` (`status`,`block`),
+  KEY `idx_plots_deleted_at` (`deleted_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=13646 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `plots_backup_20261208_testcolony`
+--
+
+DROP TABLE IF EXISTS `plots_backup_20261208_testcolony`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `plots_backup_20261208_testcolony` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `project_id` int(11) DEFAULT NULL,
+  `land_holding_id` int(11) DEFAULT NULL,
+  `plot_code` varchar(50) DEFAULT NULL,
+  `colony_id` int(11) NOT NULL,
+  `land_parcel_id` int(11) DEFAULT NULL,
+  `layout_id` int(11) unsigned DEFAULT NULL,
+  `plot_number` varchar(50) NOT NULL,
+  `block` varchar(20) DEFAULT NULL,
+  `gata_number` varchar(50) DEFAULT NULL,
+  `khasra_number` varchar(50) DEFAULT NULL,
+  `khata_number` varchar(50) DEFAULT NULL,
+  `survey_number` varchar(50) DEFAULT NULL,
+  `sector` varchar(20) DEFAULT NULL,
+  `plot_type` enum('residential','commercial','industrial','mixed') DEFAULT 'residential',
+  `area_sqft` decimal(10,2) DEFAULT 0.00,
+  `area_sqm` decimal(10,2) DEFAULT 0.00,
+  `width_ft` decimal(6,2) DEFAULT NULL,
+  `length_ft` decimal(6,2) DEFAULT NULL,
+  `dimension_label` varchar(20) DEFAULT NULL,
+  `frontage_ft` decimal(6,2) DEFAULT 0.00,
+  `depth_ft` decimal(6,2) DEFAULT 0.00,
+  `price_per_sqft` decimal(10,2) DEFAULT 0.00,
+  `base_price_per_sqft` decimal(10,2) DEFAULT NULL,
+  `plc_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `final_price_per_sqft` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_price` decimal(12,2) DEFAULT 0.00,
+  `acquisition_cost_allocated` decimal(15,2) DEFAULT 0.00,
+  `development_cost_allocated` decimal(15,2) DEFAULT 0.00,
+  `negotiated_price` decimal(15,2) DEFAULT NULL,
+  `price_override_reason` text DEFAULT NULL,
+  `price_overridden_by` int(11) DEFAULT NULL,
+  `price_overridden_at` timestamp NULL DEFAULT NULL,
+  `status` enum('available','booked','sold','hold','reserved','under_construction') DEFAULT 'available',
+  `booking_amount` decimal(12,2) DEFAULT 0.00,
+  `total_paid` decimal(12,2) DEFAULT 0.00,
+  `payment_status` enum('pending','partial','completed') DEFAULT 'pending',
+  `customer_id` bigint(20) unsigned DEFAULT NULL,
+  `held_by` bigint(20) unsigned DEFAULT NULL,
+  `held_at` timestamp NULL DEFAULT NULL,
+  `hold_expires_at` datetime DEFAULT NULL,
+  `booking_date` date DEFAULT NULL,
+  `sale_date` date DEFAULT NULL,
+  `possession_date` date DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `features` text DEFAULT NULL,
+  `facing` varchar(20) DEFAULT NULL,
+  `corner_plot` tinyint(4) DEFAULT 0,
+  `park_facing` tinyint(4) DEFAULT 0,
+  `road_width_ft` decimal(6,2) DEFAULT 0.00,
+  `latitude` decimal(10,8) DEFAULT NULL,
+  `longitude` decimal(11,8) DEFAULT NULL,
+  `polygon_coordinates` text DEFAULT NULL,
+  `image_path` varchar(500) DEFAULT NULL,
+  `documents_path` varchar(500) DEFAULT NULL,
+  `is_featured` tinyint(4) DEFAULT 0,
+  `is_active` tinyint(4) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` datetime DEFAULT NULL,
+  `site_id` int(11) DEFAULT NULL,
+  `phase` varchar(50) DEFAULT NULL,
+  `negotiated_price_approved` tinyint(1) DEFAULT 1 COMMENT '0=pending approval, 1=approved',
+  `negotiated_price_approved_by` int(11) DEFAULT NULL,
+  `negotiated_price_approved_at` datetime DEFAULT NULL,
+  `block_premium_pct` decimal(5,2) DEFAULT 0.00 COMMENT 'Per-block premium % override',
+  PRIMARY KEY (`id`),
+  KEY `idx_plots_colony_status` (`colony_id`,`status`,`is_active`),
+  KEY `idx_plots_block_status` (`block`,`status`,`is_active`),
+  KEY `idx_plots_price_range` (`total_price`,`status`),
+  KEY `fk_plot_project` (`project_id`),
+  KEY `fk_plot_land` (`land_holding_id`),
+  KEY `idx_plots_dimensions` (`width_ft`,`length_ft`),
+  KEY `idx_plots_negotiated_price` (`negotiated_price`),
+  KEY `idx_plots_colony` (`colony_id`),
+  KEY `idx_plots_status` (`status`),
+  KEY `idx_plots_area` (`area_sqft`),
+  KEY `fk_plots_site_id` (`site_id`),
+  KEY `fk_plots_customer_id` (`customer_id`),
+  KEY `idx_plots_plot_number` (`plot_number`),
+  KEY `idx_colony_status` (`colony_id`,`status`),
+  KEY `idx_plots_colony_status_area` (`colony_id`,`status`,`area_sqft`),
+  KEY `idx_plots_status_price` (`status`,`total_price`),
+  KEY `idx_layout_id` (`layout_id`),
+  KEY `idx_gata` (`gata_number`),
+  KEY `idx_khasra` (`khasra_number`),
+  KEY `idx_land_parcel` (`land_parcel_id`),
+  KEY `idx_plots_colony_id` (`colony_id`),
+  KEY `idx_held_by` (`held_by`),
+  KEY `idx_tenant_id` (`tenant_id`),
+  KEY `idx_plot_colony` (`colony_id`),
+  KEY `idx_plot_status` (`status`),
+  KEY `idx_plot_number` (`plot_number`),
+  KEY `idx_plots_block` (`block`),
+  KEY `idx_plots_phase` (`phase`),
+  KEY `idx_plots_customer_id` (`customer_id`),
+  KEY `idx_plots_status_block` (`status`,`block`),
+  KEY `idx_plots_deleted_at` (`deleted_at`)
+) ENGINE=InnoDB AUTO_INCREMENT=13654 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -24060,7 +24855,7 @@ CREATE TABLE `projects` (
   CONSTRAINT `fk_projects_colony_id` FOREIGN KEY (`colony_id`) REFERENCES `colonies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_projects_district_id` FOREIGN KEY (`district_id`) REFERENCES `districts` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_projects_state_id` FOREIGN KEY (`state_id`) REFERENCES `states` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -24647,7 +25442,7 @@ CREATE TABLE `property_inquiries` (
   KEY `fk_property_inquiries_property_id` (`property_id`),
   KEY `idx_property_inquiries_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_property_inquiries_property_id` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2710 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2736 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -25874,7 +26669,7 @@ CREATE TABLE `push_tokens` (
   KEY `idx_active` (`is_active`),
   KEY `idx_push_tokens_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_push_tokens_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=85 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=101 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -26699,6 +27494,57 @@ CREATE TABLE `rental_enquiries` (
   KEY `idx_rent_customer` (`tenant_id`,`customer_id`),
   KEY `idx_rent_status` (`tenant_id`,`status`),
   KEY `idx_rent_city` (`tenant_id`,`city`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `rental_listings`
+--
+
+DROP TABLE IF EXISTS `rental_listings`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `rental_listings` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `owner_id` int(11) NOT NULL,
+  `title` varchar(150) NOT NULL,
+  `property_type` enum('plot','house','flat','commercial','other') NOT NULL DEFAULT 'house',
+  `city` varchar(100) NOT NULL,
+  `area_sqft` decimal(12,2) DEFAULT NULL,
+  `expected_rent` decimal(12,2) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `admin_notes` varchar(1000) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_rent_listing_owner` (`tenant_id`,`owner_id`),
+  KEY `idx_rent_listing_status` (`tenant_id`,`status`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `rental_payments`
+--
+
+DROP TABLE IF EXISTS `rental_payments`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `rental_payments` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `listing_id` bigint(20) unsigned NOT NULL,
+  `customer_id` int(11) NOT NULL,
+  `period_label` varchar(30) NOT NULL,
+  `amount` decimal(12,2) NOT NULL,
+  `paid_date` date NOT NULL,
+  `mode` varchar(30) DEFAULT NULL,
+  `recorded_by` bigint(20) unsigned DEFAULT NULL,
+  `notes` varchar(1000) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_rent_payment_listing` (`tenant_id`,`listing_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -28431,7 +29277,7 @@ CREATE TABLE `site_content` (
   KEY `idx_section` (`section`),
   KEY `idx_group` (`content_group`),
   KEY `idx_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=185 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=215 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -28522,7 +29368,7 @@ CREATE TABLE `site_settings` (
   PRIMARY KEY (`id`),
   KEY `ix_site_settings_created_at` (`created_at`),
   KEY `ix_site_settings_updated_at` (`updated_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=58 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=61 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -28635,6 +29481,10 @@ CREATE TABLE `site_visits` (
   `checkin_lng` decimal(10,7) DEFAULT NULL,
   `checkin_time` datetime DEFAULT NULL,
   `checkin_photo` varchar(255) DEFAULT NULL,
+  `cab_details` varchar(255) DEFAULT NULL,
+  `pickup_time` varchar(50) DEFAULT NULL,
+  `outcome` varchar(50) DEFAULT NULL,
+  `outcome_notes` text DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_site_visits_plot_id` (`plot_id`),
   KEY `fk_site_visits_site_id` (`site_id`),
@@ -28654,7 +29504,7 @@ CREATE TABLE `site_visits` (
   CONSTRAINT `fk_site_visits_plot_id` FOREIGN KEY (`plot_id`) REFERENCES `plots` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_site_visits_site_id` FOREIGN KEY (`site_id`) REFERENCES `sites` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_site_visits_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3196 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3200 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -28781,7 +29631,7 @@ CREATE TABLE `smart_home_requests` (
   PRIMARY KEY (`id`),
   KEY `idx_smart_home_customer` (`tenant_id`,`customer_id`),
   KEY `idx_smart_home_status` (`tenant_id`,`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -29125,7 +29975,7 @@ CREATE TABLE `social_media_posts` (
   `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
   `platform` varchar(50) NOT NULL DEFAULT 'facebook',
   `post_content` text DEFAULT NULL,
-  `image_url` varchar(500) DEFAULT NULL,
+  `image_url` varchar(1024) DEFAULT NULL,
   `post_url` varchar(500) DEFAULT NULL,
   `posted_by` int(11) DEFAULT NULL,
   `scheduled_date` datetime DEFAULT NULL,
@@ -29137,7 +29987,7 @@ CREATE TABLE `social_media_posts` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `idx_social_media_posts_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -29424,7 +30274,7 @@ CREATE TABLE `support_ticket_replies` (
   KEY `ticket_id` (`ticket_id`),
   KEY `idx_support_ticket_replies_tenant_id` (`tenant_id`),
   CONSTRAINT `support_ticket_replies_ibfk_1` FOREIGN KEY (`ticket_id`) REFERENCES `support_tickets` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -29484,7 +30334,7 @@ CREATE TABLE `support_tickets` (
   KEY `idx_support_tickets_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_support_tickets_booking_id` FOREIGN KEY (`booking_id`) REFERENCES `plot_bookings` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_support_tickets_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -30342,7 +31192,7 @@ CREATE TABLE `tenant_usage` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_tenant_period` (`tenant_id`,`period_start`),
   KEY `idx_tenant` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=30421 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=30460 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -31616,7 +32466,7 @@ CREATE TABLE `user_activity_logs_unified` (
   KEY `idx_created_at` (`created_at`),
   KEY `idx_user_action` (`user_id`,`action`),
   KEY `idx_user_activity_logs_unified_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=57 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=58 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -31789,7 +32639,7 @@ CREATE TABLE `user_bank_accounts` (
   KEY `idx_user_id` (`user_id`),
   KEY `idx_user_bank_accounts_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_user_bank_accounts_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=89 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=113 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -32200,7 +33050,7 @@ CREATE TABLE `user_properties` (
   CONSTRAINT `fk_user_properties_district_id` FOREIGN KEY (`district_id`) REFERENCES `districts` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_user_properties_state_id` FOREIGN KEY (`state_id`) REFERENCES `states` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_user_properties_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=159 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=160 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -32457,7 +33307,7 @@ CREATE TABLE `users` (
   KEY `idx_user_type` (`user_type`),
   CONSTRAINT `fk_users_current_package_id` FOREIGN KEY (`current_package_id`) REFERENCES `packages` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_users_referred_by` FOREIGN KEY (`referred_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=131124 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
+) ENGINE=InnoDB AUTO_INCREMENT=131267 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -32841,7 +33691,7 @@ CREATE TABLE `visitor_page_views` (
   KEY `idx_session` (`session_id`),
   KEY `idx_visited` (`visited_at`),
   KEY `idx_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=32166 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=32849 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -32871,7 +33721,7 @@ CREATE TABLE `visitor_sessions` (
   KEY `idx_session` (`session_id`),
   KEY `idx_tenant` (`tenant_id`),
   KEY `idx_created` (`created_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=15054 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15573 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -33244,7 +34094,7 @@ CREATE TABLE `wallet_points` (
   KEY `idx_wallet_points_tenant_id` (`tenant_id`),
   KEY `idx_wallet_activated` (`wallet_activated`),
   CONSTRAINT `fk_wallet_points_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE NO ACTION ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4644 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4692 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -33283,7 +34133,7 @@ CREATE TABLE `wallet_transactions` (
   KEY `idx_wallet_transactions_reference` (`reference_id`,`reference_type`),
   CONSTRAINT `fk_wallet_transactions_related_user_id` FOREIGN KEY (`related_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_wallet_transactions_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=10494 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10588 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -33544,7 +34394,7 @@ CREATE TABLE `whatsapp_messages` (
   KEY `idx_direction_created` (`direction`,`created_at`),
   KEY `idx_whatsapp_id` (`whatsapp_message_id`),
   KEY `idx_whatsapp_messages_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -33601,7 +34451,7 @@ CREATE TABLE `whatsapp_templates` (
   KEY `idx_status` (`status`),
   KEY `idx_code` (`template_code`),
   KEY `idx_whatsapp_templates_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -33651,7 +34501,7 @@ CREATE TABLE `withdrawal_requests` (
   KEY `idx_status` (`status`),
   KEY `idx_tenant_id` (`tenant_id`),
   CONSTRAINT `fk_withdrawal_requests_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=82 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=106 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -33786,7 +34636,7 @@ CREATE TABLE `workflow_definitions` (
   KEY `idx_entity` (`entity_type`),
   KEY `idx_active` (`is_active`),
   KEY `idx_workflow_definitions_tenant_id` (`tenant_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=79 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -33921,4 +34771,4 @@ CREATE TABLE `workflows` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-08 15:46:05
+-- Dump completed on 2026-12-09  0:12:34
