@@ -91,20 +91,22 @@ class _AdminShellState extends State<AdminShell> {
   Widget _buildSidebar(BuildContext context, User user) {
     final subRole = (user.role ?? user.rank).toLowerCase();
     final synced = _syncedMenu;
-    // Explicit element type: the synced branch infers
-    // Map<String, Object> (nullable route value) while the fallback
-    // is Map<String, dynamic> — mixing them made the append below
-    // throw a type-cast error at runtime and crash the shell.
-    final List<Map<String, dynamic>> menuItems = synced == null
+    final List<Map<String, dynamic>> baseItems = synced == null
         ? _getMenuItems(subRole)
         : synced
-            .map((e) => {
+            .map((e) => <String, dynamic>{
                   'icon': iconForEntry(e),
                   'label': e.name,
                   'route': routeForEntry(e),
                   'section': e.section,
                 })
             .toList();
+    // Copy into a list reified as Map<String, dynamic> before
+    // appending: the synced branch otherwise carries
+    // Map<String, Object> at runtime and .add() of a dynamic map
+    // throws a type-cast error that crashed the whole shell
+    // (logcat-verified). The annotation alone does not reify.
+    final menuItems = <Map<String, dynamic>>[...baseItems];
     // Customer-facing app switch for admins (the synced web menu has
     // no such entry, and admins previously had to log out to see the
     // buyer home). Fallback lists already include it; dedupe by route.
