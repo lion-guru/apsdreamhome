@@ -78,3 +78,31 @@ try {
     error_log('generate_executive_brief notify failed: ' . $e->getMessage());
     echo 'in-app notification skipped: ' . $e->getMessage() . PHP_EOL;
 }
+
+// Optional email digest (OFF by default): pass --send-email AND set
+// EXECUTIVE_BRIEF_EMAIL_TO (comma-separated). The nightly runner does not
+// pass the flag, so scheduled runs stay file + in-app only until the owner
+// enables email delivery deliberately.
+if (in_array('--send-email', $argv ?? [], true)) {
+    $toList = array_filter(array_map('trim', explode(',', (string) getenv('EXECUTIVE_BRIEF_EMAIL_TO'))), static fn ($v) => $v !== '');
+    if ($toList === []) {
+        echo "email skipped: EXECUTIVE_BRIEF_EMAIL_TO not set\n";
+    } else {
+        try {
+            $svc = new \App\Services\Communication\EmailService();
+            $subject = 'Executive Brief - ' . $today;
+            $plain = implode("\n", $lines);
+            $html = '<h2>' . htmlspecialchars($subject) . '</h2><pre>' . htmlspecialchars($plain) . '</pre>';
+            $sent = 0;
+            foreach ($toList as $to) {
+                if ($svc->send($to, $subject, $html, $plain)) {
+                    $sent++;
+                }
+            }
+            echo "brief emailed to {$sent} recipient(s)\n";
+        } catch (\Throwable $e) {
+            error_log('generate_executive_brief email failed: ' . $e->getMessage());
+            echo 'brief email skipped: ' . $e->getMessage() . PHP_EOL;
+        }
+    }
+}
