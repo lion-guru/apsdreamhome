@@ -61,6 +61,8 @@ class _MapViewPageState extends State<MapViewPage> {
                 'status': c['is_active'] == true ? 'active' : 'upcoming',
                 'featured': c['is_featured'] == true,
                 'image_url': c['image_url'],
+                'lat': double.tryParse('${c['latitude'] ?? ''}'),
+                'lng': double.tryParse('${c['longitude'] ?? ''}'),
               };
             }).toList();
             _loading = false;
@@ -110,60 +112,93 @@ class _MapViewPageState extends State<MapViewPage> {
   }
 
   Widget _buildMapView(List<Map<String, dynamic>> colonies) {
-    return Stack(
-      children: [
-        Container(
-          color: Colors.grey.shade200,
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.map, size: 120, color: Colors.grey.shade400),
-                const SizedBox(height: 24),
-                Text(
-                  'Colony Locations',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey.shade600,
-                  ),
+    // Markers are positioned from each colony's real latitude/longitude
+    // (scaled into the canvas). Colonies without recorded coordinates
+    // are not plotted — they remain available in the list view.
+    final withCoords = colonies
+        .where((c) => c['lat'] != null && c['lng'] != null)
+        .toList();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = Size(constraints.maxWidth, constraints.maxHeight);
+        return Stack(
+          children: [
+            Container(
+              color: Colors.grey.shade200,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.map, size: 120, color: Colors.grey.shade400),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Colony Locations',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      withCoords.isEmpty
+                          ? 'No colony coordinates recorded yet\nTap list view for details'
+                          : '${withCoords.length} of ${colonies.length} colonies on map\nTap a pin for details',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey.shade500),
+                    ),
+                    const SizedBox(height: 32),
+                    ElevatedButton.icon(
+                      onPressed: () => setState(() => _showList = true),
+                      icon: const Icon(Icons.list),
+                      label: const Text('Show List View'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '${colonies.length} colonies found\nTap list view for details',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade500),
-                ),
-                const SizedBox(height: 32),
-                ElevatedButton.icon(
-                  onPressed: () => setState(() => _showList = true),
-                  icon: const Icon(Icons.list),
-                  label: const Text('Show List View'),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-        ..._buildSimulatedMarkers(colonies),
-        if (_selectedColonyId != null)
-          Positioned(
-            bottom: 80,
-            left: 16,
-            right: 16,
-            child: _buildSelectedColonyCard(colonies),
-          ),
-      ],
+            ..._buildGeoMarkers(withCoords, size),
+            if (_selectedColonyId != null)
+              Positioned(
+                bottom: 80,
+                left: 16,
+                right: 16,
+                child: _buildSelectedColonyCard(colonies),
+              ),
+          ],
+        );
+      },
     );
   }
 
-  List<Widget> _buildSimulatedMarkers(List<Map<String, dynamic>> colonies) {
-    return colonies.asMap().entries.map((entry) {
-      final int index = entry.key;
-      final Map<String, dynamic> colony = entry.value;
+  List<Widget> _buildGeoMarkers(
+      List<Map<String, dynamic>> colonies, Size size) {
+    if (colonies.isEmpty) return const [];
+    double minLat = double.infinity, maxLat = double.negativeInfinity;
+    double minLng = double.infinity, maxLng = double.negativeInfinity;
+    for (final c in colonies) {
+      final lat = c['lat'] as double;
+      final lng = c['lng'] as double;
+      if (lat < minLat) minLat = lat;
+      if (lat > maxLat) maxLat = lat;
+      if (lng < minLng) minLng = lng;
+      if (lng > maxLng) maxLng = lng;
+    }
+    final spanLat = (maxLat - minLat).abs() < 0.0001 ? 0.0001 : (maxLat - minLat).abs();
+    final spanLng = (maxLng - minLng).abs() < 0.0001 ? 0.0001 : (maxLng - minLng).abs();
+    return colonies.map((colony) {
+      final lat = colony['lat'] as double;
+      final lng = colony['lng'] as double;
       final isSelected = _selectedColonyId == (colony['id'] as String);
+      // Longitude -> x (west..east), latitude -> y (north up).
+      final x = 16 +
+          ((lng - minLng) / spanLng) * (size.width - 130).clamp(10.0, double.infinity);
+      final y = 16 +
+          (1 - (lat - minLat) / spanLat) *
+              (size.height - 260).clamp(10.0, double.infinity);
       return Positioned(
-        left: 50 + (index * 70).toDouble(),
-        top: 100 + (index * 50).toDouble(),
+        left: x.clamp(8.0, size.width - 120),
+        top: y.clamp(8.0, size.height - 190),
         child: GestureDetector(
           onTap: () =>
               setState(() => _selectedColonyId = colony['id'] as String),
@@ -301,9 +336,11 @@ class _MapViewPageState extends State<MapViewPage> {
                     onPressed: () async {
                       final name = '${colony['name'] ?? ''}';
                       final location = '${colony['location'] ?? ''}';
-                      final query = Uri.encodeComponent(
-                        '$name $location Gorakhpur',
-                      );
+                      final lat = colony['lat'];
+                      final lng = colony['lng'];
+                      final query = (lat != null && lng != null)
+                          ? '$lat,$lng'
+                          : Uri.encodeComponent('$name $location Gorakhpur');
                       final url =
                           'https://www.google.com/maps/search/?api=1&query=$query';
                       final uri = Uri.parse(url);

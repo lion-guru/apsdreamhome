@@ -1279,8 +1279,11 @@ class MobilePropertyApiController extends BaseController
                 $colony['starting_price'] = (float)($colony['starting_price'] ?? 0);
                 $colony['is_featured'] = (bool)($colony['is_featured'] ?? false);
                 $colony['is_active'] = (bool)($colony['is_active'] ?? false);
-                $colony['latitude'] = isset($colony['latitude']) && is_numeric($colony['latitude']) ? (float)$colony['latitude'] : 26.7606;
-                $colony['longitude'] = isset($colony['longitude']) && is_numeric($colony['longitude']) ? (float)$colony['longitude'] : 83.3730;
+                // Null when the colony has no recorded coordinates —
+                // previously a Gorakhpur default was substituted, which
+                // silently misplaced such colonies on maps.
+                $colony['latitude'] = isset($colony['latitude']) && is_numeric($colony['latitude']) ? (float)$colony['latitude'] : null;
+                $colony['longitude'] = isset($colony['longitude']) && is_numeric($colony['longitude']) ? (float)$colony['longitude'] : null;
                 // Admin-entered public tour links ('' when none recorded).
                 $colony['youtube_video_url'] = trim((string)($colony['youtube_video_url'] ?? ''));
                 $colony['virtual_tour_url'] = trim((string)($colony['virtual_tour_url'] ?? ''));
