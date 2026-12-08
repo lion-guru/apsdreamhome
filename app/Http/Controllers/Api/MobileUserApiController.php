@@ -4710,7 +4710,12 @@ class MobileUserApiController extends BaseController
                 $s->execute([$userId]);
                 $phone = preg_replace('/[^0-9+]/', '', (string)($s->fetchColumn() ?: ''));
             }
-            if ($phone === '') $phone = '0000000000';
+            if ($phone === '') {
+                // No invented placeholder numbers on listings — buyers
+                // must be able to reach the poster.
+                $this->jsonError('A contact phone number is required to post a listing', 400);
+                return;
+            }
 
             $tid = $this->tenantId();
             $stmt = $this->db->prepare(

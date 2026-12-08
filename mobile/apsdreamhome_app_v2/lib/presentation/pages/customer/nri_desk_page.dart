@@ -19,8 +19,9 @@ final nriDeskProvider = FutureProvider<Map<String, dynamic>>((ref) async {
     debugPrint('Error loading NRI desk: $e');
   }
   return {
-    'nri_hotline': '+91-9450000000',
-    'nri_whatsapp': 'https://wa.me/919450000000?text=Hi+APS+Dream+Home,+I+am+an+NRI+interested+in+property+investment',
+    'nri_hotline': '+91 ${AppConstants.supportPhone}',
+    'nri_whatsapp':
+        'https://wa.me/91${AppConstants.supportPhone}?text=Hi+APS+Dream+Home,+I+am+an+NRI+interested+in+property+investment',
     'currency_rates': [],
     'faqs': []
   };
@@ -49,10 +50,17 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
         'notes': _notesCtrl.text.trim(),
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text((res as Map<String, dynamic>?)?['message']?.toString() ?? 'Inquiry registered! Our liaison officer will reach out.')),
-        );
-        _notesCtrl.clear();
+        final map = res as Map<String, dynamic>?;
+        if (map?['success'] == true) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(map?['message']?.toString() ?? 'Inquiry registered! Our NRI desk will reach out.')),
+          );
+          _notesCtrl.clear();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(map?['message']?.toString() ?? 'Inquiry was not saved. Please try again.')),
+          );
+        }
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -90,7 +98,8 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
   Widget _buildContent(BuildContext context, Map<String, dynamic> data) {
     final rates = (data['currency_rates'] as List<dynamic>?) ?? [];
     final faqs = (data['faqs'] as List<dynamic>?) ?? [];
-    final whatsappUrl = data['nri_whatsapp'] as String? ?? 'https://wa.me/919450000000';
+    final whatsappUrl = data['nri_whatsapp'] as String? ??
+        'https://wa.me/91${AppConstants.supportPhone}';
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -113,7 +122,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
                 ],
               ),
               const SizedBox(height: 8),
-              const Text('100% RBI & FEMA Compliant Freehold Property Ownership in Purvanchal & Gorakhpur for NRIs, PIOs & OCIs.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              const Text('FEMA guidelines permit NRIs/OCIs to buy residential property in India. Our legal desk assists with POA, remittance and registry paperwork.', style: TextStyle(color: Colors.white70, fontSize: 12)),
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
@@ -122,7 +131,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
                 icon: const Icon(Icons.chat),
-                label: const Text('24x7 NRI WhatsApp Liaison', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: const Text('Chat with our NRI Desk', style: TextStyle(fontWeight: FontWeight.w700)),
                 onPressed: () async {
                   final uri = Uri.parse(whatsappUrl);
                   if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -133,8 +142,10 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
         ),
         const SizedBox(height: 20),
 
-        // Live Exchange Rates
-        const Text('Live Remittance Conversion Rates', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
+        // Indicative exchange rates (snapshot served by the backend)
+        const Text('Indicative Exchange Rates', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
+        const SizedBox(height: 4),
+        const Text('Snapshot rates for guidance — the rate confirmed by your bank at remittance applies.', style: TextStyle(fontSize: 11, color: Colors.grey)),
         const SizedBox(height: 10),
         SizedBox(
           height: 90,
@@ -190,7 +201,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
             children: [
               const Text('Request Priority NRI Video Consultation', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
               const SizedBox(height: 6),
-              const Text('Schedule a 1-on-1 Zoom/Google Meet call with our VP of International Sales.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              const Text('Schedule a 1-on-1 video call with our NRI desk team.', style: TextStyle(color: Colors.grey, fontSize: 12)),
               const SizedBox(height: 12),
               TextField(
                 controller: _countryCtrl,

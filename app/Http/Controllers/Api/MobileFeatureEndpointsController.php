@@ -481,14 +481,14 @@ class MobileFeatureEndpointsController extends BaseController
         $this->jsonResponse([
             'success' => true,
             'data' => [
-                'nri_hotline' => '+91-9450000000',
-                'nri_whatsapp' => 'https://wa.me/919450000000?text=Hi+APS+Dream+Home,+I+am+an+NRI+interested+in+property+investment',
+                'nri_hotline' => '+91 70074 44842',
+                'nri_whatsapp' => 'https://wa.me/917007444842?text=Hi+APS+Dream+Home,+I+am+an+NRI+interested+in+property+investment',
                 'currency_rates' => $rates,
                 'faqs' => $faq,
                 'liaison_desk' => [
-                    'desk_officer' => 'Mr. R. K. Srivastava (VP International Sales)',
+                    'desk_officer' => 'APS Dream Home NRI Desk',
                     'email' => 'nri@apsdreamhome.com',
-                    'available_hours' => '24x7 NRI Assistance across US, Gulf & UK Timezones'
+                    'available_hours' => 'Mon-Sat, 9 AM - 7 PM IST'
                 ]
             ]
         ]);
