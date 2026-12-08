@@ -14,9 +14,6 @@
  *          php bin/console.php messenger:consume all
  */
 
-#!/usr/bin/env php
-<?php
-
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Dotenv\Dotenv;
@@ -35,65 +32,8 @@ use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
 use Symfony\Component\Messenger\MessageBus;
 use Symfony\Component\Messenger\Handler\HandlersLocator;
 use Symfony\Component\Messenger\Handler\HandlerDescriptor;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
 use Symfony\Component\Messenger\Middleware\SendMessageMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Transport\Redis\RedisTransportFactory;
-use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Transport\Redis\RedisTransportFactory;
-use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Transport\Redis\RedisTransportFactory;
-use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Transport\Redis\RedisTransportFactory;
-use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Transport\Redis\RedisTransportFactory;
-use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
-use Symfony\Component\Messenger\Middleware\DispatchAfterCurrentBusMiddleware;
-use Symfony\Component\Messenger\Middleware\AddBusNameStampMiddleware;
-use Symfony\Component\Messenger\Middleware\FailedMessageProcessingMiddleware;
+
 
 echo "APS Dream Home - Messenger Consumer Runner\n";
 echo "============================================\n\n";
