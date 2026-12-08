@@ -413,4 +413,188 @@ class TelecallerPortalController extends BaseController
         $this->setFlash('success', 'Call outcome logged: ' . $outcome);
         $this->redirect('/telecaller/dashboard');
     }
+
+    /**
+     * Follow-up automation queue (planner Phase-1 #4): my scheduled
+     * follow-ups (followup_schedules) grouped Overdue / Today /
+     * Upcoming / Completed, plus due followups rows. Reminder
+     * delivery itself is the nightly runner's crm_tasks sweep
+     * (scripts/run_all_crons.php followup_reminders) — this page
+     * manages the queue and says so; it does not fake sending.
+     */
+    public function followupAutomation()
+    {
+        $this->requireTelecaller();
+        $uid = $this->userId;
+        $tid = (int) TenantContext::getId();
+
+        $schedules = [];
+        $dueFollowups = [];
+        $recentCompleted = [];
+        $counts = ['overdue' => 0, 'today' => 0, 'upcoming' => 0, 'completed_7d' => 0];
+
+        try {
+            $schedules = $this->db->fetchAll(
+                "SELECT fs.id, fs.lead_id, fs.scheduled_for, fs.followup_type, fs.status, fs.priority, fs.notes,
+                        l.name AS lead_name, l.phone AS lead_phone
+                 FROM followup_schedules fs
+                 LEFT JOIN leads l ON l.id = fs.lead_id AND l.tenant_id = fs.tenant_id
+                 WHERE fs.assigned_to = ? AND fs.tenant_id = ?
+                   AND fs.status IN ('pending', 'rescheduled', 'overdue')
+                 ORDER BY fs.scheduled_for ASC LIMIT 100",
+                [$uid, $tid]
+            ) ?: [];
+
+            $row = $this->db->fetchOne(
+                "SELECT
+                    SUM(CASE WHEN scheduled_for < NOW() THEN 1 ELSE 0 END) AS overdue,
+                    SUM(CASE WHEN DATE(scheduled_for) = CURDATE() THEN 1 ELSE 0 END) AS today,
+                    SUM(CASE WHEN scheduled_for > NOW() AND scheduled_for <= DATE_ADD(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) AS upcoming
+                 FROM followup_schedules
+                 WHERE assigned_to = ? AND tenant_id = ? AND status IN ('pending', 'rescheduled', 'overdue')",
+                [$uid, $tid]
+            ) ?: [];
+            $counts['overdue'] = (int) ($row['overdue'] ?? 0);
+            $counts['today'] = (int) ($row['today'] ?? 0);
+            $counts['upcoming'] = (int) ($row['upcoming'] ?? 0);
+
+            $done = $this->db->fetchOne(
+                "SELECT COUNT(*) AS c FROM followup_schedules
+                 WHERE assigned_to = ? AND tenant_id = ? AND status = 'completed'
+                   AND completed_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)",
+                [$uid, $tid]
+            ) ?: [];
+            $counts['completed_7d'] = (int) ($done['c'] ?? 0);
+
+            $recentCompleted = $this->db->fetchAll(
+                "SELECT fs.id, fs.lead_id, fs.scheduled_for, fs.followup_type, fs.outcome, fs.completed_at,
+                        l.name AS lead_name
+                 FROM followup_schedules fs
+                 LEFT JOIN leads l ON l.id = fs.lead_id AND l.tenant_id = fs.tenant_id
+                 WHERE fs.assigned_to = ? AND fs.tenant_id = ? AND fs.status = 'completed'
+                 ORDER BY fs.completed_at DESC LIMIT 10",
+                [$uid, $tid]
+            ) ?: [];
+
+            // Due followups rows (same source as the dashboard panel).
+            $dueFollowups = $this->db->fetchAll(
+                "SELECT f.id, f.lead_id, f.followup_date, f.followup_type, l.name AS lead_name
+                 FROM followups f
+                 JOIN leads l ON l.id = f.lead_id AND l.tenant_id = f.tenant_id
+                 WHERE f.assigned_to = ? AND f.tenant_id = ? AND f.status = 'pending' AND DATE(f.followup_date) <= CURDATE()
+                 ORDER BY f.followup_date ASC LIMIT 20",
+                [$uid, $tid]
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('TelecallerPortalController::followupAutomation failed: ' . $e->getMessage());
+        }
+
+        foreach ($schedules as &$s) {
+            $when = strtotime((string) ($s['scheduled_for'] ?? ''));
+            if ($when === false) {
+                $s['bucket'] = 'upcoming';
+            } elseif ($when < time()) {
+                $s['bucket'] = 'overdue';
+            } elseif (date('Y-m-d', $when) === date('Y-m-d')) {
+                $s['bucket'] = 'today';
+            } else {
+                $s['bucket'] = 'upcoming';
+            }
+        }
+        unset($s);
+
+        $this->render('telecaller/followup_automation', [
+            'page_title' => 'Follow-up Automation',
+            'schedules' => $schedules,
+            'due_followups' => $dueFollowups,
+            'recent_completed' => $recentCompleted,
+            'counts' => $counts,
+        ]);
+    }
+
+    /** Own scheduled follow-up row, or null (tenant + assignee scoped). */
+    private function ownSchedule(int $id, int $tid): ?array
+    {
+        $row = $this->db->fetchOne(
+            "SELECT id, status FROM followup_schedules WHERE id = ? AND assigned_to = ? AND tenant_id = ? LIMIT 1",
+            [$id, $this->userId, $tid]
+        );
+        return $row ?: null;
+    }
+
+    public function completeFollowupSchedule($id)
+    {
+        $this->requireTelecaller();
+        $this->validateCsrfOrFail();
+        $id = (int) $id;
+        $tid = (int) TenantContext::getId();
+
+        $allowed = ['interested', 'not_interested', 'callback_later', 'site_visit_booked', 'deal_closed', 'wrong_number', 'no_response'];
+        $outcome = (string) ($_POST['outcome'] ?? '');
+        if (!in_array($outcome, $allowed, true)) {
+            $this->setFlash('error', 'Invalid outcome');
+            $this->redirect('/telecaller/followup-automation');
+            return;
+        }
+        if (!$this->ownSchedule($id, $tid)) {
+            $this->setFlash('error', 'Schedule not found or not assigned to you');
+            $this->redirect('/telecaller/followup-automation');
+            return;
+        }
+        $this->db->execute(
+            "UPDATE followup_schedules SET status = 'completed', outcome = ?, completed_at = NOW(), completed_by = ?, updated_at = NOW()
+             WHERE id = ? AND assigned_to = ? AND tenant_id = ? AND status IN ('pending', 'rescheduled', 'overdue')",
+            [$outcome, $this->userId, $id, $this->userId, $tid]
+        );
+        $this->setFlash('success', 'Follow-up completed: ' . $outcome);
+        $this->redirect('/telecaller/followup-automation');
+    }
+
+    public function rescheduleFollowupSchedule($id)
+    {
+        $this->requireTelecaller();
+        $this->validateCsrfOrFail();
+        $id = (int) $id;
+        $tid = (int) TenantContext::getId();
+
+        $when = \DateTime::createFromFormat('Y-m-d\TH:i', (string) ($_POST['scheduled_for'] ?? ''));
+        if ($when === false) {
+            $this->setFlash('error', 'Invalid date/time');
+            $this->redirect('/telecaller/followup-automation');
+            return;
+        }
+        if (!$this->ownSchedule($id, $tid)) {
+            $this->setFlash('error', 'Schedule not found or not assigned to you');
+            $this->redirect('/telecaller/followup-automation');
+            return;
+        }
+        $this->db->execute(
+            "UPDATE followup_schedules SET scheduled_for = ?, status = 'rescheduled', updated_at = NOW()
+             WHERE id = ? AND assigned_to = ? AND tenant_id = ? AND status IN ('pending', 'rescheduled', 'overdue')",
+            [$when->format('Y-m-d H:i:s'), $id, $this->userId, $tid]
+        );
+        $this->setFlash('success', 'Follow-up rescheduled to ' . $when->format('d M Y, h:i A'));
+        $this->redirect('/telecaller/followup-automation');
+    }
+
+    public function cancelFollowupSchedule($id)
+    {
+        $this->requireTelecaller();
+        $this->validateCsrfOrFail();
+        $id = (int) $id;
+        $tid = (int) TenantContext::getId();
+
+        if (!$this->ownSchedule($id, $tid)) {
+            $this->setFlash('error', 'Schedule not found or not assigned to you');
+            $this->redirect('/telecaller/followup-automation');
+            return;
+        }
+        $this->db->execute(
+            "UPDATE followup_schedules SET status = 'cancelled', updated_at = NOW()
+             WHERE id = ? AND assigned_to = ? AND tenant_id = ? AND status IN ('pending', 'rescheduled', 'overdue')",
+            [$id, $this->userId, $tid]
+        );
+        $this->setFlash('success', 'Follow-up cancelled');
+        $this->redirect('/telecaller/followup-automation');
+    }
 }

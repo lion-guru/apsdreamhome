@@ -1714,6 +1714,10 @@ $router->post('/telecaller/leads/{id}/outcome', 'Telecaller\\TelecallerPortalCon
 $router->get('/telecaller/scripts', 'Telecaller\\TelecallerPortalController@scripts');
 $router->get('/telecaller/performance', 'Telecaller\\TelecallerPortalController@performance');
 $router->get('/telecaller/recordings', 'Telecaller\\TelecallerPortalController@recordings');
+$router->get('/telecaller/followup-automation', 'Telecaller\\TelecallerPortalController@followupAutomation');
+$router->post('/telecaller/followups/{id}/complete', 'Telecaller\\TelecallerPortalController@completeFollowupSchedule');
+$router->post('/telecaller/followups/{id}/reschedule', 'Telecaller\\TelecallerPortalController@rescheduleFollowupSchedule');
+$router->post('/telecaller/followups/{id}/cancel', 'Telecaller\\TelecallerPortalController@cancelFollowupSchedule');
 $router->post('/employee/telecalling/log-call', 'Employee\\TelecallingController@logCall');
 $router->get('/employee/telecalling/desk', 'Employee\\TelecallingController@callingDesk');
 $router->post('/employee/telecalling/book-site-visit', 'Employee\\TelecallingController@bookSiteVisit');

@@ -29,6 +29,7 @@ $outcomes = [
             <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/telecaller/scripts"><i class="fas fa-scroll me-1"></i>Scripts</a>
             <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/telecaller/performance"><i class="fas fa-chart-line me-1"></i>My performance</a>
             <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/telecaller/recordings"><i class="fas fa-microphone me-1"></i>Recordings</a>
+            <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/telecaller/followup-automation"><i class="fas fa-robot me-1"></i>Follow-ups</a>
         </div>
     </div>
 
