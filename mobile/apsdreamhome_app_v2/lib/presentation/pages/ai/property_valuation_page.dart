@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class PropertyValuationPage extends ConsumerStatefulWidget {
   final String? propertyId;
@@ -54,7 +55,7 @@ class _PropertyValuationPageState extends ConsumerState<PropertyValuationPage> {
       if (data is List) {
         for (final c in data) {
           if (c is Map && c['id'] != null && c['name'] != null) {
-            _colonyIds[c['name'].toString()] = (c['id'] as num).toInt();
+            _colonyIds[c['name'].toString()] = parseInt(c['id']);
           }
         }
       }

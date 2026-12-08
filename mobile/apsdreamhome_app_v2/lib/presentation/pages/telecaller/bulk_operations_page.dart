@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/auto_dialer_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class BulkOperationsPage extends ConsumerStatefulWidget {
   const BulkOperationsPage({super.key});
@@ -153,7 +154,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
       if (_selectedLeadIds.length == _filteredLeads.length) {
         _selectedLeadIds.clear();
       } else {
-        _selectedLeadIds = _filteredLeads.map((l) => l['id'] as int).toSet();
+        _selectedLeadIds = _filteredLeads.map((l) => parseInt(l['id'])).toSet();
       }
     });
   }
@@ -188,7 +189,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
 
     try {
       final selectedLeads = _leads
-          .where((l) => _selectedLeadIds.contains(l['id']))
+          .where((l) => _selectedLeadIds.contains(parseInt(l['id'])))
           .toList();
 
       if (_actionType == 'call') {
@@ -235,7 +236,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${_selectedLeadIds.length} leads ${_actionType == 'call'
+              '${selectedLeads.length} leads ${_actionType == 'call'
                   ? 'dialing'
                   : _actionType == 'sms'
                   ? 'SMS sent'
@@ -561,7 +562,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
       itemCount: filtered.length,
       itemBuilder: (context, index) {
         final lead = filtered[index];
-        final id = lead['id'] as int;
+        final id = parseInt(lead['id']);
         final isSelected = _selectedLeadIds.contains(id);
         final name = (lead['name'] ?? 'Unknown').toString();
         final phone = (lead['phone'] ?? '').toString();

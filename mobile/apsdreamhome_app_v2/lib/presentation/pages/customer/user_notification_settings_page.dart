@@ -44,7 +44,7 @@ class _UserNotificationSettingsPageState extends ConsumerState<UserNotificationS
     setState(() => _isLoading = true);
     try {
       final api = ApiService();
-      final response = await api.get('/api/v2/mobile/user/notification-preferences');
+      final response = await api.get('/notification-preferences');
       final resData = response;
       if (resData['success'] == true && resData['data'] != null) {
         setState(() {

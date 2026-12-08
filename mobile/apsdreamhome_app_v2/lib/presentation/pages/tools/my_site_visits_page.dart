@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class MySiteVisitsPage extends ConsumerStatefulWidget {
   const MySiteVisitsPage({super.key});
@@ -240,7 +241,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                         final String? agentName =
                             visit['agent_name'] as String?;
                         final int visitId = (visit['id'] is int)
-                            ? visit['id'] as int
+                            ? parseInt(visit['id'])
                             : int.tryParse('${visit['id']}') ?? 0;
                         final bool isUpcoming = (visit['is_upcoming'] is bool)
                             ? visit['is_upcoming'] as bool

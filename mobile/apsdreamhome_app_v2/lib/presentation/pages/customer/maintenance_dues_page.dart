@@ -24,17 +24,111 @@ class MaintenanceDuesPage extends ConsumerStatefulWidget {
 }
 
 class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
-  Future<void> _launchUpi(String upiUrl) async {
-    if (upiUrl.isEmpty) return;
+  Future<bool> _launchUpi(String upiUrl) async {
+    if (upiUrl.isEmpty) return false;
     final uri = Uri.parse(upiUrl);
     if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      if (mounted) {
+      return launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not launch UPI app. Please use NetBanking or QR code.')),
+      );
+    }
+    return false;
+  }
+
+  /// Pay flow: launch UPI, then (only on explicit confirmation) record
+  /// the payment with the entered UTR/reference. Previously the UPI
+  /// launch was the end of the flow — dues never got marked paid.
+  Future<void> _payDue(Map<String, dynamic> item, String upiLink) async {
+    final launched = await _launchUpi(upiLink);
+    if (!mounted || !launched) return;
+
+    final utrCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Payment done?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+                'After completing the UPI payment, enter its UTR / transaction reference to record it against this due.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: utrCtrl,
+              decoration: const InputDecoration(
+                labelText: 'UTR / transaction reference',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Not yet'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Record payment'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      utrCtrl.dispose();
+      return;
+    }
+
+    final dueId = parseInt(item['id']);
+    if (dueId <= 0) {
+      utrCtrl.dispose();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid due record. Please refresh and try again.')),
+      );
+      return;
+    }
+
+    try {
+      final res = await ApiService().post(
+        '/maintenance-dues/$dueId/pay',
+        data: {
+          'transaction_ref': utrCtrl.text.trim(),
+          'payment_mode': 'UPI',
+          'amount': parseDouble(item['amount_due']),
+        },
+      );
+      utrCtrl.dispose();
+      if (!mounted) return;
+      if (res['success'] == true) {
+        final receipt = res['receipt_number']?.toString() ?? '';
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch UPI app. Please use NetBanking or QR code.')),
+          SnackBar(
+            content: Text(receipt.isNotEmpty
+                ? 'Payment recorded. Receipt $receipt'
+                : 'Payment recorded successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        ref.invalidate(maintenanceDuesProvider);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['message']?.toString() ??
+                'Could not record the payment. Please try again.'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
+    } catch (e) {
+      utrCtrl.dispose();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not record payment: $e'), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -81,6 +175,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
 
   Widget _buildContent(BuildContext context, Map<String, dynamic> data) {
     final summary = (data['summary'] as Map<String, dynamic>?) ?? {};
+    final hasSummary = data['summary'] is Map;
     final dues = (data['dues'] as List<dynamic>?) ?? [];
     final totalPending = parseDouble(summary['total_pending']);
     final totalPaid = parseDouble(summary['total_paid']);
@@ -111,8 +206,10 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        totalPending > 0 ? 'Due for payment' : 'All dues clear ✨',
-                        style: TextStyle(fontSize: 11, color: totalPending > 0 ? Colors.amber[800] : Colors.green[700]),
+                        !hasSummary
+                            ? 'Summary unavailable'
+                            : (totalPending > 0 ? 'Due for payment' : 'All dues clear'),
+                        style: TextStyle(fontSize: 11, color: !hasSummary ? Colors.grey : (totalPending > 0 ? Colors.amber[800] : Colors.green[700])),
                       ),
                     ],
                   ),
@@ -273,7 +370,7 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                           ),
                           if (!isPaid && upiLink.isNotEmpty)
                             ElevatedButton.icon(
-                              onPressed: () => _launchUpi(upiLink),
+                              onPressed: () => _payDue(item, upiLink),
                               icon: const Icon(Icons.flash_on, size: 16),
                               label: const Text('Pay via UPI'),
                               style: ElevatedButton.styleFrom(

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class MapViewPage extends StatefulWidget {
   const MapViewPage({super.key});
@@ -41,13 +42,13 @@ class _MapViewPageState extends State<MapViewPage> {
           setState(() {
             _colonies = colonies.map((c) {
               final int plots = c['total_plots'] is int
-                  ? c['total_plots'] as int
+                  ? parseInt(c['total_plots'])
                   : int.tryParse('${c['total_plots']}') ?? 0;
               final int available = c['available_plots'] is int
-                  ? c['available_plots'] as int
+                  ? parseInt(c['available_plots'])
                   : int.tryParse('${c['available_plots']}') ?? 0;
               final double price = c['starting_price'] is double
-                  ? c['starting_price'] as double
+                  ? parseDouble(c['starting_price'])
                   : double.tryParse('${c['starting_price']}') ?? 0;
               return {
                 'id': (c['id'] ?? '').toString(),
@@ -177,8 +178,8 @@ class _MapViewPageState extends State<MapViewPage> {
     double minLat = double.infinity, maxLat = double.negativeInfinity;
     double minLng = double.infinity, maxLng = double.negativeInfinity;
     for (final c in colonies) {
-      final lat = c['lat'] as double;
-      final lng = c['lng'] as double;
+      final lat = parseDouble(c['lat']);
+      final lng = parseDouble(c['lng']);
       if (lat < minLat) minLat = lat;
       if (lat > maxLat) maxLat = lat;
       if (lng < minLng) minLng = lng;
@@ -187,8 +188,8 @@ class _MapViewPageState extends State<MapViewPage> {
     final spanLat = (maxLat - minLat).abs() < 0.0001 ? 0.0001 : (maxLat - minLat).abs();
     final spanLng = (maxLng - minLng).abs() < 0.0001 ? 0.0001 : (maxLng - minLng).abs();
     return colonies.map((colony) {
-      final lat = colony['lat'] as double;
-      final lng = colony['lng'] as double;
+      final lat = parseDouble(colony['lat']);
+      final lng = parseDouble(colony['lng']);
       final isSelected = _selectedColonyId == (colony['id'] as String);
       // Longitude -> x (west..east), latitude -> y (north up).
       final x = 16 +

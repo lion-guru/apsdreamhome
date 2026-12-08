@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class ProjectsPage extends ConsumerStatefulWidget {
   const ProjectsPage({super.key});
@@ -295,7 +296,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
     final type = project['type']?.toString() ?? '';
     final priceRange = project['price_range']?.toString() ?? '';
     final status = project['status']?.toString() ?? '';
-    final completion = project['completion'] as int? ?? 0;
+    final completion = project['completion'] == null ? 0 : parseInt(project['completion']);
     final features = project['features'] as List<dynamic>? ?? [];
 
     final iconColors = [

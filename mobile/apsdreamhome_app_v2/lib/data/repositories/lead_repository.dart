@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/database_helper.dart';
 import '../models/lead_model.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// Lead Repository - Handles lead management for associates
 /// Offline-first pattern for telecalling
@@ -391,9 +392,13 @@ class LeadRepository {
             data: lead,
           );
           final serverLead = LeadModel.fromJson(response['data'] as Map<String, dynamic>);
+          final newServerId = int.tryParse(serverLead.id) ?? 0;
+          if (newServerId <= 0) {
+            throw Exception('Server lead id invalid');
+          }
           await _dbHelper.markLeadAsSynced(
             lead['id'].toString(),
-            int.parse(serverLead.id),
+            newServerId,
           );
         } else {
           // Existing lead - update
@@ -401,9 +406,13 @@ class LeadRepository {
             '/leads/${lead['server_id']}',
             data: lead,
           );
+          final existingServerId = parseInt(lead['server_id']);
+          if (existingServerId <= 0) {
+            throw Exception('Server lead id invalid');
+          }
           await _dbHelper.markLeadAsSynced(
             lead['id'].toString(),
-            lead['server_id'] as int,
+            existingServerId,
           );
         }
         successCount++;

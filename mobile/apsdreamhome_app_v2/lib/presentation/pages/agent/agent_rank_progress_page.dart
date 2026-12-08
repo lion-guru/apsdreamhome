@@ -8,6 +8,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Agent Rank Progress Page - Track rank achievement progress
 class AgentRankProgressPage extends ConsumerWidget {
@@ -375,7 +376,7 @@ class AgentRankProgressPage extends ConsumerWidget {
                                   fontSize: 14)),
                           const SizedBox(height: 2),
                           Text(
-                            '\u20B9${_formatCurrency((r['target'] as num).toDouble())}+ GBV',
+                            '\u20B9${_formatCurrency(parseDouble(r['target']))}+ GBV',
                             style: TextStyle(
                                 color: Colors.grey[600], fontSize: 12),
                           ),

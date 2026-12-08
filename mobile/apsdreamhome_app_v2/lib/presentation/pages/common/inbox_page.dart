@@ -5,6 +5,7 @@ import '../../../data/repositories/messages_repository.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/constants/app_constants.dart';
 import 'chat_detail_page.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class InboxPage extends ConsumerStatefulWidget {
   const InboxPage({super.key});
@@ -153,9 +154,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                             const Divider(height: 1, indent: 80),
                         itemBuilder: (context, index) {
                           final conv = _conversations[index];
-                          final unread = conv['unread_count'] is int
-                              ? conv['unread_count'] as int
-                              : 0;
+                          final unread = parseInt(conv['unread_count']);
                           final isRead = unread == 0;
                           final lastMsg = conv['content'] as String? ?? '';
 
@@ -182,14 +181,14 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                                   child: Text(
                                     conv['other_user_name'] as String? ?? 'Unknown',
                                     style: TextStyle(
-                                      fontWeight: (conv['unread_count'] as int? ?? 0) > 0
+                                      fontWeight: (conv['unread_count'] == null ? 0 : parseInt(conv['unread_count'])) > 0
                                           ? FontWeight.bold
                                           : FontWeight.normal,
                                       fontSize: 15,
                                     ),
                                   ),
                                 ),
-                                if ((conv['unread_count'] as int? ?? 0) > 0)
+                                if ((conv['unread_count'] == null ? 0 : parseInt(conv['unread_count'])) > 0)
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 8,
@@ -227,7 +226,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                                 style: TextStyle(
                                   color: Colors.grey[600],
                                   fontSize: 13,
-                                  fontWeight: (conv['unread_count'] as int? ?? 0) > 0
+                                  fontWeight: (conv['unread_count'] == null ? 0 : parseInt(conv['unread_count'])) > 0
                                       ? FontWeight.w500
                                       : FontWeight.normal,
                                 ),
@@ -239,7 +238,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                                     MaterialPageRoute(
                                       builder: (_) => ChatDetailPage(
                                         otherUserId: conv['other_user_id'] is int
-                                            ? conv['other_user_id'] as int
+                                            ? parseInt(conv['other_user_id'])
                                             : int.parse(
                                                 conv['other_user_id'].toString(),
                                               ),

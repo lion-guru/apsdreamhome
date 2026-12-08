@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Campaign Management - Marketing Campaigns, UTM Tracking, ROI
 class CampaignManagementPage extends ConsumerStatefulWidget {
@@ -96,11 +97,11 @@ class _CampaignManagementPageState
     final activeCount = campaigns.where((c) => c['status'] == 'active').length;
     final totalLeads = campaigns.fold<int>(
       0,
-      (sum, c) => sum + ((c['total_leads'] as num?)?.toInt() ?? 0),
+      (sum, c) => sum + (parseInt(c['total_leads'])),
     );
     final totalConversions = campaigns.fold<int>(
       0,
-      (sum, c) => sum + ((c['total_conversions'] as num?)?.toInt() ?? 0),
+      (sum, c) => sum + (parseInt(c['total_conversions'])),
     );
 
     final conversionRate = totalLeads > 0
@@ -308,11 +309,11 @@ class _CampaignManagementPageState
     final name = (campaign['name'] as String?) ?? 'Untitled';
     final campaignType = (campaign['campaign_type'] as String?) ?? 'other';
     final status = (campaign['status'] as String?) ?? 'draft';
-    final leads = (campaign['total_leads'] as num?)?.toInt() ?? 0;
-    final conversions = (campaign['total_conversions'] as num?)?.toInt() ?? 0;
-    final impressions = (campaign['total_impressions'] as num?)?.toInt() ?? 0;
-    final clicks = (campaign['total_clicks'] as num?)?.toInt() ?? 0;
-    final budget = (campaign['budget'] as num?)?.toDouble() ?? 0;
+    final leads = parseInt(campaign['total_leads']);
+    final conversions = parseInt(campaign['total_conversions']);
+    final impressions = parseInt(campaign['total_impressions']);
+    final clicks = parseInt(campaign['total_clicks']);
+    final budget = parseDouble(campaign['budget']);
     final startDate = (campaign['start_date'] as String?) ?? '';
     final endDate = (campaign['end_date'] as String?) ?? '';
 

@@ -30,6 +30,7 @@ class SiteVisitPage extends StatefulWidget {
 class _SiteVisitPageState extends State<SiteVisitPage> {
   Position? _currentPosition;
   bool _trackingActive = false;
+  bool _serverSession = false;
   bool _isLoading = false;
   int? _visitId;
   Timer? _locationTimer;
@@ -112,10 +113,16 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
 
     setState(() {
       _visitId = activeVisitId;
+      _serverSession = activeVisitId != null;
       _currentPosition = position;
       _trackingActive = true;
       _isLoading = false;
-      _statusMessage = '✅ Live tracking active';
+      // Honest labelling: a standalone start without a lead/property
+      // is rejected by the server (400), so GPS may be local-only.
+      // Never claim live server tracking in that case.
+      _statusMessage = _serverSession
+          ? '✅ Live tracking active'
+          : '⚠️ GPS on — visit not registered on server. Open this from a scheduled visit to sync updates.';
     });
 
     // Poll location every 30 seconds
@@ -128,26 +135,31 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
     final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high));
 
+    if (!mounted) return;
     setState(() {
       _currentPosition = position;
-      _locationUpdates++;
     });
 
     if (widget.destLat != null && widget.destLng != null) {
       final dist = Geolocator.distanceBetween(position.latitude, position.longitude,
           widget.destLat!, widget.destLng!);
+      if (!mounted) return;
       setState(() {
         _distanceToSite = dist;
       });
     }
 
-    if (_visitId != null) {
+    if (_visitId != null && _serverSession) {
       try {
-        await ApiService().updateSiteVisitLocation(
+        final res = await ApiService().updateSiteVisitLocation(
           visitId: _visitId!,
           lat: position.latitude,
           lng: position.longitude,
         );
+        // Counter means "updates sent" — only count server-acked ones.
+        if (res['success'] == true && mounted) {
+          setState(() => _locationUpdates++);
+        }
       } catch (e) {
         debugPrint('Failed to send GPS update to server: $e');
       }
@@ -167,7 +179,9 @@ class _SiteVisitPageState extends State<SiteVisitPage> {
 
     setState(() {
       _trackingActive = false;
-      _statusMessage = '🏁 Visit completed';
+      _statusMessage = _serverSession
+          ? '🏁 Visit completed'
+          : '🏁 Visit ended (local only — no server record)';
     });
 
     if (mounted) {

@@ -220,7 +220,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     );
 
     try {
-      await _api.request(method: 'PUT', endpoint: '/user/notifications/$id/read');
+      await _api.post('/user/notifications/$id/read');
     } catch (_) {
       // Revert on failure
       state = state.copyWith(

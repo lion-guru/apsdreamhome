@@ -1,3 +1,4 @@
+import '../../core/utils/parse_helpers.dart';
 /// Plot Model - Individual Plot Management (Self-contained)
 class PlotModel {
   final String id;
@@ -355,10 +356,10 @@ class PlotFilter {
     return PlotFilter(
       colonyId: json['colonyId'] as String?,
       facings: (json['facings'] as List<dynamic>?)?.cast<String>(),
-      minArea: (json['minArea'] as num?)?.toDouble(),
-      maxArea: (json['maxArea'] as num?)?.toDouble(),
-      minPrice: (json['minPrice'] as num?)?.toDouble(),
-      maxPrice: (json['maxPrice'] as num?)?.toDouble(),
+      minArea: (json['minArea'] == null ? null : parseDouble(json['minArea'])),
+      maxArea: (json['maxArea'] == null ? null : parseDouble(json['maxArea'])),
+      minPrice: (json['minPrice'] == null ? null : parseDouble(json['minPrice'])),
+      maxPrice: (json['maxPrice'] == null ? null : parseDouble(json['maxPrice'])),
       cornerOnly: json['cornerOnly'] as bool?,
       parkFacingOnly: json['parkFacingOnly'] as bool?,
       status: json['status'] as String?,

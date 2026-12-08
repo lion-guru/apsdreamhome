@@ -21,10 +21,10 @@ void main() {
       expect(find.text('Book Free Site Visit'), findsOneWidget);
       expect(find.text('1. Select Township / Colony'), findsOneWidget);
       expect(find.text('2. Preferred Date & Time Slot'), findsOneWidget);
-      expect(find.text('3. AC Vehicle Pickup Options'), findsOneWidget);
+      expect(find.text('3. Pickup Assistance'), findsOneWidget);
 
-      // Verify complimentary car pickup banner
-      expect(find.text('Complimentary AC Car Pickup'), findsOneWidget);
+      // Verify honest guided-visit banner (no car-pickup promise)
+      expect(find.text('Free Guided Site Visit'), findsOneWidget);
 
       // Verify submit button
       expect(find.text('Confirm Free Site Visit'), findsOneWidget);

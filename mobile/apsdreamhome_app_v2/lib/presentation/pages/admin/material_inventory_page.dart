@@ -4,6 +4,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 final _materialsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
@@ -47,7 +48,7 @@ class MaterialInventoryPage extends ConsumerWidget {
   Widget _matCard(Map<String, dynamic> m) {
     final name = m['material_name']?.toString() ?? m['name']?.toString() ?? '';
     final cat = m['material_category']?.toString() ?? '';
-    final stock = (m['current_stock'] as num?)?.toDouble() ?? 0;
+    final stock = parseDouble(m['current_stock']);
     final status = m['status']?.toString() ?? 'in_stock';
     final unit = m['unit']?.toString() ?? 'qty';
     final color = status == 'in_stock' ? Colors.green : (status == 'low_stock' ? Colors.orange : Colors.red);
@@ -65,7 +66,7 @@ class MaterialInventoryPage extends ConsumerWidget {
   Widget _logCard(Map<String, dynamic> l) {
     final mat = l['material_name']?.toString() ?? '';
     final colony = l['colony_name']?.toString() ?? '—';
-    final qty = (l['quantity'] as num?)?.toDouble() ?? 0;
+    final qty = parseDouble(l['quantity']);
     final date = l['usage_date']?.toString() ?? '';
     return Padding(padding: const EdgeInsets.only(bottom: 8), child: GlassCard(opacity: 0.04, blur: 4, padding: const EdgeInsets.all(12), child: Row(children: [
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

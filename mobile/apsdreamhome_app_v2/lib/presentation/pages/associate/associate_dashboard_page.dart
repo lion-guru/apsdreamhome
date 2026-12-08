@@ -9,6 +9,7 @@ import '../../../data/services/auth_service.dart';
 import '../../../data/repositories/mlm_repository.dart';
 import '../../../data/models/user_model.dart';
 import '../../widgets/app_widgets.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class AssociateDashboardPage extends ConsumerWidget {
   const AssociateDashboardPage({super.key});
@@ -417,7 +418,7 @@ class AssociateDashboardPage extends ConsumerWidget {
               const Spacer(),
               if (isAmount)
                 AppWidgets.priceTag(
-                  amount: stat['amount'] as double,
+                  amount: parseDouble(stat['amount']),
                   prefix: '₹',
                   style: TextStyle(
                     fontSize: 20,
@@ -675,7 +676,7 @@ class AssociateDashboardPage extends ConsumerWidget {
         double.tryParse('${rankData['sales_remaining'] ?? ''}') ?? 0.0;
     final commissionRemaining =
         double.tryParse('${rankData['commission_remaining'] ?? ''}') ?? 0.0;
-    final directsRemaining = (rankData['directs_remaining'] as int?) ?? 0;
+    final directsRemaining = parseInt(rankData['directs_remaining']);
 
     if (nextRank == null || overallProgress >= 100) {
       return AppWidgets.customCard(

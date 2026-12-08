@@ -176,6 +176,7 @@ import '../../presentation/pages/agent/agent_analytics_page.dart';
 import '../../presentation/pages/agent/agent_bookings_page.dart';
 import '../../presentation/pages/agent/agent_documents_page.dart';
 import '../../presentation/pages/agent/agent_follow_ups_page.dart';
+import '../../presentation/pages/agent/agent_lead_detail_page.dart';
 import '../../presentation/pages/agent/agent_properties_page.dart';
 import '../../presentation/pages/agent/agent_site_visits_page.dart';
 import '../../presentation/pages/agent/agent_my_team_page.dart';
@@ -1786,6 +1787,14 @@ isDisclaimer ||
       GoRoute(
         path: '/agent/leads/create',
         builder: (context, state) => const LeadCreatePage(),
+      ),
+      // Agent lead detail (follow-ups "View Lead" lands here; the
+      // route did not exist before and the tap dead-ended).
+      GoRoute(
+        path: '/agent/leads/:id',
+        builder: (context, state) => AgentLeadDetailPage(
+          leadId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
       ),
       GoRoute(
         path: '/leads/add',

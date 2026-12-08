@@ -35,9 +35,11 @@ void main() {
     // The splash screen brand must be on screen.
     expect(find.text('APS Dream Home'), findsOneWidget);
 
-    // Let the splash auto-navigation timer (3s) fire so the test ends with no
-    // pending timers — the framework fails the test while any timer is alive.
-    await tester.pump(const Duration(seconds: 3));
+    // Let the splash minimum-display navigation (6s Future.delayed,
+    // uncancellable) fire so the test ends with no pending timers -
+    // the framework fails the test while any timer is alive. The 10s
+    // escape timer is cancelled by dispose at teardown.
+    await tester.pump(const Duration(seconds: 7));
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(tester.takeException(), isNull);

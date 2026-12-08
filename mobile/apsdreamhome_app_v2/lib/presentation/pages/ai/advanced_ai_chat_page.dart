@@ -6,6 +6,7 @@ import '../../../data/repositories/lead_repository.dart';
 import '../../../core/services/ai_employee_agent.dart';
 import '../../../presentation/providers/ai_provider.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Advanced AI Chat Page
 /// Features: Multi-role AI, Employee Mode, Decision Making
@@ -220,7 +221,7 @@ class _AdvancedAIChatPageState extends ConsumerState<AdvancedAIChatPage> {
             style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
           const Spacer(),
-          if (((stats['employee_tasks_completed'] as int?) ?? 0) > 0)
+          if ((parseInt(stats['employee_tasks_completed'])) > 0)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(

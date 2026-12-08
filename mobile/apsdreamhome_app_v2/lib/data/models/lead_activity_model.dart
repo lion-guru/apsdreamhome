@@ -1,3 +1,4 @@
+import '../../core/utils/parse_helpers.dart';
 /// Lead Activity Model for tracking lead interactions
 class LeadActivity {
   final String id;
@@ -101,13 +102,13 @@ class LeadStatistics {
 
   factory LeadStatistics.fromJson(Map<String, dynamic> json) {
     return LeadStatistics(
-      totalLeads: json['totalLeads'] as int,
-      newLeads: json['newLeads'] as int,
-      contactedLeads: json['contactedLeads'] as int,
-      qualifiedLeads: json['qualifiedLeads'] as int,
-      convertedLeads: json['convertedLeads'] as int,
-      lostLeads: json['lostLeads'] as int,
-      conversionRate: (json['conversionRate'] as num?)?.toDouble(),
+      totalLeads: parseInt(json['totalLeads']),
+      newLeads: parseInt(json['newLeads']),
+      contactedLeads: parseInt(json['contactedLeads']),
+      qualifiedLeads: parseInt(json['qualifiedLeads']),
+      convertedLeads: parseInt(json['convertedLeads']),
+      lostLeads: parseInt(json['lostLeads']),
+      conversionRate: (json['conversionRate'] == null ? null : parseDouble(json['conversionRate'])),
       interestedLeads: json['interestedLeads'] as int?,
       visitedLeads: json['visitedLeads'] as int?,
       bySource:
@@ -115,7 +116,7 @@ class LeadStatistics {
       byStatus:
           (json['byStatus'] as Map<String, dynamic>?)?.cast<String, int>(),
       byMonth: (json['byMonth'] as Map<String, dynamic>?)?.cast<String, int>(),
-      averageResponseTime: (json['averageResponseTime'] as num?)?.toDouble(),
+      averageResponseTime: (json['averageResponseTime'] == null ? null : parseDouble(json['averageResponseTime'])),
       followUpsDueToday: json['followUpsDueToday'] as int?,
       followUpsOverdue: json['followUpsOverdue'] as int?,
     );

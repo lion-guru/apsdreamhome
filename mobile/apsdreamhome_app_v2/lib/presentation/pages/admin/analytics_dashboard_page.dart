@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Analytics Dashboard Page
 /// Real-time stats and insights for admin
@@ -135,13 +136,13 @@ class _AnalyticsDashboardPageState
   }
 
   Widget _buildStatsGrid(Map<String, dynamic> stats) {
-    final totalLeads = (stats['total_leads'] as num?)?.toInt() ?? 0;
-    final hotLeads = (stats['hot_leads'] as num?)?.toInt() ?? 0;
-    final bookingsToday = (stats['bookings_today'] as num?)?.toInt() ?? 0;
-    final totalRevenue = (stats['total_revenue'] as num?)?.toDouble() ?? 0;
+    final totalLeads = parseInt(stats['total_leads']);
+    final hotLeads = parseInt(stats['hot_leads']);
+    final bookingsToday = parseInt(stats['bookings_today']);
+    final totalRevenue = parseDouble(stats['total_revenue']);
     final pendingCommissions =
-        (stats['pending_commissions'] as num?)?.toInt() ?? 0;
-    final totalUsers = (stats['total_users'] as num?)?.toInt() ?? 0;
+        parseInt(stats['pending_commissions']);
+    final totalUsers = parseInt(stats['total_users']);
 
     return GridView.count(
       shrinkWrap: true,

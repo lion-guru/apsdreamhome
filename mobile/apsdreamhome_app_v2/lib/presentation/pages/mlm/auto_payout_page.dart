@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 
 final pendingPayoutsProvider = FutureProvider.autoDispose<List<dynamic>>((ref) async {
@@ -156,7 +157,7 @@ class _AutoPayoutPageState extends ConsumerState<AutoPayoutPage> {
 
   Widget _buildAgentPayoutCard(Map<String, dynamic> payout) {
     final amount = payout['total_pending'] is num 
-        ? (payout['total_pending'] as num).toDouble() 
+        ? parseDouble(payout['total_pending']) 
         : double.tryParse(payout['total_pending'].toString()) ?? 0.0;
     final name = (payout['name'] as String?) ?? 'Unknown';
     final email = (payout['email'] as String?) ?? '';

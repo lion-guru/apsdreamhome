@@ -3,14 +3,28 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../core/services/deep_link_service.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// Maps a scanned APS link to an in-app route, or null when the
 /// value should be shown to the user instead of auto-navigated.
 /// Top-level (not widget state) so the mapping is unit-testable.
 String? qrRouteForValue(String raw) {
-  var path = raw;
+  // Referral links are handled by a dedicated dialog (code + copy),
+  // never auto-navigated — check before the generic parser maps
+  // /register to the plain registration page.
+  if (qrReferralCode(raw) != null) return null;
+  // Prefer the canonical deep-link parser (host allowlist + strict
+  // ids + the full public-path map); fall back to the legacy regex
+  // forms only for the app scheme / bare paths so an https link from
+  // an untrusted host can never auto-navigate into the app.
+  final parsed = DeepLinkService.parseRoute(raw);
+  if (parsed != null) return parsed;
   final uri = Uri.tryParse(raw);
+  if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+    return null;
+  }
+  var path = raw;
   if (uri != null && uri.scheme.isNotEmpty) {
     // Custom-scheme links (apsdreamhome://colony-detail/3) put the
     // section in the host; fold host+path so one regex set covers

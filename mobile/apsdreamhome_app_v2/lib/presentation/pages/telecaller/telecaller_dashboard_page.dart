@@ -855,29 +855,51 @@ class _TelecallerDashboardPageState
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () async {
+                          // Honest outcome: only show success when the
+                          // server actually confirmed. (Previously the
+                          // endpoint 404'd, the error was swallowed, and
+                          // a green "request sent" was shown anyway.)
                           try {
                             final api = ApiService();
-                            await api.post(
+                            final res = await api.post(
                               '${AppConstants.crmPrefix}/leads/${lead['id']}/transfer',
                               data: {
                                 'lead_id': lead['id'],
                                 'reason': 'manager_review',
                               },
                             );
+                            if (!context.mounted) return;
+                            if (res['success'] == true) {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Lead transfer request sent to manager',
+                                  ),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                              ref.invalidate(telecallerDashboardProvider);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    res['message']?.toString() ??
+                                        'Transfer failed. Please try again.',
+                                  ),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
                           } catch (e) {
-                            // Continue
-                          }
-                          if (!context.mounted) return;
-                          Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Lead transfer request sent to manager',
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Transfer failed: $e'),
+                                backgroundColor: Colors.red,
                               ),
-                              backgroundColor: Colors.green,
-                            ),
-                          );
-                          ref.invalidate(telecallerDashboardProvider);
+                            );
+                          }
                         },
                         icon: const Icon(Icons.transfer_within_a_station),
                         label: const Text('Transfer'),

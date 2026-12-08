@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/database_helper.dart';
 import '../models/booking_model.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// Booking Repository - Handles property bookings
 /// Offline-first: Creates locally, syncs when online
@@ -269,9 +270,13 @@ class BookingRepository {
             data: booking,
           );
           final serverBooking = response['data'] as Map<String, dynamic>;
+          final newServerId = parseInt(serverBooking['id']);
+          if (newServerId <= 0) {
+            throw Exception('Server booking id invalid');
+          }
           await _dbHelper.markBookingAsSynced(
             booking['id'].toString(),
-            serverBooking['id'] as int,
+            newServerId,
           );
         } else {
           // Existing booking - update
@@ -279,9 +284,13 @@ class BookingRepository {
             '/bookings/$serverId',
             data: booking,
           );
+          final existingServerId = parseInt(serverId);
+          if (existingServerId <= 0) {
+            throw Exception('Server booking id invalid');
+          }
           await _dbHelper.markBookingAsSynced(
             booking['id'].toString(),
-            serverId as int,
+            existingServerId,
           );
         }
         successCount++;

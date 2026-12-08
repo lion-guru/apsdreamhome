@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class SiteVisitSchedulerPage extends ConsumerStatefulWidget {
   const SiteVisitSchedulerPage({super.key});
@@ -686,7 +687,7 @@ class _SiteVisitSchedulerPageState
                     final bool isSelected =
                         _selectedTimeSlot == slot['time_slot'];
                     final int remaining = (slot['remaining'] is int)
-                        ? slot['remaining'] as int
+                        ? parseInt(slot['remaining'])
                         : int.tryParse('${slot['remaining']}') ?? 0;
                     return ChoiceChip(
                       label: Column(

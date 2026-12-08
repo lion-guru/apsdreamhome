@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -51,7 +52,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _buildAppBar(context)),
-          SliverToBoxAdapter(child: _buildFilterChips(context)),
+          SliverToBoxAdapter(child: _buildFilterChips(context, ref)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
               title: 'Site Visits',
@@ -62,10 +63,11 @@ class AgentSiteVisitsPage extends ConsumerWidget {
           SliverToBoxAdapter(
             child: visitsAsync.when(
               data: (visits) {
-                if (visits.isEmpty) {
+                final filtered = _filterVisits(visits, ref.watch(_agentSiteVisitFilterProvider));
+                if (filtered.isEmpty) {
                   return _buildEmptyState(context);
                 }
-                return _buildVisitsList(context, ref, userId, visits);
+                return _buildVisitsList(context, ref, userId, filtered);
               },
               loading: () => const Center(
                 child: Padding(
@@ -139,8 +141,31 @@ class AgentSiteVisitsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildFilterChips(BuildContext context) {
+  List<dynamic> _filterVisits(List<dynamic> visits, int filterIndex) {
+    if (filterIndex == 0) return visits;
+    final now = DateTime.now();
+    bool isUpcoming(dynamic v) {
+      final m = v as Map;
+      final at = DateTime.tryParse('${m['scheduled_at'] ?? ''}');
+      final st = '${m['status'] ?? ''}'.toLowerCase();
+      if (st == 'completed' || st == 'cancelled') return false;
+      return at != null ? at.isAfter(now) : true;
+    }
+
+    return visits.where((v) {
+      final st = '${(v as Map)['status'] ?? ''}'.toLowerCase();
+      return switch (filterIndex) {
+        1 => isUpcoming(v),
+        2 => st == 'completed',
+        3 => st == 'cancelled',
+        _ => true,
+      };
+    }).toList();
+  }
+
+  Widget _buildFilterChips(BuildContext context, WidgetRef ref) {
     final filters = ['All', 'Upcoming', 'Completed', 'Cancelled'];
+    final selected = ref.watch(_agentSiteVisitFilterProvider);
     return Container(
       height: 50,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -149,15 +174,18 @@ class AgentSiteVisitsPage extends ConsumerWidget {
         itemCount: filters.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
+          final isSelected = index == selected;
           return FilterChip(
             label: Text(filters[index]),
-            selected: index == 0,
-            onSelected: (_) {},
+            selected: isSelected,
+            onSelected: (_) {
+              ref.read(_agentSiteVisitFilterProvider.notifier).state = index;
+            },
             selectedColor: AppTheme.primaryColor.withValues(alpha: 0.2),
             checkmarkColor: AppTheme.primaryColor,
             labelStyle: TextStyle(
-              color: index == 0 ? AppTheme.primaryColor : Colors.grey[700],
-              fontWeight: index == 0 ? FontWeight.w600 : FontWeight.w500,
+              color: isSelected ? AppTheme.primaryColor : Colors.grey[700],
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             ),
           );
         },
@@ -492,19 +520,21 @@ class AgentSiteVisitsPage extends ConsumerWidget {
 }
 
 // Provider
+final _agentSiteVisitFilterProvider = StateProvider<int>((ref) => 0);
+
 final _agentSiteVisitsProvider =
     FutureProvider.family<List<dynamic>, int>((ref, userId) async {
-  try {
-    final api = ApiService();
-    AppConstants.initBaseUrl();
-    final response =
-        await api.get('${AppConstants.apiVersion}/agent/site-visits');
-    if (response['success'] == true && response['data'] != null) {
-      final data = response['data'];
-      final visits = (data is List ? data : data['visits'] ?? []) as List;
-      return List<Map<String, dynamic>>.from(visits);
-    }
-  } catch (_) {}
-  // Honest empty state (no fake data)
-  return [];
+  final api = ApiService();
+  AppConstants.initBaseUrl();
+  final response =
+      await api.get('${AppConstants.apiVersion}/agent/site-visits');
+  if (response['success'] == true && response['data'] != null) {
+    final data = response['data'];
+    final visits = (data is List ? data : data['visits'] ?? []) as List;
+    return List<Map<String, dynamic>>.from(visits);
+  }
+  // Surface failures to the error widget instead of masquerading as
+  // an empty schedule (previous catch-all returned []).
+  throw Exception(
+      response['message']?.toString() ?? 'Failed to load site visits');
 });

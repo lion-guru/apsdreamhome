@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import '../../core/utils/parse_helpers.dart';
 
 part 'user_model.g.dart';
 
@@ -38,7 +39,7 @@ class User {
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson({
         ...json,
         'userId': json['userId']?.toString(),
-        'target': (json['target'] as num? ?? 0).toDouble(),
+        'target': parseDouble(json['target']),
         'rank': json['rank']?.toString() ?? '',
         'name': json['name']?.toString() ?? '',
         'email': json['email']?.toString() ?? '',

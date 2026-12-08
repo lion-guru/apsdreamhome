@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class BookSiteVisitPage extends StatefulWidget {
   final int? initialColonyId;
@@ -233,7 +234,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                   value: _selectedColonyId,
                   items: _colonies.map((c) {
                     return DropdownMenuItem<int>(
-                      value: c['id'] as int,
+                      value: parseInt(c['id']),
                       child: Text(c['name'] as String, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF0B194C))),
                     );
                   }).toList(),

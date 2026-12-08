@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// AI Data Extractor
 /// Allows users to query any data using natural language
@@ -211,7 +212,7 @@ class _AIDataExtractorState extends ConsumerState<AIDataExtractor> {
       documents = [];
     }
 
-    final limit = query['limit'] as int;
+    final limit = parseInt(query['limit']);
     documents = documents.take(limit).toList();
 
     // Client-side sort (backend doesn't support dynamic sort params)
@@ -244,7 +245,7 @@ class _AIDataExtractorState extends ConsumerState<AIDataExtractor> {
   /// Generate natural language explanation
   String _generateExplanation(String query, Map<String, dynamic> data,
       Map<String, dynamic> parsedQuery) {
-    final count = data['count'] as int;
+    final count = parseInt(data['count']);
     final collection = data['collection'] as String;
 
     if (count == 0) {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Property Valuation AI Page
 /// AI-powered property price estimation
@@ -535,14 +536,13 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
   Widget _buildResultCard() {
     final result = _valuationResult!;
     final isTrendUp = result['marketTrend'] == 'upward';
-    final double confidence = (result['confidence'] as num).toDouble();
-    final double estimatedPrice = (result['estimatedPrice'] as num).toDouble();
-    final double minPrice = (result['minPrice'] as num).toDouble();
-    final double maxPrice = (result['maxPrice'] as num).toDouble();
-    final double pricePerSqft = (result['pricePerSqft'] as num).toDouble();
-    final double area = (result['area'] as num).toDouble();
-    final double trendPercentage = (result['trendPercentage'] as num)
-        .toDouble();
+    final double confidence = parseDouble(result['confidence']);
+    final double estimatedPrice = parseDouble(result['estimatedPrice']);
+    final double minPrice = parseDouble(result['minPrice']);
+    final double maxPrice = parseDouble(result['maxPrice']);
+    final double pricePerSqft = parseDouble(result['pricePerSqft']);
+    final double area = parseDouble(result['area']);
+    final double trendPercentage = parseDouble(result['trendPercentage']);
 
     return Card(
       elevation: 4,
@@ -734,8 +734,8 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             ),
             const SizedBox(height: 16),
             ..._recentSales.map((sale) {
-              final double price = (sale['price'] as num).toDouble();
-              final double area = (sale['area'] as num).toDouble();
+              final double price = parseDouble(sale['price']);
+              final double area = parseDouble(sale['area']);
               final pricePerSqft = price / area;
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),

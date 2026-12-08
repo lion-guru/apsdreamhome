@@ -4,6 +4,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 final _coloniesProgressProvider = FutureProvider<List<dynamic>>((ref) async {
   final api = ApiService();
@@ -33,9 +34,9 @@ class ColonyProgressPage extends ConsumerWidget {
   Widget _card(BuildContext context, Map<String, dynamic> col) {
     final id = col['id']?.toString() ?? '';
     final name = col['name']?.toString() ?? 'Colony $id';
-    final avg = (col['avg_progress'] as num?)?.toDouble() ?? 0;
-    final total = (col['total_milestones'] as num?)?.toInt() ?? 0;
-    final done = (col['completed_milestones'] as num?)?.toInt() ?? 0;
+    final avg = parseDouble(col['avg_progress']);
+    final total = parseInt(col['total_milestones']);
+    final done = parseInt(col['completed_milestones']);
     final status = col['colony_status']?.toString() ?? '';
     return GlassCard(opacity: 0.08, blur: 8, padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
@@ -80,7 +81,7 @@ class _MilestonesSheet extends ConsumerWidget {
         if (items.isEmpty) return Center(child: Text('No milestones for $colonyName'));
         return ListView.separated(controller: ctrl, padding: const EdgeInsets.all(16), itemCount: items.length, separatorBuilder: (_, _) => const SizedBox(height: 10), itemBuilder: (c, i) {
           final m = items[i] as Map<String, dynamic>;
-          final pct = (m['progress_pct'] as num?)?.toDouble() ?? 0;
+          final pct = parseDouble(m['progress_pct']);
           final cat = m['category']?.toString() ?? '';
           final st = m['status']?.toString() ?? '';
           final photo = m['site_photo_url']?.toString() ?? m['site_photo_path']?.toString() ?? '';

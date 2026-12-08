@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class TestimonialsPage extends ConsumerStatefulWidget {
   const TestimonialsPage({super.key});
@@ -217,7 +218,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
     final total = _testimonials.length;
     final avgRating = total > 0
         ? _testimonials.fold<double>(
-                0, (sum, t) => sum + (t['rating'] as num).toDouble()) /
+                0, (sum, t) => sum + parseDouble(t['rating'])) /
             total
         : 0.0;
 
@@ -297,7 +298,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
     final name = testimonial['name']?.toString() ?? 'Anonymous';
     final location = testimonial['location']?.toString() ?? '';
     final text = testimonial['text']?.toString() ?? '';
-    final rating = (testimonial['rating'] as num?)?.toInt() ?? 5;
+    final rating = parseInt(testimonial['rating']);
     final date = testimonial['date']?.toString() ?? '';
 
     return Card(

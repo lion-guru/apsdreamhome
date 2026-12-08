@@ -58,9 +58,11 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
         _isLoading = false;
         if (found == null) {
           _error = 'Plan not found';
-        } else {
+        } else if (found['min_amount'] != null) {
           final minAmt = parseDouble(found['min_amount']);
-          _amountCtrl.text = minAmt.toStringAsFixed(0);
+          if (minAmt > 0) {
+            _amountCtrl.text = minAmt.toStringAsFixed(0);
+          }
         }
       });
     } catch (e) {
@@ -81,7 +83,7 @@ class _InvestmentFormPageState extends State<InvestmentFormPage> {
       return;
     }
     final minAmt = parseDouble(_plan?['min_amount']);
-    if (amount < minAmt) {
+    if (_plan?['min_amount'] != null && amount < minAmt) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(

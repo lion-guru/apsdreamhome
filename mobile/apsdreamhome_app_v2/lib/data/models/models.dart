@@ -1,3 +1,4 @@
+import '../../core/utils/parse_helpers.dart';
 // Sync queue model
 class SyncQueueItem {
   final String id;
@@ -30,7 +31,7 @@ class SyncQueueItem {
       action: json['action'] as String,
       data: json['data'] as Map<String, dynamic>,
       status: json['status'] as String,
-      retryCount: json['retry_count'] as int,
+      retryCount: parseInt(json['retry_count']),
       createdAt: json['created_at'] as String,
       updatedAt: json['updated_at'] as String,
     );
@@ -137,10 +138,10 @@ class PaginatedResponse<T> {
       data: (json['data'] as List<dynamic>)
           .map((item) => fromJsonT(item))
           .toList(),
-      currentPage: json['current_page'] as int? ?? 1,
-      totalPages: json['total_pages'] as int? ?? 1,
-      totalItems: json['total_items'] as int? ?? 0,
-      itemsPerPage: json['items_per_page'] as int? ?? 10,
+      currentPage: json['current_page'] == null ? 1 : parseInt(json['current_page']),
+      totalPages: json['total_pages'] == null ? 1 : parseInt(json['total_pages']),
+      totalItems: json['total_items'] == null ? 0 : parseInt(json['total_items']),
+      itemsPerPage: json['items_per_page'] == null ? 10 : parseInt(json['items_per_page']),
     );
   }
 }

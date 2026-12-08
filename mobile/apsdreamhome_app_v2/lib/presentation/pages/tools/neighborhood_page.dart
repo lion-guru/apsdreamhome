@@ -153,7 +153,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
       // Try colony-based endpoint first
       if (widget.colonyId != null && widget.colonyId!.isNotEmpty) {
         final url =
-            '${AppConstants.baseUrl}/api/landmarks/colony/${widget.colonyId}';
+            '${AppConstants.baseUrl}/api/v2/mobile/landmarks/colony/${widget.colonyId}';
         final response = await http.get(Uri.parse(url));
 
         if (response.statusCode == 200) {
@@ -168,7 +168,7 @@ class _NeighborhoodPageState extends State<NeighborhoodPage> {
       }
 
       // Fallback: fetch all landmarks
-      final url = '${AppConstants.baseUrl}/api/landmarks/list?limit=30';
+      final url = '${AppConstants.baseUrl}/api/v2/mobile/landmarks/list?limit=30';
       final response = await http.get(Uri.parse(url));
 
       if (response.statusCode == 200) {

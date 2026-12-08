@@ -120,13 +120,18 @@ class DeepLinkService {
       if (segs.length == 1 && publicSingles.contains(segs[0])) {
         return '/${segs[0]}';
       }
-      if (segs.length >= 2 && (segs[0] == 'colony-detail' || segs[0] == 'colony')) {
+      if (segs.length >= 2 &&
+          (segs[0] == 'colony-detail' || segs[0] == 'colony' || segs[0] == 'colonies')) {
         final id = strictId(segs[1]);
         return id == null ? null : '/colony-detail/$id';
       }
       if (segs.length >= 2 && segs[0] == 'booking') {
         final id = strictId(segs[1]);
         return id == null ? null : '/booking/$id';
+      }
+      if (segs.length >= 2 && segs[0] == 'property-detail') {
+        final id = strictId(segs[1]);
+        return id == null ? null : '/property-detail/$id';
       }
       return null;
     }

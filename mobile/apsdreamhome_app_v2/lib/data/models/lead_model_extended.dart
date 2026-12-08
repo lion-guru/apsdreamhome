@@ -1,3 +1,4 @@
+import '../../core/utils/parse_helpers.dart';
 /// Extended Lead Model with additional fields for AI processing
 /// This extends the base Lead class with fields needed for lead management
 class LeadModel {
@@ -65,8 +66,8 @@ class LeadModel {
       address: json['address'] as String?,
       source: json['source'] as String?,
       priority: json['priority'] as String?,
-      budgetMin: (json['budgetMin'] as num?)?.toDouble(),
-      budgetMax: (json['budgetMax'] as num?)?.toDouble(),
+      budgetMin: (json['budgetMin'] == null ? null : parseDouble(json['budgetMin'])),
+      budgetMax: (json['budgetMax'] == null ? null : parseDouble(json['budgetMax'])),
       interestedIn: json['interestedIn'] as String?,
       preferredLocation: json['preferredLocation'] as String?,
       followUpNotes: json['followUpNotes'] as String?,
@@ -77,8 +78,8 @@ class LeadModel {
       voiceNoteUrl: json['voiceNoteUrl'] as String?,
       voiceTranscript: json['voiceTranscript'] as String?,
       isOfflineCreated: json['isOfflineCreated'] as bool?,
-      aiScore: (json['aiScore'] as num?)?.toDouble(),
-      dealProbability: (json['dealProbability'] as num?)?.toDouble(),
+      aiScore: (json['aiScore'] == null ? null : parseDouble(json['aiScore'])),
+      dealProbability: (json['dealProbability'] == null ? null : parseDouble(json['dealProbability'])),
       dealProbabilityFactors: json['dealProbabilityFactors'] as Map<String, dynamic>?,
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)

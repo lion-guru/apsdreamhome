@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/parse_helpers.dart';
 
 class CRMLead {
   final int id;
@@ -64,14 +65,20 @@ class CRMLead {
       source: json['source']?.toString(),
       priority: json['priority']?.toString(),
       leadCategory: json['lead_category']?.toString(),
-      leadScore: parseInt(json['lead_score']),
+      leadScore: json['lead_score'] == null
+          ? null
+          : CRMLead.parseInt(json['lead_score']),
       conversionProbability: parseDouble(json['conversion_probability']),
       propertyInterest: json['property_interest']?.toString(),
       budgetRange: json['budget_range']?.toString(),
       locationPreference: json['location_preference']?.toString(),
-      assignedTo: parseInt(json['assigned_to']),
+      assignedTo: json['assigned_to'] == null
+          ? null
+          : CRMLead.parseInt(json['assigned_to']),
       assignedToName: json['assigned_to_name']?.toString(),
-      createdBy: parseInt(json['created_by']),
+      createdBy: json['created_by'] == null
+          ? null
+          : CRMLead.parseInt(json['created_by']),
       isConverted: json['is_converted'] == true || json['is_converted'] == 1,
       leadType: json['lead_type']?.toString(),
       totalPurchaseValue: parseDouble(json['total_purchase_value']),
@@ -174,7 +181,7 @@ class CRMInteraction {
       direction: json['direction']?.toString(),
       subject: json['subject']?.toString(),
       body: json['body']?.toString(),
-      durationSeconds: json['duration_seconds'] is int ? json['duration_seconds'] as int : null,
+      durationSeconds: json['duration_seconds'] is int ? parseInt(json['duration_seconds']) : null,
       outcome: json['outcome']?.toString(),
       createdAt: CRMLead.parseDate(json['created_at']) ?? DateTime.now(),
     );
@@ -214,7 +221,7 @@ class CRMPipelineStage {
       status: json['status']?.toString() ?? '',
       label: json['label']?.toString() ?? '',
       count: CRMLead.parseInt(json['count']),
-      totalValue: json['total_value'] is num ? (json['total_value'] as num).toDouble() : double.tryParse(json['total_value']?.toString() ?? '') ?? 0,
+      totalValue: json['total_value'] is num ? parseDouble(json['total_value']) : double.tryParse(json['total_value']?.toString() ?? '') ?? 0,
       sortOrder: CRMLead.parseInt(json['sort_order']),
     );
   }
@@ -337,8 +344,8 @@ class CRMDashboardStats {
       lostLeads: CRMLead.parseInt(json['lost_leads']),
       pendingTasks: CRMLead.parseInt(json['pending_tasks']),
       overdueTasks: CRMLead.parseInt(json['overdue_tasks']),
-      conversionRate: json['conversion_rate'] is num ? (json['conversion_rate'] as num).toDouble() : double.tryParse(json['conversion_rate']?.toString() ?? '') ?? 0,
-      totalValue: json['total_value'] is num ? (json['total_value'] as num).toDouble() : double.tryParse(json['total_value']?.toString() ?? '') ?? 0,
+      conversionRate: json['conversion_rate'] is num ? parseDouble(json['conversion_rate']) : double.tryParse(json['conversion_rate']?.toString() ?? '') ?? 0,
+      totalValue: json['total_value'] is num ? parseDouble(json['total_value']) : double.tryParse(json['total_value']?.toString() ?? '') ?? 0,
       bySource: _parseCountMap(json['by_source']),
       byPriority: _parseCountMap(json['by_priority']),
     );

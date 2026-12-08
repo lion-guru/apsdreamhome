@@ -6,6 +6,7 @@ import '../../widgets/payout_request_dialog.dart';
 
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class PayoutPage extends ConsumerStatefulWidget {
   const PayoutPage({super.key});
@@ -125,7 +126,7 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
               await showDialog<void>(
                 context: context,
                 builder: (_) => PayoutRequestDialog(
-                  maxAmount: (_summary['pending'] as num?)?.toDouble() ?? 0,
+                  maxAmount: parseDouble(_summary['pending']),
                 ),
               );
               _loadAll();

@@ -661,7 +661,7 @@ class ApiService {
 
   /// Download URL for the legal kit ZIP (Bearer header required).
   String legalKitDownloadUrl(int bookingId, {String type = 'auto'}) {
-    return '${AppConstants.baseUrl}${AppConstants.apiVersion}${AppConstants.legalKitEndpoint}$bookingId?type=$type';
+    return '${AppConstants.baseUrl}${AppConstants.legalKitEndpoint}$bookingId?type=$type';
   }
 
   // Commission Recalculation (staff)

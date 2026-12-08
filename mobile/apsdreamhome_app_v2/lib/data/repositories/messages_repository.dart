@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/services/database_helper.dart';
 import '../../core/services/api_service.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/parse_helpers.dart';
 
 /// Messages Repository - Handles local-first messaging with server sync
 class MessagesRepository {
@@ -52,9 +53,11 @@ class MessagesRepository {
         data: {'receiver_id': receiverId, 'message': content},
       );
       
-      if (res['success'] == true && res['message_id'] != null) {
-        // Mark local message as synced
-        await _dbHelper.markMessageSynced(localId, (res['message_id'] as num).toInt());
+      final parsedMessageId = parseInt(res['message_id']);
+      if (res['success'] == true && parsedMessageId > 0) {
+        // Mark local message as synced (only with a real server id —
+        // an unparseable id must stay pending for retry, not sync as 0)
+        await _dbHelper.markMessageSynced(localId, parsedMessageId);
         
         return {
           'success': true,
@@ -104,8 +107,9 @@ class MessagesRepository {
             },
           );
           
-          if (res['success'] == true && res['message_id'] != null) {
-            await _dbHelper.markMessageSynced(msg['local_id'] as String, (res['message_id'] as num).toInt());
+          final parsedMessageId = parseInt(res['message_id']);
+          if (res['success'] == true && parsedMessageId > 0) {
+            await _dbHelper.markMessageSynced(msg['local_id'] as String, parsedMessageId);
           }
         } catch (e) {
           debugPrint('Failed to sync message ${msg['local_id']}: $e');

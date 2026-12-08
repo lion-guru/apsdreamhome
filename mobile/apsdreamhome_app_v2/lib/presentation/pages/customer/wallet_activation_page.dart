@@ -116,7 +116,7 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
           '';
       final keyId = res['key_id']?.toString() ?? '';
       final amount = parseDouble(res['amount']);
-      if (purchaseId <= 0 || orderId.isEmpty || keyId.isEmpty) {
+      if (purchaseId <= 0 || orderId.isEmpty || keyId.isEmpty || amount <= 0) {
         throw Exception('Payment order incomplete. Please try again.');
       }
       _pendingPurchaseId = purchaseId;

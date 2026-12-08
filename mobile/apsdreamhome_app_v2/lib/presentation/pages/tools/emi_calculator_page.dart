@@ -4,6 +4,7 @@ import 'dart:math';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// EMI Calculator Page
 /// Calculate EMI for plot purchases with different bank rates
@@ -653,7 +654,7 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                         DataColumn(label: Text('Balance')),
                       ],
                       rows: schedule.map((row) {
-                        final double emi = (row['emi'] as num).toDouble();
+                        final double emi = parseDouble(row['emi']);
                         final double principal = (row['principal'] as num)
                             .toDouble();
                         final double interest = (row['interest'] as num)

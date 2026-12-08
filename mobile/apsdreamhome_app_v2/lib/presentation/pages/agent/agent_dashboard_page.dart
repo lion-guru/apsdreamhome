@@ -11,6 +11,7 @@ import '../../../data/services/auth_service.dart';
 import '../../../data/models/user_model.dart';
 import '../../../data/models/lead_model_extended.dart';
 import '../../widgets/app_widgets.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// Agent Dashboard - Full stats, quick actions, and recent leads
 class AgentDashboardPage extends ConsumerWidget {
@@ -307,7 +308,7 @@ class AgentDashboardPage extends ConsumerWidget {
                   const Spacer(),
                   if (isAmount)
                     AppWidgets.priceTag(
-                      amount: stat['amount'] as double,
+                      amount: parseDouble(stat['amount']),
                       prefix: '₹',
                       style: TextStyle(
                         fontSize: 20,

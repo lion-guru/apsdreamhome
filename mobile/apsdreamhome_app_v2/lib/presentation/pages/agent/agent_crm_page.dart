@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/models/crm_models.dart';
 import '../../../data/services/crm_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 // ─── Agent CRM Page ─────────────────────────────────────────────────────
 // Body-only widget (no Scaffold) — designed for nesting inside AgentShell
@@ -102,7 +103,7 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
               ?.map((j) => CRMLead.fromJson(j as Map<String, dynamic>))
               .toList() ??
           [];
-      final total = res['total'] as int? ?? 0;
+      final total = res['total'] == null ? 0 : parseInt(res['total']);
       if (mounted) {
         setState(() {
           _leads = reset ? list : [..._leads, ...list];

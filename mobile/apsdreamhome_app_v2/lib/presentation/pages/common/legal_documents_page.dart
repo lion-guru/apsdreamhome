@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class LegalDocument {
   final int id;
@@ -30,7 +31,7 @@ class LegalDocument {
   factory LegalDocument.fromJson(Map<String, dynamic> json) {
     return LegalDocument(
       id: json['id'] is int
-          ? json['id'] as int
+          ? parseInt(json['id'])
           : int.tryParse(json['id']?.toString() ?? '') ?? 0,
       title: json['title']?.toString() ?? '',
       documentNumber: json['document_number']?.toString(),

@@ -1,6 +1,8 @@
 /// KYC Models - Complete KYC verification data structures
 library;
 
+import '../../core/utils/parse_helpers.dart';
+
 /// KYC Verification Result - API response wrapper
 class KYCVerificationResult {
   final bool success;
@@ -181,7 +183,7 @@ class KYCDocument {
       type: _parseDocumentType(json['type'] as String? ?? ''),
       fileName: json['file_name'] as String? ?? '',
       filePath: json['file_path'] as String? ?? '',
-      fileSize: json['file_size'] as int? ?? 0,
+      fileSize: json['file_size'] == null ? 0 : parseInt(json['file_size']),
       mimeType: json['mime_type'] as String? ?? '',
       uploadedAt: json['uploaded_at'] != null
           ? DateTime.parse(json['uploaded_at'] as String)

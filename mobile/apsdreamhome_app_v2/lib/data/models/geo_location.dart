@@ -1,3 +1,4 @@
+import '../../core/utils/parse_helpers.dart';
 /// Shared GeoLocation class replacing cloud_firestore's GeoPoint.
 /// Used by EMI collection, property listing, and daily caller models.
 class GeoLocation {
@@ -7,8 +8,8 @@ class GeoLocation {
   const GeoLocation({required this.latitude, required this.longitude});
 
   factory GeoLocation.fromJson(Map<String, dynamic> json) => GeoLocation(
-        latitude: (json['latitude'] as num).toDouble(),
-        longitude: (json['longitude'] as num).toDouble(),
+        latitude: parseDouble(json['latitude']),
+        longitude: parseDouble(json['longitude']),
       );
 
   Map<String, dynamic> toJson() => {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/ai_agent_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 /// AI Agent Dashboard — main hub for AI features
 /// Shows stats, quick actions, agent roles, analytics, recent activity
@@ -491,10 +492,10 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
               const SizedBox(height: 8),
               ...engineDist.entries.take(5).map((e) {
                 final vals = engineDist.values
-                    .map((v) => (v as num).toInt())
+                    .map((v) => parseInt(v))
                     .toList();
                 final total = vals.fold<int>(0, (a, b) => a + b);
-                final pct = total > 0 ? (e.value as num).toInt() / total : 0.0;
+                final pct = total > 0 ? parseInt(e.value) / total : 0.0;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(

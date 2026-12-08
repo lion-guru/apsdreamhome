@@ -36,8 +36,12 @@ void main() {
       expect(DeepLinkService.parseRoute('apsdreamhome://home'), '/home');
     });
 
-    test('extracts digits from embedded ids', () {
+    test('rejects non-numeric embedded ids (strict parsing)', () {
+      // Earlier digit-extraction accepted 'plot-123' as id 123; strict
+      // positive-int parsing (security hardening) rejects it instead.
       expect(DeepLinkService.parseRoute('apsdreamhome://property/plot-123'),
+          isNull);
+      expect(DeepLinkService.parseRoute('apsdreamhome://property/123'),
           '/property-detail/123');
     });
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../core/utils/parse_helpers.dart';
 
 part 'colony_model.freezed.dart';
 part 'colony_model.g.dart';
@@ -253,10 +254,10 @@ Map<String, dynamic> _preprocessColonyJson(Map<String, dynamic> raw) {
 
   // is_active / is_featured: int -> bool
   if (json['is_active'] is int) {
-    json['is_active'] = (json['is_active'] as int) == 1;
+    json['is_active'] = parseInt(json['is_active']) == 1;
   }
   if (json['is_featured'] is int) {
-    json['is_featured'] = (json['is_featured'] as int) == 1;
+    json['is_featured'] = parseInt(json['is_featured']) == 1;
   }
 
   return json;

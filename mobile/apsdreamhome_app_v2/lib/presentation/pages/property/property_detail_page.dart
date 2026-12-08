@@ -909,7 +909,7 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
     setState(() => _inquirySubmitting = true);
     try {
       final url = Uri.parse(
-        '${AppConstants.baseUrl}${AppConstants.apiVersion}${AppConstants.propertyInquiryEndpoint}',
+        '${AppConstants.baseUrl}/${AppConstants.apiVersion}${AppConstants.propertyInquiryEndpoint}',
       );
       final response = await http.post(
         url,

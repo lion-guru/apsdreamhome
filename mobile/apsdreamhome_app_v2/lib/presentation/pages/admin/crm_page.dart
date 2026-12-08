@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/crm_models.dart';
 import '../../../data/services/crm_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class CRMPage extends ConsumerStatefulWidget {
   const CRMPage({super.key});
@@ -73,7 +74,7 @@ class _CRMPageState extends ConsumerState<CRMPage>
           pendingTasks: CRMLead.parseInt(statsMap['pending_tasks']),
           overdueTasks: CRMLead.parseInt(statsMap['overdue_tasks']),
           conversionRate: (statsMap['conversion_rate'] is num)
-              ? (statsMap['conversion_rate'] as num).toDouble()
+              ? parseDouble(statsMap['conversion_rate'])
               : double.tryParse(statsMap['conversion_rate']?.toString() ?? '') ?? 0,
           bySource: {
             for (final e in (statsMap['by_source'] as List? ?? const []))

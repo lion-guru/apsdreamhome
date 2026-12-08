@@ -22,7 +22,7 @@ class GoogleAuthService {
 
       final response = await http.post(
         Uri.parse(
-          '${AppConstants.baseUrl}${AppConstants.apiVersion}${AppConstants.googleLoginEndpoint}',
+          '${AppConstants.baseUrl}/${AppConstants.apiVersion}${AppConstants.googleLoginEndpoint}',
         ),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({

@@ -58,7 +58,17 @@ class DemandLettersPage extends ConsumerWidget {
     final overdue = parseInt(d['overdue_days_calc']);
     final map = {'paid': Colors.green, 'sent': Colors.blue, 'overdue': Colors.red, 'drafted': Colors.grey, 'viewed': Colors.teal};
     final color = map[status] ?? Colors.grey;
-    final overdueLabel = status != 'paid' && overdue > 0 ? '$overdue d overdue' : (status != 'paid' && overdue == 0 ? 'Due today' : '');
+    final dueDt = DateTime.tryParse(due);
+    final nowD = DateTime.now();
+    final isDueToday = dueDt != null &&
+        dueDt.year == nowD.year &&
+        dueDt.month == nowD.month &&
+        dueDt.day == nowD.day;
+    final overdueLabel = status != 'paid'
+        ? (overdue > 0
+            ? '$overdue d overdue'
+            : (isDueToday ? 'Due today' : ''))
+        : '';
     return GlassCard(
       opacity: 0.08,
       blur: 8,
