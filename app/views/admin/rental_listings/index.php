@@ -1,0 +1,111 @@
+<?php
+$rows = $rows ?? [];
+$csrf = htmlspecialchars((string) ($_SESSION['csrf_token'] ?? ''), ENT_QUOTES, 'UTF-8');
+$base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
+$esc = static fn ($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+$flashSuccess = $this->getFlash('success');
+$flashError = $this->getFlash('error');
+$statusBadge = [
+    'pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger',
+];
+$typeLabels = [
+    'plot' => 'Plot / Land', 'house' => 'House', 'flat' => 'Flat / Apartment',
+    'commercial' => 'Commercial', 'other' => 'Other',
+];
+?>
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h4 class="mb-1"><i class="fas fa-key me-2 text-primary"></i>Rental Listings</h4>
+        <p class="text-muted mb-0">Owner-submitted listings for desk approval, with a manual rent-payment register. Record-keeping only — no lease or tenancy agreement is generated from here; agreements stay offline with legal review.</p>
+    </div>
+
+    <?php if ($flashSuccess): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?= $esc($flashSuccess) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if ($flashError): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?= $esc($flashError) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+
+    <?php if (empty($rows)): ?>
+        <div class="alert alert-info">No rental listings yet.</div>
+    <?php endif; ?>
+
+    <?php foreach ($rows as $r): ?>
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <strong><?= $esc($r['title'] ?? '') ?> — <?= $esc($typeLabels[$r['property_type'] ?? ''] ?? ($r['property_type'] ?? '')) ?></strong>
+            <span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucwords(str_replace('_', ' ', (string) ($r['status'] ?? '')))) ?></span>
+        </div>
+        <p class="small mb-1 mt-1"><?= $esc($r['description'] ?? '—') ?></p>
+        <small class="text-muted">
+            Listing #<?= (int) $r['id'] ?> · Owner: <?= $esc($r['owner_name'] ?? 'Owner') ?> ·
+            <?= $esc($r['owner_phone'] ?? '') ?> ·
+            City: <?= $esc($r['city'] ?? '') ?> ·
+            Area: <?= !empty($r['area_sqft']) ? number_format((float) $r['area_sqft'], 2) . ' sq ft' : 'not stated' ?> ·
+            Expected rent: <?= !empty($r['expected_rent']) ? '₹' . number_format((float) $r['expected_rent'], 2) . '/month' : 'not stated' ?> ·
+            submitted <?= $esc($r['created_at'] ?? '') ?>
+        </small>
+
+        <form method="POST" action="<?= $esc($base) ?>/admin/rental-listings/<?= (int) $r['id'] ?>/update" class="row g-2 mt-2 align-items-end">
+            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+            <div class="col-md-3"><label class="form-label small mb-0">Approval status</label>
+                <select aria-label="Status" name="status" class="form-select form-select-sm">
+                    <?php foreach (['pending', 'approved', 'rejected'] as $s): ?>
+                        <option value="<?= $esc($s) ?>" <?= ($r['status'] ?? '') === $s ? 'selected' : '' ?>><?= $esc(ucwords($s)) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-5"><label class="form-label small mb-0">Desk notes</label>
+                <input aria-label="Desk notes" type="text" name="admin_notes" class="form-control form-control-sm" maxlength="1000" value="<?= $esc($r['admin_notes'] ?? '') ?>">
+            </div>
+            <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Update decision</button></div>
+        </form>
+
+        <h6 class="mt-3 mb-1 small">Rent payments (manual register)</h6>
+        <?php if (!empty($r['payments'])): ?>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th scope="col">Period</th><th scope="col">Amount</th><th scope="col">Paid date</th><th scope="col">Mode</th><th scope="col">Payer</th><th scope="col">Notes</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($r['payments'] as $p): ?>
+                        <tr>
+                            <td><?= $esc($p['period_label'] ?? '') ?></td>
+                            <td>₹<?= number_format((float) ($p['amount'] ?? 0), 2) ?></td>
+                            <td><?= $esc($p['paid_date'] ?? '') ?></td>
+                            <td><?= $esc($p['mode'] ?? 'not stated') ?></td>
+                            <td><?= $esc($p['customer_name'] ?? '') ?> (#<?= (int) ($p['customer_id'] ?? 0) ?>)</td>
+                            <td><?= $esc($p['notes'] ?? '—') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div class="small text-muted">No payments recorded yet for this listing.</div>
+        <?php endif; ?>
+
+        <form method="POST" action="<?= $esc($base) ?>/admin/rental-listings/<?= (int) $r['id'] ?>/record-payment" class="row g-2 mt-2 align-items-end">
+            <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+            <div class="col-md-2"><label class="form-label small mb-0">Payer user ID (blank = owner)</label>
+                <input aria-label="Payer customer user ID" type="number" name="customer_id" class="form-control form-control-sm" min="1" step="1" placeholder="user ID">
+            </div>
+            <div class="col-md-2"><label class="form-label small mb-0">Amount (₹) *</label>
+                <input aria-label="Amount" type="number" name="amount" class="form-control form-control-sm" min="0" step="0.01" required>
+            </div>
+            <div class="col-md-2"><label class="form-label small mb-0">Paid date *</label>
+                <input aria-label="Paid date" type="date" name="paid_date" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-2"><label class="form-label small mb-0">Period (blank = paid month)</label>
+                <input aria-label="Period label" type="text" name="period_label" class="form-control form-control-sm" maxlength="30" placeholder="e.g. 2026-12">
+            </div>
+            <div class="col-md-1"><label class="form-label small mb-0">Mode</label>
+                <input aria-label="Mode" type="text" name="mode" class="form-control form-control-sm" maxlength="30" placeholder="cash / bank / upi">
+            </div>
+            <div class="col-md-2"><label class="form-label small mb-0">Notes</label>
+                <input aria-label="Payment notes" type="text" name="notes" class="form-control form-control-sm" maxlength="1000">
+            </div>
+            <div class="col-md-1"><button type="submit" class="btn btn-success btn-sm w-100">Record payment</button></div>
+        </form>
+    </div></div>
+    <?php endforeach; ?>
+</div>

@@ -866,6 +866,39 @@ class UserController extends BaseController
             $stmt = $this->db->prepare("INSERT INTO support_ticket_replies (ticket_id, user_id, message, is_admin, tenant_id) VALUES (?, ?, ?, 0, ?)");
             $stmt->execute([$ticketId, $user['id'], $message, $tid]);
 
+            // Auto-assign by topic (owner decision 2026-12-08): keyword
+            // routing to a department pool (employee_profiles.department),
+            // falling back to the general admin/employee pool. Manual
+            // re-assign on the admin desk always overrides this.
+            try {
+                $haystack = strtolower($subject . ' ' . $message);
+                $dept = null;
+                if (preg_match('/emi|payment|refund|charge|bill|penalty|price|amount/', $haystack) === 1) {
+                    $dept = 'Finance';
+                } elseif (preg_match('/registry|registration|mutation|document|deed|noc|rera|agreement|stamp/', $haystack) === 1) {
+                    $dept = 'Legal';
+                } elseif (preg_match('/possession|construction|delay|site visit|delivery|handover/', $haystack) === 1) {
+                    $dept = 'Construction';
+                }
+                $staff = null;
+                if ($dept !== null) {
+                    $staff = $this->db->fetchOne(
+                        "SELECT u.id FROM users u JOIN employee_profiles ep ON ep.user_id = u.id WHERE ep.department LIKE ? AND u.status = 'active' ORDER BY u.id LIMIT 1",
+                        ['%' . $dept . '%']
+                    );
+                }
+                if (!$staff) {
+                    $staff = $this->db->fetchOne(
+                        "SELECT id FROM users WHERE role IN ('super_admin','admin','employee') AND status = 'active' ORDER BY id LIMIT 1"
+                    );
+                }
+                if ($staff) {
+                    (new \App\Services\SupportTicketService())->assignTicket((int) $ticketId, (int) $staff['id']);
+                }
+            } catch (\Throwable $e) {
+                error_log('UserController::createTicket auto-assign: ' . $e->getMessage());
+            }
+
             // Send confirmation email
             try {
                 $emailSvc = new \App\Services\Communication\EmailService();

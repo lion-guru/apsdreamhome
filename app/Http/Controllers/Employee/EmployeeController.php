@@ -962,6 +962,44 @@ class EmployeeController extends BaseController
         ]);
     }
 
+    /**
+     * Cross-department visibility (Round-8): handoff chain for leads
+     * assigned to me — who had the lead before/after me, across
+     * departments. Read-only; handoffs are recorded by the admin lead
+     * desk (DepartmentHandoffService).
+     */
+    public function crossDept()
+    {
+        $employeeId = $_SESSION['employee_id'] ?? 0;
+        $me = (int) ($_SESSION['employee_user_id'] ?? $employeeId);
+        $rows = [];
+        if ($me > 0) {
+            try {
+                $tid = (int) $this->tenantId();
+                $tidSql = $tid > 1 ? ' AND dh.tenant_id = ?' : '';
+                $rows = $this->db->fetchAll(
+                    "SELECT dh.id, dh.lead_id, dh.from_stage, dh.to_stage, dh.note, dh.created_at,
+                            l.name AS lead_name, l.phone AS lead_phone, l.status AS lead_status,
+                            u.name AS actor_name
+                     FROM department_handoffs dh
+                     JOIN leads l ON l.id = dh.lead_id
+                     LEFT JOIN users u ON u.id = dh.actor_id
+                     WHERE (l.assigned_to = ? OR dh.actor_id = ?) AND l.deleted_at IS NULL{$tidSql}
+                     ORDER BY dh.created_at DESC LIMIT 100",
+                    array_merge([$me, $me], $tid > 1 ? [$tid] : [])
+                ) ?: [];
+            } catch (\Throwable $e) {
+                error_log('EmployeeController::crossDept: ' . $e->getMessage());
+            }
+        }
+
+        $this->render('employee_leads/cross_dept', [
+            'page_title' => 'Cross-Department Handoffs',
+            'page_description' => 'Handoff chain for leads assigned to you',
+            'rows' => $rows,
+        ]);
+    }
+
     // ── Employee Activities ──
     public function activities()
     {

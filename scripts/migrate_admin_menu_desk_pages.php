@@ -55,6 +55,17 @@ $newItems[] = ['Smart Home Requests', '/admin/smart-home-requests', 'services', 
 $newItems[] = ['Lead-to-Cash', '/admin/lead-to-cash', 'finance', 'financial.view', 'fas fa-filter', 105, 60];
 $newItems[] = ['Agent Heatmap', '/admin/agent-heatmap', 'finance', 'financial.view', 'fas fa-map-marked-alt', 106, 60];
 $newItems[] = ['Sentiment Radar', '/admin/sentiment', 'finance', 'financial.view', 'fas fa-heart-pulse', 107, 60];
+$newItems[] = ['Email A/B Testing', '/admin/email-ab-testing', 'finance', 'financial.view', 'fas fa-flask', 108, 60];
+$newItems[] = ['Lead Fairness', '/admin/lead-fairness', 'finance', 'financial.view', 'fas fa-scale-balanced', 109, 60];
+$newItems[] = ['Commission Preview', '/admin/commission-preview', 'finance', 'financial.view', 'fas fa-eye', 110, 60];
+$newItems[] = ['Rental Listings', '/admin/rental-listings', 'services', 'services.view', 'fas fa-house-user', 19, 102];
+$newItems[] = ['Code Review Schedule', '/admin/code-review-schedule', 'services', 'services.view', 'fas fa-code', 20, 102];
+$newItems[] = ['Executive Briefing', '/admin/executive-briefing', 'services', 'services.view', 'fas fa-briefcase', 21, 102];
+$newItems[] = ['Voice Pipeline', '/admin/voice-pipeline', 'services', 'services.view', 'fas fa-microphone', 22, 102];
+$newItems[] = ['Image AI Status', '/admin/image-ai', 'services', 'services.view', 'fas fa-image', 23, 102];
+if ($projectsTemplate) {
+    $newItems[] = ['Builder Listings', '/admin/builder-listings', 'projects', (string) $projectsTemplate['permission_key'], 'fas fa-building', 6, (int) $projectsTemplate['id']];
+}
 if ($legalTemplate) {
     $newItems[] = ['Document Expiry', '/admin/document-expiry', (string) $legalTemplate['section'], (string) $legalTemplate['permission_key'], 'fas fa-hourglass-half', 17, (int) $legalTemplate['id']];
 }
