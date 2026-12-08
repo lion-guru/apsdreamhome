@@ -42,7 +42,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         <?php
                         $scope = json_decode((string)($e['scope'] ?? ''), true);
                         $enabledTypes = (is_array($scope) && isset($scope['enabled_task_types']) && is_array($scope['enabled_task_types']) && $scope['enabled_task_types'] !== []) ? $scope['enabled_task_types'] : null;
-                        $typeLabels = ['qualify_lead' => 'Qualify lead', 'followup_draft' => 'Follow-up draft', 'notify_stale' => 'Notify stale', 'handoff' => 'Handoff', '*_report' => 'Analyst reports'];
+                        $typeLabels = ['qualify_lead' => 'Qualify lead', 'followup_draft' => 'Follow-up draft', 'notify_stale' => 'Notify stale', 'handoff' => 'Handoff', 'social_draft' => 'Social content drafts', '*_report' => 'Analyst reports'];
                         ?>
                         <?php if ($enabledTypes === null): ?>
                             <span class="badge bg-primary">All types</span> <small class="text-muted">unrestricted</small>

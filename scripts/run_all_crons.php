@@ -55,6 +55,7 @@
  *    53. Stale Lead Reassign Check (script dry-run default; live writes
  *        stay the operator's explicit --execute)
  *    54. Nightly Code Review (report file only, backlog #17)
+ *    55. AI Social Content Drafts (drafts only, approval-gated posting)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -203,6 +204,7 @@ if ($statusOnly || $dryRun) {
         echo "   52. Nurture Enrollment Sweep (dry-run in script)" . PHP_EOL;
         echo "   53. Stale Lead Reassign Check (dry-run in script)" . PHP_EOL;
         echo "   54. Nightly Code Review (report file only)" . PHP_EOL;
+        echo "   55. AI Social Content Drafts (drafts only, approval-gated)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -920,6 +922,7 @@ try {
         $runScriptTask('Nurture Enrollment Sweep (dry-run in script)', 'enroll_nurture_leads.php', 'always');
         $runScriptTask('Stale Lead Reassign Check (dry-run in script)', 'reassign_stale_leads.php', 'always');
         $runScriptTask('Nightly Code Review (report file only)', 'nightly_code_review.php', 'always');
+        $runScriptTask('AI Social Content Drafts (dry-run unless --live)', 'cron_social_content.php', 'dry-unless-live');
     }
 
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�

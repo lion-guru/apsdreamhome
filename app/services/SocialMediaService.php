@@ -377,6 +377,239 @@ class SocialMediaService
         return (int)$this->db->lastInsertId();
     }
 
+    // ==================== AI CONTENT AGENT ====================
+
+    /**
+     * Generate social content drafts from REAL operational signals (colony
+     * availability, latest site photo) via the free AI engines. Drafts land
+     * as social_media_posts rows with status 'draft' — nothing is published
+     * without admin approval. Fabricated numbers/prices/RERA claims are
+     * forbidden by prompt contract; only the supplied signals may be used.
+     *
+     * @return array{created:int,ids:list<int>,engine:string,dry_run:bool,reason?:string,preview?:array}
+     */
+    public function generateDrafts(int $limit = 3, bool $dryRun = false): array
+    {
+        $limit = max(1, min(6, $limit));
+        $tid = $this->tenantId();
+        $scoped = $tid > 1;
+        $params = $scoped ? [$tid] : [];
+
+        $colonies = $this->db->fetchAll(
+            "SELECT c.name, COUNT(p.id) AS available
+             FROM colonies c
+             LEFT JOIN plots p ON p.colony_id = c.id AND p.status = 'available'
+             WHERE c.deleted_at IS NULL" . ($scoped ? " AND c.tenant_id = ?" : "") . "
+             GROUP BY c.id, c.name
+             ORDER BY available DESC, c.id ASC
+             LIMIT 4",
+            $params
+        ) ?: [];
+        $colonies = array_values(array_filter($colonies, static fn ($c) => (int) ($c['available'] ?? 0) > 0));
+        if ($colonies === []) {
+            return ['created' => 0, 'ids' => [], 'engine' => 'none', 'dry_run' => $dryRun, 'reason' => 'no colonies with available plots'];
+        }
+
+        $latestPhoto = $this->db->fetchOne(
+            "SELECT cp.stage, cp.created_at, c.name AS colony_name
+             FROM construction_progress cp
+             LEFT JOIN colonies c ON c.id = cp.colony_id
+             WHERE cp.photo_path IS NOT NULL AND cp.photo_path <> ''" . ($scoped ? " AND cp.tenant_id = ?" : "") . "
+             ORDER BY cp.created_at DESC LIMIT 1",
+            $params
+        );
+
+        $themes = [
+            'colony spotlight: highlight one colony by name with its real available plot count',
+            'site progress: share that construction is progressing (stage: ' . (string) ($latestPhoto['stage'] ?? 'ongoing') . ') without inventing dates',
+            'buyer awareness tip about Gorakhpur plots (registration documents to verify), no prices',
+            'company trust post about APS Dream Homes Private Limited Gorakhpur (est. 2022), no invented awards or numbers',
+        ];
+        $theme = $themes[(int) date('z') % count($themes)];
+
+        $signalLines = [];
+        foreach ($colonies as $c) {
+            $signalLines[] = '- ' . $c['name'] . ': ' . (int) $c['available'] . ' plots available';
+        }
+        $prompt = "You are the social media copywriter for APS Dream Homes Pvt Ltd, Gorakhpur (real estate).\n"
+            . "Write {$limit} original social posts for today. Theme: {$theme}.\n"
+            . "REAL SIGNALS — use ONLY these facts, invent nothing else (no prices, discounts, possession dates, RERA numbers, awards, or customer names):\n"
+            . implode("\n", $signalLines) . "\n"
+            . ($latestPhoto ? '- Latest site progress photo: ' . ($latestPhoto['colony_name'] ?? 'site') . ', stage ' . ($latestPhoto['stage'] ?? '') . ', ' . ($latestPhoto['created_at'] ?? '') . "\n" : '')
+            . "Language: Hinglish mix (Hindi + English) is welcome. Each post: platform facebook|instagram|youtube, content_type post|reel_script|story|text, title, body (2-4 lines, call-to-action to visit/call, NO specific price unless in signals), hashtags (space-separated, no # needed).\n"
+            . "Reply ONLY with JSON: {\"posts\":[{\"platform\":\"facebook\",\"content_type\":\"post\",\"title\":\"...\",\"body\":\"...\",\"hashtags\":\"...\"}]}";
+
+        $engines = \App\Services\AI\FreeAIEngines::getInstance();
+        $out = $engines->generate($prompt, ['max_tokens' => 1200, 'temperature' => 0.8], 'social');
+        $engine = (string) ($out['engine'] ?? 'none');
+        $text = trim((string) ($out['text'] ?? ''));
+        if ($text === '' || $engine === 'none') {
+            return ['created' => 0, 'ids' => [], 'engine' => $engine, 'dry_run' => $dryRun, 'reason' => 'no AI engine available'];
+        }
+
+        $posts = $this->parseDraftPosts($text, $limit);
+        if ($dryRun) {
+            return ['created' => 0, 'ids' => [], 'engine' => $engine, 'dry_run' => true, 'preview' => $posts];
+        }
+
+        $ids = [];
+        foreach ($posts as $post) {
+            $ids[] = $this->createPost([], [
+                'platform' => $post['platform'],
+                'post_content' => $post['body'],
+                'image_url' => null,
+                'post_url' => null,
+                'posted_by' => null,
+                'scheduled_date' => null,
+                'status' => 'draft',
+            ]);
+        }
+        return ['created' => count($ids), 'ids' => $ids, 'engine' => $engine, 'dry_run' => false];
+    }
+
+    /**
+     * Parse the model's JSON post list; fall back to one instagram text post
+     * from raw text when JSON is unusable.
+     *
+     * @return list<array{platform:string,body:string}>
+     */
+    private function parseDraftPosts(string $text, int $limit): array
+    {
+        $json = null;
+        if (preg_match('/\{.*\}/s', $text, $m)) {
+            $decoded = json_decode($m[0], true);
+            if (is_array($decoded) && isset($decoded['posts']) && is_array($decoded['posts'])) {
+                $json = $decoded['posts'];
+            }
+        }
+        $posts = [];
+        if (is_array($json)) {
+            foreach ($json as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $platform = (string) ($item['platform'] ?? 'instagram');
+                if (!in_array($platform, ['facebook', 'instagram', 'youtube'], true)) {
+                    $platform = 'instagram';
+                }
+                $bodyParts = [];
+                if (!empty($item['title'])) {
+                    $bodyParts[] = trim((string) $item['title']);
+                }
+                if (!empty($item['body'])) {
+                    $bodyParts[] = trim((string) $item['body']);
+                }
+                if (!empty($item['hashtags'])) {
+                    $bodyParts[] = trim((string) $item['hashtags']);
+                }
+                $body = trim(implode("\n\n", $bodyParts));
+                if (mb_strlen($body) < 20) {
+                    continue;
+                }
+                $posts[] = ['platform' => $platform, 'body' => mb_substr($body, 0, 2000)];
+                if (count($posts) >= $limit) {
+                    break;
+                }
+            }
+        }
+        if ($posts === []) {
+            $clean = trim(preg_replace('/^```(?:json)?|```$/m', '', $text) ?? '');
+            if (mb_strlen($clean) >= 20) {
+                $posts[] = ['platform' => 'instagram', 'body' => mb_substr($clean, 0, 2000)];
+            }
+        }
+        return $posts;
+    }
+
+    /** Draft queue for the admin desk (optionally filtered by status). */
+    public function getDrafts(string $status = 'draft', int $limit = 50): array
+    {
+        $sql = "SELECT * FROM social_media_posts WHERE status = ?" . $this->tenantSql() . " ORDER BY created_at DESC LIMIT ?";
+        return $this->db->fetchAll($sql, [$status, max(1, min(100, $limit))]) ?: [];
+    }
+
+    /** Approve/schedule/publish a post row (tenant-scoped status update). */
+    public function setPostStatus(int $postId, string $status, ?string $scheduledDate = null, ?string $postUrl = null): bool
+    {
+        if (!in_array($status, ['draft', 'scheduled', 'published', 'failed'], true)) {
+            return false;
+        }
+        $tid = $this->tenantId();
+        $params = [$status, $scheduledDate, $postUrl, $postId];
+        $tidSql = '';
+        if ($tid > 1) {
+            $tidSql = ' AND tenant_id = ?';
+            $params[] = $tid;
+        }
+        $stmt = $this->db->prepare("UPDATE social_media_posts SET status = ?, scheduled_date = ?, post_url = ? WHERE id = ?{$tidSql}");
+        $stmt->execute($params);
+        return $stmt->rowCount() > 0;
+    }
+
+    public function deleteDraft(int $postId): bool
+    {
+        $tid = $this->tenantId();
+        $stmt = $this->db->prepare("DELETE FROM social_media_posts WHERE id = ? AND status = 'draft'" . ($tid > 1 ? " AND tenant_id = ?" : ""));
+        $stmt->execute($tid > 1 ? [$postId, $tid] : [$postId]);
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Attempt a real Facebook page post when Meta credentials are configured.
+     * Instagram/YouTube auto-posting is not wired (media containers/uploads
+     * need the owner's Meta app review) — those return an honest manual hint.
+     *
+     * @return array{success:bool,message:string}
+     */
+    public function attemptPost(int $postId): array
+    {
+        $tid = $this->tenantId();
+        $post = $this->db->fetchOne(
+            "SELECT * FROM social_media_posts WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "") . " LIMIT 1",
+            $tid > 1 ? [$postId, $tid] : [$postId]
+        );
+        if (!$post) {
+            return ['success' => false, 'message' => 'Post not found.'];
+        }
+        if (($post['status'] ?? '') !== 'scheduled') {
+            return ['success' => false, 'message' => 'Only scheduled (approved) posts can be published.'];
+        }
+        if (($post['platform'] ?? '') !== 'facebook') {
+            return ['success' => false, 'message' => 'Auto-posting is wired for Facebook only. Post this manually on ' . ($post['platform'] ?? '') . ' and mark it posted.'];
+        }
+        $pageId = trim((string) getenv('META_FB_PAGE_ID'));
+        $token = trim((string) getenv('META_ACCESS_TOKEN'));
+        if ($pageId === '' || $token === '') {
+            return ['success' => false, 'message' => 'Auto-post not configured (set META_FB_PAGE_ID + META_ACCESS_TOKEN). Post manually and mark published.'];
+        }
+        try {
+            $ch = curl_init('https://graph.facebook.com/v21.0/' . urlencode($pageId) . '/feed');
+            curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 30,
+                CURLOPT_POSTFIELDS => http_build_query([
+                    'message' => (string) ($post['post_content'] ?? ''),
+                    'access_token' => $token,
+                ]),
+            ]);
+            $response = curl_exec($ch);
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            $decoded = is_string($response) ? json_decode($response, true) : null;
+            $fbId = is_array($decoded) ? (string) ($decoded['id'] ?? '') : '';
+            if ($httpCode === 200 && $fbId !== '') {
+                $this->setPostStatus($postId, 'published', null, 'https://www.facebook.com/' . $fbId);
+                return ['success' => true, 'message' => 'Posted to Facebook: https://www.facebook.com/' . $fbId];
+            }
+            $this->setPostStatus($postId, 'failed');
+            return ['success' => false, 'message' => 'Facebook API error (HTTP ' . $httpCode . ').'];
+        } catch (\Throwable $e) {
+            error_log('SocialMediaService::attemptPost: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Auto-post failed: ' . $e->getMessage()];
+        }
+    }
+
     // ==================== POSTS / CONTENT ====================
 
     public function createPost(array $accountId, array $data): int

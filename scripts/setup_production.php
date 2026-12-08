@@ -72,6 +72,7 @@ const MIGRATION_ALLOWLIST = [
     'migrate_visitor_entries.php',
     'migrate_workflow_unification.php',
     'migrate_workflow_branches.php',
+    'migrate_social_agent.php',
     'seed_social_links.php',
 ];
 

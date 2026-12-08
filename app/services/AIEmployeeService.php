@@ -37,7 +37,7 @@ class AIEmployeeService
 
     /** Task types an admin may enable per employee (backlog #13).
      *  '*_report' is a wildcard entry matching any analyst *_report type. */
-    public const TASK_TYPES = ['qualify_lead', 'followup_draft', 'notify_stale', 'handoff', '*_report'];
+    public const TASK_TYPES = ['qualify_lead', 'followup_draft', 'notify_stale', 'handoff', 'social_draft', '*_report'];
 
     /**
      * Enabled task types from the employee scope JSON, or null when the
@@ -313,6 +313,15 @@ class AIEmployeeService
         }
         if ($type === 'notify_stale' && $leadId > 0) {
             return $this->notifyStale($leadId, (int) $emp['id']);
+        }
+        if ($type === 'social_draft') {
+            $svc = new \App\Services\SocialMediaService();
+            $res = $svc->generateDrafts(3, false);
+            return [
+                'drafts_created' => (int) ($res['created'] ?? 0),
+                'engine' => (string) ($res['engine'] ?? 'none'),
+                'reason' => (string) ($res['reason'] ?? ''),
+            ];
         }
         if ($type === 'handoff') {
             return $this->handoff($emp, $task);

@@ -306,4 +306,68 @@ class SocialMediaController extends AdminController
         $_SESSION['success'] = 'Settings saved!';
         $this->redirect('/admin/social-media/settings');
     }
+
+    // ==================== AI CONTENT QUEUE ====================
+
+    /** Draft/queue desk: AI-generated drafts awaiting approval. */
+    public function content()
+    {
+        $this->requireAdmin();
+        $status = (string) ($_GET['status'] ?? 'draft');
+        if (!in_array($status, ['draft', 'scheduled', 'published', 'failed'], true)) {
+            $status = 'draft';
+        }
+        $this->render('admin/social_media/content', [
+            'page_title' => 'Social Content Queue',
+            'posts' => $this->service->getDrafts($status, 50),
+            'status' => $status,
+        ]);
+    }
+
+    /** Approve a draft: draft -> scheduled (tomorrow 10:00). */
+    public function approveDraft($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $when = date('Y-m-d H:i:s', strtotime('tomorrow 10:00'));
+        $ok = $this->service->setPostStatus((int) $id, 'scheduled', $when, null);
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Approved and scheduled.' : 'Could not approve (not in draft status for this tenant).');
+        $this->redirect('/admin/social-media/content?status=scheduled');
+    }
+
+    /** Reject a draft (deletes the unpublished row). */
+    public function rejectDraft($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $ok = $this->service->deleteDraft((int) $id);
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Draft rejected and deleted.' : 'Could not reject (only drafts can be rejected).');
+        $this->redirect('/admin/social-media/content');
+    }
+
+    /** Try auto-posting a scheduled post (Facebook when Meta env is set). */
+    public function publishDraft($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $result = $this->service->attemptPost((int) $id);
+        $this->setFlash(!empty($result['success']) ? 'success' : 'error', (string) ($result['message'] ?? 'Publish attempt finished.'));
+        $this->redirect('/admin/social-media/content?status=scheduled');
+    }
+
+    /** Mark a scheduled post as posted manually (paste the live URL). */
+    public function markPosted($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $url = trim((string) ($_POST['post_url'] ?? ''));
+        if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
+            $this->setFlash('error', 'Paste a valid live post URL to mark published.');
+            $this->redirect('/admin/social-media/content?status=scheduled');
+            return;
+        }
+        $ok = $this->service->setPostStatus((int) $id, 'published', null, mb_substr($url, 0, 500));
+        $this->setFlash($ok ? 'success' : 'error', $ok ? 'Marked published.' : 'Could not update (post not found for this tenant).');
+        $this->redirect('/admin/social-media/content?status=published');
+    }
 }

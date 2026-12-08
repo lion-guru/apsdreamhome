@@ -5955,6 +5955,11 @@ $router->get('/admin/social-media/campaigns/{accountId}', 'Admin\SocialMediaCont
 $router->post('/admin/social-media/campaigns/{accountId}/create', 'Admin\SocialMediaController@createCampaign');
 
 $router->get('/admin/social-media/insights', 'Admin\SocialMediaController@insightsAll');
+$router->get('/admin/social-media/content', 'Admin\SocialMediaController@content');
+$router->post('/admin/social-media/content/{id}/approve', 'Admin\SocialMediaController@approveDraft');
+$router->post('/admin/social-media/content/{id}/reject', 'Admin\SocialMediaController@rejectDraft');
+$router->post('/admin/social-media/content/{id}/publish', 'Admin\SocialMediaController@publishDraft');
+$router->post('/admin/social-media/content/{id}/mark-posted', 'Admin\SocialMediaController@markPosted');
 $router->get('/admin/social-media/insights/{accountId}', 'Admin\SocialMediaController@insights');
 
 $router->get('/admin/social-media/settings', 'Admin\SocialMediaController@settings');
