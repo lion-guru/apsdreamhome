@@ -61,4 +61,54 @@ class ComplaintController extends BaseController
             'rows' => $rows,
         ], 'layouts/associate');
     }
+
+    public function show($id)
+    {
+        $this->requireAuth();
+        $userId = (int) $_SESSION['user_id'];
+        $tid = (int) TenantContext::getId();
+        $tidSql = $tid > 1 ? ' AND t.tenant_id = ?' : '';
+        $params = [(int) $id, $userId];
+        if ($tid > 1) {
+            $params[] = $tid;
+        }
+
+        $ticket = null;
+        $replies = [];
+        try {
+            $ticket = $this->db->fetchOne(
+                "SELECT t.*, cu.name AS customer_name, cu.phone AS customer_phone, cu.email AS customer_email
+                 FROM support_tickets t
+                 LEFT JOIN users cu ON cu.id = t.user_id
+                 WHERE t.id = ? AND t.assigned_to = ?{$tidSql}
+                 LIMIT 1",
+                $params
+            ) ?: null;
+            if ($ticket) {
+                $rTid = $tid > 1 ? ' AND r.tenant_id = ?' : '';
+                $replies = $this->db->fetchAll(
+                    "SELECT r.id, r.message, r.is_admin, r.created_at, u.name AS author_name
+                     FROM support_ticket_replies r
+                     LEFT JOIN users u ON u.id = r.user_id
+                     WHERE r.ticket_id = ?{$rTid}
+                     ORDER BY r.created_at ASC",
+                    $tid > 1 ? [(int) $id, $tid] : [(int) $id]
+                ) ?: [];
+            }
+        } catch (\Throwable $e) {
+            error_log('Associate ComplaintController::show: ' . $e->getMessage());
+        }
+
+        if (!$ticket) {
+            $this->setFlash('error', 'Complaint not found or not assigned to you.');
+            $this->redirect('/associate/complaints');
+            return;
+        }
+
+        $this->render('associate/complaint_detail', [
+            'page_title' => 'Complaint Detail - Associate Portal',
+            'ticket' => $ticket,
+            'replies' => $replies,
+        ], 'layouts/associate');
+    }
 }

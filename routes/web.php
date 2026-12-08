@@ -987,6 +987,7 @@ $router->post('/admin/builder-onboarding/{id}/reject', 'Admin\\BuilderOnboarding
 $router->get('/admin/lead-to-cash', 'Admin\\LeadToCashController@index');
 $router->get('/admin/agent-heatmap', 'Admin\\AgentHeatmapController@index');
 $router->get('/admin/document-expiry', 'Admin\\DocumentExpiryController@index');
+$router->get('/admin/sentiment', 'Admin\\SentimentController@index');
 $router->get('/admin/smart-home-requests', 'Admin\\SmartHomeRequestController@index');
 $router->post('/admin/smart-home-requests/{id}/update', 'Admin\\SmartHomeRequestController@update');
 $router->get('/admin/asset-assignments', 'Admin\\AssetAssignmentController@index');
@@ -1321,6 +1322,7 @@ $router->post('/agent/leads/{id}/note', 'Agent\\AgentDashboardController@addLead
 $router->get('/agent/properties', 'Agent\\AgentDashboardController@properties');
 $router->get('/agent/commissions', 'Agent\\AgentDashboardController@commissions');
 $router->get('/agent/complaints', 'Agent\\ComplaintController@index');
+$router->get('/agent/complaints/{id}', 'Agent\\ComplaintController@show');
 $router->get('/agent/offers', 'App\\Http\\Controllers\\Agent\\OfferController@index');
 $router->get('/agent/salary', 'App\\Http\\Controllers\\Agent\\SalaryController@index');
 $router->get('/agent/profile', 'Agent\\AgentDashboardController@profile');
@@ -1358,6 +1360,7 @@ $router->get('/associate/leads', 'App\\Http\\Controllers\\Associate\\CrmControll
 $router->get('/associate/crm', 'App\\Http\\Controllers\\Associate\\CrmController@crmDashboard');
 $router->get('/associate/commissions', 'App\\Http\\Controllers\\Associate\\CommissionController@commissions');
 $router->get('/associate/complaints', 'App\\Http\\Controllers\\Associate\\ComplaintController@index');
+$router->get('/associate/complaints/{id}', 'App\\Http\\Controllers\\Associate\\ComplaintController@show');
 $router->get('/associate/social-posts', 'App\\Http\\Controllers\\Associate\\SocialPostsController@index');
 $router->get('/associate/offers', 'App\\Http\\Controllers\\Associate\\OfferController@index');
 $router->post('/associate/offers/{id}/claim', 'App\\Http\\Controllers\\Associate\\OfferController@claim');

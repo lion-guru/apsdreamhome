@@ -25,7 +25,7 @@ $priorityBadge = ['low' => 'secondary', 'normal' => 'info', 'medium' => 'info', 
             <tbody>
             <?php foreach ($rows as $t): ?>
                 <tr>
-                    <td class="small"><?= $esc($t['ticket_number'] ?? ('#' . (int) $t['id'])) ?></td>
+                    <td class="small"><a href="<?= BASE_URL ?>/agent/complaints/<?= (int) $t['id'] ?>"><?= $esc($t['ticket_number'] ?? ('#' . (int) $t['id'])) ?></a></td>
                     <td><?= $esc($t['customer_name'] ?? 'Customer') ?><br><span class="small text-muted"><?= $esc($t['customer_phone'] ?? '') ?></span></td>
                     <td>
                         <strong class="small"><?= $esc($t['subject'] ?? '') ?></strong><br>

@@ -54,6 +54,7 @@ $newItems[] = ['Insurance Claims', '/admin/insurance-claims', 'services', 'servi
 $newItems[] = ['Smart Home Requests', '/admin/smart-home-requests', 'services', 'services.view', 'fas fa-microchip', 16, 102];
 $newItems[] = ['Lead-to-Cash', '/admin/lead-to-cash', 'finance', 'financial.view', 'fas fa-filter', 105, 60];
 $newItems[] = ['Agent Heatmap', '/admin/agent-heatmap', 'finance', 'financial.view', 'fas fa-map-marked-alt', 106, 60];
+$newItems[] = ['Sentiment Radar', '/admin/sentiment', 'finance', 'financial.view', 'fas fa-heart-pulse', 107, 60];
 if ($legalTemplate) {
     $newItems[] = ['Document Expiry', '/admin/document-expiry', (string) $legalTemplate['section'], (string) $legalTemplate['permission_key'], 'fas fa-hourglass-half', 17, (int) $legalTemplate['id']];
 }
