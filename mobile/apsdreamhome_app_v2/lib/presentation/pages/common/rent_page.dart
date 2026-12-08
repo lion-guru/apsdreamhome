@@ -330,13 +330,28 @@ class _RentPageState extends State<RentPage> {
                             return;
                           }
 
+                          final rent = double.tryParse(rentCtrl.text.trim()) ?? 0;
+                          if (rent <= 0) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please enter a valid monthly rent amount.'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
+
                           Navigator.pop(context);
 
+                          // Success only on server confirmation. (Before:
+                          // errors were swallowed and a green "Published
+                          // Successfully! Verified by APS Desk" showed
+                          // regardless — including when nothing was saved.)
                           try {
-                            await _api.post('rentals/post', data: {
+                            final res = await _api.post('rentals/post', data: {
                               'name': nameCtrl.text.trim(),
                               'phone': phoneCtrl.text.trim(),
-                              'monthly_rent': double.tryParse(rentCtrl.text.trim()) ?? 10000,
+                              'monthly_rent': rent,
                               'location': locCtrl.text.trim(),
                               'property_type': propType,
                               'bedrooms': bhk,
@@ -344,18 +359,33 @@ class _RentPageState extends State<RentPage> {
                               'furnished': furnished,
                               'description': descCtrl.text.trim(),
                             });
-                          } catch (_) {
-                            // Handled gracefully
+                            if (!context.mounted) return;
+                            if (res['success'] == true) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Listing submitted! Our team will review it before it goes live.'),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                              _fetchRentals();
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(res['message']?.toString() ??
+                                      'Listing was not saved. Please try again.'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Failed to publish listing: $e'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
                           }
-
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Rental Listing Published Successfully! Verified by APS Desk.'),
-                              backgroundColor: Colors.green,
-                            ),
-                          );
-                          _fetchRentals();
                         },
                       ),
                     ),

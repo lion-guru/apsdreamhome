@@ -1968,8 +1968,13 @@ class MobileFeatureEndpointsController extends BaseController
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $rentals = [];
-        $sitePhone = '919277121112';
         foreach ($rows as $r) {
+            // Normalize owner phone to a 10-digit Indian mobile; fall back
+            // to the canonical support number (7007444842), not a stale one.
+            $ownerPhone = preg_replace('/\D/', '', (string)($r['phone'] ?? ''));
+            if (strlen($ownerPhone) === 12 && str_starts_with($ownerPhone, '91')) $ownerPhone = substr($ownerPhone, 2);
+            if (strlen($ownerPhone) === 11 && str_starts_with($ownerPhone, '0')) $ownerPhone = substr($ownerPhone, 1);
+            if ($ownerPhone === '') $ownerPhone = '7007444842';
             $rentals[] = [
                 'id' => (int)$r['id'],
                 'name' => $r['name'],
@@ -1986,11 +1991,20 @@ class MobileFeatureEndpointsController extends BaseController
                 'image' => $r['image'] ? (str_starts_with($r['image'], 'http') ? $r['image'] : '/assets/images/placeholder/property.svg') : '/assets/images/placeholder/property.svg',
                 'is_featured' => !empty($r['is_featured']),
                 'owner_name' => $r['name'],
-                'owner_phone' => $r['phone'] ?: '9277121112',
-                'whatsapp_link' => 'https://wa.me/' . ($r['phone'] ?: $sitePhone) . '?text=' . urlencode('Namaste, I am interested in your rental property: ' . $r['name'] . ' (ID #' . $r['id'] . ') listed on APS Dream Home.'),
-                'call_link' => 'tel:+91' . ($r['phone'] ?: '9277121112'),
+                'owner_phone' => $ownerPhone,
+                'whatsapp_link' => 'https://wa.me/91' . $ownerPhone . '?text=' . urlencode('Namaste, I am interested in your rental property: ' . $r['name'] . ' (ID #' . $r['id'] . ') listed on APS Dream Home.'),
+                'call_link' => 'tel:+91' . $ownerPhone,
                 'created_at' => $r['created_at'],
             ];
+        }
+
+        // Filter locations from the actual listings, not a hardcoded list.
+        $locations = [];
+        try {
+            $locStmt = $this->pdo->query("SELECT DISTINCT location FROM user_properties WHERE listing_type = 'rent' AND status IN ('verified','approved') AND location <> '' ORDER BY location");
+            $locations = $locStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        } catch (\Throwable $e) {
+            $locations = [];
         }
 
         $this->jsonResponse([
@@ -1999,7 +2013,7 @@ class MobileFeatureEndpointsController extends BaseController
             'page' => $page,
             'limit' => $limit,
             'rentals' => $rentals,
-            'locations' => ['Medical Road', 'AIIMS Road', 'Taramandal', 'Golghar', 'Rapti Nagar', 'Civil Lines', 'Mohaddipur'],
+            'locations' => $locations,
             'filters' => [
                 'bhk_options' => [1, 2, 3, 4],
                 'property_types' => ['flat', 'house', 'villa', 'shop', 'apartment'],
@@ -2055,7 +2069,7 @@ class MobileFeatureEndpointsController extends BaseController
             ) VALUES (
                 1, ?, ?, 'owner', ?, ?, ?,
                 ?, 'rent', ?, ?, ?, ?,
-                ?, ?, ?, 'per_month', ?, 'assets/images/placeholder/property.svg', 'verified',
+                ?, ?, ?, 'per_month', ?, 'assets/images/placeholder/property.svg', 'pending',
                 0, NOW(), NOW()
             )
         ");
@@ -2068,7 +2082,7 @@ class MobileFeatureEndpointsController extends BaseController
 
         $this->jsonResponse([
             'success' => true,
-            'message' => 'Rental listing posted and verified successfully! Tenants can now discover and contact you directly.',
+            'message' => 'Rental listing submitted successfully! Our team will review it before it appears publicly.',
             'listing_id' => $listingId,
             'title' => $name,
             'monthly_rent' => $price
