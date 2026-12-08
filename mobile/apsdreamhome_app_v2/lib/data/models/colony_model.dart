@@ -189,6 +189,26 @@ Map<String, dynamic> _preprocessColonyJson(Map<String, dynamic> raw) {
         double.tryParse(json['starting_price'] as String) ?? 0.0;
   }
 
+  // Block pricing: the freezed field reads the camelCase key
+  // 'blockWisePricing' while the API sends snake_case
+  // 'block_wise_pricing' (map) and/or 'block_pricing' (rows).
+  // Normalize both into the generated key without codegen churn.
+  final bpMap = json['block_wise_pricing'];
+  if (bpMap is Map) {
+    json['blockWisePricing'] = bpMap.map(
+      (k, v) => MapEntry(k.toString(), double.tryParse(v.toString()) ?? 0.0),
+    );
+  } else if (json['block_pricing'] is List) {
+    final m = <String, double>{};
+    for (final row in json['block_pricing'] as List) {
+      if (row is Map && row['block'] != null) {
+        m[row['block'].toString()] =
+            double.tryParse(row['min_price_per_sqft'].toString()) ?? 0.0;
+      }
+    }
+    json['blockWisePricing'] = m.isEmpty ? null : m;
+  }
+
   // amenities: stringified JSON array -> actual list
   if (json['amenities'] is String) {
     try {
