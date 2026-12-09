@@ -70,7 +70,45 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                             <td class="text-end">&#8377;<?= number_format($paidBase) ?></td>
                             <td class="text-end">&#8377;<?= number_format((float)($r['cancellation_charge'] ?? 0)) ?></td>
                             <td class="text-end text-danger">&#8377;<?= number_format((float)($r['refund_amount'] ?? 0)) ?></td>
-                            <td><span class="badge bg-<?= $cls ?>"><?= htmlspecialchars($st ?? '') ?></span><?php if (!empty($r['transaction_ref'])): ?><br><small class="text-muted"><?= htmlspecialchars((string)$r['transaction_ref']) ?></small><?php endif; ?></td>
+                            <td><span class="badge bg-<?= $cls ?>"><?= htmlspecialchars($st ?? '') ?></span><?php if (!empty($r['transaction_ref'])): ?><br><small class="text-muted"><?= htmlspecialchars((string)$r['transaction_ref']) ?></small><?php endif; ?>
+                            <?php if (!empty($r['installments'])):
+                                $instPaid = 0.0; $instPaidCount = 0;
+                                foreach ($r['installments'] as $inst) {
+                                    if (($inst['status'] ?? '') === 'paid') { $instPaid += (float)($inst['paid_amount'] ?? 0); $instPaidCount++; }
+                                }
+                                $instTotal = count($r['installments']);
+                            ?>
+                                <div class="small mt-1">
+                                    <span class="badge bg-info">Kist <?= $instPaidCount ?>/<?= $instTotal ?> paid</span>
+                                    <span class="text-muted">Bacha: &#8377;<?= number_format(max(0, (float)$r['refund_amount'] - $instPaid), 2) ?></span>
+                                    <details><summary><small>Schedule dekho / kist record karo</small></summary>
+                                        <table class="table table-sm mb-1 mt-1">
+                                            <thead><tr><th>#</th><th>Due</th><th class="text-end">Amount</th><th>Status</th><th>Action</th></tr></thead>
+                                            <tbody>
+                                            <?php foreach ($r['installments'] as $inst): ?>
+                                                <tr>
+                                                    <td><?= (int)$inst['installment_no'] ?></td>
+                                                    <td><?= htmlspecialchars((string)($inst['due_date'] ?? '')) ?></td>
+                                                    <td class="text-end">&#8377;<?= number_format((float)($inst['amount'] ?? 0), 2) ?></td>
+                                                    <td><span class="badge bg-<?= ($inst['status'] ?? '') === 'paid' ? 'success' : 'warning' ?>"><?= htmlspecialchars((string)($inst['status'] ?? '')) ?></span><?php if (!empty($inst['transaction_ref'])): ?><br><small class="text-muted"><?= htmlspecialchars((string)$inst['transaction_ref']) ?></small><?php endif; ?></td>
+                                                    <td>
+                                                        <?php if (($inst['status'] ?? '') !== 'paid'): ?>
+                                                        <form method="POST" action="<?= htmlspecialchars($base ?? '') ?>/admin/sales/refunds/installment/<?= (int)$inst['id'] ?>/paid" class="d-flex gap-1" style="min-width:230px">
+                                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                                                            <input aria-label="Paid date" type="date" name="paid_date" class="form-control form-control-sm" value="<?= date('Y-m-d') ?>" required>
+                                                            <input aria-label="Transaction ref" type="text" name="transaction_ref" class="form-control form-control-sm" maxlength="100" placeholder="Txn ref" required>
+                                                            <button class="btn btn-sm btn-success" type="submit">Paid</button>
+                                                        </form>
+                                                        <?php else: ?><span class="text-muted">—</span><?php endif; ?>
+                                                    </td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </details>
+                                </div>
+                            <?php endif; ?>
+                            </td>
                             <td><?= htmlspecialchars((string)($r['created_at'] ?? '')) ?></td>
                             <td>
                                 <?php if ($st === 'pending'): ?>

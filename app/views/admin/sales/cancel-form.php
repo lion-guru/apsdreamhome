@@ -4,50 +4,36 @@ $booking = $booking ?? [];
 $csrf_token = $csrf_token ?? '';
 $base = defined('BASE_URL') ? BASE_URL : '';
 
-// ═══ LEGAL COMPLIANCE: Compute refund deduction timeline from booking date ═══
-// Per Tripartite Master Legal Deed V8:
-// - Token/Booking Amount: 100% NON-REFUNDABLE (always forfeited)
-// - Mandatory Base Admin Charge: 5% of total plot consideration
-// - Within 1 year: 25% admin deduction on total consideration
-// - 1-3 years: 10% admin deduction on total consideration
-// - 3+ years: 5% admin deduction on total consideration
-// - 180-working-day staggered payout, zero cash (NEFT/RTGS only)
-$bookingDate = $booking['booking_date'] ?? null;
-$bookingAmount = (float)($booking['booking_amount'] ?? 0);
-$plotPrice = (float)($booking['plot_total_price'] ?? $booking['total_plot_value'] ?? 0);
+// ═══ LEGAL COMPLIANCE: Deed Sec 2.9 deduction (corrected 2026-12-09) ═══
+// Charge slab is % of TOTAL CONSIDERATION (plot value), applied ONCE:
+// <=1yr 25% | 1-3yr 10% | 3-5yr 5% | >5yr 0%. Refund = paid-to-date - charge.
+// Token is non-refundable, so token-only bookings usually refund Rs0 unless an
+// explicit ex-gratia settlement is approved (settlement deed case).
+$bookingDate = $booking['booking_date'] ?? $booking['created_at'] ?? null;
+$bookingAmount = (float)($booking['booking_amount'] ?? 0); // token paid
+$plotPrice = (float)($booking['plot_total_price'] ?? $booking['total_plot_value'] ?? $booking['agreement_value'] ?? 0);
 $plotArea = (float)($booking['area_sqft'] ?? 0);
+$paidSoFar = (float)($booking['paid_total'] ?? $bookingAmount);
 
 $bookingTimestamp = $bookingDate ? strtotime($bookingDate) : 0;
 $now = time();
 $daysSinceBooking = $bookingTimestamp ? (int)floor(($now - $bookingTimestamp) / 86400) : 0;
-$monthsSinceBooking = $bookingTimestamp ? (int)floor($daysSinceBooking / 30) : 0;
-$yearsSinceBooking = $bookingTimestamp ? (int)floor($daysSinceBooking / 365) : 0;
 
-// Per Master Deed V8: Token is ALWAYS forfeited, admin slabs apply on total consideration
-$mandatoryBaseAdmin = round($plotPrice * 0.05, 2); // 5% mandatory base admin
-if ($monthsSinceBooking <= 12) {
-    $adminDeductionPct = 25; // 25% within 1 year
-    $tierLabel = 'Within 1 Year — 25% Admin Deduction';
-    $tierColor = '#dc3545';
-    $tierIcon = 'fa-ban';
-} elseif ($yearsSinceBooking <= 3) {
-    $adminDeductionPct = 10; // 10% for 1-3 years
-    $tierLabel = '1–3 Years — 10% Admin Deduction';
-    $tierColor = '#ffc107';
-    $tierIcon = 'fa-exclamation-triangle';
+if ($daysSinceBooking <= 365) {
+    $adminDeductionPct = 25; $tierLabel = 'Within 1 Year — 25% Admin Deduction'; $tierColor = '#dc3545'; $tierIcon = 'fa-ban';
+} elseif ($daysSinceBooking <= 1095) {
+    $adminDeductionPct = 10; $tierLabel = '1–3 Years — 10% Admin Deduction'; $tierColor = '#ffc107'; $tierIcon = 'fa-exclamation-triangle';
+} elseif ($daysSinceBooking <= 1825) {
+    $adminDeductionPct = 5; $tierLabel = '3–5 Years — 5% Admin Deduction'; $tierColor = '#198754'; $tierIcon = 'fa-check-circle';
 } else {
-    $adminDeductionPct = 5; // 5% for 3+ years
-    $tierLabel = '3+ Years — 5% Admin Deduction';
-    $tierColor = '#198754';
-    $tierIcon = 'fa-check-circle';
+    $adminDeductionPct = 0; $tierLabel = 'Over 5 Years — 0% Deduction (documents only)'; $tierColor = '#198754'; $tierIcon = 'fa-check-circle';
 }
-
-// Token forfeited (100%), plus admin slab on total consideration
-$tokenForfeited = $bookingAmount; // 100% non-refundable
 $adminDeduction = round($plotPrice * $adminDeductionPct / 100, 2);
-$totalDeduction = $tokenForfeited + $mandatoryBaseAdmin + $adminDeduction;
-$refundAmount = max(0, round($plotPrice - $totalDeduction, 2));
-$refundPct = $plotPrice > 0 ? round($refundAmount / $plotPrice * 100, 1) : 0;
+$totalDeduction = $adminDeduction;
+$refundAmount = max(0, round($paidSoFar - $totalDeduction, 2));
+$refundPct = $paidSoFar > 0 ? round($refundAmount / $paidSoFar * 100, 1) : 0;
+$deductionAmount = $totalDeduction;
+$deductionPct = $adminDeductionPct;
 ?>
 <div class="aps-cp-card">
     <div class="aps-cp-card-header">
@@ -70,14 +56,14 @@ $refundPct = $plotPrice > 0 ? round($refundAmount / $plotPrice * 100, 1) : 0;
             <div class="row g-3 mb-3">
                 <div class="col-md-4">
                     <div class="text-center p-2 rounded" style="background: #f8d7da;">
-                        <div class="small text-muted mb-1">Token Forfeited (100%)</div>
-                        <div class="fw-bold fs-5 text-danger">−₹<?= number_format($tokenForfeited, 2) ?></div>
+                        <div class="small text-muted mb-1">Token Paid (non-refundable)</div>
+                        <div class="fw-bold fs-5 text-danger">₹<?= number_format($bookingAmount, 2) ?></div>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="text-center p-2 rounded" style="background: #fff3cd;">
-                        <div class="small text-muted mb-1">Base Admin (5%) + <?= $adminDeductionPct ?>% Slab</div>
-                        <div class="fw-bold fs-5 text-danger">−₹<?= number_format($mandatoryBaseAdmin + $adminDeduction, 2) ?></div>
+                        <div class="small text-muted mb-1">Admin Deduction (<?= $adminDeductionPct ?>% of total value)</div>
+                        <div class="fw-bold fs-5 text-danger">−₹<?= number_format($adminDeduction, 2) ?></div>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -89,7 +75,7 @@ $refundPct = $plotPrice > 0 ? round($refundAmount / $plotPrice * 100, 1) : 0;
             </div>
 
             <div class="small" style="color: #495057; line-height: 1.6;">
-                <strong>Legal basis:</strong> Per Tripartite Master Legal Deed V8 — Token 100% non-refundable, mandatory 5% base admin charge, <?= $adminDeductionPct ?>% admin deduction on total consideration (<?= $daysSinceBooking ?> days elapsed). Net refund disbursed over 180 working days via NEFT/RTGS to primary allottee only — zero cash.
+                <strong>Legal basis:</strong> Per Tripartite Master Legal Deed Sec 2.9 — <?= $adminDeductionPct ?>% admin deduction on total consideration (<?= $daysSinceBooking ?> days elapsed); refund = paid-to-date − deduction (token-only bookings usually refund ₹0 unless an ex-gratia settlement is approved). Net refund disbursed over 180 working days via NEFT/RTGS to primary allottee only — zero cash.
                 (<a href="<?= $base ?>/legal/refund-policy" target="_blank" class="fw-bold text-decoration-underline">view policy</a>).
             </div>
         </div>
@@ -101,8 +87,8 @@ $refundPct = $plotPrice > 0 ? round($refundAmount / $plotPrice * 100, 1) : 0;
 
         <form method="post" action="<?= htmlspecialchars($base ?? '') ?>/admin/sales/bookings/<?= (int)($booking['id'] ?? 0) ?>/cancel" id="cancelBookingForm">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token) ?>">
-            <input type="hidden" name="token_forfeited" value="<?= (int)$tokenForfeited ?>">
-            <input type="hidden" name="mandatory_base_admin" value="<?= (int)$mandatoryBaseAdmin ?>">
+            <input type="hidden" name="token_paid" value="<?= (int)$bookingAmount ?>">
+            <input type="hidden" name="paid_so_far" value="<?= (int)$paidSoFar ?>">
             <input type="hidden" name="admin_deduction_pct" value="<?= (int)$adminDeductionPct ?>">
             <input type="hidden" name="total_deduction" value="<?= (int)$totalDeduction ?>">
             <input type="hidden" name="refund_amount" value="<?= (int)$refundAmount ?>">

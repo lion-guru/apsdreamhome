@@ -1341,6 +1341,65 @@ class MoneyWorkflowController extends AdminController
         }
     }
 
+    /**
+     * Blank Cancellation & Settlement Deed PDF (print / stamp-paper ready).
+     * Optional ?booking_id=N pre-fills party/plot fields from that booking.
+     */
+    public function downloadCancellationDeed()
+    {
+        $this->requireAdmin();
+        $bookingId = (int)($_GET['booking_id'] ?? 0);
+        $data = [];
+        if ($bookingId > 0) {
+            try {
+                $st = $this->pdoConn->prepare(
+                    "SELECT pb.booking_number, pb.booking_date, pb.total_plot_value, pb.booking_amount,
+                            pb.customer_name, pb.customer_phone, pb.customer_address,
+                            pl.plot_number, cl.name AS colony_name
+                     FROM plot_bookings pb
+                     LEFT JOIN plots pl ON pl.id = pb.plot_id
+                     LEFT JOIN colonies cl ON cl.id = pb.colony_id
+                     WHERE pb.id = ? LIMIT 1"
+                );
+                $st->execute([$bookingId]);
+                $b = $st->fetch(\PDO::FETCH_ASSOC);
+                if (is_array($b)) {
+                    $data = [
+                        'allottee_name' => (string)($b['customer_name'] ?? ''),
+                        'allottee_address' => (string)($b['customer_address'] ?? ''),
+                        'allottee_mobile' => (string)($b['customer_phone'] ?? ''),
+                        'project_name' => (string)($b['colony_name'] ?? ''),
+                        'plot_no' => (string)($b['plot_number'] ?? ''),
+                        'total_plot_value' => number_format((float)($b['total_plot_value'] ?? 0), 2),
+                        'token_receipt_no' => (string)($b['booking_number'] ?? ''),
+                        'booking_date' => (string)($b['booking_date'] ?? ''),
+                        'token_amount' => number_format((float)($b['booking_amount'] ?? 0), 2),
+                    ];
+                }
+            } catch (\Throwable $e) {
+                error_log('downloadCancellationDeed prefill: ' . $e->getMessage());
+            }
+        }
+        try {
+            $pdfService = new \App\Services\PDF\AgreementPDFService($this->pdoConn);
+            $result = $pdfService->generateCancellationDeed($data);
+            if (!empty($result['success']) && !empty($result['pdf_path']) && file_exists($result['pdf_path'])) {
+                $filename = $result['filename'] ?? basename($result['pdf_path']);
+                header('Content-Type: application/pdf');
+                header('Content-Disposition: attachment; filename="' . $filename . '"');
+                header('Content-Length: ' . filesize($result['pdf_path']));
+                header('Cache-Control: no-cache, must-revalidate');
+                readfile($result['pdf_path']);
+                exit;
+            }
+            $this->setFlash('error', $result['error'] ?? 'Failed to generate cancellation deed PDF.');
+            $this->redirect($_SERVER['HTTP_REFERER'] ?? '/admin/finance/dashboard');
+        } catch (\Throwable $e) {
+            $this->setFlash('error', 'PDF generation failed: ' . $e->getMessage());
+            $this->redirect($_SERVER['HTTP_REFERER'] ?? '/admin/finance/dashboard');
+        }
+    }
+
     /* =========================================================
      *  EMI AUTO-PAYMENT
      * ========================================================= */

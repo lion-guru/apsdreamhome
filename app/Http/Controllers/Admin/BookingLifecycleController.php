@@ -1173,6 +1173,23 @@ class BookingLifecycleController extends AdminController
             );
             $stmt->execute($tid > 1 ? [$tid] : []);
             $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+            // Staggered installment progress per refund (deed Sec 2.9).
+            $schedulesByRefund = [];
+            if ($rows !== []) {
+                $refundIds = implode(',', array_map('intval', array_column($rows, 'id')));
+                $schStmt = $this->db->prepare(
+                    "SELECT * FROM booking_refund_schedules WHERE refund_id IN ({$refundIds})" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY refund_id, installment_no"
+                );
+                $schStmt->execute($tid > 1 ? [$tid] : []);
+                foreach ($schStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $sch) {
+                    $schedulesByRefund[(int)$sch['refund_id']][] = $sch;
+                }
+            }
+            foreach ($rows as &$row) {
+                $row['installments'] = $schedulesByRefund[(int)$row['id']] ?? [];
+            }
+            unset($row);
             foreach ($rows as $r) {
                 $summary['total'] += (float)$r['refund_amount'];
                 if ($r['status'] === 'processed' || $r['status'] === 'approved') {
@@ -1272,12 +1289,58 @@ class BookingLifecycleController extends AdminController
             );
             $updStmt->execute($params);
             $stmt = $updStmt;
+            // Staggered schedule on the FINAL refund (deed Sec 2.9): build it
+            // now so the desk can record installments one by one. The refund
+            // row stays 'processed' only when every installment is paid —
+            // reopen to pending while installments remain unpaid.
+            if ($updStmt->rowCount() > 0 && $finalRefund > 0) {
+                try {
+                    $this->service->createRefundSchedule((int)$id, (int)$row['booking_id'], $finalRefund);
+                    $this->db->execute(
+                        "UPDATE booking_refunds SET status = 'pending' WHERE id = ? AND status = 'processed'" . ($tid > 1 ? " AND tenant_id = ?" : ""),
+                        $tid > 1 ? [(int) $id, $tid] : [(int) $id]
+                    );
+                } catch (\Throwable $e) {
+                    error_log('[BookingLifecycleController::processRefund] schedule: ' . $e->getMessage());
+                }
+            }
         }
 
         $updated = $stmt ? $stmt->rowCount() : 0;
         $this->setFlash($updated > 0 ? 'success' : 'error', $updated > 0
             ? 'Refund request marked ' . $decision . ' (recorded — accounts team executes payment via bank).'
             : 'Refund changed concurrently — reload and retry.');
+        $this->redirect('/admin/sales/refunds');
+    }
+
+    /**
+     * Record one staggered refund installment as paid (admin desk).
+     * Recording only: accounts executes the bank transfer first.
+     */
+    public function refundInstallmentPaid($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $scheduleId = (int)$id;
+        $paidDate = trim((string)($_POST['paid_date'] ?? ''));
+        if ($paidDate === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $paidDate) || strtotime($paidDate) === false) {
+            $paidDate = date('Y-m-d');
+        }
+        $result = $this->service->recordRefundInstallmentPaid(
+            $scheduleId,
+            (float)($_POST['paid_amount'] ?? 0),
+            mb_substr(trim((string)($_POST['payment_method'] ?? '')), 0, 50),
+            mb_substr(trim((string)($_POST['transaction_ref'] ?? '')), 0, 100),
+            $paidDate
+        );
+        if (!empty($result['success'])) {
+            $remaining = (float)($result['remaining'] ?? 0);
+            $this->setFlash('success', $remaining <= 0.005
+                ? 'Refund installment recorded — poora refund complete, refund processed mark ho gaya.'
+                : 'Installment recorded. Bacha hua refund: ₹' . number_format($remaining, 2) . ' (baaki kishten pending hain).');
+        } else {
+            $this->setFlash('error', $result['error'] ?? 'Installment record fail.');
+        }
         $this->redirect('/admin/sales/refunds');
     }
 

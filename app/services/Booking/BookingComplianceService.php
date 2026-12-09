@@ -164,8 +164,8 @@ class BookingComplianceService
         ];
     }
 
-    /** Default balance-installment count (monthly, 0% interest). */
-    public const DEFAULT_BALANCE_INSTALLMENTS = 24;
+    /** Default balance-installment count (monthly, 0% interest). Deed Sec 2.2/4 = 36 months. */
+    public const DEFAULT_BALANCE_INSTALLMENTS = 36;
     /** Allowed balance frequencies. */
     public const BALANCE_FREQUENCIES = ['monthly', 'quarterly'];
 
@@ -175,7 +175,8 @@ class BookingComplianceService
      * Business rules (Session 105):
      * - Balance = deal price − token amount, split into N EQUAL monthly
      *   (or quarterly) installments at 0% interest — the standard
-     *   interest-free developer scheme (cf. company-loan 12/36-mo offers).
+     *   interest-free developer scheme per Tripartite Master Deed Sec 2.2/4
+     *   (36-month 0% EMI; deed-correct default since 2026-12-09, was 24).
      * - Token row stays installment_no = 1; balance rows are 2..N+1; paid
      *   receipts use 0 — no number collisions, payment idempotency untouched.
      * - Rounding remainder goes on the LAST installment so the total is
@@ -184,7 +185,7 @@ class BookingComplianceService
      * - Defensive no-op: if balance rows already exist for the booking,
      *   nothing is inserted (safe to call twice).
      *
-     * Plan overrides: ['installments' => 24, 'frequency' => 'monthly',
+     * Plan overrides: ['installments' => 36, 'frequency' => 'monthly',
      *   'anchor_date' => 'Y-m-d']. installments = 0 means token-only.
      *
      * MUST be called inside the caller's DB transaction (same pattern as

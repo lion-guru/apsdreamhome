@@ -43,6 +43,16 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
 .contact-card { background:linear-gradient(135deg,#0d9488,#0f766e); border-radius:16px; padding:32px; color:#fff; }
 .contact-card a { color:#fff; text-decoration:none; }
 .gallery-img { border-radius:12px; width:100%; height:200px; object-fit:cover; }
+@media (max-width:576px){
+  .hero-section { min-height:0; }
+  .hero-content { padding:44px 0; }
+  .hero-content h1 { font-size:1.9rem; }
+  .hero-content .lead { font-size:1rem; }
+  .stat-card { padding:14px 8px; }
+  .stat-card .num { font-size:1.15rem; }
+  .plot-card { padding:12px; height:100%; }
+  .plot-card .price { font-size:1rem; }
+}
 </style>
 
 <!-- Hero -->
@@ -54,6 +64,18 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
                 <?php if ($colony['is_featured'] ?? 0): ?><span class="badge-feat mb-3 d-inline-block"><i class="fas fa-star me-1"></i><?= __('colony_featured_project') ?></span><?php endif; ?>
                 <h1><?php echo htmlspecialchars($colony['name'] ?? 'Our Project'); ?></h1>
                 <p class="lead mb-4 opacity-75"><?php echo htmlspecialchars(substr($colony['description'] ?? '', 0, 200)); ?></p>
+                <?php $colRera = trim((string) ($colony['rera_number'] ?? '')); ?>
+                <?php if ($colRera !== '' && stripos($colRera, 'PENDING') === false): ?>
+                <p class="mb-4">
+                    <i class="fas fa-shield-alt text-success"></i>
+                    RERA: <?= htmlspecialchars($colRera) ?>
+                </p>
+                <?php elseif (stripos((string) ($colony['description'] ?? ''), 'RERA') === false): ?>
+                <p class="mb-4">
+                    <i class="fas fa-shield-alt text-success"></i>
+                    <?= __('receipt_footer_rera') ?>
+                </p>
+                <?php endif; ?>
                 <div class="d-flex flex-wrap gap-3">
                     <a href="#contact" class="btn btn-primary btn-lg"><i class="fas fa-phone me-2"></i><?= __('colony_enquire_now') ?></a>
                     <?php if ($colony['brochure_path'] ?? ''): ?>
@@ -65,7 +87,7 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
                 <div class="row g-3">
                     <div class="col-6"><div class="stat-card"><div class="num"><?php echo e($colony['total_plots'] ?? 0); ?></div><div class="lbl"><?= __('colony_total_plots') ?></div></div></div>
                     <div class="col-6"><div class="stat-card"><div class="num"><?php echo e($colony['available_plots'] ?? 0); ?></div><div class="lbl"><?= __('colony_available') ?></div></div></div>
-                    <div class="col-6"><div class="stat-card"><div class="num"><?php echo '&#8377;' . number_format($colony['starting_price'] ?? 0); ?></div><div class="lbl"><?= __('colony_starting_price') ?></div></div></div>
+                    <div class="col-6"><div class="stat-card"><div class="num"><?php if (!empty($colony['min_price_per_sqft']) && (float)$colony['min_price_per_sqft'] > 0): ?>₹<?php echo e(number_format((float)$colony['min_price_per_sqft'])); ?><small style="font-size:.55em;font-weight:600;">/sq.ft</small><?php else: ?><?php echo '&#8377;' . number_format((float)($colony['starting_price'] ?? 0)); ?><?php endif; ?></div><div class="lbl"><?= __('colony_starting_price') ?></div></div></div>
                     <div class="col-6"><div class="stat-card"><div class="num"><?php echo count($amenities); ?>+</div><div class="lbl"><?= __('colony_amenities') ?></div></div></div>
                 </div>
             </div>
@@ -119,6 +141,29 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
 </section>
 <?php endif; ?>
 
+<!-- Layout Map -->
+<?php if (!empty($colony['layout_image'] ?? '')): ?>
+<section class="py-5 bg-white">
+    <div class="container">
+        <h2 class="text-center mb-4"><i class="fas fa-map-marked-alt text-primary me-2"></i>Layout Map</h2>
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <?php $layoutSrc = $colony['layout_image'];
+                      $layoutSrc = (str_starts_with($layoutSrc, 'http://') || str_starts_with($layoutSrc, 'https://')) ? $layoutSrc : BASE_URL . '/' . ltrim($layoutSrc, '/'); ?>
+                <?php if (!empty($colony['brochure_path'] ?? '')): ?>
+                <a href="<?php echo BASE_URL . '/' . ltrim($colony['brochure_path'], '/'); ?>" target="_blank" rel="noopener">
+                <?php endif; ?>
+                <img src="<?= htmlspecialchars($layoutSrc) ?>" alt="<?= htmlspecialchars($colony['name'] ?? ''); ?> layout map" class="img-fluid rounded-4 shadow w-100" loading="lazy">
+                <?php if (!empty($colony['brochure_path'] ?? '')): ?>
+                </a>
+                <p class="text-center text-muted small mt-2 mb-0">Tap the map to open the full-size layout (PDF)</p>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
 <!-- Amenities -->
 <?php if (!empty($amenities)): ?>
 <section class="py-5 bg-white">
@@ -138,14 +183,15 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
         <h2 class="text-center mb-5"><i class="fas fa-map-marked-alt text-primary me-2"></i><?= __('colony_available_plots_heading') ?></h2>
         <div class="row g-4">
             <?php foreach (array_slice($availablePlots, 0, 12) as $p): ?>
-            <div class="col-md-4 col-sm-6">
+            <div class="col-6 col-lg-4">
                 <div class="plot-card bg-white">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <h3 class="fs-5 fw-bold mb-0"><?= sprintf(__('colony_plot_number'), htmlspecialchars($p['plot_number'] ?? 'N/A')) ?></h3>
                         <span class="badge bg-success"><?= __('colony_available') ?></span>
                     </div>
-                    <p class="text-muted small mb-2"><?php echo htmlspecialchars($p['block'] ?? ''); ?> &bull; <?php echo e($p['area_sqft'] ?? 0); ?> sqft</p>
-                    <div class="price"><?php echo '&#8377;' . number_format($p['total_price'] ?? 0); ?></div>
+                    <p class="text-muted small mb-2">Block <?php echo htmlspecialchars($p['block'] ?? ''); ?> &bull; <?php echo e(number_format((float)($p['area_sqft'] ?? 0), 2)); ?> sqft</p>
+                    <div class="price"><?php echo '&#8377;' . number_format((float)($p['total_price'] ?? 0)); ?></div>
+                    <?php if (!empty($p['price_per_sqft']) && (float)$p['price_per_sqft'] > 0): ?><div class="text-muted small">&#8377;<?php echo e(number_format((float)$p['price_per_sqft'])); ?>/sq.ft</div><?php endif; ?>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -240,7 +286,7 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
         <div class="row g-3">
             <?php foreach ($galleryImages as $img): ?>
             <?php $imgIsExternal = (strpos($img, 'http://') === 0 || strpos($img, 'https://') === 0); ?>
-            <div class="col-md-4 col-sm-6">
+            <div class="col-6 col-lg-4">
                 <a href="<?php echo $imgIsExternal ? htmlspecialchars($img ?? '') : BASE_URL . '/' . htmlspecialchars(ltrim($img, '/')); ?>" data-lightbox="gallery">
                     <img src="<?php echo $imgIsExternal ? htmlspecialchars($img ?? '') : BASE_URL . '/' . htmlspecialchars(ltrim($img, '/')); ?>" alt="Gallery" class="gallery-img" loading="lazy">
                 </a>

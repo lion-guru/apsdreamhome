@@ -241,7 +241,7 @@ class PlotBookingController extends PlotBaseController
             $schedule = $compliance->createTokenSchedule((int)$bookingId, $dealPrice);
             $tokenAmount = $schedule['token_amount'];
 
-            // 5. Create the post-token balance schedule (default: 24 monthly
+            // 5. Create the post-token balance schedule (deed default: 36 monthly
             //    0%-interest installments in the same transaction).
             $balancePlan = $compliance->createBalanceSchedule(
                 (int)$bookingId, $dealPrice, $tokenAmount,

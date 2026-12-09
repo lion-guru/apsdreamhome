@@ -28,3 +28,13 @@ $router->post('/admin/bhulekh/update', 'App\\Http\\Controllers\\Admin\\FarmerAcq
 $router->post('/admin/bhulekh/verify', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhVerify');
 $router->post('/admin/bhulekh/link', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhLink');
 $router->post('/admin/bhulekh/upload', 'App\\Http\\Controllers\\Admin\\FarmerAcquisitionController@bhulekhUpload');
+
+// ============================================================
+// LAND DOCUMENT INTAKE DESK (Phase 1, 2026-12-09) — upload ->
+// draft JSON -> cross-check -> Approve & Apply (pending/parsed only).
+// ============================================================
+$router->get('/admin/land-intake', 'App\\Http\\Controllers\\Admin\\LandIntakeController@desk');
+$router->post('/admin/land-intake/upload', 'App\\Http\\Controllers\\Admin\\LandIntakeController@upload');
+$router->get('/admin/land-intake/{id}', 'App\\Http\\Controllers\\Admin\\LandIntakeController@show');
+$router->post('/admin/land-intake/{id}/draft', 'App\\Http\\Controllers\\Admin\\LandIntakeController@saveDraft');
+$router->post('/admin/land-intake/{id}/apply', 'App\\Http\\Controllers\\Admin\\LandIntakeController@apply');

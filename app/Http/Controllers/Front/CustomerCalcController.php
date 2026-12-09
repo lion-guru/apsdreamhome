@@ -473,9 +473,65 @@ class CustomerCalcController extends BaseController
             array_merge([(int) $_SESSION['user_id']], $tid > 1 ? [$tid] : [])
         ) ?: [];
 
+        // Refund progress per booking (deed staggered installments 2.9):
+        // latest refund + its schedule, so the customer sees kitna gaya/kitna bacha.
+        $refundProgress = [];
+        if ($bookings !== []) {
+            $bIds = implode(',', array_map('intval', array_column($bookings, 'id')));
+            $rStmt = $this->db->prepare(
+                "SELECT r.id, r.booking_id, r.refund_amount, r.cancellation_charge, r.status, r.created_at
+                 FROM booking_refunds r
+                 WHERE r.booking_id IN ({$bIds})" . ($tid > 1 ? " AND r.tenant_id = ?" : "") . "
+                 ORDER BY r.id DESC"
+            );
+            $rStmt->execute($tid > 1 ? [$tid] : []);
+            $latestRefund = [];
+            foreach ($rStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $r) {
+                $bid = (int)$r['booking_id'];
+                if (!isset($latestRefund[$bid])) {
+                    $latestRefund[$bid] = $r;
+                }
+            }
+            if ($latestRefund !== []) {
+                $schStmt = $this->db->prepare(
+                    "SELECT refund_id, COUNT(*) AS total_n,
+                            SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid_n,
+                            COALESCE(SUM(CASE WHEN status = 'paid' THEN paid_amount ELSE 0 END), 0) AS paid_sum,
+                            MIN(CASE WHEN status = 'pending' THEN due_date END) AS next_due
+                     FROM booking_refund_schedules
+                     WHERE refund_id IN (" . implode(',', array_map('intval', array_column($latestRefund, 'id'))) . ")"
+                     . ($tid > 1 ? " AND tenant_id = ?" : "") . "
+                     GROUP BY refund_id"
+                );
+                $schStmt->execute($tid > 1 ? [$tid] : []);
+                $sched = [];
+                foreach ($schStmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $s) {
+                    $sched[(int)$s['refund_id']] = $s;
+                }
+                foreach ($latestRefund as $bid => $r) {
+                    $s = $sched[(int)$r['id']] ?? null;
+                    $refundAmt = (float)$r['refund_amount'];
+                    $paidSum = $s ? (float)$s['paid_sum'] : 0.0;
+                    $refundProgress[$bid] = [
+                        'refund_id' => (int)$r['id'],
+                        'status' => (string)($r['status'] ?? ''),
+                        'refund_amount' => $refundAmt,
+                        'cancellation_charge' => (float)($r['cancellation_charge'] ?? 0),
+                        'paid_sum' => $paidSum,
+                        'remaining' => max(0.0, round($refundAmt - $paidSum, 2)),
+                        'installments_total' => $s ? (int)$s['total_n'] : 0,
+                        'installments_paid' => $s ? (int)$s['paid_n'] : 0,
+                        'next_due' => $s['next_due'] ?? null,
+                        'created_at' => (string)($r['created_at'] ?? ''),
+                    ];
+                }
+            }
+        }
+
         $this->render('user/calc/cancel', [
             'page_title' => 'Cancel a Booking',
             'bookings' => $bookings,
+            'refund_progress' => $refundProgress,
         ]);
     }
 
@@ -514,5 +570,20 @@ class CustomerCalcController extends BaseController
 
         $this->setFlash('success', 'Cancellation request recorded (paid-to-date ₹' . number_format($paidTotal) . '). Our team will assess charges per your agreement and confirm the refund amount.');
         $this->redirect('/user/cancel-booking');
+    }
+
+    /**
+     * Print-ready Hindi Cancellation & Settlement Deed (blank template).
+     * Login required; no booking data is pre-filled on the customer side —
+     * office/associate fills it at signing. Stamp-paper use: print on
+     * plain A4 first to check layout, then on stamp paper.
+     */
+    public function printCancellationDeed()
+    {
+        $this->requireCustomerLogin();
+        $this->render('pages/legal/print_cancellation_deed', [
+            'page_title' => 'Cancellation & Settlement Deed (Print)',
+            'deed_data' => [],
+        ]);
     }
 }

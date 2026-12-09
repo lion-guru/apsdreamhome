@@ -223,6 +223,47 @@ class BookingNotificationService
     }
 
     /**
+     * Refund installment paid notification (email + SMS).
+     * Fired only when an admin records an installment as paid on the
+     * refunds desk (deed Sec 2.9 staggered disbursement). Never claims
+     * money moved by itself — accounts executes the transfer first.
+     */
+    public function sendRefundInstallmentPaid(array $booking, array $user, array $refund, array $info): array
+    {
+        $result = ['email' => false, 'sms' => false];
+        $userName = $user['name'] ?? 'Customer';
+        $bookingNumber = $booking['booking_number'] ?? 'N/A';
+        $instNo = (int)($info['installment_no'] ?? 0);
+        $amount = (float)($info['amount'] ?? 0);
+        $remaining = (float)($info['remaining'] ?? 0);
+        $paidCount = (int)($info['paid_count'] ?? 0);
+        $totalCount = (int)($info['total_count'] ?? 0);
+        $txnRef = trim((string)($info['transaction_ref'] ?? ''));
+
+        $subject = "Refund Installment Paid - {$bookingNumber} - Rs." . number_format($amount);
+        $html = '<div style="font-family:Arial,sans-serif;font-size:14px;">'
+            . '<h3>Refund installment paid</h3>'
+            . '<p>Dear ' . htmlspecialchars((string)$userName) . ',</p>'
+            . '<p>Installment <strong>#' . $instNo . '</strong> of Rs.' . number_format($amount)
+            . ' for booking <strong>' . htmlspecialchars((string)$bookingNumber) . '</strong> has been recorded as paid'
+            . ($txnRef !== '' ? ' (Ref: ' . htmlspecialchars($txnRef) . ')' : '') . '.</p>'
+            . '<p>Progress: ' . $paidCount . ' of ' . $totalCount . ' installments paid.'
+            . ' Remaining refund: <strong>Rs.' . number_format($remaining) . '</strong>.</p>'
+            . '<p>View status: ' . (defined('BASE_URL') ? BASE_URL : '') . '/user/cancel-booking</p>'
+            . '<p>APS Dream Home Pvt. Ltd.</p></div>';
+        $result['email'] = $this->sendEmail($user['email'] ?? '', $subject, $html);
+
+        $sms = "Dear {$userName}, refund installment #{$instNo} of Rs." . number_format($amount)
+            . " for booking {$bookingNumber} paid. Remaining refund Rs." . number_format($remaining) . ". - APS Dream Home";
+        $result['sms'] = $this->sendSms($user['phone'] ?? '', $sms);
+
+        $this->logCommunication((int)($user['id'] ?? 0), 'refund_installment_paid', 'email', $result['email'], $subject, $sms);
+        $this->logCommunication((int)($user['id'] ?? 0), 'refund_installment_paid', 'sms', $result['sms'], 'Refund Installment SMS', $sms);
+
+        return $result;
+    }
+
+    /**
      * Send Agreement Executed notification (email + SMS + WhatsApp)
      */
     public function sendAgreementExecutedNotification(array $booking, array $user, array $agreement = []): array

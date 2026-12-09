@@ -94,7 +94,7 @@ class ChequeService
                         SET status = 'overdue', 
                             paid_date = NULL, 
                             paid_amount = 0.00,
-                            accrued_penalty = COALESCE(accrued_penalty, 0) + 500.00,
+                            accrued_penalty = COALESCE(accrued_penalty, 0) + 1000.00,
                             updated_at = NOW()
                         WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
                 $params = [$paymentScheduleId];
@@ -142,7 +142,7 @@ class ChequeService
                 'booking_id' => $bookingId,
                 'bounce_reason' => $reason,
                 'amount' => $amount,
-                'penalty_added' => 500.00,
+                'penalty_added' => 1000.00,
                 'action_type' => 'cheque_bounce_reversal'
             ]);
             
@@ -184,7 +184,7 @@ class ChequeService
             $phone = $booking['phone'] ?? '';
             $email = $booking['email'] ?? '';
             
-            $message = "Dear $customerName, your cheque #$chequeNumber (₹" . number_format($amount, 2) . ") for EMI payment has bounced. Reason: $reason. A penalty of ₹500 has been applied and the installment is now overdue. Please make payment immediately to avoid further charges.";
+            $message = "Dear $customerName, your cheque #$chequeNumber (₹" . number_format($amount, 2) . ") for EMI payment has bounced. Reason: $reason. A penalty of ₹1,000 has been applied and the installment is now overdue. Please make payment immediately to avoid further charges.";
             
             // SMS notification
             if (!empty($phone) && class_exists('\App\Services\Communication\SMSService')) {

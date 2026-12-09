@@ -42,11 +42,14 @@ class PenaltyService
 
         foreach ($stmt as $installment) {
             $daysOverdue = (int)((strtotime($today) - strtotime($installment['due_date'])) / 86400);
-            $graceDays = 5;
+            // Deed Sec 2.2: penal interest starts only after 3 consecutive
+            // missed months (90 days) of the 36-month 0% offer; grace = 90d.
+            $graceDays = 90;
             if ($daysOverdue <= $graceDays) continue;
 
-            $penaltyRate = 0.18 / 365; // 18% per annum
-            $penaltyAmount = round($installment['amount'] * $penaltyRate * ($daysOverdue - $graceDays), 2);
+            $penaltyRate = 0.18 / 365; // 18% per annum (1.5%/month)
+            $penaltyAmount = round($installment['amount'] * $penaltyRate * ($daysOverdue - $graceDays), 2)
+                + 500.0; // monthly administrative delay fee (deed Sec 2.2)
 
             if ($penaltyAmount <= 0) continue;
 

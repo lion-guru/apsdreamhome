@@ -281,5 +281,8 @@ config/vapid_private.key
 # Bhulekh fetch evidence (portal HTML/screenshots/uploads — never commit)
 storage/app/bhulekh/
 
+# Land document intake evidence uploads (farmer documents — never commit)
+storage/app/land_intake/
+
 # WhatsApp runtime session/auth state (never commit)
 whatsapp-service/session/

@@ -318,8 +318,8 @@ document.addEventListener('DOMContentLoaded', function(){
             <div class="row g-4">
                 <?php
                 $showcaseColonies = !empty($showcase_colonies) ? $showcase_colonies : [
-                    ['name' => __('home_colony_suryoday'), 'slug' => 'suryoday-colony', 'description' => __('home_colony_suryoday_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 337, 'image_path' => 'assets/images/projects/gorakhpur/suryoday.jpg'],
-                    ['name' => __('home_colony_braj_radha'), 'slug' => 'braj-radha-nagri', 'description' => __('home_colony_braj_radha_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 40, 'image_path' => 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg'],
+                    ['name' => __('home_colony_suryoday'), 'slug' => 'suryoday-colony', 'description' => __('home_colony_suryoday_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 266, 'image_path' => 'assets/images/projects/gorakhpur/suryoday.jpg'],
+                    ['name' => __('home_colony_braj_radha'), 'slug' => 'braj-radha-nagri', 'description' => __('home_colony_braj_radha_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 172, 'image_path' => 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg'],
                     ['name' => 'Raghunath Nagri', 'slug' => 'raghunath-nagri-motiram', 'description' => 'Residential & commercial plots at Motiram Adda, Gorakhpur with wide roads and 36-month 0% EMI.', 'district_name' => __('loc_gorakhpur'), 'available_plots' => 241, 'image_path' => 'assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg'],
                     ['name' => __('home_colony_budh_bihar'), 'slug' => 'budh-bihar-colony', 'description' => __('home_colony_budh_bihar_desc'), 'district_name' => __('loc_kushinagar'), 'available_plots' => 7, 'image_path' => 'assets/images/projects/kushinagar/budh-bihar.jpg'],
                 ];
@@ -333,7 +333,10 @@ document.addEventListener('DOMContentLoaded', function(){
                         if (stripos($colName, 'Raghunath') !== false) $colImg = 'assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg';
                         elseif (stripos($colName, 'Braj') !== false) $colImg = 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg';
                         elseif (stripos($colName, 'Budh') !== false) $colImg = 'assets/images/projects/kushinagar/budh-bihar.jpg';
-                        else $colImg = 'assets/images/projects/gorakhpur/suryoday.jpg';
+                        elseif (stripos($colName, 'Suryoday') !== false) $colImg = 'assets/images/projects/gorakhpur/suryoday.jpg';
+                        // No dedicated photo asset for other colonies yet —
+                        // honest placeholder instead of another colony's photo.
+                        else $colImg = 'assets/images/placeholder/property.svg';
                     }
                     $colImgUrl = (strpos($colImg, 'http') === 0) ? $colImg : (BASE_URL . '/' . ltrim($colImg, '/'));
                     $colDesc = !empty($scCol['description']) ? $scCol['description'] : "{$colAvail} available plots in {$colDistrict} with clear titles and 36-month 0% EMI.";
@@ -434,8 +437,8 @@ document.addEventListener('DOMContentLoaded', function(){
                 $hasProjects = !empty($featured_properties);
                 if (!$hasProjects):
                     $fallbackProjects = [
-                        ['title' => 'Suryoday Colony', 'city' => 'Gorakhpur', 'price' => '₹999+/sqft', 'slug' => 'suryoday-colony', 'status' => 'Possession Ready', 'img' => 'gorakhpur/suryoday.jpg', 'plots' => '1050+', 'type' => 'Residential', 'area' => '35 Acres', 'sold' => '100+ Sold'],
-                        ['title' => 'Braj Radha Nagri', 'city' => 'Gorakhpur', 'price' => '₹7.5L+', 'slug' => 'braj-radha-nagri', 'status' => 'Available', 'img' => 'projects/gorakhpur/suryoday.jpg', 'plots' => '1550+', 'type' => 'Premium', 'area' => '10 Acres', 'sold' => 'Best Seller'],
+                        ['title' => 'Suryoday Colony', 'city' => 'Gorakhpur', 'price' => '₹999+/sqft', 'slug' => 'suryoday-colony', 'status' => 'Available', 'img' => 'gorakhpur/suryoday.jpg', 'plots' => '266', 'type' => 'Residential', 'area' => '2,93,400 sq.ft.', 'sold' => 'Prempur · Sadar'],
+                        ['title' => 'Braj Radha Nagri', 'city' => 'Gorakhpur', 'price' => '₹10.92L+', 'slug' => 'braj-radha-nagri', 'status' => 'Available', 'img' => 'gorakhpur/braj-radha-nagri.jpg', 'plots' => '172', 'type' => 'Residential', 'area' => '10.34 Acres', 'sold' => '3 Blocks · A/B/C'],
                         ['title' => 'Raghunath Nagri', 'city' => 'Gorakhpur', 'price' => '₹5.5L+', 'slug' => 'raghunath-nagri-motiram', 'status' => 'Available', 'img' => 'projects/gorakhpur/suryoday1.jpeg', 'plots' => '780+', 'type' => 'Residential', 'area' => '22 Acres', 'sold' => 'Hot Deal'],
                         ['title' => 'Budh Bihar Colony', 'city' => 'Kushinagar', 'price' => '₹3.5L+', 'slug' => 'budh-bihar-colony', 'status' => 'Available', 'img' => 'kushinagar/budh-bihar.jpg', 'plots' => '1280+', 'type' => 'Affordable', 'area' => '30 Acres', 'sold' => 'Value Buy'],
                     ];
@@ -494,7 +497,7 @@ document.addEventListener('DOMContentLoaded', function(){
                         } elseif ($projectTitle && stripos($projectTitle, 'APS Valley') !== false) {
                             $imgPath .= 'lucknow/aps-valley.jpg';
                         } elseif ($projectTitle && stripos($projectTitle, 'APS Heights') !== false) {
-                            $imgPath .= 'gorakhpur/suryoday.jpg';
+                            $imgPath .= 'placeholder/property.svg';
                         } else {
                             $imgPath .= 'placeholder/property.svg';
                         }
