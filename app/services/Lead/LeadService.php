@@ -1589,7 +1589,8 @@ class LeadService
 
                 if (!empty($updates)) {
                     $params[] = $leadId;
-                    $db->query("UPDATE leads SET " . implode(', ', $updates) . " WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? $params : $params);
+                    if ($tid > 1) $params[] = $tid;
+                    $db->query("UPDATE leads SET " . implode(', ', $updates) . " WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""), $params);
                 }
 
                 try {
