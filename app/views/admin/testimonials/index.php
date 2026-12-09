@@ -102,7 +102,7 @@ $avgRating = $total > 0 ? round($avgRating / $total, 1) : 0;
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="testimonialsTable">
+            <table class="table table-hover align-middle mb-0 aps-mcards" id="testimonialsTable">
                 <thead style="background:#f8fafc;">
                     <tr>
                         <th scope="col" class="px-4">Customer</th>
@@ -116,16 +116,16 @@ $avgRating = $total > 0 ? round($avgRating / $total, 1) : 0;
                 <tbody>
                     <?php foreach ($list as $t): ?>
                     <tr class="testimonial-row" data-status="<?= htmlspecialchars($t['status'] ?? 'pending') ?>">
-                        <td class="px-4">
+                        <td class="px-4" data-label="Customer">
                             <div class="fw-semibold"><?= htmlspecialchars($t['customer_name'] ?? '') ?></div>
                             <?php if (!empty($t['designation'])): ?>
                                 <small class="text-muted"><?= htmlspecialchars($t['designation']) ?></small>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="Review">
                             <small class="text-muted"><?= htmlspecialchars(substr($t['review'] ?? $t['message'] ?? '', 0, 90)) ?>...</small>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Rating">
                             <div class="d-flex justify-content-center gap-1">
                                 <?php for ($i = 1; $i <= 5; $i++): ?>
                                     <i class="fas fa-star <?= $i <= ($t['rating'] ?? 0) ? 'text-warning' : 'text-muted opacity-25' ?>" style="font-size:.8rem;"></i>
@@ -133,7 +133,7 @@ $avgRating = $total > 0 ? round($avgRating / $total, 1) : 0;
                             </div>
                             <small class="text-muted"><?= (int)($t['rating'] ?? 0) ?>/5</small>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Status">
                             <?php if (($t['status'] ?? '') === 'approved'): ?>
                                 <span class="badge bg-success">Approved</span>
                             <?php elseif (($t['status'] ?? '') === 'pending'): ?>
@@ -142,8 +142,8 @@ $avgRating = $total > 0 ? round($avgRating / $total, 1) : 0;
                                 <span class="badge bg-secondary">Rejected</span>
                             <?php endif; ?>
                         </td>
-                        <td class="small text-muted"><?= !empty($t['created_at']) ? date('d M Y', strtotime($t['created_at'])) : '—' ?></td>
-                        <td class="text-end pe-4">
+                        <td class="small text-muted" data-label="Date"><?= !empty($t['created_at']) ? date('d M Y', strtotime($t['created_at'])) : '—' ?></td>
+                        <td class="text-end pe-4" data-label="Actions">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>/admin/testimonials/show/<?= e($t['id']) ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                 <span class="btn btn-outline-warning disabled" title="Testimonial editing is not available yet"><i class="fas fa-edit"></i></span>

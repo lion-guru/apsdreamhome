@@ -97,7 +97,7 @@ $uidaiTestMode = $uidaiTestMode ?? true;
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 aps-mcards">
                     <thead class="table-dark">
                         <tr>
                             <th scope="col">#</th>
@@ -121,20 +121,20 @@ $uidaiTestMode = $uidaiTestMode ?? true;
                             <?php foreach ($requests as $r): ?>
                                 <tr>
                                     <td><?= $r['id'] ?? '' ?></td>
-                                    <td>
+                                    <td data-label="User">
                                         <strong><?= htmlspecialchars($r['user_name'] ?? '') ?></strong>
                                         <br><small class="text-muted"><?= htmlspecialchars($r['user_email'] ?? '') ?></small>
                                     </td>
-                                    <td><?= htmlspecialchars($r['legal_name'] ?? '—') ?></td>
-                                    <td><code><?= htmlspecialchars($r['pan_number'] ?? '—') ?></code></td>
-                                    <td><code><?= htmlspecialchars($r['aadhaar_number'] ?? '—') ?></code></td>
-                                    <td>
+                                    <td data-label="Legal Name"><?= htmlspecialchars($r['legal_name'] ?? '—') ?></td>
+                                    <td data-label="PAN"><code><?= htmlspecialchars($r['pan_number'] ?? '—') ?></code></td>
+                                    <td data-label="Aadhaar"><code><?= htmlspecialchars($r['aadhaar_number'] ?? '—') ?></code></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= match($r['status'] ?? 'pending') { 'approved' => 'success', 'rejected' => 'danger', 'pending' => 'warning', default => 'secondary' } ?>">
                                             <?= ucfirst($r['status'] ?? 'Pending') ?>
                                         </span>
                                     </td>
-                                    <td><?= date('M j, Y', strtotime($r['created_at'] ?? 'now')) ?></td>
-                                    <td>
+                                    <td data-label="Submitted"><?= date('M j, Y', strtotime($r['created_at'] ?? 'now')) ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/kyc/<?= (int)($r['id'] ?? 0) ?>" class="btn btn-sm btn-outline-primary" title="View Details">
                                             <i class="fas fa-eye"></i>
                                         </a>

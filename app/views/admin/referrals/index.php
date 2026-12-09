@@ -23,18 +23,18 @@
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead><tr><th scope="col">#</th><th scope="col"><?= __('admin_referrer') ?></th><th scope="col"><?= __('admin_referred_email') ?></th><th scope="col"><?= __('admin_code') ?></th><th scope="col"><?= __('admin_status') ?></th><th scope="col"><?= __('admin_date') ?></th><th scope="col"><?= __('admin_actions') ?></th></tr></thead>
                         <tbody>
                         <?php foreach ($referrals as $r): ?>
                             <tr>
                                 <td><?= $r['id'] ?></td>
-                                <td><?= htmlspecialchars($r['referrer_name'] ?? 'Unknown') ?></td>
-                                <td><?= htmlspecialchars($r['referred_email'] ?? '') ?></td>
-                                <td><code><?= htmlspecialchars($r['referral_code'] ?? '') ?></code></td>
-                                <td><span class="badge bg-<?= ($r['status'] ?? 'pending')==='converted'?'success':(($r['status'] ?? 'pending')==='rejected'?'danger':'warning') ?>"><?= ucfirst($r['status'] ?? 'pending') ?></span></td>
-                                <td><?= date('d M Y', strtotime($r['created_at'])) ?></td>
-                                <td>
+                                <td data-label="<?= __('admin_referrer') ?>"><?= htmlspecialchars($r['referrer_name'] ?? 'Unknown') ?></td>
+                                <td data-label="<?= __('admin_referred_email') ?>"><?= htmlspecialchars($r['referred_email'] ?? '') ?></td>
+                                <td data-label="<?= __('admin_code') ?>"><code><?= htmlspecialchars($r['referral_code'] ?? '') ?></code></td>
+                                <td data-label="<?= __('admin_status') ?>"><span class="badge bg-<?= ($r['status'] ?? 'pending')==='converted'?'success':(($r['status'] ?? 'pending')==='rejected'?'danger':'warning') ?>"><?= ucfirst($r['status'] ?? 'pending') ?></span></td>
+                                <td data-label="<?= __('admin_date') ?>"><?= date('d M Y', strtotime($r['created_at'])) ?></td>
+                                <td data-label="<?= __('admin_actions') ?>">
                                     <?php if (($r['status'] ?? 'pending') === 'pending'): ?>
                                         <a href="<?= BASE_URL ?>/admin/referrals/<?= $r['id'] ?>/approve" class="btn btn-sm btn-success" data-aps-confirm="Approve this referral?"><i class="fas fa-check"></i></a>
                                         <a href="<?= BASE_URL ?>/admin/referrals/<?= $r['id'] ?>/reject" class="btn btn-sm btn-danger" data-aps-confirm="Reject this referral?"><i class="fas fa-times"></i></a>
