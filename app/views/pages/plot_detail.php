@@ -48,10 +48,11 @@
             <div class="detail-card">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <h2 class="fw-bold mb-1"><?= sprintf(__('plot_detail_heading'), htmlspecialchars($plot['plot_number'] ?? '')) ?></h2>
+                        <h1 class="fw-bold mb-1"><?= sprintf(__('plot_detail_heading'), htmlspecialchars($plot['plot_number'] ?? '')) ?></h1>
                         <p class="text-muted mb-0">
                             <i class="fas fa-building"></i> <?= htmlspecialchars($plot['colony_name'] ?? '') ?><br>
-                            <i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars(($plot['state_name'] ?? '') . ($plot['district_name'] ? ', ' . $plot['district_name'] : '')) ?>
+                            <i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars(($plot['state_name'] ?? '') . ($plot['district_name'] ? ', ' . $plot['district_name'] : '')) ?><br>
+                            <i class="fas fa-shield-alt text-success"></i> <?= __('receipt_footer_rera') ?>
                         </p>
                     </div>
                     <?php 

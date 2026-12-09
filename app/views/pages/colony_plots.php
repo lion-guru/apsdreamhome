@@ -34,6 +34,7 @@
                 <?= htmlspecialchars(($colony['state_name'] ?? '') . ($colony['district_name'] ? ', ' . $colony['district_name'] : '')) ?>
             </p>
             <p><?= htmlspecialchars($colony['description'] ?? '') ?></p>
+            <p class="text-muted small mb-0"><i class="fas fa-shield-alt text-success"></i> <?= __('receipt_footer_rera') ?></p>
         </div>
         <div class="col-md-4 text-md-end">
             <?php
