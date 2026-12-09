@@ -129,24 +129,17 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
     return bookingsAsync.when(
       data: (bookings) {
         final total = bookings.length;
+        // List rows come from the legacy `bookings` table whose status
+        // enum is pending/confirmed/completed/cancelled (the previous
+        // plot_bookings lifecycle values never matched, zeroing stats).
         final pending = bookings
-            .where(
-              (b) => b['status'] == 'token_paid' || b['status'] == 'pending',
-            )
+            .where((b) => b['status'] == 'pending')
             .length;
         final active = bookings
-            .where(
-              (b) =>
-                  b['status'] == 'emi_active' ||
-                  b['status'] == 'agreement_signed',
-            )
+            .where((b) => b['status'] == 'confirmed')
             .length;
         final completed = bookings
-            .where(
-              (b) =>
-                  b['status'] == 'fully_paid' ||
-                  b['status'] == 'registration_done',
-            )
+            .where((b) => b['status'] == 'completed')
             .length;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -199,22 +192,19 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
   }
 
   Widget _buildFilters() {
+    // Legacy bookings-table enum values (what /admin/bookings returns).
     final statuses = [
       'all',
-      'token_paid',
-      'agreement_signed',
-      'emi_active',
-      'partially_paid',
-      'fully_paid',
+      'pending',
+      'confirmed',
+      'completed',
       'cancelled',
     ];
     final labels = {
       'all': 'All',
-      'token_paid': 'Token Paid',
-      'agreement_signed': 'Agreement',
-      'emi_active': 'EMI Active',
-      'partially_paid': 'Partial',
-      'fully_paid': 'Paid',
+      'pending': 'Pending',
+      'confirmed': 'Confirmed',
+      'completed': 'Completed',
       'cancelled': 'Cancelled',
     };
     return SizedBox(
@@ -454,17 +444,27 @@ class _BookingApprovalsPageState extends ConsumerState<BookingApprovalsPage> {
 
     try {
       final api = ApiService();
-      await api.post(
+      final res = await api.post(
         '/admin/bookings/${booking['id']}/status',
         data: {'status': newStatus},
       );
       ref.invalidate(_bookingsProvider);
-      if (mounted) {
+      if (!mounted) return;
+      if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               'Booking ${newStatus == 'rejected' ? 'rejected' : 'approved'}',
             ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              res['error']?.toString() ?? 'Could not update booking status',
+            ),
+            backgroundColor: Colors.red,
           ),
         );
       }

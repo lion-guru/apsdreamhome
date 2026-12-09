@@ -449,17 +449,27 @@ class _CommissionApprovalsPageState
 
     try {
       final api = ApiService();
-      await api.post(
+      final res = await api.post(
         '/admin/commissions/${commission['id']}/action',
         data: {'action': action},
       );
       ref.invalidate(_commissionsProvider);
-      if (mounted) {
+      if (!mounted) return;
+      if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               'Commission ${action == 'rejected' ? 'rejected' : 'approved'}',
             ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              res['error']?.toString() ?? 'Could not update commission',
+            ),
+            backgroundColor: Colors.red,
           ),
         );
       }

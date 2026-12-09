@@ -2246,6 +2246,32 @@ class MobilePropertyApiController extends BaseController
             return;
         }
 
+        // Ownership + payment gates (mirrors ListingPaymentController):
+        // this legacy endpoint previously applied paid boosts instantly
+        // to ANY listing with no ownership check and no payment.
+        $tid = (int)$this->tenantId();
+        if ($tid < 1) {
+            $tid = 1;
+        }
+        $ownerStmt = $this->db->prepare("SELECT user_id, posted_by FROM user_properties WHERE id = ? AND tenant_id = ? LIMIT 1");
+        $ownerStmt->execute([$propertyId, $tid]);
+        $ownerRow = $ownerStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$ownerRow) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'error' => 'Listing not found']);
+            return;
+        }
+        if ((int)$ownerRow['user_id'] !== $userId && (int)($ownerRow['posted_by'] ?? 0) !== $userId) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'You can only boost your own listings']);
+            return;
+        }
+        if ((float)($pkg['price'] ?? 0) > 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'Paid packages require the listing payment flow (create-order)']);
+            return;
+        }
+
         $updates = [];
         $params = [];
         if ($pkg['is_featured']) { $updates[] = 'is_featured = 1'; }
@@ -2254,13 +2280,14 @@ class MobilePropertyApiController extends BaseController
 
         if ($updates) {
             $params[] = $propertyId;
-            $this->db->query("UPDATE user_properties SET " . implode(', ', $updates) . " WHERE id = ?", $params);
+            $params[] = $tid;
+            $this->db->query("UPDATE user_properties SET " . implode(', ', $updates) . " WHERE id = ? AND tenant_id = ?", $params);
         }
 
         $expiresAt = date('Y-m-d H:i:s', strtotime("+{$pkg['duration_days']} days"));
         $this->db->query(
-            "INSERT INTO property_boost_orders (user_id, property_id, package_id, amount, status, starts_at, expires_at, tenant_id) VALUES (?, ?, ?, ?, 'active', NOW(), ?, 1)",
-            [$userId, $propertyId, $packageId, $pkg['price'], $expiresAt]
+            "INSERT INTO property_boost_orders (user_id, property_id, package_id, amount, status, starts_at, expires_at, tenant_id) VALUES (?, ?, ?, ?, 'active', NOW(), ?, ?)",
+            [$userId, $propertyId, $packageId, $pkg['price'], $expiresAt, $tid]
         );
 
         echo json_encode(['success' => true, 'message' => "Property boosted with {$pkg['name']}"]);

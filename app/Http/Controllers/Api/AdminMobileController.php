@@ -72,7 +72,12 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
     public function updateBookingStatus($id)
     {
         try {
-            $status = $_POST['status'] ?? '';
+            // JSON body (mobile) with $_POST fallback (legacy clients).
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $status = (string)($input['status'] ?? '');
 
             // Map mobile/approval status values to the real `bookings` enum
             // (pending, confirmed, cancelled, completed).
@@ -150,10 +155,20 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
     public function commissionAction($id)
     {
         try {
-            $action = $_POST['action'] ?? '';
-            if (!in_array($action, ['approve', 'reject'])) {
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $action = (string)($input['action'] ?? '');
+            // Accept the app's status-style verbs as well as approve/reject.
+            $actionMap = [
+                'approve' => 'approve', 'approved' => 'approve',
+                'reject' => 'reject', 'rejected' => 'reject', 'cancelled' => 'reject',
+            ];
+            if (!isset($actionMap[$action])) {
                 return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 400);
             }
+            $action = $actionMap[$action];
 
             $newStatus = $action === 'approve' ? 'approved' : 'cancelled';
             $this->db->execute(
