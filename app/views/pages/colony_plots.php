@@ -47,6 +47,11 @@
             <a href="<?= htmlspecialchars($colonyMapUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary me-2">
                 <i class="fas fa-map"></i> <?= __('colony_view_on_map') ?>
             </a>
+            <?php if (($colony['slug'] ?? '') === 'raghunath-nagri-motiram'): ?>
+            <a href="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-layout.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary me-2">
+                <i class="fas fa-file-pdf me-1"></i> Layout Plan (PDF)
+            </a>
+            <?php endif; ?>
             <a href="<?= BASE_URL ?>/contact" class="btn btn-primary">
                 <i class="fas fa-phone"></i> <?= __('colony_enquire_now') ?>
             </a>
