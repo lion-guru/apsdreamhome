@@ -364,6 +364,14 @@ if ($jsonLd) { $seo = is_array($seo ?? null) ? $seo : []; $seo['json_ld'] = $jso
                     <small class="d-block"><a href="https://up-rera.in" target="_blank" rel="noopener">Verify at up-rera.in</a></small>
                 </div>
             </div>
+            <?php else: ?>
+            <div class="pd-rera">
+                <i class="fas fa-shield-alt"></i>
+                <div class="rera-text">
+                    <?= __('receipt_footer_rera') ?>
+                    <small class="d-block"><a href="https://up-rera.in" target="_blank" rel="noopener">Verify at up-rera.in</a></small>
+                </div>
+            </div>
             <?php endif; ?>
         </div>
     </div>

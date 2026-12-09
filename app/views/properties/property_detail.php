@@ -16,6 +16,9 @@ $page_title = $property['title'] . ' - APS Dream Home';
         </ol>
     </nav>
 
+    <h1 class="text-white fw-bold mb-2"><?= htmlspecialchars($property['title'] ?? 'Property') ?></h1>
+    <p class="mb-3"><i class="fas fa-shield-alt text-success me-1"></i><span class="text-white-50"><?= __('receipt_footer_rera') ?></span></p>
+
     <div class="row g-4">
         <!-- Left: Image Gallery & Content -->
         <div class="col-lg-8">
