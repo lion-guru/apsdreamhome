@@ -57,7 +57,11 @@ try {
         [
             'name'            => 'Block-C Investment Plan (₹5 Lakh)',
             'code'            => 'BLOCK-C-5L',
-            'category'        => 'plot_investment',
+            // NOTE: investment_plans.plan_category ENUM has no 'plot_investment'
+            // (sip/lumpsum/recurring_deposit/gold/real_estate_fund/crypto) -- that is
+            // why the original seeder never landed. Closest live enum: real_estate_fund.
+            'category'        => 'real_estate_fund',
+            'features'        => ['1000 sqft Block-C plot worth ₹9,99,000 after 3 years', 'Company pays balance ₹4,99,000', '1-year lock-in; cancellation charge 10% thereafter'],
             'description'     => 'Invest ₹5,00,000 for 3 years. Company pays remaining ₹4,99,000. Receive 1000 sqft plot worth ₹9,99,000 after 3 years.',
             'min_amount'      => 500000,
             'max_amount'      => 500000,
@@ -71,7 +75,8 @@ try {
         [
             'name'            => 'Block-C Investment Plan (₹3 Lakh)',
             'code'            => 'BLOCK-C-3L',
-            'category'        => 'plot_investment',
+            'category'        => 'real_estate_fund',
+            'features'        => ['600 sqft Block-C plot worth ₹5,99,400 after 3 years', 'Company pays balance ₹2,99,400', '1-year lock-in; cancellation charge 10% thereafter'],
             'description'     => 'Invest ₹3,00,000 for 3 years. Company pays remaining ₹2,99,400. Receive 600 sqft plot worth ₹5,99,400 after 3 years.',
             'min_amount'      => 300000,
             'max_amount'      => 300000,
@@ -86,19 +91,21 @@ try {
 
     $stmt = $pdo->prepare("
         INSERT INTO investment_plans
-            (plan_name, plan_code, plan_category, description,
+            (plan_name, plan_code, plan_category, description, features, risk_level,
              min_amount, max_amount, tenure_months, expected_return_pct,
              plot_promised_sqft, plot_promised_value, block_restriction,
              cancellation_lock_days, cancellation_charge_pct,
              is_active, is_featured, display_order, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 365, 10.00, 1, 1, ?, NOW())
+        VALUES (?, ?, ?, ?, ?, 'medium', ?, ?, ?, ?, ?, ?, ?, 365, 10.00, 1, 1, ?, NOW())
         ON DUPLICATE KEY UPDATE
             plan_name             = VALUES(plan_name),
             description           = VALUES(description),
+            features              = VALUES(features),
             plot_promised_sqft    = VALUES(plot_promised_sqft),
             plot_promised_value   = VALUES(plot_promised_value),
             block_restriction     = VALUES(block_restriction),
             cancellation_lock_days= VALUES(cancellation_lock_days),
+            cancellation_charge_pct = VALUES(cancellation_charge_pct),
             is_active             = 1
     ");
 
@@ -111,7 +118,7 @@ try {
         }
 
         $stmt->execute([
-            $p['name'], $p['code'], $p['category'], $p['description'],
+            $p['name'], $p['code'], $p['category'], $p['description'], json_encode($p['features']),
             $p['min_amount'], $p['max_amount'], $p['tenure_months'], $p['expected_return'],
             $p['plot_sqft'], $p['plot_value'], $p['block'],
             $i + 10,

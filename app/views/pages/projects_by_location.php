@@ -32,7 +32,7 @@ $locationName = ucfirst($location);
                     if (stripos($project->site_name, 'Suryoday') !== false) {
                         $imgPath = '/assets/images/projects/gorakhpur/suryoday.jpg';
                     } elseif (stripos($project->site_name, 'Raghunath') !== false) {
-                        $imgPath = '/assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg';
+                        $imgPath = '/assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg';
                     } elseif (stripos($project->site_name, 'Braj') !== false || stripos($project->site_name, 'Radha') !== false) {
                         $imgPath = '/assets/images/projects/lucknow/braj-radha-nagri.jpg';
                     } elseif (stripos($project->site_name, 'Budh') !== false) {

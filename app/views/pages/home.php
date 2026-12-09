@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', function(){
                             <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/suryoday1.jpeg" alt="Building Progress" class="img-cover" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/images/placeholder/property.svg'">
                         </div>
                         <div>
-                            <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg" alt="Modern Construction" class="img-cover" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/images/placeholder/property.svg'">
+                            <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg" alt="Modern Construction" class="img-cover" loading="lazy" onerror="this.onerror=null;this.src='<?= BASE_URL ?>/assets/images/placeholder/property.svg'">
                         </div>
                     </div>
                 </div>
@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded', function(){
                 $showcaseColonies = !empty($showcase_colonies) ? $showcase_colonies : [
                     ['name' => __('home_colony_suryoday'), 'slug' => 'suryoday-colony', 'description' => __('home_colony_suryoday_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 266, 'image_path' => 'assets/images/projects/gorakhpur/suryoday.jpg'],
                     ['name' => __('home_colony_braj_radha'), 'slug' => 'braj-radha-nagri', 'description' => __('home_colony_braj_radha_desc'), 'district_name' => __('loc_gorakhpur'), 'available_plots' => 172, 'image_path' => 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg'],
-                    ['name' => 'Raghunath Nagri', 'slug' => 'raghunath-nagri-motiram', 'description' => 'Residential & commercial plots at Motiram Adda, Gorakhpur with wide roads and 36-month 0% EMI.', 'district_name' => __('loc_gorakhpur'), 'available_plots' => 241, 'image_path' => 'assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg'],
+                    ['name' => 'Raghunath Nagri', 'slug' => 'raghunath-nagri-motiram', 'description' => 'Residential & commercial plots at Motiram Adda, Gorakhpur with wide roads and 36-month 0% EMI.', 'district_name' => __('loc_gorakhpur'), 'available_plots' => 241, 'image_path' => 'assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg'],
                     ['name' => __('home_colony_budh_bihar'), 'slug' => 'budh-bihar-colony', 'description' => __('home_colony_budh_bihar_desc'), 'district_name' => __('loc_kushinagar'), 'available_plots' => 7, 'image_path' => 'assets/images/projects/kushinagar/budh-bihar.jpg'],
                 ];
                 foreach ($showcaseColonies as $scCol):
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', function(){
                     $colDistrict = $scCol['district_name'] ?? 'Gorakhpur';
                     $colImg = $scCol['image_path'] ?? '';
                     if (empty($colImg)) {
-                        if (stripos($colName, 'Raghunath') !== false) $colImg = 'assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg';
+                        if (stripos($colName, 'Raghunath') !== false) $colImg = 'assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg';
                         elseif (stripos($colName, 'Braj') !== false) $colImg = 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg';
                         elseif (stripos($colName, 'Budh') !== false) $colImg = 'assets/images/projects/kushinagar/budh-bihar.jpg';
                         elseif (stripos($colName, 'Suryoday') !== false) $colImg = 'assets/images/projects/gorakhpur/suryoday.jpg';
@@ -489,7 +489,7 @@ document.addEventListener('DOMContentLoaded', function(){
                         if ($projectTitle && stripos($projectTitle, 'Suryoday') !== false) {
                             $imgPath .= 'gorakhpur/suryoday.jpg';
                         } elseif ($projectTitle && stripos($projectTitle, 'Raghunath') !== false) {
-                            $imgPath .= 'gorakhpur/raghunath-nagri-motiram.jpg';
+                            $imgPath .= 'gorakhpur/raghunath-nagri-site-photo.jpg';
                         } elseif ($projectTitle && stripos($projectTitle, 'Braj') !== false || stripos($projectTitle, 'Radha') !== false) {
                             $imgPath .= 'gorakhpur/braj-radha-nagri.jpg';
                         } elseif ($projectTitle && stripos($projectTitle, 'Budh') !== false) {

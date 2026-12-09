@@ -78,16 +78,25 @@ $page_title = $page_title ?? 'Investment Plans';
                                     <small class="text-muted">Min Investment</small>
                                 </div>
                                 <div class="col-6">
+                                <?php if (!empty($plan['plot_promised_sqft']) && (float) $plan['plot_promised_sqft'] > 0): ?>
+                                    <div class="fw-bold text-primary fs-5">₹<?= number_format((float) ($plan['plot_promised_value'] ?? 0)) ?></div>
+                                    <small class="text-muted">Plot Value at Maturity</small>
+                                <?php else: ?>
                                     <div class="fw-bold text-primary fs-5"><?= $plan['expected_return_pct'] ?>%</div>
                                     <small class="text-muted">Expected Return</small>
+                                <?php endif; ?>
                                 </div>
                             </div>
                         </div>
                         
                         <div class="mb-3">
+                            <?php if (!empty($plan['plot_promised_sqft']) && (float) $plan['plot_promised_sqft'] > 0): ?>
+                            <small class="d-block mb-1"><i class="fas fa-landmark text-success me-1"></i>Promised: <strong><?= number_format((float) $plan['plot_promised_sqft']) ?> sqft plot<?= !empty($plan['block_restriction']) ? ' (' . htmlspecialchars($plan['block_restriction']) . ')' : '' ?> worth ₹<?= number_format((float) ($plan['plot_promised_value'] ?? 0)) ?> after <?= (int) $plan['tenure_months'] ?> months</strong></small>
+                            <small class="text-muted d-block mb-1">Company pays balance: <strong>₹<?= number_format(max(0, (float) ($plan['plot_promised_value'] ?? 0) - (float) ($plan['min_amount'] ?? 0))) ?></strong> · Lock-in: <strong><?= (int) ($plan['cancellation_lock_days'] ?? 365) ?> days</strong> · Cancellation charge: <strong><?= rtrim(rtrim((string) ($plan['cancellation_charge_pct'] ?? '10'), '0'), '.') ?>%</strong></small>
+                            <?php endif; ?>
                             <small class="text-muted d-block mb-1">Tenure: <strong><?= $plan['tenure_months'] ?> months</strong></small>
                             <?php 
-                            $features = json_decode($plan['features'] ?? '[]', true);
+                            $features = is_array($plan['features'] ?? null) ? $plan['features'] : json_decode((string) ($plan['features'] ?? '[]'), true);
                             if (is_array($features)): ?>
                                 <ul class="list-unstyled mb-0 small">
                                     <?php foreach ($features as $feat): ?>

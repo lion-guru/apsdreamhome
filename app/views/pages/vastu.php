@@ -41,7 +41,7 @@ $page_description = __('vastu_meta_desc');
     <div class="container">
         <div class="row g-5 align-items-center">
             <div class="col-lg-6" data-aos="fade-right">
-                <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg" alt="APS Dream Home township (Raghunath Nagri)" class="img-fluid rounded-4 shadow">
+                <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg" alt="APS Dream Home township (Raghunath Nagri)" class="img-fluid rounded-4 shadow">
             </div>
             <div class="col-lg-6" data-aos="fade-left" data-aos-delay="100">
                 <h2 class="mb-4"><?= __('vastu_intro_title') ?></h2>

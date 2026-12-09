@@ -47,7 +47,7 @@ $page_description = 'Explore how Vedic astrology influences property selection a
                 <p>Choosing an auspicious time (muhurat) for property transactions can enhance positive outcomes and minimize obstacles.</p>
             </div>
             <div class="col-lg-6" data-aos="fade-left" data-aos-delay="100">
-                <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg" alt="APS Dream Home township (Raghunath Nagri)" class="img-fluid rounded-4 shadow">
+                <img src="<?= BASE_URL ?>/assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg" alt="APS Dream Home township (Raghunath Nagri)" class="img-fluid rounded-4 shadow">
             </div>
         </div>
     </div>

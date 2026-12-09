@@ -202,7 +202,7 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
             <?php foreach ($active_colonies as $col):
                 $colImg = $col['image_path'] ?? '';
                 if (empty($colImg)) {
-                    if (stripos($col['name'], 'Raghunath') !== false) $colImg = 'assets/images/projects/gorakhpur/raghunath-nagri-motiram.jpg';
+                    if (stripos($col['name'], 'Raghunath') !== false) $colImg = 'assets/images/projects/gorakhpur/raghunath-nagri-site-photo.jpg';
                     elseif (stripos($col['name'], 'Braj') !== false) $colImg = 'assets/images/projects/gorakhpur/braj-radha-nagri.jpg';
                     elseif (stripos($col['name'], 'Budh') !== false) $colImg = 'assets/images/projects/kushinagar/budh-bihar.jpg';
                     else $colImg = 'assets/images/projects/gorakhpur/suryoday.jpg';
