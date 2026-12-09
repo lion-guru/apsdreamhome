@@ -28,7 +28,7 @@ $page_title = $property['title'] . ' - APS Dream Home';
                     <?php
                     $heroImg = $property['image'] ?? '';
                     if (empty($heroImg)) {
-                        $heroImgSrc = BASE_URL . '/assets/images/property-placeholder.jpg';
+                        $heroImgSrc = BASE_URL . '/assets/images/placeholder/property.svg';
                     } elseif (strpos($heroImg, 'http') === 0) {
                         $heroImgSrc = $heroImg;
                     } else {
@@ -58,7 +58,7 @@ $page_title = $property['title'] . ' - APS Dream Home';
             <div class="glass-card p-4 mb-4 d-flex flex-wrap justify-content-around text-center gap-3">
                 <div>
                     <i class="bi bi-door-open fs-3 text-primary d-block mb-1"></i>
-                    <span class="text-white fw-bold d-block"><?php echo ((int)($property['bedrooms'] ?? 0) > 0) ? ((int)$property['bedrooms'] . ' BHK') : 'Plot'; ?></span>
+                    <span class="text-white fw-bold d-block"><?php echo ((int)($property['bedrooms'] ?? 0) > 0) ? ((int)$property['bedrooms'] . ' BHK') : '—'; ?></span>
                     <small class="text-white-50 lowercase">Bedrooms</small>
                 </div>
                 <div class="vr bg-white opacity-25 d-none d-md-block"></div>
@@ -70,13 +70,13 @@ $page_title = $property['title'] . ' - APS Dream Home';
                 <div class="vr bg-white opacity-25 d-none d-md-block"></div>
                 <div>
                     <i class="bi bi-rulers fs-3 text-warning d-block mb-1"></i>
-                    <span class="text-white fw-bold d-block"><?php echo number_format($property['area'] ?? $property['area_sqft'] ?? 0); ?></span>
+                    <span class="text-white fw-bold d-block"><?php $propArea = (float)($property['area'] ?? $property['area_sqft'] ?? 0); echo $propArea > 0 ? number_format($propArea) : '—'; ?></span>
                     <small class="text-white-50 lowercase">Sq.Ft Area</small>
                 </div>
                 <div class="vr bg-white opacity-25 d-none d-md-block"></div>
                 <div>
                     <i class="bi bi-compass fs-3 text-success d-block mb-1"></i>
-                    <span class="text-white fw-bold d-block"><?php echo ucfirst($property['facing'] ?? 'North'); ?></span>
+                    <span class="text-white fw-bold d-block"><?php echo !empty($property['facing']) ? ucfirst($property['facing']) : '—'; ?></span>
                     <small class="text-white-50 lowercase">Facing</small>
                 </div>
             </div>
@@ -97,7 +97,8 @@ $page_title = $property['title'] . ' - APS Dream Home';
                 <div class="tab-content p-4 text-white-50" id="propertyTabContent">
                     <div class="tab-pane fade show active" id="desc">
                         <h4 class="text-white h5 mb-3">About this Property</h4>
-                        <p class="lh-lg"><?php echo nl2br(htmlspecialchars($property['description'] ?? '')); ?></p>
+                        <?php $propDesc = trim((string) ($property['description'] ?? '')); ?>
+                        <p class="lh-lg"><?= $propDesc !== '' ? nl2br(htmlspecialchars($propDesc)) : 'Detailed information about this plot — including layout plan, documents and availability — is available on enquiry. Please contact our sales team and verify all documents personally before booking or registry.' ?></p>
                     </div>
                     <div class="tab-pane fade" id="amenities">
                         <div class="row g-3">
