@@ -48,18 +48,23 @@ $error = $error ?? null;
                             <?php foreach ($templates as $i => $t): ?>
                                 <tr>
                                     <td><?php echo $i + 1; ?></td>
-                                    <td><strong><?php echo htmlspecialchars($t['name'] ?? ''); ?></strong></td>
+                                    <td><strong><?php echo htmlspecialchars($t['template_name'] ?? $t['name'] ?? ''); ?></strong></td>
                                     <td><span class="badge bg-info"><?php echo htmlspecialchars($t['category'] ?? 'general'); ?></span></td>
                                     <td><?php echo htmlspecialchars(strtoupper($t['language'] ?? 'en')); ?></td>
                                     <td><?php echo htmlspecialchars($t['template_type'] ?? 'text'); ?></td>
                                     <td>
-                                        <?php if (($t['is_active'] ?? 0) == 1): ?>
+                                        <?php $tplStatus = (string) ($t['status'] ?? ''); ?>
+                                        <?php if ($tplStatus === 'active'): ?>
                                             <span class="badge bg-success">Active</span>
+                                        <?php elseif ($tplStatus === 'pending_approval'): ?>
+                                            <span class="badge bg-warning text-dark">Pending Approval</span>
+                                        <?php elseif ($tplStatus === 'rejected'): ?>
+                                            <span class="badge bg-danger">Rejected</span>
                                         <?php else: ?>
                                             <span class="badge bg-secondary">Inactive</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?php echo (int)($t['usage_count'] ?? 0); ?></td>
+                                    <td><?php echo isset($t['usage_count']) ? (int) $t['usage_count'] : '—'; ?></td>
                                     <td><?php echo htmlspecialchars(date('d M Y', strtotime($t['created_at'] ?? 'now'))); ?></td>
                                 </tr>
                             <?php endforeach; ?>
