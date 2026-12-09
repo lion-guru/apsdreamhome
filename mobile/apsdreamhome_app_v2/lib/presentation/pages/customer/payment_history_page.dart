@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/parse_helpers.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
 class PaymentHistoryPage extends ConsumerStatefulWidget {
@@ -149,8 +150,8 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
   Widget _buildStatsCards() {
     final totalPaid = (_stats['total_paid'] ?? 0);
     final count = (_stats['total_count'] ?? 0);
-    final completed = (_stats['completed'] ?? 0) as int;
-    final pending = (_stats['pending'] ?? 0) as int;
+    final completed = parseInt(_stats['completed']);
+    final pending = parseInt(_stats['pending']);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),

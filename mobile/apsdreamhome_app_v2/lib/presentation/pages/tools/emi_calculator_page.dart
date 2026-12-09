@@ -655,12 +655,9 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
                       ],
                       rows: schedule.map((row) {
                         final double emi = parseDouble(row['emi']);
-                        final double principal = (row['principal'] as num)
-                            .toDouble();
-                        final double interest = (row['interest'] as num)
-                            .toDouble();
-                        final double balance = (row['balance'] as num)
-                            .toDouble();
+                        final double principal = parseDouble(row['principal']);
+                        final double interest = parseDouble(row['interest']);
+                        final double balance = parseDouble(row['balance']);
                         return DataRow(
                           cells: [
                             DataCell(Text('${row['month']}')),

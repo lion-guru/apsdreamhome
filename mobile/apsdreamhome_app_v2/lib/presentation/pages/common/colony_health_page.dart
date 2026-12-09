@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/parse_helpers.dart';
 
 class ColonyHealthPage extends StatefulWidget {
   const ColonyHealthPage({super.key});
@@ -366,10 +367,13 @@ class _ColonyHealthPageState extends State<ColonyHealthPage>
 
   Widget _buildColonyCard(Map<String, dynamic> colony) {
     final name = (colony['name'] ?? 'Unknown').toString();
-    final score = (colony['overall_score'] ?? 0) as int;
-    final grade = (colony['grade'] ?? 'F').toString();
-    final riskCount = (colony['risk_count'] ?? 0) as int;
-    final topRisk = colony['top_risk'] as String?;
+    final score = parseInt(colony['overall_score']);
+    final gradeRaw = colony['grade'];
+    final grade = gradeRaw is Map
+        ? (gradeRaw['letter']?.toString() ?? 'F')
+        : (gradeRaw?.toString() ?? 'F');
+    final riskCount = parseInt(colony['risk_count']);
+    final topRisk = colony['top_risk']?.toString();
     final color = _scoreColor(score);
 
     return Container(

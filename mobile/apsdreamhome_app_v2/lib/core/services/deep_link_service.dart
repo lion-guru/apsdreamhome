@@ -112,7 +112,8 @@ class DeepLinkService {
       // first segment only, id segments strict-checked above via
       // colony-plots/property cases. Everything else stays unmapped.
       const publicSingles = {
-        'home', 'colonies', 'properties', 'tools-hub', 'qr-scanner',
+        'home', 'colonies', 'colony-health', 'properties', 'tools-hub',
+        'qr-scanner',
         'stamp-duty-calculator', 'emi-calculator', 'property-auctions',
         'offers', 'login', 'register', 'site-visit', 'book-site-visit',
         'testimonials', 'plot-converter',
@@ -208,6 +209,8 @@ class DeepLinkService {
         return '/properties';
       case 'colonies':
         return '/colonies';
+      case 'colony-health':
+        return '/colony-health';
       case 'login':
         return '/login';
       case 'register':

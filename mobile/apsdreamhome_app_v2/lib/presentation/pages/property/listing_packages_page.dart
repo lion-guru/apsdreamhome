@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -284,7 +285,7 @@ class _ListingPackagesPageState extends ConsumerState<ListingPackagesPage> {
 
     final selectedPkg = packages[_selectedIndex];
     final packageId = selectedPkg['id']?.toString() ?? '';
-    final price = (selectedPkg['price'] ?? 0) as num;
+    final price = parseNum(selectedPkg['price']);
     final packageName = selectedPkg['name']?.toString() ?? 'Unknown';
 
     if (packageId == 'free') {
@@ -476,9 +477,9 @@ class _PackageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final badgeCol = _badgeColor();
-    final price = (pkg['price'] ?? 0) as num;
-    final duration = (pkg['duration_days'] ?? 0) as num;
-    final boostScore = (pkg['boost_score'] ?? 0) as num;
+    final price = parseNum(pkg['price']);
+    final duration = parseNum(pkg['duration_days']);
+    final boostScore = parseNum(pkg['boost_score']);
     final features = (pkg['features'] as List<dynamic>? ?? [])
         .map((f) => f.toString())
         .toList();

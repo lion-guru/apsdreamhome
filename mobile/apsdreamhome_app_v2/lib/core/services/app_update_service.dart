@@ -60,11 +60,11 @@ class AppUpdateService {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        _latestVersion = (data['latest_version'] ?? _currentVersion) as String;
+        _latestVersion = data['latest_version']?.toString() ?? _currentVersion;
         _updateUrl = data['update_url'] as String?;
         _apkUrl = (data['apk_url'] as String?) ?? _directApkUrl;
         _releaseNotes = data['release_notes'] as String?;
-        _isUpdateRequired = (data['force_update'] ?? false) as bool;
+        _isUpdateRequired = data['force_update'] == true || data['force_update'] == 1 || data['force_update'] == '1';
 
         final needsUpdate = _shouldUpdate(_currentVersion, _latestVersion);
 

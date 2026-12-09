@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 import '../../widgets/app_widgets.dart';
 
 /// Deal Pipeline - visual pipeline of deals across stages
@@ -164,8 +165,8 @@ class _DealPipelinePageState extends ConsumerState<DealPipelinePage> {
       orElse: () => _stages[0],
     );
     final stageColor = stageInfo['color'] as Color;
-    final double dealValue = ((deal['deal_value'] ?? deal['amount'] ?? 0) as num).toDouble();
-    final double probability = ((deal['probability'] ?? 0) as num).toDouble();
+    final double dealValue = parseDouble(deal['deal_value'] ?? deal['amount']);
+    final double probability = parseDouble(deal['probability']);
     final customerName = (deal['customer_name'] ?? deal['name'] ?? 'Unknown').toString();
     final propertyName = (deal['property_name'] ?? deal['plot_number'] ?? '').toString();
     final createdAt = deal['created_at'];

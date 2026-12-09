@@ -274,11 +274,11 @@ class _AIDataExtractorState extends ConsumerState<AIDataExtractor> {
 
     explanation += '.';
 
-    final docs = data['documents'] as List<dynamic>;
+    final docs = (data['documents'] is List) ? data['documents'] as List<dynamic> : <dynamic>[];
     if (docs.isNotEmpty && collection == 'plots') {
       final prices = docs.map((d) {
         final docMap = d as Map<String, dynamic>;
-        return (docMap['price'] ?? 0) as num;
+        return parseNum(docMap['price']);
       }).toList();
       final avgPrice = prices.fold<num>(0, (a, b) => a + b) / prices.length;
       explanation +=
@@ -444,7 +444,7 @@ class _AIDataExtractorState extends ConsumerState<AIDataExtractor> {
           ),
           trailing: doc['price'] != null
               ? Text(
-                  '₹${((doc['price'] as num) / 100000).toStringAsFixed(1)}L',
+                  '₹${(parseNum(doc['price']) / 100000).toStringAsFixed(1)}L',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.green.shade700,

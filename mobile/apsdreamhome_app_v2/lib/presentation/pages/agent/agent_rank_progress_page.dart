@@ -39,7 +39,7 @@ class AgentRankProgressPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
-    final userId = (user.id ?? user['id'] ?? 0) as int;
+    final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
     final progressAsync = ref.watch(_agentRankProgressProvider(userId));
 
     return RefreshIndicator(

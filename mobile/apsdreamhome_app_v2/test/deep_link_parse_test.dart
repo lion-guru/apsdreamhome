@@ -22,6 +22,10 @@ void main() {
         '/colonies',
       );
       expect(
+        DeepLinkService.parseRoute('https://apsdreamhome.com/colony-health'),
+        '/colony-health',
+      );
+      expect(
         DeepLinkService.parseRoute(
             'https://www.apsdreamhome.com/property-auctions'),
         '/property-auctions',
@@ -87,6 +91,10 @@ void main() {
       expect(
         DeepLinkService.parseRoute('apsdreamhome://book-site-visit'),
         '/book-site-visit',
+      );
+      expect(
+        DeepLinkService.parseRoute('apsdreamhome://colony-health'),
+        '/colony-health',
       );
     });
 

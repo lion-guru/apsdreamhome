@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/glass_card.dart';
@@ -38,7 +39,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
-    final userId = (user.id ?? user['id'] ?? 0) as int;
+    final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
     final followUpsAsync = ref.watch(_agentFollowUpsProvider(userId));
 
     return RefreshIndicator(

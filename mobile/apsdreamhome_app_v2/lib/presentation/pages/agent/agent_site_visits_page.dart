@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/utils/parse_helpers.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/glass_card.dart';
@@ -40,7 +41,8 @@ class AgentSiteVisitsPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
-    final userId = (user.id ?? user['id'] ?? 0) as int;
+    final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
+    final filterIndex = ref.watch(_agentSiteVisitFilterProvider);
     final visitsAsync = ref.watch(_agentSiteVisitsProvider(userId));
 
     return RefreshIndicator(
@@ -63,7 +65,7 @@ class AgentSiteVisitsPage extends ConsumerWidget {
           SliverToBoxAdapter(
             child: visitsAsync.when(
               data: (visits) {
-                final filtered = _filterVisits(visits, ref.watch(_agentSiteVisitFilterProvider));
+                final filtered = _filterVisits(visits, filterIndex);
                 if (filtered.isEmpty) {
                   return _buildEmptyState(context);
                 }
