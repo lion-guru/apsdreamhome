@@ -58,7 +58,7 @@ ob_start();
                             </div>
                             <div class="col-md-3 mb-3">
                                 <label class="form-label">Customer Phone</label>
-                                <input aria-label="Customer phone" type="text" class="form-control" name="customer_phone" id="customerPhone">
+                                <input aria-label="Customer phone" type="tel" inputmode="tel" autocomplete="tel" class="form-control" name="customer_phone" id="customerPhone">
                             </div>
                             <div class="col-md-3 mb-3">
                                 <label class="form-label">Customer Email</label>

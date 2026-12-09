@@ -31,7 +31,7 @@ use App\Services\PortalMenuService;
     <link href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
     <!-- Design Tokens & Components -->
     <link href="<?php echo BASE_URL; ?>/assets/css/style.css?v=7" rel="stylesheet">
-    <link href="<?php echo BASE_URL; ?>/assets/css/consolidated/aps-components.css?v=2" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>/assets/css/consolidated/aps-components.css?v=3" rel="stylesheet">
     <link href="<?php echo BASE_URL; ?>/assets/css/notification-system.css?v=5" rel="stylesheet">
     <link href="<?php echo BASE_URL; ?>/assets/css/mobile-responsive.css?v=3" rel="stylesheet">
 
@@ -90,12 +90,13 @@ use App\Services\PortalMenuService;
             .sidebar { transform: translateX(-100%); }
             .sidebar.show { transform: translateX(0); }
             .main-content { margin-left: 0; }
-            .sidebar-toggle { display: flex; }
+            .sidebar-toggle { display: flex; width: 44px; height: 44px; }
+            .btn-icon { width: 44px; height: 44px; min-width: 44px; }
             .top-header { padding-left: 68px; }
             .content-wrapper { padding: 16px; }
         }
     </style>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/uiux-fixes.css?v=13">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/uiux-fixes.css?v=14">
 </head>
 <body>
     <?php include __DIR__ . '/../components/impersonation-banner.php'; ?>
@@ -259,6 +260,20 @@ use App\Services\PortalMenuService;
             const overlay = document.getElementById('sidebarOverlay');
             if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
             if (overlay) overlay.addEventListener('click', toggleSidebar);
+
+            // Edge swipe: swipe right from left edge opens, swipe left closes (mobile/tablet only)
+            var edgeStartX = null;
+            document.addEventListener('touchstart', function(e) { edgeStartX = e.changedTouches[0].clientX; }, { passive: true });
+            document.addEventListener('touchend', function(e) {
+                if (edgeStartX === null || window.innerWidth > 1024) { edgeStartX = null; return; }
+                var dx = e.changedTouches[0].clientX - edgeStartX;
+                var fromEdge = edgeStartX < 28;
+                var sb = document.getElementById('sidebar');
+                var isOpen = sb && sb.classList.contains('show');
+                edgeStartX = null;
+                if (isOpen && dx < -60) toggleSidebar();
+                else if (!isOpen && fromEdge && dx > 60) toggleSidebar();
+            }, { passive: true });
 
             window.addEventListener('resize', function() {
                 if (window.innerWidth > 1024) {

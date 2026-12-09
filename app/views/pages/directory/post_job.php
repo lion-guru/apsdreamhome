@@ -81,7 +81,7 @@
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Contact Phone *</label>
-                                <input aria-label="Contact phone" type="text" name="contact_phone" class="form-control" required placeholder="9876543210">
+                                <input aria-label="Contact phone" type="tel" inputmode="tel" autocomplete="tel" name="contact_phone" class="form-control" required placeholder="9876543210">
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Contact Person</label>

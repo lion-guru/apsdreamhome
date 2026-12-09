@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Phone <span class="text-danger">*</span></label>
-                        <input aria-label="Phone" type="text" name="phone" class="form-control" required value="<?= htmlspecialchars($associate['phone'] ?? '') ?>">
+                        <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control" required value="<?= htmlspecialchars($associate['phone'] ?? '') ?>">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Commission Rate (%)</label>

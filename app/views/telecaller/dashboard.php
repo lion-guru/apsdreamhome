@@ -15,7 +15,31 @@ $outcomes = [
     'not_interested' => 'Not interested',
 ];
 ?>
-<div class="container-fluid py-4">
+<style nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
+/* Mobile only (<=768px): queue/pool tables stack as cards with labelled fields;
+   outcome select + Log/Claim/Release become full-width 44px tap targets.
+   Desktop (>=769px) keeps the original table layout untouched. */
+@media (max-width: 768px) {
+    .telecaller-desk table.tc-cards thead { display: none; }
+    .telecaller-desk table.tc-cards tbody tr {
+        display: block; background: #fff; border: 1px solid #e2e8f0;
+        border-radius: 12px; margin: 0 10px 12px; padding: 10px 12px;
+    }
+    .telecaller-desk table.tc-cards tbody td {
+        display: block; border: 0; padding: 4px 0; white-space: normal !important;
+    }
+    .telecaller-desk table.tc-cards tbody td[data-label]::before {
+        content: attr(data-label); display: block; font-size: 0.68rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; margin-bottom: 2px;
+    }
+    .telecaller-desk table.tc-cards form.d-flex { flex-direction: column; }
+    .telecaller-desk table.tc-cards form.d-flex .form-select,
+    .telecaller-desk table.tc-cards td .btn { min-height: 44px; }
+    .telecaller-desk table.tc-cards form.d-flex .btn { width: 100%; }
+    .telecaller-desk table.tc-cards td form:not(.d-flex) .btn { width: 100%; }
+}
+</style>
+<div class="container-fluid py-4 telecaller-desk">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
             <h4 class="mb-1"><i class="fas fa-phone-volume me-2 text-primary"></i>Telecaller Desk</h4>
@@ -36,7 +60,7 @@ $outcomes = [
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header fw-bold">My Queue</div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 tc-cards">
                 <thead><tr><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Status</th><th scope="col">Since</th><th scope="col">Log outcome</th><th scope="col">Release</th></tr></thead>
                 <tbody>
                 <?php if (empty($queue)): ?>
@@ -44,11 +68,11 @@ $outcomes = [
                 <?php endif; ?>
                 <?php foreach ($queue as $lead): ?>
                     <tr>
-                        <td class="fw-semibold"><?= htmlspecialchars($lead['name'] ?? 'Unknown') ?></td>
-                        <td><?= htmlspecialchars($lead['phone'] ?? '-') ?></td>
-                        <td><span class="badge bg-secondary"><?= htmlspecialchars($lead['status'] ?? 'new') ?></span></td>
-                        <td><small class="text-muted"><?= htmlspecialchars($lead['created_at'] ?? '') ?></small></td>
-                        <td>
+                        <td class="fw-semibold" data-label="Name"><?= htmlspecialchars($lead['name'] ?? 'Unknown') ?></td>
+                        <td data-label="Phone"><?= htmlspecialchars($lead['phone'] ?? '-') ?></td>
+                        <td data-label="Status"><span class="badge bg-secondary"><?= htmlspecialchars($lead['status'] ?? 'new') ?></span></td>
+                        <td data-label="Since"><small class="text-muted"><?= htmlspecialchars($lead['created_at'] ?? '') ?></small></td>
+                        <td data-label="Log outcome">
                             <form method="POST" action="<?= $base ?>/telecaller/leads/<?= (int)$lead['id'] ?>/outcome" class="d-flex gap-1">
                                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                 <select aria-label="Call outcome" name="outcome" class="form-select form-select-sm" required>
@@ -59,7 +83,7 @@ $outcomes = [
                                 <button class="btn btn-sm btn-success" type="submit">Log</button>
                             </form>
                         </td>
-                        <td>
+                        <td data-label="Release">
                             <form method="POST" action="<?= $base ?>/telecaller/leads/<?= (int)$lead['id'] ?>/release" onsubmit="return confirm('Release this lead back to the pool?')">
                                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                 <button class="btn btn-sm btn-outline-danger" type="submit">Release</button>
@@ -75,7 +99,7 @@ $outcomes = [
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header fw-bold">Claimable Pool <small class="text-muted fw-normal">(unassigned leads — first claim wins)</small></div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 tc-cards">
                 <thead><tr><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Source</th><th scope="col">Created</th><th scope="col">Action</th></tr></thead>
                 <tbody>
                 <?php if (empty($pool)): ?>
@@ -83,11 +107,11 @@ $outcomes = [
                 <?php endif; ?>
                 <?php foreach ($pool as $lead): ?>
                     <tr>
-                        <td class="fw-semibold"><?= htmlspecialchars($lead['name'] ?? 'Unknown') ?></td>
-                        <td><?= htmlspecialchars($lead['phone'] ?? '-') ?></td>
-                        <td><?= htmlspecialchars($lead['source'] ?? '-') ?></td>
-                        <td><small class="text-muted"><?= htmlspecialchars($lead['created_at'] ?? '') ?></small></td>
-                        <td>
+                        <td class="fw-semibold" data-label="Name"><?= htmlspecialchars($lead['name'] ?? 'Unknown') ?></td>
+                        <td data-label="Phone"><?= htmlspecialchars($lead['phone'] ?? '-') ?></td>
+                        <td data-label="Source"><?= htmlspecialchars($lead['source'] ?? '-') ?></td>
+                        <td data-label="Created"><small class="text-muted"><?= htmlspecialchars($lead['created_at'] ?? '') ?></small></td>
+                        <td data-label="Action">
                             <form method="POST" action="<?= $base ?>/telecaller/leads/<?= (int)$lead['id'] ?>/claim">
                                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                 <button class="btn btn-sm btn-primary" type="submit">Claim</button>

@@ -37,7 +37,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
             <p class="text-muted small mb-3">Naam + number yahan save karo — collage, festival post, visiting card, slideshow me <strong>auto</strong> lag jayega. Lead direct tumko aayega.</p>
             <form id="brandingForm" class="row g-2">
                 <div class="col-md-3"><input aria-label="Display name" type="text" class="form-control" name="display_name" id="brandName" placeholder="Apna naam"></div>
-                <div class="col-md-3"><input aria-label="Phone" type="text" class="form-control" name="phone" id="brandPhone" placeholder="Mobile number"></div>
+                <div class="col-md-3"><input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" class="form-control" name="phone" id="brandPhone" placeholder="Mobile number"></div>
                 <div class="col-md-4"><input aria-label="Tagline" type="text" class="form-control" name="tagline" id="brandTagline" placeholder="Tagline (e.g. Associate | Gorakhpur)"></div>
                 <div class="col-md-2"><button type="submit" class="btn btn-warning w-100"><i class="fas fa-save me-1"></i>Save</button></div>
             </form>
@@ -315,7 +315,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <p class="text-muted small">Digital card + referral QR. Branding se auto-bharega.</p>
                     <form id="vcardForm">
                         <div class="mb-2"><input aria-label="Display name" type="text" class="form-control" name="display_name" placeholder="Naam (khali = saved)"></div>
-                        <div class="mb-2"><input aria-label="Phone" type="text" class="form-control" name="phone" placeholder="Number (khali = saved)"></div>
+                        <div class="mb-2"><input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" class="form-control" name="phone" placeholder="Number (khali = saved)"></div>
                         <div class="mb-3"><input aria-label="Tagline" type="text" class="form-control" name="tagline" placeholder="Tagline"></div>
                         <button type="submit" class="btn btn-warning w-100"><i class="fas fa-id-badge me-2"></i>Generate Card</button>
                     </form>

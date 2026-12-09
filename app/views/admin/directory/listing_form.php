@@ -53,11 +53,11 @@
                 <div class="row">
                     <div class="col-md-4 mb-3">
                         <label class="form-label">Phone</label>
-                        <input aria-label="Phone" type="text" name="phone" class="form-control" value="<?= htmlspecialchars($listing['phone'] ?? '') ?>">
+                        <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control" value="<?= htmlspecialchars($listing['phone'] ?? '') ?>">
                     </div>
                     <div class="col-md-4 mb-3">
                         <label class="form-label">WhatsApp</label>
-                        <input aria-label="Whatsapp" type="text" name="whatsapp" class="form-control" value="<?= htmlspecialchars($listing['whatsapp'] ?? '') ?>">
+                        <input aria-label="Whatsapp" type="tel" inputmode="tel" autocomplete="tel" name="whatsapp" class="form-control" value="<?= htmlspecialchars($listing['whatsapp'] ?? '') ?>">
                     </div>
                     <div class="col-md-4 mb-3">
                         <label class="form-label">Email</label>

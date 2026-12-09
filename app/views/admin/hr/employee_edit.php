@@ -25,7 +25,7 @@ $e = $employee ?? [];
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Phone</label>
-                    <input aria-label="Phone" type="text" name="phone" class="form-control" value="<?= htmlspecialchars($e['phone'] ?? '') ?>">
+                    <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control" value="<?= htmlspecialchars($e['phone'] ?? '') ?>">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Department</label>

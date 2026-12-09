@@ -299,7 +299,7 @@ foreach ($claims as $cl) {
 
                                             <div class="mb-3">
                                                 <label class="form-label small fw-bold">Contact Phone Number</label>
-                                                <input aria-label="Contact phone" type="text" class="form-control" name="contact_phone" placeholder="Enter active contact number" value="<?= htmlspecialchars($_SESSION['user_phone'] ?? '') ?>">
+                                                <input aria-label="Contact phone" type="tel" inputmode="tel" autocomplete="tel" class="form-control" name="contact_phone" placeholder="Enter active contact number" value="<?= htmlspecialchars($_SESSION['user_phone'] ?? '') ?>">
                                             </div>
 
                                             <div class="mb-3">

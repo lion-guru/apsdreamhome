@@ -46,7 +46,7 @@
         <div class="modal-body">
             <div class="mb-3"><label class="form-label">Name</label><input aria-label="Name" type="text" name="name" class="form-control" required></div>
             <div class="mb-3"><label class="form-label">Email</label><input aria-label="Email" type="email" name="email" class="form-control" required></div>
-            <div class="mb-3"><label class="form-label">Phone</label><input aria-label="Phone" type="text" name="phone" class="form-control"></div>
+            <div class="mb-3"><label class="form-label">Phone</label><input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control"></div>
             <div class="mb-3"><label class="form-label">Sponsor ID (optional)</label><input aria-label="Sponsor id" type="number" name="sponsor_id" class="form-control" placeholder="User ID of sponsor"></div>
         </div>
         <div class="modal-footer"><button type="submit" class="btn btn-primary">Register</button></div>

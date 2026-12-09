@@ -23,7 +23,7 @@ $GLOBALS['_html_doc_started'] = true;
     <!-- Design Tokens (Single Source of Truth) -->
     <link href="<?php echo BASE_URL; ?>/assets/css/style.css?v=7" rel="stylesheet">
     <!-- Consolidated APS component system (stat cards, hero, quick actions) -->
-    <link href="<?php echo BASE_URL; ?>/assets/css/consolidated/aps-components.css?v=2" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>/assets/css/consolidated/aps-components.css?v=3" rel="stylesheet">
     <!-- Universal mobile-first responsive overrides -->
     <link href="<?php echo BASE_URL; ?>/assets/css/mobile-responsive.css?v=3" rel="stylesheet">
     <!-- Real-time Notification System CSS -->
@@ -273,6 +273,12 @@ $GLOBALS['_html_doc_started'] = true;
                 left: 12px;
             }
 
+            .btn-icon {
+                width: 44px;
+                height: 44px;
+                min-width: 44px;
+            }
+
             .top-header {
                 padding: 12px 14px 12px 66px;
                 flex-wrap: wrap;
@@ -463,7 +469,7 @@ $GLOBALS['_html_doc_started'] = true;
             .pipeline-mini .pm-item { min-width: 50px !important; padding: 4px 6px !important; font-size: 0.65rem !important; }
         }
     </style>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/uiux-fixes.css?v=13">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/uiux-fixes.css?v=14">
 </head>
 
 <body>
@@ -723,6 +729,20 @@ $GLOBALS['_html_doc_started'] = true;
             var overlay = document.getElementById('sidebarOverlay');
             if (toggleBtn) toggleBtn.addEventListener('click', function() { toggleSidebar(); });
             if (overlay) overlay.addEventListener('click', function() { toggleSidebar(false); });
+
+            // Edge swipe: swipe right from left edge opens, swipe left closes (mobile/tablet only)
+            var edgeStartX = null;
+            document.addEventListener('touchstart', function(e) { edgeStartX = e.changedTouches[0].clientX; }, { passive: true });
+            document.addEventListener('touchend', function(e) {
+                if (edgeStartX === null || window.innerWidth > 1024) { edgeStartX = null; return; }
+                var dx = e.changedTouches[0].clientX - edgeStartX;
+                var fromEdge = edgeStartX < 28;
+                var sb = document.getElementById('sidebar');
+                var isOpen = sb && sb.classList.contains('show');
+                edgeStartX = null;
+                if (isOpen && dx < -60) toggleSidebar(false);
+                else if (!isOpen && fromEdge && dx > 60) toggleSidebar(true);
+            }, { passive: true });
             document.querySelectorAll('.sidebar-section').forEach(function(sec) {
                 sec.addEventListener('click', function() { toggleSection(sec); });
             });

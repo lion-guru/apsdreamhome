@@ -21,7 +21,7 @@ $flashError = $this->getFlash('error');
             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
             <div class="row g-2">
                 <div class="col-md-3"><label class="form-label small mb-0" for="cpan_name">Name / firm *</label><input id="cpan_name" type="text" name="name" class="form-control form-control-sm" maxlength="200" required></div>
-                <div class="col-md-3"><label class="form-label small mb-0" for="cpan_phone">Phone *</label><input id="cpan_phone" type="text" name="phone" class="form-control form-control-sm" maxlength="20" required></div>
+                <div class="col-md-3"><label class="form-label small mb-0" for="cpan_phone">Phone *</label><input id="cpan_phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control form-control-sm" maxlength="20" required></div>
                 <div class="col-md-3"><label class="form-label small mb-0" for="cpan_email">Email</label><input id="cpan_email" type="email" name="email" class="form-control form-control-sm" maxlength="200"></div>
                 <div class="col-md-1"><label class="form-label small mb-0" for="cpan_rate">Commission %</label><input id="cpan_rate" type="number" name="commission_rate" class="form-control form-control-sm" min="0" max="50" step="0.01" value="1.00"></div>
                 <div class="col-md-2"><label class="form-label small mb-0" for="cpan_code">Referral code</label><input id="cpan_code" type="text" name="referral_code" class="form-control form-control-sm" maxlength="20" value="<?= $esc($defaultCode) ?>" style="text-transform:uppercase"></div>

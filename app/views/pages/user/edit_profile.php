@@ -148,7 +148,7 @@ $user_data['uphone'] = $user_data['phone'];
                         </div>
                         <div class="mb-4">
                             <label class="form-label small text-muted"><?= __('user_edit_phone', null, 'Phone Number') ?></label>
-                            <input aria-label="Phone" type="text" name="phone" class="form-control border-0 bg-light rounded-3 p-3" value="<?= h($user_data['uphone'] ?? '') ?>">
+                            <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control border-0 bg-light rounded-3 p-3" value="<?= h($user_data['uphone'] ?? '') ?>">
                         </div>
                         <button type="submit" name="update_basic" class="btn btn-primary rounded-pill px-5 shadow-sm">
                             <?= __('user_edit_save_changes', null, 'Save Changes') ?>

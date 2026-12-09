@@ -11,7 +11,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="bp_rphone">Phone (as on your approved record) *</label>
-                    <input id="bp_rphone" type="text" name="phone" class="form-control" required maxlength="20" autocomplete="tel">
+                    <input id="bp_rphone" type="tel" inputmode="tel" name="phone" class="form-control" required maxlength="20" autocomplete="tel">
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="bp_password">Password (min. 8 characters) *</label>

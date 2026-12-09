@@ -69,7 +69,7 @@ try {
     <!-- Admin Theme (consolidated: admin.css + responsive-fixes + uiux-fixes) -->
     <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/admin/css/admin-theme.css?v=7" rel="stylesheet">
     <!-- Shared aps-cp-* component system (systematic UI: cards, stats, empty, pills, wizard) -->
-    <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/consolidated/aps-components.css?v=2" rel="stylesheet">
+    <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/consolidated/aps-components.css?v=3" rel="stylesheet">
     <!-- Utility classes (display, min-width, visibility) -->
     <link href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/css/utils.css?v=2" rel="stylesheet">
     <!-- Notification system CSS (dropdowns, toasts, popups) -->

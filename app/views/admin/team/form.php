@@ -53,7 +53,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Phone</label>
-                    <input aria-label="Phone" type="text" name="phone" class="form-control" value="<?php echo htmlspecialchars($member['phone'] ?? ''); ?>">
+                    <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control" value="<?php echo htmlspecialchars($member['phone'] ?? ''); ?>">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Expertise / Skills</label>

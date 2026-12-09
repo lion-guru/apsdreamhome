@@ -257,7 +257,7 @@ $base = BASE_URL;
 
                     <div class="input-icon-wrapper">
                         <label class="visually-hidden" for="email"><?php echo __('auth_enter_email_phone', 'Email or Phone'); ?></label>
-                        <input aria-label="Email" type="text" class="form-control" id="email" name="email" placeholder="<?php echo __('auth_enter_email_phone', 'Email or Phone'); ?>" required autofocus>
+                        <input aria-label="Email" type="email" inputmode="email" autocomplete="email" class="form-control" id="email" name="email" placeholder="<?php echo __('auth_enter_email_phone', 'Email or Phone'); ?>" required autofocus>
                         <i class="fas fa-user input-icon"></i>
                     </div>
 

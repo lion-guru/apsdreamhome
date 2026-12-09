@@ -149,7 +149,7 @@ if (in_array($user['role'] ?? '', ['associate','agent','telecaller'])) $tabs['ml
                     <div class="row g-3">
                         <div class="col-md-6"><label class="form-label">Name</label><input aria-label="Name" type="text" class="form-control" name="name" value="<?= htmlspecialchars($user['name'] ?? '') ?>"></div>
                         <div class="col-md-6"><label class="form-label">Email</label><input aria-label="Email" type="email" class="form-control" name="email" value="<?= htmlspecialchars($user['email'] ?? '') ?>"></div>
-                        <div class="col-md-6"><label class="form-label">Phone</label><input aria-label="Phone" type="text" class="form-control" name="phone" value="<?= htmlspecialchars($user['phone'] ?? '') ?>"></div>
+                        <div class="col-md-6"><label class="form-label">Phone</label><input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" class="form-control" name="phone" value="<?= htmlspecialchars($user['phone'] ?? '') ?>"></div>
                         <div class="col-md-6"><label class="form-label">City</label><input aria-label="City" type="text" class="form-control" name="city" value="<?= htmlspecialchars($user['city'] ?? '') ?>"></div>
                         <div class="col-md-6">
                             <label class="form-label">Role</label>

@@ -1854,8 +1854,8 @@ body.lightbox-open {
 
 @media (max-width: 768px) {
   .lightbox-nav {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     font-size: 24px;
   }
   .lightbox-prev {
@@ -1865,8 +1865,8 @@ body.lightbox-open {
     right: 8px;
   }
   .lightbox-close {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     font-size: 28px;
     top: 8px;
     right: 8px;
@@ -1879,8 +1879,8 @@ body.lightbox-open {
     bottom: 80px;
   }
   .lightbox-btn {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     font-size: 16px;
   }
   .lightbox-thumbs img {

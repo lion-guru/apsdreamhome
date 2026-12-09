@@ -27,7 +27,7 @@ $kycBadge = ['pending' => 'warning', 'verified' => 'success', 'rejected' => 'dan
             <div class="row g-2">
                 <div class="col-md-3"><label class="form-label small mb-0">Name *</label><input aria-label="Name" type="text" name="name" class="form-control form-control-sm" maxlength="255" required></div>
                 <div class="col-md-2"><label class="form-label small mb-0">Contact person</label><input aria-label="Contact person" type="text" name="contact_person" class="form-control form-control-sm" maxlength="255"></div>
-                <div class="col-md-2"><label class="form-label small mb-0">Phone</label><input aria-label="Phone" type="text" name="phone" class="form-control form-control-sm" maxlength="50"></div>
+                <div class="col-md-2"><label class="form-label small mb-0">Phone</label><input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control form-control-sm" maxlength="50"></div>
                 <div class="col-md-2"><label class="form-label small mb-0">Email</label><input aria-label="Email" type="email" name="email" class="form-control form-control-sm" maxlength="255"></div>
                 <div class="col-md-1"><label class="form-label small mb-0">City</label><input aria-label="City" type="text" name="city" class="form-control form-control-sm" maxlength="100"></div>
                 <div class="col-md-1"><label class="form-label small mb-0">KYC</label>

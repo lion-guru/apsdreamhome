@@ -133,6 +133,12 @@ if ($jsonLd) { $seo = is_array($seo ?? null) ? $seo : []; $seo['json_ld'] = $jso
 .pd-lightbox .lb-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.7);font-size:0.85rem}
 
 @media(max-width:768px){
+.pd-gallery .carousel-indicators button{width:36px;height:36px;margin:0 2px;background:transparent;position:relative}
+.pd-gallery .carousel-indicators button::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#fff;opacity:.65}
+.pd-gallery .carousel-indicators .active::after{opacity:1;background:#0d9488}
+.pd-gallery .gallery-fullscreen{width:44px;height:44px}
+.pd-lightbox .lb-nav{padding:18px 14px;min-width:44px;min-height:44px}
+.pd-lightbox .lb-close{width:44px;height:44px}
 .pd-hero{padding:30px 0 25px}
 .pd-hero h1{font-size:1.4rem}
 .pd-gallery .carousel-item img{height:250px}
@@ -575,6 +581,17 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'ArrowLeft') changeLightbox(-1);
     if (e.key === 'ArrowRight') changeLightbox(1);
 });
+// Touch swipe in lightbox (mobile): swipe left = next, swipe right = previous.
+var lbTouchX = null;
+var lbEl = document.getElementById('propertyLightbox');
+lbEl.addEventListener('touchstart', function(e) { lbTouchX = e.changedTouches[0].clientX; }, { passive: true });
+lbEl.addEventListener('touchend', function(e) {
+    if (lbTouchX === null) return;
+    var lbDx = e.changedTouches[0].clientX - lbTouchX;
+    lbTouchX = null;
+    if (lbDx < -50) changeLightbox(1);
+    else if (lbDx > 50) changeLightbox(-1);
+}, { passive: true });
 document.getElementById('propertyCarousel')?.addEventListener('slid.bs.carousel', function(e) {
     document.querySelectorAll('.thumb-strip img').forEach((t,i) => t.classList.toggle('active', i === e.to));
 });

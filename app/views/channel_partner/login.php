@@ -7,7 +7,7 @@
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 <div class="mb-3">
                     <label class="form-label" for="cp_phone">Phone</label>
-                    <input id="cp_phone" type="text" name="phone" class="form-control" required maxlength="20" autocomplete="tel">
+                    <input id="cp_phone" type="tel" inputmode="tel" name="phone" class="form-control" required maxlength="20" autocomplete="tel">
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="cp_code">Referral code</label>

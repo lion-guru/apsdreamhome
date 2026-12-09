@@ -97,7 +97,7 @@ $steps = [
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-semibold">Contact Phone</label>
-                        <input aria-label="Contact phone" type="text" name="contact_phone" class="form-control" value="<?= htmlspecialchars($wizardData['contact_phone'] ?? '') ?>" placeholder="+91 98765 43210">
+                        <input aria-label="Contact phone" type="tel" inputmode="tel" autocomplete="tel" name="contact_phone" class="form-control" value="<?= htmlspecialchars($wizardData['contact_phone'] ?? '') ?>" placeholder="+91 98765 43210">
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-semibold">City</label>

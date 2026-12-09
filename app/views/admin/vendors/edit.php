@@ -43,7 +43,7 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label for="phone" class="form-label fw-semibold">Phone</label>
-                                <input aria-label="Phone" type="text" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($vendor['phone'] ?? '') ?>">
+                                <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" class="form-control" id="phone" name="phone" value="<?= htmlspecialchars($vendor['phone'] ?? '') ?>">
                             </div>
                         </div>
 

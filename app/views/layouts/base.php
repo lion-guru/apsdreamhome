@@ -204,7 +204,7 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
     <!-- Utility classes (display, min-width, visibility) -->
     <link href="<?php echo BASE_URL; ?>/assets/css/utils.css?v=1" rel="stylesheet">
     <!-- Final UI/UX Polish (contrast, tap targets) -->
-    <link href="<?php echo BASE_URL; ?>/assets/css/uiux-fixes.css?v=13" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>/assets/css/uiux-fixes.css?v=14" rel="stylesheet">
     <?php endif; ?>
     <!-- Shared widgets: load once globally (outside admin guard, version synced) -->
     <link href="<?php echo BASE_URL; ?>/assets/css/notification-system.css?v=6" rel="stylesheet">
@@ -312,35 +312,9 @@ $bodyClass = $isHomePage ? 'page-home' : '';
 
     <!-- WhatsApp button is now inside chat_widget.php (combined toggle) -->
 
-    <!-- Mobile Sticky Bottom Navigation -->
-    <?php if (!$isAdminPage): ?>
-    <nav class="mobile-bottom-sticky-nav" aria-label="Mobile bottom navigation">
-      <a href="<?php echo BASE_URL; ?>/" class="mobile-nav-item" data-label="Home" aria-label="Home">
-        <i class="fas fa-home"></i>
-      </a>
-      <a href="<?php echo BASE_URL; ?>/properties" class="mobile-nav-item" data-label="Properties" aria-label="Properties">
-        <i class="fas fa-building"></i>
-      </a>
-      <a href="<?php echo BASE_URL; ?>/search" class="mobile-nav-item" data-label="Search" aria-label="Search">
-        <i class="fas fa-search"></i>
-      </a>
-      <?php if (isset($_SESSION['user_id'])): ?>
-      <a href="<?php echo BASE_URL; ?>/user/dashboard" class="mobile-nav-item" data-label="Dashboard" aria-label="Dashboard">
-        <i class="fas fa-tachometer-alt"></i>
-      </a>
-      <a href="<?php echo BASE_URL; ?>/user/profile" class="mobile-nav-item" data-label="Profile" aria-label="Profile">
-        <i class="fas fa-user"></i>
-      </a>
-      <?php else: ?>
-      <a href="<?php echo BASE_URL; ?>/login" class="mobile-nav-item" data-label="Login" aria-label="Login">
-        <i class="fas fa-sign-in-alt"></i>
-      </a>
-      <a href="<?php echo BASE_URL; ?>/about" class="mobile-nav-item" data-label="About" aria-label="About">
-        <i class="fas fa-info-circle"></i>
-      </a>
-      <?php endif; ?>
-    </nav>
-    <?php endif; ?>
+    <?php /* Mobile bottom nav: rendered ONCE by components/navigation/mobile_bottom_nav.php
+             (via footer.php, or active/header.php on premium pages). Do NOT add a second
+             bottom bar here — two fixed bars overlapped on phones (proven live probe). */ ?>
 
     <!-- Real-time WebSocket Notifications -->
     <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
@@ -417,33 +391,8 @@ $bodyClass = $isHomePage ? 'page-home' : '';
         }
     }
 
-    // Mobile bottom nav active state
-    (function() {
-        var bottomNav = document.querySelector('.mobile-bottom-sticky-nav');
-        if (!bottomNav) return;
-        var path = window.location.pathname;
-        var a = document.createElement('a');
-        var items = bottomNav.querySelectorAll('.mobile-nav-item');
-        items.forEach(function(item) {
-            var href = item.getAttribute('href') || '';
-            a.href = href;
-            var hrefPath = a.pathname;
-            if (hrefPath === '/') {
-                if (path === '/') item.classList.add('active');
-            } else if (path.startsWith(hrefPath)) {
-                item.classList.add('active');
-            }
-        });
-
-        // Haptic feedback on mobile nav taps
-        if ('vibrate' in navigator) {
-            items.forEach(function(item) {
-                item.addEventListener('click', function() {
-                    try { navigator.vibrate([5]); } catch (e) { console.error("Error:", e); }
-                });
-            });
-        }
-    })();
+    // Mobile bottom nav active state: server-side via NavigationHelper::isActive()
+    // in components/navigation/mobile_bottom_nav.php (single source; see render note above).
     </script>
     
     <!-- AOS Animation JS -->

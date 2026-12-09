@@ -60,7 +60,7 @@ ob_start();
                                 <input aria-label="Email" type="email" name="email" class="form-control" placeholder="Your Email" required>
                             </div>
                             <div class="mb-3">
-                                <input aria-label="Phone" type="text" name="phone" class="form-control" placeholder="Phone Number" required>
+                                <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control" placeholder="Phone Number" required>
                             </div>
                             <div class="mb-3">
                                 <textarea aria-label="Message" name="message" class="form-control" rows="3" placeholder="I am interested in Ram Nagri..."></textarea>

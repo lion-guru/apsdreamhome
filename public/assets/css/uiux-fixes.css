@@ -243,6 +243,21 @@ footer ul li a,
   min-height: 34px;
 }
 
+/* Mobile tap targets: this file loads LAST, so a plain min-height here would
+   override mobile-responsive.css's 44px .btn rule on phones. Re-assert 44px
+   inside the mobile media query (desktop density stays 34px). */
+@media (max-width: 768px) {
+  .btn-sm {
+    min-height: 44px;
+  }
+  .btn-call a.btn,
+  .btn-compare a.btn,
+  .btn-admin a.btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
 /* Admin stat labels */
 .aps-cp-stat-label {
   color: #475569 !important;

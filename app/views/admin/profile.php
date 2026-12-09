@@ -85,7 +85,7 @@ unset($_SESSION['success'], $_SESSION['error']);
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Phone Number</label>
-                                    <input aria-label="Phone" type="text" name="phone" class="form-control"
+                                    <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control"
                                         value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>">
                                 </div>
                                 <div class="col-12">

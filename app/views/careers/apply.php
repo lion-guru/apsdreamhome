@@ -17,7 +17,7 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Phone <span class="text-danger">*</span></label>
-                        <input aria-label="Phone" type="text" name="phone" class="form-control" required>
+                        <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control" required>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Experience (Years)</label>

@@ -99,7 +99,7 @@ if ($amount > 0 && $mon > 0 && $int >= 0) {
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="qPhone">Mobile Number (Optional)</label>
-                        <input type="text" id="qPhone" class="form-control bg-light" placeholder="e.g. 9876543210">
+                        <input type="tel" inputmode="tel" autocomplete="tel" id="qPhone" class="form-control bg-light" placeholder="e.g. 9876543210">
                     </div>
 
                     <div class="d-grid gap-2 mt-4">

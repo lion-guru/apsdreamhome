@@ -18,7 +18,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Phone</label>
-                    <input aria-label="Phone" type="text" name="phone" class="form-control">
+                    <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Password <span class="text-danger">*</span></label>

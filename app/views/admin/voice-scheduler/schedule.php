@@ -29,7 +29,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Phone <span class="text-danger">*</span></label>
-                            <input aria-label="Phone" type="text" name="phone" id="leadPhone" class="form-control" required placeholder="Enter phone number">
+                            <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" id="leadPhone" class="form-control" required placeholder="Enter phone number">
                         </div>
                     </div>
                     <div class="row mb-3">

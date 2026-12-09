@@ -8,7 +8,7 @@
         <div class="row g-3">
           <div class="col-md-4"><label class="form-label"><?= __('bko_lead_name') ?> *</label><input aria-label="Lead name" type="text" name="lead_name" class="form-control" required></div>
           <div class="col-md-4"><label class="form-label"><?= __('bko_contact_name') ?></label><input aria-label="Contact name" type="text" name="contact_name" class="form-control"></div>
-          <div class="col-md-4"><label class="form-label"><?= __('bko_phone') ?></label><input aria-label="Contact phone" type="text" name="contact_phone" class="form-control"></div>
+          <div class="col-md-4"><label class="form-label"><?= __('bko_phone') ?></label><input aria-label="Contact phone" type="tel" inputmode="tel" autocomplete="tel" name="contact_phone" class="form-control"></div>
           <div class="col-md-4"><label class="form-label"><?= __('bko_email') ?></label><input aria-label="Contact email" type="email" name="contact_email" class="form-control"></div>
           <div class="col-md-4"><label class="form-label"><?= __('bko_lead_source') ?></label><select aria-label="Lead source" name="lead_source" class="form-select">
             <?php foreach(['walk_in','referral','website','phone','social_media','agent','advertisement','portal','cold_call','other'] as $s): ?>

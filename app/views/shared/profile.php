@@ -86,7 +86,7 @@ $roleDisplayName = ucwords(str_replace('_', ' ', $userRole));
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Phone Number</label>
-                                <input aria-label="Phone" type="text" name="phone" class="form-control" value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>">
+                                <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" name="phone" class="form-control" value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>">
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Address</label>

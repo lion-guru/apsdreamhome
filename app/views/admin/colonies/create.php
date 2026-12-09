@@ -167,7 +167,7 @@
             <div class="card-body aps-cp-card-body">
                 <div class="mb-3">
                     <label class="form-label">Contact Phone</label>
-                    <input aria-label="Contact phone" name="contact_phone" class="form-control" placeholder="+91 92771 21112">
+                    <input type="tel" inputmode="tel" autocomplete="tel" aria-label="Contact phone" name="contact_phone" class="form-control" placeholder="+91 92771 21112">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Contact Email</label>

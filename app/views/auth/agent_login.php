@@ -539,7 +539,7 @@ $base = BASE_URL;
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token ?? ''); ?>">
 
                 <div class="input-icon-wrapper">
-                    <input type="text" class="form-control" id="email" name="email"
+                    <input type="email" inputmode="email" autocomplete="email" class="form-control" id="email" name="email"
                         placeholder="<?php echo __('auth_email_or_phone_ph', 'Email or Phone'); ?>" required autofocus
                         autocomplete="username"
                         aria-label="<?php echo __('auth_email_or_phone', 'Email or Phone'); ?>">

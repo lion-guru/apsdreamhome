@@ -20,7 +20,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Customer Phone</label>
-                                    <input aria-label="Customer phone" type="text" name="customer_phone" class="form-control" value="<?php echo htmlspecialchars($testimonial['customer_phone'] ?? ''); ?>">
+                                    <input aria-label="Customer phone" type="tel" inputmode="tel" autocomplete="tel" name="customer_phone" class="form-control" value="<?php echo htmlspecialchars($testimonial['customer_phone'] ?? ''); ?>">
                                 </div>
                             </div>
                             <div class="col-md-6">

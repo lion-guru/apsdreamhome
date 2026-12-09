@@ -162,7 +162,7 @@ $districts = $districts ?? [];
 
             <div class="card border-0 shadow-sm mt-4"><div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0">Contact & SEO</h2></div>
             <div class="card-body aps-cp-card-body">
-                <div class="mb-3"><label class="form-label">Phone</label><input aria-label="Contact phone" name="contact_phone" class="form-control" value="<?php echo htmlspecialchars($colony['contact_phone'] ?? ''); ?>"></div>
+                <div class="mb-3"><label class="form-label">Phone</label><input type="tel" inputmode="tel" autocomplete="tel" aria-label="Contact phone" name="contact_phone" class="form-control" value="<?php echo htmlspecialchars($colony['contact_phone'] ?? ''); ?>"></div>
                 <div class="mb-3"><label class="form-label">Email</label><input aria-label="Contact email" name="contact_email" class="form-control" value="<?php echo htmlspecialchars($colony['contact_email'] ?? ''); ?>"></div>
                 <div class="mb-3"><label class="form-label">Meta Title</label><input aria-label="Meta title" name="meta_title" class="form-control" value="<?php echo htmlspecialchars($colony['meta_title'] ?? ''); ?>"></div>
                 <div class="mb-3"><label class="form-label">Meta Description</label><textarea aria-label="Meta description" name="meta_description" class="form-control" rows="2"><?php echo htmlspecialchars($colony['meta_description'] ?? ''); ?></textarea></div>

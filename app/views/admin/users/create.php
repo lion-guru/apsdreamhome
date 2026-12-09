@@ -25,7 +25,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Phone</label>
-                            <input aria-label="Phone" type="text" class="form-control" name="phone" maxlength="10">
+                            <input aria-label="Phone" type="tel" inputmode="tel" autocomplete="tel" class="form-control" name="phone" maxlength="10">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>

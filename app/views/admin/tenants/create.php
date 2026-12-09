@@ -80,7 +80,7 @@ $base = BASE_URL ?? '';
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label fw-semibold">Phone</label>
-                                        <input aria-label="Contact phone" type="text" name="contact_phone" class="form-control" placeholder="+91-XXXXXXXXXX">
+                                        <input aria-label="Contact phone" type="tel" inputmode="tel" autocomplete="tel" name="contact_phone" class="form-control" placeholder="+91-XXXXXXXXXX">
                                     </div>
                                     <div class="col-md-12">
                                         <label class="form-label fw-semibold">Address</label>
