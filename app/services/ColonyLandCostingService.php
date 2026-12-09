@@ -325,6 +325,23 @@ class ColonyLandCostingService
     }
 
     /**
+     * colony_land_costing has no net_sellable_sqft column (live schema:
+     * total_land_sqft + 4 wastage %s only), so every SELECT of that column
+     * faulted 1054 and read paths silently returned []/0. Derive it with
+     * the same formula calculate() uses (STEP 1): total x (1 - waste/100).
+     */
+    private function withNetSellable(array $row): array
+    {
+        $total = (float)($row['total_land_sqft'] ?? 0);
+        $waste = (float)($row['road_wastage_pct'] ?? 0)
+            + (float)($row['drainage_wastage_pct'] ?? 0)
+            + (float)($row['park_wastage_pct'] ?? 0)
+            + (float)($row['other_wastage_pct'] ?? 0);
+        $row['net_sellable_sqft'] = round($total * (1 - $waste / 100), 2);
+        return $row;
+    }
+
+    /**
      * Get the latest approved costing for a colony.
      */
     public function getColonyCosting(int $colonyId): ?array
@@ -341,7 +358,17 @@ class ColonyLandCostingService
                 LIMIT 1
             ");
             $stmt->execute([$colonyId, $tid]);
-            return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+            if ($row) {
+                // No net_sellable_sqft column exists — derive it from the
+                // stored inputs with the same formula calculate() uses.
+                $wastePct = (float)($row['road_wastage_pct'] ?? 0)
+                          + (float)($row['drainage_wastage_pct'] ?? 0)
+                          + (float)($row['park_wastage_pct'] ?? 0)
+                          + (float)($row['other_wastage_pct'] ?? 0);
+                $row['net_sellable_sqft'] = round((float)($row['total_land_sqft'] ?? 0) * (1 - ($wastePct / 100)), 2);
+            }
+            return $row;
         } catch (\Throwable $e) {
             error_log('[ColonyLandCostingService] getColonyCosting: ' . $e->getMessage());
             return null;
@@ -363,7 +390,8 @@ class ColonyLandCostingService
                 ORDER BY c.version DESC
             ");
             $stmt->execute([$colonyId, $tid]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return array_map(fn($r) => $this->withNetSellable($r), $rows);
         } catch (\Throwable $e) {
             error_log('[ColonyLandCostingService] getCostingHistory: ' . $e->getMessage());
             return [];
@@ -430,7 +458,13 @@ class ColonyLandCostingService
                     lc.suggested_price_sqft,
                     lc.final_price_sqft,
                     lc.is_approved,
-                    lc.net_sellable_sqft,
+                    (CASE WHEN lc.id IS NULL THEN NULL
+                        ELSE COALESCE(CAST(lc.total_land_sqft AS DECIMAL(15,2)), 0)
+                        * (1 - (COALESCE(CAST(lc.road_wastage_pct AS DECIMAL(15,2)), 0)
+                               + COALESCE(CAST(lc.drainage_wastage_pct AS DECIMAL(15,2)), 0)
+                               + COALESCE(CAST(lc.park_wastage_pct AS DECIMAL(15,2)), 0)
+                               + COALESCE(CAST(lc.other_wastage_pct AS DECIMAL(15,2)), 0)) / 100)
+                    END) AS net_sellable_sqft,
                     lc.created_at AS costing_date
                 FROM colonies col
                 LEFT JOIN colony_land_costing lc ON lc.colony_id = col.id
@@ -497,7 +531,15 @@ class ColonyLandCostingService
             $landingCostSqft = 0.0;
 
             if ($costing) {
+                $costing = $this->withNetSellable($costing);
                 $sellableSqft = (float)($costing['net_sellable_sqft'] ?? 0);
+                if ($sellableSqft <= 0) {
+                    $wastePct = (float)($costing['road_wastage_pct'] ?? 0)
+                              + (float)($costing['drainage_wastage_pct'] ?? 0)
+                              + (float)($costing['park_wastage_pct'] ?? 0)
+                              + (float)($costing['other_wastage_pct'] ?? 0);
+                    $sellableSqft = (float)($costing['total_land_sqft'] ?? 0) * max(0, 1 - ($wastePct / 100));
+                }
                 $totalLandCost = ((float)($costing['total_land_sqft'] ?? 0) * (float)($costing['land_purchase_rate'] ?? 0)) + (float)($costing['land_registry_cost'] ?? 0);
                 $landCostSqft = $sellableSqft > 0 ? ($totalLandCost / $sellableSqft) : 0.0;
                 
