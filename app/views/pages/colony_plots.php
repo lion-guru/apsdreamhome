@@ -36,7 +36,14 @@
             <p><?= htmlspecialchars($colony['description'] ?? '') ?></p>
         </div>
         <div class="col-md-4 text-md-end">
-            <a href="<?= $colony['map_link'] ?? '#' ?>" target="_blank" class="btn btn-outline-primary me-2">
+            <?php
+            $colonyMapUrl = trim((string) ($colony['map_link'] ?? ''));
+            if ($colonyMapUrl === '') {
+                $mapQuery = trim((string) ($colony['name'] ?? '') . ' ' . ($colony['district_name'] ?? '') . ' ' . ($colony['state_name'] ?? ''));
+                $colonyMapUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($mapQuery);
+            }
+            ?>
+            <a href="<?= htmlspecialchars($colonyMapUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary me-2">
                 <i class="fas fa-map"></i> <?= __('colony_view_on_map') ?>
             </a>
             <a href="<?= BASE_URL ?>/contact" class="btn btn-primary">
