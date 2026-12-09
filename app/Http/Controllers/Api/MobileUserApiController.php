@@ -1157,6 +1157,11 @@ class MobileUserApiController extends BaseController
         }
         try {
             $ticket = $this->getSupportTicketDetailRecord($userId, (int)$id);
+            if (!$ticket) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Ticket not found']);
+                return;
+            }
             echo json_encode(['success' => true, 'data' => $ticket]);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Support Ticket Detail API error');
@@ -1606,11 +1611,58 @@ class MobileUserApiController extends BaseController
         $stmt->execute([$userId]);
         $legacySched = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['paid' => 0, 'pending_count' => 0];
 
+        // Pending EMI amount (₹) + nearest due — what the dashboard card
+        // actually needs to be useful. Plot schedules and the legacy EMI
+        // schedule are summed; legacy bookings WITHOUT an EMI schedule
+        // contribute their unpaid balance (total_amount - amount paid)
+        // so app-created bookings show a real due figure instead of ₹0.
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue')");
+        $stmt->execute([$userId]);
+        $plotDue = (float)($stmt->fetchColumn() ?: 0);
+
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending'");
+        $stmt->execute([$userId]);
+        $legacyDue = (float)($stmt->fetchColumn() ?: 0);
+
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) AS due FROM bookings b WHERE b.customer_id = ? AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)");
+        $stmt->execute([$userId]);
+        $legacyBalanceDue = (float)($stmt->fetchColumn() ?: 0);
+
+        $nextDue = null;
+        $nextDueAmount = 0.0;
+        try {
+            $stmt = $this->db->prepare("SELECT s.due_date, (s.amount - COALESCE(s.paid_amount,0)) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue') ORDER BY s.due_date ASC LIMIT 1");
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                $nextDue = $row['due_date'];
+                $nextDueAmount = (float)$row['due'];
+            }
+        } catch (\Throwable $e) {
+            $nextDue = null;
+        }
+        if ($nextDue === null) {
+            try {
+                $stmt = $this->db->prepare("SELECT e.due_date, (e.amount - COALESCE(e.paid_amount,0)) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1");
+                $stmt->execute([$userId]);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($row) {
+                    $nextDue = $row['due_date'];
+                    $nextDueAmount = (float)$row['due'];
+                }
+            } catch (\Throwable $e) {
+                $nextDue = null;
+            }
+        }
+
         $data['bookings'] = [
             'active' => (int)$legacy['c'] + (int)$plot['c'],
             'total_value' => (float)$legacy['v'] + (float)$plot['v'],
             'total_paid' => (float)$plotSched['paid'] + (float)$legacySched['paid'],
             'pending_emis' => (int)($plotSched['pending_count'] ?? 0) + (int)($legacySched['pending_count'] ?? 0),
+            'pending_emi_amount' => $plotDue + $legacyDue + $legacyBalanceDue,
+            'next_emi_date' => $nextDue,
+            'next_emi_amount' => $nextDueAmount,
             'items' => [],
         ];
 
@@ -1632,23 +1684,129 @@ class MobileUserApiController extends BaseController
 
     private function getSupportTicketsData($userId)
     {
-        $stmt = $this->db->prepare("SELECT id, subject, category, status, created_at, updated_at FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC");
+        // Mirror web myTickets(): include message/priority/reply_count
+        // plus last-reply preview. Previously the list omitted
+        // `message`, so mobile cards rendered empty bodies.
+        $stmt = $this->db->prepare("
+            SELECT t.id, t.subject, t.message, t.category, t.priority, t.status,
+                   t.reply_count, t.created_at, t.updated_at, t.last_reply_at,
+                   (SELECT r.message FROM support_ticket_replies r WHERE r.ticket_id = t.id ORDER BY r.created_at DESC LIMIT 1) AS last_reply
+            FROM support_tickets t
+            WHERE t.user_id = ?
+            ORDER BY t.created_at DESC
+        ");
         $stmt->execute([$userId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        foreach ($rows as &$row) {
+            $row['id'] = (int)$row['id'];
+            $row['reply_count'] = (int)($row['reply_count'] ?? 0);
+        }
+        unset($row);
+        return $rows;
     }
 
     private function insertSupportTicket($userId, $data)
     {
-        $stmt = $this->db->prepare("INSERT INTO support_tickets (user_id, subject, message, category, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'open', NOW(), NOW())");
-        $stmt->execute([$userId, $data['subject'], $data['message'], $data['category'] ?? 'general']);
-        return $this->db->lastInsertId();
+        $tid = (int)$this->tenantId();
+        if ($tid < 1) {
+            $tid = 1;
+        }
+        $stmt = $this->db->prepare("INSERT INTO support_tickets (tenant_id, user_id, subject, message, category, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'open', NOW(), NOW())");
+        $stmt->execute([$tid, $userId, $data['subject'], $data['message'], $data['category'] ?? 'general']);
+        $ticketId = (int)$this->db->lastInsertId();
+        // Seed the opening message as the first thread reply (web parity:
+        // Front\UserController::createTicket does the same), so detail
+        // threads read subject-body-then-replies like the web desk.
+        $rStmt = $this->db->prepare("INSERT INTO support_ticket_replies (tenant_id, ticket_id, user_id, message, is_admin, created_at) VALUES (?, ?, ?, ?, 0, NOW())");
+        $rStmt->execute([$tid, $ticketId, $userId, $data['message']]);
+        return $ticketId;
     }
 
     private function getSupportTicketDetailRecord($userId, $id)
     {
         $stmt = $this->db->prepare("SELECT t.*, u.name as user_name FROM support_tickets t JOIN users u ON t.user_id = u.id WHERE t.id = ? AND t.user_id = ?");
         $stmt->execute([$id, $userId]);
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        $ticket = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$ticket) {
+            return null;
+        }
+        // Thread (mirrors web myTickets replies fetch). Mobile detail
+        // renders data['replies'] with is_admin/message — previously
+        // the API returned no thread, so every ticket looked unanswered.
+        $rStmt = $this->db->prepare(
+            "SELECT r.id, r.ticket_id, r.user_id, r.message, r.is_admin, r.created_at, u.name AS user_name
+             FROM support_ticket_replies r
+             LEFT JOIN users u ON u.id = r.user_id
+             WHERE r.ticket_id = ?
+             ORDER BY r.created_at ASC, r.id ASC"
+        );
+        $rStmt->execute([(int)$ticket['id']]);
+        $replies = $rStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        foreach ($replies as &$reply) {
+            $reply['id'] = (int)$reply['id'];
+            $reply['ticket_id'] = (int)$reply['ticket_id'];
+            $reply['user_id'] = $reply['user_id'] !== null ? (int)$reply['user_id'] : null;
+            $reply['is_admin'] = (bool)$reply['is_admin'];
+        }
+        unset($reply);
+        $ticket['replies'] = $replies;
+        $ticket['id'] = (int)$ticket['id'];
+        $ticket['reply_count'] = (int)($ticket['reply_count'] ?? count($replies));
+        return $ticket;
+    }
+
+    /** POST /user/support/tickets/{id}/reply — customer reply (mirrors web ticketReply guards). */
+    public function replySupportTicket($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $message = trim((string)($input['message'] ?? ''));
+            if (strlen($message) < 2) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Reply message is required']);
+                return;
+            }
+            if (strlen($message) > 5000) {
+                $message = substr($message, 0, 5000);
+            }
+            $ticketId = (int)$id;
+            $service = new \App\Services\SupportTicketService();
+            $ticket = $service->getTicket($ticketId);
+            if (!$ticket || (int)$ticket['user_id'] !== $userId) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Ticket not found']);
+                return;
+            }
+            if (in_array((string)$ticket['status'], ['resolved', 'closed'], true)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'This ticket is ' . $ticket['status'] . ' and cannot accept new replies']);
+                return;
+            }
+            $reply = $service->addReply($ticketId, $userId, $message, false);
+            echo json_encode([
+                'success' => true,
+                'message' => 'Reply sent successfully',
+                'data' => [
+                    'id' => (int)($reply['id'] ?? 0),
+                    'ticket_id' => $ticketId,
+                    'message' => $message,
+                    'is_admin' => false,
+                    'created_at' => $reply['created_at'] ?? null,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Support Ticket Reply API error');
+        }
     }
 
     private function getConversationsData($userId)
@@ -3912,6 +4070,731 @@ class MobileUserApiController extends BaseController
         }
     }
 
+    /** POST /user/inquiries/read-all — mark my contact inquiries read (mirrors web markAllInquiriesRead). */
+    public function markAllInquiriesRead()
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $stmt = $this->db->prepare(
+                "UPDATE inquiries SET is_read = 1
+                 WHERE tenant_id = ? AND (user_id = ? OR posted_by = ?) AND is_read = 0"
+            );
+            $stmt->execute([$tid, $userId, $userId]);
+            echo json_encode(['success' => true, 'marked' => $stmt->rowCount(), 'message' => 'Inquiries marked as read']);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Mark Inquiries Read');
+        }
+    }
+
+    /**
+     * Resolve a property-inquiry thread + my role in it.
+     * Returns [inquiry, isOwner, isInquirer, propKey] or nulls.
+     */
+    private function resolveInquiryThread(int $inquiryId, int $uid): ?array
+    {
+        $stmt = $this->db->prepare("
+            SELECT pi.*, up.name AS listing_title, up.user_id AS owner_id, u.name AS owner_name,
+                   p.title AS property_title
+            FROM property_inquiries pi
+            LEFT JOIN user_properties up ON up.id = pi.listing_id AND pi.listing_type = 'user'
+            LEFT JOIN users u ON u.id = up.user_id
+            LEFT JOIN properties p ON p.id = pi.property_id
+            WHERE pi.id = ?
+            LIMIT 1
+        ");
+        $stmt->execute([$inquiryId]);
+        $inquiry = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$inquiry) {
+            return null;
+        }
+        $isOwner = ((int)($inquiry['owner_id'] ?? 0)) === $uid;
+        $isInquirer = ((int)($inquiry['user_id'] ?? 0)) === $uid;
+        if (!$isOwner && !$isInquirer) {
+            return null;
+        }
+        $inquiry['id'] = (int)$inquiry['id'];
+        $inquiry['owner_id'] = $inquiry['owner_id'] !== null ? (int)$inquiry['owner_id'] : null;
+        $inquiry['user_id'] = $inquiry['user_id'] !== null ? (int)$inquiry['user_id'] : null;
+        return [
+            'inquiry' => $inquiry,
+            'is_owner' => $isOwner,
+            'is_inquirer' => $isInquirer,
+            'prop_key' => (int)($inquiry['property_id'] ?? $inquiry['listing_id'] ?? 0),
+        ];
+    }
+
+    /** GET /user/inquiry-threads — buyer-seller threads I sent + received (mirrors web inquiryThreads). */
+    public function getInquiryThreads()
+    {
+        $this->setCorsHeaders();
+        try {
+            $uid = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$uid) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $sentStmt = $this->db->prepare("
+                SELECT pi.id, pi.property_id, pi.listing_id, pi.listing_type, pi.message, pi.status, pi.created_at,
+                       up.name AS listing_title, up.user_id AS owner_id, u.name AS other_name,
+                       p.title AS property_title,
+                       (SELECT COUNT(*) FROM property_messages pm
+                         WHERE pm.receiver_id = ? AND pm.property_id = COALESCE(pi.property_id, pi.listing_id)) AS unread_count,
+                       (SELECT pm.message FROM property_messages pm
+                         WHERE pm.property_id = COALESCE(pi.property_id, pi.listing_id)
+                           AND (pm.sender_id = ? OR pm.receiver_id = ?)
+                         ORDER BY pm.created_at DESC LIMIT 1) AS last_message
+                FROM property_inquiries pi
+                LEFT JOIN user_properties up ON up.id = pi.listing_id AND pi.listing_type = 'user'
+                LEFT JOIN users u ON u.id = up.user_id
+                LEFT JOIN properties p ON p.id = pi.property_id
+                WHERE pi.user_id = ?
+                ORDER BY pi.created_at DESC LIMIT 50
+            ");
+            $sentStmt->execute([$uid, $uid, $uid, $uid]);
+            $sent = $sentStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+            $recvStmt = $this->db->prepare("
+                SELECT pi.id, pi.property_id, pi.listing_id, pi.listing_type, pi.message, pi.status, pi.created_at,
+                       up.name AS listing_title, up.user_id AS owner_id, u.name AS other_name,
+                       pi.name AS inquirer_name,
+                       (SELECT COUNT(*) FROM property_messages pm
+                         WHERE pm.receiver_id = ? AND pm.property_id = pi.listing_id) AS unread_count,
+                       (SELECT pm.message FROM property_messages pm
+                         WHERE pm.property_id = pi.listing_id
+                           AND (pm.sender_id = ? OR pm.receiver_id = ?)
+                         ORDER BY pm.created_at DESC LIMIT 1) AS last_message
+                FROM property_inquiries pi
+                LEFT JOIN user_properties up ON up.id = pi.listing_id AND pi.listing_type = 'user'
+                LEFT JOIN users u ON u.id = pi.user_id
+                WHERE pi.listing_type = 'user'
+                  AND pi.listing_id IN (SELECT id FROM user_properties WHERE user_id = ?)
+                ORDER BY pi.created_at DESC LIMIT 50
+            ");
+            $recvStmt->execute([$uid, $uid, $uid, $uid]);
+            $received = $recvStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+            $normalize = static function (array $row, string $direction): array {
+                $row['id'] = (int)$row['id'];
+                $row['direction'] = $direction;
+                $row['unread_count'] = (int)($row['unread_count'] ?? 0);
+                $row['title'] = $row['listing_title'] ?? $row['property_title'] ?? 'Property enquiry';
+                if (empty($row['last_message'])) {
+                    $row['last_message'] = $row['message'] ?? null;
+                }
+                return $row;
+            };
+            $threads = [];
+            foreach ($sent as $r) {
+                $threads[] = $normalize($r, 'sent');
+            }
+            foreach ($received as $r) {
+                $threads[] = $normalize($r, 'received');
+            }
+            usort($threads, static fn($a, $b) => strcmp((string)$b['created_at'], (string)$a['created_at']));
+
+            echo json_encode(['success' => true, 'data' => $threads]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Inquiry Threads');
+        }
+    }
+
+    /** GET /user/inquiry-threads/{id} — one thread + messages (read-only; POST /read marks inbound read). */
+    public function getInquiryThreadDetail($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $uid = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$uid) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $resolved = $this->resolveInquiryThread((int)$id, $uid);
+            if (!$resolved) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Thread not found']);
+                return;
+            }
+            $inquiry = $resolved['inquiry'];
+            $mStmt = $this->db->prepare("
+                SELECT pm.id, pm.property_id, pm.sender_id, pm.receiver_id, pm.message, pm.is_read, pm.created_at,
+                       u.name AS sender_name
+                FROM property_messages pm
+                LEFT JOIN users u ON u.id = pm.sender_id
+                WHERE pm.property_id = ? AND (pm.sender_id = ? OR pm.receiver_id = ?)
+                ORDER BY pm.created_at ASC LIMIT 100
+            ");
+            $mStmt->execute([$resolved['prop_key'], $uid, $uid]);
+            $messages = $mStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            foreach ($messages as &$m) {
+                $m['id'] = (int)$m['id'];
+                $m['sender_id'] = (int)$m['sender_id'];
+                $m['receiver_id'] = (int)$m['receiver_id'];
+                $m['is_read'] = (bool)$m['is_read'];
+                $m['is_mine'] = ((int)$m['sender_id'] === $uid);
+            }
+            unset($m);
+
+            $otherId = $resolved['is_owner'] ? ($inquiry['user_id'] ?? 0) : ($inquiry['owner_id'] ?? 0);
+            echo json_encode([
+                'success' => true,
+                'data' => [
+                    'inquiry' => $inquiry,
+                    'messages' => $messages,
+                    'other_id' => $otherId > 0 ? (int)$otherId : null,
+                    'is_owner' => $resolved['is_owner'],
+                    'is_inquirer' => $resolved['is_inquirer'],
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Inquiry Thread Detail');
+        }
+    }
+
+    /** POST /user/inquiry-threads/{id}/read — mark inbound messages of this thread read. */
+    public function markInquiryThreadRead($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $uid = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$uid) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $resolved = $this->resolveInquiryThread((int)$id, $uid);
+            if (!$resolved) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Thread not found']);
+                return;
+            }
+            $stmt = $this->db->prepare(
+                "UPDATE property_messages SET is_read = 1
+                 WHERE receiver_id = ? AND property_id = ? AND (is_read IS NULL OR is_read = 0)"
+            );
+            $stmt->execute([$uid, $resolved['prop_key']]);
+            echo json_encode(['success' => true, 'marked' => $stmt->rowCount()]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Inquiry Thread Read');
+        }
+    }
+
+    /**
+     * GET /user/contacts — my mini-CRM contacts + stage counts
+     * (mirrors web Front\UserContactsController::myContacts).
+     */
+    public function getUserContacts()
+    {
+        $this->setCorsHeaders();
+        try {
+            $uid = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$uid) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $stmt = $this->db->prepare(
+                "SELECT id, name, phone, email, property_ref, stage, notes, next_followup_date, created_at, updated_at
+                 FROM user_contacts
+                 WHERE user_id = ? AND tenant_id = ?
+                 ORDER BY updated_at DESC, id DESC
+                 LIMIT 200"
+            );
+            $stmt->execute([$uid, $tid]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $counts = ['new' => 0, 'contacted' => 0, 'closed' => 0];
+            foreach ($rows as &$row) {
+                $row['id'] = (int)$row['id'];
+                if (isset($counts[$row['stage']])) {
+                    $counts[$row['stage']]++;
+                }
+            }
+            unset($row);
+            echo json_encode([
+                'success' => true,
+                'data' => $rows,
+                'counts' => $counts,
+                'total' => count($rows),
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'User Contacts');
+        }
+    }
+
+    /**
+     * POST /user/contacts — add a contact (re-adding the same phone for
+     * the same owner updates the row, like web storeContact).
+     */
+    public function createUserContact()
+    {
+        $this->setCorsHeaders();
+        try {
+            $uid = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$uid) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $name = trim((string)($input['name'] ?? ''));
+            $rawPhone = preg_replace('/\D+/', '', (string)($input['phone'] ?? ''));
+            $phone = is_string($rawPhone) ? $rawPhone : '';
+            if (strlen($phone) === 12 && str_starts_with($phone, '91')) {
+                $phone = substr($phone, -10);
+            } elseif (strlen($phone) === 11 && $phone[0] === '0') {
+                $phone = substr($phone, -10);
+            }
+            $email = trim((string)($input['email'] ?? ''));
+            if ($name === '' || !preg_match('/^[6-9]\d{9}$/', $phone)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Name and a valid 10-digit mobile are required']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $propertyRef = trim((string)($input['property_ref'] ?? ''));
+            $notes = trim((string)($input['notes'] ?? ''));
+
+            $ex = $this->db->prepare(
+                "SELECT id FROM user_contacts WHERE user_id = ? AND phone = ? AND tenant_id = ? LIMIT 1"
+            );
+            $ex->execute([$uid, $phone, $tid]);
+            $existing = $ex->fetch(PDO::FETCH_ASSOC);
+
+            if ($existing) {
+                $upd = $this->db->prepare(
+                    "UPDATE user_contacts
+                     SET name = ?, email = COALESCE(?, email), property_ref = COALESCE(?, property_ref),
+                         notes = ?, updated_at = NOW()
+                     WHERE id = ? AND user_id = ? AND tenant_id = ?"
+                );
+                $upd->execute([
+                    mb_substr($name, 0, 150),
+                    $email !== '' ? mb_substr($email, 0, 150) : null,
+                    $propertyRef !== '' ? mb_substr($propertyRef, 0, 150) : null,
+                    $notes !== '' ? $notes : null,
+                    (int)$existing['id'],
+                    $uid,
+                    $tid,
+                ]);
+                echo json_encode(['success' => true, 'message' => 'Contact updated', 'data' => ['id' => (int)$existing['id'], 'updated' => true]]);
+                return;
+            }
+
+            $ins = $this->db->prepare(
+                "INSERT INTO user_contacts (tenant_id, user_id, name, phone, email, property_ref, stage, notes, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, 'new', ?, NOW(), NOW())"
+            );
+            $ins->execute([
+                $tid,
+                $uid,
+                mb_substr($name, 0, 150),
+                $phone,
+                $email !== '' ? mb_substr($email, 0, 150) : null,
+                $propertyRef !== '' ? mb_substr($propertyRef, 0, 150) : null,
+                $notes !== '' ? $notes : null,
+            ]);
+            echo json_encode([
+                'success' => true,
+                'message' => 'Contact added',
+                'data' => ['id' => (int)$this->db->lastInsertId(), 'updated' => false],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Create User Contact');
+        }
+    }
+
+    /** PUT /user/contacts/{id}/stage — move pipeline stage (owner-scoped, web parity). */
+    public function updateUserContactStage($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $uid = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$uid) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $stage = (string)($input['stage'] ?? '');
+            if (!in_array($stage, ['new', 'contacted', 'closed'], true)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Invalid stage']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $stmt = $this->db->prepare(
+                "UPDATE user_contacts SET stage = ?, updated_at = NOW()
+                 WHERE id = ? AND user_id = ? AND tenant_id = ?"
+            );
+            $stmt->execute([$stage, (int)$id, $uid, $tid]);
+            if ($stmt->rowCount() === 0) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Contact not found']);
+                return;
+            }
+            echo json_encode(['success' => true, 'message' => 'Contact moved to ' . $stage, 'data' => ['id' => (int)$id, 'stage' => $stage]]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Update Contact Stage');
+        }
+    }
+
+    /** POST /user/inquiry-threads/{id}/reply — reply inside a thread (mirrors web inquiryThreadReply). */
+    public function replyInquiryThread($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $uid = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$uid) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $message = trim((string)($input['message'] ?? ''));
+            if ($message === '') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Message cannot be empty']);
+                return;
+            }
+            $resolved = $this->resolveInquiryThread((int)$id, $uid);
+            if (!$resolved) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Thread not found']);
+                return;
+            }
+            $inquiry = $resolved['inquiry'];
+            $otherId = $resolved['is_owner'] ? (int)($inquiry['user_id'] ?? 0) : (int)($inquiry['owner_id'] ?? 0);
+            if ($otherId <= 0) {
+                // Company-listing threads have no user counterpart in-app
+                // (web parity): the desk reaches the inquirer by phone.
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'The other party has no account yet — they will be notified by SMS/WhatsApp.']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $stmt = $this->db->prepare(
+                "INSERT INTO property_messages (property_id, sender_id, receiver_id, message, tenant_id)
+                 VALUES (?, ?, ?, ?, ?)"
+            );
+            $stmt->execute([$resolved['prop_key'], $uid, $otherId, mb_substr($message, 0, 2000), $tid]);
+            $messageId = (int)$this->db->lastInsertId();
+
+            // Best-effort in-app notification row for the other party
+            // (no external send; mirrors the push web attempts, minus FCM).
+            try {
+                $nStmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, sender_id, recipient_type, priority, related_id, related_type, created_at)
+                     VALUES (?, ?, 'property_message', 'New message', ?, ?, 'user', 'normal', ?, 'property_inquiry', NOW())"
+                );
+                $nStmt->execute([$tid, $otherId, mb_substr($message, 0, 200), $uid, $resolved['prop_key']]);
+            } catch (\Throwable $e) {
+                error_log('replyInquiryThread notification failed: ' . $e->getMessage());
+            }
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Message sent',
+                'data' => [
+                    'id' => $messageId,
+                    'sender_id' => $uid,
+                    'receiver_id' => $otherId,
+                    'message' => mb_substr($message, 0, 2000),
+                    'is_mine' => true,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Inquiry Thread Reply');
+        }
+    }
+
+    /**
+     * My NACH mandates for one of my bookings (account shown masked).
+     * GET /user/bookings/{id}/nach
+     *
+     * Note on status: nach_mandates.status enum is
+     * (active, paused, cancelled, completed) — there is no 'pending'.
+     * Rows created here are stored 'paused' with next_debit_date NULL
+     * (registered, awaiting bank confirmation — never debit-ready from
+     * the app). Upstream BookingLifecycleService::registerNachMandate
+     * writes status 'submitted' (not in enum) and the web caller passes
+     * 2 args to a 3-arg signature, so web registration currently fails;
+     * flagged in devlog, schema/service fix belongs to that lane.
+     */
+    public function getNachMandates($bookingId)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $stmt = $this->db->prepare(
+                "SELECT id, booking_id, mandate_type, bank_name, bank_account_number, ifsc_code,
+                        account_holder_name, mandate_amount, frequency, start_date, end_date,
+                        next_debit_date, status, created_at
+                 FROM nach_mandates
+                 WHERE booking_id = ? AND customer_id = ?
+                 ORDER BY id DESC"
+            );
+            $stmt->execute([(int)$bookingId, $userId]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            foreach ($rows as &$row) {
+                $acct = (string)($row['bank_account_number'] ?? '');
+                $row['bank_account_number_masked'] = $acct !== '' ? ('••••' . substr($acct, -4)) : '';
+                unset($row['bank_account_number']);
+                $row['id'] = (int)$row['id'];
+                $row['booking_id'] = (int)$row['booking_id'];
+                $row['mandate_amount'] = (float)$row['mandate_amount'];
+            }
+            unset($row);
+            echo json_encode(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'NACH Mandates');
+        }
+    }
+
+    /**
+     * My bookings eligible for NACH registration (plot_bookings system —
+     * the same table web NACH + agreements use).
+     * GET /user/nach/eligible-bookings
+     */
+    public function getNachEligibleBookings()
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $stmt = $this->db->prepare(
+                "SELECT pb.id, pb.booking_number, pb.status, pb.booking_amount,
+                        p.plot_number, c.name AS colony_name
+                 FROM plot_bookings pb
+                 LEFT JOIN plots p ON p.id = pb.plot_id
+                 LEFT JOIN colonies c ON c.id = p.colony_id
+                 WHERE pb.customer_id = ? AND pb.tenant_id = ? AND pb.deleted_at IS NULL
+                   AND pb.status NOT IN ('cancelled')
+                 ORDER BY pb.id DESC
+                 LIMIT 100"
+            );
+            $stmt->execute([$userId, $tid]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            foreach ($rows as &$row) {
+                $row['id'] = (int)$row['id'];
+                $row['booking_amount'] = (float)($row['booking_amount'] ?? 0);
+            }
+            unset($row);
+            echo json_encode(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'NACH Eligible Bookings');
+        }
+    }
+
+    /**
+     * All my NACH mandates across my bookings (account masked).
+     * GET /user/nach
+     */
+    public function getAllNachMandates()
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $stmt = $this->db->prepare(
+                "SELECT nm.id, nm.booking_id, nm.mandate_type, nm.bank_name, nm.bank_account_number,
+                        nm.ifsc_code, nm.account_holder_name, nm.mandate_amount, nm.frequency,
+                        nm.start_date, nm.end_date, nm.next_debit_date, nm.status, nm.created_at,
+                        pb.booking_number, p.plot_number, c.name AS colony_name
+                 FROM nach_mandates nm
+                 LEFT JOIN plot_bookings pb ON pb.id = nm.booking_id
+                 LEFT JOIN plots p ON p.id = pb.plot_id
+                 LEFT JOIN colonies c ON c.id = p.colony_id
+                 WHERE nm.customer_id = ? AND nm.tenant_id = ?
+                 ORDER BY nm.id DESC"
+            );
+            $stmt->execute([$userId, $tid]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            foreach ($rows as &$row) {
+                $acct = (string)($row['bank_account_number'] ?? '');
+                $row['bank_account_number_masked'] = $acct !== '' ? ('••••' . substr($acct, -4)) : '';
+                unset($row['bank_account_number']);
+                $row['id'] = (int)$row['id'];
+                $row['booking_id'] = (int)$row['booking_id'];
+                $row['mandate_amount'] = (float)$row['mandate_amount'];
+            }
+            unset($row);
+            echo json_encode(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'My NACH Mandates');
+        }
+    }
+
+    /**
+     * Register a NACH/e-mandate for one of my bookings.
+     * POST /user/bookings/{id}/nach/register
+     * Identity from token; booking must be mine. Stored paused with no
+     * debit date until the bank confirms (see getNachMandates note).
+     */
+    public function registerNachMandate($bookingId)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $bankName = trim((string)($input['bank_name'] ?? ''));
+            $accountNo = preg_replace('/\s+/', '', (string)($input['account_number'] ?? $input['bank_account_number'] ?? ''));
+            $ifsc = strtoupper(trim((string)($input['ifsc_code'] ?? '')));
+            $holder = trim((string)($input['account_holder_name'] ?? ''));
+            $amount = (float)($input['mandate_amount'] ?? 0);
+            $mandateType = (string)($input['mandate_type'] ?? 'emandate');
+            if (!in_array($mandateType, ['emandate', 'nach', 'physical'], true)) {
+                $mandateType = 'emandate';
+            }
+
+            if ($bankName === '' || $holder === '') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Bank name and account holder name are required']);
+                return;
+            }
+            if (!is_string($accountNo) || !preg_match('/^\d{9,18}$/', $accountNo)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Enter a valid bank account number (9-18 digits)']);
+                return;
+            }
+            if (!preg_match('/^[A-Z]{4}0[A-Z0-9]{6}$/', $ifsc)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Enter a valid IFSC code (e.g. HDFC0001234)']);
+                return;
+            }
+            if ($amount <= 0) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Mandate amount must be greater than zero']);
+                return;
+            }
+
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $bookingId = (int)$bookingId;
+            $bStmt = $this->db->prepare(
+                "SELECT id FROM plot_bookings
+                 WHERE id = ? AND customer_id = ? AND tenant_id = ? AND deleted_at IS NULL LIMIT 1"
+            );
+            $bStmt->execute([$bookingId, $userId, $tid]);
+            if (!$bStmt->fetch(PDO::FETCH_ASSOC)) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Booking not found']);
+                return;
+            }
+
+            $exStmt = $this->db->prepare(
+                "SELECT id FROM nach_mandates
+                 WHERE booking_id = ? AND customer_id = ? AND status IN ('active', 'paused') LIMIT 1"
+            );
+            $exStmt->execute([$bookingId, $userId]);
+            if ($exStmt->fetch(PDO::FETCH_ASSOC)) {
+                http_response_code(409);
+                echo json_encode(['success' => false, 'error' => 'A NACH mandate is already registered for this booking']);
+                return;
+            }
+
+            $ins = $this->db->prepare(
+                "INSERT INTO nach_mandates
+                   (booking_id, customer_id, mandate_type, bank_name, bank_account_number, ifsc_code,
+                    account_holder_name, mandate_amount, frequency, start_date, end_date,
+                    next_debit_date, status, tenant_id, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'monthly', ?, ?, NULL, 'paused', ?, NOW(), NOW())"
+            );
+            $ins->execute([
+                $bookingId,
+                $userId,
+                $mandateType,
+                $bankName,
+                $accountNo,
+                $ifsc,
+                $holder,
+                $amount,
+                date('Y-m-d'),
+                date('Y-m-d', strtotime('+5 years')),
+                $tid,
+            ]);
+            $mandateId = (int)$this->db->lastInsertId();
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Mandate registered. It will be activated after your bank confirms (usually 2-3 working days).',
+                'data' => [
+                    'mandate_id' => $mandateId,
+                    'booking_id' => $bookingId,
+                    'status' => 'paused',
+                    'bank_name' => $bankName,
+                    'account_last4' => substr($accountNo, -4),
+                    'mandate_amount' => $amount,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Register NACH Mandate');
+        }
+    }
+
     /**
      * The customer's saved bank details (one primary account).
      * GET /api/v2/mobile/user/bank-details
@@ -4053,6 +4936,29 @@ class MobileUserApiController extends BaseController
 
             $progressPct = (float)($rankInfo['progress_percent'] ?? 0);
 
+            // Referral code lives on users.referral_code, falling back to
+            // the MLM profile. Pure customers often have neither until
+            // the referral program is activated for them — surfaced as
+            // null so the app can show an honest empty state instead
+            // of a fabricated code.
+            $codeStmt = $this->db->prepare(
+                "SELECT referral_code, role FROM users WHERE id = ? LIMIT 1"
+            );
+            $codeStmt->execute([$userId]);
+            $meRow = $codeStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $referralCode = trim((string)($meRow['referral_code'] ?? ''));
+            if ($referralCode === '') {
+                try {
+                    $mlmStmt = $this->db->prepare(
+                        "SELECT referral_code FROM mlm_profiles WHERE user_id = ? LIMIT 1"
+                    );
+                    $mlmStmt->execute([$userId]);
+                    $referralCode = trim((string)($mlmStmt->fetchColumn() ?: ''));
+                } catch (\Throwable $e) {
+                    $referralCode = '';
+                }
+            }
+
             $this->jsonResponse([
                 'success' => true,
                 'data'    => [
@@ -4063,6 +4969,8 @@ class MobileUserApiController extends BaseController
                     'my_rank'              => (string)($rankInfo['current_label'] ?? $stats['profile']['current_level'] ?? 'Associate'),
                     'next_rank'            => (string)($nextInfo['label'] ?? ''),
                     'rank_progress'        => $progressPct > 1.0 ? round($progressPct / 100, 4) : $progressPct,
+                    'referral_code'        => $referralCode !== '' ? $referralCode : null,
+                    'role'                 => (string)($meRow['role'] ?? ''),
                 ],
             ]);
         } catch (\Throwable $e) {

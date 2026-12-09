@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/parse_helpers.dart';
 import '../../widgets/glass_card.dart';
 
 class NACHMandatePage extends StatefulWidget {
@@ -14,24 +16,27 @@ class NACHMandatePage extends StatefulWidget {
 
 class _NACHMandatePageState extends State<NACHMandatePage> {
   final int _currentStep = 0;
+  List<Map<String, dynamic>> _mandates = [];
+  bool _mandatesLoading = true;
+  String? _mandatesError;
 
-  // NACH setup is completed with our team (in-app mandate creation is
-  // not built yet), so the steps describe the assisted process honestly.
+  // In-app registration stores your mandate details; activation still
+  // needs bank confirmation (2-3 working days), via our team.
   static const _steps = [
     _NachStepData(
       Icons.account_balance_rounded,
       'Select Bank',
-      'Pick your bank — our team will take it from there.',
+      'Pick your bank below, or type it in the form.',
     ),
     _NachStepData(
       Icons.edit_note_rounded,
       'Fill Details',
-      'Provide your account number and IFSC code to our team.',
+      'Provide your account number, IFSC and monthly amount.',
     ),
     _NachStepData(
       Icons.verified_rounded,
       'Verify & Submit',
-      'Confirm your details and e-sign (or Aadhaar OTP) with our team.',
+      'We verify your details; your bank may ask for e-sign / Aadhaar OTP.',
     ),
     _NachStepData(
       Icons.check_circle_rounded,
@@ -63,6 +68,225 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
       Color(0xFF6A1B9A),
     ),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchMandates();
+  }
+
+  Future<void> _fetchMandates() async {
+    setState(() {
+      _mandatesLoading = true;
+      _mandatesError = null;
+    });
+    try {
+      final api = ApiService();
+      final res = await api.get('/api/v2/mobile/user/nach');
+      if (!mounted) return;
+      if (res['success'] == true) {
+        final data = (res['data'] as List?) ?? const [];
+        setState(() {
+          _mandates = data
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+          _mandatesLoading = false;
+        });
+      } else {
+        setState(() {
+          _mandatesError = res['error']?.toString() ?? 'Could not load mandates';
+          _mandatesLoading = false;
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _mandatesError = 'Could not load mandates. Pull the page down / reopen to retry.';
+        _mandatesLoading = false;
+      });
+    }
+  }
+
+  Future<void> _showRegisterDialog() async {
+    List<Map<String, dynamic>> bookings = [];
+    String? loadError;
+    try {
+      final api = ApiService();
+      final res = await api.get('/api/v2/mobile/user/nach/eligible-bookings');
+      if (res['success'] == true) {
+        bookings = ((res['data'] as List?) ?? const [])
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
+      } else {
+        loadError = res['error']?.toString() ?? 'Could not load your bookings';
+      }
+    } catch (_) {
+      loadError = 'Could not load your bookings';
+    }
+    if (!mounted) return;
+    if (bookings.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(loadError ??
+              'No eligible booking found. NACH can be set up once you have a booking with us — call us to start.'),
+          action: SnackBarAction(
+            label: 'CALL',
+            onPressed: () =>
+                launchUrl(Uri.parse('tel:+91${AppConstants.supportPhone}')),
+          ),
+          duration: const Duration(seconds: 6),
+        ),
+      );
+      return;
+    }
+
+    final bankCtrl = TextEditingController();
+    final acctCtrl = TextEditingController();
+    final ifscCtrl = TextEditingController();
+    final holderCtrl = TextEditingController();
+    final amountCtrl = TextEditingController();
+    int? selectedBookingId = parseInt(bookings.first['id']);
+    bool submitting = false;
+
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Register NACH Mandate'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Booking',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<int>(
+                  initialValue: selectedBookingId,
+                  items: bookings.map((b) {
+                    final label =
+                        '${b['booking_number'] ?? 'Booking #${b['id']}'} · ${b['plot_number'] ?? ''} ${b['colony_name'] ?? ''}'
+                            .trim();
+                    return DropdownMenuItem<int>(
+                      value: parseInt(b['id']),
+                      child: Text(label,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                    );
+                  }).toList(),
+                  onChanged: (v) =>
+                      setDialogState(() => selectedBookingId = v),
+                ),
+                TextField(
+                  controller: bankCtrl,
+                  decoration: const InputDecoration(labelText: 'Bank name *'),
+                ),
+                TextField(
+                  controller: acctCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                      labelText: 'Account number * (9-18 digits)'),
+                ),
+                TextField(
+                  controller: ifscCtrl,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                      labelText: 'IFSC code *', hintText: 'HDFC0001234'),
+                ),
+                TextField(
+                  controller: holderCtrl,
+                  decoration:
+                      const InputDecoration(labelText: 'Account holder name *'),
+                ),
+                TextField(
+                  controller: amountCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                      labelText: 'Monthly mandate amount (₹) *'),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Your mandate activates after bank confirmation (usually 2-3 working days). No debit happens before that.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: submitting ? null : () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: submitting
+                  ? null
+                  : () async {
+                      final amount = double.tryParse(amountCtrl.text.trim()) ?? 0;
+                      if (selectedBookingId == null ||
+                          bankCtrl.text.trim().isEmpty ||
+                          holderCtrl.text.trim().isEmpty ||
+                          amount <= 0) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
+                          content: Text('Booking, bank, holder and amount are required'),
+                          backgroundColor: Colors.red,
+                        ));
+                        return;
+                      }
+                      setDialogState(() => submitting = true);
+                      try {
+                        final api = ApiService();
+                        final res = await api.post(
+                          '/api/v2/mobile/user/bookings/$selectedBookingId/nach/register',
+                          data: {
+                            'bank_name': bankCtrl.text.trim(),
+                            'account_number': acctCtrl.text.trim(),
+                            'ifsc_code': ifscCtrl.text.trim(),
+                            'account_holder_name': holderCtrl.text.trim(),
+                            'mandate_amount': amount,
+                          },
+                        );
+                        if (!ctx.mounted) return;
+                        if (res['success'] == true) {
+                          Navigator.pop(ctx, true);
+                        } else {
+                          setDialogState(() => submitting = false);
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(res['error']?.toString() ??
+                                  'Could not register mandate'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (!ctx.mounted) return;
+                        setDialogState(() => submitting = false);
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          SnackBar(
+                            content: Text('Could not register: $e'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+              child: submitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Register'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (done == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text(
+            'Mandate registered. It will be activated after your bank confirms (usually 2-3 working days).'),
+      ));
+      _fetchMandates();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -293,96 +517,198 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
   }
 
   Widget _buildActiveMandates() {
-    return GlassCard(
-      padding: const EdgeInsets.all(16),
-      opacity: 0.1,
-      blur: 8,
-      child: Column(
-        children: [
-          Row(
+    if (_mandatesLoading) {
+      return const GlassCard(
+        padding: EdgeInsets.all(24),
+        opacity: 0.1,
+        blur: 8,
+        child: Center(
+          child: CircularProgressIndicator(color: Colors.white),
+        ),
+      );
+    }
+    if (_mandatesError != null) {
+      return GlassCard(
+        padding: const EdgeInsets.all(16),
+        opacity: 0.1,
+        blur: 8,
+        child: Column(
+          children: [
+            Text(_mandatesError!,
+                style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: _fetchMandates,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      children: [
+        ..._mandates.map((m) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _buildMandateCard(m),
+            )),
+        GlassCard(
+          padding: const EdgeInsets.all(16),
+          opacity: 0.1,
+          blur: 8,
+          child: Column(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppTheme.warningColor.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.pending_rounded,
-                  color: AppTheme.warningColor,
-                  size: 22,
-                ),
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppTheme.warningColor.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.pending_rounded,
+                      color: AppTheme.warningColor,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _mandates.isEmpty
+                              ? 'No Mandates Yet'
+                              : 'Register Another Mandate',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const Text(
+                          'Automatic EMI collection from your bank account',
+                          style:
+                              TextStyle(color: Color(0xFF9E9E9E), fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'No Active Mandates',
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 42,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF00897B), Color(0xFF26A69A)],
+                    ),
+                  ),
+                  child: ElevatedButton(
+                    onPressed: _showRegisterDialog,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Set Up Auto-Pay',
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
-                        fontSize: 15,
                       ),
                     ),
-                    Text(
-                      'Set up your first NACH mandate for automatic EMI payments',
-                      style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 42,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF00897B), Color(0xFF26A69A)],
-                ),
-              ),
-              child: ElevatedButton(
-                onPressed: () {
-                  // In-app mandate creation is not built yet — wire the
-                  // CTA to the real assisted path: call the office.
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text(
-                        'NACH setup is done with our team. Tap CALL to start.',
-                      ),
-                      action: SnackBarAction(
-                        label: 'CALL',
-                        onPressed: () => launchUrl(
-                          Uri.parse('tel:+91${AppConstants.supportPhone}'),
-                        ),
-                      ),
-                      duration: const Duration(seconds: 5),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
-                  'Set Up Auto-Pay',
-                  style: TextStyle(
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMandateCard(Map<String, dynamic> m) {
+    final status = (m['status']?.toString() ?? '').toLowerCase();
+    final isActive = status == 'active';
+    final amount = parseDouble(m['mandate_amount']);
+    final plot =
+        '${m['plot_number'] ?? ''} ${m['colony_name'] ?? ''}'.trim();
+    final bookingNo = (m['booking_number'] ?? '').toString();
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      opacity: 0.12,
+      blur: 8,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  (m['bank_name'] ?? 'Bank').toString(),
+                  style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
                   ),
                 ),
               ),
-            ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: (isActive ? Colors.green : Colors.orange)
+                      .withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  isActive
+                      ? 'ACTIVE'
+                      : status == 'cancelled'
+                          ? 'CANCELLED'
+                          : status == 'completed'
+                              ? 'COMPLETED'
+                              : 'PENDING BANK CONFIRMATION',
+                  style: TextStyle(
+                    color: isActive ? Colors.greenAccent : Colors.orangeAccent,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 6),
+          Text(
+            '${m['bank_account_number_masked'] ?? ''} · ${m['ifsc_code'] ?? ''}',
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '₹${amount.toStringAsFixed(0)}/month · ${m['frequency'] ?? 'monthly'}',
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
+          if (plot.isNotEmpty || bookingNo.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              [bookingNo, plot].where((e) => e.isNotEmpty).join(' · '),
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+          ],
+          if (!isActive && status != 'cancelled' && status != 'completed') ...[
+            const SizedBox(height: 6),
+            const Text(
+              'Registered — activates after bank confirmation (usually 2-3 working days). No debit before that.',
+              style: TextStyle(color: Colors.white38, fontSize: 11.5),
+            ),
+          ],
         ],
       ),
     );

@@ -334,6 +334,11 @@ $router->post('/api/v2/mobile/user/investment/cancel', 'Api\MobileUserApiControl
 // (user_inquiries_page.dart, user_bank_details_page.dart, user_network_page.dart)
 // but no backend route existed, so every call 404'd.
 $router->get('/api/v2/mobile/user/inquiries', 'Api\MobileUserApiController@getUserInquiries')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/inquiries/read-all', 'Api\MobileUserApiController@markAllInquiriesRead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/inquiry-threads', 'Api\MobileUserApiController@getInquiryThreads')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/inquiry-threads/{id}', 'Api\MobileUserApiController@getInquiryThreadDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/inquiry-threads/{id}/read', 'Api\MobileUserApiController@markInquiryThreadRead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/inquiry-threads/{id}/reply', 'Api\MobileUserApiController@replyInquiryThread')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/bank-details', 'Api\MobileUserApiController@getUserBankDetails')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/user/bank-details', 'Api\MobileUserApiController@saveUserBankDetails')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/network-summary', 'Api\MobileUserApiController@getNetworkSummary')->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -555,7 +560,9 @@ $router->get('/api/v2/mobile/site-visits/my-visits', 'Api\MobileTownshipApiContr
 $router->get('/api/v2/mobile/township/operations', 'Api\MobileTownshipOpsApiController@getOperations')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/township/operations/{type}', 'Api\MobileTownshipOpsApiController@getUtilityDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/township/colonies/{id}/utilities', 'Api\MobileTownshipOpsApiController@getColonyUtilities');
-$router->get('/api/v2/mobile/solar/requests', 'Api\MobileTownshipOpsApiController@getSolarRequests');
+$router->get('/api/v2/mobile/solar/requests', 'Api\MobileTownshipOpsApiController@getSolarRequests')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/solar/apply', 'Api\MobileTownshipOpsApiController@applySolarRequest')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/discover/feed', 'Api\MobilePropertyApiController@discoverFeed');
 
 // ============================================================
 // MOBILE API V2 — Web-to-Mobile Parity Endpoints (Customer & Associate)
@@ -1374,6 +1381,14 @@ $router->post('/api/v2/mobile/user/claim-sponsor', 'Api\MobileUserApiController@
 $router->get('/api/v2/mobile/user/support/tickets', 'Api\MobileUserApiController@getSupportTickets')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/user/support/tickets', 'Api\MobileUserApiController@createSupportTicket')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/support/tickets/{id}', 'Api\MobileUserApiController@getSupportTicketDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/support/tickets/{id}/reply', 'Api\MobileUserApiController@replySupportTicket')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/contacts', 'Api\MobileUserApiController@getUserContacts')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/contacts', 'Api\MobileUserApiController@createUserContact')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->put('/api/v2/mobile/user/contacts/{id}/stage', 'Api\MobileUserApiController@updateUserContactStage')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/nach', 'Api\MobileUserApiController@getAllNachMandates')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/nach/eligible-bookings', 'Api\MobileUserApiController@getNachEligibleBookings')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/bookings/{id}/nach', 'Api\MobileUserApiController@getNachMandates')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/bookings/{id}/nach/register', 'Api\MobileUserApiController@registerNachMandate')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // --- Settings ---
 $router->post('/api/v2/mobile/user/notification-preferences', 'Api\MobileUserApiController@updateNotificationPreferences')->middleware('App\Http\Middleware\ApiAuthMiddleware');

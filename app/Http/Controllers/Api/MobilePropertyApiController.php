@@ -1236,6 +1236,143 @@ class MobilePropertyApiController extends BaseController
         }
     }
 
+    /**
+     * GET /discover/feed — merged swipe deck: colonies + verified
+     * owner-posted (resell) listings. Resell cards carry seller contact
+     * actions in-app (chat thread via property_inquiries, call,
+     * WhatsApp, SMS) — the same exposure as the public web listing
+     * pages (verified/approved only). Own listings are excluded when a
+     * token is present.
+     */
+    public function discoverFeed()
+    {
+        $this->setCorsHeaders();
+        try {
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+            $absImage = static function ($path) use ($base): ?string {
+                $path = trim((string)($path ?? ''));
+                if ($path === '') {
+                    return null;
+                }
+                if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                    return $path;
+                }
+                return $base . '/' . ltrim($path, '/');
+            };
+
+            $items = [];
+
+            // --- Resell (owner-posted) listings first ---
+            $myId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $ownSql = $myId > 0 ? ' AND up.user_id <> ?' : '';
+            $rParams = [$tid];
+            if ($myId > 0) {
+                $rParams[] = $myId;
+            }
+            $rStmt = $pdo->prepare("
+                SELECT up.id, up.name, up.phone, up.user_id, up.property_type, up.listing_type,
+                       up.location, up.city_name, up.area_sqft, up.bedrooms, up.price,
+                       up.price_type, up.image, up.is_featured, up.is_urgent, up.created_at
+                FROM user_properties up
+                WHERE up.tenant_id = ? AND up.status IN ('verified', 'approved'){$ownSql}
+                ORDER BY up.is_featured DESC, up.is_urgent DESC, up.created_at DESC
+                LIMIT 15
+            ");
+            $rStmt->execute($rParams);
+            $resells = $rStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $typeLabels = [
+                'plot' => 'Plot', 'house' => 'House', 'flat' => 'Flat',
+                'shop' => 'Shop', 'farmhouse' => 'Farmhouse', 'land' => 'Land',
+                'apartment' => 'Apartment', 'villa' => 'Villa',
+            ];
+            foreach ($resells as $r) {
+                $loc = trim((string)($r['location'] ?? $r['city_name'] ?? ''));
+                $typeLabel = $typeLabels[(string)($r['property_type'] ?? '')] ?? 'Property';
+                $titleBits = [$typeLabel];
+                if ($loc !== '') {
+                    $titleBits[] = 'in ' . $loc;
+                }
+                $sizeParts = [];
+                if (!empty($r['area_sqft'])) {
+                    $sizeParts[] = ((int)$r['area_sqft']) . ' sq.ft';
+                }
+                if ((int)($r['bedrooms'] ?? 0) > 0) {
+                    $sizeParts[] = ((int)$r['bedrooms']) . ' BHK';
+                }
+                $items[] = [
+                    'kind' => 'resell',
+                    'id' => 'up_' . (int)$r['id'],
+                    'listing_id' => (int)$r['id'],
+                    'owner_id' => $r['user_id'] !== null ? (int)$r['user_id'] : null,
+                    'title' => trim(implode(' ', $titleBits)),
+                    'location' => $loc !== '' ? $loc : 'Uttar Pradesh',
+                    'price' => (float)($r['price'] ?? 0),
+                    'price_type' => (string)($r['price_type'] ?? 'lakh'),
+                    'size' => implode(' · ', $sizeParts),
+                    'type' => $typeLabel . ((string)($r['listing_type'] ?? '') !== '' ? ' · ' . ucfirst((string)$r['listing_type']) : ''),
+                    'badge' => !empty($r['is_urgent']) ? 'URGENT RESALE' : 'RESELL · OWNER POSTED',
+                    'image_url' => $absImage($r['image'] ?? null),
+                    'seller_name' => (string)($r['name'] ?? ''),
+                    'seller_phone' => (string)($r['phone'] ?? ''),
+                    'property_type' => (string)($r['property_type'] ?? ''),
+                    'listing_type' => (string)($r['listing_type'] ?? ''),
+                    'area_sqft' => $r['area_sqft'] !== null ? (int)$r['area_sqft'] : null,
+                    'bedrooms' => (int)($r['bedrooms'] ?? 0),
+                ];
+            }
+
+            // --- Colonies (live counters, same as getColonies) ---
+            $cStmt = $pdo->prepare("
+                SELECT c.id, c.name, c.image_path, c.is_featured,
+                       (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id) AS total_plots,
+                       (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id AND p.status = 'available') AS available_plots,
+                       c.starting_price, d.name AS district_name
+                FROM colonies c
+                LEFT JOIN districts d ON d.id = c.district_id
+                WHERE c.is_active = 1 AND c.tenant_id = ?
+                ORDER BY c.is_featured DESC, c.name ASC
+                LIMIT 10
+            ");
+            $cStmt->execute([$tid]);
+            $colonies = $cStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            foreach ($colonies as $c) {
+                $items[] = [
+                    'kind' => 'colony',
+                    'id' => (int)$c['id'],
+                    'listing_id' => null,
+                    'owner_id' => null,
+                    'title' => (string)$c['name'],
+                    'location' => trim((string)($c['district_name'] ?? '')) !== ''
+                        ? $c['district_name'] . ', Uttar Pradesh'
+                        : 'Uttar Pradesh',
+                    'price' => (float)($c['starting_price'] ?? 0),
+                    'price_type' => 'sqft',
+                    'size' => ((int)$c['total_plots']) . ' plots (' . ((int)$c['available_plots']) . ' available)',
+                    'type' => 'Residential',
+                    'badge' => !empty($c['is_featured']) ? 'FEATURED' : 'NEW COLONY',
+                    'image_url' => $absImage($c['image_path'] ?? null),
+                    'seller_name' => '',
+                    'seller_phone' => '',
+                    'property_type' => 'colony',
+                    'listing_type' => 'sell',
+                    'area_sqft' => null,
+                    'bedrooms' => 0,
+                ];
+            }
+
+            echo json_encode(['success' => true, 'data' => $items]);
+        } catch (\Throwable $e) {
+            error_log('discoverFeed failed: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to load discover feed']);
+        }
+    }
+
     public function getColonies()
     {
         $this->setCorsHeaders();
@@ -1951,6 +2088,27 @@ class MobilePropertyApiController extends BaseController
 
     public function submitPropertyInquiry() {
         $this->setCorsHeaders();
+        // Optional auth: guests may inquire anonymously (public web flow),
+        // but a Bearer token is resolved when present so the inquiry is
+        // linked to the account (chat threads need user_id). An invalid
+        // token is ignored (treated as guest), never trusted blindly.
+        if (empty($GLOBALS['api_user_id'])) {
+            $headers = function_exists('getallheaders') ? getallheaders() : [];
+            $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? ($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+            if (is_string($authHeader) && preg_match('/Bearer\s+(\S+)/i', $authHeader, $m)) {
+                try {
+                    $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+                    $tStmt = $pdo->prepare("SELECT user_id FROM api_tokens WHERE token = ? AND (expires_at IS NULL OR expires_at > NOW()) LIMIT 1");
+                    $tStmt->execute([hash('sha256', trim($m[1]))]);
+                    $uid = $tStmt->fetchColumn();
+                    if ($uid) {
+                        $GLOBALS['api_user_id'] = (int)$uid;
+                    }
+                } catch (\Throwable $e) {
+                    error_log('submitPropertyInquiry optional auth: ' . $e->getMessage());
+                }
+            }
+        }
         $input = json_decode(file_get_contents('php://input'), true);
         $propertyId = (int)($input['property_id'] ?? 0);
         $name = trim($input['name'] ?? '');
@@ -1984,6 +2142,18 @@ class MobilePropertyApiController extends BaseController
                 [$name, $phone, $message, $tid, $listingId, $apiUserId2]
             );
             $inquiryId = $this->db->query("SELECT LAST_INSERT_ID() as id")->fetch()['id'];
+            // Seed the thread with the opening message so in-app chat
+            // reads immediately (thread detail renders property_messages).
+            if ($apiUserId2 && !empty($listing['user_id']) && $message !== '') {
+                try {
+                    $this->db->query(
+                        "INSERT INTO property_messages (property_id, sender_id, receiver_id, message, tenant_id) VALUES (?, ?, ?, ?, ?)",
+                        [$listingId, $apiUserId2, (int)$listing['user_id'], mb_substr($message, 0, 2000), $tid]
+                    );
+                } catch (\Throwable $e) {
+                    error_log('submitPropertyInquiry(user) seed message: ' . $e->getMessage());
+                }
+            }
             // Notify the seller (best effort)
             try {
                 $pushService = new \App\Services\Communication\PushNotificationService();

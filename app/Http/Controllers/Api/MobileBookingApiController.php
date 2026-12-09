@@ -582,15 +582,80 @@ private function getUserSiteVisits($userId, ?string $status = null)
         }
         try {
             $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
-            [$validated, $errors] = $this->validateInput($input, [
-                'property_id' => 'required|integer',
-                'booking_date' => 'nullable|string',
-            ]);
-            if (!empty($errors)) {
-                $this->validationError($errors);
+            $bookingDate = !empty($input['booking_date']) ? (string)$input['booking_date'] : date('Y-m-d');
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $bookingDate)) {
+                $bookingDate = date('Y-m-d');
             }
-            $bookingId = $this->createBooking($userId, $validated);
-            echo json_encode(['success' => true, 'booking_id' => $bookingId]);
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+
+            $plotId = (int)($input['plot_id'] ?? 0);
+            $propertyId = (int)($input['property_id'] ?? 0);
+
+            if ($plotId > 0) {
+                // Plot booking (the app's main flow). The legacy payload
+                // sent the plot id AS property_id, which dies on
+                // fk_bookings_property_id — bookings.property_id must
+                // reference `properties`, so plots go to plot_id/colony_id.
+                $pStmt = $this->db->prepare(
+                    "SELECT id, colony_id, status, total_price FROM plots WHERE id = ? AND tenant_id = ? LIMIT 1"
+                );
+                $pStmt->execute([$plotId, $tid]);
+                $plot = $pStmt->fetch(PDO::FETCH_ASSOC);
+                if (!$plot) {
+                    http_response_code(404);
+                    echo json_encode(['success' => false, 'error' => 'Plot not found']);
+                    return;
+                }
+                if (!in_array((string)$plot['status'], ['available', 'hold'], true)) {
+                    http_response_code(409);
+                    echo json_encode(['success' => false, 'error' => 'Plot is not available']);
+                    return;
+                }
+                $total = (float)($plot['total_price'] ?? 0);
+                $ins = $this->db->prepare(
+                    "INSERT INTO bookings
+                       (tenant_id, customer_id, property_id, plot_id, colony_id, booking_date,
+                        total_price, total_amount, booking_amount, amount, status, payment_status, created_at, updated_at)
+                     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, 0, 'pending', 'pending', NOW(), NOW())"
+                );
+                $ins->execute([$tid, $userId, $plotId, (int)$plot['colony_id'], $bookingDate, $total, $total, $total]);
+                $bookingId = (int)$this->db->lastInsertId();
+                $number = 'APS-BK-' . date('Ymd') . '-' . str_pad((string)$bookingId, 5, '0', STR_PAD_LEFT);
+                $this->db->prepare("UPDATE bookings SET booking_number = ? WHERE id = ?")->execute([$number, $bookingId]);
+                echo json_encode(['success' => true, 'booking_id' => $bookingId, 'booking_number' => $number]);
+                return;
+            }
+
+            if ($propertyId <= 0) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'plot_id or property_id is required']);
+                return;
+            }
+            $prStmt = $this->db->prepare(
+                "SELECT id, price FROM properties WHERE id = ? AND tenant_id = ? LIMIT 1"
+            );
+            $prStmt->execute([$propertyId, $tid]);
+            $property = $prStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$property) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Property not found']);
+                return;
+            }
+            $total = (float)($property['price'] ?? 0);
+            $ins = $this->db->prepare(
+                "INSERT INTO bookings
+                   (tenant_id, customer_id, property_id, booking_date,
+                    total_price, total_amount, booking_amount, amount, status, payment_status, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'pending', 'pending', NOW(), NOW())"
+            );
+            $ins->execute([$tid, $userId, $propertyId, $bookingDate, $total, $total, $total]);
+            $bookingId = (int)$this->db->lastInsertId();
+            $number = 'APS-BK-' . date('Ymd') . '-' . str_pad((string)$bookingId, 5, '0', STR_PAD_LEFT);
+            $this->db->prepare("UPDATE bookings SET booking_number = ? WHERE id = ?")->execute([$number, $bookingId]);
+            echo json_encode(['success' => true, 'booking_id' => $bookingId, 'booking_number' => $number]);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Create Booking API error');
         }
@@ -693,18 +758,6 @@ private function getUserSiteVisits($userId, ?string $status = null)
             $this->db->rollBack();
             throw $e;
         }
-    }
-
-    private function createBooking($userId, $data)
-    {
-        $tid = (int)$this->tenantId();
-        $tidSql = $tid > 1 ? ', tenant_id' : '';
-        $tidVal = $tid > 1 ? ', ?' : '';
-        $params = [$userId, $data['property_id'], $data['booking_date'] ?? date('Y-m-d')];
-        if ($tid > 1) $params[] = $tid;
-        $stmt = $this->db->prepare("INSERT INTO bookings (customer_id, property_id, booking_date, amount, status, created_at{$tidSql}) VALUES (?, ?, ?, 0, 'pending', NOW(){$tidVal})");
-        $stmt->execute($params);
-        return $this->db->lastInsertId();
     }
 
     private function updateBookingRecord($userId, $bookingId, $data)

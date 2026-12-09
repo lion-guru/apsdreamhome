@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/utils/parse_helpers.dart';
+import '../customer/inquiry_threads_page.dart';
 
 /// Tinder-Style Property Discovery Page
 /// Users swipe right (interested) or left (skip) on property cards.
@@ -57,34 +60,31 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
 
   Future<void> _loadColonies() async {
     try {
-      final resp = await ApiService().request(
-        method: 'GET',
-        endpoint: '/colonies?limit=20',
-      );
+      // Merged deck: verified owner-posted (resell) listings first,
+      // then company colonies. See MobilePropertyApiController::discoverFeed.
+      final resp = await ApiService().get('/api/v2/mobile/discover/feed');
       final raw = resp['data'];
-      if (raw is List && raw.isNotEmpty) {
-        final colonies = raw.cast<Map<String, dynamic>>();
+      if (resp['success'] == true && raw is List && raw.isNotEmpty) {
+        final items = raw.cast<Map<String, dynamic>>();
         setState(() {
-          _properties = colonies.asMap().entries.map((e) {
+          _properties = items.asMap().entries.map((e) {
             final i = e.key;
             final c = e.value;
-            final priceRaw = c['starting_price'];
-            final price = priceRaw is num
-                ? priceRaw.toDouble()
-                : (double.tryParse('$priceRaw') ?? 0);
-            final total = c['total_plots'] ?? 0;
-            final available = c['available_plots'] ?? 0;
-            final district = c['district_name'] ?? 'UP';
-            final featured =
-                c['is_featured'] == true || c['is_featured'] == 1;
+            final isResell = c['kind'] == 'resell';
+            final price = parseDouble(c['price']);
+            final priceText = isResell
+                ? (c['listing_type'] == 'rent'
+                    ? '${_formatPrice(price)}/month'
+                    : _formatPrice(price))
+                : (price > 0 ? '₹${price.toStringAsFixed(0)}/sq.ft onwards' : 'Price on request');
             return {
-              'id': c['id'] ?? i,
-              'title': c['name'] ?? 'Colony',
-              'location': '$district, Uttar Pradesh',
-              'price': _formatPrice(price),
-              'size': '$total plots ($available available)',
-              'type': 'Residential',
-              'badge': featured ? 'FEATURED' : 'NEW COLONY',
+              ...c,
+              'title': c['title'] ?? 'Property',
+              'location': c['location'] ?? 'Uttar Pradesh',
+              'price': priceText,
+              'size': c['size'] ?? '',
+              'type': c['type'] ?? 'Residential',
+              'badge': c['badge'] ?? (isResell ? 'RESELL' : 'NEW COLONY'),
               'color': _gradients[i % _gradients.length],
               'icon': _icons[i % _icons.length],
             };
@@ -145,10 +145,99 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
       setState(() {
         _savedProperties.add(prop);
       });
-      // Persist interest as a CRM lead so the deal team can call the buyer
-      _writeInterestLead(prop);
+      if (prop['kind'] == 'resell') {
+        // Resell interest goes straight to the seller as an inquiry
+        // (lead + chat thread), not into the company CRM pipeline.
+        _expressResellInterest(prop, openChat: false);
+      } else {
+        // Persist colony interest as a CRM lead so the deal team can call the buyer
+        _writeInterestLead(prop);
+      }
     }
     _nextCard();
+  }
+
+  String _waDigits(String raw) {
+    var d = raw.replaceAll(RegExp(r'\D'), '');
+    if (d.length == 10) d = '91$d';
+    return d;
+  }
+
+  Future<void> _launch(String url) async {
+    final uri = Uri.parse(url);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {}
+  }
+
+  /// Create (or reuse via a fresh inquiry) a seller chat thread.
+  /// Returns inquiry_id on success, null otherwise.
+  Future<int?> _createSellerThread(Map<String, dynamic> prop) async {
+    final user = ref.read(currentUserProvider);
+    final phone = (user?.phone ?? '').trim();
+    if (user == null || phone.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please login with your mobile number to chat with the seller.'),
+          ),
+        );
+      }
+      return null;
+    }
+    try {
+      final res = await ApiService().post('/api/v2/mobile/properties/inquiry', data: {
+        'listing_type': 'user',
+        'listing_id': parseInt(prop['listing_id']),
+        'name': user.name,
+        'phone': phone,
+        'message': 'Hi, I saw your listing on APS Dream Home and I am interested. Please share more details.',
+      });
+      if (res['success'] == true) {
+        final data = (res['data'] as Map?)?.cast<String, dynamic>() ?? {};
+        return parseInt(data['inquiry_id'] ?? res['inquiry_id']);
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['error']?.toString() ?? 'Could not reach the seller right now.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Could not reach the seller right now.'),
+          backgroundColor: Colors.red,
+        ));
+      }
+    }
+    return null;
+  }
+
+  Future<void> _expressResellInterest(Map<String, dynamic> prop, {required bool openChat}) async {
+    final inquiryId = await _createSellerThread(prop);
+    if (inquiryId == null || !mounted) return;
+    if (openChat) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => InquiryThreadDetailPage(
+            inquiryId: inquiryId,
+            title: (prop['title'] ?? 'Seller').toString(),
+          ),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Seller notified. Tap Chat on the listing to continue the conversation.'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
   }
 
   Future<void> _writeInterestLead(Map<String, dynamic> prop) async {
@@ -338,7 +427,12 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
                       _buildActionBtn(Icons.close, Colors.red, _swipeDislike),
                       _buildActionBtn(Icons.info_outline, Colors.blue, () {
                         if (_currentIndex < _properties.length) {
-                          context.push('/colonies/${_properties[_currentIndex]['id']}');
+                          final prop = _properties[_currentIndex];
+                          if (prop['kind'] == 'resell') {
+                            _showResellSheet(prop);
+                          } else {
+                            context.push('/colonies/${prop['id']}');
+                          }
                         }
                       }),
                       _buildActionBtn(Icons.favorite, Colors.green, _swipeLike),
@@ -352,9 +446,11 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
 
   Widget _buildCard(Map<String, dynamic> property, bool isTop) {
     final colors = (property['color'] as List).cast<int>();
+    final isResell = property['kind'] == 'resell';
+    final imageUrl = (property['image_url'] ?? '').toString();
     return Container(
       width: MediaQuery.of(context).size.width - 48,
-      height: MediaQuery.of(context).size.height * 0.58,
+      height: MediaQuery.of(context).size.height * 0.62,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(colors[0]), Color(colors[1])],
@@ -370,61 +466,215 @@ class _PropertySwipePageState extends ConsumerState<PropertySwipePage>
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(20),
+            if (imageUrl.isNotEmpty)
+              SizedBox(
+                height: MediaQuery.of(context).size.height * 0.17,
+                width: double.infinity,
+                child: Image.network(
+                  imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Container(
+                    color: Color(colors[0]),
+                    child: Icon(
+                      property['icon'] as IconData,
+                      color: Colors.white.withValues(alpha: 0.3),
+                      size: 64,
+                    ),
+                  ),
+                ),
               ),
-              child: Text(
-                property['badge'] as String,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        property['badge'] as String,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (imageUrl.isEmpty) ...[
+                      const Spacer(),
+                      Icon(
+                        property['icon'] as IconData,
+                        color: Colors.white.withValues(alpha: 0.3),
+                        size: 80,
+                      ),
+                      const Spacer(),
+                    ] else
+                      const SizedBox(height: 14),
+                    Text(
+                      property['title'] as String,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on, color: Colors.white70, size: 16),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            property['location'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white70, fontSize: 14),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _buildPill('💰 ${property['price']}'),
+                        if ((property['size'] ?? '').toString().isNotEmpty)
+                          _buildPill('📐 ${property['size']}'),
+                        _buildPill('🏷️ ${property['type']}'),
+                      ],
+                    ),
+                    if (isResell) ...[
+                      const SizedBox(height: 14),
+                      _buildSellerActions(property),
+                    ],
+                  ],
                 ),
               ),
             ),
-            const Spacer(),
-            Icon(
-              property['icon'] as IconData,
-              color: Colors.white.withValues(alpha: 0.3),
-              size: 80,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSellerActions(Map<String, dynamic> property) {
+    final phone = _waDigits((property['seller_phone'] ?? '').toString());
+    final sellerName = (property['seller_name'] ?? '').toString();
+    Widget action(IconData icon, String label, Color color, VoidCallback onTap) {
+      return Expanded(
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: color.withValues(alpha: 0.7)),
             ),
-            const Spacer(),
-            Text(
-              property['title'] as String,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.location_on, color: Colors.white70, size: 16),
-                const SizedBox(width: 4),
-                Text(
-                  property['location'] as String,
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
-                ),
+                Icon(icon, color: Colors.white, size: 20),
+                const SizedBox(height: 3),
+                Text(label,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600)),
               ],
             ),
-            const SizedBox(height: 12),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (sellerName.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                const Icon(Icons.person_outline, color: Colors.white70, size: 16),
+                const SizedBox(width: 4),
+                Text('Seller: $sellerName',
+                    style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              ],
+            ),
+          ),
+        Row(
+          children: [
+            action(Icons.chat_bubble_outline_rounded, 'Chat', Colors.blueAccent,
+                () => _expressResellInterest(property, openChat: true)),
+            const SizedBox(width: 8),
+            if (phone.isNotEmpty) ...[
+              action(Icons.call_rounded, 'Call', Colors.green,
+                  () => _launch('tel:+$phone')),
+              const SizedBox(width: 8),
+              action(
+                  Icons.chat_rounded,
+                  'WhatsApp',
+                  const Color(0xFF25D366),
+                  () => _launch(
+                      'https://wa.me/$phone?text=${Uri.encodeComponent('Hi, I saw your listing on APS Dream Home and I am interested.')}')),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  void _showResellSheet(Map<String, dynamic> prop) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF12233F),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              (prop['title'] ?? 'Listing').toString(),
+              style: const TextStyle(
+                  color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              (prop['location'] ?? '').toString(),
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 14),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                _buildPill('💰 ${property['price']}'),
-                _buildPill('📐 ${property['size']}'),
-                _buildPill('🏷️ ${property['type']}'),
+                _buildPill('💰 ${prop['price']}'),
+                if ((prop['size'] ?? '').toString().isNotEmpty)
+                  _buildPill('📐 ${prop['size']}'),
+                _buildPill('🏷️ ${prop['type']}'),
               ],
+            ),
+            const SizedBox(height: 18),
+            _buildSellerActions(prop),
+            const SizedBox(height: 8),
+            const Text(
+              'Chat stays inside the app. Call / WhatsApp / SMS open your phone apps.',
+              style: TextStyle(color: Colors.white38, fontSize: 11.5),
             ),
           ],
         ),

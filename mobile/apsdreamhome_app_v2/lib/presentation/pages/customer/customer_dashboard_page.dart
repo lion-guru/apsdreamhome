@@ -250,10 +250,22 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
     final data = _dashboardData ?? {};
     final bookings = (data['bookings'] as Map<String, dynamic>?) ?? {};
     final activeBookings = parseInt(bookings['active']);
-    final totalPaid = parseDouble(
-      bookings['total_paid'] ?? bookings['total_value'],
-    );
+    final totalValue = parseDouble(bookings['total_value']);
+    final totalPaid = parseDouble(bookings['total_paid']);
     final pendingEmis = parseInt(bookings['pending_emis']);
+    final pendingAmount = parseDouble(bookings['pending_emi_amount']);
+    final nextDueDate = (bookings['next_emi_date'] ?? '').toString();
+
+    final pendingSub = pendingAmount > 0
+        ? (pendingEmis > 0
+            ? (nextDueDate.isNotEmpty
+                ? '$pendingEmis due · next $nextDueDate'
+                : '$pendingEmis installments due')
+            : 'Balance due')
+        : 'Nothing due';
+    final paidSub = totalValue > totalPaid && totalValue > 0
+        ? 'of ₹${AppWidgets.formatCurrency(totalValue)} booked'
+        : (totalPaid > 0 ? 'All booked amount paid' : 'No payments yet');
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -268,9 +280,12 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
           const SizedBox(width: 12),
           _buildStatCard(
             'Pending\nEMIs',
-            '$pendingEmis',
+            pendingAmount > 0
+                ? '₹${AppWidgets.formatCurrency(pendingAmount)}'
+                : '$pendingEmis',
             Icons.schedule,
             AppTheme.warningColor,
+            sublabel: pendingSub,
           ),
           const SizedBox(width: 12),
           _buildStatCard(
@@ -278,6 +293,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
             '₹${AppWidgets.formatCurrency(totalPaid)}',
             Icons.payment,
             AppTheme.successColor,
+            sublabel: paidSub,
           ),
         ],
       ),
@@ -288,8 +304,9 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
     String label,
     String value,
     IconData icon,
-    Color color,
-  ) {
+    Color color, {
+    String? sublabel,
+  }) {
     return Expanded(
       child: GlassCard(
         padding: const EdgeInsets.all(14),
@@ -349,6 +366,20 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                 height: 1.2,
               ),
             ),
+            if (sublabel != null) ...[
+              const SizedBox(height: 3),
+              Text(
+                sublabel,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                  height: 1.25,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -411,10 +442,16 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
         () => context.push('/user/ai-suggestions'),
       ),
       _buildActionTile(
-        Icons.sms_rounded,
-        'Quick\nSend',
-        Colors.teal,
-        () => context.push('/quick-send'),
+        Icons.contacts_outlined,
+        'My\nContacts',
+        Colors.brown,
+        () => context.push('/user/contacts'),
+      ),
+      _buildActionTile(
+        Icons.chat_bubble_outline_rounded,
+        'Buyer\nMessages',
+        Colors.deepOrange,
+        () => context.push('/inquiry-threads'),
       ),
     ];
 
@@ -700,70 +737,82 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   }
 
   Widget _buildContactSupport() {
+    const phone = AppConstants.supportPhone;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GlassCard(
         padding: const EdgeInsets.all(20),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: AppTheme.goldGradient,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.accentColor.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    spreadRadius: 0,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.support_agent,
-                color: AppTheme.textPrimaryLight,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 16),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Need Help?',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimaryLight,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Our team is here to assist you',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.textSecondaryLight,
-                    ),
-                  ),
-                ],
-              ),
-            ),
             Row(
               children: [
-                _supportButton(
-                  Icons.phone,
-                  'Call Us',
-                  () => _launchUrl('tel:+91${AppConstants.supportPhone}'),
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.goldGradient,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.accentColor.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        spreadRadius: 0,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.support_agent,
+                    color: AppTheme.textPrimaryLight,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Need Help?',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textPrimaryLight,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Call or WhatsApp our team — we usually reply within working hours.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.35,
+                          color: AppTheme.textSecondaryLight,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _supportButton(
+                    Icons.phone,
+                    'Call +91 $phone',
+                    () => _launchUrl('tel:+91$phone'),
+                  ),
                 ),
                 const SizedBox(width: 10),
-                _supportButton(
-                  Icons.chat,
-                  'WhatsApp',
-                  () => _launchUrl(
-                    'https://wa.me/91${AppConstants.supportPhone}?text=Hi, I need help',
+                Expanded(
+                  child: _supportButton(
+                    Icons.chat,
+                    'WhatsApp Us',
+                    () => _launchUrl(
+                      'https://wa.me/91$phone?text=${Uri.encodeComponent('Hi, I need help with my booking')}',
+                    ),
                   ),
                 ),
               ],

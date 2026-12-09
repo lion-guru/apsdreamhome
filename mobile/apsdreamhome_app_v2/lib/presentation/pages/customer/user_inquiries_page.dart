@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
@@ -22,6 +23,21 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
   void initState() {
     super.initState();
     _fetchInquiries();
+  }
+
+  bool get _hasUnread =>
+      _inquiries.any((i) => i['is_read'] == 0 || i['is_read'] == false);
+
+  Future<void> _markAllRead() async {
+    try {
+      final api = ApiService();
+      final res = await api.post('/api/v2/mobile/user/inquiries/read-all');
+      if (res['success'] == true) {
+        _fetchInquiries();
+      }
+    } catch (_) {
+      // Silent: list refresh will show the truth on next open.
+    }
   }
 
   Future<void> _fetchInquiries() async {
@@ -111,6 +127,17 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
                 ),
               ),
             ),
+          ),
+          if (_hasUnread)
+            IconButton(
+              tooltip: 'Mark all read',
+              onPressed: _markAllRead,
+              icon: const Icon(Icons.done_all_rounded, color: Colors.white),
+            ),
+          IconButton(
+            tooltip: 'Buyer-seller messages',
+            onPressed: () => context.push('/inquiry-threads'),
+            icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
           ),
         ],
       ),
@@ -240,6 +267,24 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
                 ),
               ),
               const Spacer(),
+              if (inq['is_read'] == 0 || inq['is_read'] == false) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentColor,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    'NEW',
+                    style: TextStyle(
+                      color: AppTheme.primaryColor,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               Text(
                 dateStr,
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),

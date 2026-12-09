@@ -765,7 +765,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       final created = await api.post(
         'bookings',
         data: {
-          'property_id': int.tryParse(plot.id) ?? plot.id,
+          // Plot booking: plots.id belongs in plot_id (bookings.property_id
+          // FK-references `properties` — sending the plot id there 500'd).
+          'plot_id': int.tryParse(plot.id) ?? plot.id,
           'booking_date':
               '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
         },

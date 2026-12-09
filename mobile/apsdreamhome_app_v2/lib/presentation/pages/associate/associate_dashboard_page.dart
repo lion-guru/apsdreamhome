@@ -509,6 +509,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'route': '/quick-send',
         'color': const Color(0xFF0D9488),
       },
+      {
+        'icon': Icons.directions_car_outlined,
+        'label': 'Site Visits',
+        'route': '/associate/site-visits',
+        'color': const Color(0xFF1565C0),
+      },
     ];
 
     return Padding(

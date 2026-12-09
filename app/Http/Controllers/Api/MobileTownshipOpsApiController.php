@@ -359,4 +359,79 @@ class MobileTownshipOpsApiController extends BaseController
             'requests' => $requests,
         ]);
     }
+
+    /**
+     * POST /api/v2/mobile/solar/apply
+     * Submit a PM Surya Ghar solar application for the logged-in customer
+     * (mirrors web CustomerSolarController::applyStore + SolarSubsidyService).
+     */
+    public function applySolarRequest(): void
+    {
+        $userId = $this->getUserId();
+        if (!$userId) {
+            $this->jsonResponse(['success' => false, 'message' => 'Unauthorized: Please log in'], 401);
+        }
+
+        $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+        if (!is_array($input)) {
+            $input = $_POST;
+        }
+
+        $capacityKw = (float)($input['system_capacity_kw'] ?? 3.0);
+        $monthlyBill = (float)($input['monthly_bill'] ?? 3500.0);
+        $plotSqft = (float)($input['plot_sqft'] ?? 1000.0);
+        if ($capacityKw <= 0 || $capacityKw > 20) {
+            $this->jsonResponse(['success' => false, 'message' => 'System capacity must be between 0 and 20 kW'], 400);
+        }
+        if ($monthlyBill < 0 || $monthlyBill > 1000000) {
+            $this->jsonResponse(['success' => false, 'message' => 'Invalid monthly bill amount'], 400);
+        }
+        if ($plotSqft < 0 || $plotSqft > 1000000) {
+            $this->jsonResponse(['success' => false, 'message' => 'Invalid plot size'], 400);
+        }
+
+        $bookingId = !empty($input['booking_id']) ? (int)$input['booking_id'] : null;
+        if ($bookingId !== null) {
+            // Optional booking link must belong to the caller.
+            $bStmt = $this->pdo->prepare(
+                "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL LIMIT 1"
+            );
+            $bStmt->execute([$bookingId, $userId]);
+            if (!$bStmt->fetch(PDO::FETCH_ASSOC)) {
+                $this->jsonResponse(['success' => false, 'message' => 'Linked booking not found'], 400);
+            }
+        }
+
+        $data = [
+            'system_capacity_kw' => $capacityKw,
+            'monthly_bill' => $monthlyBill,
+            'plot_sqft' => $plotSqft,
+            'consumer_number' => trim((string)($input['consumer_number'] ?? '')),
+            'discom_provider' => trim((string)($input['discom_provider'] ?? 'Purvanchal Vidyut Vitaran Nigam Ltd (PVVNL)')),
+            'notes' => trim((string)($input['notes'] ?? '')),
+        ];
+
+        $res = null;
+        try {
+            $res = (new \App\Services\SolarSubsidyService())->submitSolarRequest((int)$userId, $bookingId, $data);
+        } catch (\Throwable $e) {
+            error_log('[MobileTownshipOpsApiController] applySolarRequest: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'message' => 'Failed to submit solar application. Please try again.'], 500);
+            return; // unreachable (jsonResponse exits) — keeps flow obvious
+        }
+
+        if (!($res['success'] ?? false)) {
+            $this->jsonResponse(['success' => false, 'message' => $res['message'] ?? 'Failed to submit solar application'], 400);
+        }
+
+        $this->jsonResponse([
+            'success' => true,
+            'message' => $res['message'],
+            'data' => [
+                'request_id' => $res['request_id'],
+                'request_token' => $res['request_token'],
+                'calculations' => $res['calculations'] ?? [],
+            ],
+        ]);
+    }
 }

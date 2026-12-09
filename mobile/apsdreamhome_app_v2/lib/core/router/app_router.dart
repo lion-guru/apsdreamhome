@@ -29,6 +29,9 @@ import '../../presentation/pages/customer/plot_detail_page.dart';
 import '../../presentation/pages/customer/customer_bookings_page.dart';
 import '../../presentation/pages/customer/post_property_page.dart';
 import '../../presentation/pages/customer/user_inquiries_page.dart';
+import '../../presentation/pages/customer/inquiry_threads_page.dart';
+import '../../presentation/pages/customer/user_contacts_page.dart';
+import '../../presentation/pages/customer/booking_confirmation_page.dart';
 import '../../presentation/pages/customer/user_bank_details_page.dart';
 import '../../presentation/pages/customer/user_ai_suggestions_page.dart';
 
@@ -1313,6 +1316,29 @@ isDisclaimer ||
         ),
       ),
       GoRoute(
+        path: '/inquiry-threads',
+        pageBuilder: (context, state) => const CustomTransitionPage<void>(
+          child: InquiryThreadsPage(),
+          transitionsBuilder: _slideTransition,
+        ),
+      ),
+      GoRoute(
+        path: '/user/contacts',
+        pageBuilder: (context, state) => const CustomTransitionPage<void>(
+          child: UserContactsPage(),
+          transitionsBuilder: _slideTransition,
+        ),
+      ),
+      GoRoute(
+        path: '/booking-confirmation/:id',
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
+          child: BookingConfirmationPage(
+            bookingId: state.pathParameters['id'] ?? '',
+          ),
+          transitionsBuilder: _slideTransition,
+        ),
+      ),
+      GoRoute(
         path: '/user/bank-details',
         pageBuilder: (context, state) => const CustomTransitionPage<void>(
           child: UserBankDetailsPage(),
@@ -1761,6 +1787,12 @@ isDisclaimer ||
       ),
       GoRoute(
         path: '/agent/site-visits',
+        builder: (context, state) => const AgentSiteVisitsPage(),
+      ),
+      // Associates are auto-dispatch assignees too; the agent visits page
+      // is assigned_to-scoped and serves associate tokens identically.
+      GoRoute(
+        path: '/associate/site-visits',
         builder: (context, state) => const AgentSiteVisitsPage(),
       ),
       GoRoute(

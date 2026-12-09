@@ -27,6 +27,8 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
   final _formKey = GlobalKey<FormState>();
   final _subjectController = TextEditingController();
   final _messageController = TextEditingController();
+  final _replyController = TextEditingController();
+  bool _isSendingReply = false;
   String _selectedCategory = 'general';
   String _selectedPriority = 'medium';
 
@@ -57,6 +59,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
   void dispose() {
     _subjectController.dispose();
     _messageController.dispose();
+    _replyController.dispose();
     super.dispose();
   }
 
@@ -169,6 +172,39 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
       setState(() {
         _isDetailLoading = false;
       });
+    }
+  }
+
+  Future<void> _sendReply(int ticketId) async {
+    final text = _replyController.text.trim();
+    if (text.length < 2 || _isSendingReply) return;
+    setState(() => _isSendingReply = true);
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.post(
+        '/user/support/tickets/$ticketId/reply',
+        data: {'message': text},
+      );
+      if (!mounted) return;
+      if (res['success'] == true) {
+        _replyController.clear();
+        _fetchTicketDetail(ticketId);
+        _fetchTickets();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['error']?.toString() ?? 'Could not send reply'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not send reply: $e'), backgroundColor: Colors.red),
+      );
+    } finally {
+      if (mounted) setState(() => _isSendingReply = false);
     }
   }
 
@@ -703,6 +739,68 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                   ],
                 ),
               ),
+              if (!['resolved', 'closed'].contains(status))
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border(top: BorderSide(color: Colors.grey.shade200)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _replyController,
+                          minLines: 1,
+                          maxLines: 3,
+                          decoration: InputDecoration(
+                            hintText: 'Write a reply…',
+                            filled: true,
+                            fillColor: AppTheme.surfaceColor,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      IconButton(
+                        onPressed: _isSendingReply
+                            ? null
+                            : () => _sendReply(parseInt(ticket['id'])),
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppTheme.primaryColor,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: _isSendingReply
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                    color: Colors.white, strokeWidth: 2),
+                              )
+                            : const Icon(Icons.send_rounded, size: 20),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    border: Border(top: BorderSide(color: Colors.grey.shade200)),
+                  ),
+                  child: Text(
+                    'This ticket is ${status == 'closed' ? 'closed' : 'resolved'} and cannot accept new replies.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
+                  ),
+                ),
             ],
           ),
         );

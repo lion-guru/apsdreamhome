@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -122,14 +124,169 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
     return '₹${price.toStringAsFixed(0)}';
   }
 
+  Future<void> _showCreateDialog() async {
+    final nameCtrl = TextEditingController();
+    final keywordCtrl = TextEditingController();
+    final locationCtrl = TextEditingController();
+    final maxPriceCtrl = TextEditingController();
+    String entityType = 'plots';
+    bool emailAlerts = false;
+    bool saving = false;
+
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Save a Search'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Search name *'),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: entityType,
+                  decoration: const InputDecoration(labelText: 'Search gardens / properties'),
+                  items: const [
+                    DropdownMenuItem(value: 'plots', child: Text('Plots')),
+                    DropdownMenuItem(value: 'properties', child: Text('Properties')),
+                    DropdownMenuItem(value: 'colonies', child: Text('Colonies')),
+                  ],
+                  onChanged: (v) => setDialogState(() => entityType = v ?? 'plots'),
+                ),
+                TextField(
+                  controller: keywordCtrl,
+                  decoration: const InputDecoration(
+                      labelText: 'Keyword (optional)', hintText: 'e.g. corner, near airport'),
+                ),
+                TextField(
+                  controller: locationCtrl,
+                  decoration: const InputDecoration(
+                      labelText: 'Location / colony (optional)'),
+                ),
+                TextField(
+                  controller: maxPriceCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                      labelText: 'Max price ₹ (optional)'),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Email alerts'),
+                  value: emailAlerts,
+                  onChanged: (v) => setDialogState(() => emailAlerts = v),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: saving ? null : () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: saving
+                  ? null
+                  : () async {
+                      final name = nameCtrl.text.trim();
+                      if (name.isEmpty) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
+                          content: Text('Search name is required'),
+                          backgroundColor: AppTheme.errorColor,
+                        ));
+                        return;
+                      }
+                      setDialogState(() => saving = true);
+                      try {
+                        final api = ref.read(apiServiceProvider);
+                        final filters = <String, dynamic>{};
+                        if (keywordCtrl.text.trim().isNotEmpty) {
+                          filters['q'] = keywordCtrl.text.trim();
+                        }
+                        if (locationCtrl.text.trim().isNotEmpty) {
+                          filters['location'] = locationCtrl.text.trim();
+                        }
+                        final maxPrice =
+                            double.tryParse(maxPriceCtrl.text.trim());
+                        if (maxPrice != null && maxPrice > 0) {
+                          filters['max_price'] = maxPrice;
+                        }
+                        final res = await api.post('user/saved-searches', data: {
+                          'name': name,
+                          'entity_type': entityType,
+                          'filters': filters,
+                          'email_alerts': emailAlerts ? 1 : 0,
+                        });
+                        if (!ctx.mounted) return;
+                        if (res['success'] == true) {
+                          Navigator.pop(ctx, true);
+                        } else {
+                          setDialogState(() => saving = false);
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(res['error']?.toString() ??
+                                  'Could not save search'),
+                              backgroundColor: AppTheme.errorColor,
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (!ctx.mounted) return;
+                        setDialogState(() => saving = false);
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          SnackBar(
+                            content: Text('Could not save: $e'),
+                            backgroundColor: AppTheme.errorColor,
+                          ),
+                        );
+                      }
+                    },
+              child: saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Save Search'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (done == true && mounted) {
+      _loadSearches();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Search saved')),
+      );
+    }
+  }
+
+  Map<String, dynamic> _decodedFilters(Map<String, dynamic> search) {
+    final raw = search['filters'];
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    if (raw is String && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } catch (_) {}
+    }
+    return const {};
+  }
+
   String _buildFilterSummary(Map<String, dynamic> search) {
     final parts = <String>[];
-    final location = _getString(search, 'location');
+    // Filters live in the JSON `filters` column; top-level keys win.
+    final merged = {..._decodedFilters(search), ...search};
+    final location = _getString(merged, 'location').isNotEmpty
+        ? _getString(merged, 'location')
+        : _getString(merged, 'q');
     if (location.isNotEmpty) parts.add(location);
-    final type = _getString(search, 'property_type');
+    final type = _getString(merged, 'property_type');
     if (type.isNotEmpty) parts.add(type[0].toUpperCase() + type.substring(1));
-    final minPrice = _getDouble(search, 'min_price');
-    final maxPrice = _getDouble(search, 'max_price');
+    final minPrice = _getDouble(merged, 'min_price');
+    final maxPrice = _getDouble(merged, 'max_price');
     if (minPrice > 0 || maxPrice > 0) {
       if (minPrice > 0 && maxPrice > 0) {
         parts.add('${_formatPrice(minPrice)} - ${_formatPrice(maxPrice)}');
@@ -139,7 +296,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
         parts.add('Below ${_formatPrice(maxPrice)}');
       }
     }
-    final bedrooms = _getInt(search, 'bedrooms');
+    final bedrooms = _getInt(merged, 'bedrooms');
     if (bedrooms > 0) parts.add('$bedrooms BHK');
     return parts.isEmpty ? 'All properties' : parts.join(' | ');
   }
@@ -181,11 +338,11 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
                   ? _buildEmpty()
                   : _buildContent(),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/properties'),
+        onPressed: _showCreateDialog,
         backgroundColor: AppTheme.accentColor,
         foregroundColor: AppTheme.primaryColor,
         elevation: 4,
-        child: const Icon(Icons.search),
+        child: const Icon(Icons.add),
       ),
     );
   }
@@ -306,7 +463,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Save a search from the properties page',
+              'Tap + to save your first search, with optional keyword, location and max price.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
@@ -180,15 +183,147 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildOverviewTab() {
+    final isCustomer = (_networkData!['role']?.toString() ?? '') == 'customer';
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
       child: Column(
         children: [
-          _buildRankCard(),
+          _buildReferralCodeCard(),
           const SizedBox(height: 20),
+          // Rank/team progression is an associate program surface; pure
+          // customers were shown a default "Associate" rank, which read
+          // as broken. Team stats below still apply to everyone.
+          if (!isCustomer) ...[
+            _buildRankCard(),
+            const SizedBox(height: 20),
+          ],
           _buildStatsGrid(),
           const SizedBox(height: 20),
           _buildTeamVolumeCard(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReferralCodeCard() {
+    final code = (_networkData!['referral_code'] ?? '').toString().trim();
+    final hasCode = code.isNotEmpty;
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      opacity: 0.15,
+      blur: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppTheme.successColor.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.card_giftcard_rounded,
+                    color: AppTheme.successColor, size: 24),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Your Referral Code',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15)),
+                    Text('Friends joining with your code credit you as referrer',
+                        style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (hasCode) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(code,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2)),
+                  ),
+                  IconButton(
+                    tooltip: 'Copy code',
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: code));
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Referral code copied')),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.copy_rounded, color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  final text = Uri.encodeComponent(
+                      'Namaste! Join APS Dream Home with my referral code $code and explore Gorakhpur plots. Code: $code');
+                  final uri = Uri.parse('https://wa.me/?text=$text');
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
+                },
+                icon: const Icon(Icons.share_rounded),
+                label: const Text('Share on WhatsApp'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF25D366),
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ),
+          ] else ...[
+            const Text(
+              'No referral code yet. Referral codes are activated by our team — call us and we will set yours up.',
+              style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  final uri = Uri.parse(
+                      'https://wa.me/91${AppConstants.supportPhone}?text=${Uri.encodeComponent('Hi, I want my referral code activated. My account is on the APS Dream Home app.')}');
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
+                },
+                icon: const Icon(Icons.chat_rounded),
+                label: const Text('WhatsApp us to activate'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF25D366),
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

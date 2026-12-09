@@ -161,6 +161,100 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
     }
   }
 
+  bool _applying = false;
+
+  Future<void> _applyForSolar() async {
+    _calculate();
+    final result = _result;
+    if (result == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Enter plot area and monthly bill first, then tap Calculate.'),
+        backgroundColor: Colors.red,
+      ));
+      return;
+    }
+    final consumerCtrl = TextEditingController();
+    final discomCtrl =
+        TextEditingController(text: 'Purvanchal Vidyut Vitaran Nigam Ltd (PVVNL)');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Apply for Solar Subsidy'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${result.capacityKw} kW system · Project est. ${_money(result.projectCost)} · Subsidy ${_money(result.totalSubsidy)} · You pay ${_money(result.netPayable)}',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: consumerCtrl,
+              decoration: const InputDecoration(
+                  labelText: 'Electricity consumer number (optional)'),
+            ),
+            TextField(
+              controller: discomCtrl,
+              decoration: const InputDecoration(labelText: 'DISCOM provider'),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Our solar desk will verify feasibility and call you. Submission does not guarantee subsidy approval.',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Submit Application')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _applying = true);
+    try {
+      final res = await ApiService().post('/api/v2/mobile/solar/apply', data: {
+        'system_capacity_kw': result.capacityKw,
+        'monthly_bill': double.tryParse(_billController.text) ?? 3500,
+        'plot_sqft': double.tryParse(_plotController.text) ?? 1000,
+        'consumer_number': consumerCtrl.text.trim(),
+        'discom_provider': discomCtrl.text.trim(),
+      });
+      if (!mounted) return;
+      if (res['success'] == true) {
+        final data = (res['data'] as Map?)?.cast<String, dynamic>() ?? {};
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                'Application ${data['request_token'] ?? ''} submitted. Our solar desk will contact you.'),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+        _loadRequests();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['message']?.toString() ??
+                'Could not submit application'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not submit: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _applying = false);
+    }
+  }
+
   void _calculate() {
     final plotSqft = double.tryParse(_plotController.text) ?? 0;
     final monthlyBill = double.tryParse(_billController.text) ?? 0;
@@ -272,6 +366,29 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textPrimaryLight,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _applying ? null : _applyForSolar,
+                    icon: _applying
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.wb_sunny_outlined),
+                    label: const Text('Apply for Solar Subsidy'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.goldColor,
+                      foregroundColor: AppTheme.textPrimaryLight,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),

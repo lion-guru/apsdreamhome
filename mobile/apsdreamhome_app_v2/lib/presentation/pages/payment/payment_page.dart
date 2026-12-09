@@ -600,7 +600,15 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
           ],
         ),
         actions: [
-          ElevatedButton(
+          if (widget.bookingId != null)
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                context.go('/booking-confirmation/${widget.bookingId}');
+              },
+              child: const Text('View Confirmation'),
+            ),
+          TextButton(
             onPressed: () {
               Navigator.pop(context);
               context.go('/my-bookings');

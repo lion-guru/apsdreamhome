@@ -36,6 +36,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     super.initState();
     _loadPreferences();
     _loadAppInfo();
+    _loadServerNotificationPrefs();
   }
 
   Future<void> _loadPreferences() async {
@@ -69,18 +70,58 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
+  // Notification toggles converge on the typed per-type store
+  // (MobileFeatureEndpointsController notification-preferences), the
+  // same store the Notification Preferences page edits. The legacy
+  // users.notification_preferences POST is no longer used here.
+  Future<void> _loadServerNotificationPrefs() async {
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.get('/api/v2/mobile/notification-preferences');
+      final list = (res['preferences'] as List<dynamic>?) ?? const [];
+      if (list.isEmpty || !mounted) return;
+      bool allOn(String channel) => list.every((e) {
+            final m = e as Map<String, dynamic>;
+            return m[channel] == true;
+          });
+      setState(() {
+        _pushEnabled = allOn('push');
+        _emailEnabled = allOn('email');
+        _smsEnabled = allOn('sms');
+      });
+    } catch (_) {
+      // Keep locally cached values when the server is unreachable.
+    }
+  }
+
   Future<void> _postNotificationPreferences() async {
     try {
       final api = ref.read(apiServiceProvider);
-      await api.post(
-        '/user/notification-preferences',
-        data: {
-          'push_notifications': _pushEnabled,
-          'email_notifications': _emailEnabled,
-          'sms_notifications': _smsEnabled,
-        },
+      final res = await api.get('/api/v2/mobile/notification-preferences');
+      final list = (res['preferences'] as List<dynamic>?) ?? const [];
+      if (list.isEmpty) return;
+      final payload = list.map((e) {
+        final m = Map<String, dynamic>.from(e as Map);
+        return {
+          'type': m['type']?.toString() ?? '',
+          'whatsapp': m['whatsapp'] == true,
+          'sms': _smsEnabled,
+          'push': _pushEnabled,
+          'email': _emailEnabled,
+        };
+      }).where((e) => (e['type'] as String).isNotEmpty).toList();
+      final saved = await api.post(
+        '/api/v2/mobile/notification-preferences/save',
+        data: {'preferences': payload},
       );
-    } catch (_) {}
+      if (saved['success'] != true && mounted) {
+        _showSnackBar('Could not save notification preferences on server');
+      }
+    } catch (_) {
+      if (mounted) {
+        _showSnackBar('Notification preferences saved locally only (server unreachable)');
+      }
+    }
   }
 
   Future<void> _postUserPreferences() async {
@@ -300,6 +341,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   _savePref('pref_sms_notifications', val);
                   _postNotificationPreferences();
                 },
+              ),
+              const Divider(height: 1, indent: 56),
+              ListTile(
+                leading: const Icon(
+                  Icons.tune_outlined,
+                  color: AppTheme.primaryColor,
+                ),
+                title: const Text('Per-type Preferences'),
+                subtitle: const Text(
+                    'Fine-tune channels per alert type (bookings, receipts, registry…)'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/notification-preferences'),
               ),
             ],
           ),
