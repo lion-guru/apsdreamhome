@@ -14,14 +14,23 @@ AdminMenuEntry entry(String url, [String section = 'crm', int order = 0]) =>
 
 void main() {
   group('filterAppMenuEntries', () {
-    test('keeps only implemented screens', () {
+    // Contract changed: the drawer mirrors the web sidebar completely.
+    // Implemented screens resolve natively; the rest stay visible as
+    // honest website entries instead of being silently dropped.
+    test('keeps every granted entry, implemented or web-only', () {
       final entries = [
         entry('/admin/crm'),
         entry('/admin/ai-calling/dashboard'), // not an app screen
         entry('/admin/bookings', 'sales', 5),
       ];
       final filtered = filterAppMenuEntries(entries);
-      expect(filtered.map((e) => e.url), ['/admin/crm', '/admin/bookings']);
+      expect(
+        filtered.map((e) => e.url),
+        ['/admin/crm', '/admin/ai-calling/dashboard', '/admin/bookings'],
+      );
+      expect(isNativeEntry(entries[0]), isTrue);
+      expect(isNativeEntry(entries[1]), isFalse);
+      expect(routeForEntry(entries[1]), '');
     });
 
     test('preserves server (DB) order', () {
@@ -33,9 +42,9 @@ void main() {
       expect(filterAppMenuEntries(entries).map((e) => e.url), ['/admin/bookings', '/admin/crm', '/admin']);
     });
 
-    test('drops everything when nothing the app implements is present', () {
+    test('keeps web-only entries instead of dropping everything', () {
       final entries = [entry('/admin/ivr-flows'), entry('/admin/rag')];
-      expect(filterAppMenuEntries(entries), isEmpty);
+      expect(filterAppMenuEntries(entries).length, 2);
     });
   });
 

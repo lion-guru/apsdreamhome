@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
@@ -98,6 +99,10 @@ class _AdminShellState extends State<AdminShell> {
                   'icon': iconForEntry(e),
                   'label': e.name,
                   'route': routeForEntry(e),
+                  // Empty route = no app screen; tap opens the real web
+                  // page instead (never a silent dashboard fallback).
+                  'webUrl':
+                      isNativeEntry(e) ? null : webUrlForEntry(e),
                   'section': e.section,
                 })
             .toList();
@@ -269,7 +274,8 @@ class _AdminShellState extends State<AdminShell> {
           icon: item['icon'] as IconData,
           label: item['label'] as String,
           route: route,
-          isSelected: _isCurrentRoute(route),
+          webUrl: item['webUrl'] as String?,
+          isSelected: route.isNotEmpty && _isCurrentRoute(route),
           badge: item['badge'] as int?,
         ),
       );
@@ -296,11 +302,21 @@ class _AdminShellState extends State<AdminShell> {
     required IconData icon,
     required String label,
     required String route,
+    String? webUrl,
     required bool isSelected,
     int? badge,
   }) {
+    final opensWeb = route.isEmpty && (webUrl ?? '').isNotEmpty;
     return InkWell(
-      onTap: () {
+      onTap: () async {
+        if (opensWeb) {
+          final uri = Uri.parse(webUrl!);
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          }
+          return;
+        }
+        if (route.isEmpty) return;
         context.go(route);
         final isMobile = MediaQuery.of(context).size.width < 768;
         if (isMobile) {
@@ -344,6 +360,12 @@ class _AdminShellState extends State<AdminShell> {
                 ),
               ),
             ),
+            if (opensWeb)
+              Icon(
+                Icons.open_in_new,
+                size: 14,
+                color: Colors.white.withValues(alpha: 0.35),
+              ),
             if (badge != null && badge > 0)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_constants.dart';
 import 'api_service.dart';
 import '../utils/parse_helpers.dart';
 
@@ -31,8 +32,10 @@ class AdminMenuEntry {
 }
 
 /// A screen the mobile app implements, keyed by the web DB menu URL.
-/// Items absent from this map are never rendered - the app never shows
-/// a dead link even if the server grants can_view on it.
+/// Items absent from this map (and from prefix rules below) still
+/// render in the drawer as honest "opens on website" entries — the
+/// menu mirrors the web sidebar completely instead of silently
+/// dropping 400+ of the 440 granted entries.
 class AdminScreenAlias {
   final String route;
   final IconData icon;
@@ -67,7 +70,45 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/admin/colony-progress': AdminScreenAlias('/admin/colony-progress', Icons.timeline_outlined),
   '/admin/material-inventory': AdminScreenAlias('/admin/material-inventory', Icons.inventory_2_outlined),
   '/admin/auto-payout': AdminScreenAlias('/admin/auto-payout', Icons.autorenew_outlined),
+  '/admin/site-visits': AdminScreenAlias('/admin/site-visits', Icons.directions_car_outlined),
+  '/admin/work-zones': AdminScreenAlias('/admin/work-zones', Icons.my_location_outlined),
+  '/admin/dev-tools': AdminScreenAlias('/admin/dev-tools', Icons.developer_mode_outlined),
+  '/admin/profile': AdminScreenAlias('/admin/profile', Icons.person_outline),
 };
+
+/// Web-URL prefix -> app route for sub-pages of an implemented desk
+/// (e.g. /admin/crm/leads/123 opens the CRM screen). Exact aliases win;
+/// longest matching prefix wins. Order matters only on equal length.
+const List<(String, String, IconData)> adminPrefixRoutes = [
+  ('/admin/payout-batches', '/admin/payout-batches', Icons.outbox_outlined),
+  ('/admin/colony-progress', '/admin/colony-progress', Icons.timeline_outlined),
+  ('/admin/material-inventory', '/admin/material-inventory', Icons.inventory_2_outlined),
+  ('/admin/bulk-marketing', '/admin/bulk-marketing', Icons.campaign_outlined),
+  ('/admin/site-visits', '/admin/site-visits', Icons.directions_car_outlined),
+  ('/admin/work-zones', '/admin/work-zones', Icons.my_location_outlined),
+  ('/admin/commissions', '/admin/commissions', Icons.account_balance_wallet_outlined),
+  ('/admin/customers', '/admin/customers', Icons.people_outline),
+  ('/admin/bookings', '/admin/bookings', Icons.book_online_outlined),
+  ('/admin/analytics', '/admin/analytics', Icons.analytics_outlined),
+  ('/admin/employees', '/admin/employees', Icons.group_outlined),
+  ('/admin/colonies', '/admin/colonies', Icons.location_city_outlined),
+  ('/admin/marketing', '/admin/marketing', Icons.campaign_rounded),
+  ('/admin/accounts', '/admin/accounts', Icons.account_balance_outlined),
+  ('/admin/reports', '/admin/reports', Icons.assessment_outlined),
+  ('/admin/settings', '/admin/settings', Icons.settings_outlined),
+  ('/admin/invoices', '/admin/invoices', Icons.receipt_long_outlined),
+  ('/admin/payouts', '/admin/payouts', Icons.payments_outlined),
+  ('/admin/ledger', '/admin/ledger', Icons.menu_book_outlined),
+  ('/admin/plots', '/admin/plots', Icons.map_outlined),
+  ('/admin/leads', '/admin/crm', Icons.person_search_outlined),
+  ('/admin/sales', '/admin/bookings', Icons.book_online_outlined),
+  ('/admin/finance', '/admin/accounts', Icons.account_balance_outlined),
+  ('/admin/tools', '/admin/tools', Icons.build_outlined),
+  ('/admin/crm', '/admin/crm', Icons.campaign_outlined),
+  ('/admin/hrm', '/admin/employees', Icons.group_outlined),
+  ('/admin/hr', '/admin/employees', Icons.group_outlined),
+  ('/admin/emi', '/admin/emi', Icons.request_page_outlined),
+];
 
 /// Icon used for DB entries that match an alias; kept for readability.
 IconData iconForSection(String section) => switch (section) {
@@ -132,17 +173,46 @@ const Map<String, String> _sectionLabels = {
 String adminSectionLabel(String section) =>
     _sectionLabels[section] ?? section.replaceAll('_', ' ').toUpperCase();
 
-/// Only entries whose screens the mobile app implements, DB order preserved.
+/// The synced menu mirrors the web sidebar: every granted entry is
+/// kept. Implemented screens resolve to a native route; the rest open
+/// the real web page (see [webUrlForEntry]) instead of being silently
+/// dropped or, worse, dumped onto the dashboard.
 List<AdminMenuEntry> filterAppMenuEntries(List<AdminMenuEntry> entries) =>
-    entries.where((e) => adminScreenAliases.containsKey(e.url)).toList();
+    List<AdminMenuEntry>.from(entries);
+
+/// Native alias for an entry: exact map first, then longest prefix rule.
+AdminScreenAlias? aliasForEntry(AdminMenuEntry entry) {
+  final exact = adminScreenAliases[entry.url];
+  if (exact != null) return exact;
+  (String, String, IconData)? best;
+  for (final rule in adminPrefixRoutes) {
+    if (entry.url == rule.$1 || entry.url.startsWith('${rule.$1}/')) {
+      if (best == null || rule.$1.length > best.$1.length) {
+        best = rule;
+      }
+    }
+  }
+  return best == null ? null : AdminScreenAlias(best.$2, best.$3);
+}
 
 /// Concrete icon for an entry.
 IconData iconForEntry(AdminMenuEntry entry) =>
-    adminScreenAliases[entry.url]?.icon ?? iconForSection(entry.section);
+    aliasForEntry(entry)?.icon ?? iconForSection(entry.section);
 
-/// Native route the entry opens.
+/// Native route the entry opens, or '' when it has no app screen
+/// (caller opens [webUrlForEntry] instead). Never silently '/admin'.
 String routeForEntry(AdminMenuEntry entry) =>
-    adminScreenAliases[entry.url]?.route ?? '/admin';
+    aliasForEntry(entry)?.route ?? '';
+
+/// True when the entry opens natively in-app.
+bool isNativeEntry(AdminMenuEntry entry) => aliasForEntry(entry) != null;
+
+/// Absolute web URL for entries without an app screen.
+String webUrlForEntry(AdminMenuEntry entry) {
+  final base = AppConstants.baseUrl.replaceAll(RegExp(r'/+$'), '');
+  final path = entry.url.startsWith('/') ? entry.url : '/${entry.url}';
+  return '$base$path';
+}
 
 class AdminMenuService {
   AdminMenuService._();
