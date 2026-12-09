@@ -10,7 +10,7 @@
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col">ID</th>
@@ -26,18 +26,18 @@
                                 <?php foreach ($articles ?? [] as $article): ?>
                                 <tr>
                                     <td><?php echo e($article['id']); ?></td>
-                                    <td><?php echo htmlspecialchars($article['title'] ?? ''); ?></td>
-                                    <td><?php echo htmlspecialchars($article['category'] ?? '-'); ?></td>
-                                    <td><?php echo $article['views'] ?? 0; ?></td>
-                                    <td>
+                                    <td data-label="Title"><?php echo htmlspecialchars($article['title'] ?? ''); ?></td>
+                                    <td data-label="Category"><?php echo htmlspecialchars($article['category'] ?? '-'); ?></td>
+                                    <td data-label="Views"><?php echo $article['views'] ?? 0; ?></td>
+                                    <td data-label="Status">
                                         <?php if ($article['status'] == 'published'): ?>
                                             <span class="badge bg-success">Published</span>
                                         <?php else: ?>
                                             <span class="badge bg-warning">Draft</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?php echo date('Y-m-d', strtotime($article['created_at'])); ?></td>
-                                    <td>
+                                    <td data-label="Created Date"><?php echo date('Y-m-d', strtotime($article['created_at'])); ?></td>
+                                    <td data-label="Actions">
                                         <div class="btn-group">
                                             <a href="<?php echo BASE_URL; ?>/admin/knowledge-base/<?php echo e($article['id']); ?>" class="btn btn-sm btn-info">
                                                 <i class="fas fa-eye"></i>

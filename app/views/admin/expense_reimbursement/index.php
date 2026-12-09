@@ -129,7 +129,7 @@ $totalPages = $perPage > 0 ? max(1, ceil($total / $perPage)) : 1;
             </div>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col" style="width: 120px">Claim #</th>
@@ -156,28 +156,28 @@ $totalPages = $perPage > 0 ? max(1, ceil($total / $perPage)) : 1;
                             $isOverdue = $claim['claim_date'] && $claim['claim_date'] < date('Y-m-d') && in_array($claim['status'], ['submitted', 'approved']);
                         ?>
                         <tr class="claim-row">
-                            <td><code class="small"><?= htmlspecialchars($claim['claim_number']) ?></code></td>
-                            <td>
+                            <td data-label="Claim #"><code class="small"><?= htmlspecialchars($claim['claim_number']) ?></code></td>
+                            <td data-label="Employee">
                                 <div class="fw-semibold"><?= htmlspecialchars($claim['employee_name']) ?></div>
                                 <div class="small text-muted"><?= htmlspecialchars($claim['employee_email'] ?? '') ?></div>
                             </td>
-                            <td>
+                            <td data-label="Category">
                                 <span class="badge bg-light text-dark" style="background: #f1f5f9; color: #475569;">
                                     <?= htmlspecialchars($claim['category_name'] ?? '—') ?>
                                 </span>
                             </td>
-                            <td class="amount-col fw-semibold"><?= number_format($claim['total_amount'] ?? 0, 2) ?></td>
-                            <td><?= $claim['claim_date'] ? date('d M Y', strtotime($claim['claim_date'])) : '—' ?></td>
-                            <td>
+                            <td class="amount-col fw-semibold" data-label="Amount"><?= number_format($claim['total_amount'] ?? 0, 2) ?></td>
+                            <td data-label="Date"><?= $claim['claim_date'] ? date('d M Y', strtotime($claim['claim_date'])) : '—' ?></td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $statusClass ?> status-badge">
                                     <?= ucfirst($claim['status']) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Submitted">
                                 <?= $claim['submitted_at'] ? date('d M Y H:i', strtotime($claim['submitted_at'])) : 
                                     ($claim['created_at'] ? date('d M Y H:i', strtotime($claim['created_at'])) : '—') ?>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/expense-reimbursement/<?= $claim['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <?php if ($claim['status'] === 'submitted'): ?>

@@ -48,7 +48,7 @@ $statuses = $statuses ?? ['draft', 'submitted', 'approved', 'rejected'];
 
     <div class="card">
         <div class="card-body p-0">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">Budget Name</th>
@@ -68,15 +68,15 @@ $statuses = $statuses ?? ['draft', 'submitted', 'approved', 'rejected'];
                     <?php else: ?>
                     <?php foreach ($budgets as $b): ?>
                     <tr>
-                        <td><?= htmlspecialchars($b['budget_name']) ?></td>
-                        <td><?= htmlspecialchars($b['department_name'] ?? '—') ?></td>
-                        <td><?= htmlspecialchars($b['fiscal_year']) ?></td>
-                        <td>₹<?= number_format($b['allocated_amount'], 2) ?></td>
-                        <td>₹<?= number_format($b['spent_amount'] ?? 0, 2) ?></td>
-                        <td>₹<?= number_format($b['committed_amount'] ?? 0, 2) ?></td>
-                        <td>₹<?= number_format($b['remaining_amount'] ?? 0, 2) ?></td>
-                        <td><span class="badge bg-<?= match($b['status']) { 'approved'=> 'success', 'rejected'=> 'danger', 'closed'=> 'secondary', default=>'warning' } ?>"><?= ucfirst($b['status']) ?></span></td>
-                        <td>
+                        <td data-label="Budget Name"><?= htmlspecialchars($b['budget_name']) ?></td>
+                        <td data-label="Department"><?= htmlspecialchars($b['department_name'] ?? '—') ?></td>
+                        <td data-label="Fiscal Year"><?= htmlspecialchars($b['fiscal_year']) ?></td>
+                        <td data-label="Allocated">₹<?= number_format($b['allocated_amount'], 2) ?></td>
+                        <td data-label="Spent">₹<?= number_format($b['spent_amount'] ?? 0, 2) ?></td>
+                        <td data-label="Committed">₹<?= number_format($b['committed_amount'] ?? 0, 2) ?></td>
+                        <td data-label="Remaining">₹<?= number_format($b['remaining_amount'] ?? 0, 2) ?></td>
+                        <td data-label="Status"><span class="badge bg-<?= match($b['status']) { 'approved'=> 'success', 'rejected'=> 'danger', 'closed'=> 'secondary', default=>'warning' } ?>"><?= ucfirst($b['status']) ?></span></td>
+                        <td data-label="Actions">
                             <a href="<?= BASE_URL ?>/admin/budgets/<?= $b['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                             <a href="<?= BASE_URL ?>/admin/budgets/edit/<?= $b['id'] ?>" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
                             <?php if ($b['status'] === 'draft'): ?>
