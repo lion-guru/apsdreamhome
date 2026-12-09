@@ -90,3 +90,9 @@ sees, limited only by menu permissions — there is no partner boundary.
   (counts only), no DB sidebar menu items for franchise pages (URL/link
   navigation only), team-member linking is admin DB/desk work (no
   self-join flow), franchise has no money-API access (unchanged).
+- Follow-ups done same day (2026-12-09, second pass): sidebar menu items
+  seeded (`seed_franchise_menu_items_20261209.php`, ids 592–593; sidebar
+  cache TTL means they surface within the hour), team linking via Admin
+  Users edit form (`franchise_id` select, probed assign→dashboard→revert),
+  dashboard now also shows paid commission sum for the team
+  (`mlm_commission_ledger.amount`, status `paid`).

@@ -35,7 +35,8 @@ $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
             <div class="text-muted small">Bookings by team</div><div class="fs-3"><?= (int) ($stats['bookings'] ?? 0) ?></div>
         </div></div></div>
         <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body">
-            <div class="text-muted small">Commission entries (team)</div><div class="fs-3"><?= (int) ($stats['commission_entries'] ?? 0) ?></div>
+            <div class="text-muted small">Commission paid to team</div><div class="fs-3">₹<?= number_format((float) ($stats['commission_paid'] ?? 0), 0) ?></div>
+            <div class="text-muted small"><?= (int) ($stats['commission_entries'] ?? 0) ?> entries (all statuses)</div>
         </div></div></div>
     </div>
 
@@ -63,7 +64,7 @@ $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
             <?php endforeach; ?>
             </tbody></table>
             <?php endif; ?>
-            <p class="text-muted small mt-3 mb-0">Figures count only records assigned to your linked team (users with your franchise_id). Commission shown as entry count in v1 — amounts follow your commission terms with the desk.</p>
+            <p class="text-muted small mt-3 mb-0">Figures count only records assigned to your linked team (users with your franchise_id). Commission paid sums ledger entries with status <em>paid</em> for team beneficiaries.</p>
         </div></div></div>
     </div>
 </div>

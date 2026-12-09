@@ -53,7 +53,22 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                     </select>
                                 </div>
                             </div>
-                            
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="franchise_id" class="form-label">Franchise</label>
+                                    <select aria-label="Franchise" class="form-select" id="franchise_id" name="franchise_id">
+                                        <option value="">None</option>
+                                        <?php foreach (($franchises ?? []) as $fr): ?>
+                                            <option value="<?php echo (int) $fr['id']; ?>" <?php echo (int) ($user['franchise_id'] ?? 0) === (int) $fr['id'] ? 'selected' : ''; ?>>
+                                                <?php echo htmlspecialchars($fr['name'] ?? ''); ?> (<?php echo htmlspecialchars($fr['status'] ?? ''); ?>)
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <small class="text-muted">Team seats linked here appear on that franchise&apos;s scoped dashboard.</small>
+                                </div>
+                            </div>
+
                             <div class="p-3 bg-light rounded mb-3">
                                 <h6 class="fw-semibold mb-3"><i class="fas fa-map-marker-alt me-2"></i>Address</h6>
                                 <?php

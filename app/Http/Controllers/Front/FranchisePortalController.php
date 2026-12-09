@@ -37,7 +37,7 @@ class FranchisePortalController extends BaseController
 
         $franchise = null;
         $team = [];
-        $stats = ['team' => 0, 'leads' => 0, 'bookings' => 0, 'commission_entries' => 0];
+        $stats = ['team' => 0, 'leads' => 0, 'bookings' => 0, 'commission_entries' => 0, 'commission_paid' => 0.0];
         $recentLeads = [];
         if ($franchiseId !== null) {
             $franchise = $this->db->fetchOne("SELECT * FROM franchises WHERE id = ?{$tidSql} LIMIT 1", array_merge([$franchiseId], $tidParams));
@@ -69,6 +69,8 @@ class FranchisePortalController extends BaseController
                 }
                 $cRow = $this->db->fetchOne("SELECT COUNT(*) AS c FROM mlm_commission_ledger WHERE beneficiary_user_id IN ({$in}){$tidSql}", array_merge($teamIds, $tidParams));
                 $stats['commission_entries'] = (int) ($cRow['c'] ?? 0);
+                $pRow = $this->db->fetchOne("SELECT COALESCE(SUM(amount), 0) AS s FROM mlm_commission_ledger WHERE beneficiary_user_id IN ({$in}) AND status = 'paid'{$tidSql}", array_merge($teamIds, $tidParams));
+                $stats['commission_paid'] = (float) ($pRow['s'] ?? 0);
             }
         }
 

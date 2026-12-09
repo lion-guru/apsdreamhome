@@ -474,11 +474,19 @@ class UserController extends AdminController
                 $associate = $this->db->fetchOne("SELECT * FROM associates WHERE user_id = ?", [$userId]);
             }
 
+            $franchises = [];
+            try {
+                $franchises = $this->db->fetchAll("SELECT id, name, status FROM franchises WHERE 1 = 1{$tSql} ORDER BY name ASC", $tParams) ?: [];
+            } catch (\Throwable $e) {
+                error_log('User edit franchises fetch: ' . $e->getMessage());
+            }
+
             $data = [
                 'page_title' => 'Edit User - APS Dream Home',
                 'active_page' => 'users',
                 'user' => $user,
                 'associate' => $associate,
+                'franchises' => $franchises,
                 'roles' => self::assignableRoles()
             ];
 
@@ -553,6 +561,22 @@ class UserController extends AdminController
             if (isset($data['phone'])) {
                 $updateFields[] = "phone = ?";
                 $updateValues[] = CoreFunctionsServiceCustom::validateInput($data['phone'], 'string');
+            }
+
+            if (array_key_exists('franchise_id', $data)) {
+                $fidRaw = trim((string) ($data['franchise_id'] ?? ''));
+                if ($fidRaw === '') {
+                    $updateFields[] = "franchise_id = NULL";
+                } else {
+                    $fid = (int) $fidRaw;
+                    $fStmt = $this->db->prepare("SELECT id FROM franchises WHERE id = ?" . $tSql . " LIMIT 1");
+                    $fStmt->execute(array_merge([$fid], $tParams));
+                    if (!$fStmt->fetch()) {
+                        return $this->jsonError('Invalid franchise', 400);
+                    }
+                    $updateFields[] = "franchise_id = ?";
+                    $updateValues[] = $fid;
+                }
             }
 
             if (isset($data['address'])) {
