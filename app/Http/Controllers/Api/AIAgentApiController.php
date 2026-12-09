@@ -82,17 +82,48 @@ class AIAgentApiController extends BaseController
 
             $userId = $_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? null;
 
-            // Use AIGateway for unified AI processing
-            $gateway = AIGateway::getInstance();
-            $result = $gateway->process('chat', [
-                'message' => $message,
-                'agent_role' => $agentRole,
-                'user_id' => $userId,
-            ], $context);
+            // Deterministic live facts first (RERA + plot/colony DB answers,
+            // guest commission guard) so mobile answers can never go stale
+            // or leak internal partner economics to anonymous callers.
+            $response = '';
+            try {
+                $detText = null;
+                if (empty($userId)
+                    && (stripos($message, 'commission') !== false || stripos($message, 'payout') !== false)) {
+                    $detText = 'Commission ki details sirf registered associates/agents ko unke dashboard par milti hain. Agar aap partner program join karna chahte hain to sales team se baat karein: +91 70074 44842.';
+                } else {
+                    $liveFacts = new \App\Services\AI\LivePlotFacts($this->db);
+                    $detText = $liveFacts->reraAnswer($message);
+                    if ($detText === null) {
+                        $tid = 1;
+                        try {
+                            $tid = (int) $this->tenantId();
+                        } catch (\Throwable $ignored) {
+                            $tid = 1;
+                        }
+                        $detText = $liveFacts->answer($message, $tid);
+                    }
+                }
+                if (is_string($detText) && $detText !== '') {
+                    $response = $detText;
+                }
+            } catch (\Throwable $e) {
+                error_log('AIAgentApi live-facts error: ' . $e->getMessage());
+            }
 
-            $response = $this->responseTextFromGateway(
-                $result['result'] ?? $result['response'] ?? $result['text'] ?? ''
-            );
+            if ($response === '') {
+                // Use AIGateway for unified AI processing
+                $gateway = AIGateway::getInstance();
+                $result = $gateway->process('chat', [
+                    'message' => $message,
+                    'agent_role' => $agentRole,
+                    'user_id' => $userId,
+                ], $context);
+
+                $response = $this->responseTextFromGateway(
+                    $result['result'] ?? $result['response'] ?? $result['text'] ?? ''
+                );
+            }
 
             if (empty($response)) {
                 // Fallback to SelfLearningAI
