@@ -85,7 +85,7 @@ ob_start();
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -106,28 +106,28 @@ ob_start();
                             <?php foreach ($auctions as $a): ?>
                                 <tr>
                                     <td>#<?= $a['id'] ?></td>
-                                    <td>
+                                    <td data-label="Title">
                                         <strong><?= htmlspecialchars($a['title'] ?? '') ?></strong>
                                         <?php if ($a['property_title']): ?>
                                             <br><small class="text-muted"><?= htmlspecialchars($a['property_title'] ?? '') ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td><span class="badge bg-light text-dark"><?= ucfirst($a['auction_type']) ?></span></td>
-                                    <td>
+                                    <td data-label="Type"><span class="badge bg-light text-dark"><?= ucfirst($a['auction_type']) ?></span></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= ['live'=>'danger','scheduled'=>'info','ended'=>'secondary','sold'=>'success','cancelled'=>'dark','draft'=>'secondary','paused'=>'warning'][$a['status']] ?? 'secondary' ?>">
                                             <?= ucfirst($a['status']) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Current Bid">
                                         <strong class="text-success">₹<?= number_format($a['current_bid'] ?? $a['start_price']) ?></strong>
                                         <?php if ($a['winning_bid']): ?>
                                             <br><small>Won: ₹<?= number_format($a['winning_bid']) ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?= $a['bid_count'] ?></td>
-                                    <td><?= $a['watcher_count'] ?></td>
-                                    <td><small><?= date('M j, H:i', strtotime($a['ends_at'])) ?></small></td>
-                                    <td>
+                                    <td data-label="Bids"><?= $a['bid_count'] ?></td>
+                                    <td data-label="Watchers"><?= $a['watcher_count'] ?></td>
+                                    <td data-label="Ends"><small><?= date('M j, H:i', strtotime($a['ends_at'])) ?></small></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/auctions/show/<?= $a['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                         <?php if ($a['status'] === 'scheduled' || $a['status'] === 'draft'): ?>
                                             <a href="<?= BASE_URL ?>/admin/auctions/start/<?= $a['id'] ?>" class="btn btn-sm btn-outline-success" data-aps-confirm="Start this auction?"><i class="fas fa-play"></i></a>

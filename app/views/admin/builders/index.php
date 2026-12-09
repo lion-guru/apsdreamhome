@@ -12,7 +12,7 @@ $builders = $builders ?? [];
     <div class="card border-0 shadow-sm">
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                <table class="table table-bordered table-hover aps-mcards" width="100%" cellspacing="0">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -32,21 +32,21 @@ $builders = $builders ?? [];
                             <?php foreach ($builders as $b): ?>
                             <tr>
                                 <td><?= $b['id'] ?? '' ?></td>
-                                <td><?= htmlspecialchars($b['name'] ?? '') ?></td>
-                                <td><?= htmlspecialchars($b['company_name'] ?? '') ?></td>
-                                <td><?= htmlspecialchars($b['contact_person'] ?? '') ?></td>
-                                <td><?= htmlspecialchars($b['email'] ?? '') ?></td>
-                                <td><?= htmlspecialchars($b['phone'] ?? '') ?></td>
-                                <td><?= (int)($b['project_count'] ?? 0) ?></td>
-                                <td>
+                                <td data-label="Name"><?= htmlspecialchars($b['name'] ?? '') ?></td>
+                                <td data-label="Company"><?= htmlspecialchars($b['company_name'] ?? '') ?></td>
+                                <td data-label="Contact Person"><?= htmlspecialchars($b['contact_person'] ?? '') ?></td>
+                                <td data-label="Email"><?= htmlspecialchars($b['email'] ?? '') ?></td>
+                                <td data-label="Phone"><?= htmlspecialchars($b['phone'] ?? '') ?></td>
+                                <td data-label="Projects"><?= (int)($b['project_count'] ?? 0) ?></td>
+                                <td data-label="Status">
                                     <?php
                                     $status = $b['status'] ?? 'active';
                                     $badgeClass = $status === 'active' ? 'bg-success' : ($status === 'inactive' ? 'bg-secondary' : 'bg-warning text-dark');
                                     ?>
                                     <span class="badge <?= $badgeClass ?>"><?= ucfirst($status) ?></span>
                                 </td>
-                                <td><?= date('d M Y', strtotime($b['created_at'] ?? 'now')) ?></td>
-                                <td>
+                                <td data-label="Created"><?= date('d M Y', strtotime($b['created_at'] ?? 'now')) ?></td>
+                                <td data-label="Actions">
                                     <span class="btn btn-sm btn-outline-primary disabled" title="Builder detail is not available yet">View</span>
                                     <span class="btn btn-sm btn-outline-secondary disabled" title="Builder editing is not available yet">Edit</span>
                                 </td>

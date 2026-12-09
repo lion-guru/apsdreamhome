@@ -28,6 +28,12 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
 .aag-btn-sign { background: #10b98120; color: #10b981; border-color: #10b98140; }
 .aag-btn-cancel { background: #ef444420; color: #ef4444; border-color: #ef444440; }
 .aag-btn:hover { opacity: 0.8; }
+/* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+@media (max-width: 768px) {
+    .aag-table.aps-mcards tbody tr { background: #0f172a; border-color: #334155; }
+    .aag-table.aps-mcards tbody td[data-label]::before { color: #94a3b8; }
+    .aag-table.aps-mcards .aag-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}
 </style>
 
 <div class="container-fluid py-4">
@@ -79,7 +85,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
         <h5><i class="fas fa-list me-2"></i>All Agreements</h5>
         <?php if (!empty($agreements)): ?>
         <div >
-            <table class="aag-table">
+            <table class="aag-table aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">Title</th>
@@ -95,12 +101,12 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                 <tbody>
                     <?php foreach ($agreements as $a): ?>
                     <tr>
-                        <td ><?= htmlspecialchars($a['title'] ?? '') ?></td>
-                        <td>
+                        <td data-label="Title"><?= htmlspecialchars($a['title'] ?? '') ?></td>
+                        <td data-label="Agent">
                             <div ><?= htmlspecialchars($a['agent_name'] ?? 'N/A') ?></div>
                             <div ><?= htmlspecialchars($a['agent_email'] ?? '') ?></div>
                         </td>
-                        <td>
+                        <td data-label="Property">
                             <?php if ($a['property_name']): ?>
                                 <div ><?= htmlspecialchars($a['property_name'] ?? '') ?></div>
                                 <div ><?= htmlspecialchars($a['property_location'] ?? '') ?></div>
@@ -108,11 +114,11 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                                 <span >General</span>
                             <?php endif; ?>
                         </td>
-                        <td ><?= (float)$a['commission_pct'] ?>%</td>
-                        <td><span class="aag-badge aag-badge-<?= $a['status'] ?>"><?= ucfirst($a['status']) ?></span></td>
-                        <td ><?= $a['start_date'] ? date('d M Y', strtotime($a['start_date'])) : '—' ?></td>
-                        <td ><?= $a['end_date'] ? date('d M Y', strtotime($a['end_date'])) : '—' ?></td>
-                        <td >
+                        <td data-label="Commission"><?= (float)$a['commission_pct'] ?>%</td>
+                        <td data-label="Status"><span class="aag-badge aag-badge-<?= $a['status'] ?>"><?= ucfirst($a['status']) ?></span></td>
+                        <td data-label="Start Date"><?= $a['start_date'] ? date('d M Y', strtotime($a['start_date'])) : '—' ?></td>
+                        <td data-label="End Date"><?= $a['end_date'] ? date('d M Y', strtotime($a['end_date'])) : '—' ?></td>
+                        <td data-label="Actions">
                             <a href="<?= $base ?>/admin/agent-agreements/detail/<?= (int)$a['id'] ?>" class="aag-btn aag-btn-view"><i class="fas fa-eye"></i></a>
                             <?php if ($a['status'] === 'draft'): ?>
                                 <form method="POST" action="<?= $base ?>/admin/agent-agreements/send/<?= (int)$a['id'] ?>" >
