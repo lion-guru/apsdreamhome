@@ -82,7 +82,7 @@
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light"><tr>
                         <th scope="col">#</th><th scope="col">Employee</th><th scope="col">Gross</th><th scope="col">Deductions</th><th scope="col">Net</th><th scope="col">Date</th><th scope="col">Status</th>
                     </tr></thead>
@@ -93,12 +93,12 @@
                             <?php foreach ($recent_payments as $p): ?>
                             <tr>
                                 <td><?= $p['id'] ?></td>
-                                <td><strong><?= htmlspecialchars($p['employee_name'] ?? '') ?></strong></td>
-                                <td>₹<?= number_format($p['gross_salary'] ?? 0, 2) ?></td>
-                                <td class="text-danger">₹<?= number_format($p['total_deductions'] ?? 0, 2) ?></td>
-                                <td><strong>₹<?= number_format($p['net_salary'] ?? 0, 2) ?></strong></td>
-                                <td><?= htmlspecialchars($p['payment_date'] ?? '') ?></td>
-                                <td><span class="badge bg-<?= match($p['status']??'pending') { 'paid'=>'success', 'pending'=>'warning', 'cancelled'=>'danger', default=>'secondary' } ?>"><?= ucfirst($p['status'] ?? 'pending') ?></span></td>
+                                <td data-label="Employee"><strong><?= htmlspecialchars($p['employee_name'] ?? '') ?></strong></td>
+                                <td data-label="Gross">₹<?= number_format($p['gross_salary'] ?? 0, 2) ?></td>
+                                <td class="text-danger" data-label="Deductions">₹<?= number_format($p['total_deductions'] ?? 0, 2) ?></td>
+                                <td data-label="Net"><strong>₹<?= number_format($p['net_salary'] ?? 0, 2) ?></strong></td>
+                                <td data-label="Date"><?= htmlspecialchars($p['payment_date'] ?? '') ?></td>
+                                <td data-label="Status"><span class="badge bg-<?= match($p['status']??'pending') { 'paid'=>'success', 'pending'=>'warning', 'cancelled'=>'danger', default=>'secondary' } ?>"><?= ucfirst($p['status'] ?? 'pending') ?></span></td>
                             </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>

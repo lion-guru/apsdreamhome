@@ -62,7 +62,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             <div class="card-body aps-cp-card-body">
                 <?php if (!empty($tasks)): ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col">Task</th>
@@ -76,20 +76,20 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <tbody>
                                 <?php foreach ($tasks as $task): ?>
                                     <tr>
-                                        <td><?php echo htmlspecialchars($task['title'] ?? '-'); ?></td>
-                                        <td><?php echo htmlspecialchars($task['assigned_to'] ?? 'Unassigned'); ?></td>
-                                        <td>
+                                        <td data-label="Task"><?php echo htmlspecialchars($task['title'] ?? '-'); ?></td>
+                                        <td data-label="Assigned To"><?php echo htmlspecialchars($task['assigned_to'] ?? 'Unassigned'); ?></td>
+                                        <td data-label="Priority">
                                             <span class="badge bg-<?php echo ($task['priority'] ?? '') === 'high' ? 'danger' : (($task['priority'] ?? '') === 'medium' ? 'warning' : 'secondary'); ?>">
                                                 <?php echo ucfirst($task['priority'] ?? 'low'); ?>
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span class="badge bg-<?php echo ($task['status'] ?? '') === 'completed' ? 'success' : (($task['status'] ?? '') === 'in_progress' ? 'info' : 'warning'); ?>">
                                                 <?php echo ucfirst(str_replace('_', ' ', $task['status'] ?? 'pending')); ?>
                                             </span>
                                         </td>
-                                        <td><?php echo isset($task['due_date']) ? date('M d, Y', strtotime($task['due_date'])) : '-'; ?></td>
-                                        <td>
+                                        <td data-label="Due Date"><?php echo isset($task['due_date']) ? date('M d, Y', strtotime($task['due_date'])) : '-'; ?></td>
+                                        <td data-label="Actions">
                                             <button class="btn btn-sm btn-outline-primary">Edit</button>
                                         </td>
                                     </tr>

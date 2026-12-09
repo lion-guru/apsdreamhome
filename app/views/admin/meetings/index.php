@@ -166,7 +166,7 @@ $completedCount = count($completedMeetings);
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Title</th>
@@ -181,20 +181,20 @@ $completedCount = count($completedMeetings);
                         <tbody>
                             <?php foreach ($meetings as $meeting): ?>
                                 <tr>
-                                    <td>
+                                    <td data-label="Title">
                                         <div class="fw-medium"><?= htmlspecialchars($meeting['title'] ?? '') ?></div>
                                         <div class="small text-muted">ID: <?= $meeting['id'] ?? '' ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Lead">
                                         <div><?= htmlspecialchars($meeting['lead_name'] ?? 'Walk-in') ?></div>
                                         <div class="small text-muted"><?= htmlspecialchars($meeting['lead_phone'] ?? '') ?></div>
                                     </td>
-                                    <td><?= htmlspecialchars($meeting['agent_name'] ?? 'Not assigned') ?></td>
-                                    <td>
+                                    <td data-label="Agent"><?= htmlspecialchars($meeting['agent_name'] ?? 'Not assigned') ?></td>
+                                    <td data-label="Date & Time">
                                         <div><?= date('M j, Y', strtotime($meeting['start_time'] ?? '')) ?></div>
                                         <div class="small text-muted"><?= date('h:i A', strtotime($meeting['start_time'] ?? '')) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php
                                         $status = $meeting['status'] ?? 'scheduled';
                                         $statusClass = match($status) {
@@ -214,7 +214,7 @@ $completedCount = count($completedMeetings);
                                             <?= htmlspecialchars($statusLabel ?? '') ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Meeting Type">
                                         <?php
                                         $type = $meeting['meeting_type'] ?? 'site_visit';
                                         $typeClass = match($type) {
@@ -234,7 +234,7 @@ $completedCount = count($completedMeetings);
                                             <?= htmlspecialchars($typeLabel ?? '') ?>
                                         </span>
                                     </td>
-                                    <td class="text-center">
+                                    <td class="text-center" data-label="Actions">
                                         <div class="btn-group" role="group">
                                             <a href="<?= BASE_URL ?>/admin/meetings/<?= $meeting['id'] ?>" 
                                                 class="btn btn-sm btn-outline-primary" title="View Details">
