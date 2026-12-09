@@ -1,5 +1,5 @@
 <!-- SLIMMED-INTENTIONAL: full 683-session log archived at _archive/AGENTS_full_2026-12-01.md (2.9MB). Slimmed 2026-12-01 to cut per-session context from ~724K to ~14K tokens. Do NOT restore the full log into the worktree. -->
-## ⚠️ PENDING WORK / NEXT STEPS (2026-11-30) — Read This First
+## ⚠️ PENDING WORK / NEXT STEPS (2026-12-09) — Read This First
 
 ### 🚨 BLOCKER: Play Console Closed-Testing Release
 - **Status**: Release 15 (1.2.12) submitted for review on Google Play Console (closed testing track).
@@ -22,6 +22,7 @@
 13. **`bohisawagar-banner.jpg`** — owner asset drop needed
 14. **`api_tokens` 30-day-TTL prune cron** — owner to schedule
 15. **C: drive space monitoring** — `scripts\cleanup_disk.ps1` + `vacuum_opencode_db.ps1` (needs OpenCode closed)
+16. **QA password rotation before production** — 22 privileged accounts share the dev QA password with 2FA off; rotate/deactivate + enable 2FA for super_admin/admin (checklist in `docs/ai-team/QA_ACCOUNTS.md`)
 
 ### 🟡 RAG Retrieval Degraded (Owner Decision Needed)
 - **Status**: 3/952 searchable chunks (Gemini HTTP 429, HF HTTP 402, OpenRouter 503 transient)
@@ -34,8 +35,8 @@
 
 ### 🟢 Code-Side Ready (No Owner Action Needed)
 - All 527+ sessions completed, committed, and pushed
-- Master suite: 11/11 PASSED consistently
-- PHPStan: [OK] No errors (1508 files)
+- Master suite: 12/12 PASSED (2026-12-09)
+- PHPStan: [OK] No errors
 - Schema mismatch: 0 new, 0 known (baseline ratcheted)
 - Zero DB drift across all 13 core tracking tables
 - 38/38 production smoke routes green
@@ -46,21 +47,29 @@
 - Admin sidebar: 504+ links, 0 broken, AI modules surfaced
 - Cron AI Health Check wired into nightly runner
 - ngrok tunnel active (https://unforced-willena-seclusively.ngrok-free.dev)
-- All portal roles verified (admin, associate, agent, employee, customer, telecaller, manager, CEO)
+- All portal roles verified incl. staff/franchise/builder/investor seats — 68/68 tester accounts human-login verified 2026-12-09 (`docs/TESTER_LOGIN_DETAILS.md`); builder onboarding chain (apply→approve→register→login) E2E PASS same day, test rows cleaned
 - Mobile app installed on emulator (1.2.11+14) with loopback API URL
 
 ### 📋 Next Autonomous Work Items (When Owner Says "Do Next")
 1. EMI backfill decision (20 historical bookings) — owner per-row sign-off
-2. Visual regression baseline regeneration (owner-approved)
+2. Visual regression baselines — DONE 2026-12-06 (`a9d87e8d7` regenerated full-page captures); refresh only when owner approves new baseline
 3. Dead orphan views — resolved 2026-12-05 (7 zero-reference: 6 archived, 1 wired; `docs/DEAD_VIEWS_REGISTER.md`)
-4. Task Scheduler verification (DAILY tasks 15/16/17/18)
+4. Task Scheduler verification (DAILY tasks 15/16/17/18) — code present in `scripts/run_all_crons.php`, firing is owner-side Windows Task Scheduler confirmation
 5. `testimonials_s694_pre_verify` table drop decision
-6. `backups/orphan_views_s686_pre_delete_*.tar` drop decision
-7. Content-claims audit (`scripts/audit_content_claims.php`) full run
-8. Colony coordinates (Use Current Location in `/admin/hrm/work-zones`)
-9. `bohisawagar-banner.jpg` owner asset drop
+6. `backups/orphan_views_s686_pre_delete_*.tar` drop decision (file still present 2026-12-09)
+7. Content-claims audit full run — DONE 2026-12-09 (exit 0, 9 flags: unlimited 5, guaranteed 3, rera 1); per-hit public-vs-admin triage is item 14
+8. Colony coordinates — DONE (`navigator.geolocation` Use Current Location in `app/views/admin/hrm/work_zones.php:135-136`); remaining is owner entering real coordinates per colony
+9. `bohisawagar-banner.jpg` owner asset drop (still missing 2026-12-09; only the `gorakhpur-bohisawagar` view exists)
 10. `mysql_pre_s560_backup` drop (same repair window)
-11. Visual-regression baseline refresh
+11. Visual-regression baseline refresh — see item 2 (done 2026-12-06)
+12. Franchise portal design (parallel lane): `franchise_owner` currently lands on generic admin dashboard with 163 menu perms but no franchise scoping/tables; needs owner spec (limited-scope partner portal?) before any build — design doc first, no code without owner order
+13. Builder onboarding production practice (owner/desk): real chain verified E2E 2026-12-09 with a throwaway phone (apply→approve→register→login→dashboard PASS, rows cleaned); remaining is desk discipline — verify PAN/GST/RERA docs (kyc_status stays `pending` after approval by design) before treating a builder as verified
+14. Content-claims 9-hit triage (parallel lane, BACKLOG A60): classify each 2026-12-09 audit hit public vs admin-internal; public hits need owner/marketing decision (qualify/remove), admin-internal hits get DOC_STATUS false-positive rows
+15. Role-list consolidation audit (parallel lane): duplicate role lists remain (`BaseController::ADMIN_ROLES` vs `AuthSessionTrait` admin keys incl. customer tiers vs `DashboardService` const) — audit-only first, report drift, code consolidation needs owner approval (security-sensitive)
+16. Staff dedicated dashboards (owner spec first): team-lead/finance/content staff currently land on generic admin + employee dashboards; dedicated team-view dashboards are product work, not autonomous fixes
+17. QA seat replacement (owner): when a real person joins a role, deactivate that role's QA seat + set their real phone (QA phones are now unique fictional `98765430xx`; builder keeps `9876543220`, farmer `9876543054`) — seat rule in `docs/ai-team/QA_ACCOUNTS.md`
+18. Mobile app builder screen (owner decision): builder role lands on customer dashboard in app (`isCustomer` includes builder); a dedicated builder app home is product work — API login itself works for all 68 accounts
+19. BACKLOG ready queue pickup (coordinator loop): A53 (1292 DEBUGGING row), A55 (1062 row), A58 (manuals index) were `ready` and unpicked at 2026-12-09 check; A59–A62 (2026-12-09) added below-them in `docs/ai-team/BACKLOG.md`
 
 ---
 ## Session 626: DemandForecastService Built — Forward Demand Forecasting, Honest Engagement-Allocation, Committed & Pushed, Master 11/11 (2026-11-16)
