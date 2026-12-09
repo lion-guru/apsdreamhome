@@ -94,7 +94,7 @@ $statusBadges = [
             <small class="text-muted">Latest 100 bills, newest first.</small>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">Bill #</th>
@@ -137,22 +137,22 @@ $statusBadges = [
                             }
                             ?>
                             <tr>
-                                <td><span class="fw-bold font-monospace"><?= htmlspecialchars((string)($bill['bill_number'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
-                                <td>
+                                <td data-label="Bill #"><span class="fw-bold font-monospace"><?= htmlspecialchars((string)($bill['bill_number'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td data-label="Work Order">
                                     <span class="fw-semibold"><?= htmlspecialchars($workOrderRef !== '' ? $workOrderRef : '—', ENT_QUOTES, 'UTF-8') ?></span>
                                     <?php if (trim((string)($bill['work_order_title'] ?? '')) !== ''): ?>
                                         <div class="text-muted small"><?= htmlspecialchars((string)$bill['work_order_title'], ENT_QUOTES, 'UTF-8') ?></div>
                                     <?php endif; ?>
                                 </td>
-                                <td><?= htmlspecialchars($colonyName !== '' ? $colonyName : '—', ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars(trim((string)($bill['contractor_name'] ?? '')) !== '' ? (string)$bill['contractor_name'] : '—', ENT_QUOTES, 'UTF-8') ?></td>
-                                <td class="text-end">&#8377;<?= number_format((float)($bill['gross_amount'] ?? 0), 2) ?></td>
-                                <td class="text-end">&#8377;<?= number_format((float)($bill['retention_amount'] ?? 0), 2) ?></td>
-                                <td class="text-end">&#8377;<?= number_format((float)($bill['tds_amount'] ?? 0), 2) ?></td>
-                                <td class="text-end fw-semibold">&#8377;<?= number_format((float)($bill['net_payable_amount'] ?? 0), 2) ?></td>
-                                <td class="text-end">&#8377;<?= number_format((float)($bill['paid_amount'] ?? 0), 2) ?></td>
-                                <td><span class="badge bg-<?= htmlspecialchars($badge, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($status !== '' ? ucfirst($status) : '—', ENT_QUOTES, 'UTF-8') ?></span></td>
-                                <td><?= htmlspecialchars($billDate !== '' ? $billDate : '—', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td data-label="Colony"><?= htmlspecialchars($colonyName !== '' ? $colonyName : '—', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td data-label="Contractor"><?= htmlspecialchars(trim((string)($bill['contractor_name'] ?? '')) !== '' ? (string)$bill['contractor_name'] : '—', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="text-end" data-label="Gross">&#8377;<?= number_format((float)($bill['gross_amount'] ?? 0), 2) ?></td>
+                                <td class="text-end" data-label="Retention">&#8377;<?= number_format((float)($bill['retention_amount'] ?? 0), 2) ?></td>
+                                <td class="text-end" data-label="TDS">&#8377;<?= number_format((float)($bill['tds_amount'] ?? 0), 2) ?></td>
+                                <td class="text-end fw-semibold" data-label="Net Payable">&#8377;<?= number_format((float)($bill['net_payable_amount'] ?? 0), 2) ?></td>
+                                <td class="text-end" data-label="Paid">&#8377;<?= number_format((float)($bill['paid_amount'] ?? 0), 2) ?></td>
+                                <td data-label="Status"><span class="badge bg-<?= htmlspecialchars($badge, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($status !== '' ? ucfirst($status) : '—', ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td data-label="Bill Date"><?= htmlspecialchars($billDate !== '' ? $billDate : '—', ENT_QUOTES, 'UTF-8') ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>

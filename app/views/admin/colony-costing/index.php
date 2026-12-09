@@ -13,7 +13,7 @@ $base     = defined('BASE_URL') ? BASE_URL : '';
         <div class="card shadow-sm">
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 aps-mcards">
                         <thead class="table-dark">
                             <tr>
                                 <th scope="col">Colony Name</th>
@@ -28,20 +28,20 @@ $base     = defined('BASE_URL') ? BASE_URL : '';
                         <tbody>
                             <?php foreach ($colonies as $col): ?>
                                 <tr>
-                                    <td><strong><?= htmlspecialchars($col['colony_name'] ?? '') ?></strong></td>
-                                    <td class="text-end">
+                                    <td data-label="Colony Name"><strong><?= htmlspecialchars($col['colony_name'] ?? '') ?></strong></td>
+                                    <td class="text-end" data-label="Net Sellable (SqFt)">
                                         <?= isset($col['net_sellable_sqft']) ? number_format((float)$col['net_sellable_sqft'], 0) . ' SqFt' : '<span class="text-muted">—</span>' ?>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" data-label="Landing Cost/SqFt">
                                         <?= isset($col['landing_cost_sqft']) && $col['landing_cost_sqft'] > 0 ? '₹' . number_format((float)$col['landing_cost_sqft'], 2) : '<span class="text-muted">—</span>' ?>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" data-label="Suggested Price/SqFt">
                                         <?= isset($col['suggested_price_sqft']) && $col['suggested_price_sqft'] > 0 ? '₹' . number_format((float)$col['suggested_price_sqft'], 2) : '<span class="text-muted">—</span>' ?>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" data-label="Final Price/SqFt">
                                         <?= isset($col['final_price_sqft']) && $col['final_price_sqft'] > 0 ? '<strong>₹' . number_format((float)$col['final_price_sqft'], 2) . '</strong>' : '<span class="text-muted">—</span>' ?>
                                     </td>
-                                    <td class="text-center">
+                                    <td class="text-center" data-label="Status">
                                         <?php if (empty($col['costing_id'])): ?>
                                             <span class="badge bg-secondary">Not Costed</span>
                                         <?php elseif ($col['is_approved']): ?>
@@ -50,7 +50,7 @@ $base     = defined('BASE_URL') ? BASE_URL : '';
                                             <span class="badge bg-warning text-dark">Pending Approval</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-center">
+                                    <td class="text-center" data-label="Actions">
                                         <?php if (!empty($col['costing_id'])): ?>
                                             <a href="<?= $base ?>/admin/colony-costing/<?= (int)$col['costing_id'] ?>"
                                                class="btn btn-sm btn-outline-primary me-1" title="View Report">

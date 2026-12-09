@@ -91,7 +91,7 @@ $difficultyLabels = [
 <div class="card">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
@@ -113,14 +113,14 @@ $difficultyLabels = [
                             <?php $dl = $difficultyLabels[$ch['difficulty']] ?? ['label' => $ch['difficulty'], 'class' => 'secondary']; ?>
                             <tr>
                                 <td><?= $ch['id'] ?></td>
-                                <td><strong><?= htmlspecialchars($ch['title'] ?? '') ?></strong></td>
-                                <td><code><?= htmlspecialchars($ch['slug'] ?? '') ?></code></td>
-                                <td><span class="badge bg-light text-dark"><?= htmlspecialchars(ucfirst($ch['category'] ?? '')) ?></span></td>
-                                <td><span class="badge bg-<?= $dl['class'] ?>"><?= $dl['label'] ?></span></td>
-                                <td><?= $ch['points'] ?? 0 ?></td>
-                                <td><?= $ch['is_active'] ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>' ?></td>
-                                <td><small><?= date('d M Y', strtotime($ch['created_at'])) ?></small></td>
-                                <td>
+                                <td data-label="Title"><strong><?= htmlspecialchars($ch['title'] ?? '') ?></strong></td>
+                                <td data-label="Slug"><code><?= htmlspecialchars($ch['slug'] ?? '') ?></code></td>
+                                <td data-label="Category"><span class="badge bg-light text-dark"><?= htmlspecialchars(ucfirst($ch['category'] ?? '')) ?></span></td>
+                                <td data-label="Difficulty"><span class="badge bg-<?= $dl['class'] ?>"><?= $dl['label'] ?></span></td>
+                                <td data-label="Points"><?= $ch['points'] ?? 0 ?></td>
+                                <td data-label="Status"><?= $ch['is_active'] ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>' ?></td>
+                                <td data-label="Created"><small><?= date('d M Y', strtotime($ch['created_at'])) ?></small></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/coding-challenges/edit/<?= $ch['id'] ?>" class="btn btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
                                         <form action="<?= BASE_URL ?>/admin/coding-challenges/delete/<?= $ch['id'] ?>" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-outline-danger" title="Delete" onclick="return confirm('Delete this challenge?')"><i class="fas fa-trash"></i></button></form>
