@@ -172,6 +172,57 @@ class WhatsAppTemplateController extends BaseController
     /**
      * Create new template
      */
+    /**
+     * Mobile list endpoint: active templates for the app's template
+     * picker (Bearer-authenticated). Mirrors getTemplates() mapping
+     * (name/content/status/variables) as a flat list; variables are
+     * decoded to a real JSON array for the mobile client.
+     */
+    public function mobileList()
+    {
+        try {
+            $tid = (int) \App\Core\Middleware\TenantContext::getId();
+            $stmt = $this->db->prepare(
+                "SELECT * FROM whatsapp_templates
+                 WHERE tenant_id = ? AND status = 'active'
+                 ORDER BY category, template_name"
+            );
+            $stmt->execute([$tid]);
+            $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $out = [];
+            foreach ($rows as $row) {
+                $vars = [];
+                $rawVars = $row['variables'] ?? '';
+                if (is_string($rawVars) && $rawVars !== '') {
+                    $decoded = json_decode($rawVars, true);
+                    if (is_array($decoded)) {
+                        $vars = $decoded;
+                    } else {
+                        $vars = array_values(array_filter(array_map('trim', explode(',', $rawVars))));
+                    }
+                }
+                $out[] = [
+                    'id' => (int) $row['id'],
+                    'name' => $row['template_name'],
+                    'category' => $row['category'] ?? 'general',
+                    'body' => $row['template_content'],
+                    'content' => $row['template_content'],
+                    'status' => $row['status'] ?? 'active',
+                    'variables' => $vars,
+                    'language' => $row['language'] ?? 'en',
+                    'usage_count' => 0,
+                ];
+            }
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'data' => $out]);
+        } catch (\Throwable $e) {
+            error_log('WhatsAppTemplateController::mobileList: ' . $e->getMessage());
+            header('Content-Type: application/json');
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to load WhatsApp templates']);
+        }
+    }
+
     public function createTemplate()
     {
         header('Content-Type: application/json');

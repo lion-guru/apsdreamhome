@@ -1,8 +1,8 @@
-import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 // import 'package:upi_india/upi_india.dart';  // Disabled - dependency issue
+
+import '../../core/services/api_service.dart';
 
 // Import the common UpiApp class to avoid conflicts
 import '../../presentation/providers/payment_provider.dart';
@@ -55,8 +55,9 @@ class UpiPaymentService {
 
   final UpiIndia _upiIndia = UpiIndia();
 
-  // Backend API endpoint
-  final String _baseUrl = 'https://apsdreamhome.com/api/v1';
+  // Backend calls go through ApiService (tunnel/prod base + Bearer
+  // token); the old hardcoded https://apsdreamhome.com/api/v1 base
+  // pointed at endpoints that never existed.
 
   /// Initialize UPI payment service
   Future<void> initialize() async {
@@ -123,34 +124,19 @@ class UpiPaymentService {
     required int entityId,
     required String description,
   }) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$_baseUrl/payments/create-order'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'user_id': userId,
-          'user_type': userType,
-          'amount': amount,
-          'currency': 'INR',
-          'entity_type': entityType,
-          'entity_id': entityId,
-          'description': description,
-          'gateway': 'upi',
-        }),
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        return data;
-      } else {
-        throw Exception('Failed to create order: ${response.body}');
-      }
-    } catch (e) {
-      developer.log('Create order error: $e', name: 'UpiPaymentService');
-      rethrow;
-    }
+    // No backend order endpoint exists for client-side UPI intents, and
+    // the UPI rail itself is not integrated (initiatePayment always
+    // fails honestly). Return a local reference only — previously this
+    // POSTed to a nonexistent /api/v1/payments/create-order and threw,
+    // so callers never even reached the honest not-available failure.
+    developer.log(
+      'Local UPI order reference (no backend ordering available)',
+      name: 'UpiPaymentService',
+    );
+    return {
+      'id': '',
+      'order_id': 'UPI_${DateTime.now().millisecondsSinceEpoch}',
+    };
   }
 
   /// Verify payment with backend
@@ -160,28 +146,16 @@ class UpiPaymentService {
     required String transactionRefId,
     required String status,
   }) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$_baseUrl/payments/verify'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'order_id': orderId,
-          'transaction_ref_id': transactionRefId,
-          'status': status,
-        }),
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['success'] == true;
-      }
-      return false;
-    } catch (e) {
-      developer.log('Verify payment error: $e', name: 'UpiPaymentService');
-      return false;
-    }
+    // No backend verification endpoint exists for client-side UPI
+    // transactions (the old /api/v1/payments/verify never existed).
+    // Never fabricate a verification: callers treat false as
+    // 'initiated, unverified', which is the honest state until a real
+    // verify/record endpoint + gateway credentials land.
+    developer.log(
+      'UPI verify unavailable on backend (order $orderId)',
+      name: 'UpiPaymentService',
+    );
+    return false;
   }
 
   /// Get payment history for user
@@ -191,20 +165,30 @@ class UpiPaymentService {
     int limit = 20,
   }) async {
     try {
-      final response = await http.get(
-        Uri.parse(
-            '$_baseUrl/payments/history?user_id=$userId&user_type=$userType&limit=$limit'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final payments = data['payments'] as List<dynamic>? ?? [];
-        return List<Map<String, dynamic>>.from(payments);
-      }
-      return [];
+      // Real endpoint: the signed-in user's recorded booking payments
+      // (identity from the Bearer token; userId/userType kept for caller
+      // compatibility). Rows are mapped onto PaymentTransaction keys.
+      final api = ApiService();
+      final response = await api.get('user/payment-history');
+      final data = response['data'];
+      final payments = (data is Map ? data['payments'] : null);
+      if (payments is! List) return [];
+      return payments
+          .whereType<Map<String, dynamic>>()
+          .take(limit)
+          .map((p) => <String, dynamic>{
+                'id': p['id']?.toString() ?? '',
+                'order_id': p['booking_number']?.toString() ?? '',
+                'amount': p['amount'] ?? 0,
+                'currency': 'INR',
+                'status': p['status']?.toString() ?? 'completed',
+                'method': p['payment_method']?.toString(),
+                'transaction_ref_id': p['transaction_id']?.toString(),
+                'entity_type': 'booking',
+                'entity_id': p['booking_id'],
+                'created_at': p['payment_date']?.toString() ?? '',
+              })
+          .toList();
     } catch (e) {
       developer.log('Get history error: $e', name: 'UpiPaymentService');
       return [];

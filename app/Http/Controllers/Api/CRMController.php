@@ -283,6 +283,52 @@ class CRMController extends BaseController
         $this->json($result);
     }
 
+    /**
+     * POST /crm/leads/{id}/transfer — telecaller hands a lead back for
+     * manager review (releases it to the pool; a manager reassigns from
+     * there). Only the current assignee (or a manager/admin) may transfer.
+     * Mirrors the web telecaller release semantics + audit row.
+     */
+    public function transferLead($leadId) {
+        $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+        $user = $this->getUser();
+        $leadId = (int) $leadId;
+        $tid = (int) $this->tenantId();
+
+        $lead = $this->db->fetchOne(
+            "SELECT id, assigned_to FROM leads WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL LIMIT 1",
+            [$leadId, $tid]
+        );
+        if (!$lead) {
+            $this->json(['success' => false, 'error' => 'Lead not found'], 404);
+            return;
+        }
+        $isManager = in_array(($user['role'] ?? ''), ['admin', 'super_admin', 'manager'], true);
+        if (!$isManager && (int) ($lead['assigned_to'] ?? 0) !== (int) $user['id']) {
+            $this->json(['success' => false, 'error' => 'Lead is not assigned to you'], 403);
+            return;
+        }
+
+        $this->db->execute(
+            "UPDATE leads SET assigned_to = NULL, updated_at = NOW() WHERE id = ? AND tenant_id = ?",
+            [$leadId, $tid]
+        );
+        $this->db->execute(
+            "UPDATE crm_assignments SET is_active = 0 WHERE lead_id = ? AND assigned_to = ? AND is_active = 1",
+            [$leadId, (int) $user['id']]
+        );
+        $reason = trim((string) ($input['reason'] ?? ''));
+        $this->db->insert('lead_activities', [
+            'lead_id' => $leadId,
+            'activity_type' => 'assignment',
+            'description' => '[telecaller] Lead transferred for manager review' . ($reason !== '' ? ' (' . $reason . ')' : ''),
+            'created_by' => (int) $user['id'],
+            'tenant_id' => $tid,
+        ]);
+
+        $this->json(['success' => true, 'message' => 'Lead transfer request sent to manager']);
+    }
+
     public function autoAssign() {
         $result = $this->crm->autoAssignLeads();
         $this->json($result);

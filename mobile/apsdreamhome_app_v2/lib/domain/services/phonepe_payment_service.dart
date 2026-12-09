@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:crypto/crypto.dart';
-import 'package:http/http.dart' as http;
+import '../../core/constants/app_constants.dart';
+import '../../core/services/api_service.dart';
 import 'phonepe_payment_sdk_stub.dart';
 
 /// PhonePe Payment Service
@@ -18,8 +19,8 @@ class PhonePePaymentService {
   late final String _merchantId;
   late final String _saltKey;
 
-  // Backend URL
-  final String _baseUrl = 'https://apsdreamhome.com/api/v1';
+  // Backend calls go through ApiService (tunnel/prod base + Bearer token);
+  // the old hardcoded https://apsdreamhome.com/api/v1 base is gone.
 
   /// Initialize PhonePe SDK
   Future<void> initialize({
@@ -79,6 +80,8 @@ class PhonePePaymentService {
         entityType: entityType,
         entityId: entityId,
         description: description,
+        mobileNumber: mobileNumber,
+        email: email,
       );
 
       final orderId = orderResponse['order_id'] as String;
@@ -173,7 +176,7 @@ class PhonePePaymentService {
       'merchantTransactionId': merchantTransactionId,
       'merchantUserId': 'APS_USER_${DateTime.now().millisecondsSinceEpoch}',
       'amount': amountInPaise,
-      'callbackUrl': '$_baseUrl/payments/phonepe/callback',
+      'callbackUrl': '${AppConstants.baseUrl}/api/payment/phonepe/webhook',
       'mobileNumber': mobileNumber ?? '',
       'deviceContext': {
         'deviceOS': 'ANDROID',
@@ -205,7 +208,18 @@ class PhonePePaymentService {
     return '${digest.toString()}###1';
   }
 
-  /// Create order on backend
+  /// Create order on backend.
+  ///
+  /// Was POSTing to /api/v1/payments/create-order, which never existed.
+  /// Now uses the real server-side PhonePe initiate endpoint (Bearer
+  /// token via ApiService; identity is derived server-side, so the
+  /// user/entity fields are no longer sent). Until PhonePe env
+  /// credentials are configured this throws with the server's own
+  /// reason ('PhonePe not configured', 503) instead of a dead-endpoint
+  /// failure. NOTE: the backend initiate creates a PAY_PAGE checkout
+  /// server-side; the legacy SDK startTransaction below still signs a
+  /// client-side request — converging the two flows needs the gateway
+  /// credentials + an owner decision, left for that pass.
   Future<Map<String, dynamic>> _createBackendOrder({
     required String userId,
     required String userType,
@@ -213,45 +227,27 @@ class PhonePePaymentService {
     required String entityType,
     required int entityId,
     required String description,
+    String? mobileNumber,
+    String? email,
   }) async {
-    final response = await http.post(
-      Uri.parse('$_baseUrl/payments/create-order'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'user_id': userId,
-        'user_type': userType,
+    final api = ApiService();
+    final response = await api.post(
+      'api/payment/phonepe/initiate',
+      data: {
         'amount': amount,
-        'currency': 'INR',
-        'entity_type': entityType,
-        'entity_id': entityId,
         'description': description,
-        'gateway': 'phonepe',
-      }),
+        if (mobileNumber != null && mobileNumber.isNotEmpty)
+          'customer_phone': mobileNumber,
+        if (email != null && email.isNotEmpty) 'customer_email': email,
+      },
     );
-
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body) as Map<String, dynamic>;
-    }
-    throw Exception('Failed to create order: ${response.body}');
-  }
-
-  /// Verify PhonePe payment
-  Future<bool> verifyPayment(String merchantTransactionId) async {
-    try {
-      final response = await http.get(
-        Uri.parse('$_baseUrl/payments/phonepe/status/$merchantTransactionId'),
-        headers: {'Content-Type': 'application/json'},
+    final orderId = response['order_id']?.toString() ?? '';
+    if (response['success'] != true || orderId.isEmpty) {
+      throw Exception(
+        response['error']?.toString() ?? 'Failed to create order',
       );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['success'] == true && data['status'] == 'SUCCESS';
-      }
-      return false;
-    } catch (e) {
-      developer.log('Verify error: $e', name: 'PhonePePaymentService');
-      return false;
     }
+    return {'order_id': orderId};
   }
 
   /// Check PhonePe app availability
@@ -266,24 +262,6 @@ class PhonePePaymentService {
     }
   }
 
-  /// Get transaction status from PhonePe
-  Future<Map<String, dynamic>> getTransactionStatus(
-      String merchantTransactionId) async {
-    try {
-      final response = await http.get(
-        Uri.parse(
-            '$_baseUrl/payments/phonepe/transaction/$merchantTransactionId'),
-        headers: {'Content-Type': 'application/json'},
-      );
-
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body) as Map<String, dynamic>;
-      }
-      return {'success': false, 'error': 'Failed to get status'};
-    } catch (e) {
-      return {'error': e.toString()};
-    }
-  }
 }
 
 /// PhonePe Payment Status

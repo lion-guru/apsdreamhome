@@ -1,9 +1,7 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:http/http.dart' as http;
-import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -26,24 +24,19 @@ class _WhatsAppTemplatesPageState extends State<WhatsAppTemplatesPage> {
 
   Future<void> _loadData() async {
     try {
-      AppConstants.initBaseUrl();
-      final baseUrl = AppConstants.baseUrl;
-
-      final response = await http
-          .get(Uri.parse('$baseUrl/api/v2/mobile/whatsapp/templates'))
-          .timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['success'] == true && data['data'] is List) {
-          if (mounted) {
-            setState(() {
-              _templates = List<Map<String, dynamic>>.from(data['data'] as List);
-              _loading = false;
-            });
-          }
-          return;
+      // Real endpoint now exists (GET /whatsapp/templates, active rows);
+      // Bearer token via ApiService instead of unauthenticated raw http.
+      final api = ApiService();
+      final response = await api.get('whatsapp/templates');
+      final data = response['data'];
+      if (response['success'] == true && data is List) {
+        if (mounted) {
+          setState(() {
+            _templates = data.whereType<Map<String, dynamic>>().toList();
+            _loading = false;
+          });
         }
+        return;
       }
     } catch (_) {}
 

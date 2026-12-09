@@ -367,6 +367,13 @@ $router->get('/api/v2/mobile/form-data/{type}', 'Api\MobileMLMApiController@getF
 $router->get('/api/v2/mobile/user/favorites', 'Api\MobilePropertyApiController@getFavorites')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/documents', 'Api\MobileUserApiController@getCustomerDocuments')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/documents/{id}/download', 'Api\MobileUserApiController@downloadUserDocument')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/alerts', 'Api\MobileCustomerListsApiController@alertsGet')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/alerts', 'Api\MobileCustomerListsApiController@alertsCreate')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->put('/api/v2/mobile/user/alerts/{id}', 'Api\MobileCustomerListsApiController@alertsUpdate')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/saved-searches', 'Api\MobileCustomerListsApiController@savedSearchesList')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->put('/api/v2/mobile/user/saved-searches/{id}', 'Api\MobileCustomerListsApiController@savedSearchUpdate')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->delete('/api/v2/mobile/user/saved-searches/{id}', 'Api\MobileCustomerListsApiController@savedSearchDelete')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/whatsapp/templates', 'App\Http\Controllers\WhatsAppTemplateController@mobileList')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // ============================================================
 // MOBILE API V2 — User Notifications
@@ -633,7 +640,8 @@ $router->post('/api/notification', 'Api\NotificationController@create');
 $router->post('/api/payment/phonepe/initiate', 'Api\PaymentGatewayController@initiatePhonePe')
     ->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
-$router->get('/api/payment/phonepe/verify/{transactionId}', 'Api\PaymentGatewayController@verifyPhonePe');
+$router->get('/api/payment/phonepe/verify/{transactionId}', 'Api\PaymentGatewayController@verifyPhonePe')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/payment/phonepe/webhook', 'Api\PaymentGatewayController@phonePeWebhook');
 $router->post('/api/payment/gpay/initiate', 'Api\PaymentGatewayController@initiateGPay')
     ->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -1078,6 +1086,7 @@ $router->delete("$crmPrefix/leads/{id}", 'Api\CRMController@deleteLead')->middle
 $router->post("$crmPrefix/leads/{id}/interact", 'Api\CRMController@addInteraction')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get("$crmPrefix/leads/{id}/interactions", 'Api\CRMController@getInteractions')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post("$crmPrefix/leads/{id}/assign", 'Api\CRMController@assignLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post("$crmPrefix/leads/{id}/transfer", 'Api\CRMController@transferLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get("$crmPrefix/tasks", 'Api\CRMController@myTasks')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post("$crmPrefix/tasks", 'Api\CRMController@createTask')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->put("$crmPrefix/tasks/{id}/complete", 'Api\CRMController@completeTask')->middleware('App\Http\Middleware\ApiAuthMiddleware');

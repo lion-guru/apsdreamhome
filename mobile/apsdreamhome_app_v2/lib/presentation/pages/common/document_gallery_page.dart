@@ -1,9 +1,8 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
 
@@ -29,29 +28,23 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
 
   Future<void> _loadData() async {
     try {
-      AppConstants.initBaseUrl();
-      final baseUrl = AppConstants.baseUrl;
-
-      final results = await Future.wait([
-        http.get(Uri.parse('$baseUrl/api/v2/mobile/documents/categories')).timeout(const Duration(seconds: 10)),
-        http.get(Uri.parse('$baseUrl/api/v2/mobile/documents')).timeout(const Duration(seconds: 10)),
-      ]);
+      // Real endpoints (were /documents + /documents/categories — no such
+      // mobile routes; unauthenticated raw http besides). Bearer token
+      // via ApiService; empty lists stay honest-empty on any failure.
+      final api = ApiService();
+      final catsRes = await api.get('legal/categories');
+      final docsRes = await api.get('user/documents');
 
       List<Map<String, dynamic>> categories = [];
       List<Map<String, dynamic>> documents = [];
 
-      if (results[0].statusCode == 200) {
-        final data = jsonDecode(results[0].body);
-        if (data['success'] == true && data['data'] is List) {
-          categories = List<Map<String, dynamic>>.from(data['data'] as List);
-        }
+      final catsData = catsRes['data'];
+      if (catsRes['success'] == true && catsData is List) {
+        categories = catsData.whereType<Map<String, dynamic>>().toList();
       }
-
-      if (results[1].statusCode == 200) {
-        final data = jsonDecode(results[1].body);
-        if (data['success'] == true && data['data'] is List) {
-          documents = List<Map<String, dynamic>>.from(data['data'] as List);
-        }
+      final docsData = docsRes['data'];
+      if (docsRes['success'] == true && docsData is List) {
+        documents = docsData.whereType<Map<String, dynamic>>().toList();
       }
 
       if (mounted) {
@@ -61,15 +54,14 @@ class _DocumentGalleryPageState extends State<DocumentGalleryPage> {
           _loading = false;
         });
       }
-      return;
-    } catch (_) {}
-
-    if (mounted) {
-      setState(() {
-        _categories = [];
-        _documents = [];
-        _loading = false;
-      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _categories = [];
+          _documents = [];
+          _loading = false;
+        });
+      }
     }
   }
 
