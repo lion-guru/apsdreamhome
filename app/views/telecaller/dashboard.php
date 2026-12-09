@@ -73,7 +73,18 @@ $outcomes = [
                         <td data-label="Status"><span class="badge bg-secondary"><?= htmlspecialchars($lead['status'] ?? 'new') ?></span></td>
                         <td data-label="Since"><small class="text-muted"><?= htmlspecialchars($lead['created_at'] ?? '') ?></small></td>
                         <?php if (!empty($is_lead)): ?>
-                        <td data-label="Assigned to"><?= htmlspecialchars($lead['assigned_name'] ?? '-') ?></td>
+                        <td data-label="Assigned to">
+                            <div class="mb-1"><?= htmlspecialchars($lead['assigned_name'] ?? '-') ?></div>
+                            <form method="POST" action="<?= $base ?>/telecaller/leads/<?= (int)$lead['id'] ?>/reassign" class="d-flex gap-1">
+                                <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                <select aria-label="Reassign to" name="assignee_id" class="form-select form-select-sm" required>
+                                <?php foreach (($team_members ?? []) as $member): ?>
+                                    <option value="<?= (int) $member['id'] ?>"><?= htmlspecialchars($member['name'] ?? '') ?></option>
+                                <?php endforeach; ?>
+                                </select>
+                                <button class="btn btn-sm btn-primary" type="submit">Reassign</button>
+                            </form>
+                        </td>
                         <?php else: ?>
                         <td data-label="Log outcome">
                             <form method="POST" action="<?= $base ?>/telecaller/leads/<?= (int)$lead['id'] ?>/outcome" class="d-flex gap-1">

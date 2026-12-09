@@ -30,6 +30,14 @@
                     <?php else: ?>
                     <p class="text-muted small mb-0">No department requests yet.</p>
                     <?php endif; ?>
+                    <?php if (!empty($requests_by_status ?? [])): ?>
+                    <h6 class="mt-3">Requests by Status</h6>
+                    <table class="table table-sm mb-0"><tbody>
+                    <?php foreach ($requests_by_status as $s): ?>
+                        <tr><td><?= htmlspecialchars((string) ($s['status'] ?? '')) ?></td><td><?= (int) ($s['c'] ?? 0) ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody></table>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

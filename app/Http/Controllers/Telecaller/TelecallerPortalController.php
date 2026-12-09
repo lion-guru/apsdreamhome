@@ -79,14 +79,16 @@ class TelecallerPortalController extends BaseController
         $sessionRole = (string) ($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '');
         $isLead = $sessionRole === 'telecalling_lead';
         $teamCount = 0;
+        $teamMembers = [];
         if ($isLead) {
             // Team queue: leads assigned to any telecaller-family user in
             // this tenant. Manual scope only (no applyDataScope — its
             // per-user restriction would collapse the queue to own leads).
             $teamRows = $this->db->fetchAll(
-                "SELECT id FROM users WHERE role IN ('telecaller','telecalling_executive','telecalling_lead') AND status = 'active'{$tidSql}",
+                "SELECT id, name FROM users WHERE role IN ('telecaller','telecalling_executive','telecalling_lead') AND status = 'active'{$tidSql} ORDER BY name ASC",
                 $tidParams
             ) ?: [];
+            $teamMembers = $teamRows;
             $teamIds = array_map(static fn ($r) => (int) $r['id'], $teamRows);
             $teamCount = count($teamIds);
             $queue = [];
@@ -180,6 +182,7 @@ class TelecallerPortalController extends BaseController
             'page_title' => 'Telecaller Desk',
             'is_lead' => $isLead,
             'team_count' => $teamCount,
+            'team_members' => $teamMembers,
             'queue' => $queue,
             'pool' => $pool,
             'followups' => $followups,
@@ -383,6 +386,91 @@ class TelecallerPortalController extends BaseController
         } else {
             $this->setFlash('error', 'Lead is not assigned to you');
         }
+        $this->redirect('/telecaller/dashboard');
+    }
+
+    /**
+     * Lead-only: reassign a team lead to another telecaller-family user
+     * (or claim an unassigned lead for a team member). CAS on the current
+     * assignee so a concurrent change cannot be silently overwritten.
+     */
+    public function reassignLead($id)
+    {
+        $this->requireTelecaller();
+        $this->validateCsrfOrFail();
+        $leadId = (int) $id;
+        $tid = (int) TenantContext::getId();
+        $sessionRole = (string) ($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '');
+        if (!in_array($sessionRole, ['telecalling_lead', 'admin', 'super_admin', 'manager'], true)) {
+            $this->setFlash('error', 'Only a telecalling lead can reassign team leads.');
+            $this->redirect('/telecaller/dashboard');
+            return;
+        }
+        $assigneeId = (int) ($_POST['assignee_id'] ?? 0);
+        if ($assigneeId <= 0) {
+            $this->setFlash('error', 'Choose a telecaller to assign this lead to.');
+            $this->redirect('/telecaller/dashboard');
+            return;
+        }
+        $target = $this->db->fetchOne(
+            "SELECT id, name FROM users WHERE id = ? AND role IN ('telecaller','telecalling_executive','telecalling_lead') AND status = 'active' AND tenant_id = ? LIMIT 1",
+            [$assigneeId, $tid]
+        );
+        if (!$target) {
+            $this->setFlash('error', 'Selected telecaller is not active in this tenant.');
+            $this->redirect('/telecaller/dashboard');
+            return;
+        }
+        $lead = $this->db->fetchOne("SELECT id, assigned_to FROM leads WHERE id = ? AND deleted_at IS NULL AND tenant_id = ? LIMIT 1", [$leadId, $tid]);
+        if (!$lead) {
+            $this->setFlash('error', 'Lead not found.');
+            $this->redirect('/telecaller/dashboard');
+            return;
+        }
+        $oldAssignee = !empty($lead['assigned_to']) ? (int) $lead['assigned_to'] : null;
+        if ($oldAssignee !== null) {
+            $oldRow = $this->db->fetchOne("SELECT role FROM users WHERE id = ? LIMIT 1", [$oldAssignee]);
+            if (!in_array((string) ($oldRow['role'] ?? ''), ['telecaller', 'telecalling_executive', 'telecalling_lead'], true)) {
+                $this->setFlash('error', 'This lead is assigned outside the telecaller team - use the admin desk to reassign it.');
+                $this->redirect('/telecaller/dashboard');
+                return;
+            }
+        }
+        if ($oldAssignee === $assigneeId) {
+            $this->setFlash('error', 'Lead is already assigned to that telecaller.');
+            $this->redirect('/telecaller/dashboard');
+            return;
+        }
+        $stmt = $this->db->execute(
+            "UPDATE leads SET assigned_to = ?, updated_at = NOW()
+             WHERE id = ? AND tenant_id = ? AND assigned_to <=> ?",
+            [$assigneeId, $leadId, $tid, $oldAssignee]
+        );
+        if ($stmt->rowCount() !== 1) {
+            $this->setFlash('error', 'Lead assignment changed just now - reload and retry.');
+            $this->redirect('/telecaller/dashboard');
+            return;
+        }
+        if ($oldAssignee !== null) {
+            $this->db->execute("UPDATE crm_assignments SET is_active = 0 WHERE lead_id = ? AND assigned_to = ? AND is_active = 1", [$leadId, $oldAssignee]);
+        }
+        $this->db->insert('crm_assignments', [
+            'lead_id' => $leadId,
+            'assigned_from' => $oldAssignee,
+            'assigned_to' => $assigneeId,
+            'assigned_by' => $this->userId,
+            'reason' => 'telecaller-lead-reassign',
+            'is_active' => 1,
+            'tenant_id' => $tid,
+        ]);
+        $this->db->insert('lead_activities', [
+            'lead_id' => $leadId,
+            'activity_type' => 'assignment',
+            'description' => '[telecaller-lead] Lead reassigned to ' . (string) ($target['name'] ?? $assigneeId),
+            'created_by' => $this->userId,
+            'tenant_id' => $tid,
+        ]);
+        $this->setFlash('success', 'Lead reassigned to ' . (string) ($target['name'] ?? $assigneeId));
         $this->redirect('/telecaller/dashboard');
     }
 

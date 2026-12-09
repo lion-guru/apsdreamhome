@@ -236,7 +236,10 @@ All are `status='inactive', is_active=0`. Bookings/referrals stay intact.
 - [ ] Rotate passwords of all 22 privileged accounts listed by the
   `audit_roles.php` PRIVILEGED QA PASSWORD section, or deactivate the QA
   accounts that are not needed live. All currently share the QA password
-  with 2FA off.
+  with 2FA off. Prepared tool: `scripts/rotate_qa_passwords.php` (dry-run
+  by default; owner runs with `--execute` + `QA_NEW_PASSWORD` env, scoped
+  to QA seats only). **Warning:** never run `scripts/update_all_passwords.php`
+  in production — it resets *every* user's password to a hardcoded dev value.
 - [ ] Enable 2FA for super_admin/admin accounts.
 - [ ] Confirm `APP_ENV=production` (test_login bypass disabled; Production
   Checklist `test_login_disabled` item green).

@@ -1734,6 +1734,7 @@ $router->get('/telecaller/dashboard', 'Telecaller\\TelecallerPortalController@da
 $router->post('/telecaller/leads/{id}/claim', 'Telecaller\\TelecallerPortalController@claimLead');
 $router->post('/telecaller/leads/{id}/release', 'Telecaller\\TelecallerPortalController@releaseLead');
 $router->post('/telecaller/leads/{id}/outcome', 'Telecaller\\TelecallerPortalController@logOutcome');
+$router->post('/telecaller/leads/{id}/reassign', 'Telecaller\\TelecallerPortalController@reassignLead');
 $router->get('/telecaller/scripts', 'Telecaller\\TelecallerPortalController@scripts');
 $router->get('/telecaller/performance', 'Telecaller\\TelecallerPortalController@performance');
 $router->get('/telecaller/recordings', 'Telecaller\\TelecallerPortalController@recordings');

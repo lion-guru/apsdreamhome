@@ -636,6 +636,7 @@ class RoleBasedDashboardController extends AdminController
         $widgets = [];
         $leadsBySource = [];
         $recentCampaigns = [];
+        $leadsTrend = [];
         try {
             $db = \App\Core\Database::getInstance()->getConnection();
             $tid = (int) $this->tenantId();
@@ -662,6 +663,20 @@ class RoleBasedDashboardController extends AdminController
                 $leadsBySource = [];
             }
             try {
+                $stmt = $db->prepare("SELECT DATE(created_at) AS d, COUNT(*) AS c FROM leads WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY){$tidSql} GROUP BY DATE(created_at)");
+                $stmt->execute($tidParams);
+                $byDate = [];
+                foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $r) {
+                    $byDate[(string) $r['d']] = (int) $r['c'];
+                }
+                for ($i = 13; $i >= 0; $i--) {
+                    $day = date('Y-m-d', strtotime("-{$i} days"));
+                    $leadsTrend[] = ['date' => $day, 'c' => $byDate[$day] ?? 0];
+                }
+            } catch (\Throwable $e) {
+                $leadsTrend = [];
+            }
+            try {
                 $stmt = $db->prepare("SELECT id, name, status, created_at FROM marketing_campaigns WHERE 1=1{$tidSql} ORDER BY id DESC LIMIT 8");
                 $stmt->execute($tidParams);
                 $recentCampaigns = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
@@ -674,6 +689,7 @@ class RoleBasedDashboardController extends AdminController
         $data['widgets'] = $widgets;
         $data['leads_by_source'] = $leadsBySource;
         $data['recent_campaigns'] = $recentCampaigns;
+        $data['leads_trend'] = $leadsTrend;
         return $data;
     }
 
@@ -689,6 +705,7 @@ class RoleBasedDashboardController extends AdminController
         $widgets = [];
         $recentRequests = [];
         $recentTickets = [];
+        $requestsByStatus = [];
         try {
             $db = \App\Core\Database::getInstance()->getConnection();
             $tid = (int) $this->tenantId();
@@ -721,12 +738,20 @@ class RoleBasedDashboardController extends AdminController
             } catch (\Throwable $e) {
                 $recentTickets = [];
             }
+            try {
+                $stmt = $db->prepare("SELECT status, COUNT(*) AS c FROM department_requests WHERE 1=1{$tidSql} GROUP BY status ORDER BY c DESC");
+                $stmt->execute($tidParams);
+                $requestsByStatus = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            } catch (\Throwable $e) {
+                $requestsByStatus = [];
+            }
         } catch (\Throwable $e) {
             error_log('Operations Dashboard error: ' . $e->getMessage());
         }
         $data['widgets'] = $widgets;
         $data['recent_requests'] = $recentRequests;
         $data['recent_tickets'] = $recentTickets;
+        $data['requests_by_status'] = $requestsByStatus;
         return $data;
     }
 

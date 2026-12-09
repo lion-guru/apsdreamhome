@@ -30,6 +30,12 @@
                     <?php else: ?>
                     <p class="text-muted small mb-0">No lead sources recorded yet.</p>
                     <?php endif; ?>
+                    <h6 class="mt-3">Leads Created (last 14 days)</h6>
+                    <table class="table table-sm mb-0"><tbody>
+                    <?php foreach (($leads_trend ?? []) as $t): ?>
+                        <tr><td><?= htmlspecialchars((string) ($t['date'] ?? '')) ?></td><td><?= (int) ($t['c'] ?? 0) ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody></table>
                 </div>
             </div>
         </div>
