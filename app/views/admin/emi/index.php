@@ -80,7 +80,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             <div class="card-body aps-cp-card-body">
                 <?php if (!empty($emi_plans)): ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col">Booking</th>
@@ -95,17 +95,17 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <tbody>
                                 <?php foreach ($emi_plans as $plan): ?>
                                     <tr>
-                                        <td><?php echo htmlspecialchars($plan['booking_number'] ?? '-'); ?></td>
-                                        <td><?php echo htmlspecialchars($plan['customer_name'] ?? '-'); ?></td>
-                                        <td><?php echo htmlspecialchars($plan['property_title'] ?? '-'); ?></td>
-                                        <td>₹<?php echo number_format(floatval($plan['emi_amount'] ?? 0) ?? 0); ?>/month</td>
-                                        <td><?php echo $plan['tenure_months'] ?? 0; ?> months</td>
-                                        <td>
+                                        <td data-label="Booking"><?php echo htmlspecialchars($plan['booking_number'] ?? '-'); ?></td>
+                                        <td data-label="Customer"><?php echo htmlspecialchars($plan['customer_name'] ?? '-'); ?></td>
+                                        <td data-label="Property"><?php echo htmlspecialchars($plan['property_title'] ?? '-'); ?></td>
+                                        <td data-label="EMI Amount">₹<?php echo number_format(floatval($plan['emi_amount'] ?? 0) ?? 0); ?>/month</td>
+                                        <td data-label="Tenure"><?php echo $plan['tenure_months'] ?? 0; ?> months</td>
+                                        <td data-label="Status">
                                             <span class="badge bg-<?php echo ($plan['status'] ?? '') === 'active' ? 'success' : (($plan['status'] ?? '') === 'completed' ? 'info' : 'danger'); ?>">
                                                 <?php echo ucfirst($plan['status'] ?? 'unknown'); ?>
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <a href="<?php echo e($base); ?>/admin/emi/show/<?php echo $plan['id']; ?>" class="btn btn-sm btn-outline-primary">
                                                 <i class="fas fa-eye"></i>
                                             </a>

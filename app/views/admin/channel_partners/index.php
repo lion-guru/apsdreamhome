@@ -45,7 +45,7 @@ $statusBadge = ['pending' => 'warning', 'active' => 'success', 'suspended' => 's
     </form>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead class="table-light"><tr><th scope="col">Partner</th><th scope="col">Contact</th><th scope="col">Code</th><th scope="col" class="text-center">Commission %</th><th scope="col" class="text-center">Leads</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
             <tbody>
             <?php if (empty($partners)): ?>
@@ -53,13 +53,13 @@ $statusBadge = ['pending' => 'warning', 'active' => 'success', 'suspended' => 's
             <?php endif; ?>
             <?php foreach ($partners as $p): ?>
                 <tr>
-                    <td><strong><?= $esc($p['name'] ?? '') ?></strong><div class="text-muted small">Registered <?= $esc($p['created_at'] ?? '') ?></div></td>
-                    <td class="small"><?= $esc($p['phone'] ?? '') ?><?= !empty($p['email']) ? '<br>' . $esc($p['email']) : '' ?></td>
-                    <td><code><?= $esc($p['referral_code'] ?? '') ?></code></td>
-                    <td class="text-center"><?= number_format((float) ($p['commission_rate'] ?? 0), 2) ?>%</td>
-                    <td class="text-center"><span class="badge bg-secondary"><?= (int) ($p['submitted_leads'] ?? 0) ?></span></td>
-                    <td><span class="badge bg-<?= $statusBadge[$p['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucfirst((string) ($p['status'] ?? ''))) ?></span></td>
-                    <td class="text-nowrap">
+                    <td data-label="Partner"><strong><?= $esc($p['name'] ?? '') ?></strong><div class="text-muted small">Registered <?= $esc($p['created_at'] ?? '') ?></div></td>
+                    <td class="small" data-label="Contact"><?= $esc($p['phone'] ?? '') ?><?= !empty($p['email']) ? '<br>' . $esc($p['email']) : '' ?></td>
+                    <td data-label="Code"><code><?= $esc($p['referral_code'] ?? '') ?></code></td>
+                    <td class="text-center" data-label="Commission %"><?= number_format((float) ($p['commission_rate'] ?? 0), 2) ?>%</td>
+                    <td class="text-center" data-label="Leads"><span class="badge bg-secondary"><?= (int) ($p['submitted_leads'] ?? 0) ?></span></td>
+                    <td data-label="Status"><span class="badge bg-<?= $statusBadge[$p['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucfirst((string) ($p['status'] ?? ''))) ?></span></td>
+                    <td class="text-nowrap" data-label="Actions">
                         <a href="<?= $esc($base) ?>/admin/cp-partners/<?= (int) $p['id'] ?>" class="btn btn-sm btn-outline-primary">View</a>
                         <?php if (($p['status'] ?? '') === 'pending'): ?>
                         <form method="POST" action="<?= $esc($base) ?>/admin/cp-partners/<?= (int) $p['id'] ?>/approve" class="d-inline" onsubmit="return confirm('Approve this partner? They can then log in with phone + referral code.');">

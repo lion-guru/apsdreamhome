@@ -123,7 +123,7 @@ $page_title = 'Deal Tracking - APS Dream Home';
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Lead</th>
@@ -156,22 +156,22 @@ $page_title = 'Deal Tracking - APS Dream Home';
                             $stageName = array_column($stages, 'name', 'id')[$deal['stage_id']] ?? 'New Lead';
                         ?>
                             <tr>
-                                <td>
+                                <td data-label="Lead">
                                     <strong><?= htmlspecialchars($deal['lead_name'] ?? '') ?></strong>
                                     <br><small class="text-muted"><?= htmlspecialchars($deal['lead_email'] ?? '') ?></small>
                                 </td>
-                                <td><?= htmlspecialchars($deal['property_title'] ?? 'Not specified') ?></td>
-                                <td><strong>₹<?= number_format(floatval($deal['deal_value'] ?? 0), 0) ?>L</strong></td>
-                                <td>
+                                <td data-label="Property"><?= htmlspecialchars($deal['property_title'] ?? 'Not specified') ?></td>
+                                <td data-label="Deal Value"><strong>₹<?= number_format(floatval($deal['deal_value'] ?? 0), 0) ?>L</strong></td>
+                                <td data-label="Stage">
                                     <span class="badge bg-<?= $stageColor ?>">
                                         <?= htmlspecialchars($stageName) ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Expected Close">
                                     <?= $deal['expected_close_date'] ? date('M d, Y', strtotime($deal['expected_close_date'])) : 'Not set' ?>
                                 </td>
-                                <td><?= htmlspecialchars($deal['assigned_to_name'] ?? 'Unassigned') ?></td>
-                                <td>
+                                <td data-label="Assigned To"><?= htmlspecialchars($deal['assigned_to_name'] ?? 'Unassigned') ?></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <button class="btn btn-outline-success" onclick="updateStage(<?= $deal['id'] ?>, 'won')" title="Mark as Won">
                                             <i class="fas fa-check"></i>
