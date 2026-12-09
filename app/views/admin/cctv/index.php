@@ -78,7 +78,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
             <h2  class="fs-6 fw-semibold fw-bold mb-0"><i class="fas fa-list-alt text-primary me-2"></i>NVR Station Audits &amp; Camera Online Status Register</h2>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col" class="ps-3">Audit Date</th>
@@ -108,37 +108,37 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                             $hddBadge = $l['hdd_storage_status'] === 'healthy' ? 'bg-success' : 'bg-warning text-dark';
                             ?>
                             <tr>
-                                <td class="ps-3">
+                                <td class="ps-3" data-label="Audit Date">
                                     <span class="fw-semibold text-dark"><?= htmlspecialchars($l['audit_date']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Colony & NVR Unit">
                                     <span class="fw-semibold text-primary"><?= htmlspecialchars($l['colony_name'] ?? 'Colony #' . $l['colony_id']) ?></span><br>
                                     <span class="small fw-semibold text-dark"><?= htmlspecialchars($l['nvr_identifier']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Cameras (Total / Online)">
                                     <span class="fw-bold text-dark"><?= (int)$l['cameras_online_count'] ?> / <?= (int)$l['total_cameras_installed'] ?></span>
                                     <?php if ((int)$l['cameras_offline_count'] > 0): ?>
                                         <span class="badge bg-danger ms-1"><?= (int)$l['cameras_offline_count'] ?> Offline</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Uptime Rate">
                                     <span class="badge <?= $uptimeBadge ?>"><?= number_format($uptimeVal, 1) ?>%</span>
                                 </td>
-                                <td>
+                                <td data-label="HDD Storage">
                                     <span class="badge <?= $hddBadge ?> text-capitalize"><?= str_replace('_', ' ', $l['hdd_storage_status']) ?></span><br>
                                     <span class="small text-muted"><?= (int)$l['recording_retention_days'] ?> Days Retention</span>
                                 </td>
-                                <td>
+                                <td data-label="Night IR Health">
                                     <span class="badge bg-light text-dark border text-capitalize"><?= str_replace('_', ' ', $l['night_vision_ir_status']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Offline Locations">
                                     <span class="small text-danger fw-semibold"><?= htmlspecialchars($l['offline_camera_locations'] ?: 'None (100% Online)') ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Technician">
                                     <span class="small fw-semibold"><?= htmlspecialchars($l['cctv_technician_name']) ?></span><br>
                                     <span class="text-muted small"><?= htmlspecialchars($l['technician_phone'] ?? '') ?></span>
                                 </td>
-                                <td class="text-end pe-3">
+                                <td class="text-end pe-3" data-label="Action">
                                     <a href="<?= BASE_URL ?>/admin/township-cctv/print?id=<?= $l['id'] ?>" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print CCTV Audit Slip">
                                         <i class="fas fa-print"></i>
                                     </a>

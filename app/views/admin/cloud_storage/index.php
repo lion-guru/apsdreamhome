@@ -45,16 +45,16 @@ $driver = $driver ?? 's3';
     </div></div>
 
     <div class="card"><div class="card-body p-0">
-        <table class="table mb-0">
+        <table class="table mb-0 aps-mcards">
             <thead><tr><th scope="col">Path</th><th scope="col">Size</th><th scope="col">Actions</th></tr></thead>
             <tbody>
             <?php if (empty($files)): ?>
                 <tr><td colspan="3" class="text-center text-muted py-4">No files in bucket</td></tr>
             <?php else: foreach ($files as $f): ?>
                 <tr>
-                    <td><code><?= htmlspecialchars($f['path'] ?? $f['name'] ?? '') ?></code></td>
-                    <td><?= isset($f['size']) ? number_format($f['size'] / 1024, 1) . ' KB' : '—' ?></td>
-                    <td>
+                    <td data-label="Path"><code><?= htmlspecialchars($f['path'] ?? $f['name'] ?? '') ?></code></td>
+                    <td data-label="Size"><?= isset($f['size']) ? number_format($f['size'] / 1024, 1) . ' KB' : '—' ?></td>
+                    <td data-label="Actions">
                         <a href="<?= BASE_URL . '/admin/cloud-storage/download?path=' . urlencode($f['path'] ?? $f['name'] ?? '') ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i></a>
                         <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteFile('<?= htmlspecialchars($f['path'] ?? $f['name'] ?? '') ?>')"><i class="fas fa-trash"></i></button>
                     </td>

@@ -49,7 +49,7 @@ function getCampaignStatusColor($status) {
     <div class="card-body aps-cp-card-body">
         <?php if (!empty($campaigns)): ?>
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">Name</th>
@@ -65,17 +65,17 @@ function getCampaignStatusColor($status) {
                     <tbody>
                         <?php foreach ($campaigns as $campaign): ?>
                             <tr>
-                                <td>
+                                <td data-label="Name">
                                     <strong><?= htmlspecialchars($campaign['name'] ?? '') ?></strong>
                                     <br><small class="text-muted"><?= substr(htmlspecialchars($campaign['description'] ?? ''), 0, 100) ?>...</small>
                                 </td>
-                                <td><span class="badge bg-<?= getCampaignTypeColor($campaign['type'] ?? '') ?>"><?= ucfirst($campaign['type'] ?? '') ?></span></td>
-                                <td><span class="badge bg-<?= getCampaignStatusColor($campaign['status'] ?? '') ?>"><?= ucfirst($campaign['status'] ?? '') ?></span></td>
-                                <td><?= ucfirst($campaign['target_audience'] ?? '') ?></td>
-                                <td><?= date('M j, Y', strtotime($campaign['start_date'] ?? 'now')) ?></td>
-                                <td><?= !empty($campaign['end_date']) ? date('M j, Y', strtotime($campaign['end_date'])) : 'Ongoing' ?></td>
-                                <td>₹<?= number_format(floatval($campaign['budget'] ?? 0), 2) ?></td>
-                                <td>
+                                <td data-label="Type"><span class="badge bg-<?= getCampaignTypeColor($campaign['type'] ?? '') ?>"><?= ucfirst($campaign['type'] ?? '') ?></span></td>
+                                <td data-label="Status"><span class="badge bg-<?= getCampaignStatusColor($campaign['status'] ?? '') ?>"><?= ucfirst($campaign['status'] ?? '') ?></span></td>
+                                <td data-label="Target Audience"><?= ucfirst($campaign['target_audience'] ?? '') ?></td>
+                                <td data-label="Start Date"><?= date('M j, Y', strtotime($campaign['start_date'] ?? 'now')) ?></td>
+                                <td data-label="End Date"><?= !empty($campaign['end_date']) ? date('M j, Y', strtotime($campaign['end_date'])) : 'Ongoing' ?></td>
+                                <td data-label="Budget">₹<?= number_format(floatval($campaign['budget'] ?? 0), 2) ?></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/campaigns/<?= $campaign['id'] ?>/edit" class="btn btn-outline-primary"><i class="fas fa-edit"></i></a>
                                         <a href="<?= BASE_URL ?>/admin/campaigns/<?= $campaign['id'] ?>/analytics" class="btn btn-outline-info"><i class="fas fa-chart-line"></i></a>
