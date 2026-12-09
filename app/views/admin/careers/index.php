@@ -25,7 +25,7 @@
         <div class="card-header bg-white py-3"><h5 class="mb-0"><i class="fas fa-list me-2"></i>All Jobs</h5></div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="bg-light"><tr><th scope="col" class="ps-4">Title</th><th scope="col">Department</th><th scope="col">Location</th><th scope="col">Applications</th><th scope="col">Posted</th><th scope="col">Status</th><th scope="col" class="text-end pe-4">Actions</th></tr></thead>
                     <tbody>
                         <?php if (empty($jobs)): ?>
@@ -37,7 +37,7 @@
                             </td></tr>
                         <?php else: ?>
                             <?php foreach ($jobs as $j): ?>
-                            <tr><td class="ps-4"><strong><?= $j['title'] ?></strong></td><td><?= $j['department'] ?? '-' ?></td><td><?= $j['location'] ?? '-' ?></td><td><span class="badge bg-info-subtle text-info rounded-pill px-3"><?= $j['application_count'] ?? 0 ?></span></td><td><?= date('d M Y', strtotime($j['created_at'] ?? 'now')) ?></td><td><span class="badge bg-<?= ($j['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?>-subtle text-<?= ($j['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?> rounded-pill px-3"><?= ucfirst($j['status'] ?? 'Active') ?></span></td><td class="text-end pe-4"><a href="<?= BASE_URL ?>/admin/careers/<?= $j['id'] ?>" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a> <a href="<?= BASE_URL ?>/admin/careers/<?= $j['id'] ?>/edit" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a></td></tr>
+                            <tr><td class="ps-4" data-label="Title"><strong><?= $j['title'] ?></strong></td><td data-label="Department"><?= $j['department'] ?? '-' ?></td><td data-label="Location"><?= $j['location'] ?? '-' ?></td><td data-label="Applications"><span class="badge bg-info-subtle text-info rounded-pill px-3"><?= $j['application_count'] ?? 0 ?></span></td><td data-label="Posted"><?= date('d M Y', strtotime($j['created_at'] ?? 'now')) ?></td><td data-label="Status"><span class="badge bg-<?= ($j['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?>-subtle text-<?= ($j['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?> rounded-pill px-3"><?= ucfirst($j['status'] ?? 'Active') ?></span></td><td class="text-end pe-4" data-label="Actions"><a href="<?= BASE_URL ?>/admin/careers/<?= $j['id'] ?>" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a> <a href="<?= BASE_URL ?>/admin/careers/<?= $j['id'] ?>/edit" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a></td></tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </tbody>

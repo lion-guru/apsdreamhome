@@ -111,7 +111,7 @@ foreach ($newsList as $a) {
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead style="background:#f8fafc;">
                     <tr>
                         <th scope="col" class="px-4" style="width:45%;">Article</th>
@@ -134,27 +134,27 @@ foreach ($newsList as $a) {
                     <?php else: ?>
                         <?php foreach ($newsList as $article): ?>
                         <tr>
-                            <td class="px-4">
+                            <td class="px-4" data-label="Article">
                                 <div class="fw-semibold text-dark"><?= htmlspecialchars($article['title'] ?? '') ?></div>
                                 <?php if (!empty($article['summary'])): ?>
                                     <small class="text-muted"><?= htmlspecialchars(substr($article['summary'] ?? '', 0, 90)) ?>...</small>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-center">
+                            <td class="text-center" data-label="Status">
                                 <?php if (($article['status'] ?? 'draft') === 'published'): ?>
                                     <span class="badge bg-success">Published</span>
                                 <?php else: ?>
                                     <span class="badge bg-warning text-dark">Draft</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-center fw-semibold"><?= number_format($article['views'] ?? 0) ?></td>
-                            <td class="small text-muted">
+                            <td class="text-center fw-semibold" data-label="Views"><?= number_format($article['views'] ?? 0) ?></td>
+                            <td class="small text-muted" data-label="Date">
                                 <?php
                                 $dateStr = $article['created_at'] ?? $article['date'] ?? '';
                                 echo $dateStr ? date('d M Y', strtotime($dateStr)) : '—';
                                 ?>
                             </td>
-                            <td class="text-end pe-4">
+                            <td class="text-end pe-4" data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/news/<?= e($article['id']) ?>/edit" class="btn btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
                                     <a href="<?= BASE_URL ?>/admin/news/<?= e($article['id']) ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>

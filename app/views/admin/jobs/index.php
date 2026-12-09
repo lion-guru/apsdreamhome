@@ -33,7 +33,7 @@ $error = $error ?? null;
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="bg-light">
                         <tr>
                             <th scope="col">Job Title</th>
@@ -57,30 +57,30 @@ $error = $error ?? null;
                         <?php else: ?>
                             <?php foreach ($jobs as $job): ?>
                                 <tr>
-                                    <td>
+                                    <td data-label="Job Title">
                                         <strong><?php echo htmlspecialchars($job['title'] ?? ''); ?></strong>
                                         <br><small class="text-muted"><?php echo htmlspecialchars($job['experience'] ?? ''); ?></small>
                                     </td>
-                                    <td><?php echo htmlspecialchars($job['department'] ?? ''); ?></td>
-                                    <td><?php echo htmlspecialchars($job['location'] ?? ''); ?></td>
-                                    <td>
+                                    <td data-label="Department"><?php echo htmlspecialchars($job['department'] ?? ''); ?></td>
+                                    <td data-label="Location"><?php echo htmlspecialchars($job['location'] ?? ''); ?></td>
+                                    <td data-label="Type">
                                         <span class="badge bg-info"><?php echo htmlspecialchars($job['job_type'] ?? ''); ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Posted">
                                         <?php echo isset($job['posted_date']) ? date('M d, Y', strtotime($job['posted_date'])) : 'N/A'; ?>
                                         <br><small class="text-muted">by <?php echo htmlspecialchars($job['posted_by_name'] ?? 'Admin'); ?></small>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?php echo ($job['status'] ?? '') === 'active' ? 'success' : (($job['status'] ?? '') === 'closed' ? 'danger' : 'secondary'); ?>">
                                             <?php echo ucfirst($job['status'] ?? 'unknown'); ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Applications">
                                         <a href="<?php echo e($base); ?>/admin/jobs/applications/<?php echo $job['id']; ?>" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-users me-1"></i><?php echo $job['application_count'] ?? 0; ?> Applications
                                         </a>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?php echo e($base); ?>/admin/jobs/edit/<?php echo $job['id']; ?>" class="btn btn-outline-secondary" title="Edit">
                                                 <i class="fas fa-edit"></i>

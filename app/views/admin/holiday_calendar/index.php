@@ -142,7 +142,7 @@ $filters = $filters ?? [];
             </div>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover mb-0" id="holidaysTable">
+                <table class="table table-hover mb-0 aps-mcards" id="holidaysTable">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Date</th>
@@ -160,16 +160,16 @@ $filters = $filters ?? [];
                             $isActive = (bool)$h['is_active'];
                         ?>
                         <tr class="hol-card <?= $typeClass ?> <?= !$isActive ? 'hol-inactive' : '' ?>">
-                            <td>
+                            <td data-label="Date">
                                 <strong><?= date('d M Y', strtotime($h['date'])) ?></strong>
                                 <?php if ($h['is_half_day']): ?>
                                     <span class="badge bg-info ms-1">Half Day</span>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Name">
                                 <strong><?= htmlspecialchars($h['name']) ?></strong>
                             </td>
-                            <td>
+                            <td data-label="Type">
                                 <span class="badge bg-<?= 
                                     $h['type'] === 'national' ? 'danger' :
                                     ($h['type'] === 'state' ? 'primary' :
@@ -179,18 +179,18 @@ $filters = $filters ?? [];
                         <?= ucfirst($h['type']) ?>
                     </span>
                             </td>
-                            <td><?= htmlspecialchars($h['region'] ?? 'All') ?></td>
-                            <td class="text-muted small" style="max-width: 200px;">
+                            <td data-label="Region"><?= htmlspecialchars($h['region'] ?? 'All') ?></td>
+                            <td class="text-muted small" style="max-width: 200px;" data-label="Description">
                                 <?= htmlspecialchars($h['description'] ?? '-') ?>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <?php if ($h['is_active']): ?>
                                     <span class="badge bg-success">Active</span>
                                 <?php else: ?>
                                     <span class="badge bg-secondary">Inactive</span>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/holiday-calendar/<?= $h['id'] ?>" class="btn btn-outline-primary btn-sm" title="View/Edit">
                                         <i class="fas fa-eye"></i>
