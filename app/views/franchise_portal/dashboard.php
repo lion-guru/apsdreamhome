@@ -17,7 +17,12 @@ $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
             <h3 class="mb-1">Franchise Dashboard</h3>
             <p class="text-muted mb-0"><?= $esc($franchise['name'] ?? 'APS Dream Home') ?><?= !empty($franchise['city']) ? ' · ' . $esc($franchise['city']) : '' ?></p>
         </div>
-        <a class="btn btn-outline-secondary btn-sm" href="<?= $esc($base) ?>/logout">Logout</a>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="<?= $esc($base) ?>/franchise/team">My Team</a>
+            <a class="btn btn-outline-primary btn-sm" href="<?= $esc($base) ?>/franchise/bookings">Team Bookings</a>
+            <a class="btn btn-outline-primary btn-sm" href="<?= $esc($base) ?>/franchise/commissions">Commissions</a>
+            <a class="btn btn-outline-secondary btn-sm" href="<?= $esc($base) ?>/logout">Logout</a>
+        </div>
     </div>
 
     <?php if (empty($franchiseId)): ?>

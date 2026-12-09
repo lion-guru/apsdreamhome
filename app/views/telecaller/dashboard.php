@@ -43,10 +43,10 @@ $outcomes = [
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
             <h4 class="mb-1"><i class="fas fa-phone-volume me-2 text-primary"></i>Telecaller Desk</h4>
-            <p class="text-muted mb-0">Your calling queue, claimable pool and due follow-ups</p>
+            <p class="text-muted mb-0"><?= !empty($is_lead) ? 'Team calling queue, claimable pool and due follow-ups' : 'Your calling queue, claimable pool and due follow-ups' ?></p>
         </div>
         <div class="d-flex gap-2">
-            <span class="badge bg-primary fs-6"><?= count($queue) ?> In my queue</span>
+            <span class="badge bg-primary fs-6"><?= count($queue) ?> <?= !empty($is_lead) ? 'In team queue' : 'In my queue' ?></span>
             <span class="badge bg-warning text-dark fs-6"><?= count($followups) ?> Follow-ups due</span>
             <span class="badge bg-success fs-6"><?= $callsToday ?> Calls today</span>
             <a class="btn btn-outline-primary btn-sm" href="<?= $base ?>/employee/telecalling-desk"><i class="fas fa-headset me-1"></i>Calling scripts &amp; live desk</a>
@@ -58,13 +58,13 @@ $outcomes = [
     </div>
 
     <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header fw-bold">My Queue</div>
+        <div class="card-header fw-bold"><?= !empty($is_lead) ? 'Team Queue (' . (int) ($team_count ?? 0) . ' telecallers)' : 'My Queue' ?></div>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 tc-cards">
-                <thead><tr><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Status</th><th scope="col">Since</th><th scope="col">Log outcome</th><th scope="col">Release</th></tr></thead>
+                <thead><tr><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Status</th><th scope="col">Since</th><?php if (!empty($is_lead)): ?><th scope="col">Assigned to</th><?php else: ?><th scope="col">Log outcome</th><th scope="col">Release</th><?php endif; ?></tr></thead>
                 <tbody>
                 <?php if (empty($queue)): ?>
-                    <tr><td colspan="6" class="text-center text-muted py-4">No leads in your queue — claim one from the pool below.</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4"><?= !empty($is_lead) ? 'No leads assigned to your telecaller team right now.' : 'No leads in your queue — claim one from the pool below.' ?></td></tr>
                 <?php endif; ?>
                 <?php foreach ($queue as $lead): ?>
                     <tr>
@@ -72,6 +72,9 @@ $outcomes = [
                         <td data-label="Phone"><?= htmlspecialchars($lead['phone'] ?? '-') ?></td>
                         <td data-label="Status"><span class="badge bg-secondary"><?= htmlspecialchars($lead['status'] ?? 'new') ?></span></td>
                         <td data-label="Since"><small class="text-muted"><?= htmlspecialchars($lead['created_at'] ?? '') ?></small></td>
+                        <?php if (!empty($is_lead)): ?>
+                        <td data-label="Assigned to"><?= htmlspecialchars($lead['assigned_name'] ?? '-') ?></td>
+                        <?php else: ?>
                         <td data-label="Log outcome">
                             <form method="POST" action="<?= $base ?>/telecaller/leads/<?= (int)$lead['id'] ?>/outcome" class="d-flex gap-1">
                                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
@@ -89,6 +92,7 @@ $outcomes = [
                                 <button class="btn btn-sm btn-outline-danger" type="submit">Release</button>
                             </form>
                         </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

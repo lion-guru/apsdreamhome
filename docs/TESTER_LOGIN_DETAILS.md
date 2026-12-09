@@ -64,7 +64,7 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Team Lead | `team.lead@apsdreamhome.com` | `/admin/dashboard` |
 | Telecalling Lead | `telecalling.lead@apsdreamhome.com` | `/telecaller/dashboard` |
 | Sales Team Lead | `sales.team.lead@apsdreamhome.com` | `/admin/sales-dashboard` |
-| Support Lead | `support.lead@apsdreamhome.com` | `/admin/dashboard/operations` |
+| Support Lead | `support.lead@apsdreamhome.com` | `/admin/support-tickets` |
 | Senior Accountant | `senior.accountant@apsdreamhome.com` | `/admin/finance` |
 | Accountant | `accountant@apsdreamhome.com` | `/admin/finance` |
 | Developer | `developer@apsdreamhome.com` | `/admin/dashboard/it` |

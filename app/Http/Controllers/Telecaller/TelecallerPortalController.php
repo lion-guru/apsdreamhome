@@ -76,18 +76,46 @@ class TelecallerPortalController extends BaseController
         $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
         $tidParams = $tid > 1 ? [$tid] : [];
 
-        // Own call queue (DataScope redundant-safe layer over manual scope).
-        $queueQuery = "SELECT l.id, l.name, l.phone, l.status, l.priority, l.created_at
-                 FROM leads l
-                 WHERE l.assigned_to = ? AND l.deleted_at IS NULL
-                   AND l.status NOT IN ('closed_won','closed_lost','converted','cancelled','dead')
-                 ORDER BY l.priority DESC, l.created_at ASC LIMIT 20";
-        $queueParams = array_merge([$uid], $tidParams);
-        if ($tid > 1) {
-            $queueQuery = str_replace('WHERE l.assigned_to = ?', 'WHERE l.assigned_to = ?' . $tidSql, $queueQuery);
+        $sessionRole = (string) ($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '');
+        $isLead = $sessionRole === 'telecalling_lead';
+        $teamCount = 0;
+        if ($isLead) {
+            // Team queue: leads assigned to any telecaller-family user in
+            // this tenant. Manual scope only (no applyDataScope — its
+            // per-user restriction would collapse the queue to own leads).
+            $teamRows = $this->db->fetchAll(
+                "SELECT id FROM users WHERE role IN ('telecaller','telecalling_executive','telecalling_lead') AND status = 'active'{$tidSql}",
+                $tidParams
+            ) ?: [];
+            $teamIds = array_map(static fn ($r) => (int) $r['id'], $teamRows);
+            $teamCount = count($teamIds);
+            $queue = [];
+            if (!empty($teamIds)) {
+                $in = implode(',', array_fill(0, count($teamIds), '?'));
+                $queue = $this->db->fetchAll(
+                    "SELECT l.id, l.name, l.phone, l.status, l.priority, l.created_at, u.name AS assigned_name
+                     FROM leads l
+                     LEFT JOIN users u ON u.id = l.assigned_to
+                     WHERE l.assigned_to IN ({$in}) AND l.deleted_at IS NULL
+                       AND l.status NOT IN ('closed_won','closed_lost','converted','cancelled','dead'){$tidSql}
+                     ORDER BY l.priority DESC, l.created_at ASC LIMIT 20",
+                    array_merge($teamIds, $tidParams)
+                ) ?: [];
+            }
+        } else {
+            // Own call queue (DataScope redundant-safe layer over manual scope).
+            $queueQuery = "SELECT l.id, l.name, l.phone, l.status, l.priority, l.created_at
+                     FROM leads l
+                     WHERE l.assigned_to = ? AND l.deleted_at IS NULL
+                       AND l.status NOT IN ('closed_won','closed_lost','converted','cancelled','dead')
+                     ORDER BY l.priority DESC, l.created_at ASC LIMIT 20";
+            $queueParams = array_merge([$uid], $tidParams);
+            if ($tid > 1) {
+                $queueQuery = str_replace('WHERE l.assigned_to = ?', 'WHERE l.assigned_to = ?' . $tidSql, $queueQuery);
+            }
+            $this->applyDataScope($queueQuery, $queueParams, 'leads', 'l.assigned_to');
+            $queue = $this->db->fetchAll($queueQuery, $queueParams) ?: [];
         }
-        $this->applyDataScope($queueQuery, $queueParams, 'leads', 'l.assigned_to');
-        $queue = $this->db->fetchAll($queueQuery, $queueParams) ?: [];
 
         // Claimable pool: intentionally unassigned leads (labelled as such).
         $pool = $this->db->fetchAll(
@@ -150,6 +178,8 @@ class TelecallerPortalController extends BaseController
 
         $this->render('telecaller/dashboard', [
             'page_title' => 'Telecaller Desk',
+            'is_lead' => $isLead,
+            'team_count' => $teamCount,
             'queue' => $queue,
             'pool' => $pool,
             'followups' => $followups,

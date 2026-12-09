@@ -259,7 +259,7 @@ trait AuthSessionTrait
             'team_lead'              => '/admin/dashboard',
             'telecalling_lead'       => '/telecaller/dashboard',
             'sales_team_lead'        => '/admin/sales-dashboard',
-            'support_lead'           => '/admin/dashboard/operations',
+            'support_lead'           => '/admin/support-tickets',
             'senior_accountant'      => '/admin/finance',
             'senior_developer'       => '/admin/dashboard/it',
             'legal_advisor'          => '/admin/dashboard/operations',

@@ -35,7 +35,7 @@ redirect loop. Grants are therefore part of the change, not an afterthought.
 | `senior_accountant` | `/admin/finance` | Real money-workflow dashboard; RBAC `financial.view.all`/`invoice.*`; grant seeded (menu 5) |
 | `accountant` | `/admin/finance` | Same as above (RBAC `financial.view`, `invoice.create/view`) |
 | `team_lead` | `/admin/dashboard` (generic role view) | No dedicated team-lead dashboard exists; generic view already team-scopes stats for this role |
-| `telecalling_lead` | `/admin/dashboard` (generic, team-scoped) | Telecaller portal guard excludes the role; extending it changes telecaller-workspace semantics — owner decision, not done silently |
+| `telecalling_lead` | `/telecaller/dashboard` (team queue) | Guard extended 2026-12-09 (second/third pass): lead sees team-assigned queue (telecaller-family users), own follow-ups/visits unchanged; team-queue actions are read-only (assignee shown, no log/release forms) |
 | `support_lead` | `/admin/dashboard` (generic, team-scoped) | No dedicated support-lead dashboard route exists in admin; employee-portal support designations cover CS work |
 | `developer` | `/admin/dashboard` (generic) | `it()` is an ERP redirect (no IT view exists); generic role view carries the developer stats branch (`active_users_online`) |
 | `content_writer`, `graphic_designer` | `/admin/dashboard` (generic) | `marketing()` is an ERP redirect (no marketing view); generic view carries their `active_campaigns` stat |
@@ -84,13 +84,20 @@ generic landings unchanged PASS.
   `support_lead` land there (grants seeded on menu 586).
 - All seven landings probed PASS via admin/generic doors with correct
   identities and widget needles; manager regressions unchanged.
+- Fourth pass same day (owner "do next"): `support_lead` remapped from
+  operations generic to the real support desk `/admin/support-tickets`
+  (grant on menu 14 verified pre-existing; both doors probed PASS).
+  Franchise portal depth pages shipped alongside
+  (`/franchise/team|bookings|commissions`, scoped lists).
 
 ## Follow-ups (owner-gated product work, not done silently)
 
 1. Build real IT/marketing/operations dashboards (new views) if those
    departments want dedicated landings — until then ERP/generic is correct.
-2. Telecaller portal for `telecalling_lead`: extend guard + team-lead
-   workspace semantics is a product decision (lead sees team queues?).
+2. Telecaller portal for `telecalling_lead`: DONE 2026-12-09 (guard
+   extended + team queue). Remaining polish: lead-side assignment actions
+   on team leads (assign/reassign from the portal) is a separate product
+   decision.
 3. Support lead: dedicated support desk landing (employee portal CS
    designations vs admin support pages) needs a spec pick.
 4. Menu grants are tenant-1 seeded; other tenants need their tenant admin

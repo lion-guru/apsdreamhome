@@ -96,3 +96,6 @@ sees, limited only by menu permissions — there is no partner boundary.
   Users edit form (`franchise_id` select, probed assign→dashboard→revert),
   dashboard now also shows paid commission sum for the team
   (`mlm_commission_ledger.amount`, status `paid`).
+- Portal depth done same day (third pass): `/franchise/team`,
+  `/franchise/bookings`, `/franchise/commissions` scoped list pages
+  (linked from the dashboard), all probed PASS with the QA franchise.

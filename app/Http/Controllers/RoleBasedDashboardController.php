@@ -146,7 +146,7 @@ class RoleBasedDashboardController extends AdminController
             'operations_manager' => '/admin/dashboard/operations',
             'operations_director' => '/admin/dashboard/operations',
             'operations_head' => '/admin/dashboard/operations',
-            'support_lead' => '/admin/dashboard/operations',
+            'support_lead' => '/admin/support-tickets',
         ];
 
         if (isset($roleDashboardMap[$role])) {

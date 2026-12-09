@@ -1102,6 +1102,9 @@ $router->post('/builder-portal/submit-listing', 'Front\\BuilderPortalController@
 $router->get('/franchise-apply', 'Front\\FranchiseApplyController@apply');
 $router->post('/franchise-apply/submit', 'Front\\FranchiseApplyController@submit');
 $router->get('/franchise/dashboard', 'Front\\FranchisePortalController@dashboard');
+$router->get('/franchise/team', 'Front\\FranchisePortalController@team');
+$router->get('/franchise/bookings', 'Front\\FranchisePortalController@bookings');
+$router->get('/franchise/commissions', 'Front\\FranchisePortalController@commissions');
 $router->get('/admin/franchises', 'Admin\\FranchiseController@index');
 $router->post('/admin/franchises', 'Admin\\FranchiseController@store');
 $router->post('/admin/franchises/{id}/toggle', 'Admin\\FranchiseController@toggle');
