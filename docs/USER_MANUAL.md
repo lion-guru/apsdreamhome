@@ -35,9 +35,11 @@
 | Role | Email | Password |
 |------|-------|----------|
 | Admin | admin@apsdreamhome.com | Aps@2026 |
-| Customer | testuser@example.com | Aps@2026 |
-| Associate | testassociate@example.com | Aps@2026 |
+| Customer | customer1@apsdreamhome.com | Aps@2026 |
+| Associate | agent1@apsdreamhome.com | Aps@2026 |
 | Agent | agent@apsdreamhome.com | Aps@2026 |
+
+> Full verified tester list (54 accounts, every portal): `docs/TESTER_LOGIN_DETAILS.md`.
 
 ---
 

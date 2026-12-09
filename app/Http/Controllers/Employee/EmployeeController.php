@@ -2891,8 +2891,24 @@ class EmployeeController extends BaseController
             unset($_SESSION[$k]);
         }
 
-        // Hardcoded test user to avoid DB queries in read-only mode
-        $user = ['id' => 7, 'name' => 'Employee User', 'email' => 'employee@test.com', 'password' => '', 'role' => 'employee'];
+        // Resolve the same first-employee row the other dev bypasses pick
+        // (AdminAuthController mode 4 / AuthController mode 4), tenant-scoped,
+        // so /employee/login?test_login=4 lands as the real QA employee instead
+        // of a synthetic identity. Synthetic fallback only when no employee
+        // row exists (fresh CI DBs) or the lookup fails.
+        $user = null;
+        try {
+            [$tidSql, $tidParams] = $this->tenantWhere();
+            $row = $this->db->fetchOne("SELECT * FROM users WHERE role = 'employee'{$tidSql} ORDER BY id LIMIT 1", $tidParams);
+            if ($row) {
+                $user = ['id' => (int)$row['id'], 'name' => $row['name'] ?? 'Employee User', 'email' => $row['email'] ?? '', 'password' => '', 'role' => $row['role'] ?? 'employee'];
+            }
+        } catch (\Throwable $e) {
+            error_log('Employee test_login user lookup failed: ' . $e->getMessage());
+        }
+        if (!$user) {
+            $user = ['id' => 7, 'name' => 'Employee User', 'email' => 'employee@test.com', 'password' => '', 'role' => 'employee'];
+        }
 
         $_SESSION['user_id']     = $user['id'];
         // S845: mirror AuthSessionTrait::establishSession() — employee_attendance

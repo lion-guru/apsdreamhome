@@ -122,7 +122,7 @@ class RoleBasedDashboardController extends AdminController
             'construction_director' => '/admin/erp',
             'finance_director' => '/admin/finance',
             'hr_director' => '/admin/dashboard/hr',
-            'department_manager' => '/admin/sales-dashboard',
+            'department_manager' => '/admin/erp',
             'project_manager' => '/admin/erp',
             'sales_manager' => '/admin/sales-dashboard',
             'hr_manager' => '/admin/dashboard/hr',

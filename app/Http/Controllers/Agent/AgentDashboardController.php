@@ -59,7 +59,7 @@ class AgentDashboardController extends BaseController
     {
         $this->requireLogin();
 
-        if (($_SESSION['role'] ?? '') !== 'agent') {
+        if (!in_array($_SESSION['role'] ?? '', ['agent', 'senior_agent'], true)) {
             $this->redirect('/auth/login');
             return;
         }
@@ -678,7 +678,7 @@ return [
 
     private function requireAgentRole()
     {
-        if (($_SESSION['role'] ?? '') !== 'agent') {
+        if (!in_array($_SESSION['role'] ?? '', ['agent', 'senior_agent'], true)) {
             $this->redirect('/auth/login');
             return false;
         }

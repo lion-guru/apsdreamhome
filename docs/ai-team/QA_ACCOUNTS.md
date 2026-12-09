@@ -1,26 +1,111 @@
 # QA / Test Accounts Registry
 
-Last updated: 2026-12-05. Owner: admin. **Do not delete automation accounts** —
+Last updated: 2026-12-09. Owner: admin. **Do not delete automation accounts** —
 deactivate (`status='inactive', is_active=0`) instead, and only after checking
 references (bookings, referrals, wallet rows). Deletion orphans money/history rows.
 
+**Tester handout:** [`docs/TESTER_LOGIN_DETAILS.md`](../TESTER_LOGIN_DETAILS.md) —
+the 54 accounts below were verified 2026-12-09 with a real email+password
+login (browser for the main portals, HTTP POST probe for the rest), not just
+`password_verify`. Standard QA password for every account in this registry:
+`Aps@2026` (local/dev testing only, never production — see deploy checklist).
+
 ## Automation-critical accounts (test_login targets)
 
-`AuthController::handleTestLogin()` picks the **first user by id** for a role
-(no status filter), so these accounts keep smoke/master probes working.
-Deactivating a target silently shifts the probe to the next account of that role.
+The dev `?test_login=` bypass picks the **first user by id** for a role
+(no status filter): admin path is the inline block in
+`AdminAuthController::adminLogin()` (`app/Http/Controllers/Auth/AdminAuthController.php:37-64`),
+generic `/login` uses `AuthController::handleTestLogin()`
+(`app/Http/Controllers/Auth/AuthController.php:541`), and `/employee/login`
+uses `EmployeeController::handleTestLogin()`
+(`app/Http/Controllers/Employee/EmployeeController.php:2883`, DB-picked since
+2026-12-09 — previously a synthetic `employee@test.com` identity; mode 4 now
+lands as QA Employee on both URLs, verified live). Deactivating a target
+silently shifts the probe to the next account of that role.
 
 | test_login mode | Role picked | Account today |
 |---|---|---|
-| 1, 2 | super_admin/admin (then manager) | id 1 — Admin User, admin@apsdreamhome.com |
-| 3 | telecaller | id 129197 — Telecaller User |
-| 4 | employee | id 8 — QA Employee (renamed 2026-12-05; was "Test Emp …") |
+| 1 | super_admin/admin/manager | id 1 — Admin User, admin@apsdreamhome.com |
+| 2 | super_admin/admin | id 1 — Admin User, admin@apsdreamhome.com |
+| 3 | telecaller | id 129197 — Telecaller User, telecaller@apsdreamhome.com |
+| 4 | employee | id 8 — QA Employee, test_1771178655@example.com |
 | 5 | associate | id 2 — Agent One, agent1@apsdreamhome.com |
-| 6 | agent | agent@apsdreamhome.com (seeded) |
+| 6 | agent | id 36 — Agent Smith, agent@apsdreamhome.com |
 | 7 | customer | id 3 — Customer One, customer1@apsdreamhome.com |
+| 8 | ceo | id 121723 — CEO User, ceo@apsdreamhome.com |
+| 9 | cfo | id 121725 — CFO User, cfo@apsdreamhome.com |
+| 10 | cto | id 121724 — CTO User, cto@apsdreamhome.com |
+| 11 | coo | id 121726 — COO User, coo@apsdreamhome.com |
+| 12 | cmo | id 129198 — Cmo User, cmo@apsdreamhome.com |
+| 13 | chro | id 129199 — Chro User, chro@apsdreamhome.com |
 
 The `?test_login=` bypass is dev-only: disabled when `APP_ENV=production`
 (also covered by the Production Checklist gate `test_login_disabled`).
+
+## Human password-login verified accounts (2026-12-09)
+
+Real email+password login probed end-to-end (54 of the 68 registry accounts).
+Landing URLs are in [`docs/TESTER_LOGIN_DETAILS.md`](../TESTER_LOGIN_DETAILS.md);
+grouped here by the login page that works:
+
+- **`/admin/login`** (ADMIN_ROLES): admin@, super.admin@, apdreamhomes44@gmail.com,
+  admin@apsdreamhomes.com, company@, manager1@, john@, ceo@, cfo@, cto@, coo@,
+  director@, department.manager@, cmo@, chro@, telecaller@, employee@,
+  test_1771178655@ (QA Employee), sales.director@, marketing.director@,
+  construction.director@, finance.director@, hr.director@, operations.director@,
+  legal.head@, finance.head@, hr.head@, operations.head@, project.manager@,
+  sales.manager@, hr.manager@, marketing.manager@, finance.manager@,
+  property.manager@, it.manager@, operations.manager@, legal.advisor@,
+  chartered.accountant@, senior.developer@, land.manager@
+  (all `@apsdreamhome.com` unless shown in full).
+- **`/login`** (generic, role dispatch): customer1@, testuser@example.com,
+  premium.customer@, verified.customer@, guest.customer@, agent1@,
+  testassociate@example.com, senior.associate@, associate.team.lead@,
+  agent@, senior.agent@, telecalling.executive@, support.executive@,
+  farmer@ (all `@apsdreamhome.com` unless shown in full).
+- **Portal-specific pages** (browser-verified): `/associate/login` (agent1@),
+  `/agent/login` (agent@), `/employee/login` (employee@),
+  `/farmer/login` phone+password (farmer@, phone 9876543220).
+
+### Fixes applied 2026-12-09 to make the logins above work
+
+- Users 53 (`testassociate@example.com`) and 128492 (`testuser@example.com`)
+  reactivated (`status='active', is_active=1`) — they are the accounts named
+  in `docs/USER_MANUAL.md`; they had been deactivated as junk on 2026-12-05.
+- `EmployeeController::handleTestLogin()` now DB-picks the first employee row
+  (tenant-scoped) instead of the synthetic `employee@test.com` user 7, so
+  `/employee/login?test_login=4` and `/admin/login?test_login=4` land on the
+  same QA Employee identity (verified live on both URLs).
+- `AuthSessionTrait`: associate-family branch extended to
+  `senior_associate`/`associate_team_lead`/`senior_agent` (incl. `agent_id`),
+  employee branch extended to `telecalling_executive`/`support_executive`,
+  farmer lookup fixed to `farmers.email` (the `farmers.user_id` column does
+  not exist, so `farmer_id` was never set), and `department_manager` /
+  `franchise_owner` redirect map moved off `/admin/dashboard/sales`.
+- `RoleBasedDashboardController`: `department_manager` → `/admin/erp`
+  (was `/admin/sales-dashboard`, which RBAC-bounced department_manager back
+  to `/admin/dashboard` in an infinite redirect loop).
+- `Front\UserController::requireCustomerLogin()` accepts the customer tiers
+  (`premium_customer`, `verified_customer`, `guest_customer`), and
+  `Associate\DashboardController` / `Agent\AgentDashboardController` guards
+  accept `senior_associate`/`associate_team_lead`/`senior_agent`.
+- `database/migrations/seed_tester_portal_profiles_20261209.php` seeded the
+  missing legacy profile rows (idempotent): associates for users
+  129222/129223/129224, employees for 129237/129238, farmers for 129328.
+
+### Password-valid but NO portal dispatch (exclude from tester handouts)
+
+Password verifies `Aps@2026` and accounts are active, but no working login
+path exists (role not in `BaseController::ADMIN_ROLES`, no portal guard
+accepts the role, or a separate non-users credential store). Verified by
+live probe 2026-12-09 — do not send these to testers until dispatch is wired
+(owner/product decision needed per role):
+
+franchise.owner@, team.lead@, telecalling.lead@, sales.team.lead@,
+support.lead@, senior.accountant@, accountant@, developer@, content.writer@,
+graphic.designer@, data.entry.operator@, backoffice.staff@, builder@,
+investor@ (all `@apsdreamhome.com`; builder portal authentication reads the
+separate `builder_accounts` table, not `users`).
 
 ## Seeded role accounts (pre-existing, keep)
 
@@ -52,10 +137,12 @@ create the person's own account. Never run two live accounts for one seat.
 
 ## Deactivated junk test accounts (2026-12-05, do not delete)
 
-Test Emp ×3 (9–11), Test Agent (6), Test Associate (53), MLM Agent L1A/B
-(2090–2091), Deep SM ×7 (2106–2112), Test Customer (128492),
+Test Emp ×3 (9–11), Test Agent (6), MLM Agent L1A/B
+(2090–2091), Deep SM ×7 (2106–2112),
 Rohit Sharma (129003, has 2 plot bookings), Meera Patel (129004, 1 booking).
 All are `status='inactive', is_active=0`. Bookings/referrals stay intact.
+(Ids 53 and 128492 from the original 2026-12-05 list were reactivated
+2026-12-09 for tester handouts — see the fixes section above.)
 
 ## Never-delete list
 

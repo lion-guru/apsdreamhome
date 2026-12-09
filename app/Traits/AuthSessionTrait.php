@@ -59,14 +59,14 @@ trait AuthSessionTrait
         
         // Associate/Agent: fetch associate_id from associate_profiles (canonical source, has tenant_id)
         // Falls back to legacy associates table if profile not found
-        if (in_array($role, ['agent', 'associate'], true)) {
+        if (in_array($role, ['agent', 'associate', 'senior_associate', 'associate_team_lead', 'senior_agent'], true)) {
             try {
                 $params = array_merge([(int)$user['id']], $tParams);
                 // Try new profile table first (has tenant_id for proper scoping)
                 $ass = $db->fetchOne("SELECT legacy_id FROM associate_profiles WHERE user_id = ?" . $tSql . " LIMIT 1", $params);
                 if ($ass && $ass['legacy_id']) {
                     $_SESSION['associate_id'] = (int)$ass['legacy_id'];
-                    if ($role === 'agent') {
+                    if (in_array($role, ['agent', 'senior_agent'], true)) {
                         $_SESSION['agent_id'] = (int)$ass['legacy_id'];
                     }
                 } else {
@@ -74,7 +74,7 @@ trait AuthSessionTrait
                     $ass = $db->fetchOne("SELECT id FROM associates WHERE user_id = ?" . $tSql . " LIMIT 1", $params);
                     if ($ass) {
                         $_SESSION['associate_id'] = (int)$ass['id'];
-                        if ($role === 'agent') {
+                        if (in_array($role, ['agent', 'senior_agent'], true)) {
                             $_SESSION['agent_id'] = (int)$ass['id'];
                         }
                     }
@@ -85,7 +85,7 @@ trait AuthSessionTrait
         } 
         // Employee/Telecaller: fetch employee_id from employee_profiles (canonical source, has tenant_id)
         // Falls back to legacy employees table if profile not found
-        elseif ($role === 'employee' || $role === 'telecaller') {
+        elseif (in_array($role, ['employee', 'telecaller', 'telecalling_executive', 'support_executive'], true)) {
             try {
                 $params = array_merge([(int)$user['id']], $tParams);
                 // Try new profile table first (has tenant_id for proper scoping)
@@ -118,11 +118,12 @@ trait AuthSessionTrait
                 $_SESSION['employee_role'] = $role;
             }
         }
-        // Farmer: fetch farmer_id from farmers table
+        // Farmer: fetch farmer_id from farmers table (farmers has no user_id
+        // column — rows are keyed by email, matching FarmerAuthController)
         elseif ($role === 'farmer') {
             try {
-                $params = array_merge([(int)$user['id']], $tParams);
-                $farmer = $db->fetchOne("SELECT id FROM farmers WHERE user_id = ?" . $tSql . " LIMIT 1", $params);
+                $params = array_merge([$user['email'] ?? ''], $tParams);
+                $farmer = $db->fetchOne("SELECT id FROM farmers WHERE email = ?" . $tSql . " LIMIT 1", $params);
                 if ($farmer) {
                     $_SESSION['farmer_id'] = (int)$farmer['id'];
                 }
@@ -224,7 +225,7 @@ trait AuthSessionTrait
             'construction_director'  => '/admin/dashboard/operations',
             'finance_director'       => '/admin/dashboard/finance',
             'hr_director'            => '/admin/dashboard/hr',
-            'department_manager'     => '/admin/dashboard/sales',
+            'department_manager'     => '/admin/dashboard',
             'project_manager'        => '/admin/dashboard/operations',
             'sales_manager'          => '/admin/dashboard/sales',
             'hr_manager'             => '/admin/dashboard/hr',
@@ -252,7 +253,7 @@ trait AuthSessionTrait
             'senior_associate'       => '/associate/dashboard',
             'associate_team_lead'    => '/associate/dashboard',
             'senior_agent'           => '/agent/dashboard',
-            'franchise_owner'        => '/admin/dashboard/sales',
+            'franchise_owner'        => '/admin/dashboard',
             'premium_customer'       => '/user/dashboard',
             'verified_customer'      => '/user/dashboard',
             'guest_customer'         => '/user/dashboard',
