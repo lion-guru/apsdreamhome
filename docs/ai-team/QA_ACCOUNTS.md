@@ -37,7 +37,23 @@ silently shifts the probe to the next account of that role.
 | 10 | cto | id 121724 — CTO User, cto@apsdreamhome.com |
 | 11 | coo | id 121726 — COO User, coo@apsdreamhome.com |
 | 12 | cmo | id 129198 — Cmo User, cmo@apsdreamhome.com |
-| 13 | chro | id 129199 — Chro User, chro@apsdreamhome.com |
+| 13 | chro | id 129199 — Chro User, chro@apsdreamhome.com (lands `/admin/dashboard/hr` by design) |
+| 14 | team_lead | id 129226 — Team Lead User, team.lead@apsdreamhome.com |
+| 15 | telecalling_lead | id 129227 — Telecalling Lead User, telecalling.lead@apsdreamhome.com |
+| 16 | sales_team_lead | id 129228 — Sales Team Lead User, sales.team.lead@apsdreamhome.com |
+| 17 | support_lead | id 129229 — Support Lead User, support.lead@apsdreamhome.com |
+| 18 | senior_accountant | id 129230 — Senior Accountant User, senior.accountant@apsdreamhome.com |
+| 19 | accountant | id 129231 — Accountant User, accountant@apsdreamhome.com |
+| 20 | developer | id 129232 — Developer User, developer@apsdreamhome.com |
+| 21 | content_writer | id 129233 — Content Writer User, content.writer@apsdreamhome.com |
+| 22 | graphic_designer | id 129234 — Graphic Designer User, graphic.designer@apsdreamhome.com |
+| 23 | data_entry_operator | id 129235 — Data Entry Operator User, data.entry.operator@apsdreamhome.com |
+| 24 | backoffice_staff | id 129236 — Backoffice Staff User, backoffice.staff@apsdreamhome.com |
+| 25 | franchise_owner | id 129225 — Franchise Owner User, franchise.owner@apsdreamhome.com |
+
+Builder/investor deliberately have no mode: builder authenticates through
+its own portal session (`/builder-portal/login`), investor rides the
+customer door. Modes 8–25 identity-probed live 2026-12-09.
 
 The `?test_login=` bypass is dev-only: disabled when `APP_ENV=production`
 (also covered by the Production Checklist gate `test_login_disabled`).

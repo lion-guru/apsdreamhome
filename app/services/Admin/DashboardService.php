@@ -22,7 +22,7 @@ class DashboardService
     private const CACHE_TTL = 300;
 
     // Admin roles
-    private const ADMIN_ROLES = ['admin', 'super_admin', 'administrator'];
+    private const ADMIN_ROLES = ['admin', 'super_admin'];
 
     public function __construct(Database $db, LoggerInterface $logger)
     {

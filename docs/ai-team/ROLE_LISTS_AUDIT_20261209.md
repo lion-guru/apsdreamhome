@@ -61,3 +61,15 @@ Re-probe: all 68 tester logins + master suite after each phase.
 Not done in this audit: no list was changed except the two missing roles in
 #2 (accountant, land_manager — probed PASS), because consolidation touches
 auth gates and needs the owner's explicit go-ahead.
+
+## Phase 1 executed 2026-12-09 (same day, owner "do next")
+
+- List #2: customer tiers (`premium_customer`, `verified_customer`,
+  `guest_customer`) removed — tier logins re-probed PASS on
+  `/user/dashboard` with correct identities (customer guard is role-based,
+  admin keys were never needed).
+- List #5 (`SmartAIController.php:1119`): dead entries `hr_admin`, `cro`
+  removed (neither exists in `users.role` ENUM).
+- List #7 (`DashboardService.php:25`): dead entry `administrator` removed.
+- Regressions probed PASS: admin@ via `/admin/login`, customer1@ via
+  `/login`. Phase 2 (single-source derivation) remains owner-approval-gated.

@@ -26,6 +26,8 @@ The project grew for months. Old documents were not deleted — they are point-i
 - `docs/PHASE5_SYSTEM_HR_AUDIT.md` — Phase 5 System & HR audit, 2026-12-06 — per-page load/render verdicts, re-verify before acting.
 - `docs/PHASE6_OPERATIONS_AUDIT.md` - Phase 6 Operations & SaaS audit, 2026-12-06 - per-page load/render verdicts, re-verify before acting.
 - `docs/TESTER_LOGIN_DETAILS.md` - tester handout (68 verified login accounts, per-portal URLs, 2026-12-09). Subordinate to `docs/ai-team/QA_ACCOUNTS.md`, which stays the canonical registry (never-delete accounts, seat rule, production checklist); credentials in it are dev/localhost only.
+- `docs/FRANCHISE_PORTAL_DESIGN.md` - franchise portal proposal (not approved, nothing built); current franchise state is generic admin dashboard + RBAC menu perms with no franchise scoping - owner spec required before any build.
+- `docs/ai-team/ROLE_LISTS_AUDIT_20261209.md` - audit of the nine role lists in code; Phase-1 hygiene executed 2026-12-09 (customer-tier admin keys removed, dead role strings removed), Phase-2 consolidation pending owner approval.
 - `docs/FULLSTACK_TECHNICAL_IMPLEMENTATION_PLAN.md`, `docs/FINAL_PROJECT_REPORT.md`, `docs/PROJECT_HANDOVER.md`, `docs/WORKBOOK`-style files — plans/status snapshots.
 - `_archive/AGENTS_full_2026-12-01.md` — 683-session history; search on demand, never restore.
 

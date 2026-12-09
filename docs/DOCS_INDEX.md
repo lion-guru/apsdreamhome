@@ -44,6 +44,8 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `ADMIN_MANUAL.md` | [`ADMIN_MANUAL.md`](ADMIN_MANUAL.md) | Exists - admin/manager/operations manual for the Admin Panel (repo-only Markdown, not a served web route) |
 | `DEVELOPER_GUIDE.md` | [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md) | Exists - engineering onboarding + codebase patterns (repo-only Markdown, not a served web route) |
 | `TESTER_LOGIN_DETAILS.md` | [`TESTER_LOGIN_DETAILS.md`](TESTER_LOGIN_DETAILS.md) | Exists - tester handout: 68 verified login accounts per portal + test_login shortcuts (2026-12-09); dev/localhost testing credentials only — rotate before production; registry of record is `ai-team/QA_ACCOUNTS.md` |
+| Franchise portal design | [`FRANCHISE_PORTAL_DESIGN.md`](FRANCHISE_PORTAL_DESIGN.md) | Exists - proposal only (not approved, nothing built): current franchise state evidence + options A/B/C + owner decision questions |
+| Role lists audit | [`ai-team/ROLE_LISTS_AUDIT_20261209.md`](ai-team/ROLE_LISTS_AUDIT_20261209.md) | Exists - inventory of the nine role lists in code + drift findings; Phase-1 hygiene done 2026-12-09, consolidation needs owner approval |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 

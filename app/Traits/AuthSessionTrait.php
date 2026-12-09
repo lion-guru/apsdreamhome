@@ -169,8 +169,7 @@ trait AuthSessionTrait
             'senior_accountant', 'accountant', 'developer', 'content_writer', 'graphic_designer', 'land_manager',
             'data_entry_operator', 'backoffice_staff', 'telecalling_executive',
             'support_executive', 'senior_associate', 'associate_team_lead',
-            'senior_agent', 'franchise_owner', 'premium_customer',
-            'verified_customer', 'guest_customer',
+            'senior_agent', 'franchise_owner',
         ];
 
         if (in_array($role, $adminRoles, true)) {
