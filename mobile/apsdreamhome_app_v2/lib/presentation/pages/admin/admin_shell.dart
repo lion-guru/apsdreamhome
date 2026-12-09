@@ -120,6 +120,16 @@ class _AdminShellState extends State<AdminShell> {
         'section': 'settings',
       });
     }
+    // Site-visit dispatch (manager action) has no synced web-menu entry
+    // the app maps yet; guarantee it like Customer Home above.
+    if (!menuItems.any((e) => e['route'] == '/admin/site-visits')) {
+      menuItems.add({
+        'icon': Icons.directions_car_outlined,
+        'label': 'Site Visits',
+        'route': '/admin/site-visits',
+        'section': 'operations',
+      });
+    }
 
     return Container(
       color: const Color(0xFF1E293B),
@@ -586,6 +596,11 @@ class _AdminShellState extends State<AdminShell> {
       'label': 'Settings',
       'route': '/admin/settings',
     };
+    final siteVisits = {
+      'icon': Icons.directions_car_outlined,
+      'label': 'Site Visits',
+      'route': '/admin/site-visits',
+    };
     // Admins often need the buyer-facing app (check what customers
     // see, test posting flows) without logging out — there was no
     // switch back from the admin shell before.
@@ -602,6 +617,7 @@ class _AdminShellState extends State<AdminShell> {
         dashboard,
         crm,
         bookings,
+        siteVisits,
         customers,
         reports,
         colonies,
@@ -625,7 +641,7 @@ class _AdminShellState extends State<AdminShell> {
       return [dashboard, crm, bookings, customers, reports, settings, customerHome];
     }
     if (match(const ['manager', 'ops', 'coo'])) {
-      return [dashboard, crm, bookings, customers, employees, workZones, reports, settings, customerHome];
+      return [dashboard, crm, bookings, siteVisits, customers, employees, workZones, reports, settings, customerHome];
     }
     // Unknown admin sub-role: safe read-mostly baseline rather than leaking
     // payouts/commissions/accounts to a role that must not see them.

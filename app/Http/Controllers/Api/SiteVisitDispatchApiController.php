@@ -75,6 +75,75 @@ class SiteVisitDispatchApiController extends BaseController
     }
 
     /**
+     * GET /api/v2/mobile/site-visits/executives
+     * Assignable executives for the dispatch picker (managers only):
+     * active tenant users in visit-capable staff roles.
+     */
+    public function executives()
+    {
+        try {
+            $staff = $this->staffUser();
+            if (!$staff) {
+                return $this->jsonError('Unauthorized', 401);
+            }
+            if (!$this->isDispatchManager($staff)) {
+                return $this->jsonError('Only admins/managers can view executives', 403);
+            }
+            $tid = (int)$this->tenantId();
+            $stmt = $this->pdo()->prepare("
+                SELECT id, name, phone, role FROM users
+                WHERE tenant_id = ? AND status = 'active'
+                  AND role IN ('employee','agent','telecaller','telecalling_executive','associate')
+                ORDER BY name ASC LIMIT 100
+            ");
+            $stmt->execute([$tid]);
+            $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $this->jsonResponse(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            error_log('SiteVisitDispatchApiController::executives: ' . $e->getMessage());
+            return $this->jsonError('Server error', 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/site-visits/pending
+     * Manager dispatch queue: upcoming visits with no executive yet
+     * (managers only), soonest first.
+     */
+    public function pendingVisits()
+    {
+        try {
+            $staff = $this->staffUser();
+            if (!$staff) {
+                return $this->jsonError('Unauthorized', 401);
+            }
+            if (!$this->isDispatchManager($staff)) {
+                return $this->jsonError('Only admins/managers can view the dispatch queue', 403);
+            }
+            $tid = (int)$this->tenantId();
+            $stmt = $this->pdo()->prepare("
+                SELECT sv.id, sv.visitor_name, sv.visitor_phone, sv.visit_date, sv.visit_time,
+                       sv.status, sv.pickup_required, sv.pickup_location,
+                       c.name AS colony_name, pl.plot_number,
+                       CONCAT(sv.visit_date, ' ', COALESCE(sv.visit_time, '10:00:00')) AS scheduled_at
+                FROM site_visits sv
+                LEFT JOIN colonies c ON c.id = sv.colony_id
+                LEFT JOIN plots pl ON pl.id = sv.plot_id
+                WHERE sv.tenant_id = ? AND sv.assigned_to IS NULL
+                  AND sv.visit_date >= CURDATE()
+                  AND (sv.status IS NULL OR sv.status IN ('scheduled','pending'))
+                ORDER BY sv.visit_date ASC, sv.visit_time ASC LIMIT 50
+            ");
+            $stmt->execute([$tid]);
+            $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $this->jsonResponse(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            error_log('SiteVisitDispatchApiController::pendingVisits: ' . $e->getMessage());
+            return $this->jsonError('Server error', 500);
+        }
+    }
+
+    /**
      * POST /api/v2/mobile/site-visits/{id}/assign
      * {executive_id*, cab_assigned, pickup_time}
      */

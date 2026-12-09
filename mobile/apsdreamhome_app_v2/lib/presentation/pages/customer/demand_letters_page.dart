@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -15,11 +18,18 @@ final _demandLettersProvider = FutureProvider<List<dynamic>>((ref) async {
   return await api.getDemandLetters();
 });
 
-class DemandLettersPage extends ConsumerWidget {
+class DemandLettersPage extends ConsumerStatefulWidget {
   const DemandLettersPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DemandLettersPage> createState() => _DemandLettersPageState();
+}
+
+class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
+  String? _downloadingId;
+
+  @override
+  Widget build(BuildContext context) {
     final async = ref.watch(_demandLettersProvider);
     return Scaffold(
       appBar: AppBar(
@@ -29,7 +39,7 @@ class DemandLettersPage extends ConsumerWidget {
       ),
       body: async.when(
         data: (items) {
-          if (items.isEmpty) return _empty(ref);
+          if (items.isEmpty) return _empty();
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(_demandLettersProvider),
             color: AppTheme.primaryColor,
@@ -42,7 +52,7 @@ class DemandLettersPage extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => _error(ref, e.toString()),
+        error: (e, _) => _error(e.toString()),
       ),
     );
   }
@@ -91,15 +101,42 @@ class DemandLettersPage extends ConsumerWidget {
         ]),
         if (due.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Due: $due', style: TextStyle(fontSize: 12, color: Colors.grey.shade600))),
         const SizedBox(height: 10),
-        SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: () async {
-          final url = ApiService().demandLetterPdfUrl(id);
-          final uri = Uri.parse(url);
-          if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
-        }, icon: const Icon(Icons.picture_as_pdf, size: 18), label: const Text('View PDF'))),
+        SizedBox(width: double.infinity, child: OutlinedButton.icon(
+          onPressed: (_downloadingId != null || id.isEmpty) ? null : () => _downloadPdf(context, id, letter),
+          icon: _downloadingId == id
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.picture_as_pdf, size: 18),
+          label: Text(_downloadingId == id ? 'Downloading…' : 'View PDF'),
+        )),
       ]),
     );
   }
 
-  Widget _empty(WidgetRef ref) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.mail_outline, size: 56, color: Colors.grey.shade400), const SizedBox(height: 12), const Text('No demand letters'), const SizedBox(height: 12), ElevatedButton(onPressed: () => ref.invalidate(_demandLettersProvider), child: const Text('Refresh'))])));
-  Widget _error(WidgetRef ref, String e) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(e, textAlign: TextAlign.center), const SizedBox(height: 12), ElevatedButton(onPressed: () => ref.invalidate(_demandLettersProvider), child: const Text('Retry'))])));
+  Widget _empty() => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.mail_outline, size: 56, color: Colors.grey.shade400), const SizedBox(height: 12), const Text('No demand letters'), const SizedBox(height: 12), ElevatedButton(onPressed: () => ref.invalidate(_demandLettersProvider), child: const Text('Refresh'))])));
+  Widget _error(String e) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(e, textAlign: TextAlign.center), const SizedBox(height: 12), ElevatedButton(onPressed: () => ref.invalidate(_demandLettersProvider), child: const Text('Retry'))])));
+
+  /// Download the letter PDF with the Bearer token (browser launch could
+  /// never authenticate), then share/save via the system sheet — same
+  /// pattern as the payslip download.
+  Future<void> _downloadPdf(BuildContext context, String id, String letter) async {
+    setState(() => _downloadingId = id);
+    try {
+      final result = await ApiService().downloadDemandLetterPdf(id);
+      final bytes = result['bytes'];
+      if (bytes is! List<int>) throw Exception('Invalid PDF file');
+      final dir = await getTemporaryDirectory();
+      final safe = letter.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+      final file = File('${dir.path}/$safe.pdf');
+      await file.writeAsBytes(bytes);
+      if (!context.mounted) return;
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], subject: letter, text: 'Demand letter $letter'),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('PDF download failed. Please try again.'), backgroundColor: AppTheme.errorColor));
+    } finally {
+      if (mounted) setState(() => _downloadingId = null);
+    }
+  }
 }

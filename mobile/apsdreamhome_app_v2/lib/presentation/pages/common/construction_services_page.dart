@@ -35,43 +35,9 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
   }
 
   Future<void> _loadData() async {
-    try {
-      AppConstants.initBaseUrl();
-      final baseUrl = AppConstants.baseUrl;
-
-      final results = await Future.wait([
-        http.get(Uri.parse('$baseUrl/api/v2/mobile/construction/services')).timeout(const Duration(seconds: 10)),
-        http.get(Uri.parse('$baseUrl/api/v2/mobile/construction/projects')).timeout(const Duration(seconds: 10)),
-      ]);
-
-      List<Map<String, dynamic>> services = [];
-      List<Map<String, dynamic>> projects = [];
-
-      if (results[0].statusCode == 200) {
-        final data = jsonDecode(results[0].body);
-        if (data['success'] == true && data['data'] is List) {
-          services = List<Map<String, dynamic>>.from(data['data'] as List);
-        }
-      }
-
-      if (results[1].statusCode == 200) {
-        final data = jsonDecode(results[1].body);
-        if (data['success'] == true && data['data'] is List) {
-          projects = List<Map<String, dynamic>>.from(data['data'] as List);
-        }
-      }
-
-      if (mounted) {
-        setState(() {
-          _services = services;
-          _projects = projects;
-          _loading = false;
-        });
-      }
-      return;
-    } catch (_) {}
-
-    // Fallback: honest empty state (no fake services)
+    // No construction-services/projects API exists — the dynamic sections
+    // render their honest empty states. (Previously: guaranteed-404 GETs
+    // on every visit; the inquiry form below is the live part.)
     if (mounted) {
       setState(() {
         _services = [];
@@ -106,20 +72,29 @@ class _ConstructionServicesPageState extends State<ConstructionServicesPage> {
 
       if (mounted) {
         setState(() => _submitting = false);
-        final data = jsonDecode(response.body);
+        Map<String, dynamic> data = {};
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic>) data = decoded;
+        } catch (_) {}
+        final ok = response.statusCode == 200 && data['success'] == true;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text((data['message'] ?? 'Inquiry submitted successfully!').toString()),
-            backgroundColor: AppTheme.successColor,
+            content: Text(ok
+                ? (data['message'] ?? 'Inquiry submitted successfully!').toString()
+                : 'Failed to submit. Please call 9277121112 directly.'),
+            backgroundColor: ok ? AppTheme.successColor : AppTheme.errorColor,
           ),
         );
-        _formKey.currentState!.reset();
-        _nameController.clear();
-        _phoneController.clear();
-        _emailController.clear();
-        _locationController.clear();
-        _budgetController.clear();
-        _messageController.clear();
+        if (ok) {
+          _formKey.currentState!.reset();
+          _nameController.clear();
+          _phoneController.clear();
+          _emailController.clear();
+          _locationController.clear();
+          _budgetController.clear();
+          _messageController.clear();
+        }
       }
     } catch (_) {
       if (mounted) {

@@ -53,14 +53,14 @@ class DemandLetterApiController extends BaseApiController
             }
             $whereSql = implode(' AND ', $where);
             $needsPlotJoin = true;
-            $cntSql = "SELECT COUNT(*) FROM booking_demand_letters dl JOIN bookings b ON b.id=dl.booking_id LEFT JOIN plots p ON p.id=b.plot_id WHERE {$whereSql}";
+            $cntSql = "SELECT COUNT(*) FROM booking_demand_letters dl JOIN plot_bookings b ON b.id=dl.booking_id LEFT JOIN plots p ON p.id=b.plot_id WHERE {$whereSql}";
             $st = $db->prepare($cntSql); $st->execute($params); $total = (int)$st->fetchColumn();
 
             $sql = "SELECT dl.*, b.booking_number, COALESCE(cu.name, bu.name) AS customer_name,
                            COALESCE(col.name, pcol.name) AS colony_name,
                            DATEDIFF(CURDATE(), dl.due_date) AS overdue_days_calc
                     FROM booking_demand_letters dl
-                    JOIN bookings b ON b.id=dl.booking_id
+                    JOIN plot_bookings b ON b.id=dl.booking_id
                     LEFT JOIN plots p ON p.id=b.plot_id
                     LEFT JOIN colonies col ON col.id=b.colony_id
                     LEFT JOIN colonies pcol ON pcol.id=p.colony_id
@@ -91,7 +91,7 @@ class DemandLetterApiController extends BaseApiController
         try {
             $db = \App\Core\Database\Database::getInstance()->getConnection();
             $tid = $this->tenantId();
-            $st = $db->prepare("SELECT dl.*, b.booking_number, b.customer_id, b.user_id FROM booking_demand_letters dl JOIN bookings b ON b.id=dl.booking_id WHERE dl.id=? AND dl.tenant_id=? LIMIT 1");
+            $st = $db->prepare("SELECT dl.*, b.booking_number, b.customer_id, b.user_id FROM booking_demand_letters dl JOIN plot_bookings b ON b.id=dl.booking_id WHERE dl.id=? AND dl.tenant_id=? LIMIT 1");
             $st->execute([$id, $tid]);
             $row = $st->fetch(\PDO::FETCH_ASSOC);
             if (!$row) return $this->jsonError('Not found', 404);
@@ -105,6 +105,50 @@ class DemandLetterApiController extends BaseApiController
             $row['pdf_url'] = $base . '/admin/finance/demand-letters/' . $id . '/pdf';
             return $this->jsonSuccess($row);
         } catch (\Throwable $e) {
+            return $this->jsonError('Failed', 500);
+        }
+    }
+
+    /**
+     * Stream the stored demand-letter PDF (mirror of the admin
+     * DemandLetterController::pdf file serving, with the same ownership
+     * gate as detail(): staff roles, or the booking's own customer).
+     * The mobile app downloads this with its Bearer token — the admin
+     * web route behind pdf_url in list/detail needs a web session.
+     */
+    public function pdf($id = null)
+    {
+        $uid = (int)($GLOBALS['api_user_id'] ?? 0);
+        if (!$uid) return $this->jsonError('Authentication required', 401);
+        $id = (int)($id ?? 0);
+        if (!$id) return $this->jsonError('Invalid ID', 400);
+        try {
+            $db = \App\Core\Database\Database::getInstance()->getConnection();
+            $tid = $this->tenantId();
+            $st = $db->prepare("SELECT dl.*, b.customer_id, b.user_id FROM booking_demand_letters dl JOIN plot_bookings b ON b.id=dl.booking_id WHERE dl.id=? AND dl.tenant_id=? LIMIT 1");
+            $st->execute([$id, $tid]);
+            $row = $st->fetch(\PDO::FETCH_ASSOC);
+            if (!$row) return $this->jsonError('Not found', 404);
+
+            $st = $db->prepare("SELECT role FROM users WHERE id=? LIMIT 1");
+            $st->execute([$uid]);
+            $isStaff = in_array($st->fetchColumn(), ['admin','super_admin','manager','ceo','cfo'], true);
+            if (!$isStaff && (int)$row['customer_id'] !== $uid && (int)$row['user_id'] !== $uid) return $this->jsonError('Forbidden', 403);
+
+            $path = $row['pdf_path'] ?? '';
+            if ($path === '' || !file_exists($path)) {
+                return $this->jsonError('PDF not available for this letter', 404);
+            }
+
+            $filename = ($row['letter_number'] ?: ('demand-letter-' . $id)) . '.pdf';
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('Content-Length: ' . filesize($path));
+            header('Cache-Control: no-cache, must-revalidate');
+            readfile($path);
+            exit;
+        } catch (\Throwable $e) {
+            error_log('DemandLetterApiController::pdf error: ' . $e->getMessage());
             return $this->jsonError('Failed', 500);
         }
     }

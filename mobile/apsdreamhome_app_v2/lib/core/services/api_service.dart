@@ -589,10 +589,6 @@ class ApiService {
     return (response['data'] ?? {}) as Map<String, dynamic>;
   }
 
-  String demandLetterPdfUrl(String id) {
-    return '${AppConstants.baseUrl}/${AppConstants.apiVersion}${AppConstants.demandLettersEndpoint}/$id/pdf';
-  }
-
   // Construction Progress & Material Inventory (Phase 6)
   Future<List<dynamic>> getConstructionColonies() async {
     final response = await get(AppConstants.constructionColoniesEndpoint);
@@ -799,6 +795,17 @@ class ApiService {
     return {'success': true, 'bytes': response.data, 'filename': 'Payslip_$id.pdf'};
   }
 
+  /// Authenticated demand-letter PDF bytes (Bearer via interceptor) —
+  /// mirrors downloadPayslip; the endpoint streams the stored PDF file
+  /// after an ownership check (customer sees only own letters).
+  Future<Map<String, dynamic>> downloadDemandLetterPdf(String id) async {
+    final response = await _dio.get(
+      'demand-letters/$id/pdf',
+      options: Options(responseType: ResponseType.bytes, headers: {'Accept': 'application/pdf'}),
+    );
+    return {'success': true, 'bytes': response.data, 'filename': 'DemandLetter_$id.pdf'};
+  }
+
   Future<Map<String, dynamic>> getLeaveBalances({int? year}) async {
     return await request(
       method: 'GET',
@@ -972,84 +979,6 @@ class ApiService {
         'notice_served_days': noticeServedDays,
         'exit_type': exitType,
       },
-    );
-  }
-
-  // ============================================================
-  // SHIFT ROSTER & OVERTIME
-  // ============================================================
-
-  Future<Map<String, dynamic>> getShiftTypes() async {
-    return await request(method: 'GET', endpoint: AppConstants.shiftTypesEndpoint);
-  }
-
-  Future<Map<String, dynamic>> getRoster({required String startDate, required String endDate, int? employeeId}) async {
-    return await request(
-      method: 'GET',
-      endpoint: AppConstants.rosterEndpoint,
-      queryParameters: {'start_date': startDate, 'end_date': endDate, 'employee_id': ?employeeId},
-    );
-  }
-
-  Future<Map<String, dynamic>> assignShift({
-    required int employeeId,
-    required int shiftTypeId,
-    required String shiftDate,
-    String? startTime,
-    String? endTime,
-    String? remarks,
-  }) async {
-    return await request(
-      method: 'POST',
-      endpoint: AppConstants.assignShiftEndpoint,
-      data: {
-        'employee_id': employeeId,
-        'shift_type_id': shiftTypeId,
-        'shift_date': shiftDate,
-        'start_time': startTime,
-        'end_time': endTime,
-        'remarks': remarks,
-      },
-    );
-  }
-
-  Future<Map<String, dynamic>> getOvertimeRequests({String status = 'pending'}) async {
-    return await request(
-      method: 'GET',
-      endpoint: AppConstants.overtimeRequestsEndpoint,
-      queryParameters: {'status': status},
-    );
-  }
-
-  Future<Map<String, dynamic>> requestOvertime({required String overtimeDate, required double hours, required String reason}) async {
-    return await request(
-      method: 'POST',
-      endpoint: AppConstants.overtimeRequestEndpoint,
-      data: {'overtime_date': overtimeDate, 'hours': hours, 'reason': reason},
-    );
-  }
-
-  Future<Map<String, dynamic>> processOvertime({required int id, required String action, String? remarks}) async {
-    return await request(
-      method: 'POST',
-      endpoint: '${AppConstants.processOvertimeEndpoint}$id',
-      data: {'action': action, 'remarks': remarks},
-    );
-  }
-
-  Future<Map<String, dynamic>> getOvertimeReports({required String startDate, required String endDate}) async {
-    return await request(
-      method: 'GET',
-      endpoint: AppConstants.overtimeReportsEndpoint,
-      queryParameters: {'start_date': startDate, 'end_date': endDate},
-    );
-  }
-
-  Future<Map<String, dynamic>> getShiftCoverage({required String startDate, required String endDate}) async {
-    return await request(
-      method: 'GET',
-      endpoint: AppConstants.shiftCoverageEndpoint,
-      queryParameters: {'start_date': startDate, 'end_date': endDate},
     );
   }
 

@@ -109,7 +109,49 @@ class ContactCareerPageController extends BaseController
     public function serviceInterest()
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            // Handle service interest form
+            // JSON path (mobile app): persist + JSON response. The legacy
+            // branch below only flashed a session message and saved
+            // nothing — mobile submissions were silently lost.
+            $raw = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (is_array($raw)) {
+                $name = trim((string)($raw['name'] ?? ''));
+                $phone = trim((string)($raw['phone'] ?? ''));
+                if ($name === '' || $phone === '') {
+                    header('Content-Type: application/json');
+                    http_response_code(400);
+                    echo json_encode(['success' => false, 'error' => 'Name and phone are required']);
+                    return;
+                }
+                try {
+                    $detail = trim(implode(' | ', array_filter([
+                        isset($raw['property_type']) ? 'Type: ' . $raw['property_type'] : '',
+                        isset($raw['area']) && $raw['area'] !== '' ? 'Area: ' . $raw['area'] : '',
+                        isset($raw['budget']) ? 'Budget: ' . $raw['budget'] : '',
+                        (string)($raw['message'] ?? ''),
+                    ])));
+                    $stmt = $this->db->prepare(
+                        "INSERT INTO contact_submissions (name, email, phone, subject, message, status, tenant_id, created_at)
+                         VALUES (?, ?, ?, ?, ?, 'new', ?, NOW())"
+                    );
+                    $stmt->execute([
+                        $name,
+                        trim((string)($raw['email'] ?? '')),
+                        $phone,
+                        'Interior design inquiry',
+                        $detail,
+                        $this->tenantId(),
+                    ]);
+                    header('Content-Type: application/json');
+                    echo json_encode(['success' => true, 'message' => 'Thank you for your interest! We will contact you soon.']);
+                } catch (\Throwable $e) {
+                    error_log('serviceInterest (mobile) failed: ' . $e->getMessage());
+                    header('Content-Type: application/json');
+                    http_response_code(500);
+                    echo json_encode(['success' => false, 'error' => 'Could not submit your request. Please try again.']);
+                }
+                return;
+            }
+            // Handle service interest form (legacy web flow)
             $_SESSION['success'] = 'Thank you for your interest! We will contact you soon.';
         }
         $this->redirect('/contact');

@@ -36,52 +36,10 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
   }
 
   Future<void> _loadData() async {
-    try {
-      AppConstants.initBaseUrl();
-      final baseUrl = AppConstants.baseUrl;
-
-      final results = await Future.wait([
-        http.get(Uri.parse('$baseUrl/api/v2/mobile/interior/services')).timeout(const Duration(seconds: 10)),
-        http.get(Uri.parse('$baseUrl/api/v2/mobile/interior/portfolio')).timeout(const Duration(seconds: 10)),
-        http.get(Uri.parse('$baseUrl/api/v2/mobile/interior/testimonials')).timeout(const Duration(seconds: 10)),
-      ]);
-
-      List<Map<String, dynamic>> services = [];
-      List<Map<String, dynamic>> portfolio = [];
-      List<Map<String, dynamic>> testimonials = [];
-
-      if (results[0].statusCode == 200) {
-        final data = jsonDecode(results[0].body);
-        if (data['success'] == true && data['data'] is List) {
-          services = List<Map<String, dynamic>>.from(data['data'] as List);
-        }
-      }
-
-      if (results[1].statusCode == 200) {
-        final data = jsonDecode(results[1].body);
-        if (data['success'] == true && data['data'] is List) {
-          portfolio = List<Map<String, dynamic>>.from(data['data'] as List);
-        }
-      }
-
-      if (results[2].statusCode == 200) {
-        final data = jsonDecode(results[2].body);
-        if (data['success'] == true && data['data'] is List) {
-          testimonials = List<Map<String, dynamic>>.from(data['data'] as List);
-        }
-      }
-
-      if (mounted) {
-        setState(() {
-          _services = services;
-          _portfolio = portfolio;
-          _testimonials = testimonials;
-          _loading = false;
-        });
-      }
-      return;
-    } catch (_) {}
-
+    // No interior services/portfolio/testimonials API exists — the
+    // dynamic sections render their honest empty states. (Previously:
+    // guaranteed-404 GETs on every visit; the inquiry form below is the
+    // live part.)
     if (mounted) {
       setState(() {
         _services = [];
@@ -118,19 +76,28 @@ class _InteriorDesignPageState extends State<InteriorDesignPage> {
 
       if (mounted) {
         setState(() => _submitting = false);
-        final data = jsonDecode(response.body);
+        Map<String, dynamic> data = {};
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic>) data = decoded;
+        } catch (_) {}
+        final ok = response.statusCode == 200 && data['success'] == true;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text((data['message'] ?? 'Consultation request submitted!').toString()),
-            backgroundColor: AppTheme.successColor,
+            content: Text(ok
+                ? (data['message'] ?? 'Consultation request submitted!').toString()
+                : 'Failed to submit. Please call 9277121112 directly.'),
+            backgroundColor: ok ? AppTheme.successColor : AppTheme.errorColor,
           ),
         );
-        _formKey.currentState!.reset();
-        _nameController.clear();
-        _phoneController.clear();
-        _emailController.clear();
-        _areaController.clear();
-        _messageController.clear();
+        if (ok) {
+          _formKey.currentState!.reset();
+          _nameController.clear();
+          _phoneController.clear();
+          _emailController.clear();
+          _areaController.clear();
+          _messageController.clear();
+        }
       }
     } catch (_) {
       if (mounted) {

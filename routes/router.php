@@ -165,6 +165,8 @@ class Router
                 '/careers/submit-application',
                 '/forgot-password',
                 '/form/', // public CRM lead form submit (honeypot+throttle in handler; no visitor session)
+                '/service-interest', // public interior/service inquiry (mobile JSON + web form; handler persists + validates name/phone)
+                '/construction-services/inquiry', // public construction inquiry (same as above)
                 '/reset-password',
                 '/verify-otp',
                 '/resend-otp',

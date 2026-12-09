@@ -482,16 +482,6 @@ class AppConstants {
   static const String fnfCalculatorEndpoint = '/api/v2/mobile/fnf/calculator';
   static const String fnfProcessEndpoint = '/api/v2/mobile/fnf/process';
 
-  // Shift Roster & OT
-  static const String shiftTypesEndpoint = '/api/v2/mobile/shift-roster/shift-types';
-  static const String rosterEndpoint = '/api/v2/mobile/shift-roster/roster';
-  static const String assignShiftEndpoint = '/api/v2/mobile/shift-roster/assign-shift';
-  static const String overtimeRequestsEndpoint = '/api/v2/mobile/shift-roster/overtime-requests';
-  static const String overtimeRequestEndpoint = '/api/v2/mobile/shift-roster/overtime-request';
-  static const String processOvertimeEndpoint = '/api/v2/mobile/shift-roster/overtime-requests/';
-  static const String overtimeReportsEndpoint = '/api/v2/mobile/shift-roster/overtime-reports';
-  static const String shiftCoverageEndpoint = '/api/v2/mobile/shift-roster/shift-coverage';
-
   // Investment (Customer)
   static const String investmentPlansEndpoint = '/investment-plans';
   static const String userInvestmentsEndpoint = '/user/investments';

@@ -1589,6 +1589,8 @@ $router->get('/api/v2/mobile/payout-batches/{id}', 'Api\PayoutBatchApiController
 // SITE VISIT DISPATCH API (Mobile — staff assign/outcome/send-pin)
 // ============================================================
 
+$router->get('/api/v2/mobile/site-visits/executives', 'Api\SiteVisitDispatchApiController@executives')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/site-visits/pending', 'Api\SiteVisitDispatchApiController@pendingVisits')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/site-visits/{id}/assign', 'Api\SiteVisitDispatchApiController@assign')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/site-visits/{id}/outcome', 'Api\SiteVisitDispatchApiController@outcome')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/site-visits/{id}/send-pin', 'Api\SiteVisitDispatchApiController@sendPin')->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -1599,6 +1601,7 @@ $router->post('/api/v2/mobile/site-visits/{id}/send-pin', 'Api\SiteVisitDispatch
 
 $router->get('/api/v2/mobile/demand-letters', 'Api\DemandLetterApiController@list')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/demand-letters/{id}', 'Api\DemandLetterApiController@detail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/demand-letters/{id}/pdf', 'Api\DemandLetterApiController@pdf')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/construction/colonies', 'Api\ConstructionApiController@colonyProgress')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/construction/colonies/{id}/milestones', 'Api\ConstructionApiController@colonyMilestones')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/construction/materials', 'Api\ConstructionApiController@materialInventory')->middleware('App\Http\Middleware\ApiAuthMiddleware');
