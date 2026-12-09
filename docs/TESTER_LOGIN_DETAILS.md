@@ -63,10 +63,10 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Telecaller (admin login se bhi) | `telecaller@apsdreamhome.com` | `/telecaller/dashboard` |
 | Team Lead | `team.lead@apsdreamhome.com` | `/admin/dashboard` |
 | Telecalling Lead | `telecalling.lead@apsdreamhome.com` | `/admin/dashboard` |
-| Sales Team Lead | `sales.team.lead@apsdreamhome.com` | `/admin/dashboard` |
+| Sales Team Lead | `sales.team.lead@apsdreamhome.com` | `/admin/sales-dashboard` |
 | Support Lead | `support.lead@apsdreamhome.com` | `/admin/dashboard` |
-| Senior Accountant | `senior.accountant@apsdreamhome.com` | `/admin/dashboard` |
-| Accountant | `accountant@apsdreamhome.com` | `/admin/dashboard` |
+| Senior Accountant | `senior.accountant@apsdreamhome.com` | `/admin/finance` |
+| Accountant | `accountant@apsdreamhome.com` | `/admin/finance` |
 | Developer | `developer@apsdreamhome.com` | `/admin/dashboard` |
 | Content Writer | `content.writer@apsdreamhome.com` | `/admin/dashboard` |
 | Graphic Designer | `graphic.designer@apsdreamhome.com` | `/admin/dashboard` |

@@ -1,0 +1,60 @@
+# Staff Dashboards — Design + v1 Rollout (2026-12-09)
+
+Status: **v1 shipped 2026-12-09** (mapping + menu grants, probed live).
+Owner spec was delegated ("tum dekh lo" pattern from the franchise round);
+this doc records the evidence and decisions so the choices are reviewable.
+
+## Evidence first: which dedicated dashboards actually exist?
+
+`RoleBasedDashboardController` department methods (verified by read):
+
+| Route | Handler | Reality |
+|---|---|---|
+| `/admin/sales-dashboard` | `Admin\SalesManagerDashboardController@index` | **Real view** (`admin/sales_dashboard/index`) |
+| `/admin/finance` | `Admin\MoneyWorkflowController@dashboard` | **Real** (money-workflow desk; parallel lane active there) |
+| `/admin/dashboard/hr` | `RoleBasedDashboardController@hr` | **Real view** (`dashboard/hr_dashboard`) |
+| `/admin/dashboard/it` | `@it` | **Merged** — redirects to `/admin/erp` (view never built) |
+| `/admin/dashboard/marketing` | `@marketing` | **Merged** — redirects to `/admin/erp` (view never built) |
+| `/admin/dashboard/operations` | `@operations` | **Merged** — redirects to `/admin/erp` (view never built) |
+| `/admin/dashboard/finance` | `@finance` | Redirects to `/admin/finance` |
+| `/admin/dashboard/sales` | `@sales` | Redirects to `/admin/sales-dashboard` |
+| `/telecaller/dashboard` | `TelecallerPortalController@dashboard` | Real, but guard allows only telecaller/telecalling_executive/admin/super_admin/manager (`TelecallerPortalController.php:66`) |
+
+Menu-grant reality (verified live DB): **no staff role held a `can_view`
+grant on any dashboard menu item**; only managers did (sales_manager →
+sales-dashboard, finance_manager → finance). `requireAdmin()` bounces
+ungranted roles to `/admin/dashboard`, so mapping a staff role to a
+dedicated dashboard without a grant recreates the department_manager
+redirect loop. Grants are therefore part of the change, not an afterthought.
+
+## Decisions (v1, shipped)
+
+| Role | Lands on | Why (evidence) |
+|---|---|---|
+| `sales_team_lead` | `/admin/sales-dashboard` | Real dashboard; RBAC `sales.view.team`; grant seeded (menu 6) |
+| `senior_accountant` | `/admin/finance` | Real money-workflow dashboard; RBAC `financial.view.all`/`invoice.*`; grant seeded (menu 5) |
+| `accountant` | `/admin/finance` | Same as above (RBAC `financial.view`, `invoice.create/view`) |
+| `team_lead` | `/admin/dashboard` (generic role view) | No dedicated team-lead dashboard exists; generic view already team-scopes stats for this role |
+| `telecalling_lead` | `/admin/dashboard` (generic, team-scoped) | Telecaller portal guard excludes the role; extending it changes telecaller-workspace semantics — owner decision, not done silently |
+| `support_lead` | `/admin/dashboard` (generic, team-scoped) | No dedicated support-lead dashboard route exists in admin; employee-portal support designations cover CS work |
+| `developer` | `/admin/dashboard` (generic) | `it()` is an ERP redirect (no IT view exists); generic role view carries the developer stats branch (`active_users_online`) |
+| `content_writer`, `graphic_designer` | `/admin/dashboard` (generic) | `marketing()` is an ERP redirect (no marketing view); generic view carries their `active_campaigns` stat |
+| `data_entry_operator`, `backoffice_staff` | `/admin/dashboard` (generic) | No department dashboard exists for these seats; generic stats are the honest landing |
+
+Alignment points changed together: `RoleBasedDashboardController` index map,
+`AuthSessionTrait` redirect map, and the `admin_role_menu_permissions`
+grants (`seed_staff_dashboard_grants_20261209.php`, idempotent).
+Probed: all three mapped roles land correctly via **both** admin and generic
+doors; sales_manager/finance_manager regressions PASS; team_lead/developer
+generic landings unchanged PASS.
+
+## Follow-ups (owner-gated product work, not done silently)
+
+1. Build real IT/marketing/operations dashboards (new views) if those
+   departments want dedicated landings — until then ERP/generic is correct.
+2. Telecaller portal for `telecalling_lead`: extend guard + team-lead
+   workspace semantics is a product decision (lead sees team queues?).
+3. Support lead: dedicated support desk landing (employee portal CS
+   designations vs admin support pages) needs a spec pick.
+4. Menu grants are tenant-1 seeded; other tenants need their tenant admin
+   to grant the same menu items (by design — grants are per-tenant rows).
