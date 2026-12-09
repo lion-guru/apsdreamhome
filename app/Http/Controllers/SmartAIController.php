@@ -203,8 +203,43 @@ class SmartAIController extends BaseController
                 }
             }
 
+            // Bind the conversation id to this PHP session: derive the
+            // effective id server-side so a guessed client-supplied id
+            // from another browser can never load this session's engine
+            // flows or collected form data (incl. registration passwords).
+            $sessionId = 'srv_' . substr(hash('sha256', (string) $sessionId . '|' . session_id()), 0, 24);
+
             if (empty($message)) {
                 echo json_encode(['error' => 'Kuch to likhiye! / Please type something!']);
+                exit;
+            }
+
+            // Commission/payout questions from guests/customers must never
+            // be answered from corpus/LLM (internal partner economics).
+            // Associates get live numbers via the local responder below.
+            if ((($userContext['role'] ?? 'guest') === 'guest' || ($userContext['role'] ?? '') === 'customer')
+                && (stripos($message, 'commission') !== false || stripos($message, 'payout') !== false)) {
+                $commText = 'Commission ki details sirf registered associates/agents ko unke dashboard par milti hain. Agar aap partner program join karna chahte hain to sales team se baat karein: +91 70074 44842.';
+                $this->saveConversation($sessionId, $message, $commText, $userContext);
+                echo json_encode([
+                    'success' => true,
+                    'response' => $commText,
+                    'message' => $commText,
+                    'session_id' => $sessionId,
+                    'user_context' => $userContext['role'],
+                    'language' => $language,
+                    'action_performed' => false,
+                    'model' => 'commission_guard',
+                    'conversation_state' => [
+                        'action' => null,
+                        'step' => null,
+                        'step_count' => 0,
+                        'suggestions' => [],
+                        'progress' => '',
+                        'collected' => null,
+                        'result' => null,
+                    ],
+                ]);
                 exit;
             }
 
@@ -372,7 +407,7 @@ class SmartAIController extends BaseController
         // flat refusal even though the data exists and is already in buildContextPrompt.
         // Route them to the pipeline-aware local responder, which knows the live numbers.
         if ($response === null && ($userContext['role'] ?? '') === 'associate'
-            && (stripos($message, 'lead') !== false || stripos($message, 'crm') !== false || stripos($message, 'pipeline') !== false)) {
+            && (stripos($message, 'lead') !== false || stripos($message, 'crm') !== false || stripos($message, 'pipeline') !== false || stripos($message, 'commission') !== false)) {
             $response = $this->getSmartLocalResponse($message, $userContext, $language);
             $modelUsed = 'associate_pipeline';
         }
@@ -1335,6 +1370,7 @@ EOT;
         header('Content-Type: application/json');
 
         $sessionId = $_GET['session_id'] ?? session_id();
+        $sessionId = 'srv_' . substr(hash('sha256', (string) $sessionId . '|' . session_id()), 0, 24);
 
         // Privacy gate: only return conversation rows whose session_id this
         // PHP session ever created (see saveConversation). Anything else is
@@ -1344,7 +1380,7 @@ EOT;
         if (isset($_SESSION['ai_history_ids']) && is_array($_SESSION['ai_history_ids'])) {
             $owned = $_SESSION['ai_history_ids'];
         }
-        if (empty($sessionId) || !in_array($sessionId, $owned, true)) {
+        if (!in_array($sessionId, $owned, true)) {
             echo json_encode(['success' => true, 'history' => []]);
             exit;
         }
@@ -1449,11 +1485,28 @@ EOT;
     }
 
     /**
+     * JSON APIs below must never run unauthenticated: they touch
+     * financial/knowledge data by client-supplied ids.
+     */
+    private function requireAdminJson(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        }
+        if (empty($_SESSION['admin_user_id']) && empty($_SESSION['admin_id'])) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'error' => 'Unauthorized']);
+            exit;
+        }
+    }
+
+    /**
      * Get RAG agent stats
      */
     public function ragStats()
     {
         header('Content-Type: application/json');
+        $this->requireAdminJson();
         try {
             $rag = \App\Services\AI\RAGService::getInstance();
             $stats = $rag->getStats();
@@ -1470,6 +1523,7 @@ EOT;
     public function generateDocument()
     {
         header('Content-Type: application/json');
+        $this->requireAdminJson();
         try {
             $input = json_decode(file_get_contents('php://input'), true) ?: [];
             $type = $_POST['type'] ?? $input['type'] ?? '';
@@ -1500,6 +1554,7 @@ EOT;
     public function workflowEvent()
     {
         header('Content-Type: application/json');
+        $this->requireAdminJson();
         try {
             $input = json_decode(file_get_contents('php://input'), true) ?: [];
             $event = $_POST['event'] ?? $input['event'] ?? '';

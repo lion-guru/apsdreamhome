@@ -353,7 +353,7 @@ class RAGService
      *                            must never retrieve internal admin documents; admins see all.
      * @return array of matching chunks with scores
      */
-    public function search(string $query, int $limit = 5, string $visibility = 'admin'): array
+    public function search(string $query, int $limit = 5, string $visibility = 'public'): array
     {
         $tid = $this->tenantId();
 
@@ -368,8 +368,8 @@ class RAGService
             "SELECT kc.*, kb.title as doc_title, kb.source, kb.visibility
              FROM ai_knowledge_chunks kc
              JOIN ai_knowledge_base kb ON kc.knowledge_base_id = kb.id
-             WHERE kb.tenant_id = " . ($tid > 1 ? $tid : 1) . " AND kb.is_active = 1 " . $visSql,
-            []
+             WHERE kb.tenant_id = ? AND kb.is_active = 1 " . $visSql,
+            [$tid > 1 ? $tid : 1]
         ) ?: [];
 
         if (empty($chunks)) return [];
@@ -469,10 +469,10 @@ class RAGService
             $sql = "SELECT kc.id AS chunk_id, kc.knowledge_base_id AS doc_id, kb.title AS doc_title, kb.source, kc.chunk_text AS text
                     FROM ai_knowledge_chunks kc
                     JOIN ai_knowledge_base kb ON kc.knowledge_base_id = kb.id
-                    WHERE kb.tenant_id = " . ($tid > 1 ? $tid : 1) . " AND kb.is_active = 1 " . $visSql
+                    WHERE kb.tenant_id = ? AND kb.is_active = 1 " . $visSql
                     . " AND (" . implode(' OR ', $where) . ") LIMIT 400";
 
-            $rows = $this->db->fetchAll($sql, $params) ?: [];
+            $rows = $this->db->fetchAll($sql, array_merge([$tid > 1 ? $tid : 1], $params)) ?: [];
             $scored = [];
             foreach ($rows as $r) {
                 $hay = mb_strtolower((string)($r['text'] ?? '') . ' ' . (string)($r['doc_title'] ?? ''), 'UTF-8');
@@ -517,7 +517,7 @@ class RAGService
      *   success, answer, confidence, sources: [{type,title,score}], session_id
      * }
      */
-    public function answer(string $query, int $userId = 0, string $visibility = 'admin'): array
+    public function answer(string $query, int $userId = 0, string $visibility = 'public'): array
     {
         $query = trim($query);
         if ($query === '') {
@@ -618,12 +618,15 @@ class RAGService
         }
 
         try {
+            $tid = $this->tenantId();
             $row = $this->db->fetch(
                 "SELECT id, name, status, total_plots, available_plots, total_area_acres, starting_price, city, state, rera_number
                  FROM colonies
-                 WHERE LOWER(name) LIKE ? OR LOWER(slug) LIKE ?
+                 WHERE (LOWER(name) LIKE ? OR LOWER(slug) LIKE ?) AND is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "") . "
                  LIMIT 1",
-                ['%' . str_replace(' ', '%', $match['key']) . '%', '%' . str_replace(' ', '%', $match['key']) . '%']
+                $tid > 1
+                    ? ['%' . str_replace(' ', '%', $match['key']) . '%', '%' . str_replace(' ', '%', $match['key']) . '%', $tid]
+                    : ['%' . str_replace(' ', '%', $match['key']) . '%', '%' . str_replace(' ', '%', $match['key']) . '%']
             );
         } catch (\Throwable $e) {
             return null;

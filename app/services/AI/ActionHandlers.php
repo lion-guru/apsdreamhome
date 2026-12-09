@@ -39,7 +39,7 @@ class ActionHandlers
                 case 'file_complaint':
                     return $this->fileComplaint($data, $userId);
                 case 'check_booking':
-                    return $this->checkBooking($data);
+                    return $this->checkBooking($data, $userId, $userRole);
                 default:
                     return ['success' => false, 'message' => "Unknown action: {$action}"];
             }
@@ -47,7 +47,7 @@ class ActionHandlers
             error_log("ActionHandler error ({$action}): " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => "⚠️ Kuch gadbad ho gayi. Please try again ya phone karein: +91 92771 21112"
+                'message' => "⚠️ Kuch gadbad ho gayi. Please try again ya phone karein: +91 70074 44842"
             ];
         }
     }
@@ -230,7 +230,7 @@ class ActionHandlers
             error_log("ActionHandlers::bookSiteVisit direct insert error: " . $e->getMessage());
             return [
                 'success' => false,
-                "message" => "⚠️ Site visit book karne mein problem aa rahi hai: " . $e->getMessage() . "\n\n📞 Call karein: +91 92771 21112"
+                "message" => "⚠️ Site visit book karne mein problem aa rahi hai: " . $e->getMessage() . "\n\n📞 Call karein: +91 70074 44842"
             ];
         }
     }
@@ -291,7 +291,7 @@ class ActionHandlers
         if (empty($results)) {
             return [
                 'success' => true,
-                'message' => "🔍 \"{$location}\" mein koi property nahi mili is budget mein.\n\nKya aap:\n📍 Location change karna chahte hain?\n💰 Budget badhana chahte hain?\n📞 Agent se baat karna chahte hain? (+91 92771 21112)",
+                'message' => "🔍 \"{$location}\" mein koi property nahi mili is budget mein.\n\nKya aap:\n📍 Location change karna chahte hain?\n💰 Budget badhana chahte hain?\n📞 Agent se baat karna chahte hain? (+91 70074 44842)",
             ];
         }
 
@@ -304,7 +304,7 @@ class ActionHandlers
             $type = $p['property_type'] ?? $p['plot_type'] ?? '';
             $response .= "{$num}. {$name} ({$type})\n   💰 {$price} | 📍 {$loc}\n";
         }
-        $response .= "\n📞 Detail ke liye call karein: +91 92771 21112";
+        $response .= "\n📞 Detail ke liye call karein: +91 70074 44842";
         $response .= "\n🌐 Full list: " . BASE_URL . "/properties";
 
         return [
@@ -354,7 +354,7 @@ class ActionHandlers
             }
             return [
                 'success' => false,
-                'message' => "⚠️ Account banane mein problem aa rahi hai: " . ($result['message'] ?? 'Unknown error') . "\n\n📞 Call karein: +91 92771 21112"
+                'message' => "⚠️ Account banane mein problem aa rahi hai: " . ($result['message'] ?? 'Unknown error') . "\n\n📞 Call karein: +91 70074 44842"
             ];
         }
 
@@ -416,17 +416,36 @@ class ActionHandlers
 
         return [
             'success' => true,
-            'message' => "🎉 Complaint register ho gayi!\n\n📋 Ticket #: {$ticketId}\n📋 Type: {$data['type']}\n👤 Name: {$data['name']}\n📱 Phone: {$data['phone']}\n\nHamari team 24 ghante mein aapko contact karegi.\n📞 Urgent: +91 92771 21112"
+            'message' => "🎉 Complaint register ho gayi!\n\n📋 Ticket #: {$ticketId}\n📋 Type: {$data['type']}\n👤 Name: {$data['name']}\n📱 Phone: {$data['phone']}\n\nHamari team 24 ghante mein aapko contact karegi.\n📞 Urgent: +91 70074 44842"
         ];
     }
 
     /**
      * Check booking status
      */
-    private function checkBooking(array $data): array
+    private function checkBooking(array $data, ?int $userId, string $userRole): array
     {
         $tid = TenantContext::getId();
-        $identifier = $data['identifier'] ?? '';
+        $identifier = trim((string) ($data['identifier'] ?? ''));
+
+        // Ownership scope: guests must log in first; customers may only
+        // look up their own bookings, associates/agents theirs (as
+        // customer or via associate_id). Staff roles keep wide lookup.
+        if ($userId === null || $userId <= 0 || $userRole === 'guest') {
+            return [
+                'success' => true,
+                'message' => "Booking status dekhne ke liye pehle login karein, phir apna booking number ya registered phone/email batayein.",
+            ];
+        }
+        $scopeSql = '';
+        $scopeParams = [];
+        if ($userRole === 'customer') {
+            $scopeSql = ' AND pb.customer_id = ?';
+            $scopeParams = [$userId];
+        } elseif ($userRole === 'associate' || $userRole === 'agent') {
+            $scopeSql = ' AND (pb.customer_id = ? OR pb.associate_id = ?)';
+            $scopeParams = [$userId, $userId];
+        }
 
         // Try booking number first
         $booking = $this->db->fetch(
@@ -434,15 +453,15 @@ class ActionHandlers
              FROM plot_bookings pb 
              LEFT JOIN colonies c ON pb.colony_id = c.id 
              LEFT JOIN plots p ON pb.plot_id = p.id 
-             WHERE (pb.booking_number = ? OR pb.customer_phone = ? OR pb.customer_email = ?) AND pb.tenant_id = ?
+             WHERE (pb.booking_number = ? OR pb.customer_phone = ? OR pb.customer_email = ?) AND pb.tenant_id = ?{$scopeSql}
              ORDER BY pb.created_at DESC LIMIT 1",
-            [$identifier, $identifier, $identifier, $tid]
+            [$identifier, $identifier, $identifier, $tid, ...$scopeParams]
         );
 
         if (!$booking) {
             return [
                 'success' => true,
-                'message' => "🔍 \"" . htmlspecialchars($identifier) . "\" se koi booking nahi mili.\n\nKya aap:\n📞 Call kar sakte hain: +91 92771 21112\n📧 Email kar sakte hain: info@apsdreamhome.com\n\nBooking number ya phone number sahi hai?"
+                'message' => "🔍 \"" . htmlspecialchars($identifier) . "\" se koi booking nahi mili.\n\nKya aap:\n📞 Call kar sakte hain: +91 70074 44842\n📧 Email kar sakte hain: info@apsdreamhome.com\n\nBooking number ya phone number sahi hai?"
             ];
         }
 
@@ -455,7 +474,15 @@ class ActionHandlers
         return [
             'success' => true,
             'message' => "📋 Booking mil gayi!\n\n🏢 Colony: " . ($booking['colony_name'] ?? 'N/A') . "\n📐 Plot: " . ($booking['plot_number'] ?? 'N/A') . "\n💰 Value: ₹" . number_format($booking['total_plot_value']) . "\n{$emoji} Status: " . ucfirst(str_replace('_', ' ', $booking['status'])) . "\n📅 Date: " . ($booking['booking_date'] ?? 'N/A') . "\n📝 Booking #: " . ($booking['booking_number'] ?? 'N/A'),
-            'booking' => $booking,
+            'booking' => [
+                'id' => (int) ($booking['id'] ?? 0),
+                'booking_number' => $booking['booking_number'] ?? '',
+                'colony_name' => $booking['colony_name'] ?? '',
+                'plot_number' => $booking['plot_number'] ?? '',
+                'total_plot_value' => isset($booking['total_plot_value']) ? (float) $booking['total_plot_value'] : 0,
+                'status' => $booking['status'] ?? '',
+                'booking_date' => $booking['booking_date'] ?? '',
+            ],
         ];
     }
 }

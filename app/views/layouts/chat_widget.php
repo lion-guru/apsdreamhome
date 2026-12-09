@@ -634,14 +634,14 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
     // Built-in deterministic answer corpus for AI-degraded state. No LLM. Honest only.
     function cwOfflineAnswer(userMsg){
         var m = (userMsg || '').toLowerCase();
-        var phone = '+91 92771 21112';
+        var phone = '+91 70074 44842';
         var legal = '+91 70074 44842';
         // EMI / payment
         if (/emi|loan|installment|bhurgta|महीना|किस्त/.test(m)) return 'EMI plan plot price, down-payment aur tenure par depend karta hai — exact breakdown ke liye EMI Calculator use karein: <?= BASE_URL ?>/emi-calculator — ya humari team aapko call karegi EMI breakdown ke saath. Call: ' + phone;
         // Pricing
         if (/price|rate|cost|कितने|कितने में|kitne/.test(m)) return 'Gorakhpur plots ki price colony, block aur size par depend karti hai — koi ek starting rate sab listings par lagu nahi hota. Live list yahan: <?= BASE_URL ?>/properties - ya call karein: ' + phone;
         // Visits
-        if (/visit|site|dekh|appointment/.test(m)) return 'Site visit 100% free hai — Saturday-Sunday tak. Book karein: ' + phone + ' number ya <?= BASE_URL ?>/schedule-visit. Sunday pe hum free cab pickup arrange karte hain.';
+        if (/visit|site|dekh|appointment/.test(m)) return 'Site visit ke liye humari team se time fix karein: ' + phone + ' ya <?= BASE_URL ?>/schedule-visit par request bhejein.';
         // Refund / cancellation
         if (/refund|cancel|wapis|cancellation/.test(m)) return 'Refund/cancellation ke terms agreement pe likhe hote hain — usually processing + government fees deduct hota hai. Legal clarity ke liye legal desk call karein: ' + legal;
         // Registry / documents
@@ -659,9 +659,9 @@ $userName = $_SESSION['user_name'] ?? $_SESSION['admin_name'] ?? '';
         // Loan / bank
         if (/loan|bank|finance|pre.?approved/.test(m)) return 'Bank loan ke liye hum documentation me madad karte hain — eligibility, rates aur approval bank par depend karte hain, koi pre-approval guarantee nahi di ja sakti. Documents: PAN, Aadhaar, income proof, booking agreement. Call legal desk: ' + legal + ' ya sales: ' + phone;
         // Documents
-        if (/document|paperwork|parcha|khatauni|papers/.test(m)) return 'Booking documents: PAN, Aadhaar, latest photo, address proof, khatauni/143 mutation copies, bank statement 6 months. Registry pe: sale deed, stamp paper, witnesses (2), photo ID. Full list: ' + BASE_URL + '/admin/documents ya call ' + phone;
+        if (/document|paperwork|parcha|khatauni|papers/.test(m)) return 'Booking documents: PAN, Aadhaar, latest photo, address proof, khatauni/143 mutation copies, bank statement 6 months. Registry pe: sale deed, stamp paper, witnesses (2), photo ID. Full list apke document locker me milegi: ' + BASE_URL + '/user/document-locker ya call ' + phone;
         // Possession / mutation
-        if (/possess|mutation|dakhil|khaarij|handover/.test(m)) return 'Possession handover after final payment + registry. Mutation (dakhil-kharij) at Tehsil takes 15-30 days. NOC + possession letter issued. Registry completion timeline: 45-90 days from booking, subject to stamp duty payment.';
+        if (/possess|mutation|dakhil|khaarij|handover/.test(m)) return 'Possession handover final payment + registry ke baad hota hai. Mutation (dakhil-kharij) aur registry ka exact samay documents aur tehsil process par depend karta hai — timeline legal desk se confirm karein: ' + legal;
         // NRI
         if (/nri|overseas|abroad|foreign/.test(m)) return 'NRI buyers welcome — property online book kar sakte hain, PAN/Aadhaar + passport copy se KYC hota hai. Payment options ke liye team se confirm karein. Dedicated NRI support: ' + phone + ' (WhatsApp preferred).';
         // Amenities

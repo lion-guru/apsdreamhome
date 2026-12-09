@@ -717,6 +717,7 @@ class ConversationEngine
     private function formatField(string $label, $value, string $type): string
     {
         if ($value === null || $value === '') return "{$label}: (skip)";
+        if ($type === 'password') return "{$label}: ••••••";
         if ($type === 'number' && is_numeric($value)) return "{$label}: ₹{$value} Lakh";
         return "{$label}: {$value}";
     }
