@@ -10,7 +10,7 @@
     <div class="aps-cp-card">
         <div class="aps-cp-card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">#</th>
@@ -27,12 +27,12 @@
                             <?php foreach ($associates as $i => $a): ?>
                                 <tr>
                                     <td><?= $a['id'] ?? $i + 1 ?></td>
-                                    <td><a href="<?= BASE_URL ?>/admin/business/associates/show/<?= $a['id'] ?>"><?= htmlspecialchars($a['name'] ?? '-') ?></a></td>
-                                    <td><?= htmlspecialchars($a['email'] ?? '-') ?></td>
-                                    <td><?= htmlspecialchars($a['phone'] ?? '-') ?></td>
-                                    <td><span class="badge bg-<?= ($a['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>"><?= $a['status'] ?? 'unknown' ?></span></td>
-                                    <td><?= date('d M Y', strtotime($a['created_at'] ?? 'now')) ?></td>
-                                    <td>
+                                    <td data-label="Name"><a href="<?= BASE_URL ?>/admin/business/associates/show/<?= $a['id'] ?>"><?= htmlspecialchars($a['name'] ?? '-') ?></a></td>
+                                    <td data-label="Email"><?= htmlspecialchars($a['email'] ?? '-') ?></td>
+                                    <td data-label="Phone"><?= htmlspecialchars($a['phone'] ?? '-') ?></td>
+                                    <td data-label="Status"><span class="badge bg-<?= ($a['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>"><?= $a['status'] ?? 'unknown' ?></span></td>
+                                    <td data-label="Created"><?= date('d M Y', strtotime($a['created_at'] ?? 'now')) ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/business/associates/edit/<?= $a['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
                                     </td>
                                 </tr>

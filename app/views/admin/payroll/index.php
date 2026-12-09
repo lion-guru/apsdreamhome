@@ -107,7 +107,7 @@ $stats = $stats ?? [];
             </div>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col" style="width: 120px">Run #</th>
@@ -132,22 +132,22 @@ $stats = $stats ?? [];
                             ][$run['status']] ?? 'secondary';
                         ?>
                         <tr class="run-row">
-                            <td><code class="small"><?= htmlspecialchars($run['run_number']) ?></code></td>
-                            <td>
+                            <td data-label="Run #"><code class="small"><?= htmlspecialchars($run['run_number']) ?></code></td>
+                            <td data-label="Period">
                                 <div><?= date('d M Y', strtotime($run['period_start'])) ?> - <?= date('d M Y', strtotime($run['period_end'])) ?></div>
                             </td>
-                            <td><?= date('d M Y', strtotime($run['pay_date'])) ?></td>
-                            <td><?= $run['total_employees'] ?? 0 ?></td>
-                            <td>
+                            <td data-label="Pay Date"><?= date('d M Y', strtotime($run['pay_date'])) ?></td>
+                            <td data-label="Employees"><?= $run['total_employees'] ?? 0 ?></td>
+                            <td data-label="Gross / Net">
                                 <div class="small">Gross: <span class="fw-semibold">₹<?= number_format($run['total_gross'] ?? 0, 2) ?></span></div>
                                 <div class="small text-muted">Net: <span class="fw-semibold">₹<?= number_format($run['total_net'] ?? 0, 2) ?></span></div>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $statusClass ?> status-badge">
                                     <?= ucfirst($run['status']) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/payroll/<?= $run['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <?php if ($run['status'] === 'draft'): ?>

@@ -8,7 +8,7 @@
 <div class="card aps-cp-card">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">#</th>
@@ -39,27 +39,27 @@
                     <?php foreach ($members as $i => $m): ?>
                     <tr>
                         <td><?php echo $i + 1; ?></td>
-                        <td>
+                        <td data-label="Photo">
                             <?php if (!empty($m['photo'])): ?>
                             <img src="<?= BASE_URL ?>/assets/images/<?php echo htmlspecialchars($m['photo'] ?? ''); ?>" alt="" >
                             <?php else: ?>
                             <div ><i class="fas fa-user"></i></div>
                             <?php endif; ?>
                         </td>
-                        <td class="fw-semibold"><?php echo htmlspecialchars($m['name'] ?? ''); ?></td>
-                        <td><?php echo htmlspecialchars($m['position'] ?? ''); ?></td>
-                        <td><span class="badge bg-info"><?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $m['category'] ?? 'team'))); ?></span></td>
-                        <td><?php echo htmlspecialchars($m['group_name'] ?? '-'); ?></td>
-                        <td><?php echo htmlspecialchars($m['expertise'] ?? '-'); ?></td>
-                        <td><?php echo (int)($m['sort_order'] ?? 0); ?></td>
-                        <td>
+                        <td class="fw-semibold" data-label="Name"><?php echo htmlspecialchars($m['name'] ?? ''); ?></td>
+                        <td data-label="Position"><?php echo htmlspecialchars($m['position'] ?? ''); ?></td>
+                        <td data-label="Category"><span class="badge bg-info"><?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $m['category'] ?? 'team'))); ?></span></td>
+                        <td data-label="Group"><?php echo htmlspecialchars($m['group_name'] ?? '-'); ?></td>
+                        <td data-label="Expertise"><?php echo htmlspecialchars($m['expertise'] ?? '-'); ?></td>
+                        <td data-label="Order"><?php echo (int)($m['sort_order'] ?? 0); ?></td>
+                        <td data-label="Status">
                             <?php if (($m['status'] ?? 'active') === 'active'): ?>
                             <span class="badge bg-success">Active</span>
                             <?php else: ?>
                             <span class="badge bg-secondary">Inactive</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-end">
+                        <td class="text-end" data-label="Actions">
                             <a href="<?php echo BASE_URL; ?>/admin/team/edit/<?php echo e($m['id']); ?>" class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-edit"></i></a>
                             <form method="POST" action="<?php echo BASE_URL; ?>/admin/team/destroy/<?php echo e($m['id']); ?>" data-aps-confirm="Delete this team member?">
                                                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
