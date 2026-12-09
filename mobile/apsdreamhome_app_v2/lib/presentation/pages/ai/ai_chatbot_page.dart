@@ -144,6 +144,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
     try {
       final apiService = ref.read(apiServiceProvider);
       final requestData = {
+        'message': message,
         'messages': _messages.map((m) => {'role': m.role, 'content': m.content}).toList(),
         'provider': _selectedProvider,
         'use_rag': true,
@@ -156,10 +157,12 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
         final dataMap = (response['data'] is Map)
             ? Map<String, dynamic>.from(response['data'] as Map)
             : <String, dynamic>{};
-        final rawMsg = dataMap['message'];
+        // Server (AIAgentApiController) returns the reply at top level as
+        // 'response' (no 'data' wrapper, no 'message' key).
+        final rawMsg = dataMap['message'] ?? dataMap['response'] ?? response['response'] ?? response['message'];
         final assistantText = (rawMsg is String && rawMsg.isNotEmpty)
             ? rawMsg
-            : (response['message'] as String);
+            : 'No response received';
         setState(() {
           _messages.add(_ChatMessage(
             role: 'assistant',
@@ -259,6 +262,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
     try {
       final apiService = ref.read(apiServiceProvider);
       final requestData = {
+        'message': 'Analyze this image',
         'messages': _messages.map((m) => {'role': m.role, 'content': m.content}).toList(),
         'provider': _selectedProvider,
         'use_rag': true,
@@ -273,10 +277,12 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
         final dataMap = (response['data'] is Map)
             ? Map<String, dynamic>.from(response['data'] as Map)
             : <String, dynamic>{};
-        final rawMsg = dataMap['message'];
+        // Server (AIAgentApiController) returns the reply at top level as
+        // 'response' (no 'data' wrapper, no 'message' key).
+        final rawMsg = dataMap['message'] ?? dataMap['response'] ?? response['response'] ?? response['message'];
         final assistantText = (rawMsg is String && rawMsg.isNotEmpty)
             ? rawMsg
-            : (response['message'] as String);
+            : 'No response received';
         setState(() {
           _messages.add(_ChatMessage(
             role: 'assistant',

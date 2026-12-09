@@ -83,7 +83,7 @@ class _RAGChatPageState extends ConsumerState<RAGChatPage> {
 
         final data = response['data'] ?? {};
         if (response['success'] == true) {
-          final reply = data['response'] as String? ?? 'No response received';
+          final reply = (data['message'] ?? data['response']) as String? ?? 'No response received';
           if (mounted) _addBotMessage(reply);
         } else {
           final err = data['error'] as String?;

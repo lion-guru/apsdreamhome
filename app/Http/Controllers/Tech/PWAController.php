@@ -393,12 +393,12 @@ function syncChatMessage() {
             .then(messages => {
                 return Promise.all(
                     messages.map(message => {
-                        return fetch('/api/chatbot/message', {
+                        return fetch('/api/smart-ai/chat', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
                             },
-                            body: JSON.stringify(message)
+                            body: JSON.stringify({message: message.content || message.text || message.message || ''})
                         })
                         .then(response => response.json())
                         .then(result => {
