@@ -1,8 +1,13 @@
-# Franchise Portal — Design Proposal (NOT approved, no code yet)
+# Franchise Portal — Design Proposal → APPROVED + BUILT v1 (2026-12-09)
 
-Status: **proposal for owner decision** (recorded 2026-12-09). Nothing in this
-document is built. Current state is evidence-based; options need owner spec
-before any implementation (AGENTS.md Next item 12).
+Status: **owner decisions taken 2026-12-09** ("tum dekh lo" on model/boundary,
+"bono kiya jaye kya" on onboarding): **Option A (scoped partner portal)**,
+**own-team data boundary**, **both onboarding paths** (admin-create +
+public apply→desk approval). v1 implemented same day (migration
+`create_franchise_portal_20261209.php`, Admin FranchiseController, public
+FranchiseApplyController, FranchisePortalController dashboard). The sections
+below keep the pre-build evidence and options for the record; v1 scope and
+limits are listed at the end.
 
 ## Current state (verified 2026-12-09)
 
@@ -61,3 +66,27 @@ sees, limited only by menu permissions — there is no partner boundary.
 - No schema, no guard changes, no menu-permission edits from this doc.
 - `FINANCE_STAFF_ROLES` stays the money-API gate; franchise is not in it
   (verified 2026-12-09: franchise_owner ∉ FINANCE_STAFF_ROLES).
+
+## v1 as built (2026-12-09, probed live)
+
+- Tables: `franchises`, `franchise_applications`; `users.franchise_id`.
+  QA seed: franchise 1 "QA Franchise (Gorakhpur)", owner seat 129225,
+  team seats 129222/129223 linked.
+- Admin desk: `/admin/franchises` (create franchise + owner seat in one
+  step, add-owner for approved applications, activate/deactivate toggle);
+  `/admin/franchise-applications` (approve creates franchise row, reject).
+- Public: `/franchise-apply` → pending application (builder-apply pattern,
+  duplicate phone+firm guard).
+- Portal: `/franchise/dashboard` scoped to own team — counts only in v1
+  (team members, leads assigned to team, plot_bookings via team associates,
+  commission entry count) + recent team leads + team list. Unlinked seats
+  see an honest "not linked yet" state with zeroed cards.
+- Landing wiring: trait redirect map + RoleBasedDashboard + test_login
+  roleLanding all send `franchise_owner` to `/franchise/dashboard`;
+  `AuthSessionTrait` carries `franchise_id` in session.
+- Probes PASS: QA seat via generic/admin/test_login=25 doors; admin-create
+  owner login; public apply → approve chain (test rows cleaned after).
+- v1 limits (follow-ups, owner-gated): no commission amounts on dashboard
+  (counts only), no DB sidebar menu items for franchise pages (URL/link
+  navigation only), team-member linking is admin DB/desk work (no
+  self-join flow), franchise has no money-API access (unchanged).

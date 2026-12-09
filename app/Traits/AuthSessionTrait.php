@@ -39,6 +39,7 @@ trait AuthSessionTrait
             'employee_needs_resolution',
             'farmer_id',
             'builder_account_id', 'builder_developer_id', 'builder_firm_name',
+            'franchise_id',
         ] as $staleKey) {
             unset($_SESSION[$staleKey]);
         }
@@ -155,6 +156,12 @@ trait AuthSessionTrait
             }
         }
 
+        // Franchise owner: carry franchise_id for partner-portal scoping
+        // (dashboard re-resolves from DB as fallback for older sessions).
+        elseif ($role === 'franchise_owner') {
+            $_SESSION['franchise_id'] = !empty($user['franchise_id']) ? (int) $user['franchise_id'] : null;
+        }
+
         // Admin-level roles get admin_id — single source of truth:
         // BaseController::ADMIN_ROLES (panel access list, 2026-12-09 Phase-2
         // consolidation; see docs/ai-team/ROLE_LISTS_AUDIT_20261209.md).
@@ -266,7 +273,7 @@ trait AuthSessionTrait
             'senior_associate'       => '/associate/dashboard',
             'associate_team_lead'    => '/associate/dashboard',
             'senior_agent'           => '/agent/dashboard',
-            'franchise_owner'        => '/admin/dashboard',
+            'franchise_owner'        => '/franchise/dashboard',
             'premium_customer'       => '/user/dashboard',
             'verified_customer'      => '/user/dashboard',
             'guest_customer'         => '/user/dashboard',

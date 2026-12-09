@@ -92,6 +92,12 @@ class RoleBasedDashboardController extends AdminController
             exit;
         }
 
+        // Franchise owners land on their scoped partner portal.
+        if ($role === 'franchise_owner') {
+            header('Location: ' . BASE_URL . '/franchise/dashboard');
+            exit;
+        }
+
         // Telecallers land on their dedicated portal dashboard.
         if (in_array($role, ['telecaller', 'telecalling_executive'])) {
             header('Location: ' . BASE_URL . '/telecaller/dashboard');

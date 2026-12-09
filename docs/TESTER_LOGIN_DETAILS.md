@@ -72,7 +72,7 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Graphic Designer | `graphic.designer@apsdreamhome.com` | `/admin/dashboard` |
 | Data Entry Operator | `data.entry.operator@apsdreamhome.com` | `/admin/dashboard` |
 | Backoffice Staff | `backoffice.staff@apsdreamhome.com` | `/admin/dashboard` |
-| Franchise Owner | `franchise.owner@apsdreamhome.com` | `/admin/dashboard` |
+| Franchise Owner | `franchise.owner@apsdreamhome.com` | `/franchise/dashboard` (scoped partner portal, QA franchise linked) |
 
 ## 2. Sabhi Portals (ek hi login page) — `http://localhost/apsdreamhome/login`
 

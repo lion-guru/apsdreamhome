@@ -1099,6 +1099,16 @@ $router->post('/builder-portal/login', 'Front\\BuilderPortalController@doLogin')
 $router->post('/builder-portal/logout', 'Front\\BuilderPortalController@logout');
 $router->get('/builder-portal/dashboard', 'Front\\BuilderPortalController@dashboard');
 $router->post('/builder-portal/submit-listing', 'Front\\BuilderPortalController@submitListing');
+$router->get('/franchise-apply', 'Front\\FranchiseApplyController@apply');
+$router->post('/franchise-apply/submit', 'Front\\FranchiseApplyController@submit');
+$router->get('/franchise/dashboard', 'Front\\FranchisePortalController@dashboard');
+$router->get('/admin/franchises', 'Admin\\FranchiseController@index');
+$router->post('/admin/franchises', 'Admin\\FranchiseController@store');
+$router->post('/admin/franchises/{id}/toggle', 'Admin\\FranchiseController@toggle');
+$router->post('/admin/franchises/{id}/add-owner', 'Admin\\FranchiseController@addOwner');
+$router->get('/admin/franchise-applications', 'Admin\\FranchiseController@applications');
+$router->post('/admin/franchise-applications/{id}/approve', 'Admin\\FranchiseController@approveApplication');
+$router->post('/admin/franchise-applications/{id}/reject', 'Admin\\FranchiseController@rejectApplication');
 $router->get('/admin/muhurat', 'App\\Http\\Controllers\\Admin\\MuhuratController@index');
 $router->post('/admin/muhurat', 'App\\Http\\Controllers\\Admin\\MuhuratController@store');
 $router->post('/admin/muhurat/{id}/toggle', 'App\\Http\\Controllers\\Admin\\MuhuratController@toggle');
