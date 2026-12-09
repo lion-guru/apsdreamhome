@@ -3573,6 +3573,7 @@ $router->post('/admin/sales/approvals/{id}/reject',               'App\\Http\\Co
 $router->get('/admin/sales/commissions',                          'App\\Http\\Controllers\\Admin\\BookingLifecycleController@commissions');
 $router->get('/admin/sales/refunds',                              'App\\Http\\Controllers\\Admin\\BookingLifecycleController@refunds');
 $router->post('/admin/sales/refunds/{id}/process',              'App\\Http\\Controllers\\Admin\\BookingLifecycleController@processRefund');
+$router->post('/admin/sales/refunds/installment/{id}/paid',    'App\\Http\\Controllers\\Admin\\BookingLifecycleController@refundInstallmentPaid');
 $router->get('/admin/sales/rera',                                 'App\\Http\\Controllers\\Admin\\BookingLifecycleController@reraCompliance');
 $router->post('/admin/sales/rera/store',                          'App\\Http\\Controllers\\Admin\\BookingLifecycleController@reraComplianceStore');
 $router->get('/admin/sales/bookings/{id}/registry-check',       
@@ -3815,6 +3816,8 @@ $router->get('/admin/finance/agreement/{id}',             'App\\Http\\Controller
 $router->get('/admin/finance/demand-letter/{id}',         'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@downloadDemandLetter');
 $router->get('/admin/finance/allotment/{id}',             'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@downloadAllotmentLetter');
 $router->get('/admin/finance/refund-voucher/{id}',        'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@downloadRefundVoucher');
+$router->get('/admin/finance/cancellation-deed',          'App\\Http\\Controllers\\Admin\\MoneyWorkflowController@downloadCancellationDeed');
+$router->get('/user/print-cancellation-deed',             'Front\\CustomerCalcController@printCancellationDeed');
 
 // Associate Commission Advance & Festival Loans
 $router->get('/admin/commission-advances', 'App\\Http\\Controllers\\Admin\\CommissionAdvanceController@index');

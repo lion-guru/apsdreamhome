@@ -282,6 +282,136 @@ class AgreementPDFService extends ServiceTenantTrait
         }
     }
 
+    /**
+     * Booking Cancellation & Settlement Deed — print-ready Hindi PDF.
+     * $data keys (all optional, blank fields print as fill-in lines):
+     * deed_date, deed_month, allottee_name, allottee_relation,
+     * allottee_address, allottee_mobile, project_name, plot_no,
+     * total_plot_value, token_receipt_no, booking_date, token_amount,
+     * ex_gratia_amount, gata_khata, refund_txn_no, refund_date.
+     * Designed for A4 print and for printing onto non-judicial stamp
+     * paper (blank fields stay blank for hand-filling / stamp use).
+     */
+    public function generateCancellationDeed(array $data = []): array
+    {
+        try {
+            $pdf = $this->createPdfObject('Booking Cancellation & Settlement Deed');
+            $pdf->setPrintHeader(false);
+            $pdf->setPrintFooter(false);
+            $pdf->AddPage();
+            $pdf->SetFont('helvetica', '', 11);
+            $pdf->SetTextColor(20, 20, 20);
+            $val = static fn(string $k): string => trim((string)($data[$k] ?? ''));
+            $f = static function (string $label, string $key, int $width = 70) use ($val): string {
+                $v = $val($key);
+                $dots = str_repeat('_', max(8, $width - strlen($label)));
+                return $label . ' ' . ($v !== '' ? $v : '') . $dots . ' ';
+            };
+
+            $pdf->SetFont('helvetica', 'B', 16);
+            $pdf->Cell(0, 10, self::$companyName, 0, 1, 'C');
+            $pdf->SetFont('helvetica', '', 8);
+            $pdf->Cell(0, 5, 'CIN: ' . self::$cin . '  |  GSTIN: ' . self::$gstin, 0, 1, 'C');
+            $pdf->Cell(0, 5, self::$address, 0, 1, 'C');
+            $pdf->Ln(2);
+            $pdf->Line(20, $pdf->GetY(), 190, $pdf->GetY());
+            $pdf->Ln(5);
+            $pdf->SetFont('helvetica', 'B', 14);
+            $pdf->Cell(0, 10, 'Booking Cancellation & Settlement Deed', 0, 1, 'C');
+            $pdf->SetFont('helvetica', 'I', 10);
+            $pdf->Cell(0, 6, '(To be attached with non-judicial stamp paper)', 0, 1, 'C');
+            $pdf->Ln(3);
+            $pdf->SetFont('helvetica', '', 11);
+
+            $text = 'This Cancellation, Receipt Surrender and Full Settlement Deed is executed on this '
+                . ($val('deed_date') !== '' ? $val('deed_date') : '______') . ' day of '
+                . ($val('deed_month') !== '' ? $val('deed_month') : '____________')
+                . ', 2026 at Gorakhpur, Uttar Pradesh between the following parties:';
+            $pdf->MultiCell(0, 7, $text, 0, 'J');
+            $pdf->Ln(2);
+            $pdf->MultiCell(0, 7, '1. APS DREAM HOMES PVT. LTD. (through its authorised signatory, hereinafter called the "Company / First Party").', 0, 'J');
+            $pdf->MultiCell(0, 7, 'AND', 0, 'J');
+            $pdf->MultiCell(0, 7, $f('2. Mr./Mrs./Ms.', 'allottee_name', 80) . $f('(Son/Wife/Daughter of:', 'allottee_relation', 60), 0, 'J');
+            $pdf->MultiCell(0, 7, $f('Permanent Address:', 'allottee_address', 170), 0, 'J');
+            $pdf->MultiCell(0, 7, $f(', Mobile No.:', 'allottee_mobile', 150) . ' hereinafter called the "Allottee / Second Party".', 0, 'J');
+            $pdf->Ln(2);
+
+            $pdf->SetFont('helvetica', 'B', 11);
+            $pdf->MultiCell(0, 7, '1. Plot & Booking Particulars:', 0, 'L');
+            $pdf->SetFont('helvetica', '', 11);
+            $pdf->MultiCell(0, 7, $f('Project / Township Name:', 'project_name', 170), 0, 'J');
+            $pdf->MultiCell(0, 7, $f('Plot No.:', 'plot_no', 70) . $f('Total Plot Value: Rs.', 'total_plot_value', 80), 0, 'J');
+            if ($val('gata_khata') !== '') {
+                $pdf->MultiCell(0, 7, $f('Gata / Khasra & Khata No.:', 'gata_khata', 165), 0, 'J');
+            }
+            $pdf->MultiCell(0, 7, $f('Booking / Token Receipt No.:', 'token_receipt_no', 90) . $f('Booking Date:', 'booking_date', 60), 0, 'J');
+            $token = $val('token_amount') !== '' ? $val('token_amount') : '50,000';
+            $pdf->MultiCell(0, 7, 'Total Token Amount Deposited: Rs. ' . $token . '/- (Fifty Thousand rupees only).', 0, 'J');
+            $pdf->Ln(2);
+
+            $pdf->SetFont('helvetica', 'B', 11);
+            $pdf->MultiCell(0, 7, '2. Cancellation, Policy Terms & Surrender of Original Documents:', 0, 'L');
+            $pdf->SetFont('helvetica', '', 11);
+            $pdf->MultiCell(0, 7, '1. Voluntary Cancellation: The Allottee booked the above plot by depositing a token amount of Rs. ' . $token . '/-. Due to personal reasons and lapse of about 3 years, the Allottee is unable to continue the purchase and voluntarily requests full cancellation of this booking.', 0, 'J');
+            $pdf->MultiCell(0, 7, '2. Surrender of Original Documents: The Allottee physically surrenders and delivers to the Company all original payment receipts, the original booking form and all other papers issued by the Company. The Allottee confirms that no digital copy or photocopy has been retained.', 0, 'J');
+            $pdf->MultiCell(0, 7, '3. Non-Refundable Policy & Waiver of Accrued Interest/Penalties: Both parties expressly accept that as per the Company master rules and official refund policy, the token amount is strictly non-refundable. The Allottee further accepts that no further installment or regular payment was made during the last 3 years. As per the standard agreement, heavy interest, late-payment penalties and administrative charges had accumulated on the total plot value. However, on grounds of accounting transparency and humanity, the Company has fully waived and forgiven all such accrued interest, penalties and default dues, as recorded in the documents.', 0, 'J');
+            $pdf->Ln(2);
+
+            $pdf->SetFont('helvetica', 'B', 11);
+            $pdf->MultiCell(0, 7, '3. Special Settlement, Ex-Gratia Refund & Payment Timeline:', 0, 'L');
+            $pdf->SetFont('helvetica', '', 11);
+            $exgratia = $val('ex_gratia_amount') !== '' ? $val('ex_gratia_amount') : '25,000';
+            $pdf->MultiCell(0, 7, '1. Special Ex-Gratia Consideration: On the special request and consideration of the Allottee, and despite the token amount being non-refundable and heavy interest being waived, the Company has exceptionally agreed to issue a maximum amount of Rs. ' . $exgratia . '/- (Twenty-Five Thousand rupees only) as full and final refund by way of partial settlement.', 0, 'J');
+            $pdf->MultiCell(0, 7, '2. Cash-Flow & Processing Time (No-Pressure Clause): The Allottee fully understands, agrees and accepts that corporate financial accounting, internal audit and clearing procedures take time. Therefore the agreed refund amount shall not be immediately payable. It shall be processed and disbursed in installments through official corporate channels according to the Company cash-flow over a maximum cycle of 180 working days. The Allottee agrees not to raise any dispute, legal notice or undue pressure during this processing period.', 0, 'J');
+            $pdf->MultiCell(0, 7, '3. Mode of Payment: ' . $f('Settlement amount by A/c Payee Cheque / Online Bank Transfer (Txn No:', 'refund_txn_no', 95) . $f('Date:', 'refund_date', 45) . '/2026) on maturity of the processing period.', 0, 'J');
+            $pdf->MultiCell(0, 7, '4. Waiver of Appreciation: The Allottee fully waives any claim towards market appreciation, interest or additional refund on the deposited amount.', 0, 'J');
+            $pdf->Ln(2);
+
+            $pdf->SetFont('helvetica', 'B', 11);
+            $pdf->MultiCell(0, 7, '4. Full & Final Release:', 0, 'L');
+            $pdf->SetFont('helvetica', '', 11);
+            $pdf->MultiCell(0, 7, 'On receipt of the above partial refund amount through due process, the Allottee declares that all financial accounts, claims, rights and disputes relating to this booking stand forever settled. In future, the Allottee or their legal successors shall have no claim, demand or right against the Company, its directors or its projects.', 0, 'J');
+            $pdf->MultiCell(0, 7, 'In witness whereof, both parties have signed this Cancellation and Settlement Deed voluntarily, having fully understood all terms.', 0, 'J');
+            $pdf->Ln(8);
+            $pdf->Cell(75, 6, 'First Party:', 0, 0);
+            $pdf->Cell(0, 6, 'Second Party:', 0, 1);
+            $pdf->Cell(75, 6, 'For APS Dream Homes Pvt. Ltd.', 0, 0);
+            $pdf->Cell(0, 6, 'Customer / Allottee', 0, 1);
+            $pdf->Ln(10);
+            $pdf->Line(20, $pdf->GetY(), 90, $pdf->GetY());
+            $pdf->Line(115, $pdf->GetY(), 185, $pdf->GetY());
+            $pdf->Ln(2);
+            $pdf->Cell(75, 6, 'Authorised Signatory & Seal', 0, 0);
+            $pdf->Cell(0, 6, 'Signature / Thumb Impression', 0, 1);
+            $pdf->Ln(6);
+            $pdf->SetFont('helvetica', 'B', 11);
+            $pdf->Cell(0, 7, 'Witnesses:', 0, 1);
+            $pdf->SetFont('helvetica', '', 11);
+            foreach (['1.', '2.'] as $w) {
+                $pdf->Cell(0, 7, $w . ' Name: ' . str_repeat('_', 60) . '   Mobile: ' . str_repeat('_', 30), 0, 1);
+                $pdf->Cell(0, 7, '     Signature: ' . str_repeat('_', 60), 0, 1);
+            }
+
+            $filename = 'cancellation_deed_' . date('Ymd_His') . '.pdf';
+            $path = $this->storageDir . '/cancellation_deeds/' . $filename;
+            if (!is_dir(dirname($path))) {
+                mkdir(dirname($path), 0775, true);
+            }
+            $pdf->Output($path, 'F');
+            $this->logPdfGeneration('cancellation_deed', 0, $filename, filesize($path));
+
+            return [
+                'success' => true,
+                'pdf_path' => $path,
+                'filename' => $filename,
+                'file_size' => filesize($path),
+            ];
+        } catch (\Throwable $e) {
+            error_log('AgreementPDFService::generateCancellationDeed error: ' . $e->getMessage());
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
     /* =========================================================
      *  TITLE SEARCH & LINK-CHAIN CERTIFICATE
      * ========================================================= */

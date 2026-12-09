@@ -971,6 +971,222 @@ class BookingLifecycleService
      * ================================================================== */
 
     /**
+     * Deed-mapped cancellation charge (Tripartite Master Deed Sec 2.9,
+     * owner legal docs received 2026-12-09). Pure calculation, no writes:
+     * charge = cancellation slab % of TOTAL CONSIDERATION (plot value),
+     * refund = paidSoFar - charge (floor 0). Slabs by booking age:
+     * <=1yr 25%, 1-3yr 10%, 3-5yr 5%, >5yr 0% (documents only).
+     * The token itself is non-refundable, so when only the token was paid
+     * the charge meets/exceeds paid and refund is 0 unless an explicit
+     * ex-gratia override is passed (settlement deed case).
+     */
+    public function deedCancellationCharge(array $booking, float $paidSoFar, ?float $exGratiaRefund = null): array
+    {
+        $plotValue = (float)($booking['total_plot_value'] ?? $booking['agreement_value'] ?? 0);
+        $bookingDateStr = (string)($booking['booking_date'] ?? $booking['created_at'] ?? '');
+        $bookingTs = $bookingDateStr !== '' ? strtotime($bookingDateStr) : false;
+        $days = $bookingTs ? (int)floor((time() - $bookingTs) / 86400) : 0;
+        if ($days <= 365) {
+            $pct = 25.0;
+        } elseif ($days <= 1095) {
+            $pct = 10.0;
+        } elseif ($days <= 1825) {
+            $pct = 5.0;
+        } else {
+            $pct = 0.0;
+        }
+        $charge = round($plotValue * $pct / 100, 2);
+        $refund = max(0.0, round($paidSoFar - $charge, 2));
+        $exGratia = null;
+        if ($exGratiaRefund !== null) {
+            $exGratia = round(max(0.0, min($exGratiaRefund, $paidSoFar)), 2);
+            $charge = round($paidSoFar - $exGratia, 2);
+            $refund = $exGratia;
+        }
+        return [
+            'charge' => $charge,
+            'refund' => $refund,
+            'pct' => $pct,
+            'days_elapsed' => $days,
+            'plot_value' => $plotValue,
+            'paid_so_far' => $paidSoFar,
+            'ex_gratia' => $exGratia,
+        ];
+    }
+
+    /**
+     * Staggered refund schedule (deed Sec 2.9/3.2: disbursed in installments
+     * over a maximum 180-working-day cycle per company cash-flow).
+     * Pure split calculation, no writes: 6 monthly installments, remainder
+     * absorbed by the LAST installment so the total stays paisa-exact.
+     *
+     * @return array<int,array{no:int,due_date:string,amount:float}>
+     */
+    public function refundInstallmentPlan(float $refundAmount, string $startDate = 'today', int $count = 6): array
+    {
+        $refundAmount = round(max(0.0, $refundAmount), 2);
+        $count = max(1, min(12, $count));
+        if ($refundAmount <= 0) {
+            return [];
+        }
+        $base = floor(($refundAmount / $count) * 100) / 100;
+        $last = round($refundAmount - ($base * ($count - 1)), 2);
+        $plan = [];
+        for ($i = 1; $i <= $count; $i++) {
+            $plan[] = [
+                'no' => $i,
+                'due_date' => date('Y-m-d', strtotime($startDate . ' +' . $i . ' months')),
+                'amount' => ($i === $count) ? $last : $base,
+            ];
+        }
+        return $plan;
+    }
+
+    /**
+     * Insert the staggered schedule rows for a refund (inside caller's tx).
+     * No-op when refund is 0 or rows already exist (safe to call twice).
+     * Returns number of rows created.
+     */
+    public function createRefundSchedule(int $refundId, int $bookingId, float $refundAmount): int
+    {
+        $plan = $this->refundInstallmentPlan($refundAmount);
+        if ($plan === []) {
+            return 0;
+        }
+        $tid = $this->tid() ?? 1;
+        $chk = $this->db->prepare("SELECT COUNT(*) FROM booking_refund_schedules WHERE refund_id = ? AND tenant_id = ?");
+        $chk->execute([$refundId, $tid]);
+        if ((int)$chk->fetchColumn() > 0) {
+            return 0;
+        }
+        $stmt = $this->db->prepare(
+            "INSERT INTO booking_refund_schedules
+                (tenant_id, refund_id, booking_id, installment_no, due_date, amount, status)
+             VALUES (?, ?, ?, ?, ?, ?, 'pending')"
+        );
+        $created = 0;
+        foreach ($plan as $row) {
+            $stmt->execute([$tid, $refundId, $bookingId, $row['no'], $row['due_date'], $row['amount']]);
+            $created++;
+        }
+        return $created;
+    }
+
+    /**
+     * Record one refund installment as paid (admin desk). Recording only —
+     * the bank transfer is executed by accounts; this marks the schedule row
+     * and flips the parent refund to 'processed' only when every due
+     * installment is paid. Tenant-scoped, single-row CAS on status.
+     *
+     * @return array{success:bool,error?:string,remaining?:float}
+     */
+    public function recordRefundInstallmentPaid(int $scheduleId, float $paidAmount, string $method, string $txnRef, string $paidDate): array
+    {
+        try {
+            $tidSql = $this->tid() ? ' AND tenant_id = ?' : '';
+            $tidParams = $this->tid() ? [$this->tid()] : [];
+            $this->db->beginTransaction();
+            $stmt = $this->db->prepare(
+                "SELECT * FROM booking_refund_schedules WHERE id = ?{$tidSql} FOR UPDATE"
+            );
+            $stmt->execute(array_merge([$scheduleId], $tidParams));
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!is_array($row)) {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Refund installment not found'];
+            }
+            if ((string)$row['status'] === 'paid') {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Ye kisti pehle hi paid mark hai'];
+            }
+            $paid = round(max(0.0, $paidAmount), 2);
+            if ($paid <= 0) {
+                $paid = (float)$row['amount'];
+            }
+            $upd = $this->db->prepare(
+                "UPDATE booking_refund_schedules
+                 SET status = 'paid', paid_amount = ?, paid_date = ?, payment_method = ?, transaction_ref = ?
+                 WHERE id = ? AND status = 'pending'" . ($this->tid() ? ' AND tenant_id = ?' : '')
+            );
+            $params = [$paid, $paidDate !== '' ? $paidDate : date('Y-m-d'), $method !== '' ? $method : null, $txnRef !== '' ? $txnRef : null, $scheduleId];
+            if ($this->tid()) {
+                $params[] = $this->tid();
+            }
+            $upd->execute($params);
+            if ($upd->rowCount() === 0) {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Kisti update nahi hui (status badal gaya hoga)'];
+            }
+
+            $refundId = (int)$row['refund_id'];
+            $sumStmt = $this->db->prepare(
+                "SELECT COALESCE(SUM(amount),0) AS total, COALESCE(SUM(CASE WHEN status='paid' THEN paid_amount ELSE 0 END),0) AS paid
+                 FROM booking_refund_schedules WHERE refund_id = ?" . ($this->tid() ? ' AND tenant_id = ?' : '')
+            );
+            $sumStmt->execute($this->tid() ? [$refundId, $this->tid()] : [$refundId]);
+            $sums = $sumStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
+            $remaining = round((float)($sums['total'] ?? 0) - (float)($sums['paid'] ?? 0), 2);
+            if ($remaining <= 0.005) {
+                $finStmt = $this->db->prepare(
+                    "UPDATE booking_refunds SET status = 'processed', refund_date = ?
+                     WHERE id = ? AND status = 'pending'" . ($this->tid() ? ' AND tenant_id = ?' : '')
+                );
+                $finStmt->execute($this->tid() ? [$paidDate !== '' ? $paidDate : date('Y-m-d'), $refundId, $this->tid()] : [$paidDate !== '' ? $paidDate : date('Y-m-d'), $refundId]);
+            }
+            // Customer notification (post-commit, best-effort): a failure
+            // here never undoes the recorded installment.
+            $info = [
+                'installment_no' => (int)$row['installment_no'],
+                'amount' => (float)$row['amount'],
+                'remaining' => $remaining,
+                'paid_count' => (int)($sums['paid_n'] ?? 0),
+                'total_count' => (int)($sums['total_n'] ?? 0),
+                'transaction_ref' => $txnRef,
+            ];
+            if ($info['total_count'] <= 0) {
+                $cntStmt = $this->db->prepare(
+                    "SELECT COUNT(*) AS total_n, SUM(CASE WHEN status='paid' THEN 1 ELSE 0 END) AS paid_n
+                     FROM booking_refund_schedules WHERE refund_id = ?"
+                );
+                $cntStmt->execute([$refundId]);
+                $cnt = $cntStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
+                $info['total_count'] = (int)($cnt['total_n'] ?? 0);
+                $info['paid_count'] = (int)($cnt['paid_n'] ?? 0);
+            }
+            $notifyResult = ['email' => false, 'sms' => false];
+            try {
+                $bStmt = $this->db->prepare("SELECT * FROM plot_bookings WHERE id = ?");
+                $bStmt->execute([(int)$row['booking_id']]);
+                $bookingRow = $bStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
+                $customerId = (int)($bookingRow['customer_id'] ?? 0);
+                if ($customerId > 0) {
+                    $uStmt = $this->db->prepare("SELECT id, name, email, phone FROM users WHERE id = ?");
+                    $uStmt->execute([$customerId]);
+                    $userRow = $uStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
+                    if ($userRow !== []) {
+                        $rStmt2 = $this->db->prepare("SELECT * FROM booking_refunds WHERE id = ?");
+                        $rStmt2->execute([$refundId]);
+                        $refundRow = $rStmt2->fetch(\PDO::FETCH_ASSOC) ?: [];
+                        $notifSvc = new \App\Services\BookingNotificationService();
+                        $notifyResult = $notifSvc->sendRefundInstallmentPaid($bookingRow, $userRow, $refundRow, $info);
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('[BookingLifecycleService::recordRefundInstallmentPaid] notify: ' . $e->getMessage());
+            }
+
+            $this->db->commit();
+            return ['success' => true, 'remaining' => $remaining, 'notified' => $notifyResult];
+        } catch (\Throwable $e) {
+            if ($this->db && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            error_log('[BookingLifecycleService::recordRefundInstallmentPaid] ' . $e->getMessage());
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
      * Mark booking as cancelled and create a booking_refunds record.
      *
      * @return array ['success'=>true, 'refund_id'=>N, 'status'=>...]
@@ -987,25 +1203,14 @@ class BookingLifecycleService
                 return ['success' => false, 'error' => 'Booking is already ' . $booking['status']];
             }
 
+            $paidSoFar = $this->totalPaid($bookingId);
             if ($cancellationCharge <= 0) {
-                // Auto-calculate based on RERA rules
-                $bookingDate = new \DateTime($booking['booking_date'] ?? $booking['created_at'] ?? 'now');
-                $now = new \DateTime();
-                $interval = $bookingDate->diff($now);
-                $daysElapsed = $interval->days;
-
-                if ($booking['status'] === 'token_paid') {
-                    if ($daysElapsed <= 15) {
-                        $cancellationCharge = (float)$booking['booking_amount'] * 0.10;
-                    } else {
-                        $cancellationCharge = (float)$booking['booking_amount'];
-                    }
-                } else {
-                    $cancellationCharge = (float)$booking['total_plot_value'] * 0.10;
-                }
+                // Deed-mapped default (Sec 2.9 slabs on total consideration).
+                // Manual charge from the cancel form still wins when provided.
+                $deedCalc = $this->deedCancellationCharge($booking, $paidSoFar);
+                $cancellationCharge = (float)$deedCalc['charge'];
             }
 
-            $paidSoFar = $this->totalPaid($bookingId);
             $refundAmt = max(0.0, $paidSoFar - $cancellationCharge);
 
             $this->db->beginTransaction();
@@ -1026,6 +1231,9 @@ class BookingLifecycleService
             );
             $ins->execute($refundParams);
             $refundId = (int)$this->db->lastInsertId();
+
+            // Deed Sec 2.9: staggered disbursement over max 180 working days.
+            $this->createRefundSchedule($refundId, $bookingId, $refundAmt);
 
             // Claw back all commissions associated with this booking
             $this->clawbackBookingCommissions($bookingId);
@@ -1078,10 +1286,14 @@ class BookingLifecycleService
                 error_log("[BookingLifecycleService] cancelBooking notification failed: " . $e->getMessage());
             }
 
+            $schedStmt = $this->db->prepare("SELECT COUNT(*) FROM booking_refund_schedules WHERE refund_id = ?");
+            $schedStmt->execute([$refundId]);
+
             return [
                 'success'    => true,
                 'refund_id'  => $refundId,
                 'refund_amount' => $refundAmt,
+                'refund_installments' => (int)$schedStmt->fetchColumn(),
                 'status'     => 'cancelled',
             ];
         } catch (\Throwable $e) {

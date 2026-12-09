@@ -4,7 +4,7 @@
   "tehsil": null,
   "village": null,
   "fasli": null,
-  "gata": null,
+  "gata": "input[placeholder*=\"गाटा संख्या द्वारा खोजें\"]",
   "captcha": null,
   "searchButton": null,
   "resultTable": null

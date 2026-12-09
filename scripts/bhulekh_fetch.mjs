@@ -335,24 +335,72 @@ try {
     await page.waitForTimeout(600);
   }
 
-  // Gata number input
+  // Gata number input. Live form (2026-12-08): input has NO name/id (identified by
+  // placeholder "खसरा/गाटा संख्या द्वारा खोजें...") and is readonly+disabled BY DESIGN —
+  // digits must be entered via the on-screen keypad (div.tab keys 0-9/clear) in the
+  // same tab panel. Direct fill() times out on the disabled input (job 4 evidence).
   let gataFilled = false;
+  const gataNumberStr = String(cfg.gata_number ?? '');
+  let gataEl = null;
   const gataCandidates = selectors.gata ? [selectors.gata] : [];
   gataCandidates.push(
     "input[name*='gata' i]", "input[id*='gata' i]", "input[name*='khasra' i]", "input[id*='khasra' i]",
     "input[name*='plot' i]", "input[id*='plot' i]",
+    "input[placeholder*='गाटा संख्या']", "input[placeholder*='खसरा']",
   );
   for (const sel of gataCandidates) {
     const el = await page.$(sel);
-    if (el && await el.isVisible()) { await el.fill(String(cfg.gata_number ?? '')); gataFilled = true; break; }
+    if (el && await el.isVisible()) { gataEl = el; break; }
   }
-  if (!gataFilled) {
+  if (!gataEl) {
     const inputs = await page.$$('input[type="text"], input:not([type])');
     for (const el of inputs) {
-      const meta = await el.evaluate((n) => ((n.closest('div')?.innerText?.split('\n')[0] || '') + ' ' + (n.getAttribute('aria-label') || '') + ' ' + n.name + ' ' + n.id).toLowerCase());
-      if (/(gata|khasra|plot|खसरा|गाटा)/.test(meta) && await el.isVisible()) {
-        await el.fill(String(cfg.gata_number ?? '')); gataFilled = true; break;
+      const meta = await el.evaluate((n) => ((n.closest('div')?.innerText?.split('\n')[0] || '') + ' ' + (n.getAttribute('aria-label') || '') + ' ' + (n.getAttribute('placeholder') || '') + ' ' + n.name + ' ' + n.id).toLowerCase());
+      if (/(gata|khasra|plot|खसरा|गाटा)/.test(meta) && await el.isVisible()) { gataEl = el; break; }
+    }
+  }
+  if (gataEl) {
+    const locked = await gataEl.evaluate((n) => !!(n.readOnly || n.disabled)).catch(() => false);
+    if (locked) {
+      // Keypad clicks register, but Angular updates the input model async —
+      // verify the value AFTER a settle wait (probe 2026-12-08: value reads
+      // "508" only ~1s after clicks; immediate check falsely fails, job 5).
+      const clickDigits = async () => page.evaluate((digits) => {
+        const input = [...document.querySelectorAll('input')].find((el) => (el.getAttribute('placeholder') || '').includes('गाटा संख्या'));
+        if (!input) return false;
+        let scope = input;
+        for (let i = 0; i < 8 && scope; i++) {
+          scope = scope.parentElement;
+          if (scope && [...scope.querySelectorAll('.tab')].some((t) => (t.innerText || '').trim() === 'clear')) break;
+        }
+        if (!scope) scope = document;
+        const clickTab = (label) => {
+          const t = [...scope.querySelectorAll('.tab')].find((x) => (x.innerText || '').trim() === label);
+          if (!t) return false;
+          t.click();
+          return true;
+        };
+        clickTab('clear');
+        for (const d of digits) { if (!clickTab(d)) return false; }
+        return true;
+      }, gataNumberStr.split('')).catch(() => false);
+      const readGataValue = async () => page.evaluate(() => {
+        const input = [...document.querySelectorAll('input')].find((el) => (el.getAttribute('placeholder') || '').includes('गाटा संख्या'));
+        return input ? (input.value || '') : '';
+      }).catch(() => '');
+      await clickDigits();
+      await page.waitForTimeout(1500);
+      let gataVal = await readGataValue();
+      if (gataVal !== gataNumberStr) {
+        log(`[bhulekh] gata keypad retry (value was "${gataVal}")`);
+        await clickDigits();
+        await page.waitForTimeout(1500);
+        gataVal = await readGataValue();
       }
+      gataFilled = (gataVal === gataNumberStr);
+      log(`[bhulekh] gata keypad entry: ${gataFilled} (value "${gataVal}")`);
+    } else {
+      try { await gataEl.fill(gataNumberStr, { timeout: 8000 }); gataFilled = true; } catch { gataFilled = false; }
     }
   }
   log(`[bhulekh] district=${dist} tehsil=${teh} village=${vil} gataFilled=${gataFilled}`);
@@ -377,13 +425,60 @@ try {
 
   // Search button (click BEFORE captcha wait too — many portals show captcha next to it;
   // operator fills captcha then clicks. We click if no captcha field is visible.)
-  const captchaSel = selectors.captcha || "input[name*='captcha' i], input[id*='captcha' i], input[placeholder*='captcha' i]";
+  const captchaSel = selectors.captcha || "input[name*='captcha' i], input[id*='captcha' i], input[placeholder*='captcha' i], input[placeholder*='कैप्चा']";
   const hasCaptcha = async () => {
     const el = await page.$(captchaSel);
     return !!(el && await el.isVisible());
   };
   const clickSearch = async () => {
     if (selectors.searchButton) { const b = await page.$(selectors.searchButton); if (b) { await b.click(); return true; } }
+    // Gata tab needs BOTH steps in order (job 6/7 evidence):
+    //  1) "खोजें" validates the gata -> unique-code line
+    //     ("508 : 1854120508000012 : (0.251000 हे०)") — job 6 stopped here.
+    //  2) "उद्धरण देखें" (view extract) then opens the khatauni — job 7 clicked
+    //     only this, with no validation line, and the portal did nothing.
+    // Scope both clicks to the gata panel (same walk-up as the keypad entry).
+    const clickPanelButton = async (label) => page.evaluate((lbl) => {
+      const input = [...document.querySelectorAll('input')].find((el) => (el.getAttribute('placeholder') || '').includes('गाटा संख्या'));
+      if (!input) return false;
+      let scope = input;
+      for (let i = 0; i < 8 && scope; i++) {
+        scope = scope.parentElement;
+        if (scope && [...scope.querySelectorAll('button')].some((b) => (b.innerText || '').includes(lbl))) break;
+      }
+      if (!scope) return false;
+      const btn = [...scope.querySelectorAll('button')].find((b) => (b.innerText || '').includes(lbl));
+      if (!btn) return false;
+      btn.click();
+      return true;
+    }, label).catch(() => false);
+    const khojClicked = await clickPanelButton('खोजें');
+    if (khojClicked) {
+      log('[bhulekh] gata tab "खोजें" clicked (validate)');
+      await page.waitForTimeout(3000);
+      // Step 1b (proven live in in-app browser 2026-12-08): the validated line
+      // ("508 : 1854120508000012 : (0.251000 हे०)") carries a RADIO. "उद्धरण देखें"
+      // stays DISABLED until that radio is selected — clicking the disabled
+      // button did nothing (jobs 7-8 portal_error evidence).
+      const radioClicked = await page.evaluate(() => {
+        const input = [...document.querySelectorAll('input')].find((el) => (el.getAttribute('placeholder') || '').includes('गाटा संख्या'));
+        if (!input) return false;
+        let scope = input;
+        for (let i = 0; i < 8 && scope; i++) {
+          scope = scope.parentElement;
+          if (scope && [...scope.querySelectorAll('.tab')].some((t) => (t.innerText || '').trim() === 'clear')) break;
+        }
+        if (!scope) return false;
+        const radio = scope.querySelector('input[type="radio"]');
+        if (!radio) return false;
+        radio.click();
+        return radio.checked === true;
+      }).catch(() => false);
+      log(`[bhulekh] gata radio select: ${radioClicked}`);
+      await page.waitForTimeout(1500);
+      const uddharanClicked = await clickPanelButton('उद्धरण');
+      if (uddharanClicked) { log('[bhulekh] gata tab "उद्धरण देखें" clicked (extract)'); return true; }
+    }
     const btns = await page.$$('button, input[type="submit"], a.btn');
     for (const b of btns) {
       const t = (await b.innerText().catch(() => '') || await b.getAttribute('value').catch(() => '') || '');
@@ -403,7 +498,10 @@ try {
   let captchaLogged = false;
   while (Date.now() < deadline) {
     const bodyText = await page.evaluate(() => document.body?.innerText || '').catch(() => '');
-    if (gataNeedle && bodyText.includes(gataNeedle) && /(खाता|khata)/i.test(bodyText)) { resultFound = true; break; }
+    // Real khatauni-page markers only. Tab labels + the keypad echo line
+    // ("508 : 1854120508000012 : (0.251000 हे०)") must NOT count as a result —
+    // that false positive made job 6 "succeed" on an empty khata tab.
+    if (/(खातेदार का विवरण|भूमि का विवरण)/.test(bodyText)) { resultFound = true; break; }
     if (await hasCaptcha()) {
       sawCaptcha = true;
       if (!captchaLogged) {
@@ -486,6 +584,16 @@ try {
   const lm = bodyText.match(/(?:लगान|lagan)\s*[:\-]?\s*([\d.]+)/i);
   if (lm) lagan = lm[1];
 
+  const noRecordRow = owners.length === 1 && /कोई रिकॉर्ड उपलब्ध नहीं/.test(owners[0].name || '');
+  if (noRecordRow) {
+    emit({
+      ok: false, error: 'no_record',
+      message: `Portal ne Gata ${cfg.gata_number} ke liye "कोई रिकॉर्ड उपलब्ध नहीं है" dikhaya — khatauni nahi khuli (fasli/uddharan step check karo, ya manual upload karo). HTML: ${htmlPath}`,
+      evidence_path: htmlPath.replace(/\\/g, '/'),
+    });
+    await browser.close();
+    process.exit(1);
+  }
   if (owners.length === 0 && !khataNumber && totalAcres === null) {
     emit({
       ok: false, error: 'no_rows',
