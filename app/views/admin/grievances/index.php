@@ -141,7 +141,7 @@ $filters = $filters ?? [];
             </div>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover mb-0" id="grievancesTable">
+                <table class="table table-hover mb-0 aps-mcards" id="grievancesTable">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">#</th>
@@ -176,25 +176,25 @@ $filters = $filters ?? [];
                             $isSlaBreached = $g['sla_breached'] ?? false;
                         ?>
                         <tr class="grv-card grv-<?= $g['status'] ?>">
-                            <td class="fw-semibold"><?= $g['grievance_number'] ?></td>
-                            <td>
+                            <td class="fw-semibold" data-label="Grievance No"><?= $g['grievance_number'] ?></td>
+                            <td data-label="Employee">
                                 <div class="fw-semibold"><?= htmlspecialchars($g['employee_name'] ?? 'Unknown') ?></div>
                                 <small class="text-muted"><?= htmlspecialchars($g['employee_code'] ?? '') ?> • <?= htmlspecialchars($g['department'] ?? 'N/A') ?></small>
                             </td>
-                            <td>
+                            <td data-label="Category">
                                 <span class="badge bg-secondary"><?= ucfirst($g['category'] ?? '') ?></span>
                                 <?php if (!empty($g['sub_category'])): ?>
                                     <div class="small text-muted"><?= htmlspecialchars($g['sub_category']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Subject">
                                 <div class="fw-semibold text-truncate" style="max-width: 250px;"><?= htmlspecialchars($g['subject']) ?></div>
                                 <small class="text-muted"><?= substr($g['description'] ?? '', 0, 80) ?><?= strlen($g['description'] ?? '') > 80 ? '...' : '' ?></small>
                             </td>
-                            <td>
+                            <td data-label="Priority">
                                 <span class="badge bg-<?= $priorityClass ?>"><?= ucfirst($g['priority']) ?></span>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $statusClass ?>">
                                     <?= ucfirst(str_replace('_', ' ', $g['status'])) ?>
                                 </span>
@@ -202,15 +202,15 @@ $filters = $filters ?? [];
                                     <i class="fas fa-exclamation-triangle text-danger ms-1" title="SLA Breached"></i>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Assignee">
                                 <?php if (!empty($g['assignee_name'])): ?>
                                     <small class="text-muted"><?= htmlspecialchars($g['assignee_name']) ?></small>
                                 <?php else: ?>
                                     <span class="badge bg-secondary">Unassigned</span>
                                 <?php endif; ?>
                             </td>
-                            <td><?= date('d M Y', strtotime($g['created_at'])) ?></td>
-                            <td>
+                            <td data-label="Created"><?= date('d M Y', strtotime($g['created_at'])) ?></td>
+                            <td data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/grievances/<?= $g['id'] ?>" class="btn btn-outline-primary btn-sm" title="View">
                                         <i class="fas fa-eye"></i>

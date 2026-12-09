@@ -122,7 +122,7 @@
         <div class="card-body aps-cp-card-body">
             <?php if (!empty($documents)): ?>
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Title</th>
@@ -138,14 +138,14 @@
                         <tbody>
                             <?php foreach ($documents as $doc): ?>
                                 <tr>
-                                    <td><a href="<?= BASE_URL ?>/admin/documents/show/<?= (int)$doc['id'] ?>"><?= htmlspecialchars($doc['title'] ?? 'Untitled') ?></a></td>
-                                    <td><span class="badge bg-info"><?= htmlspecialchars(ucfirst($doc['type'] ?? 'other')) ?></span></td>
-                                    <td><?= htmlspecialchars(basename($doc['file_path'] ?? '')) ?></td>
-                                    <td><?= isset($doc['file_size']) ? number_format($doc['file_size'] / 1024, 1) . ' KB' : '-' ?></td>
-                                    <td><?= htmlspecialchars($doc['uploaded_by_name'] ?? '-') ?></td>
-                                    <td><span class="badge bg-<?= ($doc['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?>"><?= htmlspecialchars($doc['status'] ?? 'active') ?></span></td>
-                                    <td><?= htmlspecialchars($doc['created_at'] ?? '-') ?></td>
-                                    <td>
+                                    <td data-label="Title"><a href="<?= BASE_URL ?>/admin/documents/show/<?= (int)$doc['id'] ?>"><?= htmlspecialchars($doc['title'] ?? 'Untitled') ?></a></td>
+                                    <td data-label="Type"><span class="badge bg-info"><?= htmlspecialchars(ucfirst($doc['type'] ?? 'other')) ?></span></td>
+                                    <td data-label="File"><?= htmlspecialchars(basename($doc['file_path'] ?? '')) ?></td>
+                                    <td data-label="Size"><?= isset($doc['file_size']) ? number_format($doc['file_size'] / 1024, 1) . ' KB' : '-' ?></td>
+                                    <td data-label="Uploaded By"><?= htmlspecialchars($doc['uploaded_by_name'] ?? '-') ?></td>
+                                    <td data-label="Status"><span class="badge bg-<?= ($doc['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?>"><?= htmlspecialchars($doc['status'] ?? 'active') ?></span></td>
+                                    <td data-label="Date"><?= htmlspecialchars($doc['created_at'] ?? '-') ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/documents/show/<?= (int)$doc['id'] ?>" class="btn btn-sm btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                         <a href="<?= BASE_URL ?>/admin/documents/download/<?= (int)$doc['id'] ?>" class="btn btn-sm btn-outline-success" title="Download"><i class="fas fa-download"></i></a>
                                         <form method="POST" action="<?= BASE_URL ?>/admin/documents/delete/<?= (int)$doc['id'] ?>" data-aps-confirm="Delete this document?">

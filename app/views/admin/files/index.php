@@ -137,7 +137,7 @@
         </div>
         <div class="card-body aps-cp-card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover">
+                <table class="table table-bordered table-hover aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">File</th>
@@ -160,7 +160,7 @@
                         <?php else: ?>
                         <?php foreach ($files['files'] ?? [] as $file): ?>
                         <tr>
-                            <td>
+                            <td data-label="File">
                                 <i class="fas fa-file-<?= $file['file_type'] === 'image' ? 'image text-success' : ($file['file_type'] === 'document' ? 'text text-primary' : 'alt text-secondary') ?> mr-2"></i>
                                 <strong><?= htmlspecialchars($file['original_name'] ?? '') ?></strong>
                                 <?php if ($file['is_versioned']): ?>
@@ -169,15 +169,15 @@
                                 <br>
                                 <small class="text-muted"><?= substr($file['uuid'], 0, 8) ?>...</small>
                             </td>
-                            <td>
+                            <td data-label="Category">
                                 <span class="badge bg-<?= $file['file_category'] === 'property' ? 'primary' : ($file['file_category'] === 'user' ? 'success' : ($file['file_category'] === 'document' ? 'info' : ($file['file_category'] === 'payment' ? 'warning' : 'secondary'))) ?>">
                                     <?= ucfirst($file['file_category']) ?>
                                 </span>
                             </td>
-                            <td><?= formatBytes($file['size_bytes']) ?></td>
-                            <td><?= date('Y-m-d H:i', strtotime($file['created_at'])) ?></td>
-                            <td><?= number_format($file['download_count']) ?></td>
-                            <td>
+                            <td data-label="Size"><?= formatBytes($file['size_bytes']) ?></td>
+                            <td data-label="Uploaded"><?= date('Y-m-d H:i', strtotime($file['created_at'])) ?></td>
+                            <td data-label="Downloads"><?= number_format($file['download_count']) ?></td>
+                            <td data-label="Actions">
                                 <a href="<?= BASE_URL ?>/admin/files/<?= $file['uuid'] ?>" class="btn btn-sm btn-info">
                                     <i class="fas fa-eye"></i>
                                 </a>
