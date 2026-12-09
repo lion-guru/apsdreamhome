@@ -21,7 +21,7 @@
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 aps-mcards">
                     <thead class="table-dark">
                         <tr><th scope="col">ID</th><th scope="col">Slot Key</th><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Views</th><th scope="col">Clicks</th><th scope="col">Actions</th></tr>
                     </thead>
@@ -32,13 +32,13 @@
                             <?php foreach ($slots as $s): ?>
                                 <tr>
                                     <td><?= $s['id'] ?></td>
-                                    <td><code><?= htmlspecialchars($s['slot_key'] ?? '') ?></code></td>
-                                    <td><?= htmlspecialchars($s['title'] ?? '') ?></td>
-                                    <td><span class="badge bg-secondary"><?= htmlspecialchars($s['slot_type'] ?? '') ?></span></td>
-                                    <td><span class="badge bg-<?= $s['status'] === 'active' ? 'success' : 'danger' ?>"><?= $s['status'] ?></span></td>
-                                    <td><?= number_format($s['views'] ?? 0) ?></td>
-                                    <td><?= number_format($s['clicks'] ?? 0) ?></td>
-                                    <td>
+                                    <td data-label="Slot Key"><code><?= htmlspecialchars($s['slot_key'] ?? '') ?></code></td>
+                                    <td data-label="Title"><?= htmlspecialchars($s['title'] ?? '') ?></td>
+                                    <td data-label="Type"><span class="badge bg-secondary"><?= htmlspecialchars($s['slot_type'] ?? '') ?></span></td>
+                                    <td data-label="Status"><span class="badge bg-<?= $s['status'] === 'active' ? 'success' : 'danger' ?>"><?= $s['status'] ?></span></td>
+                                    <td data-label="Views"><?= number_format($s['views'] ?? 0) ?></td>
+                                    <td data-label="Clicks"><?= number_format($s['clicks'] ?? 0) ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/ads/edit/<?= $s['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
                                         <form action="<?= BASE_URL ?>/admin/ads/delete/<?= $s['id'] ?>" method="POST" class="d-inline" data-aps-confirm="Delete this ad slot?"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="fas fa-trash"></i></button></form>
                                     </td>

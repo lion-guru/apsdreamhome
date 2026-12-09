@@ -26,7 +26,7 @@ $page_title = $page_title ?? 'Newsletter Subscribers';
                         </div>
                     <?php else: ?>
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table class="table table-hover aps-mcards">
                                 <thead class="table-light">
                                     <tr>
                                         <th scope="col">#</th>
@@ -40,10 +40,10 @@ $page_title = $page_title ?? 'Newsletter Subscribers';
                                     <?php $i = 1; foreach ($subscribers as $s): ?>
                                     <tr>
                                         <td><?= $i++ ?></td>
-                                        <td><?= htmlspecialchars($s['email'] ?? '-') ?></td>
-                                        <td><?= htmlspecialchars($s['name'] ?? '-') ?></td>
-                                        <td><?= isset($s['subscribed_at']) ? date('d M Y', strtotime($s['subscribed_at'])) : '-' ?></td>
-                                        <td>
+                                        <td data-label="Email"><?= htmlspecialchars($s['email'] ?? '-') ?></td>
+                                        <td data-label="Name"><?= htmlspecialchars($s['name'] ?? '-') ?></td>
+                                        <td data-label="Subscribed"><?= isset($s['subscribed_at']) ? date('d M Y', strtotime($s['subscribed_at'])) : '-' ?></td>
+                                        <td data-label="Status">
                                             <span class="badge bg-<?= ($s['is_active'] ?? 1) ? 'success' : 'secondary' ?>">
                                                 <?= ($s['is_active'] ?? 1) ? 'Active' : 'Inactive' ?>
                                             </span>
