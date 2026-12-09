@@ -18,7 +18,10 @@ class EmployeeShell extends StatefulWidget {
 
 class _EmployeeShellState extends State<EmployeeShell> {
   int _indexForLocation(String location) {
-    if (location.startsWith('/employee/tasks')) return 1;
+    if (location.startsWith('/employee/tasks') ||
+        location.startsWith('/employee/site-visits')) {
+      return 1;
+    }
     if (location.startsWith('/employee/check-in') ||
         location.startsWith('/employee/attendance') ||
         location.startsWith('/employee/leave') ||

@@ -188,6 +188,7 @@ import '../../presentation/pages/agent/agent_salary_page.dart';
 import '../../presentation/pages/employee/employee_shell.dart';
 import '../../presentation/pages/employee/employee_dashboard_page.dart';
 import '../../presentation/pages/employee/employee_tasks_page.dart';
+import '../../presentation/pages/employee/employee_site_visits_page.dart';
 import '../../presentation/pages/employee/check_in_page.dart';
 import '../../presentation/pages/employee/employee_profile_page.dart';
 import '../../presentation/pages/employee/employee_crm_page.dart';
@@ -1974,6 +1975,11 @@ isDisclaimer ||
             path: '/employee/tasks',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: EmployeeTasksPage()),
+          ),
+          GoRoute(
+            path: '/employee/site-visits',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeSiteVisitsPage()),
           ),
           GoRoute(
             path: '/employee/check-in',

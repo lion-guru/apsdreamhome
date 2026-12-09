@@ -333,6 +333,7 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
   Widget _buildQuickActions() {
     final actions = [
       {'icon': Icons.task_alt, 'label': 'My Tasks', 'color': AppTheme.warningColor, 'route': '/employee/tasks'},
+      {'icon': Icons.location_on_outlined, 'label': 'Site Visits', 'color': AppTheme.primaryColor, 'route': '/employee/site-visits'},
       {'icon': Icons.fingerprint, 'label': 'Check In', 'color': AppTheme.successColor, 'route': '/employee/check-in'},
       {'icon': Icons.person, 'label': 'Profile', 'color': AppTheme.infoColor, 'route': '/employee/profile'},
       {'icon': Icons.sms_outlined, 'label': 'Quick Send', 'color': const Color(0xFF0D9488), 'route': '/quick-send'},

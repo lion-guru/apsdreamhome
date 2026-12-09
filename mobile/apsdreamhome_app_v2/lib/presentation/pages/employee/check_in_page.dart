@@ -29,6 +29,8 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
   String? _nearestZoneName;
   String? _selfieBase64;
   bool _selfieRequired = false;
+  Timer? _pingTimer;
+  bool _pingInFlight = false;
 
   @override
   void initState() {
@@ -58,6 +60,11 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
           _isPunchedIn = chk != null && chk['check_out_at'] == null;
           _todayRecord = chk;
           _status = chk?['status']?.toString();
+          if (_isPunchedIn) {
+            _startPingLoop();
+          } else {
+            _stopPingLoop();
+          }
         }
       } catch (_) {
         // Today-query failure must not block the page
@@ -82,6 +89,44 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
         _isLoading = false;
         _zonesLoading = false;
       });
+    }
+  }
+
+  // Foreground-only field trail: while punched in, send the current GPS
+  // fix to POST /geo-attendance/ping every 5 minutes (plus one immediately
+  // on start). The server only accepts pings for an active check-in, so
+  // the loop is gated on _isPunchedIn and stopped on punch-out/dispose.
+  // Silent by design: GPS/network hiccups skip a tick, never interrupt work.
+  void _startPingLoop() {
+    _pingTimer?.cancel();
+    _sendPing();
+    _pingTimer = Timer.periodic(const Duration(minutes: 5), (_) => _sendPing());
+  }
+
+  void _stopPingLoop() {
+    _pingTimer?.cancel();
+    _pingTimer = null;
+  }
+
+  Future<void> _sendPing() async {
+    if (!mounted || _pingInFlight || !_isPunchedIn) return;
+    _pingInFlight = true;
+    try {
+      final pos = await _getCurrentPosition(silent: true);
+      if (pos == null || !mounted || !_isPunchedIn) return;
+      final api = ref.read(apiServiceProvider);
+      await api.post('/geo-attendance/ping', data: {
+        'latitude': pos.latitude,
+        'longitude': pos.longitude,
+        'accuracy_m': pos.accuracy,
+        'speed_kmh': (pos.speed * 3.6).abs(),
+        'is_mock_gps': pos.isMocked,
+        'source': 'field',
+      });
+    } catch (_) {
+      // Next tick retries; ping failures must never surface over punch flow.
+    } finally {
+      _pingInFlight = false;
     }
   }
 
@@ -335,6 +380,12 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
   }
 
   @override
+  void dispose() {
+    _stopPingLoop();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final office = _zones.firstWhere(
       (z) => (z['zone_type'] ?? z['type'])?.toString() == 'office',
@@ -400,6 +451,13 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                     Text(
                       'Status: $_status',
                       style: const TextStyle(fontFamily: 'Inter', color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                  if (_isPunchedIn) ...[
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Field position auto-sends every 5 min while this screen stays open',
+                      style: TextStyle(fontFamily: 'Inter', color: Colors.white70, fontSize: 12),
                     ),
                   ],
                 ],
