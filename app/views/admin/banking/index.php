@@ -166,7 +166,7 @@ $page_title = 'Banking & Reconciliation';
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 aps-mcards">
                     <thead class="table-dark">
                         <tr>
                             <th scope="col">Date</th>
@@ -192,18 +192,18 @@ $page_title = 'Banking & Reconciliation';
                         <?php else: ?>
                             <?php foreach ($transactions as $t): ?>
                                 <tr>
-                                    <td><?php echo isset($t['date']) ? date('d M Y', strtotime($t['date'])) : '-'; ?></td>
-                                    <td>
+                                    <td data-label="Date"><?php echo isset($t['date']) ? date('d M Y', strtotime($t['date'])) : '-'; ?></td>
+                                    <td data-label="Type">
                                         <span class="badge bg-<?php echo ($t['type'] ?? '') === 'credit' ? 'success' : 'danger'; ?>">
                                             <?php echo ucfirst($t['type'] ?? '-'); ?>
                                         </span>
                                     </td>
-                                    <td class="fw-bold">₹<?php echo number_format($t['amount'] ?? 0, 2); ?></td>
-                                    <td><?php echo htmlspecialchars($t['bank_name'] ?? '-'); ?></td>
-                                    <td><?php echo htmlspecialchars(substr($t['account_number'] ?? '', -4) ? '****' . substr($t['account_number'] ?? '', -4) : '-'); ?></td>
-                                    <td><?php echo htmlspecialchars($t['cheque_number'] ?? '-'); ?></td>
-                                    <td><?php echo htmlspecialchars(mb_substr($t['description'] ?? '', 0, 50)); ?></td>
-                                    <td>
+                                    <td class="fw-bold" data-label="Amount">₹<?php echo number_format($t['amount'] ?? 0, 2); ?></td>
+                                    <td data-label="Bank Name"><?php echo htmlspecialchars($t['bank_name'] ?? '-'); ?></td>
+                                    <td data-label="Account"><?php echo htmlspecialchars(substr($t['account_number'] ?? '', -4) ? '****' . substr($t['account_number'] ?? '', -4) : '-'); ?></td>
+                                    <td data-label="Cheque No"><?php echo htmlspecialchars($t['cheque_number'] ?? '-'); ?></td>
+                                    <td data-label="Description"><?php echo htmlspecialchars(mb_substr($t['description'] ?? '', 0, 50)); ?></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?php echo match($t['reconciliation_status'] ?? 'pending') {
                                             'reconciled' => 'success',
                                             'cleared' => 'info',
@@ -213,7 +213,7 @@ $page_title = 'Banking & Reconciliation';
                                             <?php echo ucfirst($t['reconciliation_status'] ?? 'pending'); ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <a href="<?php echo BASE_URL; ?>/admin/banking/show/<?php echo e($t['id']); ?>" class="btn btn-sm btn-outline-info" title="View">
                                             <i class="fas fa-eye"></i>
                                         </a>

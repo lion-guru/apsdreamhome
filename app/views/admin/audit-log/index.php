@@ -68,22 +68,22 @@
                 <p class="text-muted text-center py-4">No audit events match these filters.</p>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0 align-middle">
+                    <table class="table table-hover mb-0 align-middle aps-mcards">
                         <thead><tr><th scope="col">Time</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Entity</th><th scope="col">Status</th><th scope="col">IP</th><th scope="col"></th></tr></thead>
                         <tbody>
                         <?php foreach ($logs as $l): ?>
                             <tr>
-                                <td><small><?= htmlspecialchars(date('d M H:i', strtotime($l['created_at']))) ?></small></td>
-                                <td><small>#<?= (int)($l['user_id'] ?? 0) ?> <?= htmlspecialchars($l['user_role'] ?? '') ?></small></td>
-                                <td><span class="badge bg-primary"><?= htmlspecialchars($l['action'] ?? '') ?></span>
+                                <td data-label="Time"><small><?= htmlspecialchars(date('d M H:i', strtotime($l['created_at']))) ?></small></td>
+                                <td data-label="User"><small>#<?= (int)($l['user_id'] ?? 0) ?> <?= htmlspecialchars($l['user_role'] ?? '') ?></small></td>
+                                <td data-label="Action"><span class="badge bg-primary"><?= htmlspecialchars($l['action'] ?? '') ?></span>
                                     <small class="text-muted"><?= htmlspecialchars($l['action_type'] ?? '') ?></small></td>
-                                <td><small><?= htmlspecialchars(trim(($l['entity_type'] ?? '') . ' #' . ($l['entity_id'] ?? ''), ' #')) ?: '—' ?></small></td>
-                                <td>
+                                <td data-label="Entity"><small><?= htmlspecialchars(trim(($l['entity_type'] ?? '') . ' #' . ($l['entity_id'] ?? ''), ' #')) ?: '—' ?></small></td>
+                                <td data-label="Status">
                                     <?php $st = $l['status'] ?? 'success'; ?>
                                     <span class="badge bg-<?= $st === 'success' ? 'success' : ($st === 'failed' ? 'danger' : 'warning') ?>"><?= htmlspecialchars($st) ?></span>
                                 </td>
-                                <td><small class="text-muted"><?= htmlspecialchars($l['ip_address'] ?? '') ?></small></td>
-                                <td><a href="<?= BASE_URL ?>/admin/audit-log/<?= (int)$l['id'] ?>" class="btn btn-sm btn-outline-secondary">View</a></td>
+                                <td data-label="IP"><small class="text-muted"><?= htmlspecialchars($l['ip_address'] ?? '') ?></small></td>
+                                <td data-label="Actions"><a href="<?= BASE_URL ?>/admin/audit-log/<?= (int)$l['id'] ?>" class="btn btn-sm btn-outline-secondary">View</a></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>

@@ -63,14 +63,14 @@
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="bg-light"><tr><th scope="col" class="ps-4">Date</th><th scope="col">Description</th><th scope="col">Type</th><th scope="col" class="text-end pe-4">Amount</th></tr></thead>
                     <tbody>
                         <?php if (empty($recentTransactions)): ?>
                             <tr><td colspan="4" class="text-center py-4 text-muted"><i class="fas fa-inbox fa-2x d-block mb-2"></i>No transactions yet</td></tr>
                         <?php else: ?>
                             <?php foreach ($recentTransactions as $t): ?>
-                            <tr><td class="ps-4"><?= date('d M Y', strtotime($t['date'])) ?></td><td><?= h($t['description']) ?></td><td><span class="badge bg-<?= $t['type'] === 'Income' ? 'success' : 'danger' ?>-subtle text-<?= $t['type'] === 'Income' ? 'success' : 'danger' ?> rounded-pill px-3"><?= h($t['type']) ?></span></td><td class="text-end pe-4 fw-bold text-<?= $t['type'] === 'Income' ? 'success' : 'danger' ?>">₹<?= number_format($t['amount'] ?? 0, 2) ?></td></tr>
+                            <tr><td class="ps-4" data-label="Date"><?= date('d M Y', strtotime($t['date'])) ?></td><td data-label="Description"><?= h($t['description']) ?></td><td data-label="Type"><span class="badge bg-<?= $t['type'] === 'Income' ? 'success' : 'danger' ?>-subtle text-<?= $t['type'] === 'Income' ? 'success' : 'danger' ?> rounded-pill px-3"><?= h($t['type']) ?></span></td><td class="text-end pe-4 fw-bold text-<?= $t['type'] === 'Income' ? 'success' : 'danger' ?>" data-label="Amount">₹<?= number_format($t['amount'] ?? 0, 2) ?></td></tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </tbody>
