@@ -285,7 +285,7 @@ import '../../data/models/user_model.dart';
 // Orphaned pages wired this session
 import '../../presentation/pages/ar/ar_plot_overlay_page.dart';
 import '../../presentation/pages/mlm/auto_payout_page.dart';
-import '../../presentation/pages/customer/compare_properties_page.dart';
+
 import '../../presentation/pages/emi/emi_collection_page.dart';
 import '../../presentation/pages/leads/lead_list_page.dart';
 import '../../presentation/pages/property/listing_packages_page.dart';
@@ -1850,10 +1850,6 @@ isDisclaimer ||
       GoRoute(
         path: '/voice-leads',
         builder: (context, state) => const LeadListPage(),
-      ),
-      GoRoute(
-        path: '/compare-properties',
-        builder: (context, state) => const ComparePropertiesPage(),
       ),
       GoRoute(
         path: '/listing-packages/:propertyId',

@@ -92,8 +92,6 @@ class AppConstants {
   // Referral
 
   // Agent Portal
-  static const String agentMyTeamEndpoint = '/my-team';
-  static const String agentRankProgressEndpoint = '/rank-progress';
   static const String agentLeadsEndpoint = '/agent/leads';
   static const String agentCommissionsEndpoint = '/agent/commissions';
   static const String agentPayoutsEndpoint = '/agent/payouts';
@@ -293,8 +291,6 @@ class AppConstants {
   static const String colonyPipelineMapEndpoint = '/colony-pipeline/map';
   static const String colonyPipelineMapGeoJsonEndpoint = '/colony-pipeline/map/geojson';
   static const String colonyPipelinePricingPlanSaveEndpoint = '/colony-pipeline/pricing-plan/save';
-  static const String colonyPipelinePricingPlanActivateEndpoint = '/colony-pipeline/pricing-plan/activate';
-  static const String colonyPipelinePricingPlanApplyEndpoint = '/colony-pipeline/pricing-plan/apply';
   static const String colonyPipelinePricingPlanHistoryEndpoint = '/colony-pipeline/pricing-plan/history';
   static const String colonyPipelinePricingPlanApplicationsEndpoint = '/colony-pipeline/pricing-plan/applications';
   static const String colonyPipelineCostsStoreEndpoint = '/colony-pipeline/costs/store';
