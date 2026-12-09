@@ -6,7 +6,8 @@ $base = defined('BASE_URL') ? BASE_URL : '';
 
 // ═══ LEGAL COMPLIANCE: Deed Sec 2.9 deduction (corrected 2026-12-09) ═══
 // Charge slab is % of TOTAL CONSIDERATION (plot value), applied ONCE:
-// <=1yr 25% | 1-3yr 10% | 3-5yr 5% | >5yr 0%. Refund = paid-to-date - charge.
+// <=1yr 25% | 1-2yr 20% | 2-3yr 15% | 3-5yr 10% | >5yr 5% (owner 2026-12-09).
+// Refund = paid-to-date - charge.
 // Token is non-refundable, so token-only bookings usually refund Rs0 unless an
 // explicit ex-gratia settlement is approved (settlement deed case).
 $bookingDate = $booking['booking_date'] ?? $booking['created_at'] ?? null;
@@ -21,12 +22,14 @@ $daysSinceBooking = $bookingTimestamp ? (int)floor(($now - $bookingTimestamp) / 
 
 if ($daysSinceBooking <= 365) {
     $adminDeductionPct = 25; $tierLabel = 'Within 1 Year — 25% Admin Deduction'; $tierColor = '#dc3545'; $tierIcon = 'fa-ban';
+} elseif ($daysSinceBooking <= 730) {
+    $adminDeductionPct = 20; $tierLabel = '1–2 Years — 20% Admin Deduction'; $tierColor = '#dc3545'; $tierIcon = 'fa-ban';
 } elseif ($daysSinceBooking <= 1095) {
-    $adminDeductionPct = 10; $tierLabel = '1–3 Years — 10% Admin Deduction'; $tierColor = '#ffc107'; $tierIcon = 'fa-exclamation-triangle';
+    $adminDeductionPct = 15; $tierLabel = '2–3 Years — 15% Admin Deduction'; $tierColor = '#ffc107'; $tierIcon = 'fa-exclamation-triangle';
 } elseif ($daysSinceBooking <= 1825) {
-    $adminDeductionPct = 5; $tierLabel = '3–5 Years — 5% Admin Deduction'; $tierColor = '#198754'; $tierIcon = 'fa-check-circle';
+    $adminDeductionPct = 10; $tierLabel = '3–5 Years — 10% Admin Deduction'; $tierColor = '#ffc107'; $tierIcon = 'fa-exclamation-triangle';
 } else {
-    $adminDeductionPct = 0; $tierLabel = 'Over 5 Years — 0% Deduction (documents only)'; $tierColor = '#198754'; $tierIcon = 'fa-check-circle';
+    $adminDeductionPct = 5; $tierLabel = 'Over 5 Years — 5% Admin Deduction'; $tierColor = '#198754'; $tierIcon = 'fa-check-circle';
 }
 $adminDeduction = round($plotPrice * $adminDeductionPct / 100, 2);
 $totalDeduction = $adminDeduction;

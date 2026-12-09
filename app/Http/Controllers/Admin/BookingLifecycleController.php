@@ -1295,7 +1295,26 @@ class BookingLifecycleController extends AdminController
             // reopen to pending while installments remain unpaid.
             if ($updStmt->rowCount() > 0 && $finalRefund > 0) {
                 try {
-                    $this->service->createRefundSchedule((int)$id, (int)$row['booking_id'], $finalRefund);
+                    // Mirror count: as many refund installments as the
+                    // customer himself paid (owner rule 2026-12-09).
+                    $paidN = 0;
+                    try {
+                        $cStmt = $this->db->prepare(
+                            "SELECT COUNT(*) FROM booking_payment_schedules WHERE booking_id = ? AND status = 'paid'" . ($tid > 1 ? " AND tenant_id = ?" : "")
+                        );
+                        $cStmt->execute($tid > 1 ? [(int)$row['booking_id'], $tid] : [(int)$row['booking_id']]);
+                        $paidN = (int)$cStmt->fetchColumn();
+                        if ($paidN <= 0) {
+                            $cStmt2 = $this->db->prepare(
+                                "SELECT COUNT(*) FROM booking_emis WHERE booking_id = ? AND status = 'paid'" . ($tid > 1 ? " AND tenant_id = ?" : "")
+                            );
+                            $cStmt2->execute($tid > 1 ? [(int)$row['booking_id'], $tid] : [(int)$row['booking_id']]);
+                            $paidN = (int)$cStmt2->fetchColumn();
+                        }
+                    } catch (\Throwable $e) {
+                        error_log('[BookingLifecycleController::processRefund] paid-count: ' . $e->getMessage());
+                    }
+                    $this->service->createRefundSchedule((int)$id, (int)$row['booking_id'], $finalRefund, $paidN);
                     $this->db->execute(
                         "UPDATE booking_refunds SET status = 'pending' WHERE id = ? AND status = 'processed'" . ($tid > 1 ? " AND tenant_id = ?" : ""),
                         $tid > 1 ? [(int) $id, $tid] : [(int) $id]
