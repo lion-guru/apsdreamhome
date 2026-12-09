@@ -199,7 +199,7 @@ class RoleBasedDashboardController extends AdminController
                 if (in_array($roleLower, ['telecaller', 'telecalling_executive', 'support_executive', 'agent', 'senior_agent', 'associate', 'senior_associate', 'employee', 'backoffice_staff'], true)) {
                     $scopeSql = " AND assigned_to = ?";
                     $scopeParams[] = $userId;
-                } elseif (in_array($roleLower, ['manager', 'team_lead', 'department_manager'], true)) {
+                } elseif (in_array($roleLower, ['manager', 'team_lead', 'department_manager', 'telecalling_lead', 'sales_team_lead', 'support_lead'], true)) {
                     $teamIds = $this->getTeamMemberIds($userId);
                     if (!empty($teamIds)) {
                         $placeholders = implode(',', array_fill(0, count($teamIds), '?'));

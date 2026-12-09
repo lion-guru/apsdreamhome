@@ -102,7 +102,7 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Associate portal | `http://localhost/apsdreamhome/associate/login` | `agent1@apsdreamhome.com` |
 | Agent portal | `http://localhost/apsdreamhome/agent/login` | `agent@apsdreamhome.com` |
 | Employee portal | `http://localhost/apsdreamhome/employee/login` | `employee@apsdreamhome.com` (upar wale 11 staff accounts — team leads, senior accountant, accountant, developer, content writer, graphic designer, data entry, backoffice — is page se bhi `/employee/dashboard` kholte hain) |
-| Farmer portal (phone login) | `http://localhost/apsdreamhome/farmer/login` — phone `9876543220` | `farmer@apsdreamhome.com` ka password |
+| Farmer portal (phone login) | `http://localhost/apsdreamhome/farmer/login` — phone `9876543054` | `farmer@apsdreamhome.com` ka password |
 | Builder portal (phone login) | `http://localhost/apsdreamhome/builder-portal/login` — phone `9876543220` | Same password `Aps@2026` |
 
 ## 4. Bina password testing bypass (sirf dev/localhost par)
@@ -118,6 +118,7 @@ http://localhost/apsdreamhome/admin/login?test_login=5   → Associate
 http://localhost/apsdreamhome/admin/login?test_login=6   → Agent
 http://localhost/apsdreamhome/admin/login?test_login=7   → Customer
 http://localhost/apsdreamhome/admin/login?test_login=8   → CEO (9=CFO, 10=CTO, 11=COO, 12=CMO, 13=CHRO)
+http://localhost/apsdreamhome/admin/login?test_login=14  → Team Lead (15=Telecalling Lead, 16=Sales Team Lead, 17=Support Lead, 18=Senior Accountant, 19=Accountant, 20=Developer, 21=Content Writer, 22=Graphic Designer, 23=Data Entry, 24=Backoffice, 25=Franchise Owner)
 ```
 
 ## 5. Mobile App login

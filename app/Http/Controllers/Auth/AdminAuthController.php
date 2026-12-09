@@ -62,6 +62,16 @@ class AdminAuthController extends BaseController
                 $csuiteRole = ['8' => 'ceo', '9' => 'cfo', '10' => 'cto', '11' => 'coo', '12' => 'cmo', '13' => 'chro'][$loginMode];
                 $admin = $db->fetchOne("SELECT * FROM users WHERE role = ? $tSql ORDER BY id LIMIT 1", array_merge([$csuiteRole], $tParams));
             }
+            // test_login=14-25 → staff/franchise panel seats (2026-12-09):
+            // 14 team_lead, 15 telecalling_lead, 16 sales_team_lead, 17 support_lead,
+            // 18 senior_accountant, 19 accountant, 20 developer, 21 content_writer,
+            // 22 graphic_designer, 23 data_entry_operator, 24 backoffice_staff, 25 franchise_owner.
+            // Builder/investor deliberately have no mode here: builder uses its
+            // own portal session (/builder-portal/login), investor lands via customer.
+            elseif (in_array($loginMode, ['14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'], true)) {
+                $staffRole = ['14' => 'team_lead', '15' => 'telecalling_lead', '16' => 'sales_team_lead', '17' => 'support_lead', '18' => 'senior_accountant', '19' => 'accountant', '20' => 'developer', '21' => 'content_writer', '22' => 'graphic_designer', '23' => 'data_entry_operator', '24' => 'backoffice_staff', '25' => 'franchise_owner'][$loginMode];
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = ? $tSql ORDER BY id LIMIT 1", array_merge([$staffRole], $tParams));
+            }
 
             if (!$admin) {
                 $admin = $db->fetchOne("SELECT * FROM users WHERE role IN ('super_admin','admin') $tSql ORDER BY id LIMIT 1", array_merge([], $tParams));

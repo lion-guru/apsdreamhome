@@ -68,7 +68,7 @@ grouped here by the login page that works:
   farmer@, builder@ (all `@apsdreamhome.com` unless shown in full).
 - **Portal-specific pages** (browser/HTTP-verified): `/associate/login` (agent1@),
   `/agent/login` (agent@), `/employee/login` (employee@ + the 11 staff seats),
-  `/farmer/login` phone+password (farmer@, phone 9876543220),
+  `/farmer/login` phone+password (farmer@, phone 9876543054),
   `/builder-portal/login` phone+password (builder@, phone 9876543220).
 
 ### Fixes applied 2026-12-09 to make the logins above work
@@ -137,6 +137,32 @@ redirect loop. Fixed properly (owner-ordered 2026-12-09, all re-probed live):
 
 Migrations are idempotent and re-runnable; QA seats replace with real
 people per the seat rule below.
+
+### Next-round hardening (2026-12-09, second pass)
+
+- `test_login` modes **14–25** added (AdminAuthController + generic
+  AuthController): 14 team_lead, 15 telecalling_lead, 16 sales_team_lead,
+  17 support_lead, 18 senior_accountant, 19 accountant, 20 developer,
+  21 content_writer, 22 graphic_designer, 23 data_entry_operator,
+  24 backoffice_staff, 25 franchise_owner. All 12 probed live (correct
+  identity on `/admin/erp`). Builder/investor deliberately have no mode
+  (builder portal has its own session; investor rides the customer door).
+- **Unique phones:** 51 QA users shared `9876543220` (plus two other dup
+  pairs). Generic login matches email OR phone with `LIMIT 1` and every QA
+  account shares one password, so phone login silently landed on the wrong
+  identity. `update_tester_unique_phones_20261209.php` reassigned 53 users
+  to unique `98765430xx` numbers (idempotent); farmer@ got `9876543054`
+  (synced in `farmers`), builder@ alone keeps `9876543220`
+  (`builder_accounts` is keyed to it). Phone login probed for developer,
+  farmer and builder — each lands on its own identity now.
+- **Designation map gaps:** `seed_missing_designation_roles_20261209.php`
+  added the five missing `employee_designation_roles` rows (Team Lead,
+  Sales Team Lead, Support Lead, Data Entry Operator, Backoffice Staff);
+  the other six staff designations were already mapped.
+- **Lead dashboard scoping:** `RoleBasedDashboardController::loadRoleStats`
+  team-scope now includes telecalling_lead/sales_team_lead/support_lead
+  (previously only manager/team_lead/department_manager were team-scoped;
+  the other leads saw tenant-wide lead counts).
 
 ## Seeded role accounts (pre-existing, keep)
 

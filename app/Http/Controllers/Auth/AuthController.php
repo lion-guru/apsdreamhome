@@ -580,6 +580,43 @@ class AuthController extends BaseController
             case '7':
                 $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'customer' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
                 break;
+            // test_login=14-25 → staff/franchise panel seats (mirror AdminAuthController)
+            case '14':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'team_lead' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '15':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'telecalling_lead' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '16':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'sales_team_lead' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '17':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'support_lead' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '18':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'senior_accountant' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '19':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'accountant' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '20':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'developer' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '21':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'content_writer' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '22':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'graphic_designer' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '23':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'data_entry_operator' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '24':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'backoffice_staff' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
+            case '25':
+                $admin = $db->fetchOne("SELECT * FROM users WHERE role = 'franchise_owner' " . $tenantSql . " ORDER BY id LIMIT 1", $tParams);
+                break;
         }
 
         if (!$admin) {
