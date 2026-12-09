@@ -50,25 +50,65 @@ class WhatsAppSenderService
         return !empty($this->accessToken) && !empty($this->phoneNumberId);
     }
 
-    /** Effective access token (DB settings win over env — see loadConfig). */
-    public function getAccessToken(): string
+    /**
+     * Fetch message templates from Meta (read-only GET). Credentials stay
+     * inside the service; callers receive only status/data — the raw
+     * access token is never exposed through a getter.
+     *
+     * @return array{success:bool,http_code:int,message:string,templates:array}
+     */
+    public function fetchTemplatesFromMeta(): array
     {
-        return (string) ($this->accessToken ?? '');
-    }
+        if (empty($this->accessToken) || empty($this->businessAccountId)) {
+            return [
+                'success' => false,
+                'http_code' => 0,
+                'message' => 'WhatsApp Business Account ID / Access Token saved nahi hai — pehle WhatsApp Settings me save karo',
+                'templates' => [],
+            ];
+        }
 
-    public function getPhoneNumberId(): string
-    {
-        return (string) ($this->phoneNumberId ?? '');
-    }
+        $url = rtrim((string) $this->apiUrl, '/') . '/' . urlencode((string) $this->businessAccountId) . '/message_templates';
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $this->accessToken],
+        ]);
+        $response = curl_exec($ch);
+        $curlError = curl_error($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
 
-    public function getBusinessAccountId(): string
-    {
-        return (string) ($this->businessAccountId ?? '');
-    }
+        if ($response === false) {
+            return [
+                'success' => false,
+                'http_code' => $httpCode,
+                'message' => 'Meta tak connection nahi bana: ' . ($curlError !== '' ? $curlError : 'unknown curl error'),
+                'templates' => [],
+            ];
+        }
 
-    public function getApiUrl(): string
-    {
-        return (string) ($this->apiUrl ?? 'https://graph.facebook.com/v18.0/');
+        $data = json_decode((string) $response, true);
+        if ($httpCode !== 200 || !is_array($data)) {
+            $msg = '';
+            if (is_array($data)) {
+                $msg = (string) ($data['error']['message'] ?? $data['error']['error_user_msg'] ?? '');
+            }
+            return [
+                'success' => false,
+                'http_code' => $httpCode,
+                'message' => $msg !== '' ? substr($msg, 0, 220) : 'HTTP ' . $httpCode,
+                'templates' => [],
+            ];
+        }
+
+        return [
+            'success' => true,
+            'http_code' => 200,
+            'message' => '',
+            'templates' => is_array($data['data'] ?? null) ? $data['data'] : [],
+        ];
     }
 
     /**

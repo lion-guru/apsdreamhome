@@ -179,40 +179,20 @@ class WhatsAppConfigController extends AdminController
             return;
         }
 
-        // Credentials live in site_settings (pasted via Settings page);
-        // env vars are only a fallback. The service already merges both
-        // sources (DB settings win), so read effective values from it.
-        $businessAccountId = $this->whatsapp->getBusinessAccountId();
-        $accessToken = $this->whatsapp->getAccessToken();
-        if ($businessAccountId === '' || $accessToken === '') {
-            $this->setFlash('error', 'WhatsApp Business Account ID / Access Token saved nahi hai — pehle WhatsApp Settings me save karo');
-            $this->redirect('/admin/whatsapp/settings');
-            return;
-        }
-        $url = rtrim($this->whatsapp->getApiUrl(), '/') . '/' . urlencode($businessAccountId) . '/message_templates';
-
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: Bearer ' . $accessToken]);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($httpCode !== 200) {
-            $errorBody = json_decode($response, true);
-            $errorMsg = $errorBody['error']['message'] ?? ($errorBody['error']['error_user_msg'] ?? 'HTTP ' . $httpCode);
-            $this->setFlash('error', 'Failed to sync templates from Meta: ' . $errorMsg);
+        // Meta call lives inside the service so the raw access token is
+        // never handed to this controller (or any other caller).
+        $metaResult = $this->whatsapp->fetchTemplatesFromMeta();
+        if (!$metaResult['success']) {
+            $this->setFlash('error', 'Failed to sync templates from Meta: ' . $metaResult['message']);
             $this->redirect('/admin/whatsapp/templates');
             return;
         }
 
-        $data = json_decode($response, true);
         $synced = 0;
         [$twSql, $twParams] = $this->tenantWhere();
 
         try {
-            foreach ($data['data'] ?? [] as $tmpl) {
+            foreach ($metaResult['templates'] as $tmpl) {
                 $name = $tmpl['name'] ?? '';
                 if (empty($name)) continue;
 
