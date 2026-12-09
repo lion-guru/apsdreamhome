@@ -25,7 +25,7 @@ $GLOBALS['_html_doc_started'] = true;
     <!-- Consolidated APS component system (stat cards, hero, quick actions) -->
     <link href="<?php echo BASE_URL; ?>/assets/css/consolidated/aps-components.css?v=3" rel="stylesheet">
     <!-- Universal mobile-first responsive overrides -->
-    <link href="<?php echo BASE_URL; ?>/assets/css/mobile-responsive.css?v=5" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>/assets/css/mobile-responsive.css?v=6" rel="stylesheet">
     <!-- Real-time Notification System CSS -->
     <link href="<?= BASE_URL ?>/assets/css/notification-system.css?v=5" rel="stylesheet">
 

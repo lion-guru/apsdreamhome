@@ -72,7 +72,7 @@ $executives = $executives ?? [];
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Visitor</th>
@@ -91,47 +91,47 @@ $executives = $executives ?? [];
                                 $isPast = strtotime($v['visit_date']) < time();
                             ?>
                             <tr class="<?= $isToday ? 'table-light' : '' ?>">
-                                <td>
+                                <td data-label="Visitor">
                                     <strong><?= htmlspecialchars($v['visitor_name'] ?? '') ?></strong>
                                     <br><small class="text-muted"><i class="fas fa-phone me-1"></i><?= htmlspecialchars($v['visitor_phone'] ?? '') ?></small>
                                     <?php if (!empty($v['notes'])): ?>
                                         <br><small class="text-muted" title="<?= htmlspecialchars($v['notes'] ?? '') ?>"><?= htmlspecialchars(mb_substr($v['notes'] ?? '', 0, 50)) ?>...</small>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Date & Time">
                                     <strong><?= $v['visit_date'] ? date('d M Y', strtotime($v['visit_date'])) : '—' ?></strong>
                                     <br><small class="text-muted"><?= $v['visit_time'] ? date('h:i A', strtotime($v['visit_time'])) : '—' ?></small>
                                     <?php if ($isToday): ?><span class="badge bg-primary ms-1">Today</span><?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Lead">
                                     <?php if (!empty($v['lead_name'])): ?>
                                         <span class="badge bg-light text-dark"><?= htmlspecialchars($v['lead_name'] ?? '') ?></span>
                                     <?php else: ?>
                                         <span class="text-muted">—</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Associate">
                                     <?php if (!empty($v['associate_name'])): ?>
                                         <?= htmlspecialchars($v['associate_name'] ?? '') ?>
                                     <?php else: ?>
                                         <span class="text-muted">—</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <select class="form-select form-select-sm status-select" data-id="<?= $v['id'] ?>" >
                                         <?php foreach ($statusMap as $sKey => $sInfo): ?>
                                             <option value="<?= $sKey ?>" <?= $v['status'] === $sKey ? 'selected' : '' ?>><?= ucfirst($sKey) ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </td>
-                                <td>
+                                <td data-label="Rating">
                                     <?php if (!empty($v['rating'])): ?>
                                         <span ><?php for ($i=1; $i<=5; $i++): ?><i class="fas fa-star<?= $i <= $v['rating'] ? '' : '-o' ?>"></i><?php endfor; ?></span>
                                     <?php else: ?>
                                         <span class="text-muted">—</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Action">
                                     <div class="btn-group btn-group-sm" role="group">
                                         <?php if (!empty($v['visitor_phone'])): ?>
                                             <a href="tel:<?= htmlspecialchars($v['visitor_phone'] ?? '') ?>" class="btn btn-outline-success" title="Call"><i class="fas fa-phone"></i></a>

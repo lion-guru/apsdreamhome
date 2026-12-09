@@ -184,7 +184,7 @@ foreach ($properties as $p) {
 <div class="card border-0 shadow-sm" style="border-radius:12px;">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead style="background:#f8fafc;">
                     <tr>
                         <th scope="col" width="30" class="px-3"><input type="checkbox" id="selectAll" class="form-check-input" aria-label="Select all properties"></th>
@@ -219,36 +219,36 @@ foreach ($properties as $p) {
                                 <td class="px-3">
                                     <input type="checkbox" class="form-check-input property-checkbox" value="<?= $property['id'] ?>" aria-label="Select property <?= htmlspecialchars($property['property_name'] ?? ('#' . $property['id'])) ?>">
                                 </td>
-                                <td>
+                                <td data-label="Property">
                                     <div class="fw-semibold text-dark"><?= htmlspecialchars($property['title'] ?? '') ?></div>
                                     <?php if (!empty($property['description'])): ?>
                                         <small class="text-muted"><?= htmlspecialchars(substr($property['description'], 0, 80)) ?>...</small>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Site">
                                     <div class="small"><?= htmlspecialchars($property['site_name'] ?? '—') ?></div>
                                     <small class="text-muted"><?= htmlspecialchars($property['site_location'] ?? '') ?></small>
                                 </td>
-                                <td>
+                                <td data-label="Type">
                                     <span class="badge bg-info bg-opacity-15 text-info fw-semibold">
                                         <?= htmlspecialchars(ucfirst($property['type'] ?? '')) ?>
                                     </span>
                                 </td>
-                                <td class="fw-semibold">
+                                <td class="fw-semibold" data-label="Price">
                                     <?php if (($property['price'] ?? 0) > 0): ?>
                                         ₹<?= number_format(floatval($property['price']), 0) ?>
                                     <?php else: ?>
                                         <span class="text-muted small">Not Set</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="small">
+                                <td class="small" data-label="Area">
                                     <?= number_format(floatval($property['area'] ?? 0), 0) ?>
                                     <?= htmlspecialchars($property['area_unit'] ?? 'sqft') ?>
                                 </td>
-                                <td class="small text-muted">
+                                <td class="small text-muted" data-label="Bed/Bath">
                                     <?= ($property['bedrooms'] ?? 0) ?>B / <?= ($property['bathrooms'] ?? 0) ?>B
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <?php
                                     $statusColors = [
                                         'active'  => 'success',
@@ -263,10 +263,10 @@ foreach ($properties as $p) {
                                         <?= htmlspecialchars(ucfirst($property['status'] ?? '')) ?>
                                     </span>
                                 </td>
-                                <td class="small text-muted">
+                                <td class="small text-muted" data-label="Created">
                                     <?= date('d M Y', strtotime($property['created_at'] ?? 'now')) ?>
                                 </td>
-                                <td class="text-end pe-3">
+                                <td class="text-end pe-3" data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/properties/<?= $property['id'] ?>" class="btn btn-outline-primary" title="View">
                                             <i class="fas fa-eye"></i>

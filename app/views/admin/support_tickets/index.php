@@ -60,7 +60,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             <div class="card-body aps-cp-card-body">
                 <?php if (!empty($tickets)): ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col">Ticket #</th>
@@ -77,22 +77,22 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <tbody>
                                 <?php foreach ($tickets as $ticket): ?>
                                     <tr>
-                                        <td><?php echo htmlspecialchars($ticket['ticket_number'] ?? '-'); ?></td>
-                                        <td><?php echo htmlspecialchars($ticket['subject'] ?? '-'); ?></td>
-                                        <td><?php echo htmlspecialchars($ticket['customer_name'] ?? '-'); ?></td>
-                                        <td>
+                                        <td data-label="Ticket #"><?php echo htmlspecialchars($ticket['ticket_number'] ?? '-'); ?></td>
+                                        <td data-label="Subject"><?php echo htmlspecialchars($ticket['subject'] ?? '-'); ?></td>
+                                        <td data-label="Customer"><?php echo htmlspecialchars($ticket['customer_name'] ?? '-'); ?></td>
+                                        <td data-label="Priority">
                                             <span class="badge bg-<?php echo ($ticket['priority'] ?? '') === 'urgent' ? 'danger' : (($ticket['priority'] ?? '') === 'high' ? 'warning' : (($ticket['priority'] ?? '') === 'medium' ? 'info' : 'secondary')); ?>">
                                                 <?php echo ucfirst($ticket['priority'] ?? 'low'); ?>
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span class="badge bg-<?php echo ($ticket['status'] ?? '') === 'open' ? 'danger' : (($ticket['status'] ?? '') === 'in_progress' ? 'warning' : (($ticket['status'] ?? '') === 'resolved' ? 'success' : 'secondary')); ?>">
                                                 <?php echo ucfirst(str_replace('_', ' ', $ticket['status'] ?? 'unknown')); ?>
                                             </span>
                                         </td>
-                                        <td><?php echo htmlspecialchars($ticket['assigned_agent_name'] ?? 'Unassigned'); ?></td>
-                                        <td><?php echo isset($ticket['created_at']) ? date('M d, Y', strtotime($ticket['created_at'])) : '-'; ?></td>
-                                        <td>
+                                        <td data-label="Assigned To"><?php echo htmlspecialchars($ticket['assigned_agent_name'] ?? 'Unassigned'); ?></td>
+                                        <td data-label="Created"><?php echo isset($ticket['created_at']) ? date('M d, Y', strtotime($ticket['created_at'])) : '-'; ?></td>
+                                        <td data-label="Response by (SLA)">
                                             <?php if (!empty($ticket['sla_deadline'])): ?>
                                                 <?php echo date('M d, Y h:i A', strtotime($ticket['sla_deadline'])); ?>
                                                 <?php if (\App\Services\SupportTicketService::isOverdue($ticket)): ?>
@@ -100,7 +100,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                                 <?php endif; ?>
                                             <?php else: ?>—<?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <a href="<?php echo e($base); ?>/admin/support_tickets/show/<?php echo $ticket['id']; ?>" class="btn btn-sm btn-outline-primary">View</a>
                                             <a href="<?php echo e($base); ?>/admin/support_tickets/edit/<?php echo $ticket['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
                                         </td>
