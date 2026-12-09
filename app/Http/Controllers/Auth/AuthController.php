@@ -641,15 +641,7 @@ class AuthController extends BaseController
             $_SESSION['csrf_token']        = $this->getCsrfToken();
         }
 
-        $adminRoles = ['admin', 'super_admin', 'manager', 'ceo', 'cfo', 'coo', 'cto', 'cmo', 'chro',
-            'sales_director', 'marketing_director', 'construction_director', 'finance_director',
-            'hr_director', 'operations_director', 'legal_head', 'finance_head', 'hr_head',
-            'operations_head', 'department_manager', 'project_manager', 'sales_manager', 'hr_manager',
-            'marketing_manager', 'finance_manager', 'property_manager', 'it_manager', 'operations_manager',
-            'legal_advisor', 'chartered_accountant', 'senior_developer',
-            'team_lead', 'telecalling_lead', 'sales_team_lead', 'support_lead',
-            'senior_accountant', 'accountant', 'developer', 'content_writer',
-            'graphic_designer', 'data_entry_operator', 'backoffice_staff', 'franchise_owner'];
+        $adminRoles = BaseController::ADMIN_ROLES;
         if (in_array($admin['role'], $adminRoles)) {
             $_SESSION['admin_id']       = $admin['id'];
             $_SESSION['admin_user_id']  = $admin['id'];

@@ -73,3 +73,19 @@ auth gates and needs the owner's explicit go-ahead.
 - List #7 (`DashboardService.php:25`): dead entry `administrator` removed.
 - Regressions probed PASS: admin@ via `/admin/login`, customer1@ via
   `/login`. Phase 2 (single-source derivation) remains owner-approval-gated.
+
+## Phase 2 executed 2026-12-09 (owner "do next")
+
+- Lists #2 (`AuthSessionTrait`), #3/#4 (both `handleTestLogin` copies) and
+  #5 (`SmartAIController` help-mode gate) now derive from
+  `BaseController::ADMIN_ROLES` — the duplicated arrays are deleted.
+- Portal-only roles (senior_associate, associate_team_lead, senior_agent,
+  telecalling_executive, support_executive) no longer receive `admin_id`
+  session keys; generic-login probes PASS for all four testable seats
+  (associate/agent/employee dashboards, correct identities), plus
+  test_login=4 (QA Employee, admin keys now derived) and test_login=14.
+- List #7 (`DashboardService`) kept deliberately narrow (full-scope ERP
+  stats only) with a clarifying comment; list #6 (`WORK_ZONE_ADMIN_ROLES`)
+  and the JS users-list (#8) unchanged by design.
+- Remaining duplication: none in PHP auth paths. Future role additions go
+  in `BaseController::ADMIN_ROLES` (+ `FINANCE_STAFF_ROLES` only if finance). 

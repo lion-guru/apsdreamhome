@@ -21,7 +21,9 @@ class DashboardService
     // Dashboard cache TTL (5 minutes)
     private const CACHE_TTL = 300;
 
-    // Admin roles
+    // Full-scope ERP stats check ONLY (admin/super_admin see unscoped numbers).
+    // Deliberately narrower than BaseController::ADMIN_ROLES panel access —
+    // do not "align" this list without rethinking stats scoping per role.
     private const ADMIN_ROLES = ['admin', 'super_admin'];
 
     public function __construct(Database $db, LoggerInterface $logger)

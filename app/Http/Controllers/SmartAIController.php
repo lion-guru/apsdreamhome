@@ -1116,7 +1116,7 @@ EOT;
         // customer. Prime the model to navigate the admin panel instead of
         // refusing (the base SECURITY RULES were making it redirect to the
         // office phone for ordinary "where is X?" questions).
-        $adminRoles = ['admin', 'super_admin', 'manager', 'ceo', 'cfo', 'coo', 'cto', 'director', 'chro', 'cmo'];
+        $adminRoles = self::ADMIN_ROLES;
         if (in_array(strtolower((string)($userContext['role'] ?? '')), $adminRoles, true)) {
             $prompt .= "\nADMIN HELP MODE - THIS USER IS AN AUTHORIZED APS DREAM HOME ADMIN, NOT A CUSTOMER.\n";
             $prompt .= "Your job in this session: practical, concise help navigating the ADMIN PANEL. Give the URL of the real page to open. Never redirect such questions to the office phone.\n";

@@ -10,6 +10,7 @@ namespace App\Traits;
 
 use App\Core\Database\Database;
 use App\Core\Middleware\TenantContext;
+use App\Http\Controllers\BaseController;
 
 trait AuthSessionTrait
 {
@@ -154,23 +155,14 @@ trait AuthSessionTrait
             }
         }
 
-        // Admin-level roles get admin_id
-        $adminRoles = [
-            'admin', 'super_admin', 'manager', 'employee', 'telecaller',
-            'ceo', 'cfo', 'coo', 'cto', 'cmo', 'chro',
-            'sales_director', 'marketing_director', 'construction_director',
-            'finance_director', 'hr_director', 'operations_director',
-            'legal_head', 'finance_head', 'hr_head', 'operations_head',
-            'department_manager', 'project_manager', 'sales_manager',
-            'hr_manager', 'marketing_manager', 'finance_manager',
-            'property_manager', 'it_manager', 'operations_manager',
-            'legal_advisor', 'chartered_accountant', 'senior_developer',
-            'team_lead', 'telecalling_lead', 'sales_team_lead', 'support_lead',
-            'senior_accountant', 'accountant', 'developer', 'content_writer', 'graphic_designer', 'land_manager',
-            'data_entry_operator', 'backoffice_staff', 'telecalling_executive',
-            'support_executive', 'senior_associate', 'associate_team_lead',
-            'senior_agent', 'franchise_owner',
-        ];
+        // Admin-level roles get admin_id — single source of truth:
+        // BaseController::ADMIN_ROLES (panel access list, 2026-12-09 Phase-2
+        // consolidation; see docs/ai-team/ROLE_LISTS_AUDIT_20261209.md).
+        // Portal-only roles (senior_associate, associate_team_lead,
+        // senior_agent, telecalling_executive, support_executive) deliberately
+        // receive NO admin keys: their portal guards are role/session-key
+        // based above, and requireAdmin() would reject them anyway.
+        $adminRoles = BaseController::ADMIN_ROLES;
 
         if (in_array($role, $adminRoles, true)) {
             $_SESSION['admin_id']       = (int)$user['id'];
