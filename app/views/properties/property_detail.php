@@ -1,4 +1,4 @@
-<?php if (!isset($sc)) { $sc = function($k, $d='') { return $GLOBALS['_site_settings_cache'][$k] ?? $d; }; } $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')); $phoneDisplay = $sc('contact_phone', '+91-9277121112'); $emailDisplay = $sc('contact_email', 'info@apsdreamhome.com'); ?>
+<?php if (!isset($sc)) { $sc = function($k, $d='') { return $GLOBALS['_site_settings_cache'][$k] ?? $d; }; } $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '917007444842')); $phoneDisplay = $sc('contact_phone', '+91 70074 44842'); $emailDisplay = $sc('contact_email', 'info@apsdreamhome.com'); ?>
 <?php
 // Rendered inside layouts/base.php by Front\PropertyPageController@propertyDetails (render()) —
 // do NOT include the layout here: it would print header+footer BEFORE the property content.
@@ -179,7 +179,7 @@ $page_title = $property['title'] . ' - APS Dream Home';
                             <?php else: ?>
                                 <!-- Logged Out View: Lead Capture Wall -->
                                 <div class="mt-2 position-relative">
-                                    <h5 class="text-white-50 fw-bold mb-0">+91 98765 43210</h5>
+                                    <h5 class="text-white-50 fw-bold mb-0"><?= htmlspecialchars($phoneDisplay ?? '') ?></h5>
                                 </div>
                                 <a href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/login?redirect=property/<?php echo $property['id']; ?>" class="btn btn-sm btn-warning mt-3 w-100 fw-bold shadow">
                                     <i class="bi bi-lock-fill me-1"></i> Login to View Contact
