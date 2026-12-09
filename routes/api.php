@@ -289,6 +289,7 @@ $router->get('/api/v2/mobile/site-visit/slots', 'Api\MobileBookingApiController@
 $router->post('/api/v2/mobile/site-visit/book', 'Api\MobileBookingApiController@bookSiteVisitApi')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/site-visit/my-visits', 'Api\MobileBookingApiController@getMySiteVisits')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/site-visit/cancel', 'Api\MobileBookingApiController@cancelSiteVisitApi')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/site-visit/{id}/feedback', 'Api\MobileBookingApiController@submitSiteVisitFeedback')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/site-visit/reschedule', 'Api\MobileBookingApiController@rescheduleSiteVisitApi')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/profile', 'Api\MobileUserApiController@getUserProfile')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/payouts/pending', 'Api\MobileUserApiController@getPendingPayouts')->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -342,6 +343,8 @@ $router->post('/api/v2/mobile/user/inquiry-threads/{id}/reply', 'Api\MobileUserA
 $router->get('/api/v2/mobile/user/bank-details', 'Api\MobileUserApiController@getUserBankDetails')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/user/bank-details', 'Api\MobileUserApiController@saveUserBankDetails')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/network-summary', 'Api\MobileUserApiController@getNetworkSummary')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/referral/activate-code', 'Api\MobileUserApiController@activateReferralCode')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/referral/withdraw-request', 'Api\MobileUserApiController@requestReferralWithdrawal')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/direct-referrals', 'Api\MobileUserApiController@getDirectReferrals')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 $router->get('/api/v2/mobile/mlm/genealogy', 'Api\MobileMLMApiController@getGenealogy')->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -1507,6 +1510,10 @@ $router->get('/api/v2/mobile/properties/owner-listing/{id}', 'Api\MobileUserApiC
 $router->post('/api/v2/mobile/properties/owner-listings', 'Api\MobileUserApiController@createOwnerListing')
     ->middleware(applyRateLimit('api.default'))
     ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->put('/api/v2/mobile/properties/owner-listing/{id}', 'Api\MobileUserApiController@updateOwnerListing')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->delete('/api/v2/mobile/properties/owner-listing/{id}', 'Api\MobileUserApiController@deleteOwnerListing')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/home-loan/apply', 'Api\MobileUserApiController@applyHomeLoan')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/home-loan/my-applications', 'Api\MobileUserApiController@getMyLoanApplications')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 
 // --- Listing Upgrade Payment ---

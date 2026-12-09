@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:dio/dio.dart' show FormData, MultipartFile, Options;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +9,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
 class PostPropertyPage extends ConsumerStatefulWidget {
-  const PostPropertyPage({super.key});
+  /// When set, the form edits this existing listing (PUT) instead of
+  /// creating a new one (POST).
+  final Map<String, dynamic>? listing;
+
+  const PostPropertyPage({super.key, this.listing});
 
   @override
   ConsumerState<PostPropertyPage> createState() => _PostPropertyPageState();
@@ -33,6 +38,37 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
   final _propertyTypes = ['Plot', 'House', 'Flat', 'Shop', 'Farmhouse', 'Commercial'];
   final _listingTypes = ['Sell', 'Rent'];
   final _furnishingTypes = ['Unfurnished', 'Semi-Furnished', 'Fully-Furnished'];
+
+  @override
+  void initState() {
+    super.initState();
+    final l = widget.listing;
+    if (l != null) {
+      _titleController.text = (l['name'] ?? '').toString();
+      _descriptionController.text = (l['description'] ?? '').toString();
+      _priceController.text = (l['price'] ?? '').toString();
+      _locationController.text =
+          (l['location'] ?? l['address'] ?? '').toString();
+      _areaController.text = (l['area_sqft'] ?? '').toString();
+      _bedroomsController.text = (l['bedrooms'] ?? '').toString();
+      _bathroomsController.text = (l['bathrooms'] ?? '').toString();
+      final pt = (l['property_type'] ?? '').toString().toLowerCase();
+      _propertyType = _propertyTypes.firstWhere(
+        (t) => t.toLowerCase() == pt ||
+            (pt == 'apartment' && t == 'Flat') ||
+            (pt == 'land' && t == 'Plot'),
+        orElse: () => 'Plot',
+      );
+      final lt = (l['listing_type'] ?? '').toString().toLowerCase();
+      _listingType = lt == 'rent' ? 'Rent' : 'Sell';
+      final fn = (l['furnished'] ?? '').toString().toLowerCase();
+      _furnishing = fn.contains('fully')
+          ? 'Fully-Furnished'
+          : fn.contains('semi')
+              ? 'Semi-Furnished'
+              : 'Unfurnished';
+    }
+  }
 
   @override
   void dispose() {
@@ -74,23 +110,56 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
 
     try {
       final api = ref.read(apiServiceProvider);
-      final result = await api.post(
-        '/properties/owner-listings',
-        data: {
-          'name': _titleController.text.trim(),
-          'description': _descriptionController.text.trim(),
-          'price': double.tryParse(_priceController.text.trim()) ?? 0,
-          'property_type': _propertyType.toLowerCase(),
-          'listing_type': _listingType.toLowerCase(),
-          'location': _locationController.text.trim(),
-          'address': _locationController.text.trim(),
-          'area_sqft': int.tryParse(_areaController.text.trim()) ?? 0,
-          'bedrooms': int.tryParse(_bedroomsController.text.trim()) ?? 0,
-          'bathrooms': int.tryParse(_bathroomsController.text.trim()) ?? 0,
-          'furnished': _furnishing.toLowerCase().replaceAll('-', '_'),
-          'year_built': 0,
-        },
-      );
+      final isEdit = widget.listing != null;
+      final fields = <String, dynamic>{
+        'name': _titleController.text.trim(),
+        'description': _descriptionController.text.trim(),
+        'price': double.tryParse(_priceController.text.trim()) ?? 0,
+        'property_type': _propertyType.toLowerCase(),
+        'listing_type': _listingType.toLowerCase(),
+        'location': _locationController.text.trim(),
+        'address': _locationController.text.trim(),
+        'area_sqft': int.tryParse(_areaController.text.trim()) ?? 0,
+        'bedrooms': int.tryParse(_bedroomsController.text.trim()) ?? 0,
+        'bathrooms': int.tryParse(_bathroomsController.text.trim()) ?? 0,
+        'furnished': _furnishing.toLowerCase().replaceAll('-', '_'),
+        'year_built': 0,
+      };
+
+      Map<String, dynamic> result;
+      if (_selectedImages.isNotEmpty) {
+        // Multipart so the first photo actually uploads (previously
+        // picked images were silently dropped and the placeholder used).
+        final formData = FormData.fromMap({
+          ...fields.map((k, v) => MapEntry(k, v.toString())),
+          'image': await MultipartFile.fromFile(
+            _selectedImages.first.path,
+            filename: _selectedImages.first.path.split('/').last,
+          ),
+        });
+        if (isEdit) {
+          result = await api.request(
+            method: 'PUT',
+            endpoint: '/properties/owner-listing/${widget.listing!['id']}',
+            data: formData,
+            options: Options(headers: {'Content-Type': 'multipart/form-data'}),
+          );
+        } else {
+          result = await api.request(
+            method: 'POST',
+            endpoint: '/properties/owner-listings',
+            data: formData,
+            options: Options(headers: {'Content-Type': 'multipart/form-data'}),
+          );
+        }
+      } else if (isEdit) {
+        result = await api.put(
+          '/properties/owner-listing/${widget.listing!['id']}',
+          data: fields,
+        );
+      } else {
+        result = await api.post('/properties/owner-listings', data: fields);
+      }
 
       if (!mounted) return;
 
@@ -133,7 +202,7 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Post Property'),
+        title: Text(widget.listing != null ? 'Edit Listing' : 'Post Property'),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -394,9 +463,9 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
                 height: 24,
                 child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
               )
-            : const Text(
-                'Submit Property',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            : Text(
+                widget.listing != null ? 'Save Changes' : 'Submit Property',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
       ),
     );

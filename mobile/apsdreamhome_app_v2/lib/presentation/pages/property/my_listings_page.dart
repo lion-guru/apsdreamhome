@@ -7,19 +7,22 @@ import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/parse_helpers.dart';
+import '../customer/post_property_page.dart';
 
 /// Provider to fetch user's posted properties
 final myListingsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
   try {
     final api = ApiService();
     final response = await api.get(AppConstants.myListingsEndpoint);
-    final data = response['data'];
-    if (data is Map && data.containsKey('listings')) {
-      return (data['listings'] as List<dynamic>? ?? [])
-          .cast<Map<String, dynamic>>();
-    }
-    if (data is List) {
-      return data.cast<Map<String, dynamic>>();
+    // Backend returns {success, listings:[...]} at the top level.
+    final raw = (response['listings'] as List?) ??
+        (response['data'] is List ? response['data'] as List : null);
+    if (raw != null) {
+      return raw
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
     }
     return [];
   } catch (e) {
@@ -36,6 +39,55 @@ class MyListingsPage extends ConsumerStatefulWidget {
 }
 
 class _MyListingsPageState extends ConsumerState<MyListingsPage> {
+  Future<void> _deleteListing(Map<String, dynamic> listing) async {
+    final id = parseInt(listing['id']);
+    final title = (listing['name'] ?? listing['title'] ?? 'listing').toString();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete listing?'),
+        content: Text(
+            '“$title” permanently delete ho jayegi. Buyers ko ye dikhna band ho jayegi.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      final api = ApiService();
+      final res = await api.delete('/properties/owner-listing/$id');
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Listing deleted'),
+          backgroundColor: Colors.green,
+        ));
+        ref.invalidate(myListingsProvider);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['error']?.toString() ?? 'Could not delete listing'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not delete: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final listingsAsync = ref.watch(myListingsProvider);
@@ -78,8 +130,19 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: listings.length,
-              itemBuilder: (context, index) =>
-                  _ListingCard(listing: listings[index]),
+              itemBuilder: (context, index) => _ListingCard(
+                listing: listings[index],
+                onEdit: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          PostPropertyPage(listing: listings[index]),
+                    ),
+                  );
+                  if (mounted) ref.invalidate(myListingsProvider);
+                },
+                onDelete: () => _deleteListing(listings[index]),
+              ),
             ),
           );
         },
@@ -269,8 +332,10 @@ class _MyListingsPageState extends ConsumerState<MyListingsPage> {
 
 class _ListingCard extends StatelessWidget {
   final Map<String, dynamic> listing;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
-  const _ListingCard({required this.listing});
+  const _ListingCard({required this.listing, this.onEdit, this.onDelete});
 
   String _timeAgo(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '';
@@ -318,6 +383,10 @@ class _ListingCard extends StatelessWidget {
     final propertyId = listing['id']?.toString() ?? '';
     final status = listing['status']?.toString() ?? 'active';
     final views = listing['views'] ?? 0;
+    final inquiries = parseInt(listing['inquiries']);
+    final boostExpires =
+        DateTime.tryParse('${listing['boost_expires_at'] ?? ''}'.replaceFirst(' ', 'T'));
+    final boostActive = boostExpires != null && boostExpires.isAfter(DateTime.now());
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -373,11 +442,17 @@ class _ListingCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: status.toLowerCase() == 'active'
+                    // Real user_properties statuses: pending / verified /
+                    // approved / rejected / sold. Live ones are green.
+                    color: (status.toLowerCase() == 'verified' ||
+                            status.toLowerCase() == 'approved' ||
+                            status.toLowerCase() == 'active')
                         ? AppTheme.successColor
-                        : status.toLowerCase() == 'sold'
-                            ? Colors.grey
-                            : AppTheme.warningColor,
+                        : status.toLowerCase() == 'rejected'
+                            ? Colors.red
+                            : status.toLowerCase() == 'sold'
+                                ? Colors.grey
+                                : AppTheme.warningColor,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -488,6 +563,19 @@ class _ListingCard extends StatelessWidget {
                         color: Color(0xFFef4444),
                         icon: Icons.priority_high,
                       ),
+                    if (boostActive)
+                      _Badge(
+                        label:
+                            'Boosted till ${boostExpires.day}/${boostExpires.month}/${boostExpires.year}',
+                        color: const Color(0xFF0ea5e9),
+                        icon: Icons.rocket_launch_outlined,
+                      ),
+                    if (inquiries > 0)
+                      _Badge(
+                        label: '$inquiries inquiries',
+                        color: const Color(0xFF22c55e),
+                        icon: Icons.chat_bubble_outline_rounded,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -501,6 +589,20 @@ class _ListingCard extends StatelessWidget {
                             color: Colors.white38, fontSize: 12),
                       ),
                     const Spacer(),
+                    if (onEdit != null)
+                      IconButton(
+                        tooltip: 'Edit listing',
+                        onPressed: onEdit,
+                        icon: const Icon(Icons.edit_outlined,
+                            size: 19, color: Colors.white70),
+                      ),
+                    if (onDelete != null)
+                      IconButton(
+                        tooltip: 'Delete listing',
+                        onPressed: onDelete,
+                        icon: const Icon(Icons.delete_outline_rounded,
+                            size: 19, color: Colors.redAccent),
+                      ),
                     // Boost button
                     OutlinedButton.icon(
                       onPressed: () {

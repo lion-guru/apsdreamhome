@@ -179,6 +179,8 @@ class DeepLinkService {
         return '/offers';
       case 'my-bookings':
         return '/my-bookings';
+      case 'my-listings':
+        return '/my-listings';
       case 'home':
         return '/home';
       case 'tools':
@@ -192,6 +194,9 @@ class DeepLinkService {
         return '/property-auctions';
       case 'site-visit':
         return '/site-visit';
+      case 'site-visits':
+      case 'my-site-visits':
+        return '/site-visits';
       case 'book-site-visit':
         return '/book-site-visit';
       case 'testimonials':

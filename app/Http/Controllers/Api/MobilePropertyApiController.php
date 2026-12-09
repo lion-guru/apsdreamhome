@@ -1280,7 +1280,7 @@ class MobilePropertyApiController extends BaseController
                        up.price_type, up.image, up.is_featured, up.is_urgent, up.created_at
                 FROM user_properties up
                 WHERE up.tenant_id = ? AND up.status IN ('verified', 'approved'){$ownSql}
-                ORDER BY up.is_featured DESC, up.is_urgent DESC, up.created_at DESC
+                ORDER BY (up.boost_expires_at > NOW()) DESC, up.is_featured DESC, up.is_urgent DESC, up.created_at DESC
                 LIMIT 15
             ");
             $rStmt->execute($rParams);

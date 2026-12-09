@@ -105,11 +105,14 @@ class ApiService {
         cleanEndpoint = cleanEndpoint.substring('api/'.length);
       }
 
+      final requestOptions =
+          options?.copyWith(method: method) ?? Options(method: method);
+
       final response = await (useWebApi ? _webDio : _dio).request(
         cleanEndpoint,
         data: data,
         queryParameters: queryParameters,
-        options: Options(method: method),
+        options: requestOptions,
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {

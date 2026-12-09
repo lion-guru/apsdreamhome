@@ -78,6 +78,10 @@ class CustomerBookingsPage extends ConsumerWidget {
   }
 
   Widget _buildBookingCard(BuildContext context, Map<String, dynamic> booking) {
+    final amtValue = double.tryParse('${booking['amount'] ?? ''}') ?? 0;
+    final bookingAmount = amtValue > 0
+        ? amtValue
+        : (double.tryParse('${booking['total_amount'] ?? ''}') ?? 0);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       child: GlassCard(
@@ -114,6 +118,47 @@ class CustomerBookingsPage extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if ((booking['plot_status']?.toString() ?? '') == 'hold' &&
+                    (booking['hold_expires_at']?.toString() ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Builder(builder: (context) {
+                    final expires = DateTime.tryParse(
+                        booking['hold_expires_at'].toString().replaceFirst(' ', 'T'));
+                    if (expires == null) return const SizedBox.shrink();
+                    final diff = expires.difference(DateTime.now());
+                    final expired = diff.isNegative;
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: expired
+                            ? Colors.red.withValues(alpha: 0.1)
+                            : Colors.orange.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.timer_outlined,
+                              size: 15,
+                              color: expired ? Colors.red.shade800 : Colors.orange.shade900),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              expired
+                                  ? 'Plot hold expired — payment karein to re-block karein'
+                                  : 'Plot hold expires in ${diff.inHours}h ${diff.inMinutes.remainder(60)}m — token pay karke pakka karein',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: expired ? Colors.red.shade800 : Colors.orange.shade900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -123,7 +168,7 @@ class CustomerBookingsPage extends ConsumerWidget {
                       children: [
                         const Text('Booking Amount', style: TextStyle(fontSize: 12, color: Colors.grey)),
                         Text(
-                          '₹${double.tryParse('${booking['amount'] ?? ''}') ?? 0}',
+                          '₹$bookingAmount',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 18,

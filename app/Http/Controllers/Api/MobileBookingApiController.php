@@ -469,7 +469,7 @@ private function getUserSiteVisits($userId, ?string $status = null)
             $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
             $vParams = [$visitId];
             if ($tid > 1) $vParams[] = $tid;
-            $vStmt = $this->db->prepare("SELECT user_id, assigned_to, visitor_phone, status FROM site_visits WHERE id = ?{$tidSql} LIMIT 1");
+            $vStmt = $this->db->prepare("SELECT tenant_id, user_id, assigned_to, visitor_phone, status FROM site_visits WHERE id = ?{$tidSql} LIMIT 1");
             $vStmt->execute($vParams);
             $visit = $vStmt->fetch(PDO::FETCH_ASSOC);
             if (!$visit) {
@@ -506,9 +506,124 @@ private function getUserSiteVisits($userId, ?string $status = null)
             }
             $newSlot = \App\Core\Security::sanitize((string)$newSlot);
             $this->rescheduleVisitSession($visitId, $newDate, $newSlot);
+
+            // Notify both sides of the reschedule (assignee + booker when
+            // they differ from the caller) so nobody shows up at the old time.
+            try {
+                $slotTs = strtotime($newSlot);
+                $slotLabel = $slotTs !== false ? date('h:i A', $slotTs) : $newSlot;
+                $visitTid = (int)($visit['tenant_id'] ?? ($tid > 1 ? $tid : 1));
+                $notifyTargets = [];
+                if (!empty($visit['assigned_to'])) {
+                    $notifyTargets[] = (int)$visit['assigned_to'];
+                }
+                if (!empty($visit['user_id'])) {
+                    $notifyTargets[] = (int)$visit['user_id'];
+                }
+                foreach (array_unique($notifyTargets) as $targetId) {
+                    if ($targetId === $userId) {
+                        continue;
+                    }
+                    $nStmt = $this->db->prepare(
+                        "INSERT INTO notifications (tenant_id, user_id, type, title, message, sender_id, recipient_type, priority, related_id, related_type, action_url, created_at)
+                         VALUES (?, ?, 'site_visit_rescheduled', 'Site visit rescheduled', ?, ?, 'user', 'normal', ?, 'site_visit', '/site-visits', NOW())"
+                    );
+                    $nStmt->execute([$visitTid, $targetId, 'A site visit was rescheduled to ' . $newDate . ' at ' . $slotLabel . '.', $userId, $visitId]);
+                }
+            } catch (\Throwable $e) {
+                error_log('[MobileBookingApiController] reschedule notify failed: ' . $e->getMessage());
+            }
+
             echo json_encode(['success' => true, 'message' => 'Site visit rescheduled']);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Reschedule Site Visit API error');
+        }
+    }
+
+    /**
+     * POST /site-visit/{id}/feedback — the visitor rates a completed
+     * site visit. Booker-only; the assigned executive is notified so
+     * frontline quality is visible on their desk too.
+     */
+    public function submitSiteVisitFeedback($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $rating = (int)($input['rating'] ?? 0);
+            $feedback = trim((string)($input['feedback'] ?? ''));
+            if ($rating < 1 || $rating > 5) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Rating must be between 1 and 5']);
+                return;
+            }
+            if (mb_strlen($feedback) > 1000) {
+                $feedback = mb_substr($feedback, 0, 1000);
+            }
+            $visitId = (int)$id;
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $vParams = [$visitId];
+            if ($tid > 1) {
+                $vParams[] = $tid;
+            }
+            $vStmt = $this->db->prepare("SELECT tenant_id, user_id, assigned_to, visitor_phone, status FROM site_visits WHERE id = ?{$tidSql} LIMIT 1");
+            $vStmt->execute($vParams);
+            $visit = $vStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$visit) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Visit not found']);
+                return;
+            }
+            $phoneOk = false;
+            if (!empty($visit['visitor_phone'])) {
+                $uStmt = $this->db->prepare("SELECT phone FROM users WHERE id = ? LIMIT 1");
+                $uStmt->execute([$userId]);
+                $uRow = $uStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+                $a = preg_replace('/\D+/', '', (string)($uRow['phone'] ?? ''));
+                $b = preg_replace('/\D+/', '', (string)$visit['visitor_phone']);
+                $phoneOk = is_string($a) && is_string($b) && strlen($a) >= 10 && strlen($b) >= 10
+                    && substr($a, -10) === substr($b, -10);
+            }
+            $isBooker = ((int)($visit['user_id'] ?? 0) === $userId) || $phoneOk;
+            if (!$isBooker) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Visit not found']);
+                return;
+            }
+            if ((string)($visit['status'] ?? '') !== 'completed') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Feedback can be given only after the visit is completed']);
+                return;
+            }
+            $upd = $this->db->prepare("UPDATE site_visits SET rating = ?, feedback = ? WHERE id = ?");
+            $upd->execute([$rating, $feedback !== '' ? $feedback : null, $visitId]);
+
+            if (!empty($visit['assigned_to']) && (int)$visit['assigned_to'] !== $userId) {
+                try {
+                    $visitTid = (int)($visit['tenant_id'] ?? ($tid > 1 ? $tid : 1));
+                    $nStmt = $this->db->prepare(
+                        "INSERT INTO notifications (tenant_id, user_id, type, title, message, sender_id, recipient_type, priority, related_id, related_type, action_url, created_at)
+                         VALUES (?, ?, 'site_visit_feedback', 'Site visit rated {$rating}★', ?, ?, 'user', 'normal', ?, 'site_visit', '/site-visits', NOW())"
+                    );
+                    $nStmt->execute([$visitTid, (int)$visit['assigned_to'], $feedback !== '' ? $feedback : 'The visitor rated the visit ' . $rating . '/5.', $userId, $visitId]);
+                } catch (\Throwable $e) {
+                    error_log('[MobileBookingApiController] feedback notify failed: ' . $e->getMessage());
+                }
+            }
+
+            echo json_encode(['success' => true, 'message' => 'Thanks! Your feedback was saved.']);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Site Visit Feedback API error');
         }
     }
 
@@ -703,11 +818,14 @@ private function getUserSiteVisits($userId, ?string $status = null)
         $params = [$userId];
         if ($tid > 1) $params[] = $tid;
         $stmt = $this->db->prepare("
-            SELECT b.id, b.booking_date, b.amount, b.status, b.created_at,
+            SELECT b.id, b.booking_number, b.booking_date, b.amount, b.total_amount,
+                   b.payment_status, b.status, b.plot_id, b.colony_id, b.created_at,
                    p.title as property_title,
-                   p.price as property_price
+                   p.price as property_price,
+                   pl.plot_number, pl.status as plot_status, pl.hold_expires_at
             FROM bookings b
             LEFT JOIN properties p ON b.property_id = p.id
+            LEFT JOIN plots pl ON pl.id = b.plot_id
             WHERE b.customer_id = ?{$tidSql}
             ORDER BY b.created_at DESC
         ");

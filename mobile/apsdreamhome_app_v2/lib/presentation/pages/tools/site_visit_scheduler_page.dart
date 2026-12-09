@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/providers/auth_provider.dart';
@@ -243,7 +244,7 @@ class _SiteVisitSchedulerPageState
           ElevatedButton.icon(
             onPressed: () {
               Navigator.pop(context);
-              Navigator.pushReplacementNamed(context, '/site-visits');
+              context.push('/site-visits');
             },
             icon: const Icon(Icons.list),
             label: const Text('View My Visits'),
@@ -264,7 +265,7 @@ class _SiteVisitSchedulerPageState
           IconButton(
             icon: const Icon(Icons.history),
             tooltip: 'My Visits',
-            onPressed: () => Navigator.pushNamed(context, '/site-visits'),
+            onPressed: () => context.push('/site-visits'),
           ),
         ],
       ),

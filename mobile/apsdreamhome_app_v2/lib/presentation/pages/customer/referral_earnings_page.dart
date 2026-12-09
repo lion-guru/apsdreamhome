@@ -312,7 +312,9 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
         'color': Colors.purple,
       },
     ];
-    return GridView.builder(
+    return Column(
+      children: [
+        GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -363,7 +365,106 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
           ),
         );
       },
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: _showWithdrawDialog,
+            icon: const Icon(Icons.account_balance_wallet_outlined, size: 18),
+            label: const Text('Withdraw Earnings'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
+  }
+
+  Future<void> _showWithdrawDialog() async {
+    final amountCtrl = TextEditingController();
+    final totalEarned = parseDouble(_summary['total_earned']);
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Withdraw referral earnings'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Total earned so far: ₹${_inr.format(totalEarned)}'),
+            const SizedBox(height: 4),
+            const Text(
+              'Minimum ₹100. Approved earnings se utna hi nikal sakta hai jitna available hai — server balance verify karega.',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: amountCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Amount (₹)',
+                prefixText: '₹ ',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Request Withdrawal'),
+          ),
+        ],
+      ),
+    );
+    if (done != true || !mounted) return;
+    final amount = double.tryParse(amountCtrl.text.trim()) ?? 0;
+    if (amount < 100) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Minimum withdrawal is ₹100'),
+        backgroundColor: Colors.red,
+      ));
+      return;
+    }
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.post('/user/referral/withdraw-request', data: {
+        'amount': amount,
+      });
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['message']?.toString() ??
+                'Withdrawal request submitted. Finance will process it to your bank account.'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        _fetchAll();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['error']?.toString() ?? 'Could not submit request'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not submit: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
   }
 
   Widget _buildBreakdown() => Container(

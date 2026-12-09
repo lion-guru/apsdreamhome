@@ -21,6 +21,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   Map<String, dynamic>? _networkData;
   List<Map<String, dynamic>> _directReferrals = [];
   bool _isLoading = true;
+  bool _creatingCode = false;
   int _currentTab = 0;
 
   @override
@@ -301,26 +302,83 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
             ),
           ] else ...[
             const Text(
-              'No referral code yet. Referral codes are activated by our team — call us and we will set yours up.',
+              'No referral code yet. Create yours instantly below — you can start sharing right away.',
               style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () async {
-                  final uri = Uri.parse(
-                      'https://wa.me/91${AppConstants.supportPhone}?text=${Uri.encodeComponent('Hi, I want my referral code activated. My account is on the APS Dream Home app.')}');
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri, mode: LaunchMode.externalApplication);
-                  }
-                },
-                icon: const Icon(Icons.chat_rounded),
-                label: const Text('WhatsApp us to activate'),
+                onPressed: _creatingCode
+                    ? null
+                    : () async {
+                        setState(() => _creatingCode = true);
+                        try {
+                          final api = ApiService();
+                          final res = await api.post(
+                              '/api/v2/mobile/user/referral/activate-code');
+                          if (!mounted) return;
+                          if (res['success'] == true) {
+                            final code =
+                                ((res['data'] as Map?)?['referral_code'] ?? '')
+                                    .toString();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                    'Your referral code is ready: $code'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                            _fetchNetworkData();
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(res['error']?.toString() ??
+                                    'Could not create code. Try again.'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content: Text('Could not create code: $e'),
+                                  backgroundColor: Colors.red),
+                            );
+                          }
+                        } finally {
+                          if (mounted) {
+                            setState(() => _creatingCode = false);
+                          }
+                        }
+                      },
+                icon: _creatingCode
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                            color: Colors.white, strokeWidth: 2))
+                    : const Icon(Icons.card_giftcard_rounded),
+                label: Text(_creatingCode ? 'Creating…' : 'Create my code'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF25D366),
                   foregroundColor: Colors.white,
                 ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Center(
+              child: TextButton(
+                onPressed: () async {
+                  final uri = Uri.parse(
+                      'https://wa.me/91${AppConstants.supportPhone}?text=${Uri.encodeComponent('Hi, I have a question about my referral code.')}');
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
+                },
+                child: const Text('Ya WhatsApp par poochho',
+                    style: TextStyle(color: Colors.white54)),
               ),
             ),
           ],

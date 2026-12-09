@@ -21,6 +21,7 @@ class CustomerDashboardPage extends ConsumerStatefulWidget {
 
 class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
   Map<String, dynamic>? _dashboardData;
+  List<Map<String, dynamic>> _pendingAgreements = [];
   bool _loading = true;
   String? _error;
 
@@ -43,6 +44,30 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
           _dashboardData = (res['data'] as Map<String, dynamic>?) ?? res;
           _loading = false;
         });
+      }
+      // Best-effort: agreements needing signature (drives the
+      // next-action card). Failure just hides that card section.
+      try {
+        final agRes = await api.get('/user/agreements');
+        final data = agRes['data'];
+        final list = data is List ? data : (data is Map ? (data['agreements'] as List? ?? const []) : const []);
+        final pending = list
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .where((a) {
+              final s = (a['status'] ?? '').toString().toLowerCase();
+              return s != 'signed' &&
+                  s != 'active' &&
+                  s != 'published' &&
+                  s != 'registered' &&
+                  s != 'cancelled' &&
+                  s != 'expired' &&
+                  s != 'rejected';
+            })
+            .toList();
+        if (mounted) setState(() => _pendingAgreements = pending);
+      } catch (_) {
+        _pendingAgreements = [];
       }
     } catch (e) {
       // Surface the failure (retry state) instead of silently showing
@@ -86,6 +111,7 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
                   children: [
                     _buildWelcomeBanner(name),
                     _buildQuickStats(),
+                    _buildNextActionCard(),
                     _buildQuickActions(),
                     _buildRecentBookings(),
                     _buildContactSupport(),
@@ -242,6 +268,105 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// Single most-urgent pending action for this customer, computed from
+  /// live dashboard + agreement data (never fabricated):
+  /// 1) agreement awaiting signature, 2) EMI overdue/due soon,
+  /// 3) any pending EMI balance. Hidden when nothing is pending.
+  Widget _buildNextActionCard() {
+    final bookings =
+        ((_dashboardData ?? {})['bookings'] as Map<String, dynamic>?) ?? {};
+    final pendingAmount = parseDouble(bookings['pending_emi_amount']);
+    final nextDue = (bookings['next_emi_date'] ?? '').toString();
+    final nextDueAmount = parseDouble(bookings['next_emi_amount']);
+    final nextDueDt =
+        nextDue.isNotEmpty ? DateTime.tryParse(nextDue.replaceFirst(' ', 'T')) : null;
+
+    String? title;
+    String? subtitle;
+    String? ctaLabel;
+    VoidCallback? onCta;
+    Color accent = AppTheme.warningColor;
+
+    if (_pendingAgreements.isNotEmpty) {
+      final a = _pendingAgreements.first;
+      title = 'Agreement sign pending hai';
+      subtitle =
+          'Plot ${a['plot_number'] ?? ''} ${a['colony_name'] ?? ''} ke agreement par aapke sign bache hain.';
+      ctaLabel = 'Sign karein';
+      onCta = () => context.push('/user/agreements/${a['id']}');
+    } else if (nextDueDt != null) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final dueDay = DateTime(nextDueDt.year, nextDueDt.month, nextDueDt.day);
+      if (dueDay.isBefore(today)) {
+        accent = Colors.red;
+        title = 'EMI overdue hai';
+        subtitle =
+            '₹${AppWidgets.formatCurrency(nextDueAmount)} ki EMI $nextDue ko due thi.';
+        ctaLabel = 'Abhi bharein';
+        onCta = () => context.push('/emi-schedule');
+      } else if (dueDay.difference(today).inDays <= 7) {
+        title = 'EMI jald due hai';
+        subtitle =
+            '₹${AppWidgets.formatCurrency(nextDueAmount)} ki EMI $nextDue ko due hai.';
+        ctaLabel = 'Schedule dekhein';
+        onCta = () => context.push('/emi-schedule');
+      }
+    }
+    if (title == null && pendingAmount > 0) {
+      title = 'EMI balance due hai';
+      subtitle =
+          'Kul ₹${AppWidgets.formatCurrency(pendingAmount)} ki EMIs pending hain.';
+      ctaLabel = 'Schedule dekhein';
+      onCta = () => context.push('/emi-schedule');
+    }
+    if (title == null) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: accent.withValues(alpha: 0.45)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.priority_high_rounded, color: accent, size: 26),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800, fontSize: 15)),
+                  const SizedBox(height: 3),
+                  if (subtitle != null)
+                    Text(subtitle,
+                        style: TextStyle(
+                            fontSize: 12.5, color: Colors.grey.shade700)),
+                ],
+              ),
+            ),
+            if (ctaLabel != null && onCta != null)
+              ElevatedButton(
+                onPressed: onCta,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                ),
+                child: Text(ctaLabel),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -452,6 +577,18 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
         'Buyer\nMessages',
         Colors.deepOrange,
         () => context.push('/inquiry-threads'),
+      ),
+      _buildActionTile(
+        Icons.account_balance_rounded,
+        'Home\nLoan',
+        Colors.indigo,
+        () => context.push('/home-loan-apply'),
+      ),
+      _buildActionTile(
+        Icons.list_alt_rounded,
+        'My\nListings',
+        Colors.teal,
+        () => context.push('/my-listings'),
       ),
     ];
 

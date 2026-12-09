@@ -30,6 +30,7 @@ import '../../presentation/pages/customer/customer_bookings_page.dart';
 import '../../presentation/pages/customer/post_property_page.dart';
 import '../../presentation/pages/customer/user_inquiries_page.dart';
 import '../../presentation/pages/customer/inquiry_threads_page.dart';
+import '../../presentation/pages/customer/home_loan_apply_page.dart';
 import '../../presentation/pages/customer/user_contacts_page.dart';
 import '../../presentation/pages/customer/booking_confirmation_page.dart';
 import '../../presentation/pages/customer/user_bank_details_page.dart';
@@ -839,6 +840,10 @@ isDisclaimer ||
       GoRoute(
         path: '/solar-subsidy',
         builder: (context, state) => const SolarSubsidyPage(),
+      ),
+      GoRoute(
+        path: '/home-loan-apply',
+        builder: (context, state) => const HomeLoanApplyPage(),
       ),
 
       // ─── Web Parity: Customer Desks ───

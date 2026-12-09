@@ -169,13 +169,40 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage>
     );
   }
 
+  ({String text, Color bg, Color fg})? _holdChip(Map<String, dynamic> booking) {
+    final plotStatus = (booking['plot_status'] ?? '').toString();
+    final expiresRaw = (booking['hold_expires_at'] ?? '').toString();
+    if (plotStatus != 'hold' || expiresRaw.isEmpty) return null;
+    final expires = DateTime.tryParse(expiresRaw.replaceFirst(' ', 'T'));
+    if (expires == null) return null;
+    final diff = expires.difference(DateTime.now());
+    if (diff.isNegative) {
+      return (
+        text: 'Plot hold expired — payment karein to re-block karein',
+        bg: Colors.red.withValues(alpha: 0.1),
+        fg: Colors.red.shade800,
+      );
+    }
+    final h = diff.inHours;
+    final m = diff.inMinutes.remainder(60);
+    return (
+      text: 'Plot hold expires in ${h}h ${m}m — token pay karke pakka karein',
+      bg: Colors.orange.withValues(alpha: 0.12),
+      fg: Colors.orange.shade900,
+    );
+  }
+
   Widget _buildBookingCard(Map<String, dynamic> booking) {
     final status = (booking['status'] as String?) ?? 'pending';
-    final totalAmount = double.tryParse('${booking['amount'] ?? ''}') ?? 0;
+    final amtValue = double.tryParse('${booking['amount'] ?? ''}') ?? 0;
+    final totalAmount = amtValue > 0
+        ? amtValue
+        : (double.tryParse('${booking['total_amount'] ?? ''}') ?? 0);
     final propertyName =
         (booking['property_name'] as String?) ?? 'Plot Booking';
     final createdAt = (booking['created_at'] as String?) ?? '';
     final bookingId = booking['id'];
+    final hold = _holdChip(booking);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -234,6 +261,33 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage>
             ],
           ),
 
+          if (hold != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: hold.bg,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.timer_outlined, size: 15, color: hold.fg),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      hold.text,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: hold.fg,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           const Divider(height: 1),
           const SizedBox(height: 14),

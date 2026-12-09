@@ -648,8 +648,27 @@ class MobileMLMApiController extends BaseController
                 return;
             }
 
+            $reqTid = (int)$this->tenantId();
+            if ($reqTid < 1) {
+                $reqTid = 1;
+            }
             $sql = "INSERT INTO mlm_payout_requests (user_id, amount, status, remarks, tenant_id) VALUES (?, ?, 'pending', ?, ?)";
-            $this->db->query($sql, [$userId, $amount, $remarks, (int)$this->tenantId()]);
+            $this->db->query($sql, [$userId, $amount, $remarks, $reqTid]);
+            $requestId = (int)$this->db->lastInsertId();
+
+            // Notify finance/admins (no web desk reads the queue table
+            // yet — the bell is the safety net so requests can't rot).
+            try {
+                $nStmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, created_at)
+                     SELECT ?, u.id, 'payout_request', 'Payout requested', ?, 'admin', 'high', ?, 'payout_request', NOW()
+                     FROM users u
+                     WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ('admin', 'super_admin')"
+                );
+                $nStmt->execute([$reqTid, '₹' . number_format($amount, 2) . ' payout requested by user #' . $userId . ' (request #' . $requestId . ').', $requestId, $reqTid]);
+            } catch (\Throwable $e) {
+                error_log('[requestPayout] notify failed: ' . $e->getMessage());
+            }
 
             echo json_encode(['success' => true, 'message' => 'Payout request submitted successfully']);
         } catch (\Throwable $e) {

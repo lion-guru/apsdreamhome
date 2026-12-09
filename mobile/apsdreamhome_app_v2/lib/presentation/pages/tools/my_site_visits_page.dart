@@ -100,7 +100,9 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(resData['message'] as String? ?? 'Cancel failed'),
+            content: Text(
+                (resData['error'] ?? resData['message'] ?? 'Cancel failed')
+                    .toString()),
             backgroundColor: Colors.red,
           ),
         );
@@ -113,6 +115,244 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
           backgroundColor: Colors.red,
         ),
       );
+    }
+  }
+
+  Future<void> _rescheduleVisit(Map<String, dynamic> visit) async {
+    final visitId = parseInt(visit['id']);
+    DateTime selectedDate =
+        DateTime.tryParse('${visit['visit_date'] ?? ''}') ?? DateTime.now().add(const Duration(days: 1));
+    String? selectedSlot;
+    List<Map<String, dynamic>> slots = [];
+    bool loadingSlots = true;
+    String? slotError;
+
+    Future<void> loadSlots(StateSetter setSheet) async {
+      setSheet(() {
+        loadingSlots = true;
+        slotError = null;
+      });
+      try {
+        final api = ApiService();
+        final dateStr =
+            '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+        final res = await api.get(
+          '/api/v2/mobile/site-visit/slots',
+          queryParameters: {'date': dateStr},
+        );
+        final data = res['data'];
+        final list = (data is Map
+            ? ((data['slots'] as List?) ?? const [])
+            : (data as List? ?? const []));
+        slots = list
+            .whereType<Map<dynamic, dynamic>>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+        if (slots.isNotEmpty && selectedSlot == null) {
+          final firstAvail = slots.firstWhere(
+            (s) => s['available'] == true,
+            orElse: () => slots.first,
+          );
+          selectedSlot = firstAvail['time']?.toString();
+        }
+      } catch (e) {
+        slotError = 'Could not load slots';
+      }
+      setSheet(() => loadingSlots = false);
+    }
+
+    final done = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          if (loadingSlots && slots.isEmpty && slotError == null) {
+            // Kick off the first slot load for the preselected date.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (slots.isEmpty) loadSlots(setSheet);
+            });
+          }
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Reschedule Visit',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 14),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.calendar_today_outlined),
+                  title: Text(
+                      '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}'),
+                  subtitle: const Text('Tap to change date'),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      initialDate: selectedDate,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(const Duration(days: 60)),
+                    );
+                    if (picked != null) {
+                      setSheet(() {
+                        selectedDate = picked;
+                        selectedSlot = null;
+                        slots = [];
+                      });
+                      loadSlots(setSheet);
+                    }
+                  },
+                ),
+                const SizedBox(height: 8),
+                if (loadingSlots)
+                  const Center(child: CircularProgressIndicator())
+                else if (slotError != null)
+                  Text(slotError!, style: const TextStyle(color: Colors.red))
+                else if (slots.isEmpty)
+                  const Text('No slots available for this date. Try another date.')
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: slots.map((s) {
+                      final t = s['time']?.toString() ?? '';
+                      final avail = s['available'] == true;
+                      return ChoiceChip(
+                        label: Text(t),
+                        selected: selectedSlot == t,
+                        onSelected: avail
+                            ? (v) => setSheet(() => selectedSlot = t)
+                            : null,
+                      );
+                    }).toList(),
+                  ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: (selectedSlot == null || loadingSlots)
+                        ? null
+                        : () => Navigator.pop(ctx, true),
+                    child: const Text('Confirm Reschedule'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    if (done != true || !mounted) return;
+    try {
+      final api = ApiService();
+      final dateStr =
+          '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+      final res = await api.post('/api/v2/mobile/site-visit/reschedule', data: {
+        'visit_id': visitId,
+        'date': dateStr,
+        'slot': selectedSlot,
+      });
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Visit rescheduled. The team has been notified.'),
+          backgroundColor: Colors.green,
+        ));
+        _fetchVisits();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+                res['error']?.toString() ?? res['message']?.toString() ?? 'Could not reschedule'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not reschedule: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  Future<void> _feedbackVisit(Map<String, dynamic> visit) async {
+    final visitId = parseInt(visit['id']);
+    int rating = 0;
+    final feedbackCtrl = TextEditingController();
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: const Text('Rate your site visit'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(5, (i) {
+                  return IconButton(
+                    icon: Icon(
+                      i < rating ? Icons.star_rounded : Icons.star_border_rounded,
+                      color: Colors.amber,
+                      size: 34,
+                    ),
+                    onPressed: () => setDialog(() => rating = i + 1),
+                  );
+                }),
+              ),
+              TextField(
+                controller: feedbackCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Your feedback (optional)',
+                  hintText: 'How was the visit?',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: rating == 0 ? null : () => Navigator.pop(ctx, true),
+              child: const Text('Submit'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (done != true || !mounted) return;
+    try {
+      final api = ApiService();
+      final res = await api.post(
+        '/api/v2/mobile/site-visit/$visitId/feedback',
+        data: {'rating': rating, 'feedback': feedbackCtrl.text.trim()},
+      );
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Thanks! Your feedback was saved.'),
+          backgroundColor: Colors.green,
+        ));
+        _fetchVisits();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['error']?.toString() ?? 'Could not save feedback'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save feedback: $e'), backgroundColor: Colors.red),
+        );
+      }
     }
   }
 
@@ -372,11 +612,20 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                                 ),
                                 if (isUpcoming &&
                                     (status == 'scheduled' ||
-                                        status == 'confirmed')) ...[
+                                        status == 'confirmed' ||
+                                        status == 'rescheduled')) ...[
                                   const Divider(height: 24),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
+                                      TextButton.icon(
+                                        onPressed: () => _rescheduleVisit(visit),
+                                        icon: const Icon(
+                                          Icons.event_repeat_rounded,
+                                          size: 18,
+                                        ),
+                                        label: const Text('Reschedule'),
+                                      ),
                                       TextButton.icon(
                                         onPressed: () => _cancelVisit(visitId),
                                         icon: const Icon(
@@ -386,6 +635,25 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                                         label: const Text('Cancel'),
                                         style: TextButton.styleFrom(
                                           foregroundColor: Colors.red,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                                if (status == 'completed') ...[
+                                  const Divider(height: 24),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      TextButton.icon(
+                                        onPressed: () => _feedbackVisit(visit),
+                                        icon: const Icon(
+                                          Icons.star_border_rounded,
+                                          size: 18,
+                                        ),
+                                        label: const Text('Rate Visit'),
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: Colors.amber.shade800,
                                         ),
                                       ),
                                     ],

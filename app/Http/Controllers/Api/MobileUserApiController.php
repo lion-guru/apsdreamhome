@@ -1483,13 +1483,16 @@ class MobileUserApiController extends BaseController
     private function getCustomerBookingsData($userId)
     {
         $stmt = $this->db->prepare("
-            SELECT b.id, b.booking_date, b.amount, b.status, b.created_at,
+            SELECT b.id, b.booking_number, b.booking_date, b.amount, b.total_amount,
+                   b.payment_status, b.status, b.plot_id, b.colony_id, b.created_at,
                    p.title as property_title,
                    p.title as property_name,
                    p.price as property_price,
+                   pl.plot_number, pl.status as plot_status, pl.hold_expires_at,
                    'bookings' AS source
             FROM bookings b
             LEFT JOIN properties p ON b.property_id = p.id
+            LEFT JOIN plots pl ON pl.id = b.plot_id
             WHERE b.customer_id = ?
             ORDER BY b.created_at DESC
         ");
@@ -1500,10 +1503,12 @@ class MobileUserApiController extends BaseController
         // previously this list only read the legacy table, so plot buyers
         // saw "No bookings found" despite having an active booking).
         $stmt = $this->db->prepare("
-            SELECT pb.id, pb.booking_date, pb.total_plot_value AS amount, pb.status, pb.created_at,
+            SELECT pb.id, pb.booking_number, pb.booking_date, pb.total_plot_value AS amount, pb.total_plot_value AS total_amount,
+                   pb.status, pb.created_at, pb.plot_id, pb.colony_id,
                    CONCAT(COALESCE(c.name, 'Colony'), ' • Plot ', COALESCE(p.plot_number, '-')) AS property_title,
                    CONCAT(COALESCE(c.name, 'Colony'), ' • Plot ', COALESCE(p.plot_number, '-')) AS property_name,
                    pb.total_plot_value AS property_price,
+                   p.plot_number, p.status AS plot_status, p.hold_expires_at,
                    'plot_bookings' AS source
             FROM plot_bookings pb
             LEFT JOIN plots p ON p.id = pb.plot_id
@@ -5043,6 +5048,253 @@ class MobileUserApiController extends BaseController
     }
 
     /**
+     * Self-serve referral code: generate users.referral_code when the
+     * caller has none (previously only the team could activate one,
+     * which left most customer accounts permanently codeless).
+     * POST /user/referral/activate-code
+     */
+    public function activateReferralCode()
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $stmt = $this->db->prepare("SELECT referral_code FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([$userId]);
+            $existing = trim((string)($stmt->fetchColumn() ?: ''));
+            if ($existing !== '') {
+                $this->jsonResponse(['success' => true, 'data' => ['referral_code' => $existing, 'created' => false]]);
+                return;
+            }
+            $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            $code = null;
+            for ($attempt = 0; $attempt < 12; $attempt++) {
+                $suffix = '';
+                for ($i = 0; $i < 6; $i++) {
+                    $suffix .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+                }
+                $candidate = 'APS' . $suffix;
+                $check = $this->db->prepare("SELECT COUNT(*) FROM users WHERE referral_code = ?");
+                $check->execute([$candidate]);
+                if ((int)$check->fetchColumn() === 0) {
+                    $code = $candidate;
+                    break;
+                }
+            }
+            if ($code === null) {
+                http_response_code(500);
+                echo json_encode(['success' => false, 'error' => 'Could not generate a unique code. Please retry.']);
+                return;
+            }
+            $upd = $this->db->prepare("UPDATE users SET referral_code = ? WHERE id = ? AND (referral_code IS NULL OR referral_code = '')");
+            $upd->execute([$code, $userId]);
+            if ($upd->rowCount() === 0) {
+                // Lost a race with a concurrent request — return the winner.
+                $stmt->execute([$userId]);
+                $existing = trim((string)($stmt->fetchColumn() ?: ''));
+                $this->jsonResponse(['success' => true, 'data' => ['referral_code' => $existing, 'created' => false]]);
+                return;
+            }
+            $this->jsonResponse(['success' => true, 'message' => 'Referral code created', 'data' => ['referral_code' => $code, 'created' => true]]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Activate Referral Code');
+        }
+    }
+
+    /**
+     * Withdraw approved referral earnings on request.
+     * POST /user/referral/withdraw-request
+     * Balance = approved referral_commissions minus amounts already
+     * requested/paid via mlm_payout_requests (shared payout queue the
+     * finance desk already processes).
+     */
+    public function requestReferralWithdrawal()
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $amount = (float)($input['amount'] ?? 0);
+            if ($amount < 100) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Minimum withdrawal is ₹100']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $aStmt = $this->db->prepare("SELECT COALESCE(SUM(amount),0) FROM referral_commissions WHERE referrer_id = ? AND status = 'approved' AND tenant_id = ?");
+            $aStmt->execute([$userId, $tid]);
+            $approved = (float)$aStmt->fetchColumn();
+            $rStmt = $this->db->prepare("SELECT COALESCE(SUM(amount),0) FROM mlm_payout_requests WHERE user_id = ? AND tenant_id = ? AND status IN ('pending','approved','processing','completed')");
+            $rStmt->execute([$userId, $tid]);
+            $requested = (float)$rStmt->fetchColumn();
+            $available = round($approved - $requested, 2);
+            if ($amount > $available) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Amount exceeds withdrawable balance (₹' . number_format($available, 2) . ' available)']);
+                return;
+            }
+            $ins = $this->db->prepare(
+                "INSERT INTO mlm_payout_requests (user_id, amount, status, remarks, tenant_id, created_at)
+                 VALUES (?, ?, 'pending', 'Customer referral earnings withdrawal (mobile)', ?, NOW())"
+            );
+            $ins->execute([$userId, $amount, $tid]);
+            $requestId = (int)$this->db->lastInsertId();
+            // No web desk reads mlm_payout_requests yet — notify admins
+            // (mobile admin bell + web notifications) so the request is
+            // impossible to miss; finance processes from the queue table.
+            try {
+                $nStmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, created_at)
+                     SELECT ?, u.id, 'referral_withdrawal_request', 'Referral withdrawal requested', ?, 'admin', 'high', ?, 'payout_request', NOW()
+                     FROM users u
+                     WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ('admin', 'super_admin')"
+                );
+                $nStmt->execute([$tid, '₹' . number_format($amount, 2) . ' referral withdrawal requested by customer #' . $userId . ' (request #' . $requestId . ').', $requestId, $tid]);
+            } catch (\Throwable $e) {
+                error_log('requestReferralWithdrawal notify failed: ' . $e->getMessage());
+            }
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'Withdrawal request submitted. Finance will process it to your bank account.',
+                'data' => ['request_id' => $requestId, 'amount' => $amount, 'available_after' => round($available - $amount, 2)],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Referral Withdrawal Request');
+        }
+    }
+
+    /**
+     * Home-loan application lead (customer -> sales desk via the
+     * existing contact_submissions inbox).
+     * POST /home-loan/apply
+     */
+    public function applyHomeLoan()
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $amount = (float)($input['loan_amount'] ?? 0);
+            $income = (float)($input['monthly_income'] ?? 0);
+            $tenure = (int)($input['tenure_years'] ?? 20);
+            if ($amount <= 0) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Loan amount is required']);
+                return;
+            }
+            if ($tenure < 1 || $tenure > 30) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Tenure must be 1-30 years']);
+                return;
+            }
+            $uStmt = $this->db->prepare("SELECT name, email, phone FROM users WHERE id = ? LIMIT 1");
+            $uStmt->execute([$userId]);
+            $user = $uStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $phone = trim((string)($input['phone'] ?? $user['phone'] ?? ''));
+            if ($phone === '') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'A contact phone number is required']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $propertyRef = trim((string)($input['property_ref'] ?? ''));
+            $bankPreference = trim((string)($input['bank_preference'] ?? ''));
+            // Canonical table: loan_applications feeds the web admin loan
+            // desk (guarded status flow) and the customer's web loan page.
+            // (An earlier draft wrote `inquiries` rows the loan desk
+            // could not surface — split-brain; fixed by writing here.)
+            $notes = ($propertyRef !== '' ? "Interested property: {$propertyRef}\n" : '')
+                . "Applied via mobile app. Contact phone: {$phone}";
+            $ins = $this->db->prepare(
+                "INSERT INTO loan_applications (tenant_id, customer_id, loan_amount, tenure_years, monthly_income, bank_preference, notes, status, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', NOW(), NOW())"
+            );
+            $ins->execute([
+                $tid,
+                $userId,
+                $amount,
+                $tenure,
+                $income > 0 ? $income : null,
+                $bankPreference !== '' ? $bankPreference : null,
+                $notes,
+            ]);
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'Home loan application submitted. Our team will call you to take it forward.',
+                'data' => ['application_id' => (int)$this->db->lastInsertId()],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Home Loan Apply');
+        }
+    }
+
+    /**
+     * My home-loan applications (loan_applications — same rows the web
+     * customer loan page and admin loan desk read).
+     * GET /home-loan/my-applications
+     */
+    public function getMyLoanApplications()
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $stmt = $this->db->prepare(
+                "SELECT id, loan_amount, tenure_years, monthly_income, bank_preference, notes, status, admin_notes, created_at, updated_at
+                 FROM loan_applications
+                 WHERE customer_id = ? AND tenant_id = ?
+                 ORDER BY id DESC LIMIT 20"
+            );
+            $stmt->execute([$userId, $tid]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            foreach ($rows as &$row) {
+                $row['id'] = (int)$row['id'];
+                $row['loan_amount'] = (float)$row['loan_amount'];
+                $row['monthly_income'] = $row['monthly_income'] !== null ? (float)$row['monthly_income'] : null;
+                $row['tenure_years'] = (int)$row['tenure_years'];
+            }
+            unset($row);
+            $this->jsonResponse(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'My Loan Applications');
+        }
+    }
+
+    /**
      * Cancel an investment before it matures.
      * POST /api/v2/mobile/user/investment/cancel
      */
@@ -5817,6 +6069,44 @@ class MobileUserApiController extends BaseController
      * from the app; the listing stays hidden until an admin verifies it at
      * /admin/user-properties. Flow: pending -> verified/approved | rejected.
      */
+    /**
+     * Store an uploaded listing photo (multipart). Returns the web path
+     * or null when no valid file was sent. Validates extension + size;
+     * files land outside executable paths under public/uploads/listings.
+     */
+    private function storeListingImage(): ?string
+    {
+        $file = $_FILES['image'] ?? $_FILES['images'][0] ?? null;
+        // $_FILES['images'] arrives as nested arrays; normalize:
+        if ($file === null && isset($_FILES['images']['tmp_name'][0])) {
+            $file = [
+                'name' => $_FILES['images']['name'][0] ?? '',
+                'tmp_name' => $_FILES['images']['tmp_name'][0] ?? '',
+                'error' => $_FILES['images']['error'][0] ?? UPLOAD_ERR_NO_FILE,
+                'size' => $_FILES['images']['size'][0] ?? 0,
+            ];
+        }
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || empty($file['tmp_name'])) {
+            return null;
+        }
+        if (($file['size'] ?? 0) > 5 * 1024 * 1024) {
+            return null;
+        }
+        $ext = strtolower(pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return null;
+        }
+        $dir = dirname(__DIR__, 3) . '/public/uploads/listings/' . date('Y/m');
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $filename = time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        if (!move_uploaded_file((string)$file['tmp_name'], $dir . '/' . $filename)) {
+            return null;
+        }
+        return 'uploads/listings/' . date('Y/m') . '/' . $filename;
+    }
+
     public function createOwnerListing()
     {
         $this->setCorsHeaders();
@@ -5824,7 +6114,7 @@ class MobileUserApiController extends BaseController
             $userId = (int)($GLOBALS['api_user_id'] ?? 0);
             if (!$userId) { $this->jsonError('Unauthorized', 401); return; }
 
-            $input = json_decode(file_get_contents('php://input'), true) ?: [];
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true) ?: $_POST;
             $name = Security::sanitize(trim((string)($input['name'] ?? '')));
             if ($name === '') { $this->jsonError('Listing title is required', 400); return; }
 
@@ -5851,12 +6141,13 @@ class MobileUserApiController extends BaseController
             }
 
             $tid = $this->tenantId();
+            $imagePath = $this->storeListingImage() ?? 'assets/images/placeholder/property.svg';
             $stmt = $this->db->prepare(
                 "INSERT INTO user_properties
                  (tenant_id, user_id, posted_by, posted_by_type, name, phone, location, address,
                   area_sqft, bedrooms, bathrooms, furnished, year_built, price,
                   property_type, listing_type, description, status, image, created_at, updated_at)
-                 VALUES (?, ?, ?, 'owner', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'assets/images/placeholder/property.svg', NOW(), NOW())"
+                 VALUES (?, ?, ?, 'owner', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, NOW(), NOW())"
             );
             $stmt->execute([
                 $tid, $userId, $userId,
@@ -5873,6 +6164,7 @@ class MobileUserApiController extends BaseController
                 $type,
                 $listingType,
                 Security::sanitize((string)($input['description'] ?? '')),
+                $imagePath,
             ]);
             $newId = (int)$this->db->lastInsertId();
 
@@ -5964,6 +6256,149 @@ class MobileUserApiController extends BaseController
             error_log('[MobileUserApiController::createOwnerListing] ' . $e->getMessage());
             http_response_code(500);
             echo json_encode(['success' => false, 'error' => 'Failed to submit property']);
+        }
+    }
+
+    /**
+     * Edit one of my owner listings. Any content edit sends the listing
+     * back to 'pending' for re-verification (admin desk sees it in the
+     * queue again) — buyers never see unreviewed changes.
+     * PUT /user/owner-listings/{id}
+     */
+    public function updateOwnerListing($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                $this->jsonError('Unauthorized', 401);
+                return;
+            }
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $listingId = (int)$id;
+            $ownStmt = $this->db->prepare("SELECT id, status FROM user_properties WHERE id = ? AND tenant_id = ? AND (user_id = ? OR posted_by = ?) LIMIT 1");
+            $ownStmt->execute([$listingId, $tid, $userId, $userId]);
+            $own = $ownStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$own) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Listing not found']);
+                return;
+            }
+            $name = Security::sanitize(trim((string)($input['name'] ?? '')));
+            if ($name === '') {
+                $this->jsonError('Listing title is required', 400);
+                return;
+            }
+            $price = (float)($input['price'] ?? 0);
+            if ($price <= 0) {
+                $this->jsonError('A valid price is required', 400);
+                return;
+            }
+            $type = (string)($input['property_type'] ?? 'plot');
+            if (!in_array($type, ['plot', 'house', 'flat', 'shop', 'farmhouse', 'land', 'apartment', 'villa'], true)) {
+                $type = 'plot';
+            }
+            $listingType = (string)($input['listing_type'] ?? 'sell');
+            if (!in_array($listingType, ['sell', 'rent', 'lease'], true)) {
+                $listingType = 'sell';
+            }
+            $newImage = $this->storeListingImage();
+            $imageSql = $newImage !== null ? ', image = ?' : '';
+            $upd = $this->db->prepare(
+                "UPDATE user_properties SET name = ?, price = ?, property_type = ?, listing_type = ?,
+                   location = ?, address = ?, area_sqft = ?, bedrooms = ?, bathrooms = ?,
+                   furnished = ?, year_built = ?, description = ?, status = 'pending', updated_at = NOW(){$imageSql}
+                 WHERE id = ? AND tenant_id = ?"
+            );
+            $updParams = [
+                $name,
+                $price,
+                $type,
+                $listingType,
+                Security::sanitize((string)($input['location'] ?? '')),
+                Security::sanitize((string)($input['address'] ?? '')),
+                (int)($input['area_sqft'] ?? 0),
+                (int)($input['bedrooms'] ?? 0),
+                (int)($input['bathrooms'] ?? 0),
+                Security::sanitize((string)($input['furnished'] ?? 'unfurnished')),
+                ($yb = (int)($input['year_built'] ?? 0)) > 0 ? $yb : null,
+                Security::sanitize((string)($input['description'] ?? '')),
+            ];
+            if ($newImage !== null) {
+                $updParams[] = $newImage;
+            }
+            $updParams[] = $listingId;
+            $updParams[] = $tid;
+            $upd->execute($updParams);
+
+            // Admins get the re-verification in their queue notifications.
+            try {
+                $nStmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                     SELECT ?, u.id, 'property_listing_edited', 'Owner listing edited — re-verify', ?, 'admin', 'normal', ?, 'property_listing', '/admin/user-properties', NOW()
+                     FROM users u
+                     WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ('admin', 'super_admin')"
+                );
+                $nStmt->execute([$tid, $name . ' was edited by its owner and needs re-verification before buyers see the changes.', $listingId, $tid]);
+            } catch (\Throwable $e) {
+                error_log('[updateOwnerListing] notify failed: ' . $e->getMessage());
+            }
+
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'Listing updated and sent for re-verification. It becomes visible again once approved.',
+                'data' => ['id' => $listingId, 'status' => 'pending'],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Update Owner Listing');
+        }
+    }
+
+    /**
+     * Delete one of my owner listings (owner-scoped). Attached boost
+     * orders go with it; inquiry/chat history rows are kept as records.
+     * DELETE /user/owner-listings/{id}
+     */
+    public function deleteOwnerListing($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                $this->jsonError('Unauthorized', 401);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid < 1) {
+                $tid = 1;
+            }
+            $listingId = (int)$id;
+            $ownStmt = $this->db->prepare("SELECT id FROM user_properties WHERE id = ? AND tenant_id = ? AND (user_id = ? OR posted_by = ?) LIMIT 1");
+            $ownStmt->execute([$listingId, $tid, $userId, $userId]);
+            if (!$ownStmt->fetch(PDO::FETCH_ASSOC)) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Listing not found']);
+                return;
+            }
+            $this->db->beginTransaction();
+            try {
+                $this->db->prepare("DELETE FROM property_boost_orders WHERE property_id = ? AND tenant_id = ?")->execute([$listingId, $tid]);
+                $this->db->prepare("DELETE FROM user_properties WHERE id = ? AND tenant_id = ?")->execute([$listingId, $tid]);
+                $this->db->commit();
+            } catch (\Throwable $e) {
+                $this->db->rollBack();
+                throw $e;
+            }
+            $this->jsonResponse(['success' => true, 'message' => 'Listing deleted']);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Delete Owner Listing');
         }
     }
 
