@@ -127,7 +127,7 @@
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Invoice #</th>
@@ -152,24 +152,24 @@
                                 $class = $statusClass[$inv['status']] ?? 'secondary';
                                 ?>
                                 <tr>
-                                    <td>
+                                    <td data-label="Invoice #">
                                         <a href="<?= BASE_URL ?>/admin/invoices/manage/<?= $inv['id'] ?>" class="fw-bold text-decoration-none">
                                             <?= htmlspecialchars($inv['invoice_number'] ?? '') ?>
                                         </a>
                                     </td>
-                                    <td>
+                                    <td data-label="Client">
                                         <div class="fw-medium"><?= htmlspecialchars($inv['client_name'] ?? '') ?></div>
                                         <?php if (!empty($inv['client_email'])): ?>
                                             <small class="text-muted"><?= htmlspecialchars($inv['client_email'] ?? '') ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end">₹<?= number_format($inv['subtotal'] ?? 0, 2) ?></td>
-                                    <td class="text-end">₹<?= number_format($inv['tax_amount'] ?? 0, 2) ?></td>
-                                    <td class="text-end fw-bold">₹<?= number_format($inv['total_amount'] ?? 0, 2) ?></td>
-                                    <td><small><?= date('d M Y', strtotime($inv['invoice_date'])) ?></small></td>
-                                    <td><small><?= date('d M Y', strtotime($inv['due_date'])) ?></small></td>
-                                    <td><span class="badge bg-<?= $class ?>"><?= ucfirst($inv['status']) ?></span></td>
-                                    <td class="text-center">
+                                    <td class="text-end" data-label="Amount">₹<?= number_format($inv['subtotal'] ?? 0, 2) ?></td>
+                                    <td class="text-end" data-label="Tax">₹<?= number_format($inv['tax_amount'] ?? 0, 2) ?></td>
+                                    <td class="text-end fw-bold" data-label="Total">₹<?= number_format($inv['total_amount'] ?? 0, 2) ?></td>
+                                    <td data-label="Date"><small><?= date('d M Y', strtotime($inv['invoice_date'])) ?></small></td>
+                                    <td data-label="Due"><small><?= date('d M Y', strtotime($inv['due_date'])) ?></small></td>
+                                    <td data-label="Status"><span class="badge bg-<?= $class ?>"><?= ucfirst($inv['status']) ?></span></td>
+                                    <td class="text-center" data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= BASE_URL ?>/admin/invoices/manage/<?= $inv['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                             <a href="<?= BASE_URL ?>/admin/invoices/manage/<?= $inv['id'] ?>/edit" class="btn btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>

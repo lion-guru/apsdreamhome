@@ -116,7 +116,7 @@ $filters = $filters ?? ['type' => '', 'status' => '', 'search' => '', 'date_from
 <div class="card aps-cp-card">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover table-striped mb-0">
+            <table class="table table-hover table-striped mb-0 aps-mcards">
                 <thead class="table-dark">
                     <tr>
                         <th scope="col">#</th>
@@ -145,8 +145,8 @@ $filters = $filters ?? ['type' => '', 'status' => '', 'search' => '', 'date_from
                         <?php foreach ($agreements as $a): ?>
                             <tr>
                                 <td><?= $i++ ?></td>
-                                <td><code><?= htmlspecialchars($a['agreement_number'] ?? '') ?></code></td>
-                                <td>
+                                <td data-label="Agreement No"><code><?= htmlspecialchars($a['agreement_number'] ?? '') ?></code></td>
+                                <td data-label="Type">
                                     <?php
                                     $typeLabels = ['sale_deed' => 'Sale Deed', 'allotment' => 'Allotment', 'mortgage' => 'Mortgage', 'lease' => 'Lease', 'nda' => 'NDA', 'joint_venture' => 'Joint Venture', 'other' => 'Other'];
                                     $typeBadge = match($a['agreement_type'] ?? '') {
@@ -161,17 +161,17 @@ $filters = $filters ?? ['type' => '', 'status' => '', 'search' => '', 'date_from
                                     ?>
                                     <span class="badge bg-<?= $typeBadge ?>"><?= $typeLabels[$a['agreement_type']] ?? $a['agreement_type'] ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Plot">
                                     <strong><?= htmlspecialchars($a['plot_number'] ?? '—') ?></strong>
                                     <?php if (!empty($a['block'])): ?>
                                         <br><small class="text-muted">Block: <?= htmlspecialchars($a['block'] ?? '') ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td><small><?= htmlspecialchars($a['colony_name'] ?? '—') ?></small></td>
-                                <td><?= htmlspecialchars($a['party_a_name'] ?? '—') ?></td>
-                                <td><?= htmlspecialchars($a['party_b_name'] ?? '—') ?></td>
-                                <td>Rs. <?= number_format(floatval($a['total_value'] ?? 0), 0) ?></td>
-                                <td>
+                                <td data-label="Colony"><small><?= htmlspecialchars($a['colony_name'] ?? '—') ?></small></td>
+                                <td data-label="Party A"><?= htmlspecialchars($a['party_a_name'] ?? '—') ?></td>
+                                <td data-label="Party B"><?= htmlspecialchars($a['party_b_name'] ?? '—') ?></td>
+                                <td data-label="Value">Rs. <?= number_format(floatval($a['total_value'] ?? 0), 0) ?></td>
+                                <td data-label="Status">
                                     <?php
                                     $statusBadge = match($a['status'] ?? 'draft') {
                                         'draft' => 'secondary',
@@ -186,8 +186,8 @@ $filters = $filters ?? ['type' => '', 'status' => '', 'search' => '', 'date_from
                                     ?>
                                     <span class="badge bg-<?= $statusBadge ?>"><?= $statusLabels[$a['status']] ?? ucfirst($a['status']) ?></span>
                                 </td>
-                                <td><small><?= date('d M Y', strtotime($a['agreement_date'] ?? 'now')) ?></small></td>
-                                <td class="text-center">
+                                <td data-label="Date"><small><?= date('d M Y', strtotime($a['agreement_date'] ?? 'now')) ?></small></td>
+                                <td class="text-center" data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/agreements/<?= $a['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                         <?php if ($a['booking_id']): ?>

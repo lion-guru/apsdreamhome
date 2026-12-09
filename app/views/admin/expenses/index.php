@@ -20,18 +20,18 @@
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead><tr><th scope="col">#</th><th scope="col"><?= __('admin_category') ?></th><th scope="col"><?= __('admin_amount') ?></th><th scope="col"><?= __('admin_description') ?></th><th scope="col"><?= __('admin_payment') ?></th><th scope="col"><?= __('admin_date') ?></th><th scope="col"><?= __('admin_status') ?></th></tr></thead>
                         <tbody>
                         <?php foreach ($expenses as $e): ?>
                             <tr>
                                 <td><?= $e['id'] ?></td>
-                                <td><span class="badge bg-light text-dark"><?= htmlspecialchars($e['category'] ?? 'General') ?></span></td>
-                                <td><strong>₹<?= number_format($e['amount']) ?></strong></td>
-                                <td><?= htmlspecialchars(substr($e['description'] ?? '', 0, 40)) ?></td>
-                                <td><?= ucfirst(htmlspecialchars($e['payment_mode'] ?? 'cash')) ?></td>
-                                <td><?= $e['expense_date'] ? date('d M Y', strtotime($e['expense_date'])) : 'N/A' ?></td>
-                                <td><span class="badge bg-<?= ($e['status'] ?? 'pending')==='approved'?'success':(($e['status'] ?? 'pending')==='rejected'?'danger':'warning') ?>"><?= ucfirst($e['status'] ?? 'pending') ?></span></td>
+                                <td data-label="<?= __('admin_category') ?>"><span class="badge bg-light text-dark"><?= htmlspecialchars($e['category'] ?? 'General') ?></span></td>
+                                <td data-label="<?= __('admin_amount') ?>"><strong>₹<?= number_format($e['amount']) ?></strong></td>
+                                <td data-label="<?= __('admin_description') ?>"><?= htmlspecialchars(substr($e['description'] ?? '', 0, 40)) ?></td>
+                                <td data-label="<?= __('admin_payment') ?>"><?= ucfirst(htmlspecialchars($e['payment_mode'] ?? 'cash')) ?></td>
+                                <td data-label="<?= __('admin_date') ?>"><?= $e['expense_date'] ? date('d M Y', strtotime($e['expense_date'])) : 'N/A' ?></td>
+                                <td data-label="<?= __('admin_status') ?>"><span class="badge bg-<?= ($e['status'] ?? 'pending')==='approved'?'success':(($e['status'] ?? 'pending')==='rejected'?'danger':'warning') ?>"><?= ucfirst($e['status'] ?? 'pending') ?></span></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>

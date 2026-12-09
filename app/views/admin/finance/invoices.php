@@ -42,7 +42,7 @@
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead class="table-dark">
                             <tr>
                                 <th scope="col">Invoice #</th>
@@ -57,12 +57,12 @@
                         <tbody>
                             <?php foreach ($invoices as $inv): ?>
                                 <tr>
-                                    <td><strong><?= htmlspecialchars($inv['invoice_number'] ?? '') ?></strong></td>
-                                    <td><?= htmlspecialchars($inv['invoice_date'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($inv['due_date'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($inv['client_name'] ?? '') ?></td>
-                                    <td class="text-end">₹<?= number_format($inv['total_amount'] ?? 0, 2) ?></td>
-                                    <td>
+                                    <td data-label="Invoice #"><strong><?= htmlspecialchars($inv['invoice_number'] ?? '') ?></strong></td>
+                                    <td data-label="Date"><?= htmlspecialchars($inv['invoice_date'] ?? '') ?></td>
+                                    <td data-label="Due Date"><?= htmlspecialchars($inv['due_date'] ?? '') ?></td>
+                                    <td data-label="Client"><?= htmlspecialchars($inv['client_name'] ?? '') ?></td>
+                                    <td class="text-end" data-label="Amount">₹<?= number_format($inv['total_amount'] ?? 0, 2) ?></td>
+                                    <td data-label="Status">
                                         <?php
                                         $badgeClass = match($inv['status']) {
                                             'paid' => 'success',
@@ -75,7 +75,7 @@
                                         ?>
                                         <span class="badge bg-<?= $badgeClass ?>"><?= strtoupper($inv['status']) ?></span>
                                     </td>
-                                    <td class="text-center">
+                                    <td class="text-center" data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/invoices/view/<?= $inv['id'] ?>" class="btn btn-sm btn-outline-primary" title="View">
                                             <i class="fas fa-eye"></i>
                                         </a>
