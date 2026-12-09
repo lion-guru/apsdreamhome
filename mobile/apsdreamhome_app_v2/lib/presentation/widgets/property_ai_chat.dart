@@ -20,6 +20,10 @@ class PropertyAIChat extends ConsumerStatefulWidget {
 }
 
 class _PropertyAIChatState extends ConsumerState<PropertyAIChat> {
+  // Stable per-widget session so the server-side conversation engine
+  // keeps multi-turn state across messages (mobile has no cookie jar).
+  late final String _sessionId =
+      'mobile-prop-${widget.propertyId}-${DateTime.now().millisecondsSinceEpoch}';
   final _messageController = TextEditingController();
   final List<Map<String, String>> _messages = [];
   bool _isTyping = false;
@@ -184,9 +188,13 @@ class _PropertyAIChatState extends ConsumerState<PropertyAIChat> {
 
     try {
       final api = ApiService();
-      final response = await api.post('/chat', data: {
+      // Public web chat endpoint (same one the website widget uses).
+      // The old '/chat' path never existed on the mobile API, so every
+      // message silently died here. 'api/...' routes via the web Dio.
+      final response = await api.post('api/smart-ai/chat', data: {
         'message': text,
         'property_id': widget.propertyId,
+        'session_id': _sessionId,
         'context': 'sales_assistant'
       });
 
@@ -196,6 +204,7 @@ class _PropertyAIChatState extends ConsumerState<PropertyAIChat> {
           _messages.add({
             'role': 'assistant',
             'text': (response['response'] as String?) ??
+                (response['message'] as String?) ??
                 'I am here to help. Could you clarify your question?'
           });
         });
@@ -208,7 +217,17 @@ class _PropertyAIChatState extends ConsumerState<PropertyAIChat> {
       }
     } catch (e) {
       AppLogger.error('Error sending AI chat message', e);
-      if (mounted) setState(() => _isTyping = false);
+      if (mounted) {
+        setState(() {
+          _isTyping = false;
+          _messages.add({
+            'role': 'assistant',
+            'text':
+                'Sorry, I could not reply right now. Please try again, or call us and we will help you directly.',
+          });
+        });
+        _scrollToBottom();
+      }
     }
   }
 

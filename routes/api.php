@@ -1316,6 +1316,7 @@ $router->get('/api/v2/mobile/leads', 'Api\CRMController@leads')->middleware('App
 $router->post('/api/v2/mobile/leads/create', 'Api\CRMController@createLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/leads/{id}', 'Api\CRMController@leadDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->put('/api/v2/mobile/leads/{id}', 'Api\CRMController@updateLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->delete('/api/v2/mobile/leads/{id}', 'Api\CRMController@deleteLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/leads/follow-ups', 'Api\CRMController@followUpReminders')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/leads/{id}/status', 'Api\MobileAdminApiController@changeLeadStatus')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/leads/{id}/follow-up', 'Api\MobileAdminApiController@scheduleLeadFollowup')->middleware('App\Http\Middleware\ApiAuthMiddleware');

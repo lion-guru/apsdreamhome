@@ -145,15 +145,19 @@ class MobilePropertyApiController extends BaseController
         }
     }
 
-    public function toggleFavorite()
+    public function toggleFavorite($id = null)
     {
         $this->setCorsHeaders();
 
         try {
             $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
 
-            $property_id = (int)($input['property_id'] ?? 0);
-            $user_id = (int)($input['user_id'] ?? 0);
+            // Route param wins (mobile calls /properties/{id}/favorite);
+            // body property_id kept for legacy callers. Identity comes
+            // from the verified token first — a body user_id is spoofable
+            // and only kept as fallback for pre-token callers.
+            $property_id = (int)($id ?: ($input['property_id'] ?? 0));
+            $user_id = (int)($GLOBALS['api_user_id'] ?? ($input['user_id'] ?? 0));
 
             if (!$property_id || !$user_id) {
                 http_response_code(400);
@@ -167,7 +171,19 @@ class MobilePropertyApiController extends BaseController
                 return;
             }
 
-            if ($this->isFavorited($user_id, $property_id)) {
+            $currently = $this->isFavorited($user_id, $property_id);
+            if (array_key_exists('is_favorite', $input)) {
+                // Explicit desired state (offline-sync replay): set, don't
+                // toggle — replaying the same payload must be a no-op.
+                $desired = filter_var($input['is_favorite'], FILTER_VALIDATE_BOOLEAN);
+                if ($desired && !$currently) {
+                    $this->addFavoriteInternal($user_id, $property_id);
+                } elseif (!$desired && $currently) {
+                    $this->removeFavoriteInternal($user_id, $property_id);
+                }
+                $is_favorited = $desired;
+                $message = $desired ? 'Added to favorites' : 'Removed from favorites';
+            } elseif ($currently) {
                 $this->removeFavoriteInternal($user_id, $property_id);
                 $is_favorited = false;
                 $message = 'Removed from favorites';

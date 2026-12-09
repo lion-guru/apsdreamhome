@@ -125,8 +125,25 @@ class SyncService {
     Map<String, dynamic> data,
   ) async {
     switch (entityType) {
+      // Producers enqueue singular names ('lead', 'booking', 'call_log',
+      // 'property_favorite'); the AppConstants are plural table names.
+      // Handle both spellings — previously every queued item fell into
+      // default and expired as 'failed' without reaching the API.
       case AppConstants.leadsTable:
+      case 'lead':
         await _uploadLead(action, data);
+        break;
+      case 'call_log':
+        await _apiService.post('/leads/$entityId/call-logs', data: data);
+        break;
+      case 'property_favorite':
+        await _apiService.post(
+          '/properties/$entityId/favorite',
+          data: {
+            'is_favorite':
+                data['is_favorite'] == true || data['is_favorite'] == 1,
+          },
+        );
         break;
       case AppConstants.propertiesTable:
         await _uploadProperty(action, data);
@@ -135,6 +152,7 @@ class SyncService {
         await _uploadCommission(action, data);
         break;
       case 'bookings':
+      case 'booking':
         await _uploadBooking(action, data);
         break;
       default:
@@ -160,16 +178,12 @@ class SyncService {
   }
 
   Future<void> _uploadProperty(String action, Map<String, dynamic> data) async {
-    switch (action) {
-      case 'update':
-        await _apiService.put(
-          '${AppConstants.propertiesEndpoint}/${data['id']}',
-          data: data,
-        );
-        break;
-      default:
-        throw UnknownFailure('Unsupported action for property: $action');
-    }
+    // No property-update endpoint exists on the mobile API (only favorite
+    // toggles and status changes); fail honestly instead of PUTting into
+    // a 404 retry loop.
+    throw const UnknownFailure(
+      'Property updates are not supported by the mobile API yet',
+    );
   }
 
   Future<void> _uploadCommission(

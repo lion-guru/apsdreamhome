@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -885,7 +887,10 @@ class DatabaseHelper {
       'entity_type': entityType,
       'entity_id': entityId,
       'action': action,
-      'data': data.toString(),
+      // JSON, not Map.toString() — SyncService jsonDecodes this column;
+      // the Dart map literal format was unparseable, so queued payloads
+      // could never sync.
+      'data': jsonEncode(data),
       'status': 'pending',
       'created_at': DateTime.now().toIso8601String(),
     });
