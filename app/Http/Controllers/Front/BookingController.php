@@ -45,7 +45,7 @@ class BookingController extends BaseController
      */
     public function browse()
     {
-        $where = "p.is_active = 1 AND p.status = 'available'";
+        $where = "p.is_active = 1 AND p.status = 'available' AND EXISTS (SELECT 1 FROM colonies cx WHERE cx.id = p.colony_id AND cx.is_active = 1)";
         $params = [];
 
         $colonyId = intval($_GET['colony'] ?? 0);

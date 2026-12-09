@@ -35,7 +35,7 @@ class PropertyPageController extends BaseController
                 SELECT p.*, pi.image_path as primary_image
                 FROM properties p
                 LEFT JOIN property_images pi ON pi.property_id = p.id AND pi.is_primary = 1
-                WHERE p.status = 'active' AND p.deleted_at IS NULL
+                WHERE p.status = 'active' AND p.deleted_at IS NULL AND (p.colony_id IS NULL OR EXISTS (SELECT 1 FROM colonies c WHERE c.id = p.colony_id AND c.is_active = 1))
                 ORDER BY p.created_at DESC LIMIT 12
             ");
             $stmt->execute();
