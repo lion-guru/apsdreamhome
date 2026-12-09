@@ -71,6 +71,47 @@ if ($telecaller && $vivaan) {
     }
 }
 
+// Resell (owner-listing) inquiries -> lead -> qualifier, same chain as
+// contact inquiries above. Scoped to listing_type='user' ONLY: the
+// ~2.7k historical company inquiries stay untouched (no flood), while
+// new Discover/chat inquiries become trackable CRM leads the AI
+// qualifier drafts follow-ups for.
+if ($vivaan) {
+    $resells = $db->fetchAll("SELECT pi.*, up.name AS listing_name FROM property_inquiries pi LEFT JOIN user_properties up ON up.id = pi.listing_id WHERE pi.listing_type = 'user' AND pi.status = 'new' ORDER BY pi.id ASC LIMIT 5") ?: [];
+    echo "resell pre-pass: " . count($resells) . " new resell inquiries\n";
+    foreach ($resells as $q) {
+        if ($dryRun) {
+            printf("dry-run: would wire resell inquiry %d (%s, listing %s) -> lead; queue qualify_lead for %s\n", $q['id'], $q['phone'] ?? 'no phone', $q['listing_id'] ?? '?', $vivaan['name']);
+            continue;
+        }
+        $leadId = App\Services\Lead\LeadService::wireFromInquiry([
+            'name' => $q['name'] ?? '',
+            'phone' => $q['phone'] ?? '',
+            'email' => $q['email'] ?? '',
+            'type' => 'property_inquiry',
+            'property_interest' => $q['listing_name'] ?? ('Resell listing #' . ($q['listing_id'] ?? '')),
+            'message' => trim(($q['message'] ?? '') . ' [Resell inquiry #' . $q['id'] . ', listing #' . ($q['listing_id'] ?? '') . ']'),
+        ]);
+        if ($leadId) {
+            $queuedId = $svc->enqueue((int) $vivaan['id'], 'qualify_lead', (int) $leadId, ['inquiry_source' => 'resell', 'property_inquiry_id' => $q['id'], 'listing_id' => $q['listing_id']]);
+            if ($queuedId <= 0) {
+                echo "resell inquiry {$q['id']} -> lead $leadId created; qualify_lead refused ({$vivaan['name']} task-type config) — inquiry left new\n";
+                continue;
+            }
+            $db->execute("UPDATE property_inquiries SET status = 'contacted' WHERE id = ?", [$q['id']]);
+            echo "resell inquiry {$q['id']} -> lead $leadId -> {$vivaan['name']} queued\n";
+            $waitMin = 0;
+            if (!empty($q['created_at'])) {
+                $waitMin = round((time() - strtotime($q['created_at'])) / 60, 1);
+            }
+            $db->execute(
+                "INSERT INTO lead_activities (lead_id, activity_type, description, created_by) VALUES (?, 'note', ?, '0')",
+                [$leadId, "[resell speed-to-lead] Inquiry->lead in {$waitMin} min (SLA 15 min)" . ($waitMin > 15 ? ' — SLA BREACH' : '')]
+            );
+        }
+    }
+}
+
 if ($sahil) {
     $due = $db->fetchAll("SELECT id, lead_id FROM followups WHERE status = 'pending' AND followup_date <= CURDATE() ORDER BY followup_date ASC LIMIT 3") ?: [];
     foreach ($due as $fu) {
