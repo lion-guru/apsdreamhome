@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apsdreamhome-v7';
+const CACHE_NAME = 'apsdreamhome-v8';
 
 // S806: derive the app base from the service worker's own registration scope.
 // The old hardcoded '/apsdreamhome/' prefix worked on the XAMPP subfolder by
@@ -95,7 +95,7 @@ self.addEventListener('fetch', (event) => {
             if (cachedResponse) {
                 // Return cached version, but also update cache in background
                 event.waitUntil(
-                    fetch(event.request).then((networkResponse) => {
+                    fetch(event.request, { cache: 'reload' }).then((networkResponse) => {
                         if (networkResponse && networkResponse.status === 200) {
                             caches.open(CACHE_NAME).then((cache) => {
                                 cache.put(event.request, networkResponse.clone());
@@ -107,7 +107,7 @@ self.addEventListener('fetch', (event) => {
             }
 
             // Not in cache - fetch from network
-            return fetch(event.request).then((networkResponse) => {
+            return fetch(event.request, { cache: 'reload' }).then((networkResponse) => {
                 if (networkResponse && networkResponse.status === 200) {
                     const responseClone = networkResponse.clone();
                     caches.open(CACHE_NAME).then((cache) => {
