@@ -133,7 +133,9 @@ class RoleBasedDashboardController extends AdminController
             'sales_manager' => '/admin/sales-dashboard',
             'sales_team_lead' => '/admin/sales-dashboard',
             'hr_manager' => '/admin/dashboard/hr',
-            'marketing_manager' => '/admin/erp',
+            'marketing_manager' => '/admin/dashboard/marketing',
+            'content_writer' => '/admin/dashboard/marketing',
+            'graphic_designer' => '/admin/dashboard/marketing',
             'finance_manager' => '/admin/finance',
             'senior_accountant' => '/admin/finance',
             'accountant' => '/admin/finance',
@@ -141,7 +143,10 @@ class RoleBasedDashboardController extends AdminController
             'it_manager' => '/admin/dashboard/it',
             'senior_developer' => '/admin/dashboard/it',
             'developer' => '/admin/dashboard/it',
-            'operations_manager' => '/admin/erp',
+            'operations_manager' => '/admin/dashboard/operations',
+            'operations_director' => '/admin/dashboard/operations',
+            'operations_head' => '/admin/dashboard/operations',
+            'support_lead' => '/admin/dashboard/operations',
         ];
 
         if (isset($roleDashboardMap[$role])) {
@@ -621,18 +626,108 @@ class RoleBasedDashboardController extends AdminController
 
     public function marketing()
     {
-        // MERGED: no dedicated marketing dashboard exists (generic
-        // dashboard/marketing_dashboard view was never built) — ERP Overview.
-        header('Location: ' . BASE_URL . '/admin/erp');
-        exit;
+        $data = $this->getMarketingDashboardData();
+        $this->render('dashboard/marketing_dashboard', $data);
+    }
+
+    private function getMarketingDashboardData()
+    {
+        $data = ['page_title' => 'Marketing Dashboard'];
+        $widgets = [];
+        $leadsBySource = [];
+        $recentCampaigns = [];
+        try {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $tid = (int) $this->tenantId();
+            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $tidParams = $tid > 1 ? [$tid] : [];
+            $count = function (string $sql) use ($db, $tidSql, $tidParams): int {
+                try {
+                    $stmt = $db->prepare($sql . $tidSql);
+                    $stmt->execute($tidParams);
+                    return (int) ($stmt->fetch(\PDO::FETCH_ASSOC)['c'] ?? 0);
+                } catch (\Throwable $e) {
+                    return 0;
+                }
+            };
+            $widgets[] = ['title' => 'Total Campaigns', 'icon' => 'bullhorn', 'count' => $count("SELECT COUNT(*) AS c FROM marketing_campaigns WHERE 1=1")];
+            $widgets[] = ['title' => 'Sending Campaigns', 'icon' => 'paper-plane', 'count' => $count("SELECT COUNT(*) AS c FROM marketing_campaigns WHERE status = 'sending'")];
+            $widgets[] = ['title' => 'Blog Posts', 'icon' => 'blog', 'count' => $count("SELECT COUNT(*) AS c FROM blog_posts WHERE 1=1")];
+            $widgets[] = ['title' => 'Promo Offers', 'icon' => 'tags', 'count' => $count("SELECT COUNT(*) AS c FROM promotional_offers WHERE 1=1")];
+            try {
+                $stmt = $db->prepare("SELECT COALESCE(NULLIF(source, ''), 'unknown') AS source, COUNT(*) AS c FROM leads WHERE 1=1{$tidSql} GROUP BY source ORDER BY c DESC LIMIT 8");
+                $stmt->execute($tidParams);
+                $leadsBySource = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            } catch (\Throwable $e) {
+                $leadsBySource = [];
+            }
+            try {
+                $stmt = $db->prepare("SELECT id, name, status, created_at FROM marketing_campaigns WHERE 1=1{$tidSql} ORDER BY id DESC LIMIT 8");
+                $stmt->execute($tidParams);
+                $recentCampaigns = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            } catch (\Throwable $e) {
+                $recentCampaigns = [];
+            }
+        } catch (\Throwable $e) {
+            error_log('Marketing Dashboard error: ' . $e->getMessage());
+        }
+        $data['widgets'] = $widgets;
+        $data['leads_by_source'] = $leadsBySource;
+        $data['recent_campaigns'] = $recentCampaigns;
+        return $data;
     }
 
     public function operations()
     {
-        // MERGED: no dedicated operations dashboard exists (generic
-        // dashboard/operations_dashboard view was never built) — ERP Overview.
-        header('Location: ' . BASE_URL . '/admin/erp');
-        exit;
+        $data = $this->getOperationsDashboardData();
+        $this->render('dashboard/operations_dashboard', $data);
+    }
+
+    private function getOperationsDashboardData()
+    {
+        $data = ['page_title' => 'Operations Dashboard'];
+        $widgets = [];
+        $recentRequests = [];
+        $recentTickets = [];
+        try {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $tid = (int) $this->tenantId();
+            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $tidParams = $tid > 1 ? [$tid] : [];
+            $count = function (string $sql) use ($db, $tidSql, $tidParams): int {
+                try {
+                    $stmt = $db->prepare($sql . $tidSql);
+                    $stmt->execute($tidParams);
+                    return (int) ($stmt->fetch(\PDO::FETCH_ASSOC)['c'] ?? 0);
+                } catch (\Throwable $e) {
+                    return 0;
+                }
+            };
+            $widgets[] = ['title' => 'Attendance Today', 'icon' => 'user-check', 'count' => $count("SELECT COUNT(*) AS c FROM attendance WHERE DATE(date) = CURDATE()")];
+            $widgets[] = ['title' => 'Pending Leaves', 'icon' => 'calendar-minus', 'count' => $count("SELECT COUNT(*) AS c FROM leave_applications WHERE status = 'pending'")];
+            $widgets[] = ['title' => 'Dept Requests Pending', 'icon' => 'tasks', 'count' => $count("SELECT COUNT(*) AS c FROM department_requests WHERE status NOT IN ('closed','resolved','rejected')")];
+            $widgets[] = ['title' => 'Support Tickets Open', 'icon' => 'life-ring', 'count' => $count("SELECT COUNT(*) AS c FROM support_tickets WHERE status != 'closed'")];
+            try {
+                $stmt = $db->prepare("SELECT id, title, status, created_at FROM department_requests WHERE 1=1{$tidSql} ORDER BY id DESC LIMIT 8");
+                $stmt->execute($tidParams);
+                $recentRequests = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            } catch (\Throwable $e) {
+                $recentRequests = [];
+            }
+            try {
+                $stmt = $db->prepare("SELECT id, status, created_at FROM support_tickets WHERE 1=1{$tidSql} ORDER BY id DESC LIMIT 8");
+                $stmt->execute($tidParams);
+                $recentTickets = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            } catch (\Throwable $e) {
+                $recentTickets = [];
+            }
+        } catch (\Throwable $e) {
+            error_log('Operations Dashboard error: ' . $e->getMessage());
+        }
+        $data['widgets'] = $widgets;
+        $data['recent_requests'] = $recentRequests;
+        $data['recent_tickets'] = $recentTickets;
+        return $data;
     }
 
     public function sales()

@@ -13,9 +13,9 @@ this doc records the evidence and decisions so the choices are reviewable.
 | `/admin/sales-dashboard` | `Admin\SalesManagerDashboardController@index` | **Real view** (`admin/sales_dashboard/index`) |
 | `/admin/finance` | `Admin\MoneyWorkflowController@dashboard` | **Real** (money-workflow desk; parallel lane active there) |
 | `/admin/dashboard/hr` | `RoleBasedDashboardController@hr` | **Real view** (`dashboard/hr_dashboard`) |
-| `/admin/dashboard/it` | `@it` | **Merged** — redirects to `/admin/erp` (view never built) |
-| `/admin/dashboard/marketing` | `@marketing` | **Merged** — redirects to `/admin/erp` (view never built) |
-| `/admin/dashboard/operations` | `@operations` | **Merged** — redirects to `/admin/erp` (view never built) |
+| `/admin/dashboard/it` | `@it` | **Built 2026-12-09** (live widgets/log; see second-pass note below) |
+| `/admin/dashboard/marketing` | `@marketing` | **Built 2026-12-09** (campaigns/blog/offers + leads-by-source) |
+| `/admin/dashboard/operations` | `@operations` | **Built 2026-12-09** (attendance/leaves/dept-requests/support widgets) |
 | `/admin/dashboard/finance` | `@finance` | Redirects to `/admin/finance` |
 | `/admin/dashboard/sales` | `@sales` | Redirects to `/admin/sales-dashboard` |
 | `/telecaller/dashboard` | `TelecallerPortalController@dashboard` | Real, but guard allows only telecaller/telecalling_executive/admin/super_admin/manager (`TelecallerPortalController.php:66`) |
@@ -69,6 +69,21 @@ generic landings unchanged PASS.
   `method_exists` guard in `Front\UserController::signAgreement` — web
   self-sign now actually notifies (mobile already had its in-app path).
   Whole-tree PHPStan returned to `[OK]` with this change.
+
+## Third pass shipped 2026-12-09 (owner "do next")
+
+- **Real Marketing dashboard built**: `dashboard/marketing_dashboard`
+  (campaigns total/sending, blog posts, promo offers, leads-by-source,
+  recent campaigns). `marketing_manager`, `content_writer`,
+  `graphic_designer` land there (RoleBased map + trait map + seeded grants
+  on menu 585).
+- **Real Operations dashboard built**: `dashboard/operations_dashboard`
+  (attendance today, pending leaves, department requests pending,
+  support tickets open, recent requests/tickets).
+  `operations_director`, `operations_head`, `operations_manager` and
+  `support_lead` land there (grants seeded on menu 586).
+- All seven landings probed PASS via admin/generic doors with correct
+  identities and widget needles; manager regressions unchanged.
 
 ## Follow-ups (owner-gated product work, not done silently)
 

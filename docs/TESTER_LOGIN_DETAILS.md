@@ -41,19 +41,19 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Construction Director | `construction.director@apsdreamhome.com` | `/admin/erp` |
 | Finance Director | `finance.director@apsdreamhome.com` | `/admin/finance` |
 | HR Director | `hr.director@apsdreamhome.com` | `/admin/dashboard/hr` |
-| Operations Director | `operations.director@apsdreamhome.com` | `/admin/dashboard` |
+| Operations Director | `operations.director@apsdreamhome.com` | `/admin/dashboard/operations` |
 | Legal Head | `legal.head@apsdreamhome.com` | `/admin/dashboard` |
 | Finance Head | `finance.head@apsdreamhome.com` | `/admin/dashboard` |
 | HR Head | `hr.head@apsdreamhome.com` | `/admin/dashboard` |
-| Operations Head | `operations.head@apsdreamhome.com` | `/admin/dashboard` |
+| Operations Head | `operations.head@apsdreamhome.com` | `/admin/dashboard/operations` |
 | Project Manager | `project.manager@apsdreamhome.com` | `/admin/erp` |
 | Sales Manager | `sales.manager@apsdreamhome.com` | `/admin/sales-dashboard` |
 | HR Manager | `hr.manager@apsdreamhome.com` | `/admin/dashboard/hr` |
-| Marketing Manager | `marketing.manager@apsdreamhome.com` | `/admin/erp` |
+| Marketing Manager | `marketing.manager@apsdreamhome.com` | `/admin/dashboard/marketing` |
 | Finance Manager | `finance.manager@apsdreamhome.com` | `/admin/finance` |
 | Property Manager | `property.manager@apsdreamhome.com` | `/admin/erp` |
 | IT Manager | `it.manager@apsdreamhome.com` | `/admin/dashboard/it` |
-| Operations Manager | `operations.manager@apsdreamhome.com` | `/admin/erp` |
+| Operations Manager | `operations.manager@apsdreamhome.com` | `/admin/dashboard/operations` |
 | Legal Advisor | `legal.advisor@apsdreamhome.com` | `/admin/dashboard` |
 | Chartered Accountant | `chartered.accountant@apsdreamhome.com` | `/admin/dashboard` |
 | Senior Developer | `senior.developer@apsdreamhome.com` | `/admin/dashboard/it` |
@@ -64,12 +64,12 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Team Lead | `team.lead@apsdreamhome.com` | `/admin/dashboard` |
 | Telecalling Lead | `telecalling.lead@apsdreamhome.com` | `/telecaller/dashboard` |
 | Sales Team Lead | `sales.team.lead@apsdreamhome.com` | `/admin/sales-dashboard` |
-| Support Lead | `support.lead@apsdreamhome.com` | `/admin/dashboard` |
+| Support Lead | `support.lead@apsdreamhome.com` | `/admin/dashboard/operations` |
 | Senior Accountant | `senior.accountant@apsdreamhome.com` | `/admin/finance` |
 | Accountant | `accountant@apsdreamhome.com` | `/admin/finance` |
 | Developer | `developer@apsdreamhome.com` | `/admin/dashboard/it` |
-| Content Writer | `content.writer@apsdreamhome.com` | `/admin/dashboard` |
-| Graphic Designer | `graphic.designer@apsdreamhome.com` | `/admin/dashboard` |
+| Content Writer | `content.writer@apsdreamhome.com` | `/admin/dashboard/marketing` |
+| Graphic Designer | `graphic.designer@apsdreamhome.com` | `/admin/dashboard/marketing` |
 | Data Entry Operator | `data.entry.operator@apsdreamhome.com` | `/admin/dashboard` |
 | Backoffice Staff | `backoffice.staff@apsdreamhome.com` | `/admin/dashboard` |
 | Franchise Owner | `franchise.owner@apsdreamhome.com` | `/franchise/dashboard` (scoped partner portal, QA franchise linked) |
