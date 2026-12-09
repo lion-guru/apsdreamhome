@@ -138,8 +138,9 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
       final db = await DatabaseHelper().database;
       await db.insert('bookings', bookingData);
 
+      bool syncedNow = false;
       if (_isOnline) {
-        await _syncBookingNow(bookingData);
+        syncedNow = await _syncBookingNow(bookingData);
       }
 
       _formKey.currentState!.reset();
@@ -157,10 +158,12 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isOnline
-                ? 'Booking submitted & syncing!'
-                : 'Booking saved offline. Will sync when online.'),
-            backgroundColor: _isOnline ? Colors.green : Colors.blue,
+            content: Text(syncedNow
+                ? 'Booking submitted to server successfully.'
+                : _isOnline
+                    ? 'Saved on this device — server did not confirm yet, will retry when online.'
+                    : 'Booking saved offline. Will sync when online.'),
+            backgroundColor: syncedNow ? Colors.green : Colors.orange,
             duration: const Duration(seconds: 3),
           ),
         );
@@ -175,18 +178,34 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
     }
   }
 
-  Future<void> _syncBookingNow(Map<String, dynamic> booking) async {
+  Future<bool> _syncBookingNow(Map<String, dynamic> booking) async {
     try {
       final api = ApiService();
       await api.initialize();
-      await api.post('/sync', data: {'type': 'booking', 'data': booking});
+      // Backend expects {uploads:[{type,data}]} and answers per-upload
+      // results under `upload`. The previous {type,data} shape uploaded
+      // nothing yet marked the row synced.
+      final res = await api.post('/sync', data: {
+        'uploads': [
+          {'type': 'booking', 'data': booking},
+        ],
+      });
+      final results = (res['upload'] as List?) ?? const [];
+      final ok = res['success'] == true &&
+          results.any((r) =>
+              r is Map &&
+              r['type'] == 'booking' &&
+              r['status'] == 'success');
+      if (!ok) return false;
       final db = await DatabaseHelper().database;
       await db.rawUpdate(
         'UPDATE bookings SET is_synced = 1, status = ? WHERE created_at = ?',
         ['synced', booking['created_at']],
       );
+      return true;
     } catch (e) {
       // Will retry later via periodic sync
+      return false;
     }
   }
 

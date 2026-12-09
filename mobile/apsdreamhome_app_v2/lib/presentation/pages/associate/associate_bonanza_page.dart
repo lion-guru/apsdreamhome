@@ -79,6 +79,17 @@ class AssociateBonanzaPage extends ConsumerWidget {
         // Active Races List
         const Text('My Bonanza Target Progress', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF0B194C))),
         const SizedBox(height: 12),
+        if (races.isEmpty)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.grey.shade200)),
+            child: const Text(
+              'Abhi koi active bonanza race nahi hai. Nayi race announce hote hi yahan dikhegi.',
+              style: TextStyle(color: Colors.grey, fontSize: 13),
+            ),
+          ),
         ...races.map((item) {
           final r = item as Map<String, dynamic>;
           final target = int.tryParse('${r['target_bookings'] ?? ''}') ?? 0;
@@ -140,7 +151,16 @@ class AssociateBonanzaPage extends ConsumerWidget {
         GlassCard(
           padding: const EdgeInsets.all(12),
           child: Column(
-            children: leaderboard.map((item) {
+            children: [
+              if (leaderboard.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    'Abhi leaderboard ke liye koi booking data nahi hai.',
+                    style: TextStyle(color: Colors.grey, fontSize: 13),
+                  ),
+                ),
+              ...leaderboard.map((item) {
               final lb = item as Map<String, dynamic>;
               final int rank = int.tryParse('${lb['rank'] ?? ''}') ?? 0;
               final bool isTop3 = rank >= 1 && rank <= 3;
@@ -174,7 +194,8 @@ class AssociateBonanzaPage extends ConsumerWidget {
                   ],
                 ),
               );
-            }).toList(),
+            }),
+            ],
           ),
         ),
       ],

@@ -9,18 +9,15 @@ import '../../../core/theme/app_theme.dart';
 final associatePostersProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    final res = await api.get('/api/v2/mobile/associate/marketing-posters');
-    if (res['success'] == true) {
-      return res['data'] as Map<String, dynamic>;
-    }
-  } catch (e) {
-    debugPrint('Error loading associate posters: $e');
+  // Errors propagate to the page's error widget. Previously a fabricated
+  // associate identity (fake phone/referral code) was returned on any
+  // failure and printed onto shareable posters as if real.
+  final res = await api.get('/api/v2/mobile/associate/marketing-posters');
+  if (res['success'] == true && res['data'] is Map) {
+    return Map<String, dynamic>.from(res['data'] as Map);
   }
-  return {
-    'associate': {'name': 'Authorized Associate', 'phone': '+91 9450000000', 'referral_code': 'APS001'},
-    'posters': []
-  };
+  throw Exception(
+      res['error']?.toString() ?? 'Could not load posters. Please retry.');
 });
 
 class AssociatePostersPage extends ConsumerStatefulWidget {
@@ -72,7 +69,14 @@ class _AssociatePostersPageState extends ConsumerState<AssociatePostersPage> {
     final name = associate['name'] ?? 'Associate';
     final phone = associate['phone'] ?? '';
 
-    final categories = ['All', 'Township Launch', 'Site Visit Offer', 'Green Energy', 'Festive Special'];
+    // Derive chips from the actual poster categories (backend sends
+    // e.g. Colony / Site Visit; hardcoded labels never matched).
+    final seen = <String>{};
+    for (final p in posters) {
+      final c = (p as Map)['category']?.toString().trim() ?? '';
+      if (c.isNotEmpty) seen.add(c);
+    }
+    final categories = ['All', ...seen];
     final filtered = _selectedCategory == 'All'
         ? posters
         : posters.where((p) => (p as Map<String, dynamic>)['category'] == _selectedCategory).toList();

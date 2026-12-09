@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\BaseController;
 use App\Core\Database\Database;
+use App\Traits\TenantAwareTrait;
 use PDO;
 
 /**
@@ -21,6 +22,8 @@ use PDO;
  */
 class MobileFeatureEndpointsController extends BaseController
 {
+    use TenantAwareTrait;
+
     private PDO $pdo;
 
     public function __construct()
@@ -894,53 +897,66 @@ class MobileFeatureEndpointsController extends BaseController
 
         $races = $this->pdo->query(
             "SELECT * FROM sales_races WHERE is_active = 1 AND end_date >= CURDATE() ORDER BY end_date ASC"
-        )->fetchAll(PDO::FETCH_ASSOC);
+        )->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-        if (empty($races)) {
-            $races = [
-                [
-                    'id' => 1,
-                    'race_name' => 'Goa Luxury Villa Retreat & Star Awards',
-                    'target_bookings' => 5,
-                    'prize_text' => '3 Days / 2 Nights All-Inclusive 5-Star Goa Tour for Couple',
-                    'start_date' => '2026-09-01',
-                    'end_date' => '2026-11-30',
-                    'my_booked_count' => 3,
-                    'progress_pct' => 60,
-                    'days_remaining' => 40
-                ],
-                [
-                    'id' => 2,
-                    'race_name' => 'Dubai International Real Estate Summit Bonanza',
-                    'target_bookings' => 15,
-                    'prize_text' => '5 Days Dubai Mega Tour with Desert Safari & Burf Al Arab Dinner',
-                    'start_date' => '2026-08-01',
-                    'end_date' => '2026-12-31',
-                    'my_booked_count' => 7,
-                    'progress_pct' => 46,
-                    'days_remaining' => 71
-                ],
-                [
-                    'id' => 3,
-                    'race_name' => 'Festive Royal Enfield Hunter 350 Challenge',
-                    'target_bookings' => 25,
-                    'prize_text' => 'Brand New Royal Enfield Hunter 350 Motorcycle',
-                    'start_date' => '2026-07-01',
-                    'end_date' => '2026-12-31',
-                    'my_booked_count' => 11,
-                    'progress_pct' => 44,
-                    'days_remaining' => 71
-                ]
-            ];
+        // Honest per-race progress from real bookings (previously: three
+        // fabricated races with invented counts whenever the table was
+        // empty, shown to every associate as if real).
+        foreach ($races as &$race) {
+            $target = (int)($race['target_bookings'] ?? 0);
+            $count = 0;
+            try {
+                $cStmt = $this->pdo->prepare(
+                    "SELECT COUNT(*) FROM plot_bookings
+                     WHERE associate_id = ? AND deleted_at IS NULL
+                       AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 DAY)"
+                );
+                $cStmt->execute([
+                    $userId,
+                    (string)($race['start_date'] ?? '1970-01-01'),
+                    (string)($race['end_date'] ?? '9999-12-31'),
+                ]);
+                $count = (int)$cStmt->fetchColumn();
+            } catch (\Throwable $e) {
+                error_log('[Bonanza] race count failed: ' . $e->getMessage());
+                $count = 0;
+            }
+            $race['my_booked_count'] = $count;
+            $race['progress_pct'] = $target > 0 ? (int)round(min(100, ($count / $target) * 100)) : 0;
+            $endTs = !empty($race['end_date']) ? strtotime((string)$race['end_date']) : false;
+            $race['days_remaining'] = $endTs ? max(0, (int)floor(($endTs - time()) / 86400)) : 0;
         }
+        unset($race);
 
-        $leaderboard = [
-            ['rank' => 1, 'name' => 'Sanjay Verma', 'city' => 'Gorakhpur', 'plots_booked' => 18, 'points' => 36000],
-            ['rank' => 2, 'name' => 'Amit Kumar Yadav', 'city' => 'Deoria', 'plots_booked' => 14, 'points' => 28000],
-            ['rank' => 3, 'name' => 'Pooja Tiwari', 'city' => 'Kushinagar', 'plots_booked' => 12, 'points' => 24000],
-            ['rank' => 4, 'name' => 'Rajesh Singh', 'city' => 'Basti', 'plots_booked' => 9, 'points' => 18000],
-            ['rank' => 5, 'name' => 'Deepak Maurya', 'city' => 'Maharajganj', 'plots_booked' => 8, 'points' => 16000]
-        ];
+        // Real leaderboard from plot_bookings (was a hardcoded list of
+        // invented names presented for every user).
+        $leaderboard = [];
+        try {
+            $lStmt = $this->pdo->query(
+                "SELECT u.name AS name, COUNT(*) AS plots_booked
+                 FROM plot_bookings pb
+                 JOIN users u ON u.id = pb.associate_id
+                 WHERE pb.associate_id IS NOT NULL AND pb.deleted_at IS NULL
+                 GROUP BY pb.associate_id, u.name
+                 ORDER BY plots_booked DESC
+                 LIMIT 5"
+            );
+            $rows = $lStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $rank = 1;
+            foreach ($rows as $r) {
+                $plots = (int)$r['plots_booked'];
+                $leaderboard[] = [
+                    'rank' => $rank++,
+                    'name' => (string)$r['name'],
+                    'city' => '',
+                    'plots_booked' => $plots,
+                    'points' => $plots * 2000,
+                ];
+            }
+        } catch (\Throwable $e) {
+            error_log('[Bonanza] leaderboard failed: ' . $e->getMessage());
+            $leaderboard = [];
+        }
 
         $this->jsonResponse([
             'success' => true,
@@ -1309,9 +1325,25 @@ class MobileFeatureEndpointsController extends BaseController
             $totalRecovered += (float)($a['recovered_amount'] ?? 0);
         }
 
+        // Eligibility per the stated policy: 50% of pending commission
+        // pipeline, capped at ₹1,00,000. (Previously a flat ₹1,00,000
+        // for every user, presented as a personal limit.)
+        $maxEligible = null;
+        try {
+            $pStmt = $this->pdo->prepare(
+                "SELECT COALESCE(SUM(amount), 0) FROM mlm_commission_ledger WHERE beneficiary_user_id = ? AND status = 'pending'"
+            );
+            $pStmt->execute([$userId]);
+            $pendingPipeline = (float)$pStmt->fetchColumn();
+            $maxEligible = max(0.0, min(100000.00, $pendingPipeline * 0.5));
+        } catch (\Throwable $e) {
+            error_log('[Advances] eligibility compute failed: ' . $e->getMessage());
+            $maxEligible = null;
+        }
+
         $this->jsonResponse([
             'success' => true,
-            'max_eligible_advance' => 100000.00,
+            'max_eligible_advance' => $maxEligible,
             'active_advance' => $activeAdvance,
             'total_recovered' => $totalRecovered,
             'advances' => $advances,
@@ -1338,11 +1370,15 @@ class MobileFeatureEndpointsController extends BaseController
             return;
         }
 
+        $tid = (int)$this->tenantId();
+        if ($tid < 1) {
+            $tid = 1;
+        }
         $stmt = $this->pdo->prepare(
             "INSERT INTO commission_advances (tenant_id, associate_id, requested_amount, tenure_months, deduction_pct, recovered_amount, status, purpose, created_at)
-             VALUES (1, ?, ?, ?, 25.00, 0.00, 'pending', ?, NOW())"
+             VALUES (?, ?, ?, ?, 25.00, 0.00, 'pending', ?, NOW())"
         );
-        $stmt->execute([$userId, $amount, $tenure, $purpose]);
+        $stmt->execute([$tid, $userId, $amount, $tenure, $purpose]);
 
         $this->jsonResponse([
             'success' => true,

@@ -10,25 +10,15 @@ import '../../widgets/glass_card.dart';
 final associateIdCardProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final api = ApiService();
   AppConstants.initBaseUrl();
-  try {
-    final res = await api.get('/api/v2/mobile/associate/id-card');
-    if (res['success'] == true) {
-      return res['data'] as Map<String, dynamic>;
-    }
-  } catch (e) {
-    debugPrint('Error loading associate ID card: $e');
+  // Errors propagate to the page error widget. Previously any failure
+  // rendered a fully fabricated official-looking ID card (fake name,
+  // code, phone, validity) — a credential nobody should be shown.
+  final res = await api.get('/api/v2/mobile/associate/id-card');
+  if (res['success'] == true && res['data'] is Map) {
+    return Map<String, dynamic>.from(res['data'] as Map);
   }
-  return {
-    'associate_name': 'Authorized Associate',
-    'associate_code': 'APS001',
-    'designation': 'Authorized Channel Partner',
-    'rank': 'Gold Crown Partner',
-    'phone': '+91 9450000000',
-    'email': 'partner@apsdreamhome.com',
-    'joined_date': '01 Jan 2025',
-    'valid_till': '31 Dec 2027',
-    'qr_code_url': 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://apsdreamhome.com/ref/APS001'
-  };
+  throw Exception(
+      res['error']?.toString() ?? 'Could not load ID card. Please retry.');
 });
 
 class AssociateIdCardPage extends ConsumerStatefulWidget {
@@ -69,14 +59,16 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
   }
 
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
-    final name = data['associate_name'] as String? ?? 'Associate Name';
-    final code = data['associate_code'] as String? ?? 'APS001';
-    final rank = data['rank'] as String? ?? 'Gold Partner';
-    final designation = data['designation'] as String? ?? 'Channel Partner';
-    final phone = data['phone'] as String? ?? '+91 9450000000';
-    final validTill = data['valid_till'] as String? ?? '31 Dec 2027';
-    final joined = data['joined_date'] as String? ?? '01 Jan 2025';
-    final qrUrl = data['qr_code_url'] as String? ?? '';
+    // No invented defaults: missing server fields render blank/dash,
+    // never a fabricated identity.
+    final name = (data['associate_name'] ?? data['name'])?.toString() ?? '';
+    final code = (data['associate_code'] ?? data['referral_code'])?.toString() ?? '';
+    final rank = data['rank']?.toString() ?? '';
+    final designation = data['designation']?.toString() ?? '';
+    final phone = data['phone']?.toString() ?? '';
+    final validTill = data['valid_till']?.toString() ?? '';
+    final joined = data['joined_date']?.toString() ?? '';
+    final qrUrl = data['qr_code_url']?.toString() ?? '';
 
     return ListView(
       padding: const EdgeInsets.all(20),

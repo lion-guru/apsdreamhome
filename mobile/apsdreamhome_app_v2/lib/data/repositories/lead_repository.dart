@@ -18,6 +18,8 @@ class LeadRepository {
     String? priority,
     bool? isAssigned,
     DateTime? followUpDate,
+    String? search,
+    String? source,
   }) async {
     // Try local first
     final localLeadsData = await _dbHelper.getMyLeads(
@@ -39,13 +41,22 @@ class LeadRepository {
         if (followUpDate != null) {
           filters['follow_up_date'] = followUpDate.toIso8601String();
         }
+        if (search != null && search.isNotEmpty) filters['search'] = search;
+        if (source != null && source.isNotEmpty) filters['source'] = source;
 
         final response = await _apiService.get(
           '/leads',
           queryParameters: filters,
         );
-        final leads = (response['data'] as List)
-            .map((json) => LeadModel.fromJson(json as Map<String, dynamic>))
+        // CRM envelope: {success, leads:[...], total} at top level (plus
+        // a `data` alias). Reading only response['data'] as List threw
+        // and silently fell back to empty local rows.
+        final rawList = (response['data'] is List)
+            ? response['data'] as List
+            : (response['leads'] as List? ?? const []);
+        final leads = rawList
+            .whereType<Map<dynamic, dynamic>>()
+            .map((j) => LeadModel.fromJson(Map<String, dynamic>.from(j)))
             .toList();
 
         // Update local cache
@@ -72,8 +83,13 @@ class LeadRepository {
     if (await _apiService.isConnected()) {
       try {
         final response = await _apiService.get('/leads/$leadId');
+        // Backend detail envelope: {success, lead:{...}} (data alias absent).
+        final rawLead = (response['data'] is Map)
+            ? response['data'] as Map
+            : (response['lead'] as Map?);
+        if (rawLead == null) return local;
         final lead =
-            LeadModel.fromJson(response['data'] as Map<String, dynamic>);
+            LeadModel.fromJson(Map<String, dynamic>.from(rawLead));
 
         await _dbHelper.saveLead(lead.toJson());
         return lead;
@@ -220,8 +236,41 @@ class LeadRepository {
 
     if (await _apiService.isConnected()) {
       try {
-        await _apiService.put('/leads/$leadId', data: data);
-        return 'saved';
+        // Map app field names onto the CRM service allow-list
+        // (property_interest/budget_range/location_preference); the
+        // previous payload silently dropped interest + budget edits.
+        final payload = Map<String, dynamic>.from(data);
+        if (payload.containsKey('interested_in')) {
+          payload['property_interest'] = payload.remove('interested_in');
+        }
+        if (payload.containsKey('preferred_location')) {
+          payload['location_preference'] =
+              payload.remove('preferred_location');
+        }
+        final budgetMin = payload.remove('budget_min') ??
+            payload.remove('budgetMin');
+        final budgetMax = payload.remove('budget_max') ??
+            payload.remove('budgetMax');
+        if (budgetMin != null || budgetMax != null) {
+          payload['budget_range'] =
+              '${budgetMin ?? ''}-${budgetMax ?? ''}';
+          final maxNum =
+              double.tryParse('${budgetMax ?? budgetMin ?? ''}');
+          if (maxNum != null && maxNum > 0) payload['budget'] = maxNum;
+        }
+        final res = await _apiService.put('/leads/$leadId', data: payload);
+        // CRMService returns HTTP 200 with success:false on errors —
+        // only claim 'saved' when the server confirms.
+        if (res['success'] == true) {
+          return 'saved';
+        }
+        await _dbHelper.addToSyncQueue(
+          entityType: 'lead',
+          entityId: leadId,
+          action: 'update',
+          data: data,
+        );
+        return 'queued';
       } catch (_) {
         await _dbHelper.addToSyncQueue(
           entityType: 'lead',
@@ -455,6 +504,8 @@ final myLeadsProvider =
     status: filters?['status'] as String?,
     priority: filters?['priority'] as String?,
     followUpDate: filters?['follow_up_date'] as DateTime?,
+    search: filters?['search'] as String?,
+    source: filters?['source'] as String?,
   );
 });
 

@@ -290,6 +290,7 @@ class MlmRepository {
 class MlmSummary {
   final double totalEarnings;
   final double currentBalance;
+  final double paidOut;
   final double thisMonthEarnings;
   final int totalReferrals;
   final int activeReferrals;
@@ -299,6 +300,7 @@ class MlmSummary {
   MlmSummary({
     required this.totalEarnings,
     required this.currentBalance,
+    this.paidOut = 0,
     required this.thisMonthEarnings,
     required this.totalReferrals,
     required this.activeReferrals,
@@ -310,9 +312,12 @@ class MlmSummary {
     return MlmSummary(
       totalEarnings: double.tryParse('${json['total_earnings'] ?? ''}')
           ?? double.tryParse('${json['business_volume'] ?? ''}') ?? 0.0,
-      currentBalance: double.tryParse('${json['current_balance'] ?? ''}') ?? 0.0,
+      // MLM summary endpoint names: pending_payouts / direct_referrals
+      // (current_balance/total_referrals are aliases added server-side).
+      currentBalance: double.tryParse('${json['current_balance'] ?? json['pending_payouts'] ?? ''}') ?? 0.0,
+      paidOut: double.tryParse('${json['paid_payouts'] ?? json['paid_out'] ?? ''}') ?? 0.0,
       thisMonthEarnings: double.tryParse('${json['this_month_earnings'] ?? ''}') ?? 0.0,
-      totalReferrals: parseInt(json['total_referrals'] ?? json['team_size']),
+      totalReferrals: parseInt(json['total_referrals'] ?? json['direct_referrals'] ?? json['team_size']),
       activeReferrals: parseInt(json['active_referrals'] ?? json['active_members']),
       currentRank: (json['current_rank'] as String?)
           ?? (json['rank'] as String?) ?? 'Member',
@@ -402,11 +407,16 @@ class GenealogyTree {
   });
 
   factory GenealogyTree.fromJson(Map<String, dynamic> json) {
+    // Backend returns {members:[{user_id,name,email,joined_at}]}.
+    final raw = (json['nodes'] as List?) ?? (json['members'] as List?) ?? const [];
     return GenealogyTree(
-      nodes: (json['nodes'] as List? ?? [])
-          .map((n) => GenealogyNode.fromJson(n as Map<String, dynamic>))
+      nodes: raw
+          .whereType<Map<dynamic, dynamic>>()
+          .map((n) => GenealogyNode.fromJson(Map<String, dynamic>.from(n)))
           .toList(),
-      totalLevels: parseInt(json['total_levels']),
+      totalLevels: parseInt(json['total_levels'] ?? json['total_referrals']) == 0
+          ? 1
+          : parseInt(json['total_levels']),
     );
   }
 
@@ -445,17 +455,20 @@ class GenealogyNode {
 
   factory GenealogyNode.fromJson(Map<String, dynamic> json) {
     return GenealogyNode(
-      id: (json['id'] as String?) ?? '',
+      id: '${json['id'] ?? json['user_id'] ?? ''}',
       name: (json['name'] as String?) ?? '',
-      parentId: json['parent_id'] as String?,
-      level: parseInt(json['level']),
-      rank: (json['rank'] as String?) ?? 'Member',
-      isActive: (json['is_active'] as bool?) ?? false,
+      parentId: (json['parent_id'] ?? json['sponsor_id'])?.toString(),
+      level: parseInt(json['level'] ?? 1),
+      rank: (json['rank'] ?? json['level_name'] ?? json['current_level'])?.toString() ?? 'Member',
+      isActive: (json['is_active'] as bool?) ??
+          ((json['status']?.toString() ?? '') == 'active'),
       directCount: parseInt(json['direct_count']),
       totalCount: parseInt(json['total_count']),
       totalCommission: double.tryParse('${json['total_commission'] ?? ''}') ?? 0.0,
       monthlyCommission: double.tryParse('${json['monthly_commission'] ?? ''}') ?? 0.0,
-      joinedAt: json['joined_at'] != null ? DateTime.tryParse(json['joined_at'] as String) : null,
+      joinedAt: json['joined_at'] != null
+          ? DateTime.tryParse(json['joined_at'].toString().replaceFirst(' ', 'T'))
+          : null,
     );
   }
 }
@@ -511,13 +524,22 @@ class Commission {
   });
 
   factory Commission.fromJson(Map<String, dynamic> json) {
+    // Payout rows carry processed_at/created_at, not `date` — falling
+    // back to now() made every commission look dated today.
+    final rawDate = (json['date'] ?? json['processed_at'] ?? json['created_at'])
+        ?.toString();
+    final parsedDate =
+        rawDate != null ? DateTime.tryParse(rawDate.replaceFirst(' ', 'T')) : null;
+    final level = json['level']?.toString() ?? '';
     return Commission(
       id: '${json['id'] ?? ''}',
-      type: (json['type'] as String?) ?? '',
-      amount: double.tryParse('${json['amount'] ?? ''}') ?? 0.0,
-      description: (json['description'] as String?) ?? '',
+      type: (json['type'] as String?) ??
+          (level.isNotEmpty ? 'Level $level Commission' : 'Commission'),
+      amount: double.tryParse('${json['amount'] ?? json['gross_amount'] ?? ''}') ?? 0.0,
+      description: (json['description'] as String?) ??
+          (level.isNotEmpty ? 'Level $level commission payout' : 'Commission payout'),
       status: (json['status'] as String?) ?? 'pending',
-      date: DateTime.tryParse((json['date'] as String?) ?? '') ?? DateTime.now(),
+      date: parsedDate ?? DateTime.now(),
       notes: json['notes'] as String?,
     );
   }
@@ -555,13 +577,16 @@ class Payout {
 
   factory Payout.fromJson(Map<String, dynamic> json) {
     return Payout(
-      id: (json['id'] as String?) ?? '',
-      amount: double.tryParse('${json['amount'] ?? ''}') ?? 0.0,
-      method: (json['method'] as String?) ?? '',
+      id: '${json['id'] ?? ''}',
+      amount: double.tryParse('${json['amount'] ?? json['gross_amount'] ?? ''}') ?? 0.0,
+      method: (json['method'] ?? json['payment_method'] ?? json['payment_mode'])?.toString() ?? '',
       status: (json['status'] as String?) ?? 'pending',
-      requestedAt: DateTime.parse((json['requested_at'] as String?) ?? DateTime.now().toIso8601String()),
+      requestedAt: DateTime.tryParse(
+              ((json['requested_at'] ?? json['created_at'])?.toString() ?? '')
+                  .replaceFirst(' ', 'T')) ??
+          DateTime.now(),
       processedAt: json['processed_at'] != null
-          ? DateTime.parse(json['processed_at'] as String)
+          ? DateTime.tryParse(json['processed_at'].toString().replaceFirst(' ', 'T'))
           : null,
     );
   }

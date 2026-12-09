@@ -108,6 +108,16 @@ class MobileMLMApiController extends BaseController
             $stmt = $this->db->prepare("SELECT COUNT(*) FROM mlm_referrals WHERE referrer_user_id = ?");
             $stmt->execute([$userId]);
             $summary['direct_referrals'] = (int)$stmt->fetchColumn();
+            // Real descendant count via the referral service (was
+            // initialized 0 and never computed, so the app dashboard
+            // always showed a zero team).
+            try {
+                $netStats = (new \App\Services\ReferralService())->getNetworkStats($userId);
+                $summary['total_team_size'] = (int)($netStats['total_team'] ?? $summary['direct_referrals']);
+                $summary['active_members'] = (int)($netStats['active_members'] ?? 0);
+            } catch (\Throwable $e) {
+                $summary['total_team_size'] = $summary['direct_referrals'];
+            }
 
             // Get earnings
             $stmt = $this->db->prepare("SELECT COALESCE(SUM(gross_amount), 0) FROM mlm_payouts WHERE associate_user_id = ?");
@@ -121,6 +131,10 @@ class MobileMLMApiController extends BaseController
             $stmt = $this->db->prepare("SELECT COALESCE(SUM(gross_amount), 0) FROM mlm_payouts WHERE associate_user_id = ? AND status = 'paid'");
             $stmt->execute([$userId]);
             $summary['paid_payouts'] = (float)$stmt->fetchColumn();
+
+            // App-facing aliases (dashboard/payout screens read these keys).
+            $summary['current_balance'] = $summary['pending_payouts'];
+            $summary['total_referrals'] = $summary['direct_referrals'];
 
             return $summary;
         } catch (\Throwable $e) {
@@ -525,11 +539,19 @@ class MobileMLMApiController extends BaseController
             $profile = $this->db->fetchOne("SELECT current_level, lifetime_sales as total_sales, total_commission FROM mlm_profiles WHERE user_id = ?", [$userId]);
 
             if (!$profile) {
+                // No MLM profile yet: app must NOT render this as the top
+                // rank. has_profile=false + explicit null next_rank let
+                // the client show a neutral "program not activated" state.
                 echo json_encode([
                     'success' => true,
                     'data' => [
+                        'has_profile' => false,
                         'current_rank' => $rankRows[0]['rank_name'] ?? 'Associate',
+                        'next_rank' => null,
                         'overall_progress_pct' => 0,
+                        'total_sales' => 0,
+                        'total_commission' => 0,
+                        'direct_count' => 0,
                     ],
                 ]);
                 return;
@@ -560,6 +582,7 @@ class MobileMLMApiController extends BaseController
             $nextRankRow = $rankRows[$currentIndex + 1] ?? null;
 
             $progress = [
+                'has_profile' => true,
                 'current_rank' => $currentRankName,
                 'total_sales' => $totalSales,
                 'total_commission' => $totalCommission,
@@ -592,11 +615,23 @@ class MobileMLMApiController extends BaseController
     public function requestPayout()
     {
         $this->setCorsHeaders();
-        $userId = (int)($GLOBALS['api_user_id'] ?? Security::sanitize($_POST['user_id']) ?? 0);
-        $amount = Security::sanitize($_POST['amount']) ?? 0;
-        $remarks = Security::sanitize($_POST['remarks'] ?? 'Mobile app request');
+        // Token identity only (a body user_id would be spoofable). The
+        // app sends JSON; $_POST-only reading made every mobile request
+        // arrive with amount 0 and fail.
+        $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+        if (!$userId) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Authentication required']);
+            return;
+        }
+        $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+        if (!is_array($input)) {
+            $input = $_POST;
+        }
+        $amount = (float)($input['amount'] ?? 0);
+        $remarks = \App\Core\Security::sanitize((string)($input['remarks'] ?? 'Mobile app request'));
 
-        if (!$userId || $amount <= 0) {
+        if ($amount <= 0) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Invalid request parameters']);
             return;

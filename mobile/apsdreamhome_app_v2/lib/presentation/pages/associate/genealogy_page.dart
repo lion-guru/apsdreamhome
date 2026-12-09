@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/providers/auth_provider.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../data/repositories/mlm_repository.dart';
 import '../../widgets/app_widgets.dart';
@@ -43,6 +44,10 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
         if (data is Map<String, dynamic>) {
           code = data['referral_code']?.toString() ?? '';
         }
+      }
+      if (code.isEmpty) {
+        // Last resort: code already carried on the signed-in user.
+        code = ref.read(authProvider)?.referralCode ?? '';
       }
     } catch (_) {
       code = '';

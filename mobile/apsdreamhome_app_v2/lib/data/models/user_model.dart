@@ -19,6 +19,13 @@ class User {
   final String createdAt;
   final String updatedAt;
 
+  // Referral code / profile image carried from profile payloads.
+  // Ignored by generated (de)serialization; populated in fromJson below.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final String? referralCode;
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final String? profileImage;
+
   const User({
     required this.userId,
     required this.name,
@@ -30,22 +37,36 @@ class User {
     this.avatar,
     required this.createdAt,
     required this.updatedAt,
+    this.referralCode,
+    this.profileImage,
   });
 
   // Server sends userId as an integer (DB primary key) and target as int 0/1.
   // The generated parser casts userId to String, which throws on int input and
   // surfaced to users as "Login failed: type 'int' is not a subtype of ...".
   // Normalize first, then hand off to the generated parser.
-  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson({
-        ...json,
-        'userId': json['userId']?.toString(),
-        'target': parseDouble(json['target']),
-        'rank': json['rank']?.toString() ?? '',
-        'name': json['name']?.toString() ?? '',
-        'email': json['email']?.toString() ?? '',
-        'createdAt': json['createdAt']?.toString() ?? '',
-        'updatedAt': json['updatedAt']?.toString() ?? '',
-      });
+  factory User.fromJson(Map<String, dynamic> json) {
+    final base = _$UserFromJson({
+      ...json,
+      'userId': (json['userId'] ?? json['id'])?.toString(),
+      'target': parseDouble(json['target']),
+      'rank': json['rank']?.toString() ?? '',
+      'name': json['name']?.toString() ?? '',
+      'email': json['email']?.toString() ?? '',
+      'createdAt': json['createdAt']?.toString() ?? '',
+      'updatedAt': json['updatedAt']?.toString() ?? '',
+    });
+    final code = (json['referral_code'] ?? json['referralCode'])?.toString();
+    final img = (json['profile_image'] ??
+            json['profileImage'] ??
+            json['avatar_url'] ??
+            json['avatar'])
+        ?.toString();
+    return base.copyWith(
+      referralCode: (code != null && code.isNotEmpty) ? code : null,
+      profileImage: (img != null && img.isNotEmpty) ? img : null,
+    );
+  }
   Map<String, dynamic> toJson() => _$UserToJson(this);
 
   User copyWith({
@@ -59,6 +80,8 @@ class User {
     String? avatar,
     String? createdAt,
     String? updatedAt,
+    String? referralCode,
+    String? profileImage,
   }) {
     return User(
       userId: userId ?? this.userId,
@@ -71,13 +94,14 @@ class User {
       avatar: avatar ?? this.avatar,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      referralCode: referralCode ?? this.referralCode,
+      profileImage: profileImage ?? this.profileImage ?? avatar,
     );
   }
 
-  // Alias getters for compatibility
+  // Alias getter for compatibility (profileImage field falls back to
+  // avatar in copyWith; direct reads prefer the dedicated image).
   String get id => userId;
-  String? get profileImage => null;
-  String? get referralCode => null;
   int get totalSales => 0;
 
   // Role helper getters — use role column (users.role) first, fallback to rank.

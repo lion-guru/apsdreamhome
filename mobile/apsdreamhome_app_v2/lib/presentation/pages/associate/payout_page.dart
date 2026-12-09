@@ -61,11 +61,19 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
 
       if (summaryRes['success'] == true) {
         final s = summaryRes['summary'] ?? summaryRes['data'] ?? summaryRes;
+        // Backend summary keys: total_earnings / pending_payouts /
+        // paid_payouts (aliases current_balance etc. also sent). The
+        // previous mapping read non-existent keys and always showed ₹0.
         _summary = {
-          'total_earned': _parseDouble(s['total_earned'] ?? s['total_earned_amount'] ?? 0),
-          'pending': _parseDouble(s['pending'] ?? s['pending_amount'] ?? 0),
-          'paid': _parseDouble(s['paid'] ?? s['paid_amount'] ?? 0),
+          'total_earned': _parseDouble(s['total_earnings'] ?? s['total_earned'] ?? s['total_earned_amount'] ?? 0),
+          'pending': _parseDouble(s['pending_payouts'] ?? s['current_balance'] ?? s['pending'] ?? s['pending_amount'] ?? 0),
+          'paid': _parseDouble(s['paid_payouts'] ?? s['paid'] ?? s['paid_amount'] ?? 0),
         };
+        // If the summary came back all-zero but the list has money,
+        // recompute from the list rather than showing false zeros.
+        if ((_summary['total_earned'] ?? 0) == 0 && _payouts.isNotEmpty) {
+          _computeSummaryFromList();
+        }
       } else {
         _computeSummaryFromList();
       }

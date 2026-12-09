@@ -361,7 +361,7 @@ class AssociateDashboardPage extends ConsumerWidget {
       },
       {
         'title': 'Paid Out',
-        'amount': summary.totalEarnings - summary.currentBalance,
+        'amount': summary.paidOut,
         'icon': Icons.check_circle_outline,
         'color': AppTheme.successColor,
       },
@@ -680,9 +680,39 @@ class AssociateDashboardPage extends ConsumerWidget {
         double.tryParse('${rankData['overall_progress_pct'] ?? ''}') ?? 0.0;
     final salesRemaining =
         double.tryParse('${rankData['sales_remaining'] ?? ''}') ?? 0.0;
-    final commissionRemaining =
-        double.tryParse('${rankData['commission_remaining'] ?? ''}') ?? 0.0;
-    final directsRemaining = parseInt(rankData['directs_remaining']);
+    // Backend sends earned-so-far figures, not "remaining" ones.
+    final totalCommission =
+        double.tryParse('${rankData['total_commission'] ?? ''}') ?? 0.0;
+    final directCount = parseInt(rankData['direct_count']);
+    final hasProfile = rankData['has_profile'] != false;
+
+    if (!hasProfile) {
+      return AppWidgets.customCard(
+        child: Column(
+          children: [
+            const Icon(
+              Icons.emoji_events_outlined,
+              color: AppTheme.primaryColor,
+              size: 44,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Rank: $currentRank',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'MLM program profile is not activated yet — referrals and commissions start once your profile is created by the team.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
+            ),
+          ],
+        ),
+      );
+    }
 
     if (nextRank == null || overallProgress >= 100) {
       return AppWidgets.customCard(
@@ -776,7 +806,7 @@ class AssociateDashboardPage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            '₹${_formatCurrency(salesRemaining)} sales • ₹${_formatCurrency(commissionRemaining)} commission • $directsRemaining directs to reach $nextRank',
+            '₹${_formatCurrency(totalCommission)} commission earned • $directCount directs • ₹${_formatCurrency(salesRemaining)} sales to reach $nextRank',
             style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
         ],

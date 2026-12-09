@@ -48,8 +48,16 @@ class AssociateEmiTrackerPage extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: () async {
+        // Force a network fetch first (updates the cache), then let the
+        // provider re-read — invalidating alone re-served stale cache.
+        try {
+          AppConstants.initBaseUrl();
+          await ApiService().refreshAssociateEmiTracker();
+        } catch (_) {
+          // Keep showing cached data if the network refresh fails.
+        }
         ref.invalidate(_associateEmisProvider);
-        await Future.delayed(const Duration(milliseconds: 500));
+        await Future.delayed(const Duration(milliseconds: 300));
       },
       color: AppTheme.primaryColor,
       child: CustomScrollView(

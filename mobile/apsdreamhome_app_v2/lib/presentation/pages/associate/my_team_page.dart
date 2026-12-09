@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/repositories/mlm_repository.dart';
 import '../../../core/theme/app_theme.dart';
@@ -228,14 +229,23 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   Widget _buildTeamCard(Map<String, dynamic> member) {
     final name = member['name']?.toString() ?? 'Unknown';
     final email = member['email']?.toString() ?? '';
-    final rank = member['rank']?.toString() ?? 'Associate';
-    final sales = _parseDouble(
-      member['sales'] ?? member['total_sales'] ?? member['team_sales'] ?? 0,
-    );
+    // Backend member rows carry `level`, not `rank`; sales/status keys
+    // may be absent entirely — render them only when actually present
+    // instead of defaulting everyone to Inactive / ₹0.
+    final rank =
+        member['rank']?.toString() ?? member['level']?.toString() ?? 'Associate';
+    final salesRaw = member['sales'] ??
+        member['total_sales'] ??
+        member['team_sales'] ??
+        member['lifetime_sales'] ??
+        member['business'];
+    final hasSales = salesRaw != null;
+    final sales = _parseDouble(salesRaw ?? 0);
     final joinDate =
         member['joined_at']?.toString() ??
         member['created_at']?.toString() ??
         '';
+    final hasStatus = member['status'] != null;
     final isActive =
         (member['status']?.toString().toLowerCase() ?? '') == 'active';
 
@@ -286,28 +296,29 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? AppTheme.successColor.withValues(alpha: 0.1)
-                              : Colors.grey.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          isActive ? 'Active' : 'Inactive',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
+                      if (hasStatus)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
                             color: isActive
-                                ? AppTheme.successColor
-                                : Colors.grey,
+                                ? AppTheme.successColor.withValues(alpha: 0.1)
+                                : Colors.grey.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            isActive ? 'Active' : 'Inactive',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: isActive
+                                  ? AppTheme.successColor
+                                  : Colors.grey,
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                   if (email.isNotEmpty) ...[
@@ -343,15 +354,17 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '₹${_formatCurrency(sales)}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade700,
+                      if (hasSales) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '₹${_formatCurrency(sales)}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey.shade700,
+                          ),
                         ),
-                      ),
+                      ],
                       if (joinDate.isNotEmpty) ...[
                         const Spacer(),
                         Text(
@@ -380,15 +393,21 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
     final email = member['email']?.toString() ?? '';
     final phone =
         member['phone']?.toString() ?? member['mobile']?.toString() ?? '';
-    final rank = member['rank']?.toString() ?? 'Associate';
-    final sales = _parseDouble(
-      member['sales'] ?? member['total_sales'] ?? member['team_sales'] ?? 0,
-    );
+    final rank =
+        member['rank']?.toString() ?? member['level']?.toString() ?? 'Associate';
+    final salesRaw = member['sales'] ??
+        member['total_sales'] ??
+        member['team_sales'] ??
+        member['lifetime_sales'] ??
+        member['business'];
+    final hasSales = salesRaw != null;
+    final sales = _parseDouble(salesRaw ?? 0);
     final joinDate =
         member['joined_at']?.toString() ??
         member['created_at']?.toString() ??
         '';
     final downlineCount = member['downline_count'] ?? member['team_size'] ?? 0;
+    final hasStatus = member['status'] != null;
     final isActive =
         (member['status']?.toString().toLowerCase() ?? '') == 'active';
 
@@ -474,7 +493,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
               _detailRow(
                 Icons.attach_money,
                 'Total Sales',
-                '₹${_formatCurrency(sales)}',
+                hasSales ? '₹${_formatCurrency(sales)}' : 'Not available',
               ),
               _detailRow(
                 Icons.group_outlined,
@@ -490,19 +509,28 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
               _detailRow(
                 Icons.circle,
                 'Status',
-                isActive ? 'Active' : 'Inactive',
-                valueColor: isActive ? AppTheme.successColor : Colors.red,
+                !hasStatus
+                    ? 'Not available'
+                    : (isActive ? 'Active' : 'Inactive'),
+                valueColor: !hasStatus
+                    ? Colors.grey
+                    : (isActive ? AppTheme.successColor : Colors.red),
               ),
               const SizedBox(height: 16),
               if (phone.isNotEmpty)
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () {
+                    onPressed: () async {
                       Navigator.pop(ctx);
+                      final digits = phone.replaceAll(RegExp(r'\D'), '');
+                      final uri = Uri.parse('tel:$digits');
+                      if (await canLaunchUrl(uri)) {
+                        await launchUrl(uri);
+                      }
                     },
                     icon: const Icon(Icons.phone, size: 18),
-                    label: const Text('Contact Member'),
+                    label: const Text('Call Member'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,
                       foregroundColor: Colors.white,

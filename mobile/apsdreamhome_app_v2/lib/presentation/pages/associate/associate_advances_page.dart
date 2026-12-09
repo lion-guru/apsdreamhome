@@ -235,7 +235,12 @@ class _AssociateAdvancesPageState extends ConsumerState<AssociateAdvancesPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text('Max Eligible Limit', style: TextStyle(color: Colors.white60, fontSize: 11)),
-                                Text('₹${data['max_eligible_advance']?.toString() ?? '—'}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                                Text(
+                                  data['max_eligible_advance'] == null
+                                      ? 'As per review'
+                                      : '₹${data['max_eligible_advance']}',
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+                                ),
                               ],
                             ),
                           ),

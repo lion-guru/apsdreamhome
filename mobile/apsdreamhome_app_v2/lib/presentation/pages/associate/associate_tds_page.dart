@@ -122,8 +122,31 @@ class AssociateTdsPage extends ConsumerWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 onPressed: () async {
-                  final uri = Uri.parse(AppConstants.baseUrl.replaceAll('/api/v2/mobile/', '') + (data['form_16a_download_url']?.toString() ?? '/associate/tds'));
-                  if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  final messenger = ScaffoldMessenger.of(context);
+                  final rawUrl = (data['form_16a_download_url']?.toString() ?? '').trim();
+                  final pathOnly = rawUrl.split('?').first.toLowerCase();
+                  if (rawUrl.isEmpty || !pathOnly.endsWith('.pdf')) {
+                    // No certificate PDF endpoint exists yet — the URL
+                    // points at the web summary page. Don't dress a web
+                    // page up as a download; say so plainly.
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                            'Form 16A PDF finance desk se email par bheja jayega. Your TDS summary is shown above.'),
+                      ),
+                    );
+                    return;
+                  }
+                  final uri = Uri.parse(rawUrl.startsWith('http')
+                      ? rawUrl
+                      : AppConstants.baseUrl.replaceAll('/api/v2/mobile/', '') + rawUrl);
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  } else {
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Could not open the certificate link.')),
+                    );
+                  }
                 },
                 child: const Text('Download', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
               )

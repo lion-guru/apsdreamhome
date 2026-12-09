@@ -54,7 +54,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 6, vsync: this);
+    _tabController = TabController(length: 7, vsync: this);
   }
 
   @override

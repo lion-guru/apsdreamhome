@@ -560,6 +560,22 @@ class MobileUserApiController extends BaseController
         $stmt->execute([$userId]);
         $data['total_earned'] = (float)$stmt->fetchColumn();
 
+        // Referral code for invite flows (users column, else MLM profile).
+        $data['referral_code'] = null;
+        try {
+            $codeStmt = $this->db->prepare("SELECT referral_code FROM users WHERE id = ? LIMIT 1");
+            $codeStmt->execute([$userId]);
+            $code = trim((string)($codeStmt->fetchColumn() ?: ''));
+            if ($code === '') {
+                $mlmStmt = $this->db->prepare("SELECT referral_code FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+                $mlmStmt->execute([$userId]);
+                $code = trim((string)($mlmStmt->fetchColumn() ?: ''));
+            }
+            $data['referral_code'] = $code !== '' ? $code : null;
+        } catch (\Throwable $e) {
+            $data['referral_code'] = null;
+        }
+
         return $data;
     }
 
@@ -3134,9 +3150,21 @@ class MobileUserApiController extends BaseController
             $userId = (int)($GLOBALS['api_user_id'] ?? 0);
             if (!$userId) { http_response_code(401); echo json_encode(['success'=>false,'error'=>'Auth required']); return; }
 
-            $stmt = $this->db->prepare("SELECT u.id, u.name, u.email, u.phone, u.role, u.date_of_birth, u.address, u.emergency_contact, u.pan_number, u.aadhaar_number, u.bank_account, u.bank_ifsc, e.employee_code, e.designation, e.department, e.joining_date, e.status as employment_status FROM users u LEFT JOIN employees e ON e.user_id = u.id WHERE u.id = ? LIMIT 1");
+            $stmt = $this->db->prepare("SELECT u.id, u.name, u.email, u.phone, u.role, u.referral_code, u.date_of_birth, u.address, u.emergency_contact, u.pan_number, u.aadhaar_number, u.bank_account, u.bank_ifsc, e.employee_code, e.designation, e.department, e.joining_date, e.status as employment_status FROM users u LEFT JOIN employees e ON e.user_id = u.id WHERE u.id = ? LIMIT 1");
             $stmt->execute([$userId]);
             $profile = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            // Effective referral code: users.referral_code, else the MLM
+            // profile code (associates often only have the latter).
+            if (empty($profile['referral_code'])) {
+                try {
+                    $codeStmt = $this->db->prepare("SELECT referral_code FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+                    $codeStmt->execute([$userId]);
+                    $mlmCode = $codeStmt->fetchColumn();
+                    $profile['referral_code'] = $mlmCode ? (string)$mlmCode : null;
+                } catch (\Throwable $e) {
+                    $profile['referral_code'] = null;
+                }
+            }
 
             echo json_encode(['success' => true, 'data' => $profile]);
         } catch (\Throwable $e) {

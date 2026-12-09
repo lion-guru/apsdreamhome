@@ -64,10 +64,15 @@ class LeadService {
         queryParameters: {'assigned_to': associateId},
       );
 
-      final data = response['data'] ?? [];
-      final leads = (data as List).map((json) {
-        return LeadModel.fromJson(json as Map<String, dynamic>);
-      }).toList();
+      // CRM envelope carries the list under `leads` (data alias added
+      // server-side too); accept both shapes.
+      final rawList = (response['data'] is List)
+          ? response['data'] as List
+          : (response['leads'] as List? ?? const []);
+      final leads = rawList
+          .whereType<Map<dynamic, dynamic>>()
+          .map((j) => LeadModel.fromJson(Map<String, dynamic>.from(j)))
+          .toList();
 
       AppLogger.info('Fetched ${leads.length} leads for associate $associateId');
       return leads;
@@ -90,10 +95,13 @@ class LeadService {
         queryParameters: params,
       );
 
-      final data = response['data'] ?? [];
-      return (data as List).map((json) {
-        return LeadModel.fromJson(json as Map<String, dynamic>);
-      }).toList();
+      final rawList = (response['data'] is List)
+          ? response['data'] as List
+          : (response['leads'] as List? ?? const []);
+      return rawList
+          .whereType<Map<dynamic, dynamic>>()
+          .map((j) => LeadModel.fromJson(Map<String, dynamic>.from(j)))
+          .toList();
     } catch (e, stackTrace) {
       AppLogger.error('Error fetching all leads', e, stackTrace);
       return [];

@@ -154,6 +154,10 @@ class CRMController extends BaseController
         }
 
         $result = $this->crm->getLeads($filters);
+        // `data` alias: mobile lead_repository reads response['data'] as
+        // the list; without it the associate leads screen was always
+        // empty. Existing keys (leads/total/...) are unchanged.
+        $result['data'] = $result['leads'] ?? [];
         $this->json(['success' => true] + $result);
     }
 

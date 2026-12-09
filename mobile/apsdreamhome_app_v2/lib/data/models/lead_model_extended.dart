@@ -57,36 +57,79 @@ class LeadModel {
   });
 
   factory LeadModel.fromJson(Map<String, dynamic> json) {
+    // Tolerant parse: backend sends snake_case with int ids; local DB
+    // rows use camelCase with String ids. Unsafe `as String` casts here
+    // previously threw on every server lead and the repository catch
+    // silently fell back to (empty) local rows.
+    String? s(String a, [String? b]) {
+      final v = json[a] ?? (b != null ? json[b] : null);
+      return v?.toString();
+    }
+
+    double? d(String a, [String? b]) {
+      final v = json[a] ?? (b != null ? json[b] : null);
+      return v == null ? null : parseDouble(v);
+    }
+
+    DateTime? dt(String a, [String? b]) {
+      final v = (json[a] ?? (b != null ? json[b] : null))?.toString();
+      if (v == null || v.isEmpty) return null;
+      return DateTime.tryParse(v.replaceFirst(' ', 'T'));
+    }
+
+    Map<String, dynamic>? m(String a, [String? b]) {
+      final v = json[a] ?? (b != null ? json[b] : null);
+      return v is Map ? Map<String, dynamic>.from(v) : null;
+    }
+
+    final rawId = json['id'] ?? json['server_id'] ?? json['serverId'];
+    // budget_range ("5000000-10000000") fallback for min/max display.
+    double? budgetMin = d('budgetMin', 'budget_min');
+    double? budgetMax = d('budgetMax', 'budget_max');
+    final range = s('budget_range');
+    if ((budgetMin == null || budgetMax == null) &&
+        range != null &&
+        range.contains('-')) {
+      final parts = range.split('-');
+      budgetMin ??= parts.isNotEmpty ? parseDouble(parts.first) : null;
+      budgetMax ??= parts.length > 1 ? parseDouble(parts[1]) : null;
+    }
+    budgetMax ??= d('budget');
+
     return LeadModel(
-      id: json['id'] as String,
-      serverId: (json['serverId'] as int?) ?? (json['server_id'] as int?),
-      name: json['name'] as String,
-      email: json['email'] as String?,
-      phone: json['phone'] as String,
-      address: json['address'] as String?,
-      source: json['source'] as String?,
-      priority: json['priority'] as String?,
-      budgetMin: (json['budgetMin'] == null ? null : parseDouble(json['budgetMin'])),
-      budgetMax: (json['budgetMax'] == null ? null : parseDouble(json['budgetMax'])),
-      interestedIn: json['interestedIn'] as String?,
-      preferredLocation: json['preferredLocation'] as String?,
-      followUpNotes: json['followUpNotes'] as String?,
-      status: json['status'] as String?,
-      assignedTo: json['assignedTo'] as String?,
-      assignedToName: json['assignedToName'] as String?,
-      customFields: json['customFields'] as Map<String, dynamic>?,
-      voiceNoteUrl: json['voiceNoteUrl'] as String?,
-      voiceTranscript: json['voiceTranscript'] as String?,
-      isOfflineCreated: json['isOfflineCreated'] as bool?,
-      aiScore: (json['aiScore'] == null ? null : parseDouble(json['aiScore'])),
-      dealProbability: (json['dealProbability'] == null ? null : parseDouble(json['dealProbability'])),
-      dealProbabilityFactors: json['dealProbabilityFactors'] as Map<String, dynamic>?,
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'] as String)
-          : null,
-      updatedAt: json['updatedAt'] != null
-          ? DateTime.parse(json['updatedAt'] as String)
-          : null,
+      id: rawId?.toString() ?? '',
+      serverId: rawId is int
+          ? rawId
+          : int.tryParse('${rawId ?? ''}'),
+      name: s('name') ?? '',
+      email: s('email'),
+      phone: s('phone') ?? '',
+      address: s('address'),
+      source: s('source'),
+      priority: s('priority'),
+      budgetMin: budgetMin,
+      budgetMax: budgetMax,
+      interestedIn: s('interestedIn', 'interested_in') ?? s('property_interest'),
+      preferredLocation:
+          s('preferredLocation', 'preferred_location') ?? s('location_preference'),
+      followUpNotes: s('followUpNotes', 'follow_up_notes') ?? s('notes'),
+      status: s('status'),
+      assignedTo: s('assignedTo', 'assigned_to'),
+      assignedToName: s('assignedToName', 'assigned_to_name'),
+      customFields: m('customFields', 'custom_fields'),
+      voiceNoteUrl: s('voiceNoteUrl', 'voice_note_url'),
+      voiceTranscript: s('voiceTranscript', 'voice_transcript'),
+      isOfflineCreated: json['isOfflineCreated'] is bool
+          ? json['isOfflineCreated'] as bool
+          : (json['is_offline_created'] == true ||
+              json['is_offline_created'] == 1 ||
+              json['is_offline_created'] == '1'),
+      aiScore: d('aiScore', 'ai_score'),
+      dealProbability: d('dealProbability', 'deal_probability'),
+      dealProbabilityFactors:
+          m('dealProbabilityFactors', 'deal_probability_factors'),
+      createdAt: dt('createdAt', 'created_at'),
+      updatedAt: dt('updatedAt', 'updated_at'),
     );
   }
 

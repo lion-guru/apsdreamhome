@@ -27,13 +27,16 @@ class _MarketingHubPageState extends ConsumerState<MarketingHubPage> {
   };
   List<Map<String, dynamic>> _posters = [];
 
-  final List<String> _categories = [
-    'All',
-    'Township Launch',
-    'Site Visit Offer',
-    'Green Energy',
-    'Festive Special'
-  ];
+  // Derived from loaded posters (backend categories are e.g. Colony /
+  // Site Visit — the old hardcoded labels never matched any poster).
+  List<String> get _categories {
+    final seen = <String>{};
+    for (final p in _posters) {
+      final c = (p['category'] ?? '').toString().trim();
+      if (c.isNotEmpty) seen.add(c);
+    }
+    return ['All', ...seen];
+  }
 
   @override
   void initState() {

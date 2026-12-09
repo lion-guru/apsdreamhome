@@ -632,12 +632,23 @@ class MobileAgentApiController extends BaseController
                     JOIN plot_bookings pb ON pb.id = bps.booking_id
                     LEFT JOIN users u ON u.id = pb.customer_id
                     JOIN plots pl ON pl.id = pb.plot_id
-                    WHERE pb.associate_id = ? AND bps.due_date >= CURDATE()
-                      AND bps.status IN ('pending', 'partial'){$tidSql}
+                    WHERE pb.associate_id = ?
+                      AND bps.status IN ('pending', 'partial', 'overdue'){$tidSql}
                     ORDER BY bps.due_date ASC
                 ");
                 $stmt->execute($params);
                 $emis = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+                // Surface overdue even when the stored status was never
+                // flipped: past-due pending/partial rows ARE overdue.
+                $today = date('Y-m-d');
+                foreach ($emis as &$emi) {
+                    if ((string)($emi['status'] ?? '') !== 'overdue'
+                        && !empty($emi['due_date'])
+                        && (string)$emi['due_date'] < $today) {
+                        $emi['status'] = 'overdue';
+                    }
+                }
+                unset($emi);
             } catch (\Throwable $e) {
                 error_log("Associate EMI tracker error: " . $e->getMessage());
             }
