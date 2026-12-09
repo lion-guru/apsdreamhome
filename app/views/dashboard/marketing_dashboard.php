@@ -53,6 +53,7 @@
                     <p class="text-muted small mb-0">No campaigns yet.</p>
                     <?php endif; ?>
                     <p class="mt-3 mb-0"><a href="<?= BASE_URL ?>/admin/marketing-campaigns">Open Marketing Campaigns</a></p>
+                    <p class="small text-muted mt-2 mb-0">Campaign totals — Sent: <?= (int) ($campaign_totals['sent'] ?? 0) ?> · Opened: <?= (int) ($campaign_totals['opened'] ?? 0) ?> · Clicked: <?= (int) ($campaign_totals['clicked'] ?? 0) ?></p>
                 </div>
             </div>
         </div>

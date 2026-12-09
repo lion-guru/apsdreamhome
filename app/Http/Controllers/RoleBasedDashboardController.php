@@ -637,6 +637,7 @@ class RoleBasedDashboardController extends AdminController
         $leadsBySource = [];
         $recentCampaigns = [];
         $leadsTrend = [];
+        $campaignTotals = ['sent' => 0, 'opened' => 0, 'clicked' => 0];
         try {
             $db = \App\Core\Database::getInstance()->getConnection();
             $tid = (int) $this->tenantId();
@@ -683,12 +684,21 @@ class RoleBasedDashboardController extends AdminController
             } catch (\Throwable $e) {
                 $recentCampaigns = [];
             }
+            try {
+                $stmt = $db->prepare("SELECT COALESCE(SUM(sent_count), 0) AS sent, COALESCE(SUM(opened_count), 0) AS opened, COALESCE(SUM(clicked_count), 0) AS clicked FROM marketing_campaigns WHERE 1=1{$tidSql}");
+                $stmt->execute($tidParams);
+                $tot = $stmt->fetch(\PDO::FETCH_ASSOC) ?: [];
+                $campaignTotals = ['sent' => (int) ($tot['sent'] ?? 0), 'opened' => (int) ($tot['opened'] ?? 0), 'clicked' => (int) ($tot['clicked'] ?? 0)];
+            } catch (\Throwable $e) {
+                $campaignTotals = ['sent' => 0, 'opened' => 0, 'clicked' => 0];
+            }
         } catch (\Throwable $e) {
             error_log('Marketing Dashboard error: ' . $e->getMessage());
         }
         $data['widgets'] = $widgets;
         $data['leads_by_source'] = $leadsBySource;
         $data['recent_campaigns'] = $recentCampaigns;
+        $data['campaign_totals'] = $campaignTotals;
         $data['leads_trend'] = $leadsTrend;
         return $data;
     }

@@ -25,6 +25,10 @@ $base = defined('BASE_URL') ? rtrim((string) BASE_URL, '/') : '';
         </div>
     </div>
 
+    <?php if (!empty($franchise['commission_terms'] ?? '')): ?>
+        <div class="alert alert-info"><strong>Commission terms:</strong> <?= $esc($franchise['commission_terms']) ?></div>
+    <?php endif; ?>
+
     <?php if (empty($franchiseId)): ?>
         <div class="alert alert-warning">Your account is not linked to a franchise yet. Please ask the admin desk to link your seat — numbers below are hidden until then.</div>
     <?php endif; ?>

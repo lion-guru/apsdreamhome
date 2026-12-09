@@ -99,3 +99,9 @@ sees, limited only by menu permissions — there is no partner boundary.
 - Portal depth done same day (third pass): `/franchise/team`,
   `/franchise/bookings`, `/franchise/commissions` scoped list pages
   (linked from the dashboard), all probed PASS with the QA franchise.
+- Deactivation enforced + terms shown (fourth pass): an `inactive`
+  franchise is denied the portal (`denyIfInactive` → admin login with
+  error; probed deactivate→deny→reactivate on the QA seat), and
+  `commission_terms` render on the dashboard. Note: deactivation cuts
+  the portal only — the owner user keeps generic admin-panel access
+  until the user itself is deactivated from Admin → Users.

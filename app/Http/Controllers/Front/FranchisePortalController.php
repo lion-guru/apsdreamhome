@@ -41,6 +41,7 @@ class FranchisePortalController extends BaseController
         $recentLeads = [];
         if ($franchiseId !== null) {
             $franchise = $this->db->fetchOne("SELECT * FROM franchises WHERE id = ?{$tidSql} LIMIT 1", array_merge([$franchiseId], $tidParams));
+            $this->denyIfInactive($franchise);
             $team = $this->db->fetchAll(
                 "SELECT id, name, email, role FROM users WHERE franchise_id = ?{$tidSql} ORDER BY id LIMIT 50",
                 array_merge([$franchiseId], $tidParams)
@@ -139,6 +140,14 @@ class FranchisePortalController extends BaseController
         $this->renderFranchisePage('commissions', compact('franchise', 'franchiseId', 'rows', 'paidTotal'));
     }
 
+    private function denyIfInactive(?array $franchise): void
+    {
+        if ($franchise && (($franchise['status'] ?? 'active') !== 'active')) {
+            $_SESSION['error'] = 'Your franchise access is inactive. Please contact the admin desk.';
+            $this->redirect('/admin/login');
+        }
+    }
+
     private function resolveScope(): array
     {
         @session_start();
@@ -158,6 +167,7 @@ class FranchisePortalController extends BaseController
         $teamIds = [];
         if ($franchiseId !== null) {
             $franchise = $this->db->fetchOne("SELECT * FROM franchises WHERE id = ?{$tidSql} LIMIT 1", array_merge([$franchiseId], $tidParams));
+            $this->denyIfInactive($franchise);
             $teamRows = $this->db->fetchAll("SELECT id FROM users WHERE franchise_id = ?{$tidSql}", array_merge([$franchiseId], $tidParams)) ?: [];
             $teamIds = array_map(static fn ($r) => (int) $r['id'], $teamRows);
         }

@@ -49,7 +49,7 @@ The **APS Dream Home Admin Panel** is the central control room for managing user
 4. Solve the **CAPTCHA** (production only).
 5. Click **"Login"**.
 
-> **Test / Development:** Use `?test_login=1` query parameter to bypass CAPTCHA and password (e.g., `/admin/login?test_login=1`). This only works in `DEBUG_MODE=true`.
+> **Test / Development:** Use `?test_login=N` to bypass CAPTCHA and password on localhost (e.g., `/admin/login?test_login=2` for Admin/Super Admin; modes 1–25 cover all staff seats — full table in `docs/TESTER_LOGIN_DETAILS.md` §4). Dev-only: works when `APP_ENV` is `development`/`testing`, blocked (403) in production. Real email+password login for all 68 tester accounts is in `docs/TESTER_LOGIN_DETAILS.md`.
 
 ### Login Security
 
