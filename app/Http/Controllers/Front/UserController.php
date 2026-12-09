@@ -3431,7 +3431,7 @@ class UserController extends BaseController
         // Get colonies for booking form
         $colonies = [];
         try {
-            $colonies = $pdo->query("SELECT id, name FROM colonies WHERE status = 'active' ORDER BY name ASC")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            $colonies = $pdo->query("SELECT id, name FROM colonies WHERE is_active = 1 ORDER BY name ASC")->fetchAll(\PDO::FETCH_ASSOC) ?: [];
         } catch (\Throwable $e) { error_log("UserController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
 
         $this->render('pages/user_site_visits', [

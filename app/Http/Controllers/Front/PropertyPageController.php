@@ -997,7 +997,7 @@ class PropertyPageController extends BaseController
                        (SELECT COUNT(*) FROM plots WHERE colony_id = c.id" . ($tid > 1 ? " AND tenant_id = ?" : "") . ") as total_plots,
                        (SELECT COUNT(*) FROM plots WHERE colony_id = c.id AND status = 'available'" . ($tid > 1 ? " AND tenant_id = ?" : "") . ") as available_plots
                 FROM colonies c
-                WHERE c.status = 'active' {$tenantSql}
+                WHERE c.is_active = 1 {$tenantSql}
                 ORDER BY c.name
             ");
             $p = [];

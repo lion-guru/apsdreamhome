@@ -128,7 +128,7 @@
     <!-- SIDEBAR -->
     <div class="map-sidebar">
         <div class="sidebar-header">
-            <h2><i class="fas fa-map-marked-alt"></i> <?= __('plot_title', [], 'Plot Layout Map') ?></h2>
+            <h1><i class="fas fa-map-marked-alt"></i> <?= __('plot_title', [], 'Plot Layout Map') ?></h1>
             <p><?= __('plot_subtitle', [], 'Interactive colony plot grid') ?></p>
         </div>
         <div class="colony-tabs" id="colonyTabs">
