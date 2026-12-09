@@ -13,7 +13,7 @@ $footerPlotCount = 0; $footerColonyCount = 0; $footerCustomerCount = 0;
 try {
     $footerPdo = \App\Core\Database\Database::getInstance()->getPdo();
     $footerPlotCount = (int)$footerPdo->query("SELECT COUNT(*) FROM plots WHERE status = 'available'")->fetchColumn();
-    $footerColonyCount = (int)$footerPdo->query("SELECT COUNT(*) FROM colonies WHERE status = 'active'")->fetchColumn();
+    $footerColonyCount = (int)$footerPdo->query("SELECT COUNT(*) FROM colonies WHERE is_active = 1")->fetchColumn();
     $footerCustomerCount = (int)$footerPdo->query("SELECT COUNT(DISTINCT customer_id) FROM plot_bookings WHERE customer_id IS NOT NULL")->fetchColumn();
 } catch (\Throwable $e) { }
 ?>
@@ -22,7 +22,7 @@ try {
     <div class="container">
         <div class="row text-center">
             <div class="col-6 col-md-3 mb-2 mb-md-0">
-                <div class="fs-3 fw-bold"><?= max(0, (int)date('Y') - 2019) ?>+</div>
+                <div class="fs-3 fw-bold"><?= max(0, (int)date('Y') - 2022) ?>+</div>
                 <div class="small opacity-75"><?= __('years_experience') ?></div>
             </div>
             <div class="col-6 col-md-3 mb-2 mb-md-0">
