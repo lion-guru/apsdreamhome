@@ -298,6 +298,46 @@ class BookingNotificationService
     }
 
     /**
+     * Send Agreement Signed notification (email + SMS + WhatsApp).
+     * Web parity for Front\UserController::signAgreement: the customer
+     * signed the agreement digitally in the portal. Mobile self-sign
+     * writes an in-app notification instead (MobileUserApiController).
+     */
+    public function sendAgreementSigned(array $agreement, array $user, array $booking): array
+    {
+        $result = ['email' => false, 'sms' => false, 'whatsapp' => false];
+
+        $userName = $user['name'] ?? 'Customer';
+        $bookingNumber = $booking['booking_number'] ?? 'N/A';
+        $plotNo = $booking['plot_number'] ?? $booking['plot_no'] ?? 'N/A';
+        $colonyName = $booking['colony_name'] ?? 'N/A';
+        $agreementNo = $agreement['agreement_number'] ?? 'N/A';
+
+        // Email
+        $subject = "Agreement Signed - Booking {$bookingNumber} - Plot {$plotNo}";
+        $html = '<p>Dear ' . htmlspecialchars((string) $userName, ENT_QUOTES, 'UTF-8') . ',</p>'
+            . '<p>Your Agreement for Sale (Doc <strong>' . htmlspecialchars((string) $agreementNo, ENT_QUOTES, 'UTF-8') . '</strong>) for booking <strong>' . htmlspecialchars((string) $bookingNumber, ENT_QUOTES, 'UTF-8') . '</strong> (Plot ' . htmlspecialchars((string) $plotNo, ENT_QUOTES, 'UTF-8') . ', ' . htmlspecialchars((string) $colonyName, ENT_QUOTES, 'UTF-8') . ') has been signed digitally on APS Dream Home.</p>'
+            . '<p>Registration and payment next steps will be guided by our legal desk. Please keep your signed copy safe in your customer portal documents.</p>'
+            . '<p>APS Dream Home Pvt. Ltd.</p>';
+        $result['email'] = $this->sendEmail($user['email'] ?? '', $subject, $html);
+
+        // SMS
+        $sms = "Dear {$userName}, your Agreement for Sale for booking {$bookingNumber} (Plot {$plotNo}, {$colonyName}) is signed. Our legal desk will guide the registration next steps. - APS Dream Home";
+        $result['sms'] = $this->sendSms($user['phone'] ?? '', $sms);
+
+        // WhatsApp
+        $wa = "Dear {$userName}, Agreement for Sale (Doc #{$agreementNo}) for Plot #{$plotNo} at {$colonyName} is signed. View it in your customer portal: " . (defined('BASE_URL') ? BASE_URL : '') . "/user/bookings. Our legal desk will guide registration next steps.";
+        $result['whatsapp'] = $this->sendWhatsapp($user['phone'] ?? '', $wa);
+
+        // Log
+        $this->logCommunication((int)$user['id'], 'agreement_signed', 'email', $result['email'], $subject, $sms);
+        $this->logCommunication((int)$user['id'], 'agreement_signed', 'sms', $result['sms'], 'Agreement Signed SMS', $sms);
+        $this->logCommunication((int)$user['id'], 'agreement_signed', 'whatsapp', $result['whatsapp'], 'Agreement Signed WhatsApp', $wa);
+
+        return $result;
+    }
+
+    /**
      * Send NOC Approved notification (email + SMS + WhatsApp)
      */
     public function sendNocApprovedNotification(array $booking, array $user, array $noc = []): array

@@ -48,6 +48,28 @@ Probed: all three mapped roles land correctly via **both** admin and generic
 doors; sales_manager/finance_manager regressions PASS; team_lead/developer
 generic landings unchanged PASS.
 
+## Second pass shipped 2026-12-09 (owner "do next")
+
+- **Real IT dashboard built**: `RoleBasedDashboardController@it` now renders
+  `dashboard/it_dashboard` (users total, online-15m, active API keys, today's
+  error-log count + recent error lines, PHP version, nightly DAILY 15-18
+  list). `it_manager`, `senior_developer` and `developer` land there via
+  both doors (probed PASS). Marketing/operations remain ERP redirects
+  (views still unbuilt — next product decision).
+- **`telecalling_lead` mapped to `/telecaller/dashboard`** (guard extended
+  in `TelecallerPortalController::requireTelecaller`; both login doors
+  probed PASS). Note the portal shows own queue + claimable pool; a
+  team-queue view for leads is still a follow-up.
+- **Generic-door telecaller bug fixed**: trait redirect for `telecaller`
+  pointed at `/employee/dashboard` (needs-resolution bounce to login);
+  now `/telecaller/dashboard` (probed PASS; admin door was always correct).
+- **Web parity for agreement-signed notifications**: implemented
+  `BookingNotificationService::sendAgreementSigned()` (email/SMS/WhatsApp,
+  mirroring `sendAgreementExecutedNotification`) and removed the dead
+  `method_exists` guard in `Front\UserController::signAgreement` — web
+  self-sign now actually notifies (mobile already had its in-app path).
+  Whole-tree PHPStan returned to `[OK]` with this change.
+
 ## Follow-ups (owner-gated product work, not done silently)
 
 1. Build real IT/marketing/operations dashboards (new views) if those

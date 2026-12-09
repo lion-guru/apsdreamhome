@@ -63,7 +63,7 @@ class TelecallerPortalController extends BaseController
             $this->redirect('/employee/telecalling-dashboard');
             return;
         }
-        if (!in_array($role, ['telecaller', 'telecalling_executive', 'admin', 'super_admin', 'manager'], true)) {
+        if (!in_array($role, ['telecaller', 'telecalling_executive', 'telecalling_lead', 'admin', 'super_admin', 'manager'], true)) {
             $this->redirect('/employee/login');
         }
     }

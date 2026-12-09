@@ -2915,7 +2915,7 @@ class UserController extends BaseController
             $notifier = new \App\Services\BookingNotificationService();
             $user = $this->getUser();
             $booking = $this->fetchBookingWithPlot($agreement['booking_id'], $userId);
-            if ($booking && method_exists($notifier, 'sendAgreementSigned')) {
+            if ($booking) {
                 $notifier->sendAgreementSigned($agreement, $user, $booking);
             }
         } catch (\Throwable $e) {

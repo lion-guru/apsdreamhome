@@ -52,22 +52,22 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Marketing Manager | `marketing.manager@apsdreamhome.com` | `/admin/erp` |
 | Finance Manager | `finance.manager@apsdreamhome.com` | `/admin/finance` |
 | Property Manager | `property.manager@apsdreamhome.com` | `/admin/erp` |
-| IT Manager | `it.manager@apsdreamhome.com` | `/admin/erp` |
+| IT Manager | `it.manager@apsdreamhome.com` | `/admin/dashboard/it` |
 | Operations Manager | `operations.manager@apsdreamhome.com` | `/admin/erp` |
 | Legal Advisor | `legal.advisor@apsdreamhome.com` | `/admin/dashboard` |
 | Chartered Accountant | `chartered.accountant@apsdreamhome.com` | `/admin/dashboard` |
-| Senior Developer | `senior.developer@apsdreamhome.com` | `/admin/dashboard` |
+| Senior Developer | `senior.developer@apsdreamhome.com` | `/admin/dashboard/it` |
 | Land Manager | `land.manager@apsdreamhome.com` | `/admin/dashboard` |
 | Employee (admin login se bhi) | `employee@apsdreamhome.com` | `/employee/dashboard` |
 | Employee QA (admin login se bhi) | `test_1771178655@example.com` | `/employee/dashboard` |
 | Telecaller (admin login se bhi) | `telecaller@apsdreamhome.com` | `/telecaller/dashboard` |
 | Team Lead | `team.lead@apsdreamhome.com` | `/admin/dashboard` |
-| Telecalling Lead | `telecalling.lead@apsdreamhome.com` | `/admin/dashboard` |
+| Telecalling Lead | `telecalling.lead@apsdreamhome.com` | `/telecaller/dashboard` |
 | Sales Team Lead | `sales.team.lead@apsdreamhome.com` | `/admin/sales-dashboard` |
 | Support Lead | `support.lead@apsdreamhome.com` | `/admin/dashboard` |
 | Senior Accountant | `senior.accountant@apsdreamhome.com` | `/admin/finance` |
 | Accountant | `accountant@apsdreamhome.com` | `/admin/finance` |
-| Developer | `developer@apsdreamhome.com` | `/admin/dashboard` |
+| Developer | `developer@apsdreamhome.com` | `/admin/dashboard/it` |
 | Content Writer | `content.writer@apsdreamhome.com` | `/admin/dashboard` |
 | Graphic Designer | `graphic.designer@apsdreamhome.com` | `/admin/dashboard` |
 | Data Entry Operator | `data.entry.operator@apsdreamhome.com` | `/admin/dashboard` |

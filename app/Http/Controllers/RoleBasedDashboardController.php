@@ -99,7 +99,7 @@ class RoleBasedDashboardController extends AdminController
         }
 
         // Telecallers land on their dedicated portal dashboard.
-        if (in_array($role, ['telecaller', 'telecalling_executive'])) {
+        if (in_array($role, ['telecaller', 'telecalling_executive', 'telecalling_lead'])) {
             header('Location: ' . BASE_URL . '/telecaller/dashboard');
             exit;
         }
@@ -138,7 +138,9 @@ class RoleBasedDashboardController extends AdminController
             'senior_accountant' => '/admin/finance',
             'accountant' => '/admin/finance',
             'property_manager' => '/admin/erp',
-            'it_manager' => '/admin/erp',
+            'it_manager' => '/admin/dashboard/it',
+            'senior_developer' => '/admin/dashboard/it',
+            'developer' => '/admin/dashboard/it',
             'operations_manager' => '/admin/erp',
         ];
 
@@ -540,10 +542,81 @@ class RoleBasedDashboardController extends AdminController
 
     public function it()
     {
-        // MERGED: no dedicated IT dashboard exists (generic
-        // dashboard/it_dashboard view was never built) — ERP Overview.
-        header('Location: ' . BASE_URL . '/admin/erp');
-        exit;
+        $data = $this->getItDashboardData();
+        $this->render('dashboard/it_dashboard', $data);
+    }
+
+    private function getItDashboardData()
+    {
+        $data = ['page_title' => 'IT Dashboard'];
+        $widgets = [];
+        $recentErrors = [];
+        try {
+            $db = \App\Core\Database::getInstance()->getConnection();
+            $tid = (int) $this->tenantId();
+            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $tidParams = $tid > 1 ? [$tid] : [];
+            $count = function (string $sql) use ($db, $tidSql, $tidParams): int {
+                try {
+                    $stmt = $db->prepare($sql . $tidSql);
+                    $stmt->execute($tidParams);
+                    return (int) ($stmt->fetch(\PDO::FETCH_ASSOC)['c'] ?? 0);
+                } catch (\Throwable $e) {
+                    return 0;
+                }
+            };
+            $widgets[] = ['title' => 'Total Users', 'icon' => 'users', 'count' => $count("SELECT COUNT(*) AS c FROM users WHERE 1=1"), 'link' => '/admin/users'];
+            $widgets[] = ['title' => 'Online (15m)', 'icon' => 'signal', 'count' => $count("SELECT COUNT(*) AS c FROM users WHERE last_login_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)"), 'link' => '/admin/users'];
+            $widgets[] = ['title' => 'Active API Keys', 'icon' => 'key', 'count' => $count("SELECT COUNT(*) AS c FROM api_keys WHERE is_active = 1"), 'link' => '/admin/api-keys'];
+
+            $logPath = dirname(__DIR__, 3) . '/logs/php_error.log';
+            $todayPrefix = '[' . date('d-M-Y') . ' ';
+            $errorsToday = 0;
+            if (is_file($logPath)) {
+                $fh = fopen($logPath, 'r');
+                if ($fh) {
+                    $tail = '';
+                    $size = filesize($logPath);
+                    if ($size > 65536) {
+                        fseek($fh, $size - 65536);
+                    }
+                    $chunk = stream_get_contents($fh);
+                    fclose($fh);
+                    if (is_string($chunk) && $chunk !== '') {
+                        $tail = $chunk;
+                        $lines = explode("\n", $chunk);
+                        foreach ($lines as $line) {
+                            if (str_starts_with($line, '[')) {
+                                $recentErrors[] = $line;
+                            }
+                        }
+                        $recentErrors = array_slice(array_reverse($recentErrors), 0, 10);
+                        $fh2 = fopen($logPath, 'r');
+                        if ($fh2) {
+                            while (($line = fgets($fh2)) !== false) {
+                                if (str_starts_with($line, $todayPrefix)) {
+                                    $errorsToday++;
+                                }
+                            }
+                            fclose($fh2);
+                        }
+                    }
+                }
+            }
+            $widgets[] = ['title' => 'Log Errors Today', 'icon' => 'bug', 'count' => $errorsToday, 'link' => '/admin/monitoring'];
+        } catch (\Throwable $e) {
+            error_log('IT Dashboard error: ' . $e->getMessage());
+        }
+        $data['widgets'] = $widgets;
+        $data['recent_errors'] = $recentErrors;
+        $data['php_version'] = PHP_VERSION;
+        $data['nightly_tasks'] = [
+            'AI Health Check (DAILY 15)',
+            'Churn Prediction Refresh (DAILY 16)',
+            'AI Employee Worker (DAILY 17)',
+            'PHP Error Probe (DAILY 18)',
+        ];
+        return $data;
     }
 
     public function marketing()
