@@ -35,7 +35,7 @@ class PropertyPageController extends BaseController
                 SELECT p.*, pi.image_path as primary_image
                 FROM properties p
                 LEFT JOIN property_images pi ON pi.property_id = p.id AND pi.is_primary = 1
-                WHERE p.status = 'active' AND p.deleted_at IS NULL AND (p.colony_id IS NULL OR EXISTS (SELECT 1 FROM colonies c WHERE c.id = p.colony_id AND c.is_active = 1))
+                WHERE p.status = 'active' AND p.deleted_at IS NULL
                 ORDER BY p.created_at DESC LIMIT 12
             ");
             $stmt->execute();
@@ -163,7 +163,7 @@ class PropertyPageController extends BaseController
             FROM properties p
             LEFT JOIN property_images pi ON pi.property_id = p.id AND pi.is_primary = 1
             WHERE p.id != ? AND p.status = 'active' AND p.deleted_at IS NULL
-            AND (p.colony_id IS NULL OR EXISTS (SELECT 1 FROM colonies c WHERE c.id = p.colony_id AND c.is_active = 1))
+           
             AND (p.city = ? OR p.type = ?)
             ORDER BY p.created_at DESC LIMIT 4
         ", [$property['id'], $property['city'], $property['type']]) ?: [];
@@ -925,7 +925,7 @@ class PropertyPageController extends BaseController
                 SELECT p.id, p.title, p.price, p.area, p.area_sqft, p.area_unit, p.location, p.type, p.bedrooms, p.bathrooms,
                        (SELECT pi.image_path FROM property_images pi WHERE pi.property_id = p.id AND pi.is_active = 1 ORDER BY pi.is_primary DESC, pi.sort_order ASC, pi.id ASC LIMIT 1) AS image_path
                 FROM properties p
-                WHERE p.status = 'active' AND p.featured = 1 AND p.deleted_at IS NULL AND (p.colony_id IS NULL OR EXISTS (SELECT 1 FROM colonies c WHERE c.id = p.colony_id AND c.is_active = 1))
+                WHERE p.status = 'active' AND p.featured = 1 AND p.deleted_at IS NULL
                 ORDER BY p.created_at DESC LIMIT 9
             ");
             $stmt->execute();
