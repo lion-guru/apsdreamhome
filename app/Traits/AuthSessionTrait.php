@@ -37,6 +37,7 @@ trait AuthSessionTrait
             'employee_id', 'employee_user_id', 'employee_role',
             'employee_needs_resolution',
             'farmer_id',
+            'builder_account_id', 'builder_developer_id', 'builder_firm_name',
         ] as $staleKey) {
             unset($_SESSION[$staleKey]);
         }
@@ -85,7 +86,7 @@ trait AuthSessionTrait
         } 
         // Employee/Telecaller: fetch employee_id from employee_profiles (canonical source, has tenant_id)
         // Falls back to legacy employees table if profile not found
-        elseif (in_array($role, ['employee', 'telecaller', 'telecalling_executive', 'support_executive'], true)) {
+        elseif (in_array($role, ['employee', 'telecaller', 'telecalling_executive', 'support_executive', 'team_lead', 'telecalling_lead', 'sales_team_lead', 'support_lead', 'senior_accountant', 'accountant', 'developer', 'content_writer', 'graphic_designer', 'data_entry_operator', 'backoffice_staff'], true)) {
             try {
                 $params = array_merge([(int)$user['id']], $tParams);
                 // Try new profile table first (has tenant_id for proper scoping)
@@ -129,6 +130,27 @@ trait AuthSessionTrait
                 }
             } catch (\Throwable $e) { 
                 error_log("AuthSessionTrait farmer lookup error: " . $e->getMessage()); 
+            }
+        }
+        // Builder: mirror BuilderPortalController::doLogin session shape so a
+        // generic email login lands on the builder portal dashboard. The
+        // portal guard requires role === 'builder_portal' + builder_account_id.
+        elseif ($role === 'builder') {
+            try {
+                $phone = preg_replace('/\D+/', '', (string)($user['phone'] ?? '')) ?? '';
+                if (strlen($phone) > 10) {
+                    $phone = substr($phone, -10);
+                }
+                $params = array_merge([$phone], $tParams);
+                $account = $db->fetchOne("SELECT id, developer_id, firm_name FROM builder_accounts WHERE phone = ? AND status = 'active'" . $tSql . " LIMIT 1", $params);
+                if ($account) {
+                    $_SESSION['builder_account_id'] = (int)$account['id'];
+                    $_SESSION['builder_developer_id'] = (int)$account['developer_id'];
+                    $_SESSION['builder_firm_name'] = (string)($account['firm_name'] ?? '');
+                    $_SESSION['role'] = 'builder_portal';
+                }
+            } catch (\Throwable $e) {
+                error_log("AuthSessionTrait builder lookup error: " . $e->getMessage());
             }
         }
 
@@ -236,16 +258,16 @@ trait AuthSessionTrait
             'operations_manager'     => '/admin/dashboard/operations',
             'team_lead'              => '/admin/dashboard',
             'telecalling_lead'       => '/admin/dashboard',
-            'sales_team_lead'        => '/admin/dashboard/sales',
+            'sales_team_lead'        => '/admin/dashboard',
             'support_lead'           => '/admin/dashboard',
-            'senior_accountant'      => '/admin/dashboard/finance',
+            'senior_accountant'      => '/admin/dashboard',
             'senior_developer'       => '/admin/dashboard/it',
             'legal_advisor'          => '/admin/dashboard/operations',
             'chartered_accountant'   => '/admin/dashboard/finance',
-            'accountant'             => '/admin/dashboard/finance',
-            'developer'              => '/admin/dashboard/it',
-            'content_writer'         => '/admin/dashboard/marketing',
-            'graphic_designer'       => '/admin/dashboard/marketing',
+            'accountant'             => '/admin/dashboard',
+            'developer'              => '/admin/dashboard',
+            'content_writer'         => '/admin/dashboard',
+            'graphic_designer'       => '/admin/dashboard',
             'data_entry_operator'    => '/admin/dashboard',
             'backoffice_staff'       => '/admin/dashboard',
             'telecalling_executive'  => '/employee/dashboard',
@@ -258,6 +280,8 @@ trait AuthSessionTrait
             'verified_customer'      => '/user/dashboard',
             'guest_customer'         => '/user/dashboard',
             'farmer'                 => '/farmer/dashboard',
+            'builder'                => '/builder-portal/dashboard',
+            'investor'               => '/user/dashboard',
         ];
         $redirect = $map[$role] ?? '/admin/dashboard';
 

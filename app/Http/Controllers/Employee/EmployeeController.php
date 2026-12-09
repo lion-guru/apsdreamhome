@@ -77,7 +77,7 @@ class EmployeeController extends BaseController
 
             // Authenticate against unified users table (employee + manager + telecaller share the employee portal)
             [$tidSql, $tidParams] = $this->tenantWhere();
-            $query = "SELECT * FROM users WHERE email = ? AND role IN ('employee','manager','telecaller') AND status = 'active'{$tidSql} LIMIT 1";
+            $query = "SELECT * FROM users WHERE email = ? AND role IN ('employee','manager','telecaller','team_lead','telecalling_lead','sales_team_lead','support_lead','senior_accountant','accountant','developer','content_writer','graphic_designer','data_entry_operator','backoffice_staff') AND status = 'active'{$tidSql} LIMIT 1";
             $employee = $this->db->fetchOne($query, array_merge([$email], $tidParams));
 
             if ($employee && password_verify($password, $employee['password'])) {

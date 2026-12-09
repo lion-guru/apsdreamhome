@@ -31,7 +31,7 @@ class UserController extends BaseController
 
         // Accept customer type OR default to customer if not specified
         $userType = $_SESSION['role'] ?? '';
-        if ($userType !== '' && !in_array($userType, ['customer', 'premium_customer', 'verified_customer', 'guest_customer'], true)) {
+        if ($userType !== '' && !in_array($userType, ['customer', 'premium_customer', 'verified_customer', 'guest_customer', 'investor'], true)) {
             header('Location: ' . (defined('BASE_URL') ? BASE_URL : '') . '/login');
             exit;
         }

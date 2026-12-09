@@ -83,7 +83,10 @@ class AdminAuthController extends BaseController
                 'legal_head', 'finance_head', 'hr_head', 'operations_head',
                 'department_manager', 'project_manager', 'sales_manager', 'hr_manager', 'marketing_manager',
                 'finance_manager', 'property_manager', 'it_manager', 'operations_manager',
-                'legal_advisor', 'chartered_accountant', 'senior_developer'];
+                'legal_advisor', 'chartered_accountant', 'senior_developer',
+                'team_lead', 'telecalling_lead', 'sales_team_lead', 'support_lead',
+                'senior_accountant', 'accountant', 'developer', 'content_writer',
+                'graphic_designer', 'data_entry_operator', 'backoffice_staff', 'franchise_owner'];
             if (in_array($admin['role'], $adminRoles)) {
                 $_SESSION['admin_id'] = $admin['id'];
                 $_SESSION['admin_user_id'] = $admin['id'];

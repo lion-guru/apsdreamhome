@@ -7,7 +7,9 @@ use App\Traits\TenantAwareTrait;
 use App\Services\RetroactiveRecalculationService;
 
 /**
- * Mobile API - Commission Recalculation (Staff only)
+ * Mobile API - Commission Recalculation (Finance staff only:
+ * BaseController::FINANCE_STAFF_ROLES — narrower than ADMIN_ROLES because
+ * recalculation requests are money-adjacent writes)
  *
  * List, detail, and request recalculations for historical commission entries.
  */
@@ -38,7 +40,7 @@ class CommissionRecalculationApiController extends BaseController
             return null;
         }
         if (!$user || ($user['status'] ?? '') !== 'active') return null;
-        if (!in_array(($user['role'] ?? ''), self::ADMIN_ROLES, true)) return null;
+        if (!in_array(($user['role'] ?? ''), self::FINANCE_STAFF_ROLES, true)) return null;
         return $user;
     }
 

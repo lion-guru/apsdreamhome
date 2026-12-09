@@ -1,10 +1,11 @@
 # APS Dream Home — Tester Login Details
 
 **Verified live on 2026-12-09:** har account se real email+password login karke
-check kiya gaya hai. Neeche wale **54 accounts hi human password login se
+check kiya gaya hai. Neeche wale **saare 68 accounts human password login se
 andar jate hain** — yehi list group/tester ko bhejni hai.
-Baaki 14 QA seat accounts ke paas portal dispatch nahi hai, isliye unhe
-list me **nahi** rakha (detail neeche "Exclude" section me).
+(Pehle 14 staff/builder/investor accounts ka portal dispatch wired nahi tha;
+2026-12-09 ko proper wiring karke sab verified kar diye gaye hain — detail
+section 6 me.)
 
 **Password (sabhi accounts ka ek hi): `Aps@2026`**
 
@@ -60,6 +61,18 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Employee (admin login se bhi) | `employee@apsdreamhome.com` | `/employee/dashboard` |
 | Employee QA (admin login se bhi) | `test_1771178655@example.com` | `/employee/dashboard` |
 | Telecaller (admin login se bhi) | `telecaller@apsdreamhome.com` | `/telecaller/dashboard` |
+| Team Lead | `team.lead@apsdreamhome.com` | `/admin/dashboard` |
+| Telecalling Lead | `telecalling.lead@apsdreamhome.com` | `/admin/dashboard` |
+| Sales Team Lead | `sales.team.lead@apsdreamhome.com` | `/admin/dashboard` |
+| Support Lead | `support.lead@apsdreamhome.com` | `/admin/dashboard` |
+| Senior Accountant | `senior.accountant@apsdreamhome.com` | `/admin/dashboard` |
+| Accountant | `accountant@apsdreamhome.com` | `/admin/dashboard` |
+| Developer | `developer@apsdreamhome.com` | `/admin/dashboard` |
+| Content Writer | `content.writer@apsdreamhome.com` | `/admin/dashboard` |
+| Graphic Designer | `graphic.designer@apsdreamhome.com` | `/admin/dashboard` |
+| Data Entry Operator | `data.entry.operator@apsdreamhome.com` | `/admin/dashboard` |
+| Backoffice Staff | `backoffice.staff@apsdreamhome.com` | `/admin/dashboard` |
+| Franchise Owner | `franchise.owner@apsdreamhome.com` | `/admin/dashboard` |
 
 ## 2. Sabhi Portals (ek hi login page) — `http://localhost/apsdreamhome/login`
 
@@ -79,6 +92,8 @@ Site URL (testing): `http://localhost/apsdreamhome`
 | Telecalling Executive | `telecalling.executive@apsdreamhome.com` | `/employee/dashboard` |
 | Support Executive | `support.executive@apsdreamhome.com` | `/employee/dashboard` |
 | Farmer | `farmer@apsdreamhome.com` | `/farmer/dashboard` |
+| Investor | `investor@apsdreamhome.com` | `/user/dashboard` |
+| Builder | `builder@apsdreamhome.com` | `/builder-portal/dashboard` |
 
 ## 3. Portal-specific login pages (browser se verified)
 
@@ -86,8 +101,9 @@ Site URL (testing): `http://localhost/apsdreamhome`
 |---|---|---|
 | Associate portal | `http://localhost/apsdreamhome/associate/login` | `agent1@apsdreamhome.com` |
 | Agent portal | `http://localhost/apsdreamhome/agent/login` | `agent@apsdreamhome.com` |
-| Employee portal | `http://localhost/apsdreamhome/employee/login` | `employee@apsdreamhome.com` |
+| Employee portal | `http://localhost/apsdreamhome/employee/login` | `employee@apsdreamhome.com` (upar wale 11 staff accounts — team leads, senior accountant, accountant, developer, content writer, graphic designer, data entry, backoffice — is page se bhi `/employee/dashboard` kholte hain) |
 | Farmer portal (phone login) | `http://localhost/apsdreamhome/farmer/login` — phone `9876543220` | `farmer@apsdreamhome.com` ka password |
+| Builder portal (phone login) | `http://localhost/apsdreamhome/builder-portal/login` — phone `9876543220` | Same password `Aps@2026` |
 
 ## 4. Bina password testing bypass (sirf dev/localhost par)
 
@@ -109,15 +125,29 @@ http://localhost/apsdreamhome/admin/login?test_login=8   → CEO (9=CFO, 10=CTO,
 App me bhi yehi email + password chalega (Login page par Customer / Associate /
 Admin / Employee quick-fill buttons bane hue hain, password `Aps@2026`).
 
-## 6. Exclude — ye accounts group me mat bhejna
+## 6. Pehle exclude the, ab sab verified hain (2026-12-09 fix)
 
-Password sahi hai, lekin in roles ka koi portal dispatch wired nahi hai —
-human login andar nahi jata (login page par wapas bounce/loop):
+Pehle ye 14 accounts password sahi hone ke bawajud login nahi hote the
+(portal dispatch wired nahi tha). Proper wiring ke baad sab human-login
+verified hain:
 
 `franchise.owner@`, `team.lead@`, `telecalling.lead@`, `sales.team.lead@`,
 `support.lead@`, `senior.accountant@`, `accountant@`, `developer@`,
 `content.writer@`, `graphic.designer@`, `data.entry.operator@`,
 `backoffice.staff@`, `builder@`, `investor@` (`@apsdreamhome.com`)
+
+- Staff/team-lead roles (12) ab **Admin panel** (`/admin/login`) se andar
+  jate hain — andar sirf unki RBAC menu-permitted pages khulti hain.
+  Inme se 11 **Employee portal** (`/employee/login`) se bhi andar jate hain.
+- **Builder** apne portal se: `/builder-portal/login` phone `9876543220` +
+  password (generic `/login` email se bhi builder dashboard khulta hai).
+- **Investor** generic `/login` se customer dashboard par jata hai.
+- Money APIs (payout batches, commission recalculation) sirf finance roles
+  ke liye hain — staff panel access ka matlab money API access nahi hai.
+- Note: **AI employees** (Aira/Vivaan/Sahil wale AI agents) in login accounts
+  se alag system hain — unka koi login nahi hota, wo Admin panel ke AI Hub /
+  AI Employee Desk se operate hote hain. Upar wale staff accounts human
+  employees ke seats hain.
 
 ---
 

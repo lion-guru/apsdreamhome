@@ -5,7 +5,7 @@ deactivate (`status='inactive', is_active=0`) instead, and only after checking
 references (bookings, referrals, wallet rows). Deletion orphans money/history rows.
 
 **Tester handout:** [`docs/TESTER_LOGIN_DETAILS.md`](../TESTER_LOGIN_DETAILS.md) —
-the 54 accounts below were verified 2026-12-09 with a real email+password
+all 68 accounts below were verified 2026-12-09 with a real email+password
 login (browser for the main portals, HTTP POST probe for the rest), not just
 `password_verify`. Standard QA password for every account in this registry:
 `Aps@2026` (local/dev testing only, never production — see deploy checklist).
@@ -44,7 +44,7 @@ The `?test_login=` bypass is dev-only: disabled when `APP_ENV=production`
 
 ## Human password-login verified accounts (2026-12-09)
 
-Real email+password login probed end-to-end (54 of the 68 registry accounts).
+Real email+password login probed end-to-end (all 68 registry accounts).
 Landing URLs are in [`docs/TESTER_LOGIN_DETAILS.md`](../TESTER_LOGIN_DETAILS.md);
 grouped here by the login page that works:
 
@@ -56,16 +56,20 @@ grouped here by the login page that works:
   legal.head@, finance.head@, hr.head@, operations.head@, project.manager@,
   sales.manager@, hr.manager@, marketing.manager@, finance.manager@,
   property.manager@, it.manager@, operations.manager@, legal.advisor@,
-  chartered.accountant@, senior.developer@, land.manager@
+  chartered.accountant@, senior.developer@, land.manager@, team.lead@,
+  telecalling.lead@, sales.team.lead@, support.lead@, senior.accountant@,
+  accountant@, developer@, content.writer@, graphic.designer@,
+  data.entry.operator@, backoffice.staff@, franchise.owner@
   (all `@apsdreamhome.com` unless shown in full).
 - **`/login`** (generic, role dispatch): customer1@, testuser@example.com,
-  premium.customer@, verified.customer@, guest.customer@, agent1@,
+  premium.customer@, verified.customer@, guest.customer@, investor@, agent1@,
   testassociate@example.com, senior.associate@, associate.team.lead@,
   agent@, senior.agent@, telecalling.executive@, support.executive@,
-  farmer@ (all `@apsdreamhome.com` unless shown in full).
-- **Portal-specific pages** (browser-verified): `/associate/login` (agent1@),
-  `/agent/login` (agent@), `/employee/login` (employee@),
-  `/farmer/login` phone+password (farmer@, phone 9876543220).
+  farmer@, builder@ (all `@apsdreamhome.com` unless shown in full).
+- **Portal-specific pages** (browser/HTTP-verified): `/associate/login` (agent1@),
+  `/agent/login` (agent@), `/employee/login` (employee@ + the 11 staff seats),
+  `/farmer/login` phone+password (farmer@, phone 9876543220),
+  `/builder-portal/login` phone+password (builder@, phone 9876543220).
 
 ### Fixes applied 2026-12-09 to make the logins above work
 
@@ -93,19 +97,46 @@ grouped here by the login page that works:
   missing legacy profile rows (idempotent): associates for users
   129222/129223/129224, employees for 129237/129238, farmers for 129328.
 
-### Password-valid but NO portal dispatch (exclude from tester handouts)
+### Staff/builder/investor dispatch wiring (fixed 2026-12-09)
 
-Password verifies `Aps@2026` and accounts are active, but no working login
-path exists (role not in `BaseController::ADMIN_ROLES`, no portal guard
-accepts the role, or a separate non-users credential store). Verified by
-live probe 2026-12-09 — do not send these to testers until dispatch is wired
-(owner/product decision needed per role):
+These 14 seats previously had valid passwords but no working login path
+(role missing from `BaseController::ADMIN_ROLES`, no employee-portal or
+portal-guard acceptance, builder auth in the separate `builder_accounts`
+table). Root cause: RBAC permissions (`RBACManager`), DB menu permissions
+(`admin_role_menu_permissions`, 13–163 per role) and `AuthSessionTrait`
+admin keys all intended admin-panel access, but the canonical
+`BaseController::ADMIN_ROLES` list was never updated — login and
+`requireAdmin()` bounced the roles in an `/admin/erp` ↔ `/admin/dashboard`
+redirect loop. Fixed properly (owner-ordered 2026-12-09, all re-probed live):
 
-franchise.owner@, team.lead@, telecalling.lead@, sales.team.lead@,
-support.lead@, senior.accountant@, accountant@, developer@, content.writer@,
-graphic.designer@, data.entry.operator@, backoffice.staff@, builder@,
-investor@ (all `@apsdreamhome.com`; builder portal authentication reads the
-separate `builder_accounts` table, not `users`).
+- `BaseController::ADMIN_ROLES` += team_lead, telecalling_lead,
+  sales_team_lead, support_lead, senior_accountant, accountant, developer,
+  content_writer, graphic_designer, data_entry_operator, backoffice_staff,
+  franchise_owner. Per-route RBAC menu permissions still restrict which
+  admin pages each role can open.
+- Money APIs tightened in the same change: `PayoutBatchApiController` and
+  `CommissionRecalculationApiController` now gate on the new narrower
+  `BaseController::FINANCE_STAFF_ROLES` (super_admin/admin/ceo/cfo/director/
+  manager + finance chain incl. senior_accountant/accountant) instead of
+  `ADMIN_ROLES` — panel access must not imply bank-payout/commission access.
+- Employee portal door opened for the 11 staff seats (telecaller pattern):
+  `EmployeeController::authenticate` role list + `AuthSessionTrait` employee
+  branch extended; `seed_tester_staff_employees_20261209.php` seeded their
+  missing `employees` rows (ids 119–129).
+- Builder: `seed_tester_builder_account_20261209.php` seeded `developers`
+  (id 4) + `builder_accounts` (phone 9876543220 / `Aps@2026`) so
+  `/builder-portal/login` works; `AuthSessionTrait` gained a builder branch
+  mirroring `BuilderPortalController::doLogin` session shape, so generic
+  email login also lands on `/builder-portal/dashboard`.
+- Investor: trait redirect map → `/user/dashboard` and
+  `Front\UserController::requireCustomerLogin()` accepts `investor`
+  (customer dashboard already carries the investor-stats widget).
+- AI employees are a separate system (`ai_employees`, Aira/Vivaan/Sahil):
+  no login accounts; they operate from the admin AI Hub/Employee Desk.
+  The staff seats above are human designation seats in the admin panel.
+
+Migrations are idempotent and re-runnable; QA seats replace with real
+people per the seat rule below.
 
 ## Seeded role accounts (pre-existing, keep)
 

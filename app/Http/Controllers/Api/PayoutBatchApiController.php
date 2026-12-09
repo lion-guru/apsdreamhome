@@ -9,7 +9,9 @@ use App\Traits\TenantAwareTrait;
 /**
  * Mobile API — Associate Bank Bulk Payout Engine (read + export).
  *
- * Staff-only (BaseController::ADMIN_ROLES). List/detail reuse the
+ * Finance-staff-only (BaseController::FINANCE_STAFF_ROLES — deliberately
+ * narrower than ADMIN_ROLES: bank payout export is money-adjacent).
+ * List/detail reuse the
  * tenant-aware PayoutBatchService; the CSV export mirrors
  * Admin\PayoutBatchController::exportBankCsv against the live schema
  * (user_bank_accounts → entry snapshots, payout_entries.net_amount,
@@ -38,7 +40,7 @@ class PayoutBatchApiController extends BaseController
             return null;
         }
         if (!$user || ($user['status'] ?? '') !== 'active') return null;
-        if (!in_array(($user['role'] ?? ''), self::ADMIN_ROLES, true)) return null;
+        if (!in_array(($user['role'] ?? ''), self::FINANCE_STAFF_ROLES, true)) return null;
         return $user;
     }
 

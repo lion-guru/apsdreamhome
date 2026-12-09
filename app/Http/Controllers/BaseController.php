@@ -59,6 +59,26 @@ class BaseController
         'department_manager', 'project_manager', 'sales_manager', 'hr_manager', 'marketing_manager',
         'finance_manager', 'property_manager', 'it_manager', 'operations_manager', 'land_manager',
         'legal_advisor', 'chartered_accountant', 'senior_developer',
+        // Team-lead / staff designations that work inside the admin panel
+        // under per-route RBAC menu permissions (admin_role_menu_permissions).
+        // Added 2026-12-09: these roles already had RBAC permissions, menu
+        // permissions and AuthSessionTrait admin keys, but were missing here,
+        // so login + requireAdmin bounced them in a redirect loop.
+        'team_lead', 'telecalling_lead', 'sales_team_lead', 'support_lead',
+        'senior_accountant', 'accountant', 'developer', 'content_writer',
+        'graphic_designer', 'data_entry_operator', 'backoffice_staff',
+        'franchise_owner',
+    ];
+
+    /**
+     * Roles allowed on money-adjacent staff APIs (payout batches, commission
+     * recalculations). Deliberately narrower than ADMIN_ROLES: panel access
+     * alone must not grant bank-payout export / commission-write surfaces.
+     */
+    const FINANCE_STAFF_ROLES = [
+        'super_admin', 'admin', 'ceo', 'cfo', 'director', 'manager',
+        'finance_director', 'finance_head', 'finance_manager',
+        'chartered_accountant', 'senior_accountant', 'accountant',
     ];
 
     /**
