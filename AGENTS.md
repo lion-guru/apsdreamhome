@@ -64,12 +64,12 @@
 11. Visual-regression baseline refresh — see item 2 (done 2026-12-06)
 12. Franchise portal design (parallel lane): `franchise_owner` currently lands on generic admin dashboard with 163 menu perms but no franchise scoping/tables; needs owner spec (limited-scope partner portal?) before any build — design doc first, no code without owner order
 13. Builder onboarding production practice (owner/desk): real chain verified E2E 2026-12-09 with a throwaway phone (apply→approve→register→login→dashboard PASS, rows cleaned); remaining is desk discipline — verify PAN/GST/RERA docs (kyc_status stays `pending` after approval by design) before treating a builder as verified
-14. Content-claims 9-hit triage (parallel lane, BACKLOG A60): classify each 2026-12-09 audit hit public vs admin-internal; public hits need owner/marketing decision (qualify/remove), admin-internal hits get DOC_STATUS false-positive rows
+14. Content-claims 9-hit triage — DONE 2026-12-09 by main (BACKLOG A60): all 9 hits false positives (6 admin-internal form labels, 3 negation disclaimers incl. public chat widget); zero public unqualified claims; verdicts in `docs/DOC_STATUS.md` Conflicts
 15. Role-list consolidation audit (parallel lane): duplicate role lists remain (`BaseController::ADMIN_ROLES` vs `AuthSessionTrait` admin keys incl. customer tiers vs `DashboardService` const) — audit-only first, report drift, code consolidation needs owner approval (security-sensitive)
 16. Staff dedicated dashboards (owner spec first): team-lead/finance/content staff currently land on generic admin + employee dashboards; dedicated team-view dashboards are product work, not autonomous fixes
 17. QA seat replacement (owner): when a real person joins a role, deactivate that role's QA seat + set their real phone (QA phones are now unique fictional `98765430xx`; builder keeps `9876543220`, farmer `9876543054`) — seat rule in `docs/ai-team/QA_ACCOUNTS.md`
 18. Mobile app builder screen (owner decision): builder role lands on customer dashboard in app (`isCustomer` includes builder); a dedicated builder app home is product work — API login itself works for all 68 accounts
-19. BACKLOG ready queue pickup (coordinator loop): A53 (1292 DEBUGGING row), A55 (1062 row), A58 (manuals index) were `ready` and unpicked at 2026-12-09 check; A59–A62 (2026-12-09) added below-them in `docs/ai-team/BACKLOG.md`
+19. BACKLOG ready queue — CLEARED 2026-12-09 by main (owner-ordered pickup while parallel lane busy): A53/A55 DEBUGGING rows, A58 manuals index, A59/A62 SYSTEM_MAP records, A60 claims triage, A61 tester-handout registration all `done` with evidence in `docs/ai-team/AUTONOMOUS_LOG.md`; queue now empty until coordinator adds rows
 
 ---
 ## Session 626: DemandForecastService Built — Forward Demand Forecasting, Honest Engagement-Allocation, Committed & Pushed, Master 11/11 (2026-11-16)

@@ -166,7 +166,7 @@ trait AuthSessionTrait
             'property_manager', 'it_manager', 'operations_manager',
             'legal_advisor', 'chartered_accountant', 'senior_developer',
             'team_lead', 'telecalling_lead', 'sales_team_lead', 'support_lead',
-            'senior_accountant', 'developer', 'content_writer', 'graphic_designer',
+            'senior_accountant', 'accountant', 'developer', 'content_writer', 'graphic_designer', 'land_manager',
             'data_entry_operator', 'backoffice_staff', 'telecalling_executive',
             'support_executive', 'senior_associate', 'associate_team_lead',
             'senior_agent', 'franchise_owner', 'premium_customer',

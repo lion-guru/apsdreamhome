@@ -39,6 +39,11 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `QA_ACCOUNTS.md` | [`ai-team/QA_ACCOUNTS.md`](ai-team/QA_ACCOUNTS.md) | Exists — QA/test account registry (test_login mode→account map + do-not-delete automation accounts) |
 | `ORG_STRUCTURE.md` | [`ai-team/ORG_STRUCTURE.md`](ai-team/ORG_STRUCTURE.md) | Exists — canonical departments & roles map (point-in-time 2026-12-05) |
 | `ECOSYSTEM.md` | [`ai-team/ECOSYSTEM.md`](ai-team/ECOSYSTEM.md) | Exists — pipeline summary of `ai-team/SYSTEM_MAP.md` §3/§9b; not a second registry |
+| Phase suggestions (owner plan ideas, triaged) | [`PHASE_SUGGESTIONS_BACKLOG.md`](PHASE_SUGGESTIONS_BACKLOG.md) | Exists — owner plan-suggestion triage list, observations only (latest update 2026-12-08). **Not a task queue**: its "Truly Missing" items need owner order/spec before any build; `ai-team/BACKLOG.md` stays the only task intake and `ai-team/SYSTEM_MAP.md` §9b the only scheduler statement |
+| `USER_GUIDE.md` | [`USER_GUIDE.md`](USER_GUIDE.md) | Exists - end-customer guide to the public/customer portal (repo-only Markdown, not a served web route; its line-475 `/docs/USER_GUIDE.md` self-link is a repo path, not a live URL) |
+| `ADMIN_MANUAL.md` | [`ADMIN_MANUAL.md`](ADMIN_MANUAL.md) | Exists - admin/manager/operations manual for the Admin Panel (repo-only Markdown, not a served web route) |
+| `DEVELOPER_GUIDE.md` | [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md) | Exists - engineering onboarding + codebase patterns (repo-only Markdown, not a served web route) |
+| `TESTER_LOGIN_DETAILS.md` | [`TESTER_LOGIN_DETAILS.md`](TESTER_LOGIN_DETAILS.md) | Exists - tester handout: 68 verified login accounts per portal + test_login shortcuts (2026-12-09); dev/localhost testing credentials only — rotate before production; registry of record is `ai-team/QA_ACCOUNTS.md` |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 
