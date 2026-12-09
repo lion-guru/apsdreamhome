@@ -610,7 +610,7 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
                             COALESCE(SUM(pending_calls), 0) as pending_calls,
                             COALESCE(SUM(target_calls), 50) as target_calls
                      FROM telecaller_daily_tasks
-                     WHERE user_id = ? AND task_date = ?",
+                     WHERE telecaller_id = ? AND task_date = ?",
                     [$userId, $today]
                 );
                 $data['today_stats'] = $todayStats ?: [
