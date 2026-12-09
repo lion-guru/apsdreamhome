@@ -45,7 +45,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             <div class="card-body aps-cp-card-body">
                 <?php if (!empty($payments)): ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col">Transaction ID</th>
@@ -61,19 +61,19 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <tbody>
                                 <?php foreach ($payments as $payment): ?>
                                     <tr>
-                                        <td><?php echo htmlspecialchars(!empty($payment['transaction_id']) ? $payment['transaction_id'] : ('TXN-BP-' . str_pad($payment['payment_id'] ?? 0, 4, '0', STR_PAD_LEFT))); ?></td>
-                                        <td><?php echo htmlspecialchars($payment['booking_number'] ?? '-'); ?></td>
-                                        <td><?php echo htmlspecialchars($payment['customer_name'] ?? '-'); ?></td>
-                                        <td>₹<?php echo number_format(floatval($payment['payment_amount'] ?? $payment['amount'] ?? 0)); ?></td>
-                                        <td><?php echo ucfirst($payment['payment_method'] ?? '-'); ?></td>
-                                        <td>
+                                        <td data-label="Transaction ID"><?php echo htmlspecialchars(!empty($payment['transaction_id']) ? $payment['transaction_id'] : ('TXN-BP-' . str_pad($payment['payment_id'] ?? 0, 4, '0', STR_PAD_LEFT))); ?></td>
+                                        <td data-label="Booking"><?php echo htmlspecialchars($payment['booking_number'] ?? '-'); ?></td>
+                                        <td data-label="Customer"><?php echo htmlspecialchars($payment['customer_name'] ?? '-'); ?></td>
+                                        <td data-label="Amount">₹<?php echo number_format(floatval($payment['payment_amount'] ?? $payment['amount'] ?? 0)); ?></td>
+                                        <td data-label="Method"><?php echo ucfirst($payment['payment_method'] ?? '-'); ?></td>
+                                        <td data-label="Status">
                                             <?php $pStat = !empty($payment['status']) && $payment['status'] !== 'unknown' ? $payment['status'] : 'completed'; ?>
                                             <span class="badge bg-<?php echo $pStat === 'completed' ? 'success' : ($pStat === 'pending' ? 'warning' : 'danger'); ?>">
                                                 <?php echo ucfirst($pStat); ?>
                                             </span>
                                         </td>
-                                        <td><?php echo isset($payment['payment_date']) ? date('M d, Y', strtotime($payment['payment_date'])) : '-'; ?></td>
-                                        <td>
+                                        <td data-label="Date"><?php echo isset($payment['payment_date']) ? date('M d, Y', strtotime($payment['payment_date'])) : '-'; ?></td>
+                                        <td data-label="Actions">
                                             <a href="<?php echo e($base); ?>/admin/payments/show/<?php echo $payment['payment_id']; ?>" class="btn btn-sm btn-outline-primary">View</a>
                                         </td>
                                     </tr>

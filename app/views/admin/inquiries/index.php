@@ -99,7 +99,7 @@
     <div class="card-body p-0">
         <?php if (!empty($inquiries)): ?>
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="bg-light">
                         <tr>
                             <th scope="col" class="border-0 ps-4">Name</th>
@@ -114,22 +114,22 @@
                     <tbody>
                         <?php foreach ($inquiries as $inq): ?>
                             <tr class="<?php echo $inq['status'] === 'new' ? 'table-warning' : ''; ?>">
-                                <td class="ps-4">
+                                <td class="ps-4" data-label="Name">
                                     <div class="fw-semibold"><?php echo htmlspecialchars($inq['name'] ?? ''); ?></div>
                                     <?php if (!empty($inq['email'])): ?>
                                         <small class="text-muted"><?php echo htmlspecialchars($inq['email'] ?? ''); ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Contact">
                                     <div><i class="fas fa-phone text-muted me-1"></i> <?php echo htmlspecialchars($inq['phone'] ?? ''); ?></div>
                                 </td>
-                                <td>
+                                <td data-label="Type">
                                     <span class="badge bg-secondary"><?php echo htmlspecialchars(ucfirst($inq['type'] ?? 'General')); ?></span>
                                 </td>
-                                <td >
+                                <td data-label="Message">
                                     <small class="text-muted"><?php echo htmlspecialchars(substr($inq['message'], 0, 80)); ?><?php echo strlen($inq['message']) > 80 ? '...' : ''; ?></small>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <?php
                                     $statusClass = match ($inq['status']) {
                                         'new' => 'bg-danger',
@@ -141,10 +141,10 @@
                                     ?>
                                     <span class="badge <?php echo $statusClass; ?>"><?php echo htmlspecialchars(ucfirst($inq['status'])); ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Date">
                                     <small><?php echo date('d M Y', strtotime($inq['created_at'])); ?></small>
                                 </td>
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" data-label="Actions">
                                     <div class="btn-group">
                                         <a href="<?php echo BASE_URL; ?>/admin/inquiries/view/<?php echo e($inq['id']); ?>" class="btn btn-sm btn-outline-primary" title="View">
                                             <i class="fas fa-eye"></i>

@@ -284,7 +284,7 @@ $perPage = $per_page ?? 20;
 <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0" id="usersTable">
+            <table class="table table-hover mb-0 aps-mcards" id="usersTable">
                 <thead class="bg-light">
                     <tr>
                         <th scope="col" class="border-0 ps-4" style="width: 40px;" data-col="select">
@@ -321,7 +321,7 @@ $perPage = $per_page ?? 20;
                         <td class="ps-4" data-col="select">
                             <input type="checkbox" class="form-check-input user-checkbox" value="<?= $user['id'] ?>" data-role="<?= htmlspecialchars($user['role'] ?? '') ?>" aria-label="Select user <?= htmlspecialchars($user['name'] ?? ('#' . $user['id'])) ?>">
                         </td>
-                        <td data-col="user">
+                        <td data-col="user" data-label="User">
                             <div class="d-flex align-items-center">
                                 <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 position-relative" style="width:36px;height:36px;">
                                     <?php echo strtoupper(substr($user['name'] ?? 'U', 0, 1)); ?>
@@ -335,8 +335,8 @@ $perPage = $per_page ?? 20;
                                 </div>
                             </div>
                         </td>
-                        <td data-col="email"><?php echo htmlspecialchars($user['email'] ?? ''); ?></td>
-                        <td data-col="role">
+                        <td data-col="email" data-label="Email"><?php echo htmlspecialchars($user['email'] ?? ''); ?></td>
+                        <td data-col="role" data-label="Role">
                             <span class="badge bg-primary bg-opacity-75 inline-edit" data-field="role" data-user-id="<?= $user['id'] ?>" title="Click to edit" style="cursor: pointer;">
                                 <?php
                                     $roleLabels = [
@@ -348,15 +348,15 @@ $perPage = $per_page ?? 20;
                                 ?>
                             </span>
                         </td>
-                        <td data-col="status">
+                        <td data-col="status" data-label="Status">
                             <span class="badge bg-<?= $statusBadgeClass ?> inline-edit" data-field="status" data-user-id="<?= $user['id'] ?>" title="Click to edit" style="cursor: pointer;"><?= ucfirst($user['status'] ?? 'active') ?></span>
                         </td>
-                        <td data-col="reg_status"><span class="badge bg-<?= $regBadgeClass ?>"><?= ucfirst($regStatus) ?></span></td>
-                        <td data-col="phone"><span class="inline-edit" data-field="phone" data-user-id="<?= $user['id'] ?>" title="Click to edit"><?php echo htmlspecialchars($user['phone'] ?? ''); ?></span></td>
-                        <td data-col="joined"><?= date('M d, Y', strtotime($user['created_at'] ?? 'now')) ?></td>
-                        <td data-col="properties"><?= $user['property_count'] ?? 0 ?></td>
-                        <td data-col="bookings"><?= $user['booking_count'] ?? 0 ?></td>
-                        <td class="text-end pe-4" data-col="actions">
+                        <td data-col="reg_status" data-label="Reg. Status"><span class="badge bg-<?= $regBadgeClass ?>"><?= ucfirst($regStatus) ?></span></td>
+                        <td data-col="phone" data-label="Phone"><span class="inline-edit" data-field="phone" data-user-id="<?= $user['id'] ?>" title="Click to edit"><?php echo htmlspecialchars($user['phone'] ?? ''); ?></span></td>
+                        <td data-col="joined" data-label="Joined"><?= date('M d, Y', strtotime($user['created_at'] ?? 'now')) ?></td>
+                        <td data-col="properties" data-label="Properties"><?= $user['property_count'] ?? 0 ?></td>
+                        <td data-col="bookings" data-label="Bookings"><?= $user['booking_count'] ?? 0 ?></td>
+                        <td class="text-end pe-4" data-col="actions" data-label="Actions">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>/admin/users/<?php echo e($user['id']); ?>" class="btn btn-outline-info" title="View"><i class="fas fa-eye"></i></a>
                                 <a href="<?= BASE_URL ?>/admin/users/<?php echo e($user['id']); ?>/edit" class="btn btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
