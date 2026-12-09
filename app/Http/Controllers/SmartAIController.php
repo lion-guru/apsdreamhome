@@ -308,7 +308,7 @@ class SmartAIController extends BaseController
         try {
             $selfLearning = new SelfLearningAI($sessionId, $userContext['id'], $userContext['role']);
             $aiResult = $selfLearning->processMessage($message);
-            if (!empty($aiResult['success']) && $aiResult['confidence'] >= 0.75) {
+            if ($response === null && !empty($aiResult['success']) && $aiResult['confidence'] >= 0.75) {
                 $response = $aiResult['response'];
                 $modelUsed = 'self_learning';
             }

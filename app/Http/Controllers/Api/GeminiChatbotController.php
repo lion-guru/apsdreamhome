@@ -38,9 +38,10 @@ class GeminiChatbotController extends BaseApiController
                 return;
             }
 
-            // Capture user_id and role from $_POST since frontend sends application/x-www-form-urlencoded
-            $userId = $data['user_id'] ?? ($_POST['user_id'] ?? 0);
-            $role = $data['role'] ?? ($_POST['role'] ?? 'guest');
+            // Identity comes from the authenticated session/token only —
+            // body-supplied user_id/role are never trusted (spoofing).
+            $userId = (int) ($this->getCurrentUserId() ?? 0);
+            $role = $_SESSION['role'] ?? $_SESSION['admin_role'] ?? ($userId > 0 ? 'customer' : 'guest');
 
             $context = $data['context'] ?? [];
 

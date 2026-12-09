@@ -60,7 +60,7 @@ class LivePlotFacts
         // Colony-scoped intents need a named active colony (longest name
         // first so "Suryoday Colony" wins over shorter overlaps).
         $colonies = $this->db->fetchAll(
-            "SELECT id, name, starting_price FROM colonies WHERE is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY LENGTH(name) DESC",
+            "SELECT c.id, c.name, c.starting_price, d.name AS district_name, s.name AS state_name FROM colonies c LEFT JOIN districts d ON d.id = c.district_id LEFT JOIN states s ON s.id = d.state_id WHERE c.is_active = 1" . ($tid > 1 ? " AND c.tenant_id = ?" : "") . " ORDER BY LENGTH(c.name) DESC",
             $tid > 1 ? [$tid] : []
         ) ?: [];
         $matchedColony = null;
@@ -74,6 +74,24 @@ class LivePlotFacts
             return null;
         }
         $cid = (int) $matchedColony['id'];
+
+        // 2a) Total plots count (checked before availability so that
+        // "total kitne plots hain" is not answered with the available count).
+        if (preg_match('/total/i', $message) === 1
+            || (preg_match('/kitne/i', $message) === 1 && preg_match('/available|khali|bache/i', $message) !== 1)) {
+            $totSql = "SELECT COUNT(*) AS c FROM plots WHERE colony_id = ? AND is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "");
+            $totParams = $tid > 1 ? [$cid, $tid] : [$cid];
+            $totalPlots = (int) ($this->db->fetchRow($totSql, $totParams)['c'] ?? 0);
+            $locBits = [];
+            if (!empty($matchedColony['district_name'] ?? '')) {
+                $locBits[] = $matchedColony['district_name'];
+            }
+            if (!empty($matchedColony['state_name'] ?? '')) {
+                $locBits[] = $matchedColony['state_name'];
+            }
+            $locText = $locBits ? ' (' . implode(', ', $locBits) . ')' : '';
+            return $matchedColony['name'] . $locText . ' me total ' . $totalPlots . ' plots hain. Starting rate Rs.' . number_format((float) ($matchedColony['starting_price'] ?? 0)) . '/sq.ft. se hai.';
+        }
 
         // 2) Availability count.
         if (preg_match('/available|khali|kitne|how many|count|bache/i', $message) === 1) {
@@ -89,6 +107,23 @@ class LivePlotFacts
             if ($startRate > 0) {
                 return $matchedColony['name'] . ' me plots Rs.' . number_format($startRate) . '/sq.ft. se shuru hote hain. Exact rate plot-wise alag hota hai — specific plot number batayein to uska current rate bata dunga.';
             }
+        }
+
+        // 4) Colony location — live district/state + availability, never
+        // corpus lifecycle labels (a selling colony is not "planning").
+        if (preg_match('/kahan|where|location|address|kidhar/i', $message) === 1) {
+            $locBits = [];
+            if (!empty($matchedColony['district_name'] ?? '')) {
+                $locBits[] = $matchedColony['district_name'];
+            }
+            if (!empty($matchedColony['state_name'] ?? '')) {
+                $locBits[] = $matchedColony['state_name'];
+            }
+            $locText = $locBits ? ' (' . implode(', ', $locBits) . ')' : '';
+            $availSql = "SELECT COUNT(*) AS c FROM plots WHERE colony_id = ? AND is_active = 1 AND status = 'available'" . ($tid > 1 ? " AND tenant_id = ?" : "");
+            $availParams = $tid > 1 ? [$cid, $tid] : [$cid];
+            $availNow = (int) ($this->db->fetchRow($availSql, $availParams)['c'] ?? 0);
+            return $matchedColony['name'] . $locText . ' me hai. Yahan abhi ' . $availNow . ' plots available hain, starting rate Rs.' . number_format((float) ($matchedColony['starting_price'] ?? 0)) . '/sq.ft. hai. Site visit ke liye time fix karne me main help karoon?';
         }
 
         return null;

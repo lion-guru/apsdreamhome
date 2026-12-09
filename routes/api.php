@@ -958,10 +958,18 @@ $router->post('/api/v2/mobile/telecaller/leads/{id}/release', 'App\Http\Controll
 $router->post('/api/v2/mobile/telecaller/leads/{id}/outcome', 'App\Http\Controllers\Api\MobileTelecallerApiController@logOutcome')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Gemini Chatbot API (separate from GeminiApiController)
-$router->post('/api/gemini/chatbot/message', 'Api\GeminiChatbotController@message');
-$router->get('/api/gemini/chatbot/history/{userId}', 'Api\GeminiChatbotController@history');
-$router->post('/api/gemini/chatbot/suggestions', 'Api\GeminiChatbotController@suggestions');
-$router->post('/api/gemini/chatbot/detect-intent', 'Api\GeminiChatbotController@detectIntent');
+$router->post('/api/gemini/chatbot/message', 'Api\GeminiChatbotController@message')
+    ->middleware(applyRateLimit('api.default'))
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/gemini/chatbot/history/{userId}', 'Api\GeminiChatbotController@history')
+    ->middleware(applyRateLimit('api.default'))
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/gemini/chatbot/suggestions', 'Api\GeminiChatbotController@suggestions')
+    ->middleware(applyRateLimit('api.default'))
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/gemini/chatbot/detect-intent', 'Api\GeminiChatbotController@detectIntent')
+    ->middleware(applyRateLimit('api.default'))
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/gemini/chatbot/health', 'Api\GeminiChatbotController@health');
 
 // Social Sharing API
