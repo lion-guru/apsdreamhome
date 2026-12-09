@@ -943,6 +943,11 @@ $router->post('/api/v2/mobile/voice-assistant/query', 'App\Http\Controllers\Api\
 $router->get('/api/v2/mobile/telecaller/dashboard', 'App\Http\Controllers\Api\MobileTelecallerApiController@dashboard')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/telecaller/report', 'App\Http\Controllers\Api\MobileTelecallerApiController@report')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/telecaller/report', 'App\Http\Controllers\Api\MobileTelecallerApiController@submitReport')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Telecaller lead-workflow mirrors of the web portal (claim/release/outcome + pool)
+$router->get('/api/v2/mobile/telecaller/leads/pool', 'App\Http\Controllers\Api\MobileTelecallerApiController@pool')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/telecaller/leads/{id}/claim', 'App\Http\Controllers\Api\MobileTelecallerApiController@claimLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/telecaller/leads/{id}/release', 'App\Http\Controllers\Api\MobileTelecallerApiController@releaseLead')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/telecaller/leads/{id}/outcome', 'App\Http\Controllers\Api\MobileTelecallerApiController@logOutcome')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Gemini Chatbot API (separate from GeminiApiController)
 $router->post('/api/gemini/chatbot/message', 'Api\GeminiChatbotController@message');

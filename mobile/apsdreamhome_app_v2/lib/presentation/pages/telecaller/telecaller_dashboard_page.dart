@@ -26,6 +26,23 @@ final telecallerDashboardProvider = FutureProvider<Map<String, dynamic>>((
   return {};
 });
 
+/// Claimable pool (unassigned leads) — web telecaller portal parity.
+/// Throws on failure so the section shows an honest error, not a fake empty pool.
+final telecallerPoolProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
+  final api = ApiService();
+  final response = await api.get('telecaller/leads/pool');
+  if (response['success'] == true && response['data'] is List) {
+    return (response['data'] as List)
+        .whereType<Map<String, dynamic>>()
+        .toList();
+  }
+  throw StateError(
+    response['error']?.toString() ?? 'Failed to load claimable pool',
+  );
+});
+
 /// Telecaller/Daily Caller Dashboard
 /// Salary + Commission based calling system
 class TelecallerDashboardPage extends ConsumerStatefulWidget {
@@ -39,6 +56,7 @@ class TelecallerDashboardPage extends ConsumerStatefulWidget {
 class _TelecallerDashboardPageState
     extends ConsumerState<TelecallerDashboardPage> {
   int _selectedIndex = 0;
+  String? _actionLeadId;
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +167,8 @@ class _TelecallerDashboardPageState
             _buildQuickStats(connected, validLeads),
             const SizedBox(height: 16),
             _buildPriorityLeadsSection(highPriorityLeads),
+            const SizedBox(height: 16),
+            _buildPoolSection(),
             const SizedBox(height: 16),
             _buildQuickActions(),
           ],
@@ -322,6 +342,165 @@ class _TelecallerDashboardPageState
     );
   }
 
+  Widget _buildPoolSection() {
+    final poolAsync = ref.watch(telecallerPoolProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Claimable Pool',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Unassigned leads — claim one to start calling it',
+          style: TextStyle(color: Colors.grey[600], fontSize: 13),
+        ),
+        const SizedBox(height: 8),
+        poolAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (e, _) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              'Pool unavailable right now — pull to refresh.',
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+          ),
+          data: (pool) => pool.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    'No unassigned leads right now',
+                    style: TextStyle(color: Colors.grey[600]),
+                  ),
+                )
+              : Column(
+                  children: pool.map(_buildPoolCard).toList(),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPoolCard(Map<String, dynamic> lead) {
+    final id = lead['id']?.toString() ?? '';
+    final busy = _actionLeadId == id;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        leading: const CircleAvatar(
+          child: Icon(Icons.person_add_alt_outlined, size: 18),
+        ),
+        title: Text((lead['name'] ?? 'Unknown').toString()),
+        subtitle: Text(
+          [
+            (lead['phone'] ?? '').toString(),
+            (lead['source'] ?? '').toString(),
+          ].where((s) => s.isNotEmpty).join(' · '),
+        ),
+        trailing: ElevatedButton(
+          onPressed: (busy || _actionLeadId != null || id.isEmpty)
+              ? null
+              : () => _claimLead(lead),
+          child: busy
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Claim'),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _claimLead(Map<String, dynamic> lead) async {
+    final id = lead['id']?.toString() ?? '';
+    if (id.isEmpty || _actionLeadId != null) return;
+    setState(() => _actionLeadId = id);
+    try {
+      final api = ApiService();
+      final res = await api.post('telecaller/leads/$id/claim');
+      ref.invalidate(telecallerDashboardProvider);
+      ref.invalidate(telecallerPoolProvider);
+      if (!mounted) return;
+      final ok = res['success'] == true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? (res['message']?.toString() ?? 'Lead claimed')
+                : (res['error']?.toString() ?? 'Claim failed'),
+          ),
+          backgroundColor: ok ? Colors.green : Colors.red,
+        ),
+      );
+    } catch (e) {
+      // 409 (already taken) lands here with the server's reason attached.
+      ref.invalidate(telecallerPoolProvider);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Claim failed: $e'), backgroundColor: Colors.red),
+      );
+    } finally {
+      if (mounted) setState(() => _actionLeadId = null);
+    }
+  }
+
+  Future<void> _releaseLead(Map<String, dynamic> lead) async {
+    final id = lead['id']?.toString() ?? '';
+    if (id.isEmpty || _actionLeadId != null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Release lead?'),
+        content: Text(
+          'Release ${(lead['name'] ?? 'this lead').toString()} back to the claimable pool?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Release'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _actionLeadId = id);
+    try {
+      final api = ApiService();
+      final res = await api.post('telecaller/leads/$id/release');
+      ref.invalidate(telecallerDashboardProvider);
+      ref.invalidate(telecallerPoolProvider);
+      if (!mounted) return;
+      final ok = res['success'] == true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? (res['message']?.toString() ?? 'Lead released')
+                : (res['error']?.toString() ?? 'Release failed'),
+          ),
+          backgroundColor: ok ? Colors.green : Colors.red,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Release failed: $e'), backgroundColor: Colors.red),
+      );
+    } finally {
+      if (mounted) setState(() => _actionLeadId = null);
+    }
+  }
+
   Widget _buildLeadCard(Map<String, dynamic> lead) {
     final priority = (lead['priority'] ?? 'medium') as String;
     return Card(
@@ -357,6 +536,16 @@ class _TelecallerDashboardPageState
                 color: Colors.green,
               ),
               onPressed: () => _openWhatsApp(lead),
+            ),
+            IconButton(
+              icon: const Icon(
+                Icons.assignment_return_outlined,
+                color: Colors.orange,
+              ),
+              tooltip: 'Release to pool',
+              onPressed: _actionLeadId != null
+                  ? null
+                  : () => _releaseLead(lead),
             ),
           ],
         ),
@@ -950,37 +1139,49 @@ class _TelecallerDashboardPageState
               _buildOutcomeButton(
                 lead,
                 'Connected - Interested',
+                'interested',
                 Colors.green,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
                 'Connected - Not Interested',
+                'not_interested',
                 Colors.red,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
                 'Not Answered',
+                'not_answered',
                 Colors.orange,
                 notesController,
               ),
-              _buildOutcomeButton(lead, 'Busy', Colors.orange, notesController),
+              _buildOutcomeButton(
+                lead,
+                'Busy',
+                'busy',
+                Colors.orange,
+                notesController,
+              ),
               _buildOutcomeButton(
                 lead,
                 'Call Later',
+                'callback_requested',
                 Colors.blue,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
                 'Wrong Number',
+                'wrong_number',
                 Colors.grey,
                 notesController,
               ),
               _buildOutcomeButton(
                 lead,
-                'Do Not Call',
+                'Switched Off',
+                'switched_off',
                 Colors.black,
                 notesController,
               ),
@@ -1004,6 +1205,7 @@ class _TelecallerDashboardPageState
   Widget _buildOutcomeButton(
     Map<String, dynamic> lead,
     String label,
+    String value,
     Color color,
     TextEditingController notesController,
   ) {
@@ -1012,7 +1214,7 @@ class _TelecallerDashboardPageState
       child: ElevatedButton(
         onPressed: () async {
           Navigator.pop(context);
-          await _logCallOutcome(lead, label, notesController.text);
+          await _logCallOutcome(lead, value, label, notesController.text);
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
@@ -1026,29 +1228,31 @@ class _TelecallerDashboardPageState
 
   Future<void> _logCallOutcome(
     Map<String, dynamic> lead,
-    String outcome,
+    String value,
+    String label,
     String notes,
   ) async {
     try {
       final api = ApiService();
-      await api.post(
-        AppConstants.callLogEndpoint,
-        data: {
-          'lead_id': lead['id'],
-          'phone': lead['phone'],
-          'action': 'outcome',
-          'outcome': outcome,
-          'notes': notes,
-          'timestamp': DateTime.now().toIso8601String(),
-        },
+      // Web-portal parity endpoint (ManualCallingDesk mapping): writes
+      // call_logs + lead status transitions + callback follow-up rows.
+      final res = await api.post(
+        'telecaller/leads/${lead['id']}/outcome',
+        data: {'outcome': value, 'notes': notes},
       );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Call logged: $outcome'),
-            backgroundColor: Colors.green,
+      if (!mounted) return;
+      final ok = res['success'] == true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? 'Call logged: $label'
+                : (res['error']?.toString() ?? 'Failed to log call'),
           ),
-        );
+          backgroundColor: ok ? Colors.green : Colors.red,
+        ),
+      );
+      if (ok) {
         // Refresh dashboard
         ref.invalidate(telecallerDashboardProvider);
       }
