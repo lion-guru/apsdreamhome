@@ -84,7 +84,7 @@ $legalSlugs = ['terms-conditions','privacy-policy','refund-policy','disclaimer',
             </div>
         <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="pagesTable">
+                <table class="table table-hover align-middle mb-0 aps-mcards" id="pagesTable">
                     <thead style="background:#f8fafc;">
                         <tr>
                             <th scope="col" class="px-4">Title</th>
@@ -111,21 +111,21 @@ $legalSlugs = ['terms-conditions','privacy-policy','refund-policy','disclaimer',
                             }
                             ?>
                             <tr class="page-row">
-                                <td class="px-4 fw-semibold text-dark"><?= htmlspecialchars($p['title'] ?? '') ?></td>
-                                <td>
+                                <td class="px-4 fw-semibold text-dark" data-label="Title"><?= htmlspecialchars($p['title'] ?? '') ?></td>
+                                <td data-label="Slug / URL">
                                     <code class="small text-muted">/<?= htmlspecialchars($slug) ?></code>
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center" data-label="Status">
                                     <?php if (($p['status'] ?? '') === 'published'): ?>
                                         <span class="badge bg-success">Published</span>
                                     <?php else: ?>
                                         <span class="badge bg-warning text-dark">Draft</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="small text-muted">
+                                <td class="small text-muted" data-label="Last Updated">
                                     <?= !empty($p['updated_at']) ? date('d M Y', strtotime($p['updated_at'])) : '—' ?>
                                 </td>
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/pages/edit/<?= $p['id'] ?>" class="btn btn-outline-warning" title="Edit">
                                             <i class="fas fa-edit"></i>

@@ -129,7 +129,7 @@ if (!is_dir(__DIR__)) {
     <div class="card-body p-0">
         <?php if (!empty($services)): ?>
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover mb-0 aps-mcards">
                 <thead class="bg-light">
                     <tr>
                         <th scope="col" class="border-0 ps-4">Customer</th>
@@ -143,13 +143,13 @@ if (!is_dir(__DIR__)) {
                 <tbody>
                     <?php foreach ($services as $svc): ?>
                     <tr class="<?php echo $svc['status'] === 'new' ? 'table-warning' : ''; ?>">
-                        <td class="ps-4">
+                        <td class="ps-4" data-label="Customer">
                             <div class="fw-semibold"><?php echo htmlspecialchars($svc['name'] ?? 'Unknown'); ?></div>
                             <small class="text-muted">
                                 <i class="fas fa-phone me-1"></i><?php echo htmlspecialchars($svc['phone'] ?? ''); ?>
                             </small>
                         </td>
-                        <td>
+                        <td data-label="Service">
                             <span class="badge bg-<?php 
                                 $colors = [
                                     'home_loan' => 'primary',
@@ -167,10 +167,10 @@ if (!is_dir(__DIR__)) {
                                 <?php echo $serviceLabels[$svc['service_type']] ?? $svc['service_type']; ?>
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Property">
                             <?php echo htmlspecialchars($svc['property_name'] ?? '-'); ?>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <?php
                             $statusColors = [
                                 'new' => 'bg-danger',
@@ -184,10 +184,10 @@ if (!is_dir(__DIR__)) {
                                 <?php echo ucfirst(str_replace('_', ' ', $svc['status'])); ?>
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Date">
                             <small><?php echo date('d M Y', strtotime($svc['created_at'])); ?></small>
                         </td>
-                        <td class="text-end pe-4">
+                        <td class="text-end pe-4" data-label="Actions">
                             <div class="btn-group">
                                 <a href="<?php echo BASE_URL; ?>/admin/services/view/<?php echo e($svc['id']); ?>" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-eye"></i>

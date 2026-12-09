@@ -86,7 +86,7 @@ $topCat = array_key_first($categories) ?? '';
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="faqsTable">
+            <table class="table table-hover align-middle mb-0 aps-mcards" id="faqsTable">
                 <thead style="background:#f8fafc;">
                     <tr>
                         <th scope="col" class="px-4" style="width:40%;">Question</th>
@@ -99,26 +99,26 @@ $topCat = array_key_first($categories) ?? '';
                 <tbody>
                     <?php foreach ($faqList as $faq): ?>
                     <tr class="faq-row" data-cat="<?= htmlspecialchars($faq['category'] ?? '') ?>">
-                        <td class="px-4">
+                        <td class="px-4" data-label="Question">
                             <div class="fw-semibold text-dark small"><?= htmlspecialchars($faq['question'] ?? '') ?></div>
                             <?php if (!empty($faq['answer'])): ?>
                                 <small class="text-muted"><?= htmlspecialchars(substr(strip_tags($faq['answer'] ?? ''), 0, 80)) ?>...</small>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="Category">
                             <span class="badge bg-info bg-opacity-15 text-info"><?= htmlspecialchars(ucfirst($faq['category'] ?? 'general')) ?></span>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Order">
                             <span class="badge bg-light text-dark border"><?= (int)($faq['display_order'] ?? 0) ?></span>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Status">
                             <?php if (($faq['status'] ?? 'active') === 'active'): ?>
                                 <span class="badge bg-success">Active</span>
                             <?php else: ?>
                                 <span class="badge bg-secondary">Inactive</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-end pe-4">
+                        <td class="text-end pe-4" data-label="Actions">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>/admin/faqs/<?= e($faq['id']) ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                 <a href="<?= BASE_URL ?>/admin/faqs/<?= e($faq['id']) ?>/edit" class="btn btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
