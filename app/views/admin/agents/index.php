@@ -43,7 +43,7 @@ $activeAgents = $activeAgents ?? 0;
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -67,19 +67,19 @@ $activeAgents = $activeAgents ?? 0;
                         <?php foreach ($agents as $agent): ?>
                         <tr>
                             <td><?= $agent['id'] ?></td>
-                            <td><strong><?= htmlspecialchars($agent['name'] ?? '') ?></strong></td>
-                            <td><?= htmlspecialchars($agent['email'] ?? '') ?></td>
-                            <td><?= htmlspecialchars($agent['phone'] ?? '') ?></td>
-                            <td>
+                            <td data-label="Name"><strong><?= htmlspecialchars($agent['name'] ?? '') ?></strong></td>
+                            <td data-label="Email"><?= htmlspecialchars($agent['email'] ?? '') ?></td>
+                            <td data-label="Phone"><?= htmlspecialchars($agent['phone'] ?? '') ?></td>
+                            <td data-label="Status">
                                 <?php
                                 $status = $agent['status'] ?? 'active';
                                 $badgeClass = $status === 'active' ? 'bg-success' : ($status === 'inactive' ? 'bg-secondary' : 'bg-warning text-dark');
                                 ?>
                                 <span class="badge <?= $badgeClass ?>"><?= ucfirst($status) ?></span>
                             </td>
-                            <td><span class="badge bg-info"><?= $agent['deals_count'] ?? 0 ?></span></td>
-                            <td>₹<?= number_format($agent['total_commission'] ?? 0) ?></td>
-                            <td>
+                            <td data-label="Deals"><span class="badge bg-info"><?= $agent['deals_count'] ?? 0 ?></span></td>
+                            <td data-label="Commission">₹<?= number_format($agent['total_commission'] ?? 0) ?></td>
+                            <td data-label="Actions">
                                 <a href="<?= BASE_URL ?>/admin/users/<?= $agent['id'] ?>" class="btn btn-sm btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                 <a href="<?= BASE_URL ?>/admin/users/<?= $agent['id'] ?>/edit" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="fas fa-pen"></i></a>
                             </td>

@@ -84,7 +84,7 @@
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">Vendor Name</th>
@@ -100,11 +100,11 @@
                         <tbody>
                             <?php foreach ($vendors as $v): ?>
                             <tr>
-                                <td>
+                                <td data-label="Vendor Name">
                                     <strong><?= htmlspecialchars($v['vendor_name'] ?? '') ?></strong>
                                     <br><small class="text-muted"><?= htmlspecialchars($v['contact_person'] ?? $v['phone'] ?? '-') ?></small>
                                 </td>
-                                <td>
+                                <td data-label="Type">
                                     <?php
                                     $typeLabels = [
                                         'contractor' => ['badge' => 'primary', 'label' => 'Contractor'],
@@ -118,8 +118,8 @@
                                     ?>
                                     <span class="badge bg-<?= $t['badge'] ?>"><?= $t['label'] ?></span>
                                 </td>
-                                <td><code><?= htmlspecialchars($v['pan_number'] ?? '-') ?></code></td>
-                                <td>
+                                <td data-label="PAN"><code><?= htmlspecialchars($v['pan_number'] ?? '-') ?></code></td>
+                                <td data-label="Entity">
                                     <?php
                                     $entityLabels = [
                                         'individual' => ['badge' => 'info', 'label' => 'Individual', 'tds' => '1%'],
@@ -131,7 +131,7 @@
                                     ?>
                                     <span class="badge bg-<?= $e['badge'] ?>"><?= $e['label'] ?></span>
                                 </td>
-                                <td>
+                                <td data-label="TDS">
                                     <?php if (($v['is_tds_applicable'] ?? 1) == 1): ?>
                                         <span class="badge bg-dark"><?= htmlspecialchars($v['tds_section'] ?? '194C') ?></span>
                                         <small class="text-muted"><?= $e['tds'] ?? '1%' ?></small>
@@ -139,7 +139,7 @@
                                         <span class="badge bg-light text-dark">N/A</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="KYC">
                                     <?php
                                     $kycColors = [
                                         'verified' => 'success',
@@ -150,7 +150,7 @@
                                     ?>
                                     <span class="badge bg-<?= $kycColor ?>"><?= ucfirst($v['kyc_status'] ?? 'pending') ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <?php if (($v['status'] ?? '') === 'active'): ?>
                                         <span class="badge bg-success">Active</span>
                                     <?php elseif (($v['status'] ?? '') === 'inactive'): ?>
@@ -161,7 +161,7 @@
                                         <span class="badge bg-secondary"><?= ucfirst($v['status'] ?? 'Unknown') ?></span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/vendors/show/<?= $v['id'] ?>" class="btn btn-info" title="View"><i class="fas fa-eye"></i></a>
                                         <a href="<?= BASE_URL ?>/admin/vendors/edit/<?= $v['id'] ?>" class="btn btn-primary" title="Edit"><i class="fas fa-edit"></i></a>

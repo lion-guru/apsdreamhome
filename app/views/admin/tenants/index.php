@@ -104,7 +104,7 @@ $base = BASE_URL ?? '';
 <div class="card shadow-sm">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-dark">
                     <tr>
                         <th scope="col" >#</th>
@@ -125,21 +125,21 @@ $base = BASE_URL ?? '';
                         <?php $i = ($page - 1) * ($per_page ?? 20); foreach ($tenants as $t): $i++; ?>
                             <tr class="tenant-row">
                                 <td class="text-muted"><?= $i ?></td>
-                                <td>
+                                <td data-label="Tenant">
                                     <div class="fw-semibold"><?= htmlspecialchars($t['name'] ?? '') ?></div>
                                     <small class="text-muted"><code><?= htmlspecialchars($t['slug'] ?? '') ?></code></small>
                                     <?php if ($t['domain']): ?>
                                         <br><small class="text-muted"><i class="fas fa-globe me-1"></i><?= htmlspecialchars($t['domain'] ?? '') ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td><span class="badge bg-info"><?= htmlspecialchars($t['plan_name'] ?? 'Free') ?></span></td>
-                                <td>
+                                <td data-label="Plan"><span class="badge bg-info"><?= htmlspecialchars($t['plan_name'] ?? 'Free') ?></span></td>
+                                <td data-label="Status">
                                     <?php
                                     $sc = ['active'=>'success','trial'=>'warning','suspended'=>'danger','cancelled'=>'secondary'];
                                     ?>
                                     <span class="badge bg-<?= $sc[$t['status']] ?? 'secondary' ?>"><?= ucfirst($t['status']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Users">
                                     <span><?= $t['users_count'] ?? 0 ?></span>/<small><?= $t['max_users'] ?></small>
                                     <?php
                                     $usagePct = $t['max_users'] > 0 ? round(($t['users_count'] ?? 0) / $t['max_users'] * 100) : 0;
@@ -147,15 +147,15 @@ $base = BASE_URL ?? '';
                                     ?>
                                     <div class="usage-bar mt-1"><div class="usage-fill"></div></div>
                                 </td>
-                                <td>
+                                <td data-label="Leads">
                                     <span><?= $t['leads_count'] ?? 0 ?></span>/<small><?= number_format($t['max_leads']) ?></small>
                                 </td>
-                                <td>
+                                <td data-label="Contact">
                                     <small class="text-muted"><?= htmlspecialchars($t['contact_name'] ?? '—') ?></small>
                                     <br><small class="text-muted"><?= htmlspecialchars($t['contact_email'] ?? '') ?></small>
                                 </td>
-                                <td><small class="text-muted"><?= date('d M Y', strtotime($t['created_at'])) ?></small></td>
-                                <td>
+                                <td data-label="Created"><small class="text-muted"><?= date('d M Y', strtotime($t['created_at'])) ?></small></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= $base ?>/admin/tenants/<?= $t['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                         <a href="<?= $base ?>/admin/tenants/<?= $t['id'] ?>/edit" class="btn btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>
