@@ -12,6 +12,7 @@ class PaymentPage extends ConsumerStatefulWidget {
   final String entityType;
   final int entityId;
   final String? entityName;
+  final int? bookingId;
 
   const PaymentPage({
     super.key,
@@ -20,6 +21,7 @@ class PaymentPage extends ConsumerStatefulWidget {
     required this.entityType,
     required this.entityId,
     this.entityName,
+    this.bookingId,
   });
 
   @override
@@ -454,8 +456,21 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
     bool success = false;
 
     switch (method) {
-      case PaymentMethod.gpay:
       case PaymentMethod.phonepe:
+        // Real PhonePe rail (server-side initiate via provider); the
+        // generic UPI-intent stub below can never complete a payment.
+        success = await ref
+            .read(paymentProvider.notifier)
+            .initiatePhonePePayment(
+              amount: widget.amount,
+              description: widget.description,
+              userId: userId,
+              userType: userType,
+              entityType: widget.entityType,
+              entityId: widget.entityId,
+            );
+        break;
+      case PaymentMethod.gpay:
       case PaymentMethod.paytm:
       case PaymentMethod.amazonPay:
       case PaymentMethod.bhim:

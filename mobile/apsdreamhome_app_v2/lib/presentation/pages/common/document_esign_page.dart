@@ -41,11 +41,15 @@ class _DocumentEsignPageState extends State<DocumentEsignPage> {
       );
 
        final dynamic data = response['data'];
+      // Backend wraps as {data: {documents: [...]}} — unwrap that shape
+      // (previously the list always rendered empty).
       final List<dynamic> docs = data is List
           ? List<dynamic>.from(data)
-          : (response['documents'] is List
-              ? List<dynamic>.from(response['documents'] as List)
-              : <dynamic>[]);
+          : (data is Map && data['documents'] is List
+              ? List<dynamic>.from(data['documents'] as List)
+              : (response['documents'] is List
+                  ? List<dynamic>.from(response['documents'] as List)
+                  : <dynamic>[]));
       setState(() {
         _documents = docs;
         _isLoading = false;

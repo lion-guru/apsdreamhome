@@ -371,6 +371,7 @@ $router->get('/api/v2/mobile/user/alerts', 'Api\MobileCustomerListsApiController
 $router->post('/api/v2/mobile/user/alerts', 'Api\MobileCustomerListsApiController@alertsCreate')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->put('/api/v2/mobile/user/alerts/{id}', 'Api\MobileCustomerListsApiController@alertsUpdate')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/user/saved-searches', 'Api\MobileCustomerListsApiController@savedSearchesList')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/saved-searches', 'Api\MobileCustomerListsApiController@savedSearchCreate')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->put('/api/v2/mobile/user/saved-searches/{id}', 'Api\MobileCustomerListsApiController@savedSearchUpdate')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->delete('/api/v2/mobile/user/saved-searches/{id}', 'Api\MobileCustomerListsApiController@savedSearchDelete')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/whatsapp/templates', 'App\Http\Controllers\WhatsAppTemplateController@mobileList')->middleware('App\Http\Middleware\ApiAuthMiddleware');
@@ -561,6 +562,7 @@ $router->get('/api/v2/mobile/solar/requests', 'Api\MobileTownshipOpsApiControlle
 // ============================================================
 $router->get('/api/v2/mobile/passbook', 'Api\MobileFeatureEndpointsController@getPassbook');
 $router->post('/api/v2/mobile/passbook/simulate', 'Api\MobileFeatureEndpointsController@simulatePrepayment');
+$router->get('/api/v2/mobile/passbook/{bookingId}/statement-pdf', 'Api\MobileFeatureEndpointsController@statementPdf')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/plot-transfers', 'Api\MobileFeatureEndpointsController@getPlotTransfers');
 $router->post('/api/v2/mobile/plot-transfers/apply', 'Api\MobileFeatureEndpointsController@applyPlotTransfer');
 $router->get('/api/v2/mobile/foreclosure/preview', 'Api\MobileFeatureEndpointsController@getForeclosurePreview');
@@ -1273,6 +1275,8 @@ $router->get('/api/v2/mobile/dashboard', 'Api\MobileUserApiController@dashboardV
 $router->get('/api/v2/mobile/site-settings', 'Api\MobileUserApiController@getSiteSettings');
 $router->get('/api/v2/mobile/gallery', 'Api\MobileUserApiController@getGallery');
 $router->get('/api/v2/mobile/user/agreements', 'Api\MobileUserApiController@getUserAgreements')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/agreements/{id}', 'Api\MobileUserApiController@getUserAgreementDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/agreements/{id}/sign', 'Api\MobileUserApiController@signUserAgreement')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/careers/jobs/{id}', 'Api\MobileUserApiController@getJobDetail');
 $router->post('/api/v2/mobile/contact', 'Api\ApiEnquiryController@store');
 $router->post('/api/v2/mobile/ai/lead-from-photo', 'Api\AIChatbotController@leadFromPhoto')->middleware('App\Http\Middleware\ApiAuthMiddleware');

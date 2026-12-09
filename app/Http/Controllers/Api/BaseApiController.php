@@ -60,6 +60,9 @@ class BaseApiController extends BaseController
     {
         $this->jsonResponse([
             'success' => true,
+            // Additive: some mobile clients (KYC repository) key off
+            // response['status'] === 'success' instead of `success`.
+            'status' => 'success',
             'message' => $message,
             'data' => $data
         ], $statusCode);
@@ -72,7 +75,9 @@ class BaseApiController extends BaseController
     {
         $this->jsonResponse([
             'success' => false,
+            'status' => 'error',
             'error' => $message,
+            'message' => $message,
             'data' => $data
         ], $statusCode);
     }

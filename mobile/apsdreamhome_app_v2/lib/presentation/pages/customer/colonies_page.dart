@@ -181,9 +181,10 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
 
   Widget _buildColonyCard(BuildContext context, ColonyModel colony) {
     return AppWidgets.customCard(
-      onTap: () => context.push('/colony-plots/${colony.id}', extra: {
-        'colonyName': colony.name,
-      }),
+      // Card tap opens the rich colony detail page (hero, pricing,
+      // amenities — like the website); the interactive plot grid is
+      // reached from there via 'View N Plots' / 'View Plot Grid'.
+      onTap: () => context.push('/colony-detail/${colony.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -112,14 +112,19 @@ class ColonyService {
       final params = <String, dynamic>{};
       if (filter?.status != null) params['status'] = filter!.status;
 
-      final response = await _api.get(
-        '${AppConstants.coloniesEndpoint}/$colonyId/plots',
-        queryParameters: params,
-      );
-
-      final data = response['data'] ?? [];
+      // Page through ALL plots (API defaults to 50/page, cap 100 —
+      // colonies here run to 200+ plots, so a single GET silently
+      // truncated the grid to block A only).
       final plots = <PlotModel>[];
-      if (data is List) {
+      var page = 1;
+      while (true) {
+        final response = await _api.get(
+          '${AppConstants.coloniesEndpoint}/$colonyId/plots',
+          queryParameters: {...params, 'page': page, 'limit': 100},
+        );
+
+        final data = response['data'] ?? [];
+        if (data is! List || data.isEmpty) break;
         for (var i = 0; i < data.length; i++) {
           try {
             final raw = data[i];
@@ -133,6 +138,8 @@ class ColonyService {
             AppLogger.error('Error parsing plot at index $i: $e', e, st);
           }
         }
+        if (data.length < 100 || page >= 10) break;
+        page++;
       }
 
       var result = plots;

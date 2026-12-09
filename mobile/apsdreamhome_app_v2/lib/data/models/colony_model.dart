@@ -169,7 +169,18 @@ abstract class ColonyModel with _$ColonyModel {
     if (nearbyPlacesRaw != null && nearbyPlacesRaw!.isNotEmpty) {
       try {
         final decoded = jsonDecode(nearbyPlacesRaw!);
-        if (decoded is List) return decoded.cast<String>();
+        if (decoded is List) {
+          // API sends objects {name, distance} — map to display strings
+          // (a raw cast<String> threw during build).
+          return decoded.map((e) {
+            if (e is Map) {
+              final name = (e['name'] ?? '').toString();
+              final dist = (e['distance'] ?? '').toString();
+              return dist.isNotEmpty ? '$name · $dist' : name;
+            }
+            return e.toString();
+          }).where((s) => s.isNotEmpty).toList();
+        }
       } catch (_) {}
     }
     return [];
@@ -225,7 +236,7 @@ Map<String, dynamic> _preprocessColonyJson(Map<String, dynamic> raw) {
     try {
       final decoded = jsonDecode(json['gallery_images_data'] as String);
       json['gallery_images_data'] =
-          decoded is List ? decoded.cast<String>() : null;
+          decoded is List ? decoded.map((e) => e.toString()).toList() : null;
     } catch (_) {
       json['gallery_images_data'] = null;
     }
@@ -236,17 +247,27 @@ Map<String, dynamic> _preprocessColonyJson(Map<String, dynamic> raw) {
     try {
       final decoded = jsonDecode(json['gallery_images'] as String);
       if (decoded is List) {
-        json['gallery_images_data'] = decoded.cast<String>();
+        json['gallery_images_data'] =
+            decoded.map((e) => e.toString()).toList();
       }
     } catch (_) {}
   }
 
-  // colony_documents: stringified JSON array -> list
+  // colony_documents: stringified JSON -> list of document paths.
+  // API sends objects {type,label,path}; the model field is List<String>
+  // — casting the raw list threw and the whole detail page fell back
+  // to "Colony Not Found".
   if (json['colony_documents'] is String) {
     try {
       final decoded = jsonDecode(json['colony_documents'] as String);
-      json['colony_documents'] =
-          decoded is List ? decoded.cast<String>() : null;
+      if (decoded is List) {
+        json['colony_documents'] = decoded.map((e) {
+          if (e is Map) return (e['path'] ?? '').toString();
+          return e.toString();
+        }).where((s) => s.isNotEmpty).toList();
+      } else {
+        json['colony_documents'] = null;
+      }
     } catch (_) {
       json['colony_documents'] = null;
     }

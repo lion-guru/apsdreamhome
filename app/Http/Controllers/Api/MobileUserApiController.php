@@ -100,6 +100,174 @@ class MobileUserApiController extends BaseController
         }
     }
 
+    /** One owned agreement (detail page). Ownership mirrors the list. */
+    public function getUserAgreementDetail($id)
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare(
+                "SELECT a.*, p.plot_number, c.name AS colony_name, pb.booking_number
+                 FROM agreements a
+                 LEFT JOIN plots p ON p.id = a.plot_id
+                 LEFT JOIN colonies c ON c.id = p.colony_id
+                 LEFT JOIN plot_bookings pb ON pb.id = a.booking_id
+                 WHERE a.id = ? AND a.tenant_id = ? AND (a.party_b_id = ? OR a.party_a_id = ? OR a.created_by = ?)
+                 LIMIT 1"
+            );
+            $stmt->execute([(int)$id, $tid > 1 ? $tid : 1, $userId, $userId, $userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Agreement not found']);
+                return;
+            }
+            if (!empty($row['document_url']) && !str_starts_with((string)$row['document_url'], 'http')) {
+                $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+                $row['document_url'] = $base . '/' . ltrim((string)$row['document_url'], '/');
+            }
+            echo json_encode(['success' => true, 'data' => $row]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'User Agreement Detail API error');
+        }
+    }
+
+    /**
+     * Sign one of my agreements. Mirror of the web
+     * UserController::signAgreement (ownership via booking customer or
+     * party_b, status guards, agreement_number backfill, token_paid
+     * booking auto-advance, best-effort notification) with token
+     * identity instead of session+CSRF.
+     */
+    public function signUserAgreement($id)
+    {
+        $this->setCorsHeaders();
+        $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+        if (!$userId) {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'error' => 'Authentication required']);
+            return;
+        }
+        $agreementId = (int)$id;
+        if ($agreementId <= 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'Invalid agreement']);
+            return;
+        }
+
+        $agreement = null;
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT ag.*, pb.customer_id, pb.status AS booking_status, pb.plot_id
+                 FROM agreements ag
+                 LEFT JOIN plot_bookings pb ON ag.booking_id = pb.id
+                 WHERE ag.id = ? AND (pb.customer_id = ? OR ag.party_b_id = ?)"
+            );
+            $stmt->execute([$agreementId, $userId, $userId]);
+            $agreement = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        } catch (\Throwable $e) {
+            error_log('signUserAgreement fetch failed: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Unable to verify agreement']);
+            return;
+        }
+        if (!$agreement) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'error' => 'Agreement not found']);
+            return;
+        }
+
+        $currentStatus = $agreement['status'] ?? '';
+        if ($currentStatus === 'signed' || $currentStatus === 'registered') {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'Agreement is already signed']);
+            return;
+        }
+        if ($currentStatus === 'cancelled' || $currentStatus === 'expired') {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'This agreement can no longer be signed']);
+            return;
+        }
+
+        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? $_SERVER['HTTP_X_FORWARDED_FOR'] ?? 'unknown';
+
+        try {
+            $this->db->beginTransaction();
+            $this->db->prepare(
+                "UPDATE agreements SET status = 'signed', signed_at = NOW(), signed_ip = ?, updated_at = NOW() WHERE id = ?"
+            )->execute([$ipAddress, $agreementId]);
+
+            if (empty($agreement['agreement_number'])) {
+                $agreementNumber = 'APS-AGR-' . date('Ymd') . '-' . str_pad((string)$agreementId, 4, '0', STR_PAD_LEFT);
+                $this->db->prepare("UPDATE agreements SET agreement_number = ? WHERE id = ?")
+                    ->execute([$agreementNumber, $agreementId]);
+            }
+
+            if (($agreement['booking_status'] ?? '') === 'token_paid') {
+                $this->db->prepare(
+                    "UPDATE plot_bookings SET status = 'agreement_signed', updated_at = NOW() WHERE id = ? AND status = 'token_paid'"
+                )->execute([$agreement['booking_id']]);
+            }
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                try { $this->db->rollBack(); } catch (\Throwable $e2) { error_log('signUserAgreement rollback failed: ' . $e2->getMessage()); }
+            }
+            error_log("signUserAgreement db error #{$agreementId}: " . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Signing failed. Please try again.']);
+            return;
+        }
+
+        try {
+            $uStmt = $this->db->prepare("SELECT id, name, email, phone, role FROM users WHERE id = ? LIMIT 1");
+            $uStmt->execute([$userId]);
+            $user = $uStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $bStmt = $this->db->prepare(
+                "SELECT pb.*, p.plot_number, c.name AS colony_name
+                 FROM plot_bookings pb
+                 LEFT JOIN plots p ON p.id = pb.plot_id
+                 LEFT JOIN colonies c ON c.id = p.colony_id
+                 WHERE pb.id = ? LIMIT 1"
+            );
+            $bStmt->execute([$agreement['booking_id']]);
+            $booking = $bStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+            // Web parity note: Front\UserController::signAgreement guards
+            // on BookingNotificationService::sendAgreementSigned(), a
+            // method that does not exist — so web self-sign silently
+            // never notifies. Mobile instead writes an in-app
+            // notification (no email/SMS/WhatsApp send), which is the
+            // honest, side-effect-free equivalent.
+            if ($booking) {
+                $nTid = (int)($booking['tenant_id'] ?? 1);
+                $plotLabel = trim((string)($booking['plot_number'] ?? '')) !== ''
+                    ? 'Plot ' . $booking['plot_number'] . ' (' . ($booking['colony_name'] ?? '') . ')'
+                    : 'your booking';
+                $nStmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, sender_id, recipient_type, priority, related_id, related_type, action_url, created_at)
+                     VALUES (?, ?, 'agreement_signed', 'Agreement signed', ?, ?, 'user', 'normal', ?, 'agreement', '/user/agreements', NOW())"
+                );
+                $nStmt->execute([
+                    $nTid > 0 ? $nTid : 1,
+                    $userId,
+                    'Your agreement for ' . $plotLabel . ' was signed successfully.',
+                    $userId,
+                    $agreementId,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            error_log('signUserAgreement notification failed: ' . $e->getMessage());
+        }
+
+        echo json_encode(['success' => true, 'message' => 'Agreement signed successfully']);
+    }
+
     public function getDocuments()
     {
         $this->setCorsHeaders();
@@ -1567,7 +1735,9 @@ class MobileUserApiController extends BaseController
             $this->db->prepare("UPDATE users SET notification_preferences = ? WHERE id = ?")->execute([$prefs, $userId]);
             echo json_encode(['success'=>true]);
         } catch (\Throwable $e) {
-            echo json_encode(['success'=>true]);
+            error_log('updateNotificationPreferences failed: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success'=>false,'error'=>'Failed to save notification preferences']);
         }
     }
 
@@ -1583,7 +1753,9 @@ class MobileUserApiController extends BaseController
             $this->db->prepare("UPDATE users SET preferences = ? WHERE id = ?")->execute([$prefs, $userId]);
             echo json_encode(['success'=>true]);
         } catch (\Throwable $e) {
-            echo json_encode(['success'=>true]);
+            error_log('updateUserPreferences failed: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success'=>false,'error'=>'Failed to save preferences']);
         }
     }
 

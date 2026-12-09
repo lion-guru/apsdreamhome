@@ -201,6 +201,50 @@ class MobileFeatureEndpointsController extends BaseController
         ]);
     }
 
+    /**
+     * GET /passbook/{bookingId}/statement-pdf — stream the generated
+     * statement PDF for my own booking (mirror of the web
+     * CustomerPassbookController::statementPdf with token identity;
+     * the web route needs a browser session the app does not have).
+     */
+    public function statementPdf($bookingId = null): void
+    {
+        $userId = $this->requireUserId();
+        $bookingId = (int)($bookingId ?? 0);
+        $tid = (int)(\App\Core\Middleware\TenantContext::getId() ?: 1);
+
+        $stmt = $this->pdo->prepare(
+            "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND tenant_id = ? LIMIT 1"
+        );
+        $stmt->execute([$bookingId, $userId, $tid]);
+        if (!$stmt->fetchColumn()) {
+            http_response_code(404);
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => 'Booking not found']);
+            return;
+        }
+
+        try {
+            $svc = new \App\Services\PDF\AgreementPDFService($this->pdo);
+            $res = $svc->generatePassbookStatement($bookingId);
+        } catch (\Throwable $e) {
+            error_log('MobileFeatureEndpointsController::statementPdf: ' . $e->getMessage());
+            $res = ['success' => false];
+        }
+        if (empty($res['success']) || !is_file($res['pdf_path'] ?? '')) {
+            http_response_code(500);
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => 'Statement generation failed. Please try again later.']);
+            return;
+        }
+
+        while (ob_get_level() > 0) ob_end_clean();
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="' . basename($res['pdf_path']) . '"');
+        header('Content-Length: ' . filesize($res['pdf_path']));
+        readfile($res['pdf_path']);
+    }
+
     public function simulatePrepayment(): void
     {
         $raw = file_get_contents('php://input');
@@ -1638,17 +1682,39 @@ class MobileFeatureEndpointsController extends BaseController
     {
         $userId = $this->requireUserId();
 
-        $holdings = $this->pdo->query(
-            "SELECT * FROM farmer_land_holdings ORDER BY id DESC LIMIT 20"
-        )->fetchAll(PDO::FETCH_ASSOC);
+        // Scope to the caller's own farmer profile(s). farmers has no
+        // user_id column — link by the login's email/phone; parcels
+        // submitted from mobile carry farmer_id = users.id. Previously
+        // every caller received EVERY farmer's holdings/agreements.
+        $farmerIds = [$userId];
+        try {
+            $uStmt = $this->pdo->prepare("SELECT email, phone FROM users WHERE id = ? LIMIT 1");
+            $uStmt->execute([$userId]);
+            $u = $uStmt->fetch(PDO::FETCH_ASSOC);
+            if ($u) {
+                $fStmt = $this->pdo->prepare("SELECT id FROM farmers WHERE email = ? OR phone = ?");
+                $fStmt->execute([$u['email'] ?? '', $u['phone'] ?? '']);
+                foreach ($fStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $fr) {
+                    $farmerIds[] = (int) $fr['id'];
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('getFarmerDashboard farmer-link failed: ' . $e->getMessage());
+        }
+        $farmerIds = array_values(array_unique(array_filter($farmerIds, fn ($v) => $v > 0)));
+        $in = implode(',', array_fill(0, count($farmerIds), '?'));
 
-        $agreements = $this->pdo->query(
-            "SELECT * FROM farmer_agreements ORDER BY id DESC LIMIT 10"
-        )->fetchAll(PDO::FETCH_ASSOC);
+        $hStmt = $this->pdo->prepare("SELECT * FROM farmer_land_holdings WHERE farmer_id IN ($in) ORDER BY id DESC LIMIT 20");
+        $hStmt->execute($farmerIds);
+        $holdings = $hStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-        $transactions = $this->pdo->query(
-            "SELECT * FROM farmer_transactions ORDER BY id DESC LIMIT 10"
-        )->fetchAll(PDO::FETCH_ASSOC);
+        $aStmt = $this->pdo->prepare("SELECT * FROM farmer_agreements WHERE farmer_id IN ($in) ORDER BY id DESC LIMIT 10");
+        $aStmt->execute($farmerIds);
+        $agreements = $aStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $tStmt = $this->pdo->prepare("SELECT * FROM farmer_transactions WHERE farmer_id IN ($in) ORDER BY id DESC LIMIT 10");
+        $tStmt->execute($farmerIds);
+        $transactions = $tStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
         $totalArea = 0.0;
         $totalPaid = 0.0;

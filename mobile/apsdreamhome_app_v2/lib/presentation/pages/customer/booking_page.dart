@@ -757,6 +757,26 @@ class _BookingPageState extends ConsumerState<BookingPage> {
         throw Exception('Plot is no longer available');
       }
 
+      // Create the booking row BEFORE payment so the payment attaches to
+      // a real booking (previously no booking was ever created in-app:
+      // hold succeeded, then a generic payment page with nowhere to land).
+      final api = ref.read(apiServiceProvider);
+      final now = DateTime.now();
+      final created = await api.post(
+        'bookings',
+        data: {
+          'property_id': int.tryParse(plot.id) ?? plot.id,
+          'booking_date':
+              '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+        },
+      );
+      if (created['success'] != true || created['booking_id'] == null) {
+        throw Exception(
+          created['error']?.toString() ?? 'Could not create booking',
+        );
+      }
+      final bookingId = created['booking_id'];
+
       // Calculate amount based on payment plan (net of any festival promo)
       final double amount = getPaymentAmount(plot);
       final double discount = _promoDiscount();
@@ -771,6 +791,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
                 '${_appliedPromo != null ? ' (Promo applied)' : ''}',
             'entity_type': 'plot',
             'entity_id': plot.id,
+            'booking_id': bookingId,
             'entity_name': '${plot.plotNumber} - ${plot.colonyName}',
             if (_appliedPromo != null && discount > 0) ...{
               'promo_code': _appliedPromo!['promo_code'] ?? '',

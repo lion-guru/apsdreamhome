@@ -31,7 +31,7 @@ import '../../presentation/pages/customer/post_property_page.dart';
 import '../../presentation/pages/customer/user_inquiries_page.dart';
 import '../../presentation/pages/customer/user_bank_details_page.dart';
 import '../../presentation/pages/customer/user_ai_suggestions_page.dart';
-import '../../presentation/pages/customer/user_notification_settings_page.dart';
+
 import '../../presentation/pages/customer/user_network_page.dart';
 
 // Property
@@ -101,6 +101,7 @@ import '../../presentation/pages/customer/referral_page.dart';
 import '../../presentation/pages/customer/language_page.dart';
 import '../../presentation/pages/customer/support_tickets_page.dart';
 import '../../presentation/pages/customer/user_agreements_page.dart';
+import '../../presentation/pages/customer/agreement_detail_page.dart';
 
 // Tools
 import '../../presentation/pages/tools/stamp_duty_calculator_page.dart';
@@ -795,8 +796,11 @@ isDisclaimer ||
           ),
           GoRoute(
             path: '/user/agreements/:id',
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: AgreementPage()),
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AgreementDetailPage(
+                agreementId: state.pathParameters['id']!,
+              ),
+            ),
           ),
         ],
       ),
@@ -1322,13 +1326,10 @@ isDisclaimer ||
           transitionsBuilder: _slideTransition,
         ),
       ),
-      GoRoute(
-        path: '/user/notification-settings',
-        pageBuilder: (context, state) => const CustomTransitionPage<void>(
-          child: UserNotificationSettingsPage(),
-          transitionsBuilder: _slideTransition,
-        ),
-      ),
+      // /user/notification-settings removed: it duplicated
+      // /notification-preferences (typed store) with a divergent flat
+      // store whose toggles never reached the typed page. Zero inbound
+      // links pushed it; settings now live on the typed page only.
       GoRoute(
         path: '/user/network',
         pageBuilder: (context, state) => const CustomTransitionPage<void>(
@@ -1602,6 +1603,7 @@ isDisclaimer ||
             entityType: extra?['entity_type'] as String? ?? 'misc',
             entityId: int.tryParse('${extra?['entity_id']}') ?? 0,
             entityName: extra?['entity_name'] as String?,
+            bookingId: int.tryParse('${extra?['booking_id']}'),
           );
         },
       ),

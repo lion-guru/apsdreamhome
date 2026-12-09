@@ -79,7 +79,9 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
             ? '$overdue d overdue'
             : (isDueToday ? 'Due today' : ''))
         : '';
-    return GlassCard(
+    return GestureDetector(
+      onTap: () => _showDetail(context, id, letter),
+      child: GlassCard(
       opacity: 0.08,
       blur: 8,
       padding: const EdgeInsets.all(16),
@@ -109,6 +111,82 @@ class _DemandLettersPageState extends ConsumerState<DemandLettersPage> {
           label: Text(_downloadingId == id ? 'Downloading…' : 'View PDF'),
         )),
       ]),
+      ),
+    );
+  }
+
+  /// Letter detail sheet (endpoint existed; the card previously offered
+  /// only the PDF button with no way to read the letter first).
+  void _showDetail(BuildContext context, String id, String letterLabel) {
+    if (id.isEmpty) return;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => FutureBuilder<Map<String, dynamic>>(
+        future: ApiService().getDemandLetterDetail(id),
+        builder: (ctx, snap) {
+          if (snap.connectionState == ConnectionState.waiting) {
+            return const Padding(
+              padding: EdgeInsets.all(48),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (snap.hasError || snap.data == null) {
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Could not load letter details. Please try again.'),
+            );
+          }
+          final d = snap.data!;
+          String row(String label, dynamic v) {
+            final s = v?.toString() ?? '';
+            if (s.isEmpty) return '';
+            return '$label: $s\n';
+          }
+
+          final amount = parseDouble(d['amount']);
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  (d['letter_number'] ?? letterLabel).toString(),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${row('Booking', d['booking_number'])}'
+                  '${row('Colony', d['colony_name'])}'
+                  '${row('Amount', amount > 0 ? '₹${amount.toStringAsFixed(0)}' : '')}'
+                  '${row('Due date', d['due_date'])}'
+                  '${row('Status', d['status'])}'
+                  '${row('Overdue', (parseInt(d['overdue_days_calc']) > 0) ? '${parseInt(d['overdue_days_calc'])} days' : '')}',
+                  style: TextStyle(
+                      fontSize: 14, color: Colors.grey.shade700, height: 1.6),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      _downloadPdf(context, id, letterLabel);
+                    },
+                    icon: const Icon(Icons.picture_as_pdf, size: 18),
+                    label: const Text('View PDF'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

@@ -26,7 +26,10 @@ class CampaignTemplateApiController extends BaseController
             exit;
         }
         $role = $GLOBALS['api_user_role'] ?? '';
-        if (!in_array($role, ['admin', 'employee', 'super_admin', 'superadmin'])) {
+        // Read-only catalog for every desk that sends messages from it
+        // (telecaller/agent/associate included — templates carry no PII
+        // or secrets; create/update stay on the web admin).
+        if (!in_array($role, ['admin', 'employee', 'super_admin', 'superadmin', 'manager', 'telecaller', 'telecalling_executive', 'agent', 'associate'], true)) {
             http_response_code(403);
             echo json_encode(['success' => false, 'error' => 'Admin access required']);
             exit;

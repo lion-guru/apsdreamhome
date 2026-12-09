@@ -1275,7 +1275,9 @@ class MobilePropertyApiController extends BaseController
             $total = (int)$countStmt->fetchColumn();
 
             $stmt = $pdo->prepare("
-                SELECT c.id, c.name, c.slug, c.description, c.total_plots, c.available_plots,
+                SELECT c.id, c.name, c.slug, c.description,
+                       (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id) AS total_plots,
+                       (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id AND p.status = 'available') AS available_plots,
                        c.starting_price, c.image_path, c.layout_image, c.is_featured, c.is_active,
                        c.latitude, c.longitude, c.map_link,
                        c.youtube_video_url, c.virtual_tour_url,
@@ -1516,6 +1518,14 @@ class MobilePropertyApiController extends BaseController
             }
             $colony['block_pricing'] = $blockPricing;
             $colony['block_wise_pricing'] = $blockWise;
+            // Live counters from plot rows — the stored colonies columns
+            // are manually entered and go stale whenever plots are
+            // added/removed (extensions, imports, status changes).
+            $cntStmt = $pdo->prepare("SELECT COUNT(*) AS t, SUM(status = 'available') AS a FROM plots WHERE colony_id = ?");
+            $cntStmt->execute([(int)$id]);
+            $counts = $cntStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $colony['total_plots'] = (int)($counts['t'] ?? 0);
+            $colony['available_plots'] = (int)($counts['a'] ?? 0);
             echo json_encode(['success' => true, 'data' => $colony]);
         } catch (\Throwable $e) {
             error_log('getColonyDetail error: ' . $e->getMessage());

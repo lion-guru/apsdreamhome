@@ -21,84 +21,13 @@ final listingPackagesProvider =
     if (data is List) return data.cast<Map<String, dynamic>>();
     return [];
   } catch (e) {
+    // No fabricated fallback packages: invented prices presented as
+    // purchasable plans (the old defaults) misled users and broke
+    // checkout (string ids -> package_id 0). Surface the error instead.
     AppLogger.error('Error fetching listing packages', e);
-    // Return default packages if API unavailable
-    return _defaultPackages();
+    rethrow;
   }
 });
-
-List<Map<String, dynamic>> _defaultPackages() {
-  return [
-    {
-      'id': 'free',
-      'name': 'Free',
-      'price': 0,
-      'duration_days': 0,
-      'boost_score': 0,
-      'features': ['Basic listing visibility', 'Standard placement'],
-      'color': 'grey',
-    },
-    {
-      'id': 'featured',
-      'name': 'Featured',
-      'price': 499,
-      'duration_days': 30,
-      'boost_score': 10,
-      'features': [
-        '30 days boost',
-        'Featured badge',
-        'Priority in search results',
-        'Higher visibility',
-      ],
-      'color': 'amber',
-    },
-    {
-      'id': 'premium',
-      'name': 'Premium',
-      'price': 1499,
-      'duration_days': 30,
-      'boost_score': 25,
-      'features': [
-        '30 days boost',
-        'Premium badge',
-        'Top search placement',
-        'Profile trust badge',
-        'Priority support',
-      ],
-      'color': 'purple',
-    },
-    {
-      'id': 'urgent',
-      'name': 'Urgent',
-      'price': 999,
-      'duration_days': 14,
-      'boost_score': 15,
-      'features': [
-        '14 days boost',
-        'Urgent sale badge',
-        'Highlighted listing',
-        'Push notification to buyers',
-      ],
-      'color': 'red',
-    },
-    {
-      'id': 'premium_urgent',
-      'name': 'Premium + Urgent',
-      'price': 1999,
-      'duration_days': 30,
-      'boost_score': 35,
-      'features': [
-        '30 days boost',
-        'Premium + Urgent badges',
-        'Top placement in all searches',
-        'Profile trust badge',
-        'Push notifications to buyers',
-        'Priority support',
-      ],
-      'color': 'gradient',
-    },
-  ];
-}
 
 class ListingPackagesPage extends ConsumerStatefulWidget {
   const ListingPackagesPage({super.key, required this.propertyId});

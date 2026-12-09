@@ -22,13 +22,12 @@ class ColonyPlotGridPage extends ConsumerStatefulWidget {
 }
 
 class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
-  final TransformationController _transformationController =
-      TransformationController();
   String _selectedStatus = 'all';
+  final _searchController = TextEditingController();
 
   @override
   void dispose() {
-    _transformationController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -44,179 +43,329 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
         ),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
-        actions: [
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.filter_list),
-            onSelected: (value) => setState(() => _selectedStatus = value),
-            itemBuilder: (context) => [
-              const PopupMenuItem(value: 'all', child: Text('All Plots')),
-              const PopupMenuItem(value: 'available', child: Text('Available')),
-              const PopupMenuItem(value: 'hold', child: Text('On Hold')),
-              const PopupMenuItem(value: 'booked', child: Text('Booked')),
-              const PopupMenuItem(value: 'sold', child: Text('Sold')),
-            ],
-          ),
-        ],
       ),
-      body: Column(
-        children: [
-          // Legend
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            color: Colors.grey.shade100,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+      body: plotsAsync.when(
+        data: (plots) => _buildBody(plots),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _legendItem('Available', AppTheme.plotAvailable),
-                _legendItem('Hold', AppTheme.plotHold),
-                _legendItem('Booked', AppTheme.plotBooked),
-                _legendItem('Sold', AppTheme.plotSold),
+                const Icon(Icons.error_outline, size: 44, color: Colors.grey),
+                const SizedBox(height: 12),
+                Text(
+                  'Could not load plots.\nPlease try again.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => ref.invalidate(plotsProvider(widget.colonyId.toString())),
+                  child: const Text('Retry'),
+                ),
               ],
             ),
           ),
-          // Plot grid with pinch-to-zoom
-          Expanded(
-            child: plotsAsync.when(
-              data: (plots) {
-                final filtered = _selectedStatus == 'all'
-                    ? plots
-                    : plots
-                        .where((p) => p.status == _selectedStatus)
-                        .toList();
-                return InteractiveViewer(
-                  transformationController: _transformationController,
-                  minScale: 0.5,
-                  maxScale: 3.0,
-                  boundaryMargin: const EdgeInsets.all(50),
-                  child: _buildPlotGrid(filtered),
-                );
-              },
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _transformationController.value = Matrix4.identity(),
-        tooltip: 'Reset Zoom',
-        child: const Icon(Icons.zoom_out_map),
+        ),
       ),
     );
   }
 
-  Widget _legendItem(String label, Color color) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+  Widget _buildBody(List<PlotModel> plots) {
+    final counts = <String, int>{};
+    for (final p in plots) {
+      counts[p.status] = (counts[p.status] ?? 0) + 1;
+    }
+    final available = counts['available'] ?? 0;
+    final positive = plots.map((p) => p.pricePerSqft).where((v) => v > 0).toList();
+    final minPpsf = positive.isEmpty
+        ? 0.0
+        : positive.reduce((a, b) => a < b ? a : b);
+    final filtered = _selectedStatus == 'all'
+        ? plots
+        : plots.where((p) => p.status == _selectedStatus).toList();
+
+    return Column(
       children: [
         Container(
-          width: 14,
-          height: 14,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          color: Colors.grey.shade100,
+          child: Text(
+            '${plots.length} plots · $available available'
+            '${minPpsf > 0 ? ' · ₹${minPpsf.toStringAsFixed(0)}/sq.ft onwards' : ''}',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade700,
+            ),
           ),
         ),
-        const SizedBox(width: 4),
-        Text(label,
-            style: const TextStyle(fontFamily: 'Inter', 
-                fontSize: 11, fontWeight: FontWeight.w500)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+          child: TextField(
+            controller: _searchController,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: 'Search plot number…',
+              prefixIcon: const Icon(Icons.search, size: 20),
+              isDense: true,
+              filled: true,
+              fillColor: Colors.grey.shade100,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 10),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 46,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            children: [
+              _filterChip('all', 'All', plots.length, AppTheme.primaryColor),
+              _filterChip(
+                  'available', 'Available', counts['available'] ?? 0, AppTheme.plotAvailable),
+              _filterChip('hold', 'Hold', counts['hold'] ?? 0, AppTheme.plotHold),
+              _filterChip(
+                  'booked', 'Booked', counts['booked'] ?? 0, AppTheme.plotBooked),
+              _filterChip('sold', 'Sold', counts['sold'] ?? 0, AppTheme.plotSold),
+            ],
+          ),
+        ),
+        Expanded(child: _buildGroupedGrid(filtered)),
       ],
     );
   }
 
-  Widget _buildPlotGrid(List<PlotModel> plots) {
-    if (plots.isEmpty) {
-      return const Center(
-        child: Text(
-          'No plots found',
-          style: TextStyle(fontFamily: 'Inter', fontSize: 16, color: Colors.grey),
+  Widget _filterChip(String value, String label, int count, Color color) {
+    final selected = _selectedStatus == value;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: FilterChip(
+        label: Text('$label · $count'),
+        selected: selected,
+        onSelected: (_) => setState(() => _selectedStatus = value),
+        selectedColor: color.withValues(alpha: 0.2),
+        checkmarkColor: color,
+        labelStyle: TextStyle(
+          fontSize: 12,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          color: selected ? color : Colors.grey.shade700,
         ),
-      );
-    }
-
-    // Parse plot numbers to extract block and row info
-    // Plot numbers are like "MT-A-001", "MT-B-015", etc.
-    int maxCol = 0;
-    int maxRow = 0;
-    final parsedPlots = <ParsedPlot>[];
-
-    for (final plot in plots) {
-      final parsed = _parsePlotNumber(plot);
-      parsedPlots.add(parsed);
-      if (parsed.col > maxCol) maxCol = parsed.col;
-      if (parsed.row > maxRow) maxRow = parsed.row;
-    }
-
-    final cols = maxCol.clamp(1, 20);
-    final rows = maxRow.clamp(1, 20);
-    const cellSize = 56.0;
-    const gap = 4.0;
-
-    final gridWidth = (cols * (cellSize + gap)) + 80;
-    final gridHeight = (rows * (cellSize + gap)) + 80;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: GestureDetector(
-        onTapUp: (details) {
-          final dx = details.localPosition.dx;
-          final dy = details.localPosition.dy;
-          for (final pp in parsedPlots) {
-            final x = 40.0 + (pp.col - 1) * (cellSize + gap);
-            final y = 40.0 + (pp.row - 1) * (cellSize + gap);
-            final rect = Rect.fromLTWH(x, y, cellSize, cellSize);
-            if (rect.contains(Offset(dx, dy))) {
-              _showPlotDetail(pp.plot);
-              break;
-            }
-          }
-        },
-        child: CustomPaint(
-          size: Size(gridWidth, gridHeight),
-          painter: PlotGridPainter(
-            parsedPlots: parsedPlots,
-            cellSize: cellSize,
-            gap: gap,
-          ),
-        ),
+        side: BorderSide(color: color.withValues(alpha: 0.4)),
       ),
     );
   }
 
-  ParsedPlot _parsePlotNumber(PlotModel plot) {
-    // Parse plotNumber like "MT-A-001" -> col=A(1), row=001
-    final parts = plot.plotNumber.split('-');
-    int col = 0;
-    int row = 0;
+  /// Block key derived from the plot number ("A-001" -> A, "RN-C-002" -> C).
+  String _blockOf(PlotModel plot) {
+    for (final seg in plot.plotNumber.split('-')) {
+      if (seg.length == 1 && RegExp(r'^[A-Za-z]$').hasMatch(seg)) {
+        return seg.toUpperCase();
+      }
+    }
+    final m = RegExp(r'^([A-Za-z]+)').firstMatch(plot.plotNumber);
+    return m?.group(1)?.toUpperCase() ?? 'Plots';
+  }
 
-    if (parts.length >= 3) {
-      // Block letter part (e.g., "A", "B", "C")
-      final blockPart = parts[1];
-      if (blockPart.length == 1 && blockPart.codeUnitAt(0) >= 65) {
-        col = blockPart.codeUnitAt(0) - 64; // A=1, B=2, C=3
-      } else {
-        col = int.tryParse(blockPart.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-      }
-      // Row number part (e.g., "001", "015")
-      row = int.tryParse(parts[2].replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    } else if (parts.length == 2) {
-      final blockPart = parts[0];
-      if (blockPart.length == 1 && blockPart.codeUnitAt(0) >= 65) {
-        col = blockPart.codeUnitAt(0) - 64;
-      } else {
-        col = int.tryParse(blockPart.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-      }
-      row = int.tryParse(parts[1].replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    } else {
-      row = int.tryParse(plot.plotNumber.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+  int _plotSeq(PlotModel plot) {
+    final nums = RegExp(r'\d+').allMatches(plot.plotNumber).toList();
+    if (nums.isEmpty) return 0;
+    return int.tryParse(nums.last.group(0)!) ?? 0;
+  }
+
+  Color _statusColorOf(String status) {
+    switch (status) {
+      case 'available':
+        return AppTheme.plotAvailable;
+      case 'hold':
+        return AppTheme.plotHold;
+      case 'booked':
+        return AppTheme.plotBooked;
+      case 'sold':
+        return AppTheme.plotSold;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String _compactPrice(double v) {
+    if (v >= 10000000) return '₹${(v / 10000000).toStringAsFixed(2)} Cr';
+    if (v >= 100000) return '₹${(v / 100000).toStringAsFixed(1)} L';
+    if (v >= 1000) return '₹${(v / 1000).toStringAsFixed(0)}k';
+    return '₹${v.toStringAsFixed(0)}';
+  }
+
+  Widget _buildGroupedGrid(List<PlotModel> plots) {
+    final query = _searchController.text.trim().toLowerCase();
+    var visible = plots;
+    if (query.isNotEmpty) {
+      visible = visible
+          .where((p) => p.plotNumber.toLowerCase().contains(query))
+          .toList();
+    }
+    if (visible.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.search_off, size: 44, color: Colors.grey.shade400),
+            const SizedBox(height: 10),
+            Text(
+              query.isNotEmpty
+                  ? 'No plots matching "$query"'
+                  : 'No plots in this view',
+              style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 15,
+                  color: Colors.grey.shade600),
+            ),
+          ],
+        ),
+      );
     }
 
-    if (col <= 0) col = 1;
-    if (row <= 0) row = 1;
+    final byBlock = <String, List<PlotModel>>{};
+    for (final p in visible) {
+      (byBlock[_blockOf(p)] ??= []).add(p);
+    }
+    for (final list in byBlock.values) {
+      list.sort((a, b) => _plotSeq(a).compareTo(_plotSeq(b)));
+    }
+    final blocks = byBlock.keys.toList()..sort();
 
-    return ParsedPlot(plot: plot, col: col, row: row);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        for (final block in blocks) ...[
+          _blockHeader(block, byBlock[block]!),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate:
+                const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 0.9,
+            ),
+            itemCount: byBlock[block]!.length,
+            itemBuilder: (_, i) => _plotTile(byBlock[block]![i]),
+          ),
+          const SizedBox(height: 18),
+        ],
+      ],
+    );
+  }
+
+  Widget _blockHeader(String block, List<PlotModel> blockPlots) {
+    final available =
+        blockPlots.where((p) => p.status == 'available').length;
+    final prices =
+        blockPlots.map((p) => p.pricePerSqft).where((v) => v > 0).toList();
+    final minPpsf =
+        prices.isEmpty ? 0.0 : prices.reduce((a, b) => a < b ? a : b);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 10),
+      child: Row(
+        children: [
+          Text(
+            'Block $block',
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '${blockPlots.length} plots · $available available'
+              '${minPpsf > 0 ? ' · ₹${minPpsf.toStringAsFixed(0)}/sq.ft onwards' : ''}',
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _plotTile(PlotModel plot) {
+    final color = _statusColorOf(plot.status);
+    final dark = color.computeLuminance() <= 0.35;
+    final fg = dark ? Colors.white : const Color(0xFF0B194C);
+    return Material(
+      color: dark ? color : color.withValues(alpha: 0.18),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => _showPlotDetail(plot),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: color,
+              width: dark ? 0 : 1.2,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      // Full number, not just the sequence: the data has
+                      // near-duplicates like A-001 vs A-01 which looked
+                      // identical as bare sequences.
+                      plot.plotNumber,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: fg,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (plot.isCorner == true) ...[
+                    const SizedBox(width: 2),
+                    Icon(Icons.star, size: 11, color: fg),
+                  ],
+                ],
+              ),
+              Text(
+                '${plot.areaSqft.toStringAsFixed(0)} sq.ft',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 10,
+                  color: fg.withValues(alpha: 0.75),
+                ),
+              ),
+              Text(
+                _compactPrice(plot.totalPrice),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _showPlotDetail(PlotModel plot) {
@@ -229,19 +378,6 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
       builder: (context) => PlotDetailBottomSheet(plot: plot),
     );
   }
-}
-
-/// Internal model for parsed plot grid position
-class ParsedPlot {
-  final PlotModel plot;
-  final int col;
-  final int row;
-
-  const ParsedPlot({
-    required this.plot,
-    required this.col,
-    required this.row,
-  });
 }
 
 class PlotDetailBottomSheet extends StatelessWidget {
@@ -611,92 +747,3 @@ class PlotDetailBottomSheet extends StatelessWidget {
   }
 }
 
-class PlotGridPainter extends CustomPainter {
-  final List<ParsedPlot> parsedPlots;
-  final double cellSize;
-  final double gap;
-
-  PlotGridPainter({
-    required this.parsedPlots,
-    required this.cellSize,
-    required this.gap,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final textPainter = TextPainter(textDirection: TextDirection.ltr);
-
-    for (final pp in parsedPlots) {
-      final col = pp.col;
-      final row = pp.row;
-      if (col == 0 || row == 0) continue;
-
-      final x = 40.0 + (col - 1) * (cellSize + gap);
-      final y = 40.0 + (row - 1) * (cellSize + gap);
-
-      Color statusColor;
-      switch (pp.plot.status) {
-        case 'available':
-          statusColor = AppTheme.plotAvailable;
-          break;
-        case 'hold':
-          statusColor = AppTheme.plotHold;
-          break;
-        case 'booked':
-          statusColor = AppTheme.plotBooked;
-          break;
-        case 'sold':
-          statusColor = AppTheme.plotSold;
-          break;
-        default:
-          statusColor = Colors.grey.shade300;
-      }
-
-      // Draw cell
-      final paint = Paint()
-        ..color = statusColor
-        ..style = PaintingStyle.fill;
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(x, y, cellSize, cellSize),
-        const Radius.circular(6),
-      );
-      canvas.drawRRect(rect, paint);
-
-      // Draw border
-      final borderPaint = Paint()
-        ..color = statusColor.withValues(alpha: 0.6)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1;
-      canvas.drawRRect(rect, borderPaint);
-
-      // Draw plot number
-      final displayNumber = pp.plot.plotNumber.length > 5
-          ? pp.plot.plotNumber.substring(pp.plot.plotNumber.length - 3)
-          : pp.plot.plotNumber;
-      // Dark text on light fills (default grey / amber hold), white on dark.
-      final textColor = statusColor.computeLuminance() > 0.35
-          ? const Color(0xFF0B194C)
-          : Colors.white;
-      textPainter.text = TextSpan(
-        text: displayNumber,
-        style: TextStyle(
-          color: textColor,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-        ),
-      );
-      textPainter.layout();
-      textPainter.paint(
-        canvas,
-        Offset(
-          x + (cellSize - textPainter.width) / 2,
-          y + (cellSize - textPainter.height) / 2,
-        ),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant PlotGridPainter oldDelegate) =>
-      parsedPlots != oldDelegate.parsedPlots;
-}

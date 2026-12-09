@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
@@ -30,6 +33,7 @@ class CustomerPassbookPage extends ConsumerStatefulWidget {
 class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
   double _prepaySliderValue = 50000.0;
   bool _simulating = false;
+  bool _downloadingStatement = false;
   Map<String, dynamic>? _simulationResult;
 
   Future<void> _runSimulation(double balance, double emi, double rate) async {
@@ -390,21 +394,63 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  onPressed: () async {
-                    final pdfUrl =
-                        data['statement_pdf_url']?.toString() ??
-                        '/customer/passbook';
-                    final uri = Uri.parse(
-                      AppConstants.baseUrl.replaceAll('/api/v2/mobile/', '') +
-                          pdfUrl,
-                    );
-                    if (await canLaunchUrl(uri)) {
-                      await launchUrl(
-                        uri,
-                        mode: LaunchMode.externalApplication,
-                      );
-                    }
-                  },
+                  onPressed: _downloadingStatement
+                      ? null
+                      : () async {
+                          // Authenticated statement download (the old
+                          // unauthenticated browser launch always bounced
+                          // to the web login). Booking id is carried in
+                          // the statement_pdf_url path segment.
+                          final pdfUrl =
+                              data['statement_pdf_url']?.toString() ?? '';
+                          final segs = pdfUrl.split('/');
+                          final bookingId = segs.length >= 2
+                              ? int.tryParse(segs[segs.length - 2])
+                              : null;
+                          if (bookingId == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'Statement is not available for this booking yet.'),
+                              ),
+                            );
+                            return;
+                          }
+                          setState(() => _downloadingStatement = true);
+                          final messenger = ScaffoldMessenger.of(context);
+                          try {
+                            final result = await ApiService()
+                                .downloadPassbookStatement(bookingId);
+                            final bytes = result['bytes'];
+                            if (bytes is! List<int>) {
+                              throw Exception('Invalid statement file');
+                            }
+                            final dir = await getTemporaryDirectory();
+                            final file = File(
+                                '${dir.path}/Passbook_Statement_$bookingId.pdf');
+                            await file.writeAsBytes(bytes);
+                            if (!mounted) return;
+                            await SharePlus.instance.share(
+                              ShareParams(
+                                files: [XFile(file.path)],
+                                subject: 'Passbook Statement',
+                                text: 'My APS Dream Home passbook statement',
+                              ),
+                            );
+                          } catch (_) {
+                            if (!mounted) return;
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'Statement download failed. Please try again.'),
+                              ),
+                            );
+                          } finally {
+                            if (mounted) {
+                              setState(() => _downloadingStatement = false);
+                            }
+                          }
+                        },
                   child: const Text(
                     'Download',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),

@@ -116,6 +116,70 @@ class MobileCustomerListsApiController extends BaseController
     }
 
     /** GET /user/saved-searches — my saved searches (newest first). */
+    /** POST /user/saved-searches — create one of my saved searches. */
+    public function savedSearchCreate()
+    {
+        try {
+            $uid = $this->authUserId();
+            $tid = max(1, $this->tenantId());
+            $payload = $this->body();
+
+            $name = trim((string)($payload['name'] ?? ''));
+            if ($name === '') {
+                $this->jsonError('Search name is required', 400);
+            }
+            if (mb_strlen($name) > 200) {
+                $name = mb_substr($name, 0, 200);
+            }
+
+            $entityType = (string)($payload['entity_type'] ?? 'user_properties');
+            $allowedEntities = ['user_properties', 'properties', 'plots', 'colonies'];
+            if (!in_array($entityType, $allowedEntities, true)) {
+                $this->jsonError('Invalid search type', 400);
+            }
+
+            $filters = $payload['filters'] ?? [];
+            if (is_string($filters) && $filters !== '') {
+                $decoded = json_decode($filters, true);
+                $filters = is_array($decoded) ? $decoded : [];
+            }
+            if (!is_array($filters)) {
+                $filters = [];
+            }
+            $filtersJson = json_encode($filters) ?: '{}';
+
+            $roleStmt = $this->db->prepare("SELECT role FROM users WHERE id = ? LIMIT 1");
+            $roleStmt->execute([$uid]);
+            $role = (string)($roleStmt->fetchColumn() ?: 'customer');
+
+            $ins = $this->db->prepare(
+                "INSERT INTO saved_searches
+                   (tenant_id, user_id, user_role, name, description, entity_type, filters, email_alerts, is_favorite)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            );
+            $ins->execute([
+                $tid,
+                $uid,
+                $role,
+                $name,
+                isset($payload['description']) ? (string)$payload['description'] : null,
+                $entityType,
+                $filtersJson,
+                !empty($payload['email_alerts']) ? 1 : 0,
+                !empty($payload['is_favorite']) ? 1 : 0,
+            ]);
+            $id = (int)$this->db->lastInsertId();
+
+            $get = $this->db->prepare("SELECT * FROM saved_searches WHERE id = ? AND user_id = ? LIMIT 1");
+            $get->execute([$id, $uid]);
+            $row = $get->fetch(\PDO::FETCH_ASSOC) ?: ['id' => $id];
+            $this->jsonSuccess($row, 'Saved search created');
+        } catch (\Throwable $e) {
+            error_log('MobileCustomerListsApiController::savedSearchCreate: ' . $e->getMessage());
+            $this->jsonError('Failed to create saved search', 500);
+        }
+    }
+
     public function savedSearchesList()
     {
         try {

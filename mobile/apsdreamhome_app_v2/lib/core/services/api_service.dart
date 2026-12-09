@@ -806,6 +806,16 @@ class ApiService {
     return {'success': true, 'bytes': response.data, 'filename': 'DemandLetter_$id.pdf'};
   }
 
+  /// Authenticated passbook statement PDF bytes (mirror of the web
+  /// CustomerPassbookController::statementPdf with token identity).
+  Future<Map<String, dynamic>> downloadPassbookStatement(int bookingId) async {
+    final response = await _dio.get(
+      'passbook/$bookingId/statement-pdf',
+      options: Options(responseType: ResponseType.bytes, headers: {'Accept': 'application/pdf'}),
+    );
+    return {'success': true, 'bytes': response.data, 'filename': 'Passbook_Statement_$bookingId.pdf'};
+  }
+
   Future<Map<String, dynamic>> getLeaveBalances({int? year}) async {
     return await request(
       method: 'GET',

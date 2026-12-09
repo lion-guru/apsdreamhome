@@ -449,8 +449,12 @@ class _UserAgreementsPageState extends ConsumerState<UserAgreementsPage> {
   }
 
   void _signAgreement(BuildContext context, Map<String, dynamic> agreement) {
+    // Signing lives on the agreement detail page now (server-side
+    // sign endpoint with ownership checks). Previously this pushed
+    // the *agreement* id into the doc-esign flow — a different table,
+    // so it opened the wrong document or 404'd.
     final agreementId = agreement['id']?.toString() ?? '';
-    context.push('/document-esign/$agreementId');
+    context.push('/user/agreements/$agreementId');
   }
 
   void _downloadAgreement(BuildContext context, Map<String, dynamic> agreement) {

@@ -185,11 +185,16 @@ class MobileBookingApiController extends BaseController
         try {
             $userId = (int)($GLOBALS['api_user_id'] ?? 0);
             if (!$userId) {
-                http_response_code(400);
-                echo json_encode(['success' => false, 'error' => 'User ID is required']);
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
                 return;
             }
-            $visits = $this->getUserSiteVisits($userId);
+            $status = (string)($_GET['status'] ?? '');
+            $allowed = ['scheduled', 'confirmed', 'completed', 'cancelled', 'rescheduled', 'no_show'];
+            if ($status !== '' && !in_array($status, $allowed, true)) {
+                $status = '';
+            }
+            $visits = $this->getUserSiteVisits($userId, $status !== '' ? $status : null);
             echo json_encode(['success' => true, 'data' => $visits]);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'My Site Visits API error');
@@ -222,38 +227,165 @@ class MobileBookingApiController extends BaseController
         }
     }
 
-private function getUserSiteVisits($userId)
+private function getUserSiteVisits($userId, ?string $status = null)
     {
         try {
             $tid = (int)$this->tenantId();
             $tidSql = $tid > 1 ? ' AND sv.tenant_id = ?' : '';
+
+            // Township bookings are guest-capable: visits may carry
+            // user_id NULL and link to the customer only by phone.
+            // Match either identity so "My visits" is not empty for
+            // logged-in customers who booked with their phone number.
+            $phone10 = '';
+            $uStmt = $this->db->prepare("SELECT phone FROM users WHERE id = ? LIMIT 1");
+            $uStmt->execute([$userId]);
+            $uRow = $uStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $digits = preg_replace('/\D+/', '', (string)($uRow['phone'] ?? ''));
+            if (is_string($digits) && strlen($digits) >= 10) {
+                $phone10 = substr($digits, -10);
+            }
+
+            $where = '(sv.user_id = ?';
             $params = [$userId];
-            if ($tid > 1) $params[] = $tid;
+            if ($phone10 !== '') {
+                $where .= " OR RIGHT(REPLACE(REPLACE(REPLACE(REPLACE(sv.visitor_phone, ' ', ''), '-', ''), '+', ''), '(', ''), 10) = ?";
+                $params[] = $phone10;
+            }
+            $where .= ')';
+            if ($status !== null && $status !== '') {
+                $where .= ' AND sv.status = ?';
+                $params[] = $status;
+            }
+            if ($tid > 1) {
+                $params[] = $tid;
+            }
+
             $stmt = $this->db->prepare("
                 SELECT sv.id, sv.visit_date, sv.visit_time, sv.status, sv.notes,
+                       sv.visitor_name, sv.pickup_location, sv.assigned_to,
+                       c.name AS colony_name, pl.plot_number,
+                       au.name AS agent_name,
                        p.title as property_title, p.city as location
                 FROM site_visits sv
+                LEFT JOIN colonies c ON c.id = sv.colony_id
+                LEFT JOIN plots pl ON pl.id = sv.plot_id
+                LEFT JOIN users au ON au.id = sv.assigned_to
                 LEFT JOIN properties p ON sv.property_id = p.id
-                WHERE sv.user_id = ?{$tidSql}
-                ORDER BY sv.visit_date DESC
-                LIMIT 20
+                WHERE {$where}{$tidSql}
+                ORDER BY sv.visit_date DESC, sv.visit_time DESC
+                LIMIT 50
             ");
             $stmt->execute($params);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $today = date('Y-m-d');
+            foreach ($rows as &$row) {
+                $row['id'] = (int)$row['id'];
+                $row['assigned_to'] = $row['assigned_to'] !== null ? (int)$row['assigned_to'] : null;
+                if (empty($row['colony_name']) && !empty($row['property_title'])) {
+                    $row['colony_name'] = $row['property_title'];
+                }
+                if (empty($row['colony_name']) && !empty($row['location'])) {
+                    $row['colony_name'] = $row['location'];
+                }
+                $row['display_date'] = !empty($row['visit_date'])
+                    ? date('D, d M Y', strtotime((string)$row['visit_date']))
+                    : '';
+                $row['is_upcoming'] = ((string)($row['visit_date'] ?? '') >= $today)
+                    && in_array((string)($row['status'] ?? ''), ['scheduled', 'confirmed', 'rescheduled'], true);
+                if (empty($row['agent_name'])) {
+                    $row['agent_name'] = null;
+                }
+            }
+            unset($row);
+            return $rows;
         } catch (\Throwable $e) {
             error_log("[MobileBookingApiController] getUserSiteVisits error: " . $e->getMessage());
             return [];
         }
     }
 
-    private function cancelVisitSession($visitId)
+    /**
+     * Cancel one visit for the authenticated caller. Allowed for the
+     * booker (user_id or visitor_phone match) or the assigned
+     * executive. Only upcoming statuses may cancel; completed /
+     * already-cancelled visits return an honest 400. Notifies the
+     * other party. Never trusts a bare visit id from the client.
+     */
+    private function cancelVisitForUser(int $visitId, int $userId, string $reason): array
     {
         $tid = (int)$this->tenantId();
         $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
         $params = [$visitId];
         if ($tid > 1) $params[] = $tid;
-        $stmt = $this->db->prepare("UPDATE site_visits SET status = 'cancelled' WHERE id = ?{$tidSql}");
+        $stmt = $this->db->prepare(
+            "SELECT id, tenant_id, user_id, assigned_to, visitor_name, visitor_phone, visit_date, status
+             FROM site_visits WHERE id = ?{$tidSql} LIMIT 1"
+        );
         $stmt->execute($params);
+        $visit = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$visit) {
+            return ['ok' => false, 'code' => 404, 'error' => 'Visit not found'];
+        }
+
+        $phone10 = '';
+        $uStmt = $this->db->prepare("SELECT phone FROM users WHERE id = ? LIMIT 1");
+        $uStmt->execute([$userId]);
+        $uRow = $uStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        $digits = preg_replace('/\D+/', '', (string)($uRow['phone'] ?? ''));
+        if (is_string($digits) && strlen($digits) >= 10) {
+            $phone10 = substr($digits, -10);
+        }
+        $visitDigits = preg_replace('/\D+/', '', (string)($visit['visitor_phone'] ?? ''));
+        $visitPhone10 = (is_string($visitDigits) && strlen($visitDigits) >= 10) ? substr($visitDigits, -10) : '';
+
+        $isBooker = ((int)($visit['user_id'] ?? 0) === $userId)
+            || ($phone10 !== '' && $visitPhone10 !== '' && $phone10 === $visitPhone10);
+        $isAssignee = ((int)($visit['assigned_to'] ?? 0) === $userId);
+        if (!$isBooker && !$isAssignee) {
+            return ['ok' => false, 'code' => 404, 'error' => 'Visit not found'];
+        }
+
+        $current = (string)($visit['status'] ?? '');
+        if (!in_array($current, ['scheduled', 'confirmed', 'rescheduled'], true)) {
+            return ['ok' => false, 'code' => 400, 'error' => 'This visit (' . $current . ') can no longer be cancelled'];
+        }
+
+        $note = $reason !== '' ? ('Cancelled via app: ' . $reason) : 'Cancelled via app';
+        $upd = $this->db->prepare(
+            "UPDATE site_visits SET status = 'cancelled', notes = CONCAT_WS('\n', notes, ?) WHERE id = ?"
+        );
+        $upd->execute([$note, $visitId]);
+
+        $visitTid = (int)($visit['tenant_id'] ?? ($tid > 1 ? $tid : 1));
+        $notify = function (?int $targetUserId, string $title, string $message) use ($visitTid, $visitId, $userId): void {
+            if (!$targetUserId || $targetUserId === $userId) {
+                return;
+            }
+            try {
+                $nStmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, sender_id, recipient_type, priority, related_id, related_type, action_url, created_at)
+                     VALUES (?, ?, 'site_visit_cancelled', ?, ?, ?, 'user', 'normal', ?, 'site_visit', '/my-visits', NOW())"
+                );
+                $nStmt->execute([$visitTid, $targetUserId, $title, $message, $userId, $visitId]);
+            } catch (\Throwable $e) {
+                error_log('[MobileBookingApiController] cancel notify failed: ' . $e->getMessage());
+            }
+        };
+        $when = !empty($visit['visit_date']) ? (string)$visit['visit_date'] : 'upcoming';
+        $notify(
+            !empty($visit['assigned_to']) ? (int)$visit['assigned_to'] : null,
+            'Site visit cancelled',
+            'The site visit on ' . $when . ' (' . ((string)($visit['visitor_name'] ?? 'visitor')) . ') was cancelled.'
+        );
+        $notify(
+            !empty($visit['user_id']) ? (int)$visit['user_id'] : null,
+            'Site visit cancelled',
+            'Your site visit on ' . $when . ' was cancelled. Book a new visit anytime.'
+        );
+
+        return ['ok' => true, 'visit_id' => $visitId, 'status' => 'cancelled'];
     }
 
     private function rescheduleVisitSession($visitId, $newDate, $newSlot)
@@ -276,14 +408,37 @@ private function getUserSiteVisits($userId)
     {
         $this->setCorsHeaders();
         try {
-            $visitId = (int)($_GET['visit_id'] ?? 0);
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            // Mobile posts JSON {visit_id, reason}; keep $_POST/$_GET
+            // fallbacks for older clients. (Previously only $_GET was
+            // read, so every app cancel failed with "Visit ID required".)
+            $input = json_decode((string)file_get_contents('php://input'), true);
+            if (!is_array($input)) {
+                $input = [];
+            }
+            $visitId = (int)($input['visit_id'] ?? $_POST['visit_id'] ?? $_GET['visit_id'] ?? 0);
             if (!$visitId) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'error' => 'Visit ID is required']);
                 return;
             }
-            $this->cancelVisitSession($visitId);
-            echo json_encode(['success' => true, 'message' => 'Site visit cancelled']);
+            $reason = \App\Core\Security::sanitize((string)($input['reason'] ?? $_POST['reason'] ?? ''));
+            $result = $this->cancelVisitForUser($visitId, $userId, $reason);
+            if (!$result['ok']) {
+                http_response_code((int)$result['code']);
+                echo json_encode(['success' => false, 'error' => $result['error']]);
+                return;
+            }
+            echo json_encode([
+                'success' => true,
+                'message' => 'Site visit cancelled',
+                'data' => ['visit_id' => $result['visit_id'], 'status' => $result['status']],
+            ]);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Cancel Site Visit API error');
         }
@@ -293,6 +448,12 @@ private function getUserSiteVisits($userId)
     {
         $this->setCorsHeaders();
         try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
             $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
             $visitId = (int)($input['visit_id'] ?? 0);
             $newDate = $input['date'] ?? null;
@@ -300,6 +461,41 @@ private function getUserSiteVisits($userId)
             if (!$visitId || !$newDate || !$newSlot) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'error' => 'Visit ID, date and slot are required']);
+                return;
+            }
+            // Ownership: only the booker (user_id/phone) or the assigned
+            // executive may reschedule; only upcoming visits.
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $vParams = [$visitId];
+            if ($tid > 1) $vParams[] = $tid;
+            $vStmt = $this->db->prepare("SELECT user_id, assigned_to, visitor_phone, status FROM site_visits WHERE id = ?{$tidSql} LIMIT 1");
+            $vStmt->execute($vParams);
+            $visit = $vStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$visit) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Visit not found']);
+                return;
+            }
+            $ownerIds = [(int)($visit['user_id'] ?? 0), (int)($visit['assigned_to'] ?? 0)];
+            $phoneOk = false;
+            if (!empty($visit['visitor_phone'])) {
+                $uStmt = $this->db->prepare("SELECT phone FROM users WHERE id = ? LIMIT 1");
+                $uStmt->execute([$userId]);
+                $uRow = $uStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+                $a = preg_replace('/\D+/', '', (string)($uRow['phone'] ?? ''));
+                $b = preg_replace('/\D+/', '', (string)$visit['visitor_phone']);
+                $phoneOk = is_string($a) && is_string($b) && strlen($a) >= 10 && strlen($b) >= 10
+                    && substr($a, -10) === substr($b, -10);
+            }
+            if (!in_array($userId, $ownerIds, true) && !$phoneOk) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Visit not found']);
+                return;
+            }
+            if (!in_array((string)($visit['status'] ?? ''), ['scheduled', 'confirmed', 'rescheduled'], true)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'This visit can no longer be rescheduled']);
                 return;
             }
             $newDate = \App\Core\Security::sanitize((string)$newDate);

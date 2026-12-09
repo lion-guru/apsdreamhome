@@ -63,29 +63,37 @@ class ColonyDetailPage extends ConsumerWidget {
                   background: Stack(
                     fit: StackFit.expand,
                     children: [
+                      // Hero backdrop: website-style navy gradient base
+                      // (shows through when the colony photo is missing
+                      // or fails to load, instead of a washed-out icon
+                      // on the scaffold background).
+                      Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF1A1A2E), Color(0xFF16213E), Color(0xFF0F3460)],
+                          ),
+                        ),
+                        child: colony.displayImages.isEmpty
+                            ? const Center(
+                                child: Icon(
+                                  Icons.landscape_outlined,
+                                  size: 56,
+                                  color: Colors.white54,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                       // Background Image (only the colony's own photo;
-                      // placeholder when none is recorded)
+                      // gradient above shows through on error/none)
                       if (colony.displayImages.isNotEmpty)
                         Image.network(
                           colony.displayImages.first,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return const Center(
-                              child: Icon(
-                                Icons.landscape_outlined,
-                                size: 56,
-                                color: Colors.white54,
-                              ),
-                            );
+                            return const SizedBox.shrink();
                           },
-                        )
-                      else
-                        const Center(
-                          child: Icon(
-                            Icons.landscape_outlined,
-                            size: 56,
-                            color: Colors.white54,
-                          ),
                         ),
 
                       // Gradient Overlay
@@ -103,7 +111,21 @@ class ColonyDetailPage extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  title: Text(colony.name),
+                  title: Text(
+                    colony.name,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black54,
+                          blurRadius: 6,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
 
