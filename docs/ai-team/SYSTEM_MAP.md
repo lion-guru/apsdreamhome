@@ -70,14 +70,14 @@
 - Mobile role-routing verdict 2026-12-09 (code read, task A62): `defaultRouteForRole` (`mobile/apsdreamhome_app_v2/lib/core/router/app_router.dart:2171`) routes isAdmin→`/admin`, isAgent→`/agent/dashboard`, isTelecaller→`/telecaller/dashboard`, isAssociate→`/associate/dashboard`, isEmployee→`/employee/dashboard`, isCustomer→`/customer-dashboard`, else `/home`. The staff getters in `mobile/apsdreamhome_app_v2/lib/data/models/user_model.dart` (`_powerRoles`:100, `isAgent`:111 incl. sales_team_lead, `isAssociate`:116 incl. franchise_owner, `isCustomer`:124 incl. builder/investor/farmer, `isEmployee`:134 with catch-all `_roleNorm.isNotEmpty`:159) mean every web staff role lands on a dashboard in app — staff→employee dashboard, franchise→associate dashboard, builder→customer-looking dashboard (`isCustomer` includes builder) — no `/home` fall-through for login roles. Mobile API login accepts all 68 tester accounts (token+role probed); a dedicated builder app screen remains an owner product decision (AGENTS.md item 18), no app code change queued.
 - test_login modes 8-25 re-probed 2026-12-09 (corrects the NEGCHECKS bullet above, which claimed modes at or above 8 silently become super_admin — that wording was already stale when A57 flagged it): fresh-jar GETs `/admin/login?test_login=8..13` land on the correct C-suite dashboards with correct identities (8 CEO→`/admin/ceo-dashboard`, 9 CFO→`/admin/cfo-dashboard`, 10 CTO→`/admin/dashboard/cto`, 11 COO→`/admin/dashboard/coo`, 12 CMO→`/admin/dashboard/cmo`, 13 CHRO→`/admin/dashboard/hr` by design, identity `Chro User` in body); modes 14-25 (staff/franchise seats, added 2026-12-09) all land `/admin/erp` with the correct seat identity in the header. No silent super_admin fallback observed for any mode 8-25 when the role row exists.
 
-### Gate snapshot 2026-12-06 (read-only, docs-only run)
-`php scripts/local_offload.php --master --phpstan` — digest `2026-12-06 20:11:18` (96.3 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
-- **LINT: PASS** — digest `PASS (12 files)`.
-- **AGENTS: PASS** — `AGENTS.md integrity OK: 56777 bytes, 12 session headings` (HEAD copy 56254 bytes / 12 headings).
+### Gate snapshot 2026-12-09 (read-only, docs-only run)
+`php scripts/local_offload.php --master --phpstan` — digest `2026-12-09 21:40:09` (78.4 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
+- **LINT: PASS** — digest `PASS (4 files)`.
+- **AGENTS: PASS** — `AGENTS.md integrity OK: 60497 bytes, 12 session headings` (HEAD copy 59965 bytes / 12 headings).
 - **PHPSTAN: PASS** — digest `PASS | 0 errors`.
 - **MASTER: PASS** — digest `Production Smoke Runner (24 Routes) PASS` + `ALL TEST SUITES PASSED (100% HEALTHY)`.
-- **SCHEMA: PASS** — digest `PASS` (no summary line printed); same-day QA schema pass: 1139 tables / 15071 columns, `TOTAL MISMATCHES: 0`.
-- **LOG:** 41 crash-class signatures (last 3000 lines) — top displayed `config_group` 1054 (single transient hit 18:19:48, triaged above; see Log triage bullet); 474 expected ADMIN-GATE blocks.
+- **SCHEMA: PASS** — digest `no summary line`.
+- **LOG:** 62 crash-class signatures (last 3000 lines) — top displayed `AuthSessionTrait farmer lookup error` (`1054 Unknown column 'user_id'`); 848 expected ADMIN-GATE blocks.
 - **CONFLICT: PASS** — `agents=6 commands=7 dup_agents=0 dup_commands=0 env_shadow=absent (good)`.
 
 ## 9. Documentation added 2026-12-01 (do not duplicate)
