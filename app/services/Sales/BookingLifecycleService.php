@@ -972,10 +972,11 @@ class BookingLifecycleService
 
     /**
      * Deed-mapped cancellation charge (Tripartite Master Deed Sec 2.9,
-     * owner legal docs received 2026-12-09). Pure calculation, no writes:
-     * charge = cancellation slab % of TOTAL CONSIDERATION (plot value),
-     * refund = paidSoFar - charge (floor 0). Slabs by booking age:
-     * <=1yr 25%, 1-3yr 10%, 3-5yr 5%, >5yr 0% (documents only).
+     * owner legal docs received 2026-12-09; slab ladder corrected by owner
+     * 2026-12-09). Pure calculation, no writes: charge = cancellation
+     * slab % of TOTAL CONSIDERATION (plot value), refund = paidSoFar -
+     * charge (floor 0). Slabs by booking age: <=1yr 25%, 1-2yr 20%,
+     * 2-3yr 15%, 3-5yr 10%, >5yr 5%.
      * The token itself is non-refundable, so when only the token was paid
      * the charge meets/exceeds paid and refund is 0 unless an explicit
      * ex-gratia override is passed (settlement deed case).
@@ -988,12 +989,14 @@ class BookingLifecycleService
         $days = $bookingTs ? (int)floor((time() - $bookingTs) / 86400) : 0;
         if ($days <= 365) {
             $pct = 25.0;
+        } elseif ($days <= 730) {
+            $pct = 20.0;
         } elseif ($days <= 1095) {
-            $pct = 10.0;
+            $pct = 15.0;
         } elseif ($days <= 1825) {
-            $pct = 5.0;
+            $pct = 10.0;
         } else {
-            $pct = 0.0;
+            $pct = 5.0;
         }
         $charge = round($plotValue * $pct / 100, 2);
         $refund = max(0.0, round($paidSoFar - $charge, 2));
@@ -1017,14 +1020,23 @@ class BookingLifecycleService
     /**
      * Staggered refund schedule (deed Sec 2.9/3.2: disbursed in installments
      * over a maximum 180-working-day cycle per company cash-flow).
-     * Pure split calculation, no writes: 6 monthly installments, remainder
-     * absorbed by the LAST installment so the total stays paisa-exact.
+     * Pure split calculation, no writes: installments = customer paid
+     * count mirror when known (owner rule 2026-12-09), else default 6;
+     * remainder absorbed by the LAST installment so totals stay paisa-exact.
      *
      * @return array<int,array{no:int,due_date:string,amount:float}>
      */
-    public function refundInstallmentPlan(float $refundAmount, string $startDate = 'today', int $count = 6): array
+    public function refundInstallmentPlan(float $refundAmount, string $startDate = 'today', int $count = 6, int $paidInstallmentCount = 0): array
     {
         $refundAmount = round(max(0.0, $refundAmount), 2);
+        // Owner rule (2026-12-09): refund goes back in as many installments
+        // as the customer himself paid — company gets collection time and
+        // the customer is not angered by one long wait. Explicit $count
+        // only wins when caller passes it via plan override later; the
+        // paid-count mirror is the default.
+        if ($paidInstallmentCount > 0) {
+            $count = $paidInstallmentCount;
+        }
         $count = max(1, min(12, $count));
         if ($refundAmount <= 0) {
             return [];
@@ -1047,9 +1059,9 @@ class BookingLifecycleService
      * No-op when refund is 0 or rows already exist (safe to call twice).
      * Returns number of rows created.
      */
-    public function createRefundSchedule(int $refundId, int $bookingId, float $refundAmount): int
+    public function createRefundSchedule(int $refundId, int $bookingId, float $refundAmount, int $paidInstallmentCount = 0): int
     {
-        $plan = $this->refundInstallmentPlan($refundAmount);
+        $plan = $this->refundInstallmentPlan($refundAmount, 'today', 6, $paidInstallmentCount);
         if ($plan === []) {
             return 0;
         }
@@ -1233,7 +1245,9 @@ class BookingLifecycleService
             $refundId = (int)$this->db->lastInsertId();
 
             // Deed Sec 2.9: staggered disbursement over max 180 working days.
-            $this->createRefundSchedule($refundId, $bookingId, $refundAmt);
+            // Owner rule 2026-12-09: refund installments mirror the count the
+            // customer himself paid (company gets collection time).
+            $this->createRefundSchedule($refundId, $bookingId, $refundAmt, $this->paidInstallmentCount($bookingId));
 
             // Claw back all commissions associated with this booking
             $this->clawbackBookingCommissions($bookingId);
@@ -1780,6 +1794,45 @@ class BookingLifecycleService
             return (float)$stmt->fetchColumn();
         } catch (\Throwable $e) {
             return 0.0;
+        }
+    }
+
+    /**
+     * Customer-paid installment count for refund mirroring (owner rule
+     * 2026-12-09): refund goes back in as many installments as the
+     * customer himself paid, so company gets collection time and the
+     * customer is not kept waiting on one long cycle. Sources, in order:
+     * paid rows in booking_payment_schedules, then booking_emis, then
+     * cleared receipts. 0 = unknown (caller falls back to default 6).
+     */
+    private function paidInstallmentCount(int $bookingId): int
+    {
+        try {
+            $tidSql = $this->tid() ? ' AND tenant_id = ?' : '';
+            $tidParams = $this->tid() ? [$this->tid()] : [];
+            $stmt = $this->db->prepare(
+                "SELECT COUNT(*) FROM booking_payment_schedules WHERE booking_id = ? AND status = 'paid'{$tidSql}"
+            );
+            $stmt->execute(array_merge([$bookingId], $tidParams));
+            $n = (int)$stmt->fetchColumn();
+            if ($n > 0) {
+                return $n;
+            }
+            $stmt = $this->db->prepare(
+                "SELECT COUNT(*) FROM booking_emis WHERE booking_id = ? AND status = 'paid'{$tidSql}"
+            );
+            $stmt->execute(array_merge([$bookingId], $tidParams));
+            $n = (int)$stmt->fetchColumn();
+            if ($n > 0) {
+                return $n;
+            }
+            $stmt = $this->db->prepare(
+                "SELECT COUNT(*) FROM booking_payment_receipts WHERE booking_id = ? AND status = 'cleared'{$tidSql}"
+            );
+            $stmt->execute(array_merge([$bookingId], $tidParams));
+            return (int)$stmt->fetchColumn();
+        } catch (\Throwable $e) {
+            return 0;
         }
     }
 

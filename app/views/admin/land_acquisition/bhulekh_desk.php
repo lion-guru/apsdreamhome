@@ -34,7 +34,10 @@ $ownersOf = static function ($json): array {
             <h3 class="fw-bold mb-1"><i class="fas fa-landmark text-success me-2"></i>Bhulekh Fetch Desk</h3>
             <p class="text-muted small mb-0">Gata number daalo &rarr; fetch job queue hogi &rarr; worker chalane par Bhulekh se khatauni aayegi &rarr; kisan/khata/rakba yahan save hoga &rarr; jitna hissa kharida, utna hi parcel me jud ega.</p>
         </div>
-        <a href="<?= htmlspecialchars(BASE_URL) ?>/admin/land-plot-link?colony_id=<?= $colony_id ?>" class="btn btn-outline-secondary btn-sm"><i class="fas fa-link me-1"></i>Plot–Gata–Kisan Desk</a>
+        <div class="d-flex gap-2">
+            <a href="<?= htmlspecialchars(BASE_URL) ?>/admin/land-intake?colony_id=<?= $colony_id ?>" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-contract me-1"></i>Land Document Intake</a>
+            <a href="<?= htmlspecialchars(BASE_URL) ?>/admin/land-plot-link?colony_id=<?= $colony_id ?>" class="btn btn-outline-secondary btn-sm"><i class="fas fa-link me-1"></i>Plot–Gata–Kisan Desk</a>
+        </div>
     </div>
 
     <?php if (!empty($flashSuccess)): ?>

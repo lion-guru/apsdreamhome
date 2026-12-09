@@ -166,6 +166,37 @@ class BookingComplianceService
 
     /** Default balance-installment count (monthly, 0% interest). Deed Sec 2.2/4 = 36 months. */
     public const DEFAULT_BALANCE_INSTALLMENTS = 36;
+
+    /** Penal interest after 3 consecutive missed months (deed Sec 2.2). */
+    public const PENAL_INTEREST_ANNUAL_PCT = 18.0;
+    /** Monthly administrative delay fee while penal (deed Sec 2.2). */
+    public const LATE_FEE_MONTHLY = 500.0;
+
+    /**
+     * EMI interest-free eligibility (deed Sec 2.1/2.2, owner-confirmed
+     * 2026-12-09): 0% interest only when (a) the mandatory 25% was paid
+     * within 15 days of booking AND (b) every installment is on time.
+     * 3 consecutive missed months ends the 0% offer permanently; penal
+     * interest 18% p.a. + Rs500/month applies from then on. Pure check.
+     *
+     * @param array{booking_date?:string,total_plot_value?:float} $booking
+     * @param float $paidWithin15Days amount actually paid within 15 days
+     * @param int $consecutiveMissedMonths
+     */
+    public function emiInterestFreeEligible(array $booking, float $paidWithin15Days, int $consecutiveMissedMonths): array
+    {
+        $dealPrice = (float)($booking['total_plot_value'] ?? 0);
+        $required25 = $dealPrice > 0 ? round($dealPrice * 0.25, 2) : 0.0;
+        $paid25Ok = $dealPrice > 0 && $paidWithin15Days >= $required25;
+        $penalActive = $consecutiveMissedMonths >= 3;
+        return [
+            'eligible' => $paid25Ok && !$penalActive,
+            'paid_25_in_15_days' => $paid25Ok,
+            'required_25' => $required25,
+            'penal_interest_active' => $penalActive,
+            'penal_rate_pct' => $penalActive ? self::PENAL_INTEREST_ANNUAL_PCT : 0.0,
+        ];
+    }
     /** Allowed balance frequencies. */
     public const BALANCE_FREQUENCIES = ['monthly', 'quarterly'];
 
@@ -208,6 +239,16 @@ class BookingComplianceService
                     'frequency' => $frequency, 'first_due' => null, 'last_due' => null];
         }
 
+        // Interest-free eligibility note (deed Sec 2.1/2.2): the 0% offer
+        // needs the mandatory 25% within 15 days. When the token alone does
+        // not cover 25% of the deal, flag penal interest on the schedule
+        // notes so the customer/desk sees it up front — never silent.
+        $required25 = round($dealPrice * 0.25, 2);
+        $interestNote = $tokenAmount >= $required25
+            ? '0% interest (25% paid within 15 days per deed Sec 2.1)'
+            : 'PENAL interest ' . self::PENAL_INTEREST_ANNUAL_PCT . '% p.a. + Rs' . (int)self::LATE_FEE_MONTHLY
+                . '/mo late fee applies unless 25% (Rs.' . number_format($required25, 2) . ') is paid within 15 days (deed Sec 2.1/2.2)';
+
         // Defensive: never double-generate a schedule for one booking.
         $existingStmt = $this->db->prepare(
             "SELECT COUNT(*) FROM booking_emis WHERE booking_id = ? AND installment_no >= 2"
@@ -230,7 +271,7 @@ class BookingComplianceService
         $last = round($balance - ($base * ($n - 1)), 2);
 
         $stmt = $this->db->prepare(
-            "INSERT INTO booking_emis (booking_id, installment_no, due_date, amount, status, tenant_id, created_at) VALUES (?, ?, ?, ?, 'pending', ?, ?)"
+            "INSERT INTO booking_emis (booking_id, installment_no, due_date, amount, status, tenant_id, notes, created_at) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?)"
         );
         $now = date('Y-m-d H:i:s');
         $tid = $this->tenantId();
@@ -238,13 +279,15 @@ class BookingComplianceService
         for ($i = 1; $i <= $n; $i++) {
             $due = date('Y-m-d', strtotime($anchor . ' + ' . ($i * $stepMonths) . ' months'));
             $amt = ($i === $n) ? $last : $base;
-            $stmt->execute([$bookingId, $i + 1, $due, $amt, $tid, $now]);
+            $stmt->execute([$bookingId, $i + 1, $due, $amt, $tid, $interestNote, $now]);
             if ($i === 1) $firstDue = $due;
             $lastDue = $due;
         }
 
         return ['generated' => $n, 'balance' => $balance, 'per_emi' => $base,
-                'frequency' => $frequency, 'first_due' => $firstDue, 'last_due' => $lastDue];
+                'frequency' => $frequency, 'first_due' => $firstDue, 'last_due' => $lastDue,
+                'interest_note' => $interestNote,
+                'required_25_in_15_days' => $required25];
     }
 
     public function __construct()
