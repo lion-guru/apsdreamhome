@@ -1607,7 +1607,7 @@ class LeadService
             $db->query(
                 "INSERT INTO leads (lead_number, name, email, phone, source, status, priority, property_interest,
                     location_preference, colony_id, notes, budget, budget_range, assigned_to, created_by, created_at, updated_at" . ($tid > 1 ? ", tenant_id" : "") . ")
-                 VALUES (?, ?, ?, ?, ?, 'new', 'medium', ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()" . ($tid > 1 ? ", ?" : "") . ")",
+                 VALUES (?, ?, ?, ?, ?, 'new', 'medium', ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()" . ($tid > 1 ? ", ?" : "") . ")",
                 $tid > 1
                     ? [
                         $leadNumber, $name, $email ?: null, $phone, $source,
