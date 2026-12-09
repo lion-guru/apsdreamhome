@@ -197,7 +197,7 @@ $active_page = 'bookings';
         </div>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col" width="30"><input type="checkbox" id="selectAll" class="form-check-input" aria-label="Select all rows"></th>
@@ -229,18 +229,20 @@ $active_page = 'bookings';
                         <?php foreach ($bookings as $booking): ?>
                             <tr data-booking-id="<?= $booking['id'] ?>">
                                 <td><input type="checkbox" class="form-check-input booking-checkbox" value="<?= $booking['id'] ?>" aria-label="Select booking <?= $booking['id'] ?>"></td>
-                                <td>
-                                <td>
+                                <td data-label="Booking #">
+                                    <strong><?= htmlspecialchars($booking['booking_number'] ?? ('#' . $booking['id'])) ?></strong>
+                                </td>
+                                <td data-label="<?= __('admin_property') ?>">
                                     <strong><?= htmlspecialchars($booking['plot_number'] ?? 'N/A') ?></strong>
                                     <br>
                                     <small class="text-muted"><?= htmlspecialchars($booking['colony_name'] ?? '') ?></small>
                                 </td>
-                                <td>
+                                <td data-label="<?= __('admin_customer') ?>">
                                     <?= htmlspecialchars($booking['customer_name'] ?? 'N/A') ?>
                                     <br>
                                     <small class="text-muted"><?= htmlspecialchars($booking['customer_email'] ?? '') ?></small>
                                 </td>
-                                <td>
+                                <td data-label="<?= __('admin_associate') ?>">
                                     <?php if (!empty($booking['associate_name'])): ?>
                                         <?= htmlspecialchars($booking['associate_name'] ?? '') ?>
                                         <br>
@@ -249,10 +251,10 @@ $active_page = 'bookings';
                                         <span class="text-muted"><?= __('admin_direct_booking') ?></span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="<?= __('admin_amount') ?>">
                                     <strong>₹<?= number_format(floatval($booking['total_amount'] ?? 0), 2) ?></strong>
                                 </td>
-                                <td>
+                                <td data-label="<?= __('admin_status') ?>">
                                     <?php
                                     $statusColors = [
                                         'pending' => 'warning',
@@ -266,12 +268,12 @@ $active_page = 'bookings';
                                         <?= ucfirst(htmlspecialchars($booking['status'] ?? '')) ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="<?= __('admin_date') ?>">
                                     <?= date('d M Y', strtotime($booking['created_at'])) ?>
                                     <br>
                                     <small class="text-muted"><?= date('h:i A', strtotime($booking['created_at'])) ?></small>
                                 </td>
-                                <td>
+                                <td data-label="<?= __('admin_actions') ?>">
                                     <div class="btn-group btn-group-sm" role="group">
                                         <a href="<?php echo BASE_URL; ?>/admin/bookings/<?= $booking['id'] ?>" class="btn btn-outline-primary" title="View">
                                             <i class="fas fa-eye"></i>

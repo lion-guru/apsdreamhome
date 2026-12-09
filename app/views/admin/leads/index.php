@@ -166,7 +166,7 @@ $base = BASE_URL ?? '';
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col" width="30"><input type="checkbox" id="selectAll" class="form-check-input" aria-label="Select all leads"></th>
@@ -184,7 +184,7 @@ $base = BASE_URL ?? '';
                             <?php foreach ($leads as $lead): ?>
                             <tr data-lead-id="<?= $lead['id'] ?>">
                                 <td><input type="checkbox" class="form-check-input lead-checkbox" value="<?= $lead['id'] ?>" aria-label="Select lead <?= htmlspecialchars($lead['name'] ?? ('#' . $lead['id'])) ?>"></td>
-                                <td>
+                                <td data-label="Lead">
                                     <a href="<?= $base ?>/admin/leads/<?= $lead['id'] ?>" class="text-decoration-none fw-semibold">
                                         <?= htmlspecialchars($lead['name'] ?? 'N/A') ?>
                                     </a>
@@ -192,7 +192,7 @@ $base = BASE_URL ?? '';
                                         <br><small class="text-muted"><?= htmlspecialchars($lead['company'] ?? '') ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Contact">
                                     <?php if (!empty($lead['phone'])): ?>
                                         <i class="fas fa-phone fa-sm text-muted"></i> <?= htmlspecialchars($lead['phone'] ?? '') ?><br>
                                     <?php endif; ?>
@@ -200,8 +200,8 @@ $base = BASE_URL ?? '';
                                         <i class="fas fa-envelope fa-sm text-muted"></i> <?= htmlspecialchars($lead['email'] ?? '') ?>
                                     <?php endif; ?>
                                 </td>
-                                <td><span class="badge bg-light text-dark"><?= htmlspecialchars(ucfirst(str_replace('_', ' ', $lead['source'] ?? 'Direct'))) ?></span></td>
-                                <td>
+                                <td data-label="Source"><span class="badge bg-light text-dark"><?= htmlspecialchars(ucfirst(str_replace('_', ' ', $lead['source'] ?? 'Direct'))) ?></span></td>
+                                <td data-label="Status">
                                     <?php
                                     $statusColors = [
                                         'new' => 'primary', 'contacted' => 'info', 'qualified' => 'success',
@@ -213,14 +213,14 @@ $base = BASE_URL ?? '';
                                     ?>
                                     <span class="badge bg-<?= $color ?> status-badge" data-lead-id="<?= $lead['id'] ?>" data-status="<?= $st ?>" style="cursor:pointer" title="Click to change status"><?= ucfirst($st) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Score">
                                     <?php
                                     $score = (int)($lead['lead_score'] ?? 0);
                                     $scoreColor = $score >= 70 ? 'danger' : ($score >= 40 ? 'warning' : 'secondary');
                                     ?>
                                     <span class="badge bg-<?= $scoreColor ?>"><?= $score ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Assigned">
                                     <?php if (!empty($lead['assigned_to_name'] ?? $lead['assigned_name'] ?? '')): ?>
                                         <span class="badge bg-info text-dark"><i class="fas fa-user-check fa-sm"></i> <?= htmlspecialchars($lead['assigned_to_name'] ?? $lead['assigned_name'] ?? '') ?></span>
                                     <?php else: ?>
@@ -228,8 +228,8 @@ $base = BASE_URL ?? '';
                                         <button class="btn btn-sm btn-outline-warning ms-1 btn-auto-assign-single" data-lead-id="<?= $lead['id'] ?>" title="Auto-assign this lead"><i class="fas fa-magic fa-sm"></i></button>
                                     <?php endif; ?>
                                 </td>
-                                <td><small class="text-muted"><?= date('d M Y', strtotime($lead['created_at'] ?? 'now')) ?></small></td>
-                                <td>
+                                <td data-label="Created"><small class="text-muted"><?= date('d M Y', strtotime($lead['created_at'] ?? 'now')) ?></small></td>
+                                <td data-label="Actions">
                                     <a href="<?= $base ?>/admin/leads/<?= $lead['id'] ?>" class="btn btn-sm btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <a href="<?= $base ?>/admin/leads/<?= $lead['id'] ?>/edit" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>
                                 </td>

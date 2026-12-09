@@ -103,6 +103,46 @@
 }
 
 /* ============================================
+   CARD-VIEW FOR OPTED-IN TABLES (.aps-mcards)
+   Mobile only (<=768px): each row becomes a stacked card,
+   cells show their data-label heading. Desktop table layout
+   is completely unchanged. Opt in per-page by adding the
+   class to the <table> and data-label attributes to its <td>s.
+   ============================================ */
+@media (max-width: 768px) {
+  .aps-mcards thead {
+    display: none;
+  }
+  .aps-mcards tbody tr {
+    display: block;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin: 0 10px 12px;
+    padding: 10px 12px;
+  }
+  .aps-mcards tbody td {
+    display: block;
+    border: 0;
+    padding: 4px 0;
+    white-space: normal !important;
+  }
+  .aps-mcards tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+  .aps-mcards tbody td .btn {
+    min-height: 44px;
+  }
+}
+
+/* ============================================
    BOOTSTRAP GRID MOBILE FIXES
    ============================================ */
 
