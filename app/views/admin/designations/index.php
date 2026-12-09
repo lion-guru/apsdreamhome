@@ -87,7 +87,7 @@
                     <h3 class="card-title">All Designations</h3>
                 </div>
                 <div class="card-body table-responsive p-0">
-                    <table class="table table-hover text-nowrap">
+                    <table class="table table-hover text-nowrap aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">Designation</th>
@@ -111,9 +111,9 @@
                             <?php else: ?>
                                 <?php foreach ($designations as $desig): ?>
                                     <tr>
-                                        <td><strong><?= htmlspecialchars($desig['name'] ?? '') ?></strong></td>
-                                        <td><span class="badge badge-info"><?= htmlspecialchars($desig['department_code'] ?? '') ?></span> <?= htmlspecialchars($desig['department_name'] ?? '') ?></td>
-                                        <td>
+                                        <td data-label="Designation"><strong><?= htmlspecialchars($desig['name'] ?? '') ?></strong></td>
+                                        <td data-label="Department"><span class="badge badge-info"><?= htmlspecialchars($desig['department_code'] ?? '') ?></span> <?= htmlspecialchars($desig['department_name'] ?? '') ?></td>
+                                        <td data-label="Level">
                                             <?php
                                             $levelLabels = [1 => 'Junior', 2 => 'Executive', 3 => 'Senior', 4 => 'Manager', 5 => 'Director'];
                                             $levelColors = [1 => 'secondary', 2 => 'info', 3 => 'primary', 4 => 'warning', 5 => 'danger'];
@@ -123,17 +123,17 @@
                                                 L<?= $lvl ?> · <?= $levelLabels[$lvl] ?? 'Unknown' ?>
                                             </span>
                                         </td>
-                                        <td>₹<?= number_format($desig['min_salary'] ?? 0) ?> — ₹<?= number_format($desig['max_salary'] ?? 0) ?></td>
-                                        <td><code><?= htmlspecialchars($desig['sub_role'] ?? '') ?></code></td>
-                                        <td><?= htmlspecialchars($desig['dashboard_view'] ?? '—') ?></td>
-                                        <td>
+                                        <td data-label="Salary Band">₹<?= number_format($desig['min_salary'] ?? 0) ?> — ₹<?= number_format($desig['max_salary'] ?? 0) ?></td>
+                                        <td data-label="Sub-Role"><code><?= htmlspecialchars($desig['sub_role'] ?? '') ?></code></td>
+                                        <td data-label="Dashboard"><?= htmlspecialchars($desig['dashboard_view'] ?? '—') ?></td>
+                                        <td data-label="Status">
                                             <?php if (($desig['status'] ?? '') === 'active'): ?>
                                                 <span class="badge badge-success">Active</span>
                                             <?php else: ?>
                                                 <span class="badge badge-secondary">Inactive</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <span class="btn btn-sm btn-outline-primary disabled" title="Designation editing is not available yet">
                                                 <i class="fas fa-edit"></i>
                                             </span>

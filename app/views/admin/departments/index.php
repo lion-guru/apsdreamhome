@@ -89,7 +89,7 @@
                     <h3 class="card-title">All Departments</h3>
                 </div>
                 <div class="card-body table-responsive p-0">
-                    <table class="table table-hover text-nowrap">
+                    <table class="table table-hover text-nowrap aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">Code</th>
@@ -114,21 +114,21 @@
                             <?php else: ?>
                                 <?php foreach ($departments as $dept): ?>
                                     <tr>
-                                        <td><span class="badge badge-primary"><?= htmlspecialchars($dept['code'] ?? '') ?></span></td>
-                                        <td><strong><?= htmlspecialchars($dept['name'] ?? '') ?></strong></td>
-                                        <td><?= htmlspecialchars(mb_strimwidth($dept['description'] ?? '', 0, 60, '...')) ?></td>
-                                        <td><?= htmlspecialchars($dept['head_name'] ?? '—') ?></td>
-                                        <td>₹<?= number_format($dept['dept_budget'] ?? 0) ?></td>
-                                        <td><span class="badge badge-info"><?= $dept['designation_count'] ?? 0 ?></span></td>
-                                        <td><span class="badge badge-success"><?= $dept['employee_count'] ?? 0 ?></span></td>
-                                        <td>
+                                        <td data-label="Code"><span class="badge badge-primary"><?= htmlspecialchars($dept['code'] ?? '') ?></span></td>
+                                        <td data-label="Name"><strong><?= htmlspecialchars($dept['name'] ?? '') ?></strong></td>
+                                        <td data-label="Description"><?= htmlspecialchars(mb_strimwidth($dept['description'] ?? '', 0, 60, '...')) ?></td>
+                                        <td data-label="Head"><?= htmlspecialchars($dept['head_name'] ?? '—') ?></td>
+                                        <td data-label="Budget">₹<?= number_format($dept['dept_budget'] ?? 0) ?></td>
+                                        <td data-label="Designations"><span class="badge badge-info"><?= $dept['designation_count'] ?? 0 ?></span></td>
+                                        <td data-label="Employees"><span class="badge badge-success"><?= $dept['employee_count'] ?? 0 ?></span></td>
+                                        <td data-label="Status">
                                             <?php if (($dept['status'] ?? '') === 'active'): ?>
                                                 <span class="badge badge-success">Active</span>
                                             <?php else: ?>
                                                 <span class="badge badge-secondary">Inactive</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <span class="btn btn-sm btn-outline-primary disabled" title="Department editing is not available yet">
                                                 <i class="fas fa-edit"></i>
                                             </span>

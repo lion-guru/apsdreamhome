@@ -94,7 +94,7 @@ foreach ($blogList as $b) {
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="blogsTable">
+            <table class="table table-hover align-middle mb-0 aps-mcards" id="blogsTable">
                 <thead style="background:#f8fafc;">
                     <tr>
                         <th scope="col" class="px-4">Title</th>
@@ -108,20 +108,20 @@ foreach ($blogList as $b) {
                 <tbody>
                     <?php foreach ($blogList as $blog): ?>
                     <tr class="blog-row" data-status="<?= htmlspecialchars($blog['status'] ?? 'draft') ?>">
-                        <td class="px-4">
+                        <td class="px-4" data-label="Title">
                             <div class="fw-semibold text-dark"><?= htmlspecialchars($blog['title'] ?? '') ?></div>
                             <?php if (!empty($blog['meta_description'])): ?>
                                 <small class="text-muted"><?= htmlspecialchars(substr($blog['meta_description'] ?? '', 0, 80)) ?>...</small>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="Category">
                             <?php if (!empty($blog['category'])): ?>
                                 <span class="badge bg-secondary bg-opacity-15 text-secondary"><?= htmlspecialchars(ucfirst($blog['category'])) ?></span>
                             <?php else: ?>
                                 <span class="text-muted small">—</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Status">
                             <?php if ($blog['status'] === 'published'): ?>
                                 <span class="badge bg-success">Published</span>
                             <?php elseif ($blog['status'] === 'draft'): ?>
@@ -130,9 +130,9 @@ foreach ($blogList as $b) {
                                 <span class="badge bg-secondary">Archived</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-center fw-semibold"><?= number_format($blog['views'] ?? 0) ?></td>
-                        <td class="small text-muted"><?= !empty($blog['created_at']) ? date('d M Y', strtotime($blog['created_at'])) : '—' ?></td>
-                        <td class="text-end pe-4">
+                        <td class="text-center fw-semibold" data-label="Views"><?= number_format($blog['views'] ?? 0) ?></td>
+                        <td class="small text-muted" data-label="Published Date"><?= !empty($blog['created_at']) ? date('d M Y', strtotime($blog['created_at'])) : '—' ?></td>
+                        <td class="text-end pe-4" data-label="Actions">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>/admin/blog/<?= e($blog['id']) ?>" class="btn btn-outline-primary" title="View">
                                     <i class="fas fa-eye"></i>
