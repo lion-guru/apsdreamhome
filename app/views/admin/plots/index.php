@@ -143,7 +143,7 @@ $totalValue = array_sum(array_column($plotList, 'total_price'));
             </div>
         <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead style="background:#f8fafc;">
                         <tr>
                             <th scope="col" class="px-4">Plot No.</th>
@@ -159,19 +159,19 @@ $totalValue = array_sum(array_column($plotList, 'total_price'));
                     <tbody>
                         <?php foreach ($plots as $plot): ?>
                         <tr data-plot-status="<?= htmlspecialchars(strtolower($plot['status'] ?? 'available')) ?>">
-                            <td class="px-4">
+                            <td class="px-4" data-label="Plot No.">
                                 <span class="fw-bold text-primary"><?= htmlspecialchars($plot['plot_number'] ?? $plot['id']) ?></span>
                             </td>
-                            <td>
+                            <td data-label="Colony">
                                 <div class="small fw-semibold"><?= htmlspecialchars($plot['colony_name'] ?? '—') ?></div>
                             </td>
-                            <td class="fw-semibold"><?= number_format($plot['area_sqft'] ?? 0) ?></td>
-                            <td class="fw-bold">₹<?= number_format($plot['total_price'] ?? $plot['price'] ?? 0) ?></td>
-                            <td class="small text-muted">
+                            <td class="fw-semibold" data-label="Size (sqft)"><?= number_format($plot['area_sqft'] ?? 0) ?></td>
+                            <td class="fw-bold" data-label="Price">₹<?= number_format($plot['total_price'] ?? $plot['price'] ?? 0) ?></td>
+                            <td class="small text-muted" data-label="Rate/sqft">
                                 <?php $sqft = (float)($plot['area_sqft'] ?? 0); $price = (float)($plot['total_price'] ?? $plot['price'] ?? 0); ?>
                                 <?= $sqft > 0 ? '₹' . number_format($price / $sqft, 0) : '—' ?>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <?php
                                 $st = strtolower($plot['status'] ?? 'available');
                                 $sc = ['available'=>'success','booked'=>'warning','sold'=>'danger','hold'=>'info','reserved'=>'info'];
@@ -179,8 +179,8 @@ $totalValue = array_sum(array_column($plotList, 'total_price'));
                                 ?>
                                 <span class="badge bg-<?= $stColor ?>"><?= ucfirst($plot['status'] ?? 'available') ?></span>
                             </td>
-                            <td class="small"><?= htmlspecialchars($plot['customer_name'] ?? '—') ?></td>
-                            <td class="text-end pe-4">
+                            <td class="small" data-label="Owner / Buyer"><?= htmlspecialchars($plot['customer_name'] ?? '—') ?></td>
+                            <td class="text-end pe-4" data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/plots/<?= $plot['id'] ?>" class="btn btn-outline-primary" title="View">
                                         <i class="fas fa-eye"></i>

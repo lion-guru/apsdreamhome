@@ -147,7 +147,7 @@ foreach ($colonies as $c) {
             </div>
         <?php else: ?>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="coloniesTable">
+            <table class="table table-hover align-middle mb-0 aps-mcards" id="coloniesTable">
                 <thead style="background:#f8fafc;">
                     <tr>
                         <th scope="col" class="px-4">Colony Name</th>
@@ -162,29 +162,29 @@ foreach ($colonies as $c) {
                 <tbody>
                     <?php foreach ($colonies as $c): ?>
                     <tr class="colony-row">
-                        <td class="px-4">
+                        <td class="px-4" data-label="Colony Name">
                             <div class="fw-semibold text-dark"><?= htmlspecialchars($c['name'] ?? '') ?></div>
                             <small class="text-muted font-monospace"><?= htmlspecialchars($c['slug'] ?? '') ?></small>
                         </td>
-                        <td>
+                        <td data-label="District / State">
                             <div class="small"><?= htmlspecialchars($c['district_name'] ?? '') ?></div>
                             <small class="text-muted"><?= htmlspecialchars($c['state_name'] ?? '') ?></small>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Plots">
                             <span class="badge bg-primary bg-opacity-15 text-primary fw-bold px-2"><?= (int)($c['total_plots'] ?? 0) ?></span>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Available">
                             <span class="badge bg-success bg-opacity-15 text-success fw-bold px-2"><?= (int)($c['available_plots'] ?? 0) ?></span>
                         </td>
-                        <td class="fw-semibold">₹<?= number_format($c['starting_price'] ?? 0) ?></td>
-                        <td class="text-center">
+                        <td class="fw-semibold" data-label="Starting Price">₹<?= number_format($c['starting_price'] ?? 0) ?></td>
+                        <td class="text-center" data-label="Status">
                             <?php if ($c['is_active'] ?? 0): ?>
                                 <span class="badge bg-success">Active</span>
                             <?php else: ?>
                                 <span class="badge bg-secondary">Inactive</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-end pe-4">
+                        <td class="text-end pe-4" data-label="Actions">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>/admin/colonies/<?= e($c['id']) ?>" class="btn btn-outline-primary" title="View 360°">
                                     <i class="fas fa-eye"></i>
