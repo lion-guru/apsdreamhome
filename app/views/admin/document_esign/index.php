@@ -13,7 +13,7 @@
 
             <div class="card-body">
                 <div class="overflow-x-auto">
-                    <table class="table table-zebra w-full">
+                    <table class="table table-zebra w-full aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
@@ -33,11 +33,11 @@
                             <?php $docStatus = $doc['status'] ?? 'pending'; ?>
                             <tr>
                                 <td>#<?= (int)$doc['id'] ?></td>
-                                <td>
+                                <td data-label="Document Type">
                                     <span class="badge badge-info"><?= htmlspecialchars($doc['document_type'] ?? '') ?></span>
                                 </td>
-                                <td class="font-medium"><?= htmlspecialchars($doc['title'] ?? '') ?></td>
-                                <td>
+                                <td data-label="Title" class="font-medium"><?= htmlspecialchars($doc['title'] ?? '') ?></td>
+                                <td data-label="Status">
                                     <?php if ($docStatus === 'pending'): ?>
                                     <span class="badge badge-warning">Pending</span>
                                     <?php elseif ($docStatus === 'signed'): ?>
@@ -46,9 +46,9 @@
                                     <span class="badge badge-error">Cancelled</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><?= htmlspecialchars($doc['created_by_name'] ?? 'N/A') ?></td>
-                                <td><?= htmlspecialchars($doc['created_at'] ?? '') ?></td>
-                                <td>
+                                <td data-label="Created By"><?= htmlspecialchars($doc['created_by_name'] ?? 'N/A') ?></td>
+                                <td data-label="Created At"><?= htmlspecialchars($doc['created_at'] ?? '') ?></td>
+                                <td data-label="Actions">
                                     <div class="flex gap-1">
                                         <a href="<?= BASE_URL ?>/admin/document-esign/<?= (int)$doc['id'] ?>" class="btn btn-sm btn-info" title="View" aria-label="View"><i class="fas fa-eye"></i></a>
                                         <?php if ($docStatus === 'pending'): ?>

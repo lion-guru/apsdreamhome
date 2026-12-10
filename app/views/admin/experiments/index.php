@@ -54,7 +54,7 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Name</th>
@@ -75,7 +75,7 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
                                     $statusBadge = ['draft' => 'secondary', 'running' => 'success', 'ended' => 'dark'][$status] ?? 'secondary';
                                 ?>
                                 <tr>
-                                    <td>
+                                    <td data-label="Name">
                                         <strong><?= htmlspecialchars($exp['name'] ?? '') ?></strong>
                                         <?php if (!empty($exp['description'])): ?>
                                             <div class="small text-muted text-truncate">
@@ -83,8 +83,8 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
                                             </div>
                                         <?php endif; ?>
                                     </td>
-                                    <td><span class="badge bg-<?= $statusBadge ?>"><?= ucfirst($status) ?></span></td>
-                                    <td>
+                                    <td data-label="Status"><span class="badge bg-<?= $statusBadge ?>"><?= ucfirst($status) ?></span></td>
+                                    <td data-label="Variants">
                                         <span class="badge bg-info text-dark"><?= (int)($exp['variant_count'] ?? 0) ?> variants</span>
                                         <?php if (!empty($exp['variants_decoded'])): ?>
                                             <div class="small text-muted">
@@ -92,18 +92,18 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
                                             </div>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?= (int)($exp['traffic_allocation'] ?? 100) ?>%</td>
-                                    <td class="text-end"><?= number_format((int)($exp['unique_users'] ?? 0)) ?></td>
-                                    <td class="text-end"><?= number_format((int)($exp['total_conversions'] ?? 0)) ?></td>
-                                    <td>
+                                    <td data-label="Traffic"><?= (int)($exp['traffic_allocation'] ?? 100) ?>%</td>
+                                    <td data-label="Users" class="text-end"><?= number_format((int)($exp['unique_users'] ?? 0)) ?></td>
+                                    <td data-label="Conversions" class="text-end"><?= number_format((int)($exp['total_conversions'] ?? 0)) ?></td>
+                                    <td data-label="Winner">
                                         <?php if (!empty($exp['winner'])): ?>
                                             <span class="badge bg-warning text-dark"><i class="fas fa-trophy me-1"></i><?= htmlspecialchars($exp['winner'] ?? '') ?></span>
                                         <?php else: ?>
                                             <span class="text-muted">—</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="small text-muted"><?= !empty($exp['started_at']) ? htmlspecialchars($exp['started_at'] ?? '') : '—' ?></td>
-                                    <td class="text-end">
+                                    <td data-label="Started" class="small text-muted"><?= !empty($exp['started_at']) ? htmlspecialchars($exp['started_at'] ?? '') : '—' ?></td>
+                                    <td data-label="Actions" class="text-end">
                                         <a href="<?= $baseUrl ?>/admin/experiments/<?= (int)$exp['id'] ?>/results" class="btn btn-sm btn-outline-success" title="View Results Dashboard">
                                             <i class="fas fa-chart-line"></i>
                                         </a>

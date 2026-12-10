@@ -56,7 +56,7 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
     </div></div>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Recorded</th><th scope="col">Colony</th><th scope="col">Plot</th><th scope="col">Stage</th><th scope="col">Progress</th><th scope="col">Quality</th><th scope="col">Photo</th><th scope="col">Status</th></tr></thead>
             <tbody>
             <?php if (empty($rows)): ?>
@@ -64,14 +64,14 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
             <?php endif; ?>
             <?php foreach ($rows as $r): ?>
                 <tr>
-                    <td><small><?= htmlspecialchars($r['created_at'] ?? '') ?></small></td>
-                    <td><?= htmlspecialchars($r['colony_name'] ?? '-') ?></td>
-                    <td><?= htmlspecialchars($r['plot_number'] ?? '-') ?></td>
-                    <td><?= htmlspecialchars(ucwords(str_replace('_', ' ', (string)($r['stage'] ?? '-')))) ?></td>
-                    <td><?= htmlspecialchars(number_format((float)($r['progress_pct'] ?? 0), 0)) ?>%</td>
-                    <td><?= (($r['quality_score'] ?? null) !== null && $r['quality_score'] !== '') ? (int)$r['quality_score'] . '/10' : '<span class="text-muted">—</span>' ?></td>
-                    <td><?= !empty($r['photo_path']) ? '<span class="badge bg-success">photo</span>' : '<span class="badge bg-secondary">none</span>' ?><?php if (!empty($r['latitude']) && !empty($r['longitude'])): ?><br><small class="text-muted"><?= htmlspecialchars((string)$r['latitude']) ?>, <?= htmlspecialchars((string)$r['longitude']) ?></small><?php endif; ?></td>
-                    <td><span class="badge bg-secondary"><?= htmlspecialchars(str_replace('_', ' ', (string)($r['status'] ?? '-'))) ?></span></td>
+                    <td data-label="Recorded"><small><?= htmlspecialchars($r['created_at'] ?? '') ?></small></td>
+                    <td data-label="Colony"><?= htmlspecialchars($r['colony_name'] ?? '-') ?></td>
+                    <td data-label="Plot"><?= htmlspecialchars($r['plot_number'] ?? '-') ?></td>
+                    <td data-label="Stage"><?= htmlspecialchars(ucwords(str_replace('_', ' ', (string)($r['stage'] ?? '-')))) ?></td>
+                    <td data-label="Progress"><?= htmlspecialchars(number_format((float)($r['progress_pct'] ?? 0), 0)) ?>%</td>
+                    <td data-label="Quality"><?= (($r['quality_score'] ?? null) !== null && $r['quality_score'] !== '') ? (int)$r['quality_score'] . '/10' : '<span class="text-muted">—</span>' ?></td>
+                    <td data-label="Photo"><?= !empty($r['photo_path']) ? '<span class="badge bg-success">photo</span>' : '<span class="badge bg-secondary">none</span>' ?><?php if (!empty($r['latitude']) && !empty($r['longitude'])): ?><br><small class="text-muted"><?= htmlspecialchars((string)$r['latitude']) ?>, <?= htmlspecialchars((string)$r['longitude']) ?></small><?php endif; ?></td>
+                    <td data-label="Status"><span class="badge bg-secondary"><?= htmlspecialchars(str_replace('_', ' ', (string)($r['status'] ?? '-'))) ?></span></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
