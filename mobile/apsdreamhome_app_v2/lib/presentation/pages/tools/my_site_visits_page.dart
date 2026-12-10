@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
@@ -451,10 +452,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                         ),
                         const SizedBox(height: 8),
                         TextButton.icon(
-                          onPressed: () => Navigator.pushReplacementNamed(
-                            context,
-                            '/book-site-visit',
-                          ),
+                          onPressed: () => context.pushReplacement('/book-site-visit'),
                           icon: const Icon(Icons.add),
                           label: const Text('Book a Site Visit'),
                         ),

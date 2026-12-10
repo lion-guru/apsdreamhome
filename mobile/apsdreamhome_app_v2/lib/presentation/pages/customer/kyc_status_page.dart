@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../domain/models/kyc_models.dart';
@@ -147,7 +148,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () {
-                Navigator.pushReplacementNamed(context, '/kyc-verification');
+                context.pushReplacement('/kyc-verification');
               },
               icon: const Icon(Icons.verified_user),
               label: const Text('Start KYC'),
@@ -613,7 +614,7 @@ class _KYCStatusPageState extends ConsumerState<KYCStatusPage>
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: () {
-                Navigator.pushReplacementNamed(context, '/kyc-verification');
+                context.pushReplacement('/kyc-verification');
               },
               icon: const Icon(Icons.edit),
               label: const Text('Continue KYC'),
