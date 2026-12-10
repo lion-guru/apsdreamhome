@@ -46,6 +46,29 @@ Read-back: DB `sold` count 0 → 14, `booked` 3 → 4, `available` 821 → 806,
 3. **D block rate:** owner ke jawab me D ka zikr nahi aaya — D (108 plots)
    abhi bhi ₹999 placeholder par hai. Rate abhi pending.
 
+## C1 identification + C-series status (later 2026-12-11)
+
+Owner clarified: "Ekdam aage wala jo A1 ke bagal me hai" — the C1 right in front,
+next to A1. Verified on the layout map (`suryoday_colony_map.jpg`, left-strip crop):
+in the "PROPOSED COMPANY COMMERCIAL AREA" strip along the 4-lane highway/service
+lane, A1–A6 (2400 sqft, 40'×60') run in a column and **C-1 (1500 sqft, 30'×50',
+block C purple)** sits directly in front of A1, with C-2, C-3 next. So the
+owner's C1 = **block-C C-1 (1500 sqft)**, not CL-1. Front-strip addition:
+A1–A6 14,400 + C-1 1,500 = **15,900 sqft**.
+
+Applied (status only, rate held): C-1, C-2, C-3, C-7, C-8, C-15 (block C) →
+`sold` (6 rows). CL series untouched (all 15 still available).
+Rate for commercial C plots still NOT changed: flyer Commercial Corner
+₹1500 + PLC 10% (₹1650 effective, 1500 sqft plots — matches C size) vs owner
+spoken highway commercial ₹2500/sqft. Owner to confirm which rate applies
+before any price change; DB rate remains ₹999 placeholder for block C.
+
+Owner-stated total sold area (A1–A6 14,400 + A7–A11 5,000 + C-sold 9,000 +
+B31–33 3,000 = 31,400 sqft) spans the wider gata cluster (483–533), not Gata
+508 alone (27,017.42 sqft; decided mutations 12,880.4 — see
+`gata508_kharij_dakhil_extract_20261211.md`). Per-plot buyer mapping pending
+owner names/registry papers.
+
 ## Pending from owner
 
 - Buyer naam per sold plot (A-1..A-6, A-7..A-11, B-31..33, aur C/CL sold list)
