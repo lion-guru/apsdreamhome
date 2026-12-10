@@ -92,6 +92,17 @@ par plot sqft credit milta hai. Perceived value C-block rate ₹999/sqft par:
 | ₹3,00,000 | 300 | 1000 sqft | ₹9,99,000 (Block-C 5L wali sqft) |
 | ₹6,00,000 | 600 | 2000 sqft | ₹19,98,000 |
 
+> **CORRIGENDUM 2026-12-11 (owner rates):** neeche di gayi land-cost assumption
+> (~₹5,000/decimal ≈ ₹11.5/sqft) Motiram blocks ke liye superseded hai. Owner ke
+> hisaab se block land **₹1,50,000–2,00,000/katha (1308 sqft) = ₹115–153/gross
+> sqft** hai, aur **12 ft mitti bharai** ek bahut bada development kharcha hai
+> (₹10–30/cft scenarios par ₹171–514 per sellable sqft). Land+fill subtotal
+> akele hi planning mid-case me ~₹534/sellable sqft baithta hai (roads/drains/
+> light/dammer/commission alag). Isiliye plot-ladder thresholds upar diye gaye
+> hisaab ke mutaabiq badhane padenge (1000 sqft reward ≈ ₹5.34L cash cost,
+> threshold ~₹18L sales). Poora hisaab: `docs/devlog/motiram_development_cost_hisab_20261211.md`.
+> Ladder final karne se pehle mitti/road contractor rates owner se confirm honge.
+
 **Cost honesty (dono nazariye):**
 - *Cash-cost nazariya:* company ki land-bank cost lagbhag ₹5,000/decimal hai
   (Motiram range ₹3,000–5,000/decimal, ≈ ₹11.5/sqft) — 1000 sqft reward ki land cost
