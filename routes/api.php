@@ -863,13 +863,26 @@ $router->get('/api/voice-agent/call-history', 'App\Http\Controllers\Api\VoiceAge
 // AI Agent API Routes (Mobile App)
 $router->get('/api/v2/mobile/ai-agent/providers', 'App\Http\Controllers\Api\AIAgentApiController@providers');
 $router->post('/api/v2/mobile/ai-agent/chat', 'App\Http\Controllers\Api\AIAgentApiController@chat');
-$router->post('/api/v2/mobile/ai-agent/process-lead', 'App\Http\Controllers\Api\AIAgentApiController@processLead');
-$router->post('/api/v2/mobile/ai-agent/analyze-property', 'App\Http\Controllers\Api\AIAgentApiController@analyzeProperty');
-$router->post('/api/v2/mobile/ai-agent/recommendations', 'App\Http\Controllers\Api\AIAgentApiController@recommendations');
-$router->post('/api/v2/mobile/ai-agent/decide', 'App\Http\Controllers\Api\AIAgentApiController@decide');
-$router->post('/api/v2/mobile/ai-agent/feedback', 'App\Http\Controllers\Api\AIAgentApiController@feedback');
-$router->get('/api/v2/mobile/ai-agent/stats', 'App\Http\Controllers\Api\AIAgentApiController@stats');
-$router->get('/api/v2/mobile/ai-agent/analytics', 'App\Http\Controllers\Api\AIAgentApiController@analytics');
+// Security audit F2 (2026-12-11): sibling endpoints were public —
+// analytics/stats leaked all-tenant aggregates, feedback accepted
+// anonymous writes, decide/process-lead burned AI quota unauthenticated.
+// App callers (dashboard, internal agent, provider) all send the Bearer
+// token via interceptor when logged in. chat + providers stay public
+// by design (optional-bearer guest chat; provider keys are stripped).
+$router->post('/api/v2/mobile/ai-agent/process-lead', 'App\Http\Controllers\Api\AIAgentApiController@processLead')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/ai-agent/analyze-property', 'App\Http\Controllers\Api\AIAgentApiController@analyzeProperty')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/ai-agent/recommendations', 'App\Http\Controllers\Api\AIAgentApiController@recommendations')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/ai-agent/decide', 'App\Http\Controllers\Api\AIAgentApiController@decide')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/ai-agent/feedback', 'App\Http\Controllers\Api\AIAgentApiController@feedback')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/ai-agent/stats', 'App\Http\Controllers\Api\AIAgentApiController@stats')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/ai-agent/analytics', 'App\Http\Controllers\Api\AIAgentApiController@analytics')
+    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Live Chat Widget API (Mobile App) - aliases for existing /api/chat/* routes
 $router->post('/api/v2/mobile/chat/start', 'App\Http\Controllers\Front\LiveChatWidgetController@start');
