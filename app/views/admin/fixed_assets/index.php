@@ -27,20 +27,20 @@ $statuses = $statuses ?? [];
         </form>
     </div></div>
 
-    <div class="card"><div class="card-body p-0"><table class="table mb-0">
+    <div class="card"><div class="card-body p-0"><table class="table mb-0 aps-mcards">
         <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Purchase Date</th><th scope="col">Cost</th><th scope="col">Book Value</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <?php if (empty($assets)): ?><tr><td colspan="8" class="text-center text-muted py-4">No assets found</td></tr>
         <?php else: foreach ($assets as $a): ?>
             <tr>
-                <td><code><?= htmlspecialchars($a['asset_code']) ?></code></td>
-                <td><?= htmlspecialchars($a['asset_name']) ?></td>
-                <td><?= ucfirst($a['category']) ?></td>
-                <td><?= date('M Y', strtotime($a['purchase_date'])) ?></td>
-                <td>₹<?= number_format($a['purchase_cost'], 2) ?></td>
-                <td>₹<?= number_format($a['current_book_value'], 2) ?></td>
-                <td><span class="badge bg-<?= $a['status']==='active'?'success':'secondary' ?>"><?= ucfirst($a['status']) ?></span></td>
-                <td><a href="<?= BASE_URL ?>/admin/fixed-assets/<?= $a['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a></td>
+                <td data-label="Code"><code><?= htmlspecialchars($a['asset_code']) ?></code></td>
+                <td data-label="Name"><?= htmlspecialchars($a['asset_name']) ?></td>
+                <td data-label="Category"><?= ucfirst($a['category']) ?></td>
+                <td data-label="Purchase Date"><?= date('M Y', strtotime($a['purchase_date'])) ?></td>
+                <td data-label="Cost">₹<?= number_format($a['purchase_cost'], 2) ?></td>
+                <td data-label="Book Value">₹<?= number_format($a['current_book_value'], 2) ?></td>
+                <td data-label="Status"><span class="badge bg-<?= $a['status']==='active'?'success':'secondary' ?>"><?= ucfirst($a['status']) ?></span></td>
+                <td data-label="Actions"><a href="<?= BASE_URL ?>/admin/fixed-assets/<?= $a['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a></td>
             </tr>
         <?php endforeach; endif; ?>
         </tbody>

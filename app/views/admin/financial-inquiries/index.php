@@ -91,7 +91,7 @@ $statusLabels = [
 <div class="card">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
@@ -112,16 +112,16 @@ $statusLabels = [
                             <?php $sl = $statusLabels[$inq['status']] ?? ['label' => $inq['status'], 'class' => 'secondary']; ?>
                             <tr class="<?= $inq['status'] === 'new' ? 'table-info' : '' ?>">
                                 <td><?= $inq['id'] ?></td>
-                                <td><strong><?= htmlspecialchars($inq['name'] ?? '') ?></strong></td>
-                                <td>
+                                <td data-label="Name"><strong><?= htmlspecialchars($inq['name'] ?? '') ?></strong></td>
+                                <td data-label="Contact">
                                     <?php if (!empty($inq['email'])): ?><small><i class="fas fa-envelope me-1"></i><?= htmlspecialchars($inq['email']) ?></small><br><?php endif; ?>
                                     <?php if (!empty($inq['phone'])): ?><small><i class="fas fa-phone me-1"></i><?= htmlspecialchars($inq['phone']) ?></small><?php endif; ?>
                                 </td>
-                                <td><span class="badge bg-light text-dark"><?= htmlspecialchars(ucfirst(str_replace('_', ' ', $inq['service_interest'] ?? 'General'))) ?></span></td>
-                                <td><span class="badge bg-<?= $sl['class'] ?>"><?= $sl['label'] ?></span></td>
-                                <td><?= htmlspecialchars($inq['assigned_name'] ?? '<em>Unassigned</em>') ?></td>
-                                <td><small><?= date('d M Y', strtotime($inq['created_at'])) ?></small></td>
-                                <td>
+                                <td data-label="Service Interest"><span class="badge bg-light text-dark"><?= htmlspecialchars(ucfirst(str_replace('_', ' ', $inq['service_interest'] ?? 'General'))) ?></span></td>
+                                <td data-label="Status"><span class="badge bg-<?= $sl['class'] ?>"><?= $sl['label'] ?></span></td>
+                                <td data-label="Assigned"><?= htmlspecialchars($inq['assigned_name'] ?? '<em>Unassigned</em>') ?></td>
+                                <td data-label="Date"><small><?= date('d M Y', strtotime($inq['created_at'])) ?></small></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/financial-inquiries/<?= $inq['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                         <form action="<?= BASE_URL ?>/admin/financial-inquiries/<?= $inq['id'] ?>/delete" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-outline-danger" title="Delete" onclick="return confirm('Delete this inquiry?')"><i class="fas fa-trash"></i></button></form>

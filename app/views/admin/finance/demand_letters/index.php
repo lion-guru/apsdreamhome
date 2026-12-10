@@ -148,7 +148,7 @@
                             <small class="text-muted">Showing <?= count($letters) ?> letters</small>
                             <a href="<?= $base ?>/admin/finance/demand-letters/export?<?= http_build_query($filters) ?>" class="btn btn-sm btn-outline-success"><i class="fas fa-file-csv me-1"></i>Export CSV</a>
                         </div>
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 aps-mcards">
                             <thead class="table-light">
                                 <tr>
                                     <th scope="col">Letter #</th>
@@ -174,19 +174,19 @@
                                         };
                                     ?>
                                     <tr>
-                                        <td><strong><?= htmlspecialchars($letter['letter_number'] ?? '') ?></strong></td>
-                                        <td><span class="text-muted"><?= htmlspecialchars($letter['booking_number'] ?? '') ?></span></td>
-                                        <td><span class="badge bg-light text-dark border"><?= htmlspecialchars($letter['colony_name'] ?? '—') ?></span></td>
-                                        <td>
+                                        <td data-label="Letter #"><strong><?= htmlspecialchars($letter['letter_number'] ?? '') ?></strong></td>
+                                        <td data-label="Booking #"><span class="text-muted"><?= htmlspecialchars($letter['booking_number'] ?? '') ?></span></td>
+                                        <td data-label="Colony"><span class="badge bg-light text-dark border"><?= htmlspecialchars($letter['colony_name'] ?? '—') ?></span></td>
+                                        <td data-label="Customer Name">
                                             <div class="fw-semibold"><?= htmlspecialchars($letter['customer_name'] ?? '') ?></div>
                                             <small class="text-muted"><?= htmlspecialchars($letter['customer_email'] ?? '') ?></small>
                                         </td>
-                                        <td class="text-end fw-bold">₹<?= number_format((float)($letter['amount'] ?? 0), 2, '.', ',') ?></td>
-                                        <td class="text-center">
+                                        <td data-label="Amount" class="text-end fw-bold">₹<?= number_format((float)($letter['amount'] ?? 0), 2, '.', ',') ?></td>
+                                        <td data-label="Status" class="text-center">
                                             <span class="badge bg-<?= $badgeClass ?>"><?= strtoupper($letter['status'] ?? 'drafted') ?></span>
                                         </td>
-                                        <td><small><?= htmlspecialchars($letter['due_date'] ?? '') ?></small><br><small class="text-muted"><?= htmlspecialchars($letter['generated_date'] ?? '') ?></small></td>
-                                        <td class="text-center">
+                                        <td data-label="Due Date"><small><?= htmlspecialchars($letter['due_date'] ?? '') ?></small><br><small class="text-muted"><?= htmlspecialchars($letter['generated_date'] ?? '') ?></small></td>
+                                        <td data-label="Overdue" class="text-center">
                                             <?php $od = (int)($letter['overdue_days_calc'] ?? 0); if (($letter['status'] ?? '') !== 'paid' && $od > 0): ?>
                                                 <span class="badge bg-danger"><?= $od ?>d overdue</span>
                                             <?php elseif (($letter['status'] ?? '') !== 'paid' && $od === 0): ?>
@@ -197,7 +197,7 @@
                                                 <span class="text-muted">—</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="text-center">
+                                        <td data-label="Actions" class="text-center">
                                             <a href="<?= $base ?>/admin/finance/demand-letter/<?= (int)$letter['id'] ?>" class="btn btn-sm btn-outline-primary" title="View PDF" target="_blank">
                                                 <i class="fas fa-file-pdf"></i>
                                             </a>
