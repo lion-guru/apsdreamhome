@@ -31,7 +31,7 @@ $flows = $flows ?? [];
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-hover mb-0">
+                        <table class="table table-hover mb-0 aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col">Name</th>
@@ -46,21 +46,21 @@ $flows = $flows ?? [];
                             <tbody>
                                 <?php foreach ($flows as $f): ?>
                                 <tr>
-                                    <td>
+                                    <td data-label="Name">
                                         <strong><?= htmlspecialchars($f['name']) ?></strong>
                                     </td>
-                                    <td class="text-muted" style="max-width: 200px;">
+                                    <td data-label="Description" class="text-muted" style="max-width: 200px;">
                                         <?= htmlspecialchars(substr($f['description'] ?? '', 0, 100)) ?><?= strlen($f['description'] ?? '') > 100 ? '...' : '' ?>
                                     </td>
-                                    <td><?= $f['step_count'] ?? 0 ?></td>
-                                    <td><?= $f['call_count'] ?? 0 ?></td>
-                                    <td>
+                                    <td data-label="Steps"><?= $f['step_count'] ?? 0 ?></td>
+                                    <td data-label="Calls"><?= $f['call_count'] ?? 0 ?></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= ($f['is_active'] ?? 0) ? 'success' : 'secondary' ?>">
                                             <?= ($f['is_active'] ?? 0) ? 'Active' : 'Inactive' ?>
                                         </span>
                                     </td>
-                                    <td><?= date('M d, Y', strtotime($f['created_at'])) ?></td>
-                                    <td>
+                                    <td data-label="Created"><?= date('M d, Y', strtotime($f['created_at'])) ?></td>
+                                    <td data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= BASE_URL ?>/admin/ivr-flows/<?= $f['id'] ?>/steps" class="btn btn-outline-primary" title="Steps">
                                                 <i class="fas fa-list"></i>

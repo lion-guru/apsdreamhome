@@ -30,7 +30,7 @@ $statuses = $statuses ?? [];
         </form>
     </div></div>
 
-    <div class="card"><div class="card-body p-0"><table class="table mb-0">
+    <div class="card"><div class="card-body p-0"><table class="table mb-0 aps-mcards">
         <thead><tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col">SKU</th><th scope="col">Stock</th><th scope="col">Min</th><th scope="col">Unit Cost</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Location</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <?php if (empty($materials)): ?>
@@ -38,14 +38,14 @@ $statuses = $statuses ?? [];
         <?php else: ?>
             <?php foreach ($materials as $m): ?>
                 <tr>
-                    <td><?= htmlspecialchars($m['material_name']) ?></td>
-                    <td><?= ucfirst($m['material_category']) ?></td>
-                    <td><code><?= htmlspecialchars($m['sku'] ?? '—') ?></code></td>
-                    <td><?= $m['current_stock'] ?> <?= htmlspecialchars($m['unit']) ?></td>
-                    <td><?= $m['minimum_stock'] ?></td>
-                    <td>₹<?= number_format($m['unit_cost'], 2) ?></td>
-                    <td>₹<?= number_format($m['total_value'], 2) ?></td>
-                    <td>
+                    <td data-label="Name"><?= htmlspecialchars($m['material_name']) ?></td>
+                    <td data-label="Category"><?= ucfirst($m['material_category']) ?></td>
+                    <td data-label="SKU"><code><?= htmlspecialchars($m['sku'] ?? '—') ?></code></td>
+                    <td data-label="Stock"><?= $m['current_stock'] ?> <?= htmlspecialchars($m['unit']) ?></td>
+                    <td data-label="Min"><?= $m['minimum_stock'] ?></td>
+                    <td data-label="Unit Cost">₹<?= number_format($m['unit_cost'], 2) ?></td>
+                    <td data-label="Value">₹<?= number_format($m['total_value'], 2) ?></td>
+                    <td data-label="Status">
                         <?php if ($m['status'] === 'in_stock'): ?>
                             <span class="badge bg-success">In Stock</span>
                         <?php elseif ($m['status'] === 'low_stock'): ?>
@@ -56,8 +56,8 @@ $statuses = $statuses ?? [];
                             <span class="badge bg-secondary">Discontinued</span>
                         <?php endif; ?>
                     </td>
-                    <td><?= htmlspecialchars($m['location'] ?? '—') ?></td>
-                    <td>
+                    <td data-label="Location"><?= htmlspecialchars($m['location'] ?? '—') ?></td>
+                    <td data-label="Actions">
                         <button class="btn btn-sm btn-outline-success" onclick="stockIn(<?= $m['id'] ?>)"><i class="fas fa-plus"></i></button>
                         <button class="btn btn-sm btn-outline-danger" onclick="stockOut(<?= $m['id'] ?>)"><i class="fas fa-minus"></i></button>
                         <a href="<?= BASE_URL ?>/admin/inventory/edit/<?= $m['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>

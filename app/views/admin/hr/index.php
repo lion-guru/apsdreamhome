@@ -52,7 +52,7 @@ $page_title = $page_title ?? 'HR Dashboard';
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead class="table-light"><tr><th scope="col">Name</th><th scope="col">Department</th><th scope="col">Designation</th><th scope="col">Status</th></tr></thead>
                         <tbody>
                             <?php if (empty($active_employees)): ?>
@@ -60,10 +60,10 @@ $page_title = $page_title ?? 'HR Dashboard';
                             <?php else: ?>
                                 <?php foreach ($active_employees as $e): ?>
                                     <tr>
-                                        <td><a href="<?= BASE_URL ?>/admin/hr/users/view/<?= $e['id'] ?>"><?= htmlspecialchars($e['name'] ?? '') ?></a></td>
-                                        <td><?= htmlspecialchars($e['department'] ?? '') ?></td>
-                                        <td><?= htmlspecialchars($e['designation'] ?? '') ?></td>
-                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td data-label="Name"><a href="<?= BASE_URL ?>/admin/hr/users/view/<?= $e['id'] ?>"><?= htmlspecialchars($e['name'] ?? '') ?></a></td>
+                                        <td data-label="Department"><?= htmlspecialchars($e['department'] ?? '') ?></td>
+                                        <td data-label="Designation"><?= htmlspecialchars($e['designation'] ?? '') ?></td>
+                                        <td data-label="Status"><span class="badge bg-success">Active</span></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>
