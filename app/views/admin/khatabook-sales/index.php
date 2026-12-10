@@ -67,7 +67,7 @@
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 aps-mcards">
                     <thead class="table-dark">
                         <tr>
                             <th scope="col">#</th>
@@ -90,16 +90,16 @@
                             <?php $i = ($page - 1) * $perPage; foreach ($sales as $s): $i++; ?>
                                 <tr>
                                     <td><?= $i ?></td>
-                                    <td><?= htmlspecialchars($s['transaction_date'] ?? '') ?></td>
-                                    <td><strong><?= htmlspecialchars($s['customer_name'] ?? '') ?></strong></td>
-                                    <td><?= htmlspecialchars($s['customer_phone'] ?? '-') ?></td>
-                                    <td><?= htmlspecialchars(mb_substr($s['item_description'] ?? '-', 0, 40)) ?></td>
-                                    <td><?= $s['quantity'] > 0 ? number_format($s['quantity'], 2) : '-' ?></td>
-                                    <td>₹<?= number_format($s['rate'] ?? 0, 2) ?></td>
-                                    <td><strong>₹<?= number_format($s['amount'] ?? 0, 2) ?></strong></td>
-                                    <td><?= htmlspecialchars($s['payment_method'] ?? '-') ?></td>
-                                    <td><?= htmlspecialchars($s['reference_no'] ?? '-') ?></td>
-                                    <td>
+                                    <td data-label="Date"><?= htmlspecialchars($s['transaction_date'] ?? '') ?></td>
+                                    <td data-label="Customer"><strong><?= htmlspecialchars($s['customer_name'] ?? '') ?></strong></td>
+                                    <td data-label="Phone"><?= htmlspecialchars($s['customer_phone'] ?? '-') ?></td>
+                                    <td data-label="Item"><?= htmlspecialchars(mb_substr($s['item_description'] ?? '-', 0, 40)) ?></td>
+                                    <td data-label="Qty"><?= $s['quantity'] > 0 ? number_format($s['quantity'], 2) : '-' ?></td>
+                                    <td data-label="Rate">₹<?= number_format($s['rate'] ?? 0, 2) ?></td>
+                                    <td data-label="Amount"><strong>₹<?= number_format($s['amount'] ?? 0, 2) ?></strong></td>
+                                    <td data-label="Payment"><?= htmlspecialchars($s['payment_method'] ?? '-') ?></td>
+                                    <td data-label="Ref No"><?= htmlspecialchars($s['reference_no'] ?? '-') ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/khatabook-sales/view/<?= $s['id'] ?>" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a>
                                     </td>
                                 </tr>

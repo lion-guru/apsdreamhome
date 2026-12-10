@@ -14,7 +14,7 @@ $page_title = 'Customer Feedback Pipeline';
     </div>
     <div class="card">
         <div class="card-body">
-            <table class="table table-striped">
+            <table class="table table-striped aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
@@ -31,13 +31,13 @@ $page_title = 'Customer Feedback Pipeline';
                     <?php foreach ($items as $item): ?>
                     <tr>
                         <td><?= (int)$item['id'] ?></td>
-                        <td><?= htmlspecialchars($item['source_type'] ?? '') ?> #<?= (int)($item['source_id'] ?? 0) ?></td>
-                        <td><?= htmlspecialchars($item['user_name'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($item['channel'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($item['status'] ?? '') ?></td>
-                        <td><?= htmlspecialchars((string)($item['rating'] ?? '')) ?></td>
-                        <td><?= htmlspecialchars($item['sent_at'] ?? '') ?></td>
-                        <td><a href="<?= BASE_URL ?>/admin/feedback-pipeline/show/<?= (int)$item['id'] ?>" class="btn btn-sm btn-outline-primary">View</a></td>
+                        <td data-label="Source"><?= htmlspecialchars($item['source_type'] ?? '') ?> #<?= (int)($item['source_id'] ?? 0) ?></td>
+                        <td data-label="Customer"><?= htmlspecialchars($item['user_name'] ?? '') ?></td>
+                        <td data-label="Channel"><?= htmlspecialchars($item['channel'] ?? '') ?></td>
+                        <td data-label="Status"><?= htmlspecialchars($item['status'] ?? '') ?></td>
+                        <td data-label="Rating"><?= htmlspecialchars((string)($item['rating'] ?? '')) ?></td>
+                        <td data-label="Sent"><?= htmlspecialchars($item['sent_at'] ?? '') ?></td>
+                        <td data-label="Action"><a href="<?= BASE_URL ?>/admin/feedback-pipeline/show/<?= (int)$item['id'] ?>" class="btn btn-sm btn-outline-primary">View</a></td>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>

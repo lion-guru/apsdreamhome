@@ -78,7 +78,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
             <h2  class="fs-6 fw-semibold fw-bold mb-0"><i class="fas fa-history text-warning me-2"></i>Central Diesel Generator Run Logs &amp; Fuel Audit</h2>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col" class="ps-3">Date &amp; Outage Reason</th>
@@ -107,39 +107,39 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                             $healthBadge = $l['mechanical_status'] === 'optimal' ? 'bg-success' : 'bg-warning text-dark';
                             ?>
                             <tr>
-                                <td class="ps-3">
+                                <td class="ps-3" data-label="Date &amp; Outage Reason">
                                     <span class="fw-semibold text-dark"><?= htmlspecialchars($l['log_date']) ?></span><br>
                                     <span class="badge bg-light text-dark border text-capitalize"><?= str_replace('_', ' ', $l['outage_reason']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Colony">
                                     <span class="fw-semibold text-primary"><?= htmlspecialchars($l['colony_name'] ?? 'Colony #' . $l['colony_id']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="DG Unit &amp; Timing">
                                     <span class="small fw-semibold"><?= htmlspecialchars($l['genset_number']) ?></span><br>
                                     <span class="text-muted small"><?= $l['start_time'] ? substr($l['start_time'], 0, 5) : '--' ?> to <?= $l['stop_time'] ? substr($l['stop_time'], 0, 5) : '--' ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Run Hours">
                                     <span class="fw-bold"><?= number_format((float)$l['run_hours'], 1) ?> hrs</span>
                                 </td>
-                                <td>
+                                <td data-label="Diesel Consumed">
                                     <span class="fw-bold text-danger"><?= number_format((float)$l['diesel_consumed_litres'], 1) ?> L</span><br>
                                     <span class="text-muted small">@ ₹<?= number_format((float)$l['diesel_rate_per_litre'], 2) ?>/L</span>
                                 </td>
-                                <td>
+                                <td data-label="Total Cost (₹)">
                                     <span class="fw-bold text-dark">₹<?= number_format((float)$l['diesel_expense_inr'], 2) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Power Output">
                                     <span class="fw-semibold text-info"><?= number_format((float)$l['power_generated_kwh'], 1) ?> kWh</span><br>
                                     <span class="text-muted small"><?= number_format((float)$l['fuel_efficiency_kwh_per_litre'], 2) ?> kWh/L</span>
                                 </td>
-                                <td>
+                                <td data-label="Engine Health">
                                     <span class="badge <?= $healthBadge ?> text-capitalize"><?= str_replace('_', ' ', $l['mechanical_status']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Operator">
                                     <span class="small fw-semibold"><?= htmlspecialchars($l['operator_name']) ?></span><br>
                                     <span class="text-muted small"><?= htmlspecialchars($l['operator_phone'] ?? '') ?></span>
                                 </td>
-                                <td class="text-end pe-3">
+                                <td class="text-end pe-3" data-label="Action">
                                     <a href="<?= BASE_URL ?>/admin/township-genset/print?id=<?= $l['id'] ?>" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print DG Run Certificate">
                                         <i class="fas fa-print"></i>
                                     </a>
