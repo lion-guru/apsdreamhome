@@ -60,7 +60,7 @@ $types = $types ?? ['manual', 'system', 'adjustment', 'closing'];
     <div class="card">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Journal #</th>
@@ -83,20 +83,20 @@ $types = $types ?? ['manual', 'system', 'adjustment', 'closing'];
                         <?php else: ?>
                         <?php foreach ($entries as $entry): ?>
                         <tr>
-                            <td><code><?= htmlspecialchars($entry['journal_number']) ?></code></td>
-                            <td><?= date('M d, Y', strtotime($entry['entry_date'])) ?></td>
-                            <td><?= htmlspecialchars($entry['reference_number'] ?? '—') ?></td>
-                            <td><span class="badge bg-secondary"><?= ucfirst($entry['entry_type'] ?? 'manual') ?></span></td>
-                            <td class="text-truncate" style="max-width: 200px;"><?= htmlspecialchars($entry['description'] ?? '') ?></td>
-                            <td class="text-end fw-bold text-success"><?= number_format((float)$entry['total_debit'], 2) ?></td>
-                            <td class="text-end fw-bold text-danger"><?= number_format((float)$entry['total_credit'], 2) ?></td>
-                            <td>
+                            <td data-label="Journal #"><code><?= htmlspecialchars($entry['journal_number']) ?></code></td>
+                            <td data-label="Date"><?= date('M d, Y', strtotime($entry['entry_date'])) ?></td>
+                            <td data-label="Reference"><?= htmlspecialchars($entry['reference_number'] ?? '—') ?></td>
+                            <td data-label="Type"><span class="badge bg-secondary"><?= ucfirst($entry['entry_type'] ?? 'manual') ?></span></td>
+                            <td data-label="Description" class="text-truncate" style="max-width: 200px;"><?= htmlspecialchars($entry['description'] ?? '') ?></td>
+                            <td data-label="Debit" class="text-end fw-bold text-success"><?= number_format((float)$entry['total_debit'], 2) ?></td>
+                            <td data-label="Credit" class="text-end fw-bold text-danger"><?= number_format((float)$entry['total_credit'], 2) ?></td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= match($entry['status']) { 'approved' => 'success', 'rejected' => 'danger', default => 'warning' } ?>">
                                     <?= ucfirst($entry['status'] ?? 'draft') ?>
                                 </span>
                             </td>
-                            <td><?= htmlspecialchars($entry['created_by_name'] ?? '—') ?></td>
-                            <td class="text-end">
+                            <td data-label="Created By"><?= htmlspecialchars($entry['created_by_name'] ?? '—') ?></td>
+                            <td data-label="Actions" class="text-end">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/journal-entries/<?= $entry['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <?php if (($entry['status'] ?? 'draft') === 'draft'): ?>

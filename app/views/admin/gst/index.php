@@ -6,7 +6,7 @@
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 aps-mcards">
                     <thead class="table-dark">
                         <tr>
                             <th scope="col">#</th>
@@ -33,15 +33,15 @@
                             <?php foreach ($invoices as $inv): ?>
                                 <tr>
                                     <td><?= $inv['id'] ?? '' ?></td>
-                                    <td><strong><?= htmlspecialchars($inv['invoice_number'] ?? '') ?></strong></td>
-                                    <td><?= htmlspecialchars($inv['client_name'] ?? $inv['user_name'] ?? '') ?></td>
-                                    <td><code><?= htmlspecialchars($inv['gstin'] ?? '—') ?></code></td>
-                                    <td>₹<?= number_format($inv['total_amount'] ?? 0, 2) ?></td>
-                                    <td><span class="badge bg-info"><?= strtoupper(str_replace('_', '/', $inv['gst_type'] ?? '—')) ?></span></td>
-                                    <td><?= ($inv['gst_rate'] ?? '—') ?>%</td>
-                                    <td><?= htmlspecialchars($inv['e_invoice_number'] ?? '—') ?></td>
-                                    <td><?= htmlspecialchars($inv['e_way_bill'] ?? '—') ?></td>
-                                    <td>
+                                    <td data-label="Invoice #"><strong><?= htmlspecialchars($inv['invoice_number'] ?? '') ?></strong></td>
+                                    <td data-label="Client"><?= htmlspecialchars($inv['client_name'] ?? $inv['user_name'] ?? '') ?></td>
+                                    <td data-label="GSTIN"><code><?= htmlspecialchars($inv['gstin'] ?? '—') ?></code></td>
+                                    <td data-label="Amount">₹<?= number_format($inv['total_amount'] ?? 0, 2) ?></td>
+                                    <td data-label="GST Type"><span class="badge bg-info"><?= strtoupper(str_replace('_', '/', $inv['gst_type'] ?? '—')) ?></span></td>
+                                    <td data-label="GST Rate"><?= ($inv['gst_rate'] ?? '—') ?>%</td>
+                                    <td data-label="E-Invoice"><?= htmlspecialchars($inv['e_invoice_number'] ?? '—') ?></td>
+                                    <td data-label="E-Way Bill"><?= htmlspecialchars($inv['e_way_bill'] ?? '—') ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/gst/invoices/view/<?= $inv['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                     </td>
                                 </tr>

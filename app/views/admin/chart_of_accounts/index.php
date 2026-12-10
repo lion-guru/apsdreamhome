@@ -49,7 +49,7 @@ $types = $types ?? ['asset', 'liability', 'equity', 'income', 'expense'];
     <div class="card">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Code</th>
@@ -71,31 +71,31 @@ $types = $types ?? ['asset', 'liability', 'equity', 'income', 'expense'];
                         <?php else: ?>
                         <?php foreach ($accounts as $acc): ?>
                         <tr>
-                            <td><code><?= htmlspecialchars($acc['account_code']) ?></code></td>
-                            <td><?= htmlspecialchars($acc['account_name']) ?></td>
-                            <td><span class="badge bg-<?= match($acc['account_type']) { 'asset' => 'success', 'liability' => 'danger', 'equity' => 'primary', 'income' => 'info', 'expense' => 'warning', default => 'secondary' } ?>"><?= ucfirst($acc['account_type']) ?></span></td>
-                            <td><?= htmlspecialchars(str_replace('_', ' ', $acc['account_category'])) ?></td>
-                            <td>
+                            <td data-label="Code"><code><?= htmlspecialchars($acc['account_code']) ?></code></td>
+                            <td data-label="Name"><?= htmlspecialchars($acc['account_name']) ?></td>
+                            <td data-label="Type"><span class="badge bg-<?= match($acc['account_type']) { 'asset' => 'success', 'liability' => 'danger', 'equity' => 'primary', 'income' => 'info', 'expense' => 'warning', default => 'secondary' } ?>"><?= ucfirst($acc['account_type']) ?></span></td>
+                            <td data-label="Category"><?= htmlspecialchars(str_replace('_', ' ', $acc['account_category'])) ?></td>
+                            <td data-label="Parent">
                                 <?php if (!empty($acc['parent_account_id'])): ?>
                                 <small class="text-muted">Parent ID: <?= $acc['parent_account_id'] ?></small>
                                 <?php else: ?>
                                 <span class="text-muted">—</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end"><?= number_format((float)$acc['opening_balance'], 2) ?></td>
-                            <td>
+                            <td data-label="Opening Balance" class="text-end"><?= number_format((float)$acc['opening_balance'], 2) ?></td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $acc['is_active'] ? 'success' : 'secondary' ?>">
                                     <?= $acc['is_active'] ? 'Active' : 'Inactive' ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Usage">
                                 <?php if ((int)$acc['usage_count'] > 0): ?>
                                 <span class="badge bg-info"><?= $acc['usage_count'] ?> journal lines</span>
                                 <?php else: ?>
                                 <span class="text-muted">Unused</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end">
+                            <td data-label="Actions" class="text-end">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/chart-of-accounts/edit/<?= $acc['id'] ?>" class="btn btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
                                     <?php if ((int)$acc['usage_count'] === 0): ?>
