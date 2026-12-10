@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
@@ -415,7 +414,10 @@ class AgentSiteVisitsPage extends ConsumerWidget {
                 ),
               if (visitId.isNotEmpty)
                 OutlinedButton.icon(
-                  onPressed: () => context.push('/agent/site-visit/$visitId'),
+                  // Direct push like _startVisit: context.push('/agent/...')
+                  // hits the router role guard for telecaller/associate
+                  // assignees (this page serves all three roles).
+                  onPressed: () => _startVisit(context, visitId, visit),
                   icon: const Icon(Icons.info_outline_rounded, size: 16),
                   label: const Text('Details', style: TextStyle(fontSize: 12)),
                   style: OutlinedButton.styleFrom(foregroundColor: AppTheme.infoColor, side: BorderSide(color: AppTheme.infoColor.withValues(alpha: 0.5))),
