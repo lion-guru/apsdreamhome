@@ -78,6 +78,11 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             .page-header { padding: 1.5rem; }
             .search-bar { flex-direction: column; }
             .search-bar input, .search-bar select { width: 100%; }
+            /* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+            .table-dark.aps-mcards tbody tr { background: #0f172a; border-color: rgba(255,255,255,0.08); }
+            .table-dark.aps-mcards tbody td[data-label]::before { color: #94a3b8; }
+            .table-dark.aps-mcards tbody td .body-preview { white-space: normal; max-width: none; overflow: visible; }
+            .table-dark.aps-mcards tbody td .btn-action { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
         }
 </style>
 
@@ -169,7 +174,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-dark mb-0">
+                    <table class="table table-dark aps-mcards mb-0">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
@@ -187,20 +192,20 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <?php foreach ($templates as $t): ?>
                                 <tr>
                                     <td><?= (int)$t['id'] ?></td>
-                                    <td class="fw-semibold" style="color:#f8fafc;"><?= htmlspecialchars($t['name']) ?></td>
-                                    <td><span class="badge-type badge-<?= $t['type'] ?>"><?= ucfirst($t['type']) ?></span></td>
-                                    <td><?= htmlspecialchars($t['subject'] ?? '—') ?></td>
-                                    <td><span class="body-preview" title="<?= htmlspecialchars($t['body']) ?>"><?= htmlspecialchars(mb_strimwidth($t['body'], 0, 80, '...')) ?></span></td>
-                                    <td>
+                                    <td data-label="Name" class="fw-semibold" style="color:#f8fafc;"><?= htmlspecialchars($t['name']) ?></td>
+                                    <td data-label="Type"><span class="badge-type badge-<?= $t['type'] ?>"><?= ucfirst($t['type']) ?></span></td>
+                                    <td data-label="Subject"><?= htmlspecialchars($t['subject'] ?? '—') ?></td>
+                                    <td data-label="Body Preview"><span class="body-preview" title="<?= htmlspecialchars($t['body']) ?>"><?= htmlspecialchars(mb_strimwidth($t['body'], 0, 80, '...')) ?></span></td>
+                                    <td data-label="Status">
                                         <?php if ($t['is_active']): ?>
                                             <span class="badge-active">Active</span>
                                         <?php else: ?>
                                             <span class="badge-inactive">Inactive</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?= (int)$t['usage_count'] ?></td>
-                                    <td style="color:#94a3b8;font-size:0.8rem;"><?= date('d M Y', strtotime($t['created_at'])) ?></td>
-                                    <td>
+                                    <td data-label="Used"><?= (int)$t['usage_count'] ?></td>
+                                    <td data-label="Created" style="color:#94a3b8;font-size:0.8rem;"><?= date('d M Y', strtotime($t['created_at'])) ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= $base ?>/admin/campaign-templates/edit/<?= (int)$t['id'] ?>" class="btn-action btn-edit"><i class="fas fa-pen"></i></a>
                                         <form action="<?= $base ?>/admin/campaign-templates/delete/<?= (int)$t['id'] ?>" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn-action btn-delete" onclick="return confirm('Delete this template?');" aria-label="Delete"><i class="fas fa-trash"></i></button></form>
                                     </td>

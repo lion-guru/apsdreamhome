@@ -35,6 +35,12 @@ $statusBadge = fn($s) => match($s) {
 .cp-action-bar{display:flex;gap:6px;flex-wrap:wrap}
 .cap-bar{height:6px;border-radius:3px;background:#1e2340;overflow:hidden;margin-top:4px}
 .cap-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#4f8cff,#a855f7)}
+/* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+@media (max-width:768px){
+.table-dark-custom.aps-mcards tbody tr{background:#1a1f36;border-color:#2a2f4a}
+.table-dark-custom.aps-mcards tbody td[data-label]::before{color:#8892b0}
+.table-dark-custom.aps-mcards tbody td .btn-cp{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+}
 </style>
 
 <div class="cp-card">
@@ -102,7 +108,7 @@ $statusBadge = fn($s) => match($s) {
         </div>
 
         <div class="table-dark-custom">
-            <table class="table table-dark-custom m-0">
+            <table class="table table-dark-custom aps-mcards m-0">
                 <thead>
                     <tr>
                         <th scope="col">#</th>
@@ -125,21 +131,21 @@ $statusBadge = fn($s) => match($s) {
                         <?php foreach ($plans as $i => $p): ?>
                             <tr>
                                 <td><?= $i + 1 ?></td>
-                                <td><strong><?= htmlspecialchars($p['plan_name'] ?? '') ?></strong></td>
-                                <td><code ><?= htmlspecialchars($p['plan_code'] ?? '') ?></code></td>
-                                <td><span class="cp-version">v<?= $p['version'] ?></span></td>
-                                <td><?= ucfirst(htmlspecialchars($p['plan_type'] ?? '')) ?></td>
-                                <td><span class="cp-badge bg-primary"><?= (int)($p['level_count'] ?? 0) ?></span></td>
-                                <td>
+                                <td data-label="Plan Name"><strong><?= htmlspecialchars($p['plan_name'] ?? '') ?></strong></td>
+                                <td data-label="Code"><code ><?= htmlspecialchars($p['plan_code'] ?? '') ?></code></td>
+                                <td data-label="Version"><span class="cp-version">v<?= $p['version'] ?></span></td>
+                                <td data-label="Type"><?= ucfirst(htmlspecialchars($p['plan_type'] ?? '')) ?></td>
+                                <td data-label="Levels"><span class="cp-badge bg-primary"><?= (int)($p['level_count'] ?? 0) ?></span></td>
+                                <td data-label="Global Cap">
                                     <strong><?= $p['global_cap_pct'] ?>%</strong>
                                     <div class="cap-bar"><div class="cap-bar-fill"></div></div>
                                 </td>
-                                <td >
+                                <td data-label="Track A/B/C" >
                                     <?= $p['track_a_pct'] ?> / <?= $p['track_b_pct'] ?> / <?= $p['track_c_pct'] ?>%
                                 </td>
-                                <td><span class="cp-badge <?= $statusBadge($p['status']) ?>"><?= ucfirst($p['status']) ?></span></td>
-                                <td ><?= $p['effective_date'] ?? '—' ?></td>
-                                <td>
+                                <td data-label="Status"><span class="cp-badge <?= $statusBadge($p['status']) ?>"><?= ucfirst($p['status']) ?></span></td>
+                                <td data-label="Effective" ><?= $p['effective_date'] ?? '—' ?></td>
+                                <td data-label="Actions">
                                     <div class="cp-action-bar justify-content-end">
                                         <a href="<?= $base ?>/admin/commission-plans/edit/<?= $p['id'] ?>" class="btn-cp btn-cp-outline" title="Edit"><i class="fas fa-edit"></i></a>
                                         <?php if ($p['status'] !== 'active'): ?>

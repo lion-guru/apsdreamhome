@@ -1,3 +1,10 @@
+<style nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
+/* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+@media (max-width: 768px) {
+    .table-dark.aps-mcards tbody tr { background: #0f172a; border-color: rgba(255,255,255,0.08); }
+    .table-dark.aps-mcards tbody td[data-label]::before { color: #94a3b8; }
+}
+</style>
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col-12">
@@ -106,7 +113,7 @@
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-dark table-hover mb-0">
+                    <table class="table table-dark table-hover aps-mcards mb-0">
                         <thead>
                             <tr >
                                 <th scope="col" >#</th>
@@ -126,24 +133,24 @@
                             <?php foreach ($items as $item): ?>
                                 <tr >
                                     <td><?= $item['id'] ?></td>
-                                    <td><span class="badge bg-info"><?= htmlspecialchars($item['orig_type'] ?? 'N/A') ?></span></td>
-                                    <td><?= htmlspecialchars($item['beneficiary_name'] ?? 'User #' . $item['beneficiary_user_id']) ?></td>
-                                    <td><?= htmlspecialchars($item['source_name'] ?? 'User #' . $item['source_user_id']) ?></td>
-                                    <td>₹<?= number_format((float)($item['original_amount'] ?? 0)) ?></td>
-                                    <td>₹<?= number_format((float)($item['new_amount'] ?? 0)) ?></td>
-                                    <td >
+                                    <td data-label="Type"><span class="badge bg-info"><?= htmlspecialchars($item['orig_type'] ?? 'N/A') ?></span></td>
+                                    <td data-label="Beneficiary"><?= htmlspecialchars($item['beneficiary_name'] ?? 'User #' . $item['beneficiary_user_id']) ?></td>
+                                    <td data-label="Source"><?= htmlspecialchars($item['source_name'] ?? 'User #' . $item['source_user_id']) ?></td>
+                                    <td data-label="Original (₹)">₹<?= number_format((float)($item['original_amount'] ?? 0)) ?></td>
+                                    <td data-label="New (₹)">₹<?= number_format((float)($item['new_amount'] ?? 0)) ?></td>
+                                    <td data-label="Diff (₹)" >
                                         <?= ((float)($item['amount_diff'] ?? 0)) >= 0 ? '+' : '' ?>₹<?= number_format((float)($item['amount_diff'] ?? 0)) ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php
                                         $statusColors = ['pending' => 'warning', 'applied' => 'success', 'rejected' => 'danger'];
                                         $statusColor = $statusColors[$item['status']] ?? 'secondary';
                                         ?>
                                         <span class="badge bg-<?= $statusColor ?>"><?= ucfirst($item['status']) ?></span>
                                     </td>
-                                    <td><?= htmlspecialchars($item['requested_by_name'] ?? 'Admin #' . $item['requested_by']) ?></td>
-                                    <td><small><?= date('d M Y H:i', strtotime($item['created_at'])) ?></small></td>
-                                    <td>
+                                    <td data-label="Requested By"><?= htmlspecialchars($item['requested_by_name'] ?? 'Admin #' . $item['requested_by']) ?></td>
+                                    <td data-label="Date"><small><?= date('d M Y H:i', strtotime($item['created_at'])) ?></small></td>
+                                    <td data-label="Action">
                                         <a href="<?= BASE_URL ?>/admin/commission/recalculations/<?= $item['id'] ?>" class="btn btn-sm btn-outline-info">
                                             <i class="fas fa-eye"></i>
                                         </a>
