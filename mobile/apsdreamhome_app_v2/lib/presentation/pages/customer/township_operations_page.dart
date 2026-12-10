@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/errors/failures.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -51,6 +52,23 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
           _loading = false;
         });
       }
+    } on PermissionFailure catch (_) {
+      // Admin-role middleware answered 403: this desk is staff-only by
+      // design. Say so plainly instead of a misleading network error.
+      if (!mounted) return;
+      setState(() {
+        _error =
+            'Ye township operations staff desk hai — ye sirf staff/admin accounts se khulta hai. Customer ke liye apni site visits "My Site Visits" mein milengi.';
+        _loading = false;
+      });
+    } on AuthenticationFailure catch (_) {
+      // Guests get 401 from the admin middleware — same honest message.
+      if (!mounted) return;
+      setState(() {
+        _error =
+            'Ye township operations staff desk hai — ye sirf staff/admin accounts se khulta hai. Customer ke liye apni site visits "My Site Visits" mein milengi.';
+        _loading = false;
+      });
     } catch (e) {
       debugPrint('township operations load failed: $e');
       setState(() {

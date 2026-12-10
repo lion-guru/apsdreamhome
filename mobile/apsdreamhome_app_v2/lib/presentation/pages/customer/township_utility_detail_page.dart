@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/errors/failures.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -128,6 +129,20 @@ class _TownshipUtilityDetailPageState extends State<TownshipUtilityDetailPage> {
           _loading = false;
         });
       }
+    } on PermissionFailure catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error =
+            'Ye utility desk staff-only hai — sirf staff/admin accounts se khulta hai.';
+        _loading = false;
+      });
+    } on AuthenticationFailure catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error =
+            'Ye utility desk staff-only hai — sirf staff/admin accounts se khulta hai.';
+        _loading = false;
+      });
     } catch (e) {
       debugPrint('utility detail load failed: $e');
       setState(() {
