@@ -21,22 +21,19 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
   final _pickupAddressController = TextEditingController();
   final _notesController = TextEditingController();
 
-  int _selectedColonyId = 1;
+  int _selectedColonyId = 0;
   DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
   String _selectedSlot = '10:00 AM';
   bool _pickupRequired = true;
   String _selectedPickupPoint = 'Gorakhpur Railway Station';
   bool _isSubmitting = false;
 
-  final List<Map<String, dynamic>> _colonies = [
-    {'id': 1, 'name': 'Suryoday Colony (Medical Road)'},
-    {'id': 2, 'name': 'Braj Radha Nagari (Vrindavan Heritage)'},
-    {'id': 3, 'name': 'Raghunath Nagari (City Center)'},
-    {'id': 4, 'name': 'Budh Bihar (Kushinagar Highway)'},
-    {'id': 5, 'name': 'Awadh Vihar (Deoria Bypass)'},
-    {'id': 6, 'name': 'Chandra Green (Forest View)'},
-    {'id': 7, 'name': 'Shivpuri Enclave (Gated Enclave)'},
-  ];
+  // Colonies come from the API (real DB ids/names). The previous
+  // hardcoded list (ids 1-7, invented names) sent mismatched
+  // colony_id values on every booking from this page.
+  List<Map<String, dynamic>> _colonies = [];
+  bool _coloniesLoading = true;
+  String? _coloniesError;
 
   final List<String> _timeSlots = ['10:00 AM', '12:00 PM', '02:30 PM', '04:30 PM'];
   final List<String> _pickupPoints = [
@@ -51,8 +48,53 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialColonyId != null) {
-      _selectedColonyId = widget.initialColonyId!;
+    _loadColonies();
+  }
+
+  Future<void> _loadColonies() async {
+    if (mounted) {
+      setState(() {
+        _coloniesLoading = true;
+        _coloniesError = null;
+      });
+    }
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final res = await api.get('/colonies');
+      final raw = res['data'] ?? res['colonies'];
+      final list = raw is List
+          ? raw
+              .whereType<Map<dynamic, dynamic>>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .where((c) =>
+                  parseInt(c['id']) > 0 &&
+                  (c['name']?.toString().trim().isNotEmpty ?? false))
+              .toList()
+          : <Map<String, dynamic>>[];
+      if (!mounted) return;
+      if (list.isEmpty) {
+        setState(() {
+          _coloniesLoading = false;
+          _coloniesError = 'Abhi koi colony available nahi hai.';
+        });
+        return;
+      }
+      final wanted = widget.initialColonyId;
+      final hasWanted =
+          wanted != null && list.any((c) => parseInt(c['id']) == wanted);
+      setState(() {
+        _colonies = list;
+        _coloniesLoading = false;
+        _selectedColonyId = hasWanted ? wanted : parseInt(list.first['id']);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _coloniesLoading = false;
+        _coloniesError =
+            'Colonies load nahi hui. Internet check karke retry karein.';
+      });
     }
   }
 
@@ -72,6 +114,15 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
     if (name.isEmpty || phone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter your Name and Mobile Number')),
+      );
+      return;
+    }
+
+    if (_selectedColonyId <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(_coloniesError ??
+                'Pehle colony select karein (colonies load hone ka wait karein)')),
       );
       return;
     }
@@ -236,21 +287,57 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFE8DFD0)),
               ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<int>(
-                  isExpanded: true,
-                  value: _selectedColonyId,
-                  items: _colonies.map((c) {
-                    return DropdownMenuItem<int>(
-                      value: parseInt(c['id']),
-                      child: Text(c['name'] as String, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF0B194C))),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedColonyId = val);
-                  },
-                ),
-              ),
+              child: _coloniesLoading
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2)),
+                          SizedBox(width: 10),
+                          Text('Colonies load ho rahi hain...',
+                              style: TextStyle(
+                                  fontSize: 14, color: Color(0xFF0B194C))),
+                        ],
+                      ),
+                    )
+                  : _coloniesError != null
+                      ? Row(
+                          children: [
+                            Expanded(
+                              child: Text(_coloniesError!,
+                                  style: const TextStyle(
+                                      fontSize: 13, color: Colors.red)),
+                            ),
+                            TextButton(
+                              onPressed: _loadColonies,
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        )
+                      : DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            isExpanded: true,
+                            value: _selectedColonyId,
+                            items: _colonies.map((c) {
+                              return DropdownMenuItem<int>(
+                                value: parseInt(c['id']),
+                                child: Text(c['name'] as String,
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF0B194C))),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() => _selectedColonyId = val);
+                              }
+                            },
+                          ),
+                        ),
             ),
             const SizedBox(height: 20),
 

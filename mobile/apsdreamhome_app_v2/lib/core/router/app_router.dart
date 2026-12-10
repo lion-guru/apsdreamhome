@@ -1800,6 +1800,12 @@ isDisclaimer ||
         path: '/associate/site-visits',
         builder: (context, state) => const AgentSiteVisitsPage(),
       ),
+      // Telecallers are the primary auto-dispatch assignees; same
+      // assigned_to-scoped page (web telecaller panel parity).
+      GoRoute(
+        path: '/telecaller/site-visits',
+        builder: (context, state) => const AgentSiteVisitsPage(),
+      ),
       GoRoute(
         path: '/agent/site-visit/:id',
         builder: (context, state) {

@@ -165,6 +165,36 @@ class _TelecallerDashboardPageState
             _buildProgressCard(completedCalls, targetCalls),
             const SizedBox(height: 16),
             _buildQuickStats(connected, validLeads),
+            const SizedBox(height: 12),
+            Card(
+              child: InkWell(
+                onTap: () => context.push('/telecaller/site-visits'),
+                child: const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Icon(Icons.location_on_outlined, color: Colors.teal),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Site Visits Assigned to Me',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 15)),
+                            Text(
+                                'Aapko assign ki gayi visits dekhein, pin bhejein, outcome bharein',
+                                style:
+                                    TextStyle(fontSize: 12, color: Colors.grey)),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             _buildPriorityLeadsSection(highPriorityLeads),
             const SizedBox(height: 16),
