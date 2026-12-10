@@ -59,6 +59,31 @@ At fill ₹20/cft, rear-land total (₹998/sqft) ≈ the D sale rate itself
 Whether Suryoday needs 12 ft filling at all is therefore **the** swing
 factor for D/B pricing.
 
+## Correction (owner, later 2026-12-11): fill is 2–3 ft, road-facing sells at ₹2500
+
+Owner: "Suryoday me 2–3 ft mitti bharni hai aur road wala 2500 me bechte hai;
+sabka rate bhi nikal ke hi lagaye hai, commission bhi dena hai, reward etc."
+Recomputed (sellable 70%, land as above):
+
+| Fill scenario | Extra/sellable sqft | Road total | Rear total |
+|---|---|---|---|
+| 2 ft @ ₹20/cft | ₹57 | ₹1,532 | ₹712 |
+| 2.5 ft @ ₹20/cft (mid) | ₹71 | ₹1,546 | ₹727 |
+| 3 ft @ ₹20/cft | ₹86 | ₹1,560 | ₹741 |
+
+Margins at mid fill (land+fill only, before infra/commission):
+D rear 1000@999 → 27% left · B rear 1000@1250 → 42% · CL 1000@1375 → 47% ·
+Violet rear 1500@1500 → 52% · Highway violet 1500@2500 → 38% ·
+Highway violet @1500 → **−3% (loss)**.
+
+So road-facing plots must sell at ₹2500 (owner's actual practice) — at
+₹1500 land+fill alone exceeds sale price. Which specific plots count as
+"road wala" for the ₹2500 rate is being confirmed with owner (front-strip
+highway plots vs every 40ft-road-facing violet corner plot); DB rate
+changes for available violet plots wait for that list. Rear-land sale
+rates (D ₹999, B ₹1250, CL ₹1375, rear violet ₹1500) remain workable
+after commission only if infra (roads/park/amenities) load stays moderate.
+
 ## Pending owner confirmations (Suryoday)
 
 1. Suryoday me mitti bharai hai kya — kitne feet, aur rate ₹/cft?
