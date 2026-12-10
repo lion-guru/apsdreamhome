@@ -404,16 +404,26 @@ class AIChatbotController extends BaseController
             }
 
             foreach ($photos as $idx => $photo) {
+                if (count($photoPaths) >= 10) break;
                 $imageBase64 = $photo['image_base64'] ?? '';
                 if (empty($imageBase64)) continue;
 
-                $mimeType = $photo['mime_type'] ?? 'image/jpeg';
+                // Validate before storing: strict decode (whitespace-tolerant),
+                // 5MB cap per photo, and magic-byte mime via finfo — the client
+                // mime_type/ext is never trusted (stored files are web-accessible).
+                $decoded = base64_decode((string) preg_replace('/\s+/', '', (string) $imageBase64), true);
+                if ($decoded === false || strlen($decoded) === 0 || strlen($decoded) > 5 * 1024 * 1024) {
+                    continue;
+                }
+                $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->buffer($decoded);
+                if (!in_array($mimeType, ['image/jpeg', 'image/png'], true)) {
+                    continue;
+                }
                 $ext = $mimeType === 'image/png' ? 'png' : 'jpg';
-                $filename = 'visit_' . $visitId . '_' . ($idx + 1) . '_' . time() . '.' . $ext;
+                $filename = 'visit_' . $visitId . '_' . ($idx + 1) . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                 $filepath = $uploadDir . $filename;
 
-                $decoded = base64_decode($imageBase64);
-                if ($decoded !== false && file_put_contents($filepath, $decoded) !== false) {
+                if (file_put_contents($filepath, $decoded) !== false) {
                     $relativePath = 'assets/uploads/visit-photos/' . $visitId . '/' . $filename;
                     $photoPaths[] = $relativePath;
 
