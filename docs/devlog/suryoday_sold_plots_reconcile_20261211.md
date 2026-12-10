@@ -84,9 +84,19 @@ hold C plots (2400/3000 sqft, inactive) untouched. CL (15×1000, cyan) is a
 separate pocket near hospital/company-commercial area — owner has not yet
 classified CL; held as-is.
 
-Rate for commercial C still held at ₹999 placeholder pending owner choice:
-flyer Commercial Corner ₹1500 + PLC 10% (₹1650 effective) vs spoken highway
-commercial ₹2500/sqft. No price change until owner confirms.
+Rate for commercial C was held at ₹999 placeholder pending owner choice
+(flyer ₹1650 vs spoken highway ₹2500).
+
+**Owner decision (2026-12-11, later):** "jitna bhi violet colour ka hai wo sab
+commercial hai, chahe A block me ho ya B ya [C]" — violet plots sit in every
+map section (A/B/C areas), all commercial, all 1500 sqft, **rate ₹1500/sqft**.
+Verified in DB: every active 1500 sqft plot is already grouped under block C
+(38 plots, spread across map sections; none under A/B), so no re-blocking
+needed. Applied ₹1500 (total ₹22,50,000) to the **32 available** block-C
+plots. The 6 sold C plots keep their recorded ₹999 until bainama amounts are
+supplied — sale-price fields are not changed on guesswork. Plain ₹1500 per
+owner's latest instruction (no PLC added; flyer PLC line superseded for
+these plots). CL (15×1000) remains a separate pocket, rate still pending.
 
 ## Pending from owner
 
