@@ -63,3 +63,9 @@ the two sources corroborate each other. All 14 gatas already exist as
 | Topo survey plan (09-05-2024) | 509,883.35 sqft (11.705 acre) |
 
 No colony-area overwrite until owner picks which figure is official.
+
+**Owner decision (2026-12-11, Q4): DB wala number hi final — colony total
+area 352,836 sqft (8.10 acre) hi rakho, koi change nahi.** The other figures
+stay as their own records: 14-gata parcels sum 308,270.41 sqft (gata-wise
+land record), topo survey 509,883.35 sqft (survey boundary on the 09-05-2024
+plan, layout 12 draft notes already flag the mismatch).
