@@ -103,6 +103,20 @@ be smaller), corner plots carry high demand, so keeping rate/size at 1500 is
 the profitable choice. DB already groups every 1500 sqft violet plot under
 block C (38), so no re-blocking was needed.
 
+## CL = Corner C confirmed + rate applied (2026-12-11, later)
+
+Owner confirmed CL plots (15×1000 sqft, hospital/company pocket) are the
+flyer's **Corner C** plots. Rate applied to all 15 available CL plots:
+₹1250 + PLC 10% = **₹1375/sqft** folded (total ₹13,75,000 each) — the same
+folded-PLC representation already used for Raghunath CORNER_C @1375.
+Note the deliberate distinction: violet Block-C commercial got plain
+₹1500 per owner's explicit later instruction, while CL follows the flyer
+Corner-C line including PLC, per owner's confirmation today.
+Rate-list file itself was not found on disk (Downloads/Pictures/uploads
+searched 2026-12-11 — flyer was a chat image, not saved); transcription
+above is from the conversation record. Owner may re-send the photo for
+word-by-word verification.
+
 ## Pending from owner
 
 - Buyer naam per sold plot (A-1..A-6, A-7..A-11, B-31..33, aur C/CL sold list)
