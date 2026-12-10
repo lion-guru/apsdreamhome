@@ -501,7 +501,38 @@ class MobileUserApiController extends BaseController
             $sql = "SELECT u.id, u.name, u.email, u.phone, u.role, u.created_at, u.updated_at, CASE WHEN u.role IN ('admin','super_admin') THEN 'Admin' WHEN u.role = 'manager' THEN 'Manager' WHEN u.role IN ('employee','hr','hr_manager','telecaller','telecalling') THEN 'Employee' WHEN u.role = 'agent' THEN 'Agent' ELSE COALESCE(mp.current_level, 'Customer') END as rank FROM users u LEFT JOIN mlm_profiles mp ON u.id = mp.user_id WHERE u.id = ?";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([$userId]);
-            return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+            // Profile header stats the app reads (total_properties /
+            // my_bookings / saved_count). Each count fails soft to 0 so
+            // a missing table can never empty the whole profile.
+            if ($row) {
+                try {
+                    $c = $this->db->prepare("SELECT COUNT(*) FROM user_properties WHERE user_id = ? OR posted_by = ?");
+                    $c->execute([$userId, $userId]);
+                    $row['total_properties'] = (int) ($c->fetchColumn() ?: 0);
+                } catch (\Throwable $ignored) {
+                    $row['total_properties'] = 0;
+                }
+                try {
+                    $c = $this->db->prepare("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status IN ('confirmed', 'pending')");
+                    $c->execute([$userId]);
+                    $legacyBookings = (int) ($c->fetchColumn() ?: 0);
+                    $c = $this->db->prepare("SELECT COUNT(*) FROM plot_bookings WHERE customer_id = ? AND status <> 'cancelled' AND deleted_at IS NULL");
+                    $c->execute([$userId]);
+                    $row['my_bookings'] = $legacyBookings + (int) ($c->fetchColumn() ?: 0);
+                } catch (\Throwable $ignored) {
+                    $row['my_bookings'] = 0;
+                }
+                try {
+                    $c = $this->db->prepare("SELECT COUNT(*) FROM property_favorites WHERE user_id = ?");
+                    $c->execute([$userId]);
+                    $row['saved_count'] = (int) ($c->fetchColumn() ?: 0);
+                } catch (\Throwable $ignored) {
+                    $row['saved_count'] = 0;
+                }
+            }
+            return $row;
         } catch (\Throwable $e) {
             return [];
         }
@@ -2347,6 +2378,24 @@ class MobileUserApiController extends BaseController
         } catch (\Throwable $e) {
             error_log('directoryCategories error: ' . $e->getMessage());
             echo json_encode(['success' => true, 'data' => []]);
+        }
+    }
+
+    /** GET /api/v2/mobile/faqs — active help FAQs (admin-managed table). */
+    public function getFaqs() {
+        $this->setCorsHeaders();
+        try {
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare(
+                "SELECT id, question, answer, category FROM faqs
+                 WHERE tenant_id = ? AND status = 'active'
+                 ORDER BY category ASC, display_order ASC, id ASC"
+            );
+            $stmt->execute([$tid > 1 ? $tid : 1]);
+            echo json_encode(['success' => true, 'data' => $stmt->fetchAll(PDO::FETCH_ASSOC) ?: []]);
+        } catch (\Throwable $e) {
+            error_log('getFaqs error: ' . $e->getMessage());
+            echo json_encode(['success' => false, 'error' => 'FAQs load nahi hue']);
         }
     }
 

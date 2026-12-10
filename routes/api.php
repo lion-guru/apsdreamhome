@@ -1481,6 +1481,7 @@ $router->get('/api/v2/mobile/rera/projects', 'Api\MobileUserApiController@reraPr
 $router->get('/api/v2/mobile/directory/categories', 'Api\MobileUserApiController@directoryCategories');
 $router->get('/api/v2/mobile/directory/featured', 'Api\MobileUserApiController@directoryFeatured');
 $router->get('/api/v2/mobile/directory/jobs', 'Api\MobileUserApiController@directoryJobs');
+$router->get('/api/v2/mobile/faqs', 'Api\MobileUserApiController@getFaqs');
 
 // --- Property Valuation API (mobile) ---
 $router->post('/api/v2/mobile/property-valuation/calculate', 'Api\MobilePropertyApiController@propertyValuation');

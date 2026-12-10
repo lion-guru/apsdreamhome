@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
 class FaqPage extends StatefulWidget {
@@ -17,118 +18,17 @@ class _FaqPageState extends State<FaqPage> {
   List<Map<String, String>> _filteredFaqs = [];
   String _searchQuery = '';
 
-  static const Map<String, List<Map<String, String>>> _faqData = {
-    'General': [
-      {
-        'question': 'What is APS Dream Home?',
-        'answer':
-            'APS Dream Home is a full-service real estate platform for buying, selling, and investing in residential and commercial properties across India. We offer transparent pricing, legal assistance, and end-to-end support.',
-      },
-      {
-        'question': 'Which cities do you operate in?',
-        'answer':
-            'Our colonies are currently in the Gorakhpur region of Uttar Pradesh. Please ask our team about upcoming locations.',
-      },
-      {
-        'question': 'How can I contact customer support?',
-        'answer':
-            'You can reach us at +91 92771 21112 or email support@apsdreamhome.com. Our support team is available Monday to Saturday, 9 AM to 7 PM.',
-      },
-      {
-        'question': 'Do you offer site visits?',
-        'answer':
-            'Yes, we arrange free guided site visits for all our listed properties. You can schedule a visit through the app or by calling our sales team.',
-      },
-    ],
-    'Booking & Payment': [
-      {
-        'question': 'How do I book a plot?',
-        'answer':
-            'Select a plot, pay the token amount specified for that plot, and our team will guide you through the agreement, payment plan, and registration process.',
-      },
-      {
-        'question': 'What payment methods are accepted?',
-        'answer':
-            'We accept UPI, net banking, bank transfer (NEFT/RTGS), cheque, and EMI options through our banking partners. Cash payments above ₹2,00,000 are not accepted as per RBI guidelines.',
-      },
-      {
-        'question': 'Can I pay in installments (EMI)?',
-        'answer':
-            'Installment plans are available through our partner banks and in-house schedules. Tenure and rates depend on eligibility and are confirmed in writing before booking.',
-      },
-      {
-        'question': 'Is there a refund policy?',
-        'answer':
-            'Refund terms are specified in your booking agreement and cancellation policy, which our team will share before you pay any token amount.',
-      },
-    ],
-    'Legal & Documentation': [
-      {
-        'question': 'What documents are needed to buy a property?',
-        'answer':
-            'You need a valid photo ID (Aadhaar/PAN), address proof, passport-size photographs, PAN card, and income proof (for EMI). NRI buyers need additional documents like PIO/OCI card.',
-      },
-      {
-        'question': 'How do I check the RERA registration of a project?',
-        'answer':
-            'RERA registration varies by project. Each colony listing in the app shows its registration details, and you can verify any entry on the official UP RERA portal (up-rera.in) or state RERA website. Our legal desk can also share the registration certificate for the specific project you select — ask during your site visit.',
-      },
-      {
-        'question': 'How is the stamp duty calculated?',
-        'answer':
-            'Stamp duty varies by state and buyer. In UP it is 7% (male owner), 6.5% (joint purchase) or 6% (female owner, first property), plus a 1% registration fee. Use our Stamp Duty Calculator in the app for the exact figure for your specific plot.',
-      },
-      {
-        'question': 'What is the registry process?',
-        'answer':
-            'After full payment, we schedule a sub-registrar appointment. Both buyer and seller must attend with original documents and two witnesses. The process typically takes 1-2 hours and the sale deed is registered the same day.',
-      },
-    ],
-    'Property': [
-      {
-        'question': 'How do I verify the property details?',
-        'answer':
-            'All property details including title, area, and approvals are verified by our legal team. You can view the title report, encumbrance certificate, and approved maps in the property documents section.',
-      },
-      {
-        'question': 'Can I visit the property before buying?',
-        'answer':
-            'Absolutely. We encourage all buyers to visit the property before making a decision. Schedule a free site visit through the app or contact our sales team at +91 92771 21112.',
-      },
-      {
-        'question': 'What is the typical possession timeline?',
-        'answer':
-            'Ready-to-move plots are available for immediate possession. For under-construction projects, the possession timeline is as specified in your agreement for that project.',
-      },
-    ],
-    'Account & App': [
-      {
-        'question': 'How do I create an account?',
-        'answer':
-            'Download the APS Dream Home app, tap Register, and enter your name, phone number, email, and create a password. Verify your phone number via OTP and your account is ready.',
-      },
-      {
-        'question': 'I forgot my password. How do I reset it?',
-        'answer':
-            'On the login screen, tap Forgot Password, enter your registered email address, and you will receive a password reset link. You can also use the OTP option to reset via your phone number.',
-      },
-      {
-        'question': 'How do I enable two-factor authentication?',
-        'answer':
-            'Two-factor authentication can be enabled from the web portal (My Account > Two-Factor Authentication) using an authenticator app. Mobile app login does not support 2FA setup yet.',
-      },
-      {
-        'question': 'How do I update my profile information?',
-        'answer':
-            'Go to Profile > Edit Profile. You can update your name, phone number, email address, and profile picture. Changes to email and phone require OTP verification.',
-      },
-    ],
-  };
+  // FAQs come from the admin-managed `faqs` table (GET /faqs). The page
+  // previously rendered a hardcoded question list that could drift from
+  // what the desk actually publishes.
+  Map<String, List<Map<String, String>>> _faqData = {};
+  bool _loading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _loadFaqs();
+    _fetchFaqs();
   }
 
   @override
@@ -137,18 +37,67 @@ class _FaqPageState extends State<FaqPage> {
     super.dispose();
   }
 
-  void _loadFaqs() {
-    final allFaqs = _faqData[_selectedCategory] ?? [];
-    if (_searchQuery.isEmpty) {
-      _filteredFaqs = List.from(allFaqs);
-    } else {
-      _filteredFaqs = allFaqs.where((faq) {
-        final q = faq['question']!.toLowerCase();
-        final a = faq['answer']!.toLowerCase();
-        final s = _searchQuery.toLowerCase();
-        return q.contains(s) || a.contains(s);
-      }).toList();
+  Future<void> _fetchFaqs() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
     }
+    try {
+      final response = await ApiService().get('/faqs');
+      final data = response['data'];
+      if (!mounted) return;
+      if (response['success'] != true || data is! List) {
+        setState(() {
+          _loading = false;
+          _error = 'FAQs load nahi hue. Internet check karke retry karein.';
+        });
+        return;
+      }
+      final grouped = <String, List<Map<String, String>>>{};
+      for (final raw in data) {
+        if (raw is! Map) continue;
+        final m = raw.map((k, v) => MapEntry(k.toString(), v));
+        final q = (m['question'] ?? '').toString().trim();
+        final a = (m['answer'] ?? '').toString().trim();
+        if (q.isEmpty) continue;
+        var cat = (m['category'] ?? '').toString().trim();
+        if (cat.isEmpty) cat = 'General';
+        grouped.putIfAbsent(cat, () => []).add({'question': q, 'answer': a});
+      }
+      setState(() {
+        _faqData = grouped;
+        _loading = false;
+        if (grouped.isNotEmpty && !grouped.containsKey(_selectedCategory)) {
+          _selectedCategory = grouped.keys.first;
+        }
+      });
+      _loadFaqs();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'FAQs load nahi hue. Internet check karke retry karein.';
+      });
+    }
+  }
+
+  void _loadFaqs() {
+    if (!mounted) return;
+    final allFaqs = _faqData[_selectedCategory] ?? [];
+    setState(() {
+      if (_searchQuery.isEmpty) {
+        _filteredFaqs = List.from(allFaqs);
+      } else {
+        _filteredFaqs = allFaqs.where((faq) {
+          final q = faq['question']!.toLowerCase();
+          final a = faq['answer']!.toLowerCase();
+          final s = _searchQuery.toLowerCase();
+          return q.contains(s) || a.contains(s);
+        }).toList();
+      }
+    });
   }
 
   void _searchAllCategories(String query) {
@@ -181,11 +130,46 @@ class _FaqPageState extends State<FaqPage> {
           _buildSearchBar(),
           _buildCategoryTabs(),
           Expanded(
-            child: _filteredFaqs.isEmpty ? _buildEmptyState() : _buildFaqList(),
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                    ? _buildErrorState()
+                    : _filteredFaqs.isEmpty
+                        ? _buildEmptyState()
+                        : _buildFaqList(),
           ),
         ],
       ),
       bottomNavigationBar: _buildContactBar(),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.cloud_off_outlined, size: 64, color: Colors.grey.shade400),
+            const SizedBox(height: 16),
+            Text(
+              _error!,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _fetchFaqs,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryColor,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -293,6 +277,7 @@ class _FaqPageState extends State<FaqPage> {
   }
 
   Widget _buildEmptyState() {
+    final noDataAtAll = _faqData.isEmpty;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -301,9 +286,9 @@ class _FaqPageState extends State<FaqPage> {
           children: [
             Icon(Icons.help_outline, size: 64, color: Colors.grey.shade300),
             const SizedBox(height: 16),
-            const Text(
-              'No questions found',
-              style: TextStyle(
+            Text(
+              noDataAtAll ? 'Abhi koi FAQs available nahi hain' : 'No questions found',
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimaryLight,
@@ -311,7 +296,9 @@ class _FaqPageState extends State<FaqPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Try a different search term or category',
+              noDataAtAll
+                  ? 'Help team jald hi yahan questions add karegi. Tab tak neeche call/email kar sakte hain.'
+                  : 'Try a different search term or category',
               style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
             ),
           ],
