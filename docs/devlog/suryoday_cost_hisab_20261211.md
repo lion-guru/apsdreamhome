@@ -1,0 +1,75 @@
+# Suryoday Colony Land-Cost Hisab — Owner Inputs 2026-12-11 (SEPARATE from Motiram)
+
+Scope clarification (owner, 2026-12-11): the previous hisab
+(`motiram_full_cost_hisab_20261211.md` — Block A ₹6–7L/katha, B ₹3–4L/katha,
+general ₹1.5–2L/katha, manager ₹15–20k/katha, registry, 12 ft filling) is for
+**Motiram / Raghunath Nagri only**. Suryoday Colony land rates are separate:
+
+- **Road-facing (highway) land: ₹4,50,000 per decimal (436 sqft)**
+  = ₹1,032.11/gross sqft = ₹13,50,000/katha (1308 sqft).
+- **Rear/interior land: ₹2,00,000 per decimal (436 sqft)**
+  = ₹458.72/gross sqft = ₹6,00,000/katha.
+- Within the layout, **30 ft roads** have to be carved out, **park** given,
+  plus temple/school/complex amenities — i.e. sellable share is reduced by
+  roads+amenities before plot costing (scenarios at 65/70/75% sellable).
+
+All figures computed by execution. Fill/registry/manager-fee applicability to
+Suryoday is **not yet confirmed by owner** (12 ft filling and manager fee were
+stated for Motiram) — shown as separate scenario lines, not assumed.
+
+## Land cost per sellable sqft (land only, before fill/infra/commission)
+
+| Sellable share | Road-facing land | Rear land |
+|---|---|---|
+| 65% | ₹1,588/sqft | ₹706/sqft |
+| 70% | ₹1,474/sqft | ₹655/sqft |
+| 75% | ₹1,376/sqft | ₹612/sqft |
+
+## Sale price vs land-only cost (sellable 70%)
+
+| Plot | Sale | Land cost | Left before fill/infra/commission |
+|---|---|---|---|
+| A roadside 1000 @ ₹1500 | ₹15,00,000 | ₹14,74,443 | **₹25,557 (2%)** |
+| Violet highway 1500 @ ₹1500 | ₹22,50,000 | ₹22,11,664 | **₹38,336 (2%)** |
+| Violet highway 1500 @ ₹2500 | ₹37,50,000 | ₹22,11,664 | ₹15,38,336 (41%) |
+| D rear 1000 @ ₹999 | ₹9,99,000 | ₹6,55,308 | ₹3,43,692 (34%) |
+| B rear 1000 @ ₹1250 | ₹12,50,000 | ₹6,55,308 | ₹5,94,692 (48%) |
+| CL 1000 @ ₹1375 (rear cost) | ₹13,75,000 | ₹6,55,308 | ₹7,19,692 (52%) |
+| Violet 1500 @ ₹1500 (rear cost) | ₹22,50,000 | ₹9,82,962 | ₹12,67,038 (56%) |
+
+**Signal:** road-facing land alone consumes ~98% of the ₹1500 sale price —
+at ₹1500 the highway plots cannot fund filling, roads, park, commission.
+The owner's spoken highway rate ₹2500/sqft is the level at which road-facing
+land leaves ~41% for development+commission. Rear-land plots (D/B/CL)
+remain workable at current rates **only if** filling/infra loads stay
+moderate — see next table.
+
+## If 12 ft filling also applies in Suryoday (owner to confirm)
+
+Per sellable sqft (70%), land + 12 ft fill:
+
+| Fill rate | Road-facing total | Rear total |
+|---|---|---|
+| ₹10/cft | ₹1,646 | ₹827 |
+| ₹20/cft | ₹1,817 | ₹998 |
+| ₹30/cft | ₹1,989 | ₹1,170 |
+
+At fill ₹20/cft, rear-land total (₹998/sqft) ≈ the D sale rate itself
+(₹999) — i.e. D plots would have nothing left for roads/park/commission.
+Whether Suryoday needs 12 ft filling at all is therefore **the** swing
+factor for D/B pricing.
+
+## Pending owner confirmations (Suryoday)
+
+1. Suryoday me mitti bharai hai kya — kitne feet, aur rate ₹/cft?
+2. Land manager fee (₹15–20k/katha wala) Suryoday par bhi lagta hai?
+3. Registry Suryoday me agriculture me hi hoti hai (2–3L/bigha wala hisaab)?
+4. Sellable % — 30ft roads + park + temple/school milakar plot area kul
+   area ka kitna % hai (layout se naap kar final hoga)?
+5. Road-facing plots ka sale rate: ₹1500 hi rakhein ya highway ₹2500
+   (land cost dekhte hue ₹2500 hi sustainable lagta hai)?
+
+Note: sale rates referenced are current DB rates after 2026-12-11 corrections
+(A ₹1500, B ₹1250, violet C ₹1500 available, CL ₹1375, D ₹999; A-1..A6 sold
+recorded at historical ₹750). Land tiers (road vs rear) per plot-number still
+need mapping from the layout (front strip vs interior) before per-plot costing.
