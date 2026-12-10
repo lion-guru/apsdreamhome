@@ -79,8 +79,19 @@ class CustomerGrievanceController extends PageController
         $colonyId = (int)($_POST['colony_id'] ?? 0);
         $plotId = !empty($_POST['plot_id']) ? (int)$_POST['plot_id'] : null;
 
+        $grievanceTenantId = 1;
+        try {
+            $db = \App\Core\Database\Database::getInstance();
+            $ct = $colonyId > 0 ? $db->fetchOne("SELECT tenant_id FROM colonies WHERE id = ? LIMIT 1", [$colonyId]) : null;
+            if ($ct && !empty($ct['tenant_id'])) {
+                $grievanceTenantId = (int)$ct['tenant_id'];
+            } else {
+                $ut = $db->fetchOne("SELECT tenant_id FROM users WHERE id = ? LIMIT 1", [$cid]);
+                if ($ut && !empty($ut['tenant_id'])) $grievanceTenantId = (int)$ut['tenant_id'];
+            }
+        } catch (\Throwable $e) {}
         $data = [
-            'tenant_id' => 1,
+            'tenant_id' => $grievanceTenantId,
             'customer_id' => $cid,
             'colony_id' => $colonyId,
             'plot_id' => $plotId,

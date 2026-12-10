@@ -80,8 +80,23 @@ class CustomerConstructionController extends PageController
         $plotId = (int)($_POST['plot_id'] ?? 0);
         $bookingId = !empty($_POST['booking_id']) ? (int)$_POST['booking_id'] : null;
 
+        $constructionTenantId = 1;
+        try {
+            $db = \App\Core\Database\Database::getInstance();
+            $tt = null;
+            if ($plotId > 0) {
+                $tt = $db->fetchOne("SELECT tenant_id FROM plots WHERE id = ? LIMIT 1", [$plotId]);
+            }
+            if ((!$tt || empty($tt['tenant_id'])) && $bookingId) {
+                $tt = $db->fetchOne("SELECT tenant_id FROM plot_bookings WHERE id = ? LIMIT 1", [$bookingId]);
+            }
+            if ((!$tt || empty($tt['tenant_id']))) {
+                $tt = $db->fetchOne("SELECT tenant_id FROM users WHERE id = ? LIMIT 1", [$cid]);
+            }
+            if ($tt && !empty($tt['tenant_id'])) $constructionTenantId = (int)$tt['tenant_id'];
+        } catch (\Throwable $e) {}
         $data = [
-            'tenant_id' => 1,
+            'tenant_id' => $constructionTenantId,
             'customer_id' => $cid,
             'booking_id' => $bookingId,
             'plot_id' => $plotId,

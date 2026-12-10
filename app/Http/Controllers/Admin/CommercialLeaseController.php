@@ -67,9 +67,15 @@ class CommercialLeaseController extends AdminController
         $this->requireAdmin();
         $this->validateCsrfOrFail();
 
+        $leaseColonyId = (int)($_POST['colony_id'] ?? 0);
+        $leaseTenantId = (int) \App\Core\Middleware\TenantContext::getId();
+        if ($leaseColonyId > 0) {
+            $ct = \App\Core\Database\Database::getInstance()->fetchOne("SELECT tenant_id FROM colonies WHERE id = ? LIMIT 1", [$leaseColonyId]);
+            if ($ct && !empty($ct['tenant_id'])) $leaseTenantId = (int)$ct['tenant_id'];
+        }
         $data = [
-            'tenant_id' => 1,
-            'colony_id' => (int)($_POST['colony_id'] ?? 0),
+            'tenant_id' => $leaseTenantId,
+            'colony_id' => $leaseColonyId,
             'unit_number' => trim((string)($_POST['unit_number'] ?? '')),
             'unit_type' => trim((string)($_POST['unit_type'] ?? 'retail_shop')),
             'carpet_area_sqft' => (float)($_POST['carpet_area_sqft'] ?? 0.0),

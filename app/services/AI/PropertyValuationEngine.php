@@ -534,8 +534,18 @@ class PropertyValuationEngine
         $area = (float)($result['area'] ?? 0);
         $basePps = (float)($result['base_price_per_sqft'] ?? 0);
         $conf = (float)($result['confidence'] ?? 0);
+        $valuationTenantId = 1;
+        try {
+            $pt = $this->db->fetchOne("SELECT tenant_id FROM plots WHERE id = ? LIMIT 1", [(int)$propertyId]);
+            if ($pt && !empty($pt['tenant_id'])) {
+                $valuationTenantId = (int)$pt['tenant_id'];
+            } elseif ($userId) {
+                $ut = $this->db->fetchOne("SELECT tenant_id FROM users WHERE id = ? LIMIT 1", [$userId]);
+                if ($ut && !empty($ut['tenant_id'])) $valuationTenantId = (int)$ut['tenant_id'];
+            }
+        } catch (\Throwable $e) {}
         return (int)$this->db->insert('property_valuation_reports', [
-            'tenant_id' => 1,
+            'tenant_id' => $valuationTenantId,
             'property_id' => (int)$propertyId,
             'property_type' => 'plot',
             'area_sqft' => $area,

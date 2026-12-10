@@ -38,6 +38,19 @@ class UnsubscribeController extends BaseController
         }
         $isEmail = (strpos($target, '@') !== false);
         $db = Database::getInstance();
+        // Tenant follows the subscriber's own account when one exists
+        // (public endpoint: no session); domain-resolved context otherwise.
+        $unsubTenantId = 1;
+        try {
+            $u = $isEmail
+                ? $db->fetchOne("SELECT tenant_id FROM users WHERE email = ? LIMIT 1", [$target])
+                : $db->fetchOne("SELECT tenant_id FROM users WHERE phone = ? LIMIT 1", [$target]);
+            if ($u && !empty($u['tenant_id'])) {
+                $unsubTenantId = (int)$u['tenant_id'];
+            } elseif (class_exists('\App\Core\Middleware\TenantContext')) {
+                $unsubTenantId = (int)\App\Core\Middleware\TenantContext::getId();
+            }
+        } catch (\Throwable $e) {}
         $db->insert('marketing_unsubscribes', [
             'email' => $isEmail ? $target : null,
             'phone' => $isEmail ? null : $target,
@@ -45,7 +58,7 @@ class UnsubscribeController extends BaseController
             'reason' => 'Unsubscribed via email link',
             'ip_address' => substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 60),
             'user_agent' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255),
-            'tenant_id' => 1,
+            'tenant_id' => $unsubTenantId,
         ]);
         return $this->render('pages/unsubscribe_done', [
             'page_title' => 'Unsubscribed',

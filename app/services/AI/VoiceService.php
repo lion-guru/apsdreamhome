@@ -760,7 +760,7 @@ class VoiceService
         }
         try {
             $id = $this->db->insert('lead_notes', [
-                'tenant_id' => 1,
+                'tenant_id' => $this->tenantId(),
                 'lead_id' => $leadId ?: null,
                 'note' => 'Voice note: ' . $transcript,
                 'content' => $transcript,

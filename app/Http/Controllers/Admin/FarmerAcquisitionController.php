@@ -35,6 +35,14 @@ class FarmerAcquisitionController extends AdminController
                 LEFT JOIN colonies c ON fla.target_colony_id = c.id
                 WHERE 1=1";
         $params = [];
+        $tid = 1;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+        }
+        if ($tid > 1) {
+            $sql .= " AND fla.tenant_id = ?";
+            $params[] = $tid;
+        }
 
         if ($colonyId) {
             $sql .= " AND fla.target_colony_id = ?";
@@ -51,7 +59,9 @@ class FarmerAcquisitionController extends AdminController
         $acquisitions = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
         $stats = $this->acquisitionService->getSummaryStats();
-        $colonies = $pdo->query("SELECT id, name FROM colonies WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $coloniesStmt = $pdo->prepare("SELECT id, name FROM colonies WHERE is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name ASC");
+        $coloniesStmt->execute($tid > 1 ? [$tid] : []);
+        $colonies = $coloniesStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
         $this->render('admin/land_acquisition/index', [
             'page_title' => 'Farmer Land Acquisition & Bainama Milestones Desk',
@@ -68,8 +78,12 @@ class FarmerAcquisitionController extends AdminController
         $this->requireAdmin();
         $this->validateCsrfOrFail();
 
+        $tid = 1;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+        }
         $data = [
-            'tenant_id' => 1,
+            'tenant_id' => $tid,
             'target_colony_id' => !empty($_POST['target_colony_id']) ? (int)$_POST['target_colony_id'] : null,
             'farmer_name' => trim((string)($_POST['farmer_name'] ?? '')),
             'farmer_phone' => trim((string)($_POST['farmer_phone'] ?? '')),

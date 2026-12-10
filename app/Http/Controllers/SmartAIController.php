@@ -934,7 +934,7 @@ class SmartAIController extends BaseController
                     $tomorrow = date('Y-m-d', strtotime('+1 day'));
                     $visitTime = '11:00:00';
                     $row = [
-                        'tenant_id' => 1,
+                        'tenant_id' => (int)($colonies['tenant_id'] ?? ($userContext['tenant_id'] ?? 1)),
                         'colony_id' => $colonies['id'],
                         'user_id' => $userContext['id'],
                         'visitor_name' => $userContext['name'] ?? 'Customer',
@@ -1030,8 +1030,8 @@ class SmartAIController extends BaseController
             foreach ($meta['kw'] as $needle) {
                 if (strpos($low, $needle) !== false) {
                     try {
-                        $row = $this->db->fetch("SELECT id FROM colonies WHERE LOWER(name) LIKE ? LIMIT 1", ['%' . $meta['name'] . '%']);
-                        if ($row) return ['id' => (int)$row['id'], 'name' => $meta['name']];
+                        $row = $this->db->fetch("SELECT id, tenant_id FROM colonies WHERE LOWER(name) LIKE ? LIMIT 1", ['%' . $meta['name'] . '%']);
+                        if ($row) return ['id' => (int)$row['id'], 'tenant_id' => (int)($row['tenant_id'] ?? 1), 'name' => $meta['name']];
                     } catch (\Throwable $e) {}
                     return ['id' => null, 'name' => $meta['name']]; // Unverified: name matched a keyword but no colonies row exists - never invent an id (was hardcoded 1, mis-attributing to an unrelated colony)
                 }
