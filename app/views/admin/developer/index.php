@@ -54,15 +54,15 @@ $webhooks = $webhooks ?? [];
                         <div class="text-center text-muted py-4"><i class="fas fa-mobile-alt fa-2x mb-2"></i><p>No registered applications</p></div>
                     <?php else: ?>
                         <div class="table-responsive">
-                            <table class="table table-hover mb-0">
+                            <table class="table table-hover mb-0 aps-mcards">
                                 <thead><tr><th scope="col">App Name</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead>
                                 <tbody>
                                 <?php foreach ($apps as $app): ?>
                                     <tr>
-                                        <td><strong><?= htmlspecialchars($app['dev_name'] ?? '') ?></strong></td>
-                                        <td><?= htmlspecialchars($app['email'] ?? '') ?></td>
-                                        <td><span class="aps-cp-badge badge bg-<?= $app['status'] === 'active' ? 'success' : ($app['status'] === 'suspended' ? 'danger' : 'secondary') ?>"><?= ucfirst(htmlspecialchars($app['status'] ?? '')) ?></span></td>
-                                        <td class="text-muted small"><?= htmlspecialchars($app['created_at'] ?? '') ?></td>
+                                        <td data-label="App Name"><strong><?= htmlspecialchars($app['dev_name'] ?? '') ?></strong></td>
+                                        <td data-label="Email"><?= htmlspecialchars($app['email'] ?? '') ?></td>
+                                        <td data-label="Status"><span class="aps-cp-badge badge bg-<?= $app['status'] === 'active' ? 'success' : ($app['status'] === 'suspended' ? 'danger' : 'secondary') ?>"><?= ucfirst(htmlspecialchars($app['status'] ?? '')) ?></span></td>
+                                        <td class="text-muted small" data-label="Created"><?= htmlspecialchars($app['created_at'] ?? '') ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>

@@ -33,7 +33,7 @@
         <p class="text-muted text-center py-4">No requests found</p>
         <?php else: ?>
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
@@ -51,22 +51,22 @@
                     <?php foreach ($requests as $req): ?>
                     <tr>
                         <td><a href="<?= BASE_URL ?>/admin/department-requests/<?= $req['id'] ?>">#<?= $req['id'] ?></a></td>
-                        <td><span class="badge bg-info"><?= ucfirst($req['request_type']) ?></span></td>
-                        <td><?= htmlspecialchars($req['title'] ?? '') ?></td>
-                        <td>
+                        <td data-label="Type"><span class="badge bg-info"><?= ucfirst($req['request_type']) ?></span></td>
+                        <td data-label="Title"><?= htmlspecialchars($req['title'] ?? '') ?></td>
+                        <td data-label="Priority">
                             <span class="badge bg-<?= $req['priority'] === 'urgent' ? 'danger' : ($req['priority'] === 'high' ? 'warning' : ($req['priority'] === 'medium' ? 'info' : 'secondary')) ?>">
                                 <?= ucfirst($req['priority']) ?>
                             </span>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <span class="badge bg-<?= $req['status'] === 'open' ? 'secondary' : ($req['status'] === 'in_progress' ? 'warning' : ($req['status'] === 'resolved' ? 'success' : ($req['status'] === 'rejected' ? 'danger' : 'info'))) ?>">
                                 <?= ucfirst($req['status']) ?>
                             </span>
                         </td>
-                        <td><?= htmlspecialchars($req['requester_name_full'] ?? $req['requester_name'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($req['assignee_name'] ?? 'Unassigned') ?></td>
-                        <td><?= date('M j, Y', strtotime($req['created_at'])) ?></td>
-                        <td>
+                        <td data-label="Requester"><?= htmlspecialchars($req['requester_name_full'] ?? $req['requester_name'] ?? '') ?></td>
+                        <td data-label="Assignee"><?= htmlspecialchars($req['assignee_name'] ?? 'Unassigned') ?></td>
+                        <td data-label="Created"><?= date('M j, Y', strtotime($req['created_at'])) ?></td>
+                        <td data-label="Actions">
                             <a href="<?= BASE_URL ?>/admin/department-requests/<?= $req['id'] ?>" class="btn btn-sm btn-outline-primary">View</a>
                         </td>
                     </tr>

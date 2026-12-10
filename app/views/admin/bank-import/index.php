@@ -75,7 +75,7 @@
             <span><i class="fas fa-history me-1"></i> Import History</span>
         </div>
         <div class="aps-cp-card-body p-0">
-            <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+            <div class="table-responsive"><table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">#</th>
@@ -95,13 +95,13 @@
                 <?php else: foreach ($imports as $imp): ?>
                     <tr>
                         <td><?= (int)$imp['id'] ?></td>
-                        <td><i class="fas fa-file-csv text-success me-1"></i><?= htmlspecialchars($imp['original_filename'] ?? $imp['filename']) ?></td>
-                        <td><?= htmlspecialchars(($imp['account_name'] ?? '—') . ' (' . ($imp['bank_name'] ?? '') . ')') ?></td>
-                        <td><?= htmlspecialchars($imp['import_date'] ?? $imp['created_at']) ?></td>
-                        <td class="text-center"><span class="badge bg-secondary"><?= (int)($imp['total_rows'] ?? 0) ?></span></td>
-                        <td class="text-center"><span class="badge bg-success"><?= (int)($imp['matched_rows'] ?? 0) ?></span></td>
-                        <td class="text-center"><span class="badge bg-warning text-dark"><?= (int)($imp['unmatched_rows'] ?? 0) ?></span></td>
-                        <td>
+                        <td data-label="Filename"><i class="fas fa-file-csv text-success me-1"></i><?= htmlspecialchars($imp['original_filename'] ?? $imp['filename']) ?></td>
+                        <td data-label="Bank Account"><?= htmlspecialchars(($imp['account_name'] ?? '—') . ' (' . ($imp['bank_name'] ?? '') . ')') ?></td>
+                        <td data-label="Import Date"><?= htmlspecialchars($imp['import_date'] ?? $imp['created_at']) ?></td>
+                        <td class="text-center" data-label="Total"><span class="badge bg-secondary"><?= (int)($imp['total_rows'] ?? 0) ?></span></td>
+                        <td class="text-center" data-label="Matched"><span class="badge bg-success"><?= (int)($imp['matched_rows'] ?? 0) ?></span></td>
+                        <td class="text-center" data-label="Unmatched"><span class="badge bg-warning text-dark"><?= (int)($imp['unmatched_rows'] ?? 0) ?></span></td>
+                        <td data-label="Status">
                             <?php if (($imp['status'] ?? '') === 'completed'): ?>
                                 <span class="badge bg-success"><i class="fas fa-check me-1"></i>Completed</span>
                             <?php elseif (($imp['status'] ?? '') === 'processing'): ?>
@@ -110,7 +110,7 @@
                                 <span class="badge bg-danger"><i class="fas fa-times me-1"></i>Failed</span>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="Actions">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>/admin/bank-import/<?= (int)$imp['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                 <?php if (($imp['status'] ?? '') === 'completed' && (int)($imp['unmatched_rows'] ?? 0) > 0): ?>
