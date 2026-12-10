@@ -279,8 +279,17 @@ class AIService
      */
     private function buildRequestPayload(string $message, array $context, string $model): array
     {
+        $systemPrompt = 'You are APS Dream Home AI assistant. You help customers with property inquiries, EMI calculations, site visits, and general questions. Respond in Hinglish (Hindi + English mix) when appropriate. Be helpful, concise, and friendly.';
+        // Server-composed additions ride along after the base prompt — e.g.
+        // AIChatbotController appends the signed-in customer's own account
+        // summary here (client prompts are stripped upstream for non-admins,
+        // so anything in $context['system_prompt'] is server-trusted). This
+        // was previously dropped, so personal questions got invented figures.
+        if (!empty($context['system_prompt'])) {
+            $systemPrompt .= "\n" . trim((string) $context['system_prompt']);
+        }
         $messages = [
-            ['role' => 'system', 'content' => 'You are APS Dream Home AI assistant. You help customers with property inquiries, EMI calculations, site visits, and general questions. Respond in Hinglish (Hindi + English mix) when appropriate. Be helpful, concise, and friendly.'],
+            ['role' => 'system', 'content' => $systemPrompt],
             ['role' => 'user', 'content' => $message],
         ];
 
