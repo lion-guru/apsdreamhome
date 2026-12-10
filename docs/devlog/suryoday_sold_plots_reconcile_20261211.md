@@ -97,6 +97,11 @@ plots. The 6 sold C plots keep their recorded ₹999 until bainama amounts are
 supplied — sale-price fields are not changed on guesswork. Plain ₹1500 per
 owner's latest instruction (no PLC added; flyer PLC line superseded for
 these plots). CL (15×1000) remains a separate pocket, rate still pending.
+Owner reaffirmed later same day: violet plots in A, B and C sections are all
+**corner** commercial plots of 1500 sqft ("usse kam nhi milega" — size won't
+be smaller), corner plots carry high demand, so keeping rate/size at 1500 is
+the profitable choice. DB already groups every 1500 sqft violet plot under
+block C (38), so no re-blocking was needed.
 
 ## Pending from owner
 
