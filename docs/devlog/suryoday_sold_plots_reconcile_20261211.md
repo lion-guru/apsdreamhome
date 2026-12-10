@@ -119,10 +119,15 @@ word-by-word verification.
 
 ## Pending from owner
 
-- Buyer naam per sold plot (A-1..A-6, A-7..A-11, B-31..33, aur C/CL sold list)
-  + registry/khatauni copies → tabhi booking/money entries banenge.
-- C vs CL series + commercial rate (₹1650 flyer vs ₹2500 highway) confirmation.
-- D block ka ₹/sqft rate.
+- Buyer naam per sold plot (A-1..A-6, A-7..A-11, B-31..33, C-sold list)
+  + registry/khatauni copies → tabhi booking/money entries banenge; sold-C
+  bainama amounts milte hi unka recorded rate bhi sahi hoga.
+- Gata 509 registry papers (Praveen) — Downloads me sirf 508 set mila tha.
+
+Resolved 2026-12-11 (owner bari-bari answers): C vs CL series (C = violet
+commercial, CL = Corner C), violet rate ₹1500 applied to available,
+CL rate ₹1375 applied to all 15, **D rate confirmed ₹999 — no change**
+(D plots already ₹999 in DB).
 
 ## Note on land purchase (owner statement, no DB entry)
 
