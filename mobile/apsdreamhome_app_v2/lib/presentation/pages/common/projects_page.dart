@@ -163,7 +163,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                                     ? 'No colonies available right now. Pull to refresh.'
                                     : 'No colonies match “$_selectedFilter”.',
                                 style: const TextStyle(
-                                  color: Colors.white70,
+                                  color: AppTheme.textSecondaryLight,
                                   fontSize: 15,
                                 ),
                                 textAlign: TextAlign.center,
@@ -204,7 +204,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
               ),
               child: const Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 size: 22,
               ),
             ),
@@ -279,7 +279,8 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
               color: isSelected ? Colors.white : AppTheme.textSecondaryLight,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
             ),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+            side: BorderSide(
+                color: AppTheme.textSecondaryLight.withValues(alpha: 0.4)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
@@ -343,7 +344,7 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                     Text(
                       name,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppTheme.primaryColor,
                         fontWeight: FontWeight.w700,
                         fontSize: 17,
                       ),
@@ -351,16 +352,16 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.location_on_rounded,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          color: AppTheme.textSecondaryLight,
                           size: 14,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           location,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.7),
+                          style: const TextStyle(
+                            color: AppTheme.textSecondaryLight,
                             fontSize: 13,
                           ),
                         ),
@@ -426,16 +427,16 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.15),
+                          color: AppTheme.primaryColor.withValues(alpha: 0.15),
                         ),
                       ),
                       child: Text(
                         f.toString(),
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
+                        style: const TextStyle(
+                          color: AppTheme.primaryColor,
                           fontSize: 11,
                         ),
                       ),
@@ -466,9 +467,9 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
                     context.push('/colony-detail/$colonyId');
                   },
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppTheme.primaryColor,
                     side: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: AppTheme.primaryColor.withValues(alpha: 0.3),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -578,16 +579,16 @@ class _ProjectsPageState extends ConsumerState<ProjectsPage> {
           const Text(
             'Want to Partner with Us?',
             style: TextStyle(
-              color: Colors.white,
+              color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          const Text(
             'We are always looking for quality land parcels and development partners.',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
+              color: AppTheme.textSecondaryLight,
               fontSize: 13,
             ),
             textAlign: TextAlign.center,

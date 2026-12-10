@@ -106,7 +106,7 @@ class LegalServicesPage extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.arrow_back,
-                  color: Colors.white,
+                  color: AppTheme.primaryColor,
                   size: 22,
                 ),
               ),
@@ -195,7 +195,7 @@ class LegalServicesPage extends StatelessWidget {
             Text(
               service.title,
               style: AppTheme.titleMedium.copyWith(
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
@@ -206,8 +206,8 @@ class LegalServicesPage extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               service.description,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.7),
+              style: const TextStyle(
+                color: AppTheme.textSecondaryLight,
                 fontSize: 11,
                 height: 1.4,
               ),

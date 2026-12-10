@@ -70,7 +70,7 @@ class _ContactPageState extends State<ContactPage> {
               ),
               child: const Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 size: 22,
               ),
             ),
@@ -162,7 +162,7 @@ class _ContactPageState extends State<ContactPage> {
         Text(
           'Get in Touch',
           style: AppTheme.titleLarge.copyWith(
-            color: Colors.white,
+            color: AppTheme.primaryColor,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -201,7 +201,7 @@ class _ContactPageState extends State<ContactPage> {
                 Text(
                   contacts[index].title,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
@@ -209,16 +209,16 @@ class _ContactPageState extends State<ContactPage> {
                 const SizedBox(height: 4),
                 Text(
                   contacts[index].value,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
+                  style: const TextStyle(
+                    color: AppTheme.textSecondaryLight,
                     fontSize: 12,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 Text(
                   contacts[index].subtitle,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                  style: const TextStyle(
+                    color: AppTheme.textSecondaryLight,
                     fontSize: 10,
                   ),
                   textAlign: TextAlign.center,
@@ -242,7 +242,7 @@ class _ContactPageState extends State<ContactPage> {
           Text(
             'Send us a Message',
             style: AppTheme.titleLarge.copyWith(
-              color: Colors.white,
+              color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -311,17 +311,17 @@ class _ContactPageState extends State<ContactPage> {
       style: const TextStyle(color: AppTheme.textPrimaryLight),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+        labelStyle: const TextStyle(color: AppTheme.textSecondaryLight),
         prefixIcon: Icon(icon, color: const Color(0xFF9E9E9E)),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
+        fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: BorderSide(color: AppTheme.textSecondaryLight.withValues(alpha: 0.4)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: BorderSide(color: AppTheme.textSecondaryLight.withValues(alpha: 0.4)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -338,20 +338,20 @@ class _ContactPageState extends State<ContactPage> {
       style: const TextStyle(color: AppTheme.textPrimaryLight),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+        labelStyle: const TextStyle(color: AppTheme.textSecondaryLight),
         prefixIcon: const Padding(
           padding: EdgeInsets.only(bottom: 60),
           child: Icon(Icons.message_rounded, color: Color(0xFF9E9E9E)),
         ),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
+        fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: BorderSide(color: AppTheme.textSecondaryLight.withValues(alpha: 0.4)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          borderSide: BorderSide(color: AppTheme.textSecondaryLight.withValues(alpha: 0.4)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -368,7 +368,7 @@ class _ContactPageState extends State<ContactPage> {
         Text(
           'Our Offices',
           style: AppTheme.titleLarge.copyWith(
-            color: Colors.white,
+            color: AppTheme.primaryColor,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -399,22 +399,22 @@ class _ContactPageState extends State<ContactPage> {
                         Text(
                           office.name,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppTheme.primaryColor,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
                         ),
                         Text(
                           office.address,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
+                          style: const TextStyle(
+                            color: AppTheme.textSecondaryLight,
                             fontSize: 12,
                           ),
                         ),
                         Text(
                           office.phone,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                          style: const TextStyle(
+                            color: AppTheme.textSecondaryLight,
                             fontSize: 11,
                           ),
                         ),

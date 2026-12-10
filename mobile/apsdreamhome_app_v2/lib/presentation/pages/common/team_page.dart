@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
@@ -156,7 +156,7 @@ class _TeamPageState extends State<TeamPage>
                     child: Center(
                       child: Text(
                         'Team profiles will appear here once published.',
-                        style: TextStyle(color: Colors.white70),
+                        style: TextStyle(color: AppTheme.textSecondaryLight),
                       ),
                     ),
                   ),
@@ -228,7 +228,7 @@ class _TeamPageState extends State<TeamPage>
                 ),
                 child: const Icon(
                   Icons.arrow_back,
-                  color: Colors.white,
+                  color: AppTheme.primaryColor,
                   size: 22,
                 ),
               ),
@@ -369,7 +369,7 @@ class _TeamPageState extends State<TeamPage>
             Text(
               member.name,
               style: const TextStyle(
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
               ),
@@ -428,8 +428,8 @@ class _TeamPageState extends State<TeamPage>
             Flexible(
               child: Text(
                 member.bio,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.65),
+                style: const TextStyle(
+                  color: AppTheme.textSecondaryLight,
                   fontSize: 10.5,
                   height: 1.35,
                 ),
@@ -439,10 +439,10 @@ class _TeamPageState extends State<TeamPage>
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            const Text(
               'Tap to view details →',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: AppTheme.textSecondaryLight,
                 fontSize: 10,
                 fontStyle: FontStyle.italic,
               ),
@@ -491,16 +491,16 @@ class _TeamPageState extends State<TeamPage>
           const Text(
             'Want to Join Our Team?',
             style: TextStyle(
-              color: Colors.white,
+              color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          const Text(
             'We are always looking for passionate professionals to join our mission.',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
+              color: AppTheme.textSecondaryLight,
               fontSize: 13,
             ),
             textAlign: TextAlign.center,
