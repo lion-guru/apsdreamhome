@@ -81,7 +81,7 @@ $registryLabels = [
     </div>
     <div class="card-body aps-cp-card-body">
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">Booking #</th>
@@ -108,19 +108,19 @@ $registryLabels = [
                     <?php else: ?>
                         <?php foreach ($bookings as $b): ?>
                             <tr>
-                                <td><strong><?= htmlspecialchars($b['booking_number'] ?? 'N/A') ?></strong></td>
-                                <td><?= htmlspecialchars($b['property_title'] ?? 'N/A') ?><br><small class="text-muted"><?= htmlspecialchars($b['property_location'] ?? '') ?></small></td>
-                                <td><?= htmlspecialchars($b['customer_name'] ?? 'N/A') ?><br><small class="text-muted"><?= htmlspecialchars($b['customer_email'] ?? '') ?></small></td>
-                                <td>
+                                <td data-label="Booking #"><strong><?= htmlspecialchars($b['booking_number'] ?? 'N/A') ?></strong></td>
+                                <td data-label="Property"><?= htmlspecialchars($b['property_title'] ?? 'N/A') ?><br><small class="text-muted"><?= htmlspecialchars($b['property_location'] ?? '') ?></small></td>
+                                <td data-label="Customer"><?= htmlspecialchars($b['customer_name'] ?? 'N/A') ?><br><small class="text-muted"><?= htmlspecialchars($b['customer_email'] ?? '') ?></small></td>
+                                <td data-label="Registry Status">
                                     <?php $rs = $b['registry_status'] ?? 'not_started'; $ri = $registryLabels[$rs] ?? ['label' => ucfirst($rs), 'class' => 'secondary']; ?>
                                     <span class="badge bg-<?= $ri['class'] ?>"><?= $ri['label'] ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Mutation">
                                     <?php $ms = $b['mutation_status'] ?? 'pending'; ?>
                                     <span class="badge bg-<?= $ms === 'completed' ? 'success' : ($ms === 'in_progress' ? 'warning' : 'secondary') ?>"><?= ucfirst($ms) ?></span>
                                 </td>
-                                <td><?= date('d M Y', strtotime($b['created_at'])) ?></td>
-                                <td>
+                                <td data-label="Booked On"><?= date('d M Y', strtotime($b['created_at'])) ?></td>
+                                <td data-label="Actions">
                                     <a href="<?= BASE_URL ?>/admin/registry/show/<?= $b['id'] ?>" class="btn btn-sm btn-outline-primary" title="View Registry"><i class="fas fa-eye"></i></a>
                                     <?php if (($b['registry_status'] ?? '') === 'registered' || ($b['registry_status'] ?? '') === 'completed'): ?>
                                         <a href="<?= BASE_URL ?>/admin/registry/certificate/<?= $b['id'] ?>" class="btn btn-sm btn-outline-success" title="Download Certificate" target="_blank"><i class="fas fa-file-pdf"></i></a>

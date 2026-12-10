@@ -60,20 +60,20 @@ $emiPlans = $emiPlans ?? [];
                 <div class="text-center text-muted py-4"><i class="fas fa-hand-holding-usd fa-2x mb-2"></i><p>No EMI plans found</p></div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead><tr><th scope="col">ID</th><th scope="col">Customer</th><th scope="col">Property</th><th scope="col">Amount</th><th scope="col">EMI</th><th scope="col">Rate</th><th scope="col">Tenure</th><th scope="col">Status</th><th scope="col">Start</th></tr></thead>
                         <tbody>
                         <?php foreach ($emiPlans as $ep): ?>
                             <tr>
                                 <td>#<?= $ep['id'] ?></td>
-                                <td><strong><?= htmlspecialchars($ep['customer_name'] ?? 'N/A') ?></strong></td>
-                                <td class="small"><?= htmlspecialchars(($ep['colony_name'] ?? '') . ' - ' . ($ep['plot_no'] ?? '')) ?></td>
-                                <td>₹<?= number_format($ep['total_amount']/100000,1) ?>L</td>
-                                <td>₹<?= number_format($ep['emi_amount']) ?></td>
-                                <td><?= $ep['interest_rate'] ?>%</td>
-                                <td><?= $ep['tenure_months'] ?>m</td>
-                                <td><span class="aps-cp-badge badge bg-<?= $ep['status'] === 'active' ? 'success' : ($ep['status'] === 'defaulted' ? 'danger' : ($ep['status'] === 'completed' ? 'info' : 'secondary')) ?>"><?= ucfirst(htmlspecialchars($ep['status'] ?? '')) ?></span></td>
-                                <td class="text-muted small"><?= htmlspecialchars($ep['start_date'] ?? '') ?></td>
+                                <td data-label="Customer"><strong><?= htmlspecialchars($ep['customer_name'] ?? 'N/A') ?></strong></td>
+                                <td class="small" data-label="Property"><?= htmlspecialchars(($ep['colony_name'] ?? '') . ' - ' . ($ep['plot_no'] ?? '')) ?></td>
+                                <td data-label="Amount">₹<?= number_format($ep['total_amount']/100000,1) ?>L</td>
+                                <td data-label="EMI">₹<?= number_format($ep['emi_amount']) ?></td>
+                                <td data-label="Rate"><?= $ep['interest_rate'] ?>%</td>
+                                <td data-label="Tenure"><?= $ep['tenure_months'] ?>m</td>
+                                <td data-label="Status"><span class="aps-cp-badge badge bg-<?= $ep['status'] === 'active' ? 'success' : ($ep['status'] === 'defaulted' ? 'danger' : ($ep['status'] === 'completed' ? 'info' : 'secondary')) ?>"><?= ucfirst(htmlspecialchars($ep['status'] ?? '')) ?></span></td>
+                                <td class="text-muted small" data-label="Start"><?= htmlspecialchars($ep['start_date'] ?? '') ?></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>

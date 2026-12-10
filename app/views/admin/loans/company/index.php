@@ -85,21 +85,21 @@ $offers = $offers ?? [];
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead><tr>
                             <th scope="col">Loan #</th><th scope="col">Customer</th><th scope="col">Amount</th><th scope="col">EMI</th><th scope="col">Tenure</th><th scope="col">Paid</th><th scope="col">Balance</th><th scope="col">Status</th><th scope="col">Actions</th>
                         </tr></thead>
                         <tbody>
                         <?php foreach ($loans as $l): ?>
                             <tr>
-                                <td><a href="<?= BASE_URL ?>/admin/company-loans/<?= $l['id'] ?>" class="fw-bold"><?= htmlspecialchars($l['loan_number'] ?? '') ?></a></td>
-                                <td><?= htmlspecialchars($l['customer_name'] ?? 'N/A') ?><br><small class="text-muted"><?= htmlspecialchars($l['customer_phone'] ?? '') ?></small></td>
-                                <td>₹<?= number_format($l['loan_amount'] / 100000, 1) ?>L</td>
-                                <td>₹<?= number_format($l['emi_amount']) ?></td>
-                                <td><?= $l['tenure_months'] ?>m</td>
-                                <td>₹<?= number_format($l['amount_paid'] / 100000, 1) ?>L</td>
-                                <td><strong>₹<?= number_format($l['balance_amount'] / 100000, 1) ?>L</strong></td>
-                                <td>
+                                <td data-label="Loan #"><a href="<?= BASE_URL ?>/admin/company-loans/<?= $l['id'] ?>" class="fw-bold"><?= htmlspecialchars($l['loan_number'] ?? '') ?></a></td>
+                                <td data-label="Customer"><?= htmlspecialchars($l['customer_name'] ?? 'N/A') ?><br><small class="text-muted"><?= htmlspecialchars($l['customer_phone'] ?? '') ?></small></td>
+                                <td data-label="Amount">₹<?= number_format($l['loan_amount'] / 100000, 1) ?>L</td>
+                                <td data-label="EMI">₹<?= number_format($l['emi_amount']) ?></td>
+                                <td data-label="Tenure"><?= $l['tenure_months'] ?>m</td>
+                                <td data-label="Paid">₹<?= number_format($l['amount_paid'] / 100000, 1) ?>L</td>
+                                <td data-label="Balance"><strong>₹<?= number_format($l['balance_amount'] / 100000, 1) ?>L</strong></td>
+                                <td data-label="Status">
                                     <span class="aps-cp-badge badge bg-<?= match($l['status']) {
                                         'active' => 'success', 'pending' => 'warning', 'completed' => 'info',
                                         'defaulted' => 'danger', 'foreclosed' => 'secondary', 'cancelled' => 'dark'
@@ -108,7 +108,7 @@ $offers = $offers ?? [];
                                         <br><small class="text-success"><i class="fas fa-star"></i> Interest-Free</small>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/company-loans/<?= $l['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     </div>
