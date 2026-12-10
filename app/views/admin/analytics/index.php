@@ -143,7 +143,7 @@ $base = defined('BASE_URL') ? BASE_URL : ('/' . trim(dirname($_SERVER['SCRIPT_NA
             <div class="card-body aps-cp-card-body">
                 <?php if (!empty($analytics_data['top_properties'])): ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col">Property</th>
@@ -155,10 +155,10 @@ $base = defined('BASE_URL') ? BASE_URL : ('/' . trim(dirname($_SERVER['SCRIPT_NA
                             <tbody>
                                 <?php foreach ($analytics_data['top_properties'] as $prop): ?>
                                     <tr>
-                                        <td><?php echo htmlspecialchars($prop['title'] ?? ''); ?></td>
-                                        <td><?php echo number_format(floatval($prop['views'] ?? 0)); ?></td>
-                                        <td><?php echo number_format(floatval($prop['inquiries'] ?? 0)); ?></td>
-                                        <td><?php echo $prop['conversion'] ?? 0; ?>%</td>
+                                        <td data-label="Property"><?php echo htmlspecialchars($prop['title'] ?? ''); ?></td>
+                                        <td data-label="Views"><?php echo number_format(floatval($prop['views'] ?? 0)); ?></td>
+                                        <td data-label="Inquiries"><?php echo number_format(floatval($prop['inquiries'] ?? 0)); ?></td>
+                                        <td data-label="Conversion"><?php echo $prop['conversion'] ?? 0; ?>%</td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
