@@ -181,7 +181,7 @@ $hText    = $hStatus === 'ok' ? 'Healthy' : 'Stale / No recent backup';
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">#</th>
@@ -211,18 +211,18 @@ $hText    = $hStatus === 'ok' ? 'Healthy' : 'Stale / No recent backup';
                             ?>
                                 <tr>
                                     <td><?= $bid ?></td>
-                                    <td>
+                                    <td data-label="File">
                                         <code class="small"><?= htmlspecialchars($fname ?? '') ?></code>
                                         <?php if (!$exists && $bStatus === 'completed'): ?>
                                             <i class="fas fa-exclamation-triangle text-warning ms-1" title="File missing on disk"></i>
                                         <?php endif; ?>
                                     </td>
-                                    <td><span class="badge bg-info bg-opacity-25 text-dark"><?= htmlspecialchars($bType ?? '') ?></span></td>
-                                    <td><?= htmlspecialchars(format_bytes($fsize)) ?></td>
-                                    <td><span class="badge bg-<?= $badgeClass ?>"><?= htmlspecialchars($bStatus ?? '') ?></span></td>
-                                    <td class="small text-nowrap"><?= htmlspecialchars($b['started_at'] ?? '-') ?></td>
-                                    <td class="small text-nowrap"><?= htmlspecialchars($b['completed_at'] ?? '-') ?></td>
-                                    <td class="text-end text-nowrap">
+                                    <td data-label="Type"><span class="badge bg-info bg-opacity-25 text-dark"><?= htmlspecialchars($bType ?? '') ?></span></td>
+                                    <td data-label="Size"><?= htmlspecialchars(format_bytes($fsize)) ?></td>
+                                    <td data-label="Status"><span class="badge bg-<?= $badgeClass ?>"><?= htmlspecialchars($bStatus ?? '') ?></span></td>
+                                    <td data-label="Started" class="small text-nowrap"><?= htmlspecialchars($b['started_at'] ?? '-') ?></td>
+                                    <td data-label="Completed" class="small text-nowrap"><?= htmlspecialchars($b['completed_at'] ?? '-') ?></td>
+                                    <td data-label="Actions" class="text-end text-nowrap">
                                         <?php if ($exists): ?>
                                             <a href="<?= htmlspecialchars($baseUrl ?? '') ?>/admin/backup/download/<?= $bid ?>" class="btn btn-sm btn-outline-primary" title="Download">
                                                 <i class="fas fa-download"></i>

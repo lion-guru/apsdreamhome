@@ -8,7 +8,7 @@
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 aps-mcards">
                     <thead class="table-dark">
                         <tr>
                             <th scope="col">#</th>
@@ -34,19 +34,19 @@
                             <?php foreach ($users as $a): ?>
                                 <tr>
                                     <td><?= $a['id'] ?? '' ?></td>
-                                    <td><strong><?= htmlspecialchars($a['name'] ?? '') ?></strong></td>
-                                    <td><?= htmlspecialchars($a['email'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($a['phone'] ?? '') ?></td>
-                                    <td><span class="badge bg-warning text-dark"><?= (int)($a['total_points'] ?? 0) ?></span></td>
-                                    <td><?= htmlspecialchars($a['badges'] ?? '—') ?></td>
-                                    <td>
+                                    <td data-label="Name"><strong><?= htmlspecialchars($a['name'] ?? '') ?></strong></td>
+                                    <td data-label="Email"><?= htmlspecialchars($a['email'] ?? '') ?></td>
+                                    <td data-label="Phone"><?= htmlspecialchars($a['phone'] ?? '') ?></td>
+                                    <td data-label="Points"><span class="badge bg-warning text-dark"><?= (int)($a['total_points'] ?? 0) ?></span></td>
+                                    <td data-label="Badges"><?= htmlspecialchars($a['badges'] ?? '—') ?></td>
+                                    <td data-label="Training %">
                                         <div class="progress">
                                             <div class="progress-bar bg-info"><?= (int)($a['training_progress'] ?? 0) ?>%</div>
                                         </div>
                                     </td>
-                                    <td><?= (int)($a['total_visits'] ?? 0) ?></td>
-                                    <td><?= (int)($a['total_referrals'] ?? 0) ?></td>
-                                    <td>
+                                    <td data-label="Visits"><?= (int)($a['total_visits'] ?? 0) ?></td>
+                                    <td data-label="Referrals"><?= (int)($a['total_referrals'] ?? 0) ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/associate-extensions/show/<?= $a['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                     </td>
                                 </tr>
