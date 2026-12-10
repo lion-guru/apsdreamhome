@@ -78,7 +78,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -99,27 +99,27 @@ ob_start();
                             <?php foreach ($campaigns as $c): ?>
                                 <tr>
                                     <td>#<?= $c['id'] ?></td>
-                                    <td>
+                                    <td data-label="Name">
                                         <strong><?= htmlspecialchars($c['name'] ?? '') ?></strong>
                                         <?php if ($c['description']): ?>
                                             <br><small class="text-muted"><?= htmlspecialchars(substr($c['description'], 0, 60)) ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Trigger">
                                         <span class="badge bg-light text-dark">
                                             <?= ucfirst(str_replace('_', ' ', $c['trigger_event'])) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= ['active' => 'success', 'paused' => 'warning', 'draft' => 'secondary', 'archived' => 'dark'][$c['status']] ?? 'secondary' ?>">
                                             <?= ucfirst($c['status']) ?>
                                         </span>
                                     </td>
-                                    <td><?= number_format($c['total_enrolled']) ?></td>
-                                    <td><?= number_format($c['total_completed']) ?></td>
-                                    <td><?= number_format($c['emails_sent']) ?></td>
-                                    <td><small><?= date('M j, Y', strtotime($c['created_at'])) ?></small></td>
-                                    <td>
+                                    <td data-label="Enrolled"><?= number_format($c['total_enrolled']) ?></td>
+                                    <td data-label="Completed"><?= number_format($c['total_completed']) ?></td>
+                                    <td data-label="Emails Sent"><?= number_format($c['emails_sent']) ?></td>
+                                    <td data-label="Created"><small><?= date('M j, Y', strtotime($c['created_at'])) ?></small></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/drip-campaigns/show/<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                         <form action="<?= BASE_URL ?>/admin/drip-campaigns/toggle?id=<?= $c['id'] ?>" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit"  class="btn btn-sm btn-outline-<?= $c['status'] === 'active' ? 'warning' : 'success' ?>" title="<?= $c['status'] === 'active' ? 'Pause' : 'Activate' ?>">
                                             <i class="fas fa-<?= $c['status'] === 'active' ? 'pause' : 'play' ?>"></i>

@@ -135,7 +135,7 @@ $stats = $stats ?? [];
             </div>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col" style="width: 120px">Doc #</th>
@@ -163,31 +163,31 @@ $stats = $stats ?? [];
                         ?>
                         <tr class="doc-row">
                             <td><code class="small"><?= htmlspecialchars($doc['document_number']) ?></code></td>
-                            <td>
+                            <td data-label="Employee">
                                 <div class="fw-semibold"><?= htmlspecialchars($doc['employee_name']) ?></div>
                                 <div class="small text-muted"><?= htmlspecialchars($doc['employee_email'] ?? '') ?></div>
                             </td>
-                            <td>
+                            <td data-label="Category">
                                 <span class="badge bg-light text-dark" style="background: #f1f5f9; color: #475569;">
                                     <?= htmlspecialchars($doc['category_name'] ?? '—') ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Name">
                                 <div class="fw-semibold"><?= htmlspecialchars($doc['document_name']) ?></div>
                                 <div class="small text-muted"><?= htmlspecialchars($doc['file_name'] ?? '') ?></div>
                             </td>
-                            <td><?= $doc['issue_date'] ? date('d M Y', strtotime($doc['issue_date'])) : '—' ?></td>
-                            <td>
+                            <td data-label="Issue Date"><?= $doc['issue_date'] ? date('d M Y', strtotime($doc['issue_date'])) : '—' ?></td>
+                            <td data-label="Expiry">
                                 <?= $doc['expiry_date'] ? date('d M Y', strtotime($doc['expiry_date'])) : '—' ?>
                                 <?php if ($isExpiring): ?><span class="badge bg-danger ms-1">Expired</span><?php endif; ?>
                                 <?php if ($isExpiringSoon): ?><span class="badge bg-warning ms-1">Expiring Soon</span><?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $statusClass ?> status-badge">
                                     <?= ucfirst(str_replace('_', ' ', $doc['verification_status'])) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/document-vault/<?= $doc['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <?php if ($doc['verification_status'] !== 'verified'): ?>
