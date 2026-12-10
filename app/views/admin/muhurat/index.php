@@ -47,17 +47,17 @@ $flashError = $this->getFlash('error');
         <div class="alert alert-info">No muhurat dates entered yet.</div>
     <?php else: ?>
     <div class="card border-0 shadow-sm"><div class="card-body">
-        <table class="table table-sm mb-0">
+        <table class="table table-sm mb-0 aps-mcards">
             <thead><tr><th scope="col">Date</th><th scope="col">Label</th><th scope="col">Notes</th><th scope="col">Status</th><th scope="col">Entered</th><th scope="col">Action</th></tr></thead>
             <tbody>
             <?php foreach ($rows as $r): ?>
                 <tr>
-                    <td class="fw-semibold"><?= $esc($r['muhurat_date'] ?? '') ?></td>
-                    <td><?= $esc($r['label'] ?? '') ?></td>
-                    <td><?= $esc($r['notes'] ?? '—') ?></td>
-                    <td><span class="badge bg-<?= (int) ($r['is_active'] ?? 1) === 1 ? 'success' : 'secondary' ?>"><?= (int) ($r['is_active'] ?? 1) === 1 ? 'Active' : 'Inactive' ?></span></td>
-                    <td><small class="text-muted"><?= $esc($r['created_at'] ?? '') ?></small></td>
-                    <td>
+                    <td class="fw-semibold" data-label="Date"><?= $esc($r['muhurat_date'] ?? '') ?></td>
+                    <td data-label="Label"><?= $esc($r['label'] ?? '') ?></td>
+                    <td data-label="Notes"><?= $esc($r['notes'] ?? '—') ?></td>
+                    <td data-label="Status"><span class="badge bg-<?= (int) ($r['is_active'] ?? 1) === 1 ? 'success' : 'secondary' ?>"><?= (int) ($r['is_active'] ?? 1) === 1 ? 'Active' : 'Inactive' ?></span></td>
+                    <td data-label="Entered"><small class="text-muted"><?= $esc($r['created_at'] ?? '') ?></small></td>
+                    <td data-label="Action">
                         <form method="POST" action="<?= $esc($base) ?>/admin/muhurat/<?= (int) $r['id'] ?>/toggle" class="d-inline">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <button type="submit" class="btn btn-sm <?= (int) ($r['is_active'] ?? 1) === 1 ? 'btn-outline-secondary' : 'btn-outline-success' ?>"><?= (int) ($r['is_active'] ?? 1) === 1 ? 'Deactivate' : 'Activate' ?></button>

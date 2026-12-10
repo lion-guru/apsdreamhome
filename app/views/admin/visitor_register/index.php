@@ -48,7 +48,7 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
     </div></div>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Entry</th><th scope="col">Visitor</th><th scope="col">Phone</th><th scope="col">Colony</th><th scope="col">Host</th><th scope="col">Purpose</th><th scope="col">Exit</th><th scope="col">Action</th></tr></thead>
             <tbody>
             <?php if (empty($entries)): ?>
@@ -56,14 +56,14 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
             <?php endif; ?>
             <?php foreach ($entries as $e): ?>
                 <tr>
-                    <td><small><?= htmlspecialchars($e['entry_time'] ?? '') ?></small></td>
-                    <td class="fw-semibold"><?= htmlspecialchars($e['visitor_name'] ?? '') ?> <?php if (!empty($e['is_blacklisted'])): ?><span class="badge bg-danger">BLACKLISTED</span><?php endif; ?></td>
-                    <td><?= htmlspecialchars($e['visitor_phone'] ?? '-') ?></td>
-                    <td><?= htmlspecialchars($e['colony_name'] ?? '-') ?></td>
-                    <td><?= htmlspecialchars($e['host_name'] ?? '-') ?></td>
-                    <td><small><?= htmlspecialchars($e['purpose'] ?? '-') ?></small></td>
-                    <td><small><?= htmlspecialchars($e['exit_time'] ?? '—') ?></small></td>
-                    <td>
+                    <td data-label="Entry"><small><?= htmlspecialchars($e['entry_time'] ?? '') ?></small></td>
+                    <td class="fw-semibold" data-label="Visitor"><?= htmlspecialchars($e['visitor_name'] ?? '') ?> <?php if (!empty($e['is_blacklisted'])): ?><span class="badge bg-danger">BLACKLISTED</span><?php endif; ?></td>
+                    <td data-label="Phone"><?= htmlspecialchars($e['visitor_phone'] ?? '-') ?></td>
+                    <td data-label="Colony"><?= htmlspecialchars($e['colony_name'] ?? '-') ?></td>
+                    <td data-label="Host"><?= htmlspecialchars($e['host_name'] ?? '-') ?></td>
+                    <td data-label="Purpose"><small><?= htmlspecialchars($e['purpose'] ?? '-') ?></small></td>
+                    <td data-label="Exit"><small><?= htmlspecialchars($e['exit_time'] ?? '—') ?></small></td>
+                    <td data-label="Action">
                         <div class="d-flex gap-1 flex-wrap">
                         <?php if (($e['status'] ?? '') === 'in'): ?>
                         <form method="POST" action="<?= $base ?>/admin/visitor-register/<?= (int)$e['id'] ?>/checkout">

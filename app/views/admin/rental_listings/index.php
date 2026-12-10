@@ -64,17 +64,17 @@ $typeLabels = [
         <h6 class="mt-3 mb-1 small">Rent payments (manual register)</h6>
         <?php if (!empty($r['payments'])): ?>
             <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
+                <table class="table table-sm align-middle mb-0 aps-mcards">
                     <thead><tr><th scope="col">Period</th><th scope="col">Amount</th><th scope="col">Paid date</th><th scope="col">Mode</th><th scope="col">Payer</th><th scope="col">Notes</th></tr></thead>
                     <tbody>
                     <?php foreach ($r['payments'] as $p): ?>
                         <tr>
-                            <td><?= $esc($p['period_label'] ?? '') ?></td>
-                            <td>₹<?= number_format((float) ($p['amount'] ?? 0), 2) ?></td>
-                            <td><?= $esc($p['paid_date'] ?? '') ?></td>
-                            <td><?= $esc($p['mode'] ?? 'not stated') ?></td>
-                            <td><?= $esc($p['customer_name'] ?? '') ?> (#<?= (int) ($p['customer_id'] ?? 0) ?>)</td>
-                            <td><?= $esc($p['notes'] ?? '—') ?></td>
+                            <td data-label="Period"><?= $esc($p['period_label'] ?? '') ?></td>
+                            <td data-label="Amount">₹<?= number_format((float) ($p['amount'] ?? 0), 2) ?></td>
+                            <td data-label="Paid date"><?= $esc($p['paid_date'] ?? '') ?></td>
+                            <td data-label="Mode"><?= $esc($p['mode'] ?? 'not stated') ?></td>
+                            <td data-label="Payer"><?= $esc($p['customer_name'] ?? '') ?> (#<?= (int) ($p['customer_id'] ?? 0) ?>)</td>
+                            <td data-label="Notes"><?= $esc($p['notes'] ?? '—') ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
