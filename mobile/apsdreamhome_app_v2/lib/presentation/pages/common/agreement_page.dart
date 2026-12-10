@@ -109,7 +109,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(20),
-                      child: CircularProgressIndicator(color: Colors.white38),
+                      child: CircularProgressIndicator(color: AppTheme.primaryColor),
                     ),
                   )
                 else ...[
@@ -122,7 +122,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
                       padding: EdgeInsets.symmetric(vertical: 16),
                       child: Text(
                         'No agreements issued yet. Documents issued to you will appear here.',
-                        style: TextStyle(color: Colors.white70),
+                        style: TextStyle(color: AppTheme.textSecondaryLight),
                       ),
                     )
                   else
@@ -179,7 +179,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
               ),
               child: const Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 size: 22,
               ),
             ),
@@ -290,8 +290,8 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
           ),
           Text(
             label,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
+            style: const TextStyle(
+              color: AppTheme.textSecondaryLight,
               fontSize: 12,
             ),
           ),
@@ -304,7 +304,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
     return Text(
       title,
       style: AppTheme.titleLarge.copyWith(
-        color: Colors.white,
+        color: AppTheme.primaryColor,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -350,15 +350,15 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
                     Text(
                       agreement.title,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppTheme.primaryColor,
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
                       ),
                     ),
                     Text(
                       agreement.description,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                      style: const TextStyle(
+                        color: AppTheme.textSecondaryLight,
                         fontSize: 12,
                       ),
                       maxLines: 2,
@@ -390,7 +390,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
               if (status == 'pending_signature')
                 Expanded(
                   child: SizedBox(
-                    height: 36,
+                    height: 44,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
@@ -435,13 +435,13 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
               if (status == 'pending_signature') const SizedBox(width: 8),
               Expanded(
                 child: SizedBox(
-                  height: 36,
+                  height: 44,
                   child: OutlinedButton(
                     onPressed: () => _viewDocument(context, agreement.title),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppTheme.primaryColor,
                       side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.3),
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -495,8 +495,8 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
           Expanded(
             child: Text(
               step.text,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
+              style: const TextStyle(
+                color: AppTheme.textSecondaryLight,
                 fontSize: 13,
               ),
             ),
@@ -517,7 +517,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
           const Text(
             'Frequently Asked Questions',
             style: TextStyle(
-              color: Colors.white,
+              color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 16,
             ),
@@ -532,7 +532,7 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
                   Text(
                     faq.question,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppTheme.primaryColor,
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),
@@ -540,8 +540,8 @@ class _AgreementPageState extends ConsumerState<AgreementPage> {
                   const SizedBox(height: 4),
                   Text(
                     faq.answer,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
+                    style: const TextStyle(
+                      color: AppTheme.textSecondaryLight,
                       fontSize: 12,
                     ),
                   ),

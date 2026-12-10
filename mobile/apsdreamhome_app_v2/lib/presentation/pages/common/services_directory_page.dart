@@ -144,7 +144,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
               ),
               child: const Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 size: 22,
               ),
             ),
@@ -199,23 +199,23 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
   }
 
   Widget _buildSearchBar() {
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    return const GlassCard(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       opacity: 0.12,
       blur: 10,
       child: Row(
         children: [
           Icon(
             Icons.search_rounded,
-            color: Colors.white.withValues(alpha: 0.7),
+            color: AppTheme.textSecondaryLight,
             size: 22,
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Text(
               'Search for agents, lawyers, designers, contractors...',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: AppTheme.textSecondaryLight,
                 fontSize: 14,
               ),
             ),
@@ -229,7 +229,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
     return Text(
       title,
       style: AppTheme.titleLarge.copyWith(
-        color: Colors.white,
+        color: AppTheme.primaryColor,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -280,7 +280,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
               Text(
                 '${cat['name'] ?? ''}',
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppTheme.primaryColor,
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
                 ),
@@ -291,8 +291,8 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
               const SizedBox(height: 4),
               Text(
                 '${cat['listing_count'] ?? 0} providers',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
+                style: const TextStyle(
+                  color: AppTheme.textSecondaryLight,
                   fontSize: 10,
                 ),
               ),
@@ -353,7 +353,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                           Text(
                             '${listing['business_name'] ?? ''}',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.primaryColor,
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                             ),
@@ -362,8 +362,8 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                           ),
                           Text(
                             '${listing['category_name'] ?? ''}',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.5),
+                            style: const TextStyle(
+                              color: AppTheme.textSecondaryLight,
                               fontSize: 11,
                             ),
                           ),
@@ -382,7 +382,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                 Text(
                   '⭐ ${(listing['rating'] ?? 0).toString()} (${listing['review_count'] ?? 0} reviews)',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
@@ -390,17 +390,17 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                 const Spacer(),
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.location_on_rounded,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: AppTheme.textSecondaryLight,
                       size: 14,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         '${listing['city'] ?? ''}',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.7),
+                        style: const TextStyle(
+                          color: AppTheme.textSecondaryLight,
                           fontSize: 12,
                         ),
                         maxLines: 1,
@@ -466,8 +466,8 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                 );
               },
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
+                foregroundColor: AppTheme.primaryColor,
+                side: BorderSide(color: AppTheme.primaryColor.withValues(alpha: 0.3)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -510,15 +510,15 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
               Text(
                 title,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppTheme.primaryColor,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
               Text(
                 '$company • $location',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
+                style: const TextStyle(
+                  color: AppTheme.textSecondaryLight,
                   fontSize: 11,
                 ),
               ),
@@ -550,14 +550,14 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
             size: 28,
           ),
           const SizedBox(width: 14),
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'List Your Service',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                   ),
@@ -565,7 +565,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                 Text(
                   'Get discovered by thousands of property seekers',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: AppTheme.textSecondaryLight,
                     fontSize: 12,
                   ),
                 ),
@@ -573,7 +573,7 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
             ),
           ),
           SizedBox(
-            height: 36,
+            height: 44,
             child: ElevatedButton(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(

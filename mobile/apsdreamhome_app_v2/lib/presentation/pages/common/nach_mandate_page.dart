@@ -343,7 +343,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
               ),
               child: const Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 size: 22,
               ),
             ),
@@ -401,7 +401,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
     return Text(
       title,
       style: AppTheme.titleLarge.copyWith(
-        color: Colors.white,
+        color: AppTheme.primaryColor,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -449,15 +449,17 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                 Text(
                   step.title,
                   style: TextStyle(
-                    color: isActive ? Colors.white : const Color(0xFF9E9E9E),
+                    color: isActive
+                        ? AppTheme.primaryColor
+                        : const Color(0xFF9E9E9E),
                     fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
                     fontSize: 14,
                   ),
                 ),
                 Text(
                   step.description,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                  style: const TextStyle(
+                    color: AppTheme.textSecondaryLight,
                     fontSize: 12,
                   ),
                 ),
@@ -494,15 +496,15 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
               Text(
                 bank.shortName,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppTheme.primaryColor,
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
                 ),
               ),
               Text(
                 bank.fullName,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
+                style: const TextStyle(
+                  color: AppTheme.textSecondaryLight,
                   fontSize: 8,
                 ),
                 textAlign: TextAlign.center,
@@ -523,7 +525,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
         opacity: 0.1,
         blur: 8,
         child: Center(
-          child: CircularProgressIndicator(color: Colors.white),
+          child: CircularProgressIndicator(color: AppTheme.primaryColor),
         ),
       );
     }
@@ -535,7 +537,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
         child: Column(
           children: [
             Text(_mandatesError!,
-                style: const TextStyle(color: Colors.white70)),
+                style: const TextStyle(color: AppTheme.textSecondaryLight)),
             const SizedBox(height: 10),
             ElevatedButton(
               onPressed: _fetchMandates,
@@ -582,7 +584,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                               ? 'No Mandates Yet'
                               : 'Register Another Mandate',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppTheme.primaryColor,
                             fontWeight: FontWeight.w600,
                             fontSize: 15,
                           ),
@@ -654,7 +656,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                 child: Text(
                   (m['bank_name'] ?? 'Bank').toString(),
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                   ),
@@ -677,7 +679,9 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                               ? 'COMPLETED'
                               : 'PENDING BANK CONFIRMATION',
                   style: TextStyle(
-                    color: isActive ? Colors.greenAccent : Colors.orangeAccent,
+                    color: isActive
+                        ? const Color(0xFF2E7D32)
+                        : const Color(0xFFE65100),
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                   ),
@@ -688,25 +692,25 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
           const SizedBox(height: 6),
           Text(
             '${m['bank_account_number_masked'] ?? ''} · ${m['ifsc_code'] ?? ''}',
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
+            style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13),
           ),
           const SizedBox(height: 4),
           Text(
             '₹${amount.toStringAsFixed(0)}/month · ${m['frequency'] ?? 'monthly'}',
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: const TextStyle(color: AppTheme.primaryColor, fontSize: 13),
           ),
           if (plot.isNotEmpty || bookingNo.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               [bookingNo, plot].where((e) => e.isNotEmpty).join(' · '),
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
+              style: const TextStyle(color: AppTheme.textSecondaryLight, fontSize: 12),
             ),
           ],
           if (!isActive && status != 'cancelled' && status != 'completed') ...[
             const SizedBox(height: 6),
             const Text(
               'Registered — activates after bank confirmation (usually 2-3 working days). No debit before that.',
-              style: TextStyle(color: Colors.white38, fontSize: 11.5),
+              style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 11.5),
             ),
           ],
         ],
@@ -715,26 +719,26 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
   }
 
   Widget _buildCTASection(BuildContext context) {
-    return GlassCard(
-      padding: const EdgeInsets.all(20),
+    return const GlassCard(
+      padding: EdgeInsets.all(20),
       opacity: 0.15,
       blur: 10,
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.security_rounded,
             color: AppTheme.accentColor,
             size: 32,
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Regulated System',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
@@ -742,7 +746,7 @@ class _NACHMandatePageState extends State<NACHMandatePage> {
                 Text(
                   'NACH is operated by NPCI under RBI oversight. Setup is completed with our team.',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: AppTheme.textSecondaryLight,
                     fontSize: 12,
                   ),
                 ),

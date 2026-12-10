@@ -143,7 +143,7 @@ class HowItWorksPage extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.arrow_back,
-                color: Colors.white,
+                color: AppTheme.primaryColor,
                 size: 22,
               ),
             ),
@@ -201,7 +201,7 @@ class HowItWorksPage extends StatelessWidget {
     return Text(
       title,
       style: AppTheme.titleLarge.copyWith(
-        color: Colors.white,
+        color: AppTheme.primaryColor,
         fontWeight: FontWeight.w700,
       ),
     );
@@ -242,7 +242,7 @@ class HowItWorksPage extends StatelessWidget {
                 Text(
                   step.title,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                   ),
@@ -250,8 +250,8 @@ class HowItWorksPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   step.description,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.6),
+                  style: const TextStyle(
+                    color: AppTheme.textSecondaryLight,
                     fontSize: 13,
                   ),
                 ),
@@ -288,7 +288,7 @@ class HowItWorksPage extends StatelessWidget {
               Text(
                 tool.title,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppTheme.primaryColor,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -296,8 +296,8 @@ class HowItWorksPage extends StatelessWidget {
               ),
               Text(
                 tool.subtitle,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
+                style: const TextStyle(
+                  color: AppTheme.textSecondaryLight,
                   fontSize: 11,
                 ),
                 textAlign: TextAlign.center,
@@ -334,7 +334,7 @@ class HowItWorksPage extends StatelessWidget {
                 Text(
                   feature.title,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -342,8 +342,8 @@ class HowItWorksPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   feature.description,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.6),
+                  style: const TextStyle(
+                    color: AppTheme.textSecondaryLight,
                     fontSize: 12,
                   ),
                 ),
@@ -371,16 +371,16 @@ class HowItWorksPage extends StatelessWidget {
           const Text(
             'Ready to Find Your Dream Home?',
             style: TextStyle(
-              color: Colors.white,
+              color: AppTheme.primaryColor,
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          const Text(
             'Start exploring properties and begin your journey today.',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.6),
+              color: AppTheme.textSecondaryLight,
               fontSize: 13,
             ),
             textAlign: TextAlign.center,
