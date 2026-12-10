@@ -37,16 +37,16 @@
                         <p class="text-muted text-center py-4"><?= __('admin_no_activity') ?></p>
                     <?php else: ?>
                         <div class="table-responsive">
-                            <table class="table table-hover mb-0">
+                            <table class="table table-hover aps-mcards mb-0">
                                 <thead><tr><th scope="col"><?= __('admin_time') ?></th><th scope="col"><?= __('admin_user') ?></th><th scope="col"><?= __('admin_action') ?></th><th scope="col"><?= __('admin_details') ?></th><th scope="col"><?= __('admin_ip') ?></th></tr></thead>
                                 <tbody>
                                 <?php foreach ($logs as $l): ?>
                                     <tr>
-                                        <td><small><?= date('d M H:i', strtotime($l['created_at'])) ?></small></td>
-                                        <td><?= htmlspecialchars($l['user_name'] ?? 'System') ?></td>
-                                        <td><span class="badge bg-<?= ($l['action'] ?? '')==='login'?'success':(($l['action'] ?? '')==='logout'?'secondary':'primary') ?>"><?= htmlspecialchars($l['action'] ?? '') ?></span></td>
-                                        <td><small class="text-muted"><?= htmlspecialchars(substr($l['details'] ?? '', 0, 50)) ?></small></td>
-                                        <td><small class="text-muted"><?= htmlspecialchars($l['ip_address'] ?? '') ?></small></td>
+                                        <td data-label="<?= __('admin_time') ?>"><small><?= date('d M H:i', strtotime($l['created_at'])) ?></small></td>
+                                        <td data-label="<?= __('admin_user') ?>"><?= htmlspecialchars($l['user_name'] ?? 'System') ?></td>
+                                        <td data-label="<?= __('admin_action') ?>"><span class="badge bg-<?= ($l['action'] ?? '')==='login'?'success':(($l['action'] ?? '')==='logout'?'secondary':'primary') ?>"><?= htmlspecialchars($l['action'] ?? '') ?></span></td>
+                                        <td data-label="<?= __('admin_details') ?>"><small class="text-muted"><?= htmlspecialchars(substr($l['details'] ?? '', 0, 50)) ?></small></td>
+                                        <td data-label="<?= __('admin_ip') ?>"><small class="text-muted"><?= htmlspecialchars($l['ip_address'] ?? '') ?></small></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>

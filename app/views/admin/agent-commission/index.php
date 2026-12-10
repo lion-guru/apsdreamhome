@@ -32,6 +32,12 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
 .ac-rank-3 { color: #cd7f32; }
 .ac-money { font-weight: 600; color: #10b981; }
 .ac-empty { color: #64748b; text-align: center; padding: 30px; font-size: 13px; }
+/* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+@media (max-width: 768px) {
+    .ac-table.aps-mcards tbody tr { background: #0f172a; border-color: #334155; }
+    .ac-table.aps-mcards tbody td[data-label]::before { color: #94a3b8; }
+    .ac-table.aps-mcards tbody td .btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}
 </style>
 
 <div class="container-fluid py-4">
@@ -119,7 +125,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                 <h5><i class="fas fa-list me-2"></i>Agent Property Listings</h5>
                 <?php if (!empty($agentListings)): ?>
                 <div >
-                    <table class="ac-table">
+                    <table class="ac-table aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">Property</th>
@@ -132,14 +138,14 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                         <tbody>
                             <?php foreach ($agentListings as $al): ?>
                             <tr>
-                                <td>
+                                <td data-label="Property">
                                     <div ><?= htmlspecialchars($al['property_name'] ?? 'N/A') ?></div>
                                     <div ><?= htmlspecialchars($al['property_location'] ?? '') ?></div>
                                 </td>
-                                <td><?= htmlspecialchars($al['agent_name'] ?? 'N/A') ?></td>
-                                <td><?= (float)$al['commission_pct'] ?>%</td>
-                                <td><span class="ac-badge ac-badge-<?= $al['status'] ?>"><?= ucfirst($al['status']) ?></span></td>
-                                <td ><?= date('d M Y', strtotime($al['created_at'])) ?></td>
+                                <td data-label="Agent"><?= htmlspecialchars($al['agent_name'] ?? 'N/A') ?></td>
+                                <td data-label="Commission %"><?= (float)$al['commission_pct'] ?>%</td>
+                                <td data-label="Status"><span class="ac-badge ac-badge-<?= $al['status'] ?>"><?= ucfirst($al['status']) ?></span></td>
+                                <td data-label="Assigned"><?= date('d M Y', strtotime($al['created_at'])) ?></td>
                             </tr>
                             <?php endforeach; ?>
                         </tbody>
