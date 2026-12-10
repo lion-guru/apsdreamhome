@@ -69,6 +69,25 @@ B31–33 3,000 = 31,400 sqft) spans the wider gata cluster (483–533), not Gata
 `gata508_kharij_dakhil_extract_20261211.md`). Per-plot buyer mapping pending
 owner names/registry papers.
 
+## Violet (Block C) = sab commercial (owner 2026-12-11, later)
+
+Owner: "Ye sab bhi jo violet colour wala hai wo sab commercial hai aur uske
+bagal me humne rasta bhi diya hai usme bhi jamin chhode hai" — i.e. ALL violet
+(block C) plots are commercial, and beside them a road has been given with
+land left in it as well (map shows 30ft/40ft roads and FUTURE EXTENSION strips
+adjoining the C pockets; exact leftover-parcel meaning to confirm if owner
+wants it plotted separately).
+
+DB verified same day: block C active = 38 plots × 1500 sqft (32 available +
+6 sold above), matching the layout legend (C 1500, 30'×50', 38). Legacy
+hold C plots (2400/3000 sqft, inactive) untouched. CL (15×1000, cyan) is a
+separate pocket near hospital/company-commercial area — owner has not yet
+classified CL; held as-is.
+
+Rate for commercial C still held at ₹999 placeholder pending owner choice:
+flyer Commercial Corner ₹1500 + PLC 10% (₹1650 effective) vs spoken highway
+commercial ₹2500/sqft. No price change until owner confirms.
+
 ## Pending from owner
 
 - Buyer naam per sold plot (A-1..A-6, A-7..A-11, B-31..33, aur C/CL sold list)
