@@ -20,7 +20,7 @@ $page_title = 'Call Recordings';
     </form>
     <div class="card">
         <div class="card-body">
-            <table class="table table-striped">
+            <table class="table table-striped aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
@@ -38,14 +38,14 @@ $page_title = 'Call Recordings';
                     <?php foreach ($items as $item): ?>
                     <tr>
                         <td><?= (int)$item['id'] ?></td>
-                        <td><?= htmlspecialchars($item['lead_name'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($item['agent_name'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($item['phone'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($item['status'] ?? '') ?></td>
-                        <td><?= (int)($item['duration_seconds'] ?? 0) ?></td>
-                        <td><?= htmlspecialchars($item['customer_response'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($item['created_at'] ?? '') ?></td>
-                        <td><a href="<?= BASE_URL ?>/admin/crm/call-recordings/show/<?= (int)$item['id'] ?>" class="btn btn-sm btn-outline-primary">Play</a></td>
+                        <td data-label="Lead"><?= htmlspecialchars($item['lead_name'] ?? '') ?></td>
+                        <td data-label="Agent"><?= htmlspecialchars($item['agent_name'] ?? '') ?></td>
+                        <td data-label="Phone"><?= htmlspecialchars($item['phone'] ?? '') ?></td>
+                        <td data-label="Status"><?= htmlspecialchars($item['status'] ?? '') ?></td>
+                        <td data-label="Duration"><?= (int)($item['duration_seconds'] ?? 0) ?></td>
+                        <td data-label="Response"><?= htmlspecialchars($item['customer_response'] ?? '') ?></td>
+                        <td data-label="Created"><?= htmlspecialchars($item['created_at'] ?? '') ?></td>
+                        <td data-label="Action"><a href="<?= BASE_URL ?>/admin/crm/call-recordings/show/<?= (int)$item['id'] ?>" class="btn btn-sm btn-outline-primary">Play</a></td>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>

@@ -21,7 +21,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
             </div>
         <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover m-0">
+                <table class="table table-hover m-0 aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">#</th>
@@ -37,18 +37,18 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         <?php foreach ($approvals as $a): ?>
                             <tr>
                                 <td><?= (int)($a['id'] ?? 0) ?></td>
-                                <td>
+                                <td data-label="Record">
                                     <span class="badge bg-secondary"><?= htmlspecialchars((string)($a['entity_type'] ?? '')) ?></span>
                                     <strong>#<?= (int)($a['entity_id'] ?? 0) ?></strong>
                                     <?php if (!empty($a['entity_label'])): ?>
                                         <br><small class="text-muted"><?= htmlspecialchars((string)$a['entity_label']) ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td><small><?= htmlspecialchars((string)($a['reason'] ?? '-')) ?></small></td>
-                                <td><?= htmlspecialchars((string)($a['requested_by_name'] ?? ('UID ' . ($a['requested_by'] ?? '?')))) ?></td>
-                                <td><small class="text-muted"><?= htmlspecialchars((string)($a['request_ip'] ?? '-')) ?></small></td>
-                                <td><small><?= htmlspecialchars((string)($a['created_at'] ?? '')) ?></small></td>
-                                <td class="text-end">
+                                <td data-label="Reason"><small><?= htmlspecialchars((string)($a['reason'] ?? '-')) ?></small></td>
+                                <td data-label="Requested By"><?= htmlspecialchars((string)($a['requested_by_name'] ?? ('UID ' . ($a['requested_by'] ?? '?')))) ?></td>
+                                <td data-label="IP"><small class="text-muted"><?= htmlspecialchars((string)($a['request_ip'] ?? '-')) ?></small></td>
+                                <td data-label="Filed"><small><?= htmlspecialchars((string)($a['created_at'] ?? '')) ?></small></td>
+                                <td class="text-end" data-label="Action">
                                     <?php if ($isSuper): ?>
                                         <form method="POST" action="<?= htmlspecialchars($base ?? '') ?>/admin/delete-approvals/<?= (int)($a['id'] ?? 0) ?>/approve" class="d-inline">
                                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">

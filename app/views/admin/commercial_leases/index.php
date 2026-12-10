@@ -98,7 +98,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light text-muted small text-uppercase">
                         <tr>
                             <th scope="col" class="ps-3">Unit / Plaza</th>
@@ -127,36 +127,36 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         <?php else: ?>
                             <?php foreach ($leases as $lease): ?>
                                 <tr>
-                                    <td class="ps-3">
+                                    <td class="ps-3" data-label="Unit / Plaza">
                                         <div class="fw-bold text-dark"><?= htmlspecialchars($lease['unit_number']) ?></div>
                                         <span class="badge bg-light text-dark border text-capitalize small">
                                             <?= str_replace('_', ' ', htmlspecialchars($lease['unit_type'])) ?>
                                         </span>
                                         <div class="small text-muted font-monospace"><?= htmlspecialchars($lease['lease_token']) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Township Colony">
                                         <div class="fw-semibold"><?= htmlspecialchars($lease['colony_name'] ?? 'APS Commercial Complex') ?></div>
                                         <div class="small text-muted"><?= number_format((float)$lease['carpet_area_sqft'], 0) ?> sq.ft carpet</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Tenant &amp; Trade">
                                         <div class="fw-semibold"><?= htmlspecialchars($lease['tenant_name']) ?></div>
                                         <?php if (!empty($lease['tenant_business_name'])): ?>
                                             <div class="small text-primary fw-medium"><?= htmlspecialchars($lease['tenant_business_name']) ?></div>
                                         <?php endif; ?>
                                         <div class="small text-muted"><i class="fas fa-phone-alt me-1 text-secondary"></i><?= htmlspecialchars($lease['tenant_phone']) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Monthly Rent">
                                         <div class="fw-bold text-dark fs-6">₹<?= number_format((float)$lease['monthly_rent'], 2) ?></div>
                                         <div class="small text-muted">+<?= (float)$lease['annual_escalation_pct'] ?>% yrly escalation</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Security Deposit">
                                         <div class="fw-semibold text-secondary">₹<?= number_format((float)$lease['security_deposit'], 2) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Tenure / Lock-in">
                                         <div class="small fw-semibold"><?= date('d M Y', strtotime($lease['lease_start_date'])) ?> to <?= date('d M Y', strtotime($lease['lease_end_date'])) ?></div>
                                         <div class="small text-muted"><?= (int)$lease['lock_in_months'] ?> mo. lock-in</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php if ($lease['status'] === 'active'): ?>
                                             <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Active</span>
                                         <?php elseif ($lease['status'] === 'notice_period'): ?>
@@ -167,7 +167,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                             <span class="badge bg-secondary"><i class="fas fa-clock me-1"></i>Expired</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end pe-3">
+                                    <td class="text-end pe-3" data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/commercial-leases/<?= $lease['id'] ?>" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-file-invoice-dollar me-1"></i>Rent Ledger
                                         </a>
