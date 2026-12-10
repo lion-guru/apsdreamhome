@@ -1,12 +1,10 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -23,7 +21,6 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
   final FocusNode _focusNode = FocusNode();
 
   bool _isLoading = false;
-  String _selectedProvider = 'groq';
   final List<_ChatMessage> _messages = [];
 
   // Voice: speech-to-text (mic) + text-to-speech (speaker)
@@ -37,10 +34,12 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
   @override
   void initState() {
     super.initState();
-    _loadProviders();
+    final firstName = (ref.read(authProvider)?.name ?? '').trim().split(' ').first;
     _messages.add(_ChatMessage(
       role: 'assistant',
-      content: 'Hello! I\'m your APS Dream Home AI assistant. Ask me about plots, bookings, EMI, site visits, or anything else!',
+      content: firstName.isNotEmpty
+          ? 'Hello $firstName! I\'m your APS Dream Home assistant — ask me about our colonies and plots, or your own bookings, EMI, site visits and agreements.'
+          : 'Hello! I\'m your APS Dream Home assistant — ask me about our colonies and plots, or (after login) your own bookings, EMI, site visits and agreements.',
       timestamp: DateTime.now(),
     ));
   }
@@ -65,67 +64,6 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
     });
   }
 
-  Future<void> _loadProviders() async {
-    try {
-      final apiService = ref.read(apiServiceProvider);
-      final response = await apiService.get('/ai-agent/providers');
-      if (response['success'] == true) {
-        // Could update provider list here
-      }
-    } catch (e) {
-      AppLogger.warning('Failed to load providers: $e');
-    }
-  }
-
-  void _showProviderSelector() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Select AI Provider',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            RadioGroup<String>(
-              groupValue: _selectedProvider,
-              onChanged: (v) => setState(() => _selectedProvider = v!),
-              child: Column(
-                children: [
-                  ...['groq', 'openrouter', 'gemini', 'ollama'].map((p) {
-                    final labels = {
-                      'groq': 'Groq (Llama 3.1 - Fast)',
-                      'openrouter': 'OpenRouter (Gemini/Claude)',
-                      'gemini': 'Gemini (Google)',
-                      'ollama': 'Ollama (Local)',
-                    };
-                    return ListTile(
-                      leading: Radio<String>(value: p),
-                      title: Text(labels[p] ?? p),
-                      onTap: () {
-                        setState(() => _selectedProvider = p);
-                        Navigator.pop(context);
-                      },
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _sendMessage() async {
     final message = _messageController.text.trim();
     if (message.isEmpty || _isLoading) return;
@@ -146,7 +84,6 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
       final requestData = {
         'message': message,
         'messages': _messages.map((m) => {'role': m.role, 'content': m.content}).toList(),
-        'provider': _selectedProvider,
         'use_rag': true,
         'temperature': 0.7,
         'max_tokens': 1000,
@@ -237,76 +174,6 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
     }
   }
 
-  Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery, maxWidth: 1024, maxHeight: 1024, imageQuality: 80);
-    if (pickedFile == null) return;
-
-    final bytes = await File(pickedFile.path).readAsBytes();
-    final base64Image = base64Encode(bytes);
-    final mimeType = pickedFile.path.endsWith('.png') ? 'image/png' : 'image/jpeg';
-
-    setState(() {
-      _messages.add(_ChatMessage(
-        role: 'user',
-        content: 'Analyze this image',
-        timestamp: DateTime.now(),
-        hasImage: true,
-        imagePath: pickedFile.path,
-      ));
-      _isLoading = true;
-    });
-    _messageController.clear();
-    _scrollToBottom();
-
-    try {
-      final apiService = ref.read(apiServiceProvider);
-      final requestData = {
-        'message': 'Analyze this image',
-        'messages': _messages.map((m) => {'role': m.role, 'content': m.content}).toList(),
-        'provider': _selectedProvider,
-        'use_rag': true,
-        'temperature': 0.7,
-        'max_tokens': 1000,
-        'image_base64': base64Image,
-        'image_mime': mimeType,
-      };
-      final response = await apiService.post('/ai-agent/chat', data: requestData);
-
-      if (response['success'] == true) {
-        final dataMap = (response['data'] is Map)
-            ? Map<String, dynamic>.from(response['data'] as Map)
-            : <String, dynamic>{};
-        // Server (AIAgentApiController) returns the reply at top level as
-        // 'response' (no 'data' wrapper, no 'message' key).
-        final rawMsg = dataMap['message'] ?? dataMap['response'] ?? response['response'] ?? response['message'];
-        final assistantText = (rawMsg is String && rawMsg.isNotEmpty)
-            ? rawMsg
-            : 'No response received';
-        setState(() {
-          _messages.add(_ChatMessage(
-            role: 'assistant',
-            content: assistantText,
-            timestamp: DateTime.now(),
-            provider: dataMap['provider'] as String?,
-            model: dataMap['model'] as String?,
-          ));
-        });
-        if (_voiceEnabled) {
-          _speakResponse(assistantText);
-        }
-      } else {
-        _addErrorMessage(response['message'] as String? ?? 'Image analysis failed');
-      }
-    } catch (e) {
-      AppLogger.error('AI image analysis error', e);
-      _addErrorMessage('Connection error. Please try again.');
-    } finally {
-      setState(() => _isLoading = false);
-      _scrollToBottom();
-    }
-  }
-
   void _addErrorMessage(String message) {
     setState(() {
       _messages.add(_ChatMessage(
@@ -363,7 +230,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                         ),
                       ),
                       Text(
-                        'Multi-provider AI with RAG',
+                        'Company info + your account help',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -389,11 +256,6 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
               }
             },
             tooltip: _voiceEnabled ? 'Voice responses on' : 'Voice responses off',
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: _showProviderSelector,
-            tooltip: 'Change AI Provider',
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
@@ -431,7 +293,7 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Provider: ${_selectedProvider.toUpperCase()} ${_isLoading ? '\u2022 Thinking...' : '\u2022 Ready'}',
+                  'APS AI Assistant ${_isLoading ? '\u2022 Thinking...' : '\u2022 Ready'}',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -556,15 +418,6 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton(
-                  icon: const Icon(Icons.camera_alt_outlined, size: 20),
-                  onPressed: _isLoading ? null : _pickImage,
-                  tooltip: 'Upload image for AI analysis',
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.grey.shade100,
-                    foregroundColor: const Color(0xFF0B194C),
-                  ),
-                ),
                 const SizedBox(width: 8),
                 Container(
                   decoration: BoxDecoration(
@@ -778,8 +631,6 @@ class _ChatMessage {
   final String? provider;
   final String? model;
   final bool isError;
-  final bool hasImage;
-  final String? imagePath;
 
   _ChatMessage({
     required this.role,
@@ -788,8 +639,6 @@ class _ChatMessage {
     this.provider,
     this.model,
     this.isError = false,
-    this.hasImage = false,
-    this.imagePath,
   });
 }
 

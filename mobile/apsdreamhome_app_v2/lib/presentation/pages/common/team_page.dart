@@ -111,9 +111,7 @@ class _TeamPageState extends State<TeamPage>
                 initials: initials.length > 2
                     ? initials.substring(0, 2)
                     : initials,
-                expertise: expertiseList.isNotEmpty
-                    ? expertiseList
-                    : ['Real Estate'],
+                expertise: expertiseList,
               );
             }).toList();
             if (mounted) {
@@ -297,18 +295,18 @@ class _TeamPageState extends State<TeamPage>
                 color: AppTheme.accentColor.withValues(alpha: 0.3),
               ),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                const Icon(
                   Icons.verified_rounded,
                   color: AppTheme.accentColor,
                   size: 16,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
-                  '8 Core Members • 75+ Years Combined Experience',
-                  style: TextStyle(
+                  '${_teamMembers.length} Core Team Members',
+                  style: const TextStyle(
                     color: AppTheme.accentColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,

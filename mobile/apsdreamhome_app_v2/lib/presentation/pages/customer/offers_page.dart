@@ -153,7 +153,7 @@ class _FestivalHeroBanner extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Share the code with family - booking-time concessions up to ₹21,000+',
+                  'Share the code with family - concessions apply automatically at booking time',
                   style: TextStyle(color: Colors.white70, fontSize: 11),
                 ),
               ],

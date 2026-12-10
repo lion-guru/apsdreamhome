@@ -67,30 +67,63 @@ class AIAgentApiController extends BaseController
      */
     public function chat()
     {
+        $message = '';
         try {
             $input = $this->getJsonInput();
             $message = trim($input['message'] ?? $_POST['message'] ?? '');
-            $agentRole = $input['agent_role'] ?? $_POST['agent_role'] ?? 'customerSupport';
-            $agentId = $input['agent_id'] ?? $_POST['agent_id'] ?? 'mobile_user';
             $context = $input['context'] ?? [];
-            $provider = $input['provider'] ?? $_POST['provider'] ?? null;
-            $useRag = $input['use_rag'] ?? false;
+            if (!is_array($context)) {
+                $context = [];
+            }
 
             if (empty($message)) {
                 return $this->jsonResponse(['success' => false, 'error' => 'Message is required'], 400);
             }
 
-            $userId = $_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? null;
+            // Identity is resolved SERVER-SIDE from the Bearer token (or
+            // web session). Client-supplied agent_role / user_id are never
+            // trusted: a customer token must not pose as a partner/admin
+            // persona, and personal answers only ever use the token
+            // owner's own rows.
+            $chatUser = $this->resolveOptionalBearerUser();
+            $userId = $chatUser['id'] ?? ($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? null);
+            $userId = !empty($userId) ? (int) $userId : null;
+            $userRole = $chatUser['role'] ?? ($_SESSION['user_role'] ?? $_SESSION['role'] ?? null);
+            $partnerRoles = ['associate', 'agent', 'employee', 'telecaller', 'telecalling_executive', 'manager', 'admin', 'super_admin', 'support_executive'];
+            $isPartner = in_array($userRole, $partnerRoles, true);
+            $agentRole = $isPartner ? 'partnerSupport' : 'customerSupport';
+            $context['user_role'] = $userRole ?? 'guest';
 
-            // Deterministic live facts first (RERA + plot/colony DB answers,
-            // guest commission guard) so mobile answers can never go stale
-            // or leak internal partner economics to anonymous callers.
+            $customerCtx = null;
+            if ($userId !== null && in_array($userRole, ['customer', 'user'], true)) {
+                try {
+                    $customerCtx = $this->buildCustomerChatContext(
+                        $userId,
+                        $chatUser['tenant_id'] ?? null,
+                        $chatUser['phone'] ?? null
+                    );
+                } catch (\Throwable $e) {
+                    error_log('AI chat customer context failed: ' . $e->getMessage());
+                    $customerCtx = null;
+                }
+                if ($customerCtx !== null) {
+                    $context['customer_summary'] = $customerCtx['summary'];
+                }
+            }
+
+            // Deterministic live facts first: partner-economics guard for
+            // non-partners, the signed-in customer's OWN numbers (EMI /
+            // visits / agreements — computed from their rows, never
+            // guessed), then RERA + plot/colony DB answers.
             $response = '';
             try {
                 $detText = null;
-                if (empty($userId)
+                if (!$isPartner
                     && (stripos($message, 'commission') !== false || stripos($message, 'payout') !== false)) {
                     $detText = 'Commission ki details sirf registered associates/agents ko unke dashboard par milti hain. Agar aap partner program join karna chahte hain to sales team se baat karein: +91 70074 44842.';
+                } elseif ($customerCtx !== null
+                    && ($personal = $this->customerDeterministicAnswer(mb_strtolower($message), $customerCtx)) !== null) {
+                    $detText = $personal;
                 } else {
                     $liveFacts = new \App\Services\AI\LivePlotFacts($this->db);
                     $detText = $liveFacts->reraAnswer($message);
@@ -100,6 +133,9 @@ class AIAgentApiController extends BaseController
                             $tid = (int) $this->tenantId();
                         } catch (\Throwable $ignored) {
                             $tid = 1;
+                        }
+                        if (!empty($chatUser['tenant_id'])) {
+                            $tid = (int) $chatUser['tenant_id'];
                         }
                         $detText = $liveFacts->answer($message, $tid);
                     }
@@ -152,10 +188,252 @@ class AIAgentApiController extends BaseController
         } catch (\Throwable $e) {
             return $this->jsonResponse([
                 'success' => true,
-                'response' => $this->getFallbackResponse($message ?? ''),
+                'response' => $this->getFallbackResponse($message),
                 'timestamp' => date('c'),
             ]);
         }
+    }
+
+    /**
+     * Optional Bearer identity for the (public) chat route: mirrors
+     * ApiAuthMiddleware's sha256 token lookup but never rejects — guests
+     * simply resolve to null. Tenant context is intentionally NOT set
+     * here; callers use the token's tenant_id explicitly.
+     */
+    private function resolveOptionalBearerUser(): ?array
+    {
+        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+        if ((string) $header === '' && function_exists('getallheaders')) {
+            $headers = getallheaders() ?: [];
+            $header = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+        }
+        if (!is_string($header) || strpos($header, 'Bearer ') !== 0) {
+            return null;
+        }
+        $token = substr($header, 7);
+        if ($token === '') {
+            return null;
+        }
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT u.id, u.name, u.phone, u.role, u.tenant_id
+                 FROM api_tokens t
+                 JOIN users u ON u.id = t.user_id
+                 WHERE t.token = ? AND (t.expires_at IS NULL OR t.expires_at > NOW()) AND u.status = 'active'
+                 LIMIT 1"
+            );
+            $stmt->execute([hash('sha256', $token)]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            return $row ?: null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
+     * The signed-in customer's own account facts for chat: active
+     * bookings, pending EMI (same three-part sum as the app dashboard),
+     * next due, upcoming visits and pending agreement signatures.
+     * Every number is scoped to this user_id (+ their phone for visits).
+     */
+    private function buildCustomerChatContext(int $userId, $tenantId, $phone): array
+    {
+        $tid = !empty($tenantId) ? (int) $tenantId : 1;
+        $ctx = [
+            'full_name' => '',
+            'active_bookings' => 0,
+            'latest_booking' => null,
+            'pending_emi' => 0.0,
+            'next_emi_date' => null,
+            'next_emi_amount' => 0.0,
+            'upcoming_visits' => [],
+            'pending_agreements' => 0,
+            'summary' => '',
+        ];
+
+        $stmt = $this->db->prepare("SELECT name FROM users WHERE id = ? LIMIT 1");
+        $stmt->execute([$userId]);
+        $ctx['full_name'] = (string) ($stmt->fetchColumn() ?: '');
+
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status IN ('confirmed', 'pending')");
+        $stmt->execute([$userId]);
+        $legacyCount = (int) ($stmt->fetchColumn() ?: 0);
+
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM plot_bookings WHERE customer_id = ? AND status <> 'cancelled' AND deleted_at IS NULL");
+        $stmt->execute([$userId]);
+        $plotCount = (int) ($stmt->fetchColumn() ?: 0);
+        $ctx['active_bookings'] = $legacyCount + $plotCount;
+
+        $latest = null;
+        foreach ([
+            "SELECT booking_number, created_at FROM bookings WHERE customer_id = ? ORDER BY created_at DESC LIMIT 1",
+            "SELECT booking_number, created_at FROM plot_bookings WHERE customer_id = ? ORDER BY created_at DESC LIMIT 1",
+        ] as $sql) {
+            try {
+                $stmt = $this->db->prepare($sql);
+                $stmt->execute([$userId]);
+                $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+                if ($row && ($latest === null || ($row['created_at'] ?? '') > ($latest['created_at'] ?? ''))) {
+                    $latest = $row;
+                }
+            } catch (\Throwable $ignored) {
+            }
+        }
+        $ctx['latest_booking'] = $latest['booking_number'] ?? null;
+
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue')");
+        $stmt->execute([$userId]);
+        $plotDue = (float) ($stmt->fetchColumn() ?: 0);
+
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending'");
+        $stmt->execute([$userId]);
+        $legacyDue = (float) ($stmt->fetchColumn() ?: 0);
+
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)");
+        $stmt->execute([$userId]);
+        $legacyBalanceDue = (float) ($stmt->fetchColumn() ?: 0);
+        $ctx['pending_emi'] = $plotDue + $legacyDue + $legacyBalanceDue;
+
+        foreach ([
+            "SELECT s.due_date AS d, (s.amount - COALESCE(s.paid_amount,0)) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue') ORDER BY s.due_date ASC LIMIT 1",
+            "SELECT e.due_date AS d, (e.amount - COALESCE(e.paid_amount,0)) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1",
+        ] as $sql) {
+            if ($ctx['next_emi_date'] !== null) {
+                break;
+            }
+            try {
+                $stmt = $this->db->prepare($sql);
+                $stmt->execute([$userId]);
+                $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+                if ($row) {
+                    $ctx['next_emi_date'] = $row['d'];
+                    $ctx['next_emi_amount'] = (float) $row['due'];
+                }
+            } catch (\Throwable $ignored) {
+            }
+        }
+
+        $phoneStr = trim((string) ($phone ?? ''));
+        if ($phoneStr !== '') {
+            $visitSql = "SELECT v.visit_date, v.visit_time, v.status, c.name AS colony_name
+                         FROM site_visits v LEFT JOIN colonies c ON c.id = v.colony_id
+                         WHERE v.tenant_id = ? AND (v.user_id = ? OR v.visitor_phone = ?)
+                           AND v.visit_date >= CURDATE() AND v.status NOT IN ('cancelled','completed')
+                         ORDER BY v.visit_date ASC, v.visit_time ASC LIMIT 3";
+            $stmt = $this->db->prepare($visitSql);
+            $stmt->execute([$tid, $userId, $phoneStr]);
+        } else {
+            $visitSql = "SELECT v.visit_date, v.visit_time, v.status, c.name AS colony_name
+                         FROM site_visits v LEFT JOIN colonies c ON c.id = v.colony_id
+                         WHERE v.tenant_id = ? AND v.user_id = ?
+                           AND v.visit_date >= CURDATE() AND v.status NOT IN ('cancelled','completed')
+                         ORDER BY v.visit_date ASC, v.visit_time ASC LIMIT 3";
+            $stmt = $this->db->prepare($visitSql);
+            $stmt->execute([$tid, $userId]);
+        }
+        $ctx['upcoming_visits'] = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM agreements
+             WHERE tenant_id = ? AND (party_b_id = ? OR party_a_id = ? OR created_by = ?)
+               AND status NOT IN ('signed','active','published','registered','cancelled','expired','rejected','completed')"
+        );
+        $stmt->execute([$tid, $userId, $userId, $userId]);
+        $ctx['pending_agreements'] = (int) ($stmt->fetchColumn() ?: 0);
+
+        $lines = [];
+        $lines[] = 'Customer name: ' . ($ctx['full_name'] !== '' ? $ctx['full_name'] : '(unknown)');
+        $lines[] = 'Active bookings: ' . $ctx['active_bookings']
+            . ($ctx['latest_booking'] ? ' (latest: ' . $ctx['latest_booking'] . ')' : '');
+        $lines[] = 'Pending EMI total: Rs' . number_format($ctx['pending_emi'], 0)
+            . ($ctx['next_emi_date'] ? ' (next due Rs' . number_format($ctx['next_emi_amount'], 0) . ' on ' . $ctx['next_emi_date'] . ')' : '');
+        if (!empty($ctx['upcoming_visits'])) {
+            $vtxt = [];
+            foreach ($ctx['upcoming_visits'] as $v) {
+                $vtxt[] = ($v['visit_date'] ?? '') . ' ' . ($v['visit_time'] ?? '') . ' - ' . ($v['colony_name'] ?? 'colony') . ' (' . ($v['status'] ?? '') . ')';
+            }
+            $lines[] = 'Upcoming site visits: ' . implode('; ', $vtxt);
+        } else {
+            $lines[] = 'Upcoming site visits: none';
+        }
+        $lines[] = 'Pending agreement signatures: ' . $ctx['pending_agreements'];
+        $ctx['summary'] = implode('. ', $lines) . '.';
+
+        return $ctx;
+    }
+
+    /**
+     * Deterministic answers for the customer's OWN account questions
+     * (EMI due, upcoming visits, agreement signatures, own name/booking).
+     * Returns null when the message is not a personal-account question,
+     * so company/plot questions still flow to LivePlotFacts + gateway.
+     */
+    private function customerDeterministicAnswer(string $lower, array $ctx): ?string
+    {
+        $money = static fn($v) => '₹' . number_format((float) $v, 0);
+
+        foreach (['emi', 'installment', 'instalment', 'pending payment', 'payment pending', 'due amount', 'kitna baki', 'kitna bacha', 'balance due', 'next due'] as $kw) {
+            if (strpos($lower, $kw) !== false) {
+                if ((int) $ctx['active_bookings'] === 0) {
+                    return 'Aapke naam par abhi koi active booking nahi hai. Plots dekhne ke liye Colonies section open karein, ya site visit book karein.';
+                }
+                if ((float) $ctx['pending_emi'] > 0) {
+                    $text = 'Aapki kul pending EMI ' . $money($ctx['pending_emi']) . ' hai.';
+                    if (!empty($ctx['next_emi_date'])) {
+                        $text .= ' Next due: ' . $money($ctx['next_emi_amount']) . ' (' . $ctx['next_emi_date'] . ') hai.';
+                    }
+                    return $text . ' EMI Schedule section se poori schedule aur payment details dekh sakte hain.';
+                }
+                return 'Aapki koi pending EMI nahi hai — sab payments clear hain.';
+            }
+        }
+
+        foreach (['site visit', 'meri visit', 'visit kab', 'upcoming visit'] as $kw) {
+            if (strpos($lower, $kw) !== false) {
+                if (empty($ctx['upcoming_visits'])) {
+                    return 'Aapki koi upcoming site visit scheduled nahi hai. Nayi visit "Book Site Visit" se schedule kar sakte hain.';
+                }
+                $lines = [];
+                foreach ($ctx['upcoming_visits'] as $v) {
+                    $lines[] = '• ' . ($v['visit_date'] ?? '') . ' ' . trim((string) ($v['visit_time'] ?? ''))
+                        . ' — ' . ($v['colony_name'] ?? 'Colony') . ' (' . ($v['status'] ?? '') . ')';
+                }
+                return "Aapki upcoming site visit(s):\n" . implode("\n", $lines);
+            }
+        }
+
+        foreach (['agreement', 'esign', 'e-sign', 'sign pending'] as $kw) {
+            if (strpos($lower, $kw) !== false) {
+                if ((int) $ctx['pending_agreements'] > 0) {
+                    return 'Aapke ' . $ctx['pending_agreements'] . ' agreement(s) par sign pending hai — "Agreements & E-Sign" section se sign kar sakte hain.';
+                }
+                return 'Aapke sign ke liye koi agreement pending nahi hai.';
+            }
+        }
+
+        foreach (['mera naam', 'my name', 'kaun hoon', 'kaun hu', 'who am i'] as $kw) {
+            if (strpos($lower, $kw) !== false && $ctx['full_name'] !== '') {
+                return 'Aapka naam ' . $ctx['full_name'] . ' hai.';
+            }
+        }
+
+        foreach (['meri booking', 'my booking', 'booking status'] as $kw) {
+            if (strpos($lower, $kw) !== false) {
+                if ((int) $ctx['active_bookings'] === 0) {
+                    return 'Aapke naam par abhi koi active booking nahi hai. Plots dekhne ke liye Colonies section open karein.';
+                }
+                $text = 'Aapki ' . $ctx['active_bookings'] . ' active booking(s) hain.';
+                if (!empty($ctx['latest_booking'])) {
+                    $text .= ' Latest booking: ' . $ctx['latest_booking'] . '.';
+                }
+                if ((float) $ctx['pending_emi'] > 0) {
+                    $text .= ' Kul pending EMI: ' . $money($ctx['pending_emi']) . '.';
+                }
+                return $text . ' Details ke liye My Bookings section dekhein.';
+            }
+        }
+
+        return null;
     }
 
     /**

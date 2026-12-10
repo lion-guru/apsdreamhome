@@ -2384,26 +2384,26 @@ class _HomePageState extends ConsumerState<HomePage>
     final features = [
       const _FeatureData(
         icon: Icons.description_outlined,
-        title: 'Documented Plots',
-        description: 'Land-chain documented, legal desk review',
+        title: 'Transparent Documents',
+        description: 'Colony papers available to review before booking',
         color: AppTheme.materialGreen,
       ),
       const _FeatureData(
         icon: Icons.security_outlined,
-        title: 'Secure Investment',
-        description: 'Legal verification of all plots',
+        title: 'Legal Desk Support',
+        description: 'Verify documents with our legal desk before booking',
         color: AppTheme.indigoMaterial,
       ),
       const _FeatureData(
         icon: Icons.location_city_outlined,
-        title: 'Prime Locations',
-        description: 'Best locations in Gorakhpur & beyond',
+        title: 'Gorakhpur Locations',
+        description: 'Colonies across Gorakhpur & Purvanchal',
         color: AppTheme.orangeMaterial,
       ),
       const _FeatureData(
         icon: Icons.support_agent_outlined,
-        title: '24/7 Support',
-        description: 'Dedicated customer service',
+        title: 'Dedicated Support',
+        description: 'Help via tickets, call & WhatsApp',
         color: AppTheme.purple,
       ),
     ];
@@ -2412,7 +2412,7 @@ class _HomePageState extends ConsumerState<HomePage>
       children: [
         AppWidgets.sectionHeader(
           title: 'Why Choose Us',
-          subtitle: 'Trusted by families across Purvanchal',
+          subtitle: 'What sets our colonies apart',
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

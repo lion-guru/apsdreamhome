@@ -55,8 +55,8 @@ class AIChatbotController extends BaseController
      */
     public function chat(): void
     {
-        $this->requireAuth(['customer', 'associate', 'agent', 'employee', 'admin', 'super_admin']);
-        
+        $userId = $this->requireAuth(['customer', 'associate', 'agent', 'employee', 'admin', 'super_admin']);
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->jsonError('Method not allowed', 405);
             return;
@@ -89,6 +89,29 @@ class AIChatbotController extends BaseController
         if (isset($input['temperature'])) $options['temperature'] = (float)$input['temperature'];
         if (isset($input['max_tokens'])) $options['max_tokens'] = (int)$input['max_tokens'];
         if (isset($input['system_prompt'])) $options['system_prompt'] = $input['system_prompt'];
+
+        // RBAC: the persona/system prompt is server-controlled. A client
+        // must never override it (except admins), and a signed-in
+        // customer's own account facts are appended server-side so
+        // personal questions are answered from their rows only.
+        $chatRole = (string) ($GLOBALS['api_user_role'] ?? '');
+        if (!in_array($chatRole, ['admin', 'super_admin'], true)) {
+            unset($options['system_prompt']);
+        }
+        if (in_array($chatRole, ['customer', 'user'], true)) {
+            try {
+                $summary = $this->customerSummaryForChat((int) $userId);
+                if ($summary !== '') {
+                    $options['system_prompt'] = trim(
+                        ($options['system_prompt'] ?? '')
+                        . "\nCustomer account facts (use ONLY these numbers for personal questions like my EMI/booking/visit; never invent figures): "
+                        . $summary
+                    );
+                }
+            } catch (\Throwable $e) {
+                error_log('AIChatbot customer summary failed: ' . $e->getMessage());
+            }
+        }
 
         $chatbotService = new \App\Services\AIChatbotService();
 
@@ -468,6 +491,71 @@ class AIChatbotController extends BaseController
     // ============================================================
     // Helper Methods
     // ============================================================
+    /**
+     * Compact account summary for a signed-in customer, used as
+     * server-side chat context. Scoped strictly to this user_id.
+     */
+    private function customerSummaryForChat(int $userId): string
+    {
+        $db = \App\Core\Database\Database::getInstance();
+        $fetchOne = static function (string $sql) use ($db, $userId) {
+            $stmt = $db->prepare($sql);
+            $stmt->execute([$userId]);
+            return $stmt->fetchColumn();
+        };
+
+        $name = (string) ($fetchOne("SELECT name FROM users WHERE id = ? LIMIT 1") ?: '');
+        $active = (int) ($fetchOne("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status IN ('confirmed', 'pending')") ?: 0)
+            + (int) ($fetchOne("SELECT COUNT(*) FROM plot_bookings WHERE customer_id = ? AND status <> 'cancelled' AND deleted_at IS NULL") ?: 0);
+
+        $pendingEmi = 0.0;
+        foreach ([
+            "SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue')",
+            "SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending'",
+            "SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)",
+        ] as $sql) {
+            $pendingEmi += (float) ($fetchOne($sql) ?: 0);
+        }
+
+        $nextVisit = '';
+        try {
+            $stmt = $db->prepare(
+                "SELECT v.visit_date, c.name AS colony_name FROM site_visits v
+                 LEFT JOIN colonies c ON c.id = v.colony_id
+                 WHERE v.user_id = ? AND v.visit_date >= CURDATE() AND v.status NOT IN ('cancelled','completed')
+                 ORDER BY v.visit_date ASC LIMIT 1"
+            );
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if ($row) {
+                $nextVisit = ($row['visit_date'] ?? '') . ' - ' . ($row['colony_name'] ?? 'colony');
+            }
+        } catch (\Throwable $ignored) {
+        }
+
+        $pendingAgreements = 0;
+        try {
+            $stmt = $db->prepare(
+                "SELECT COUNT(*) FROM agreements
+                 WHERE (party_b_id = ? OR party_a_id = ? OR created_by = ?)
+                   AND status NOT IN ('signed','active','published','registered','cancelled','expired','rejected','completed')"
+            );
+            $stmt->execute([$userId, $userId, $userId]);
+            $pendingAgreements = (int) ($stmt->fetchColumn() ?: 0);
+        } catch (\Throwable $ignored) {
+        }
+
+        $parts = [];
+        if ($name !== '') {
+            $parts[] = 'Customer name: ' . $name;
+        }
+        $parts[] = 'Active bookings: ' . $active;
+        $parts[] = 'Pending EMI total: Rs' . number_format($pendingEmi, 0);
+        $parts[] = 'Next upcoming site visit: ' . ($nextVisit !== '' ? $nextVisit : 'none');
+        $parts[] = 'Pending agreement signatures: ' . $pendingAgreements;
+        return implode('. ', $parts) . '.';
+    }
+
     protected function requireAuth(array $allowedRoles = []): int {
         // Disable output buffering to ensure clean JSON response
         while (ob_get_level()) {
