@@ -86,9 +86,18 @@ class AIAgentApiController extends BaseController
             // persona, and personal answers only ever use the token
             // owner's own rows.
             $chatUser = $this->resolveOptionalBearerUser();
-            $userId = $chatUser['id'] ?? ($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? null);
+            // Session fallback is for same-origin web callers only: require
+            // the AJAX custom header so a blind cross-site form POST cannot
+            // ride a logged-in browser session (no credentialed read-back
+            // exists, but writes/context would still run as that user).
+            // Bearer callers (mobile app) never reach this branch. Audit F7.
+            $sessionUserId = null;
+            if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
+                $sessionUserId = $_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? null;
+            }
+            $userId = $chatUser['id'] ?? $sessionUserId;
             $userId = !empty($userId) ? (int) $userId : null;
-            $userRole = $chatUser['role'] ?? ($_SESSION['user_role'] ?? $_SESSION['role'] ?? null);
+            $userRole = $chatUser['role'] ?? ($sessionUserId !== null ? ($_SESSION['user_role'] ?? $_SESSION['role'] ?? null) : null);
             $partnerRoles = ['associate', 'agent', 'employee', 'telecaller', 'telecalling_executive', 'manager', 'admin', 'super_admin', 'support_executive'];
             $isPartner = in_array($userRole, $partnerRoles, true);
             $agentRole = $isPartner ? 'partnerSupport' : 'customerSupport';
