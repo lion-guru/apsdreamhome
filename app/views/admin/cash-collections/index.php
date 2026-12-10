@@ -104,7 +104,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col"><input type="checkbox" id="selectAll" class="form-check-input" aria-label="Select all rows"></th>
@@ -129,23 +129,23 @@ ob_start();
                                     <td></td>
                                 <?php endif; ?>
                                 <td>#<?= $c['id'] ?></td>
-                                <td>
+                                <td data-label="Collector">
                                     <strong><?= htmlspecialchars($c['collector_name'] ?? 'N/A') ?></strong>
                                     <?php if (!empty($c['booking_number'])): ?>
                                         <br><small class="text-muted"><?= htmlspecialchars($c['booking_number'] ?? '') ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td><?= htmlspecialchars($c['customer_name'] ?? '') ?></td>
-                                <td><strong class="text-success">₹<?= number_format($c['amount'] ?? 0) ?></strong></td>
-                                <td><?= date('d M Y', strtotime($c['collection_date'])) ?></td>
-                                <td><span class="badge bg-light text-dark"><?= ucfirst($c['payment_method'] ?? 'cash') ?></span></td>
-                                <td>
+                                <td data-label="Customer"><?= htmlspecialchars($c['customer_name'] ?? '') ?></td>
+                                <td data-label="Amount"><strong class="text-success">₹<?= number_format($c['amount'] ?? 0) ?></strong></td>
+                                <td data-label="Date"><?= date('d M Y', strtotime($c['collection_date'])) ?></td>
+                                <td data-label="Method"><span class="badge bg-light text-dark"><?= ucfirst($c['payment_method'] ?? 'cash') ?></span></td>
+                                <td data-label="Status">
                                     <?php
                                     $colors = ['submitted' => 'warning', 'verified' => 'success', 'rejected' => 'danger', 'reconciled' => 'info'];
                                     ?>
                                     <span class="badge bg-<?= $colors[$c['status']] ?? 'secondary' ?>"><?= ucfirst($c['status'] ?? '') ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Actions">
                                     <a href="<?= BASE_URL ?>/admin/cash-collections/<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <?php if (($c['status'] ?? '') === 'submitted'): ?>
                                         <form method="POST" action="<?= BASE_URL ?>/admin/cash-collections/verify" >

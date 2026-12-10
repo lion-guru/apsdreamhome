@@ -118,7 +118,7 @@
     <div class="card shadow-sm">
         <div class="card-body aps-cp-card-body">
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">#</th>
@@ -136,13 +136,13 @@
                             <?php foreach ($applicants as $app): ?>
                                 <tr>
                                     <td><?php echo $app['id'] ?? '-'; ?></td>
-                                    <td>
+                                    <td data-label="Applicant">
                                         <strong><?php echo htmlspecialchars($app['full_name'] ?? $app['applicant_name'] ?? 'N/A'); ?></strong>
                                     </td>
-                                    <td><?php echo htmlspecialchars($app['email'] ?? $app['applicant_email'] ?? ''); ?></td>
-                                    <td><?php echo htmlspecialchars($app['phone'] ?? $app['applicant_phone'] ?? ''); ?></td>
-                                    <td><?php echo htmlspecialchars($app['career_title'] ?? $app['title'] ?? ''); ?></td>
-                                    <td>
+                                    <td data-label="Email"><?php echo htmlspecialchars($app['email'] ?? $app['applicant_email'] ?? ''); ?></td>
+                                    <td data-label="Phone"><?php echo htmlspecialchars($app['phone'] ?? $app['applicant_phone'] ?? ''); ?></td>
+                                    <td data-label="Position"><?php echo htmlspecialchars($app['career_title'] ?? $app['title'] ?? ''); ?></td>
+                                    <td data-label="Status">
                                         <?php
                                         $status = $app['status'] ?? 'new';
                                         $badgeClass = match($status) {
@@ -155,8 +155,8 @@
                                         ?>
                                         <span class="badge <?php echo e($badgeClass); ?>"><?php echo ucfirst($status); ?></span>
                                     </td>
-                                    <td><?php echo date('d M Y', strtotime($app['created_at'] ?? 'now')); ?></td>
-                                    <td>
+                                    <td data-label="Applied On"><?php echo date('d M Y', strtotime($app['created_at'] ?? 'now')); ?></td>
+                                    <td data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?php echo defined('BASE_URL') ? BASE_URL : '/'; ?>/admin/careers/manage/applications/<?php echo $app['id'] ?? 0; ?>" class="btn btn-outline-info" title="View">
                                                 <i class="fas fa-eye"></i>

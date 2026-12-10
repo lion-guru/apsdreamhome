@@ -95,18 +95,18 @@ $statusBadge = ['active' => 'success', 'returned' => 'secondary', 'lost' => 'dan
         <div class="alert alert-info">No asset assignments recorded yet.</div>
     <?php else: ?>
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Asset</th><th scope="col">Employee</th><th scope="col">Serial / Tag</th><th scope="col">Assigned</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
             <tbody>
             <?php foreach ($rows as $r): ?>
                 <tr>
-                    <td><strong class="small"><?= $esc($r['asset_name'] ?? '') ?></strong><br><span class="small text-muted"><?= $esc(ucfirst((string) ($r['asset_type'] ?? ''))) ?></span></td>
-                    <td><?= $esc($r['employee_name'] ?? ('Employee #' . (int) ($r['employee_id'] ?? 0))) ?><?php if (!empty($r['department'])): ?><br><span class="small text-muted"><?= $esc($r['department']) ?></span><?php endif; ?></td>
-                    <td class="small"><?= $esc($r['asset_serial'] ?? '—') ?><?= !empty($r['asset_tag']) ? '<br>' . $esc($r['asset_tag']) : '' ?></td>
-                    <td class="small"><?= $esc($r['assigned_date'] ?? '') ?></td>
-                    <td class="small"><?= !empty($r['value']) ? '₹' . number_format((float) $r['value'], 2) : '—' ?></td>
-                    <td><span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucwords((string) ($r['status'] ?? ''))) ?></span></td>
-                    <td>
+                    <td data-label="Asset"><strong class="small"><?= $esc($r['asset_name'] ?? '') ?></strong><br><span class="small text-muted"><?= $esc(ucfirst((string) ($r['asset_type'] ?? ''))) ?></span></td>
+                    <td data-label="Employee"><?= $esc($r['employee_name'] ?? ('Employee #' . (int) ($r['employee_id'] ?? 0))) ?><?php if (!empty($r['department'])): ?><br><span class="small text-muted"><?= $esc($r['department']) ?></span><?php endif; ?></td>
+                    <td class="small" data-label="Serial / Tag"><?= $esc($r['asset_serial'] ?? '—') ?><?= !empty($r['asset_tag']) ? '<br>' . $esc($r['asset_tag']) : '' ?></td>
+                    <td class="small" data-label="Assigned"><?= $esc($r['assigned_date'] ?? '') ?></td>
+                    <td class="small" data-label="Value"><?= !empty($r['value']) ? '₹' . number_format((float) $r['value'], 2) : '—' ?></td>
+                    <td data-label="Status"><span class="badge bg-<?= $statusBadge[$r['status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucwords((string) ($r['status'] ?? ''))) ?></span></td>
+                    <td data-label="Action">
                         <?php if (($r['status'] ?? '') === 'active'): ?>
                         <form method="POST" action="<?= $esc($base) ?>/admin/asset-assignments/<?= (int) $r['id'] ?>/return" class="d-flex gap-1" onsubmit="return confirm('Mark this asset as returned?');">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
