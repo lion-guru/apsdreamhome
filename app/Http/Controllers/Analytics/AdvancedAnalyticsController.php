@@ -315,7 +315,7 @@ class AdvancedAnalyticsController extends AdminController
             $data['active_users'] = (int)$stmt->fetch(\PDO::FETCH_ASSOC)['active_users'];
 
             // Properties viewed today
-            $sql = "SELECT COUNT(*) as views_today FROM property_views WHERE DATE(view_date) = CURDATE()";
+            $sql = "SELECT COUNT(*) as views_today FROM property_views WHERE DATE(viewed_at) = CURDATE()";
             $stmt = $this->db->query($sql);
             $data['property_views_today'] = (int)$stmt->fetch(\PDO::FETCH_ASSOC)['views_today'];
 
