@@ -146,7 +146,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
         <div class="card-body aps-cp-card-body">
             <?php if (!empty($feedback)): ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
@@ -164,37 +164,37 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <?php foreach ($feedback as $item): ?>
                                 <tr>
                                     <td>#<?= (int)$item['id'] ?></td>
-                                    <td>
+                                    <td data-label="User">
                                         <div class="fw-semibold"><?= htmlspecialchars($item['user_name'] ?? 'Anonymous') ?></div>
                                         <small class="text-muted"><?= htmlspecialchars($item['user_email'] ?? '') ?></small>
                                     </td>
-                                    <td>
+                                    <td data-label="Type">
                                         <?php
                                         $typeColors = ['bug' => 'danger', 'feature' => 'primary', 'improvement' => 'info', 'complaint' => 'warning', 'other' => 'secondary'];
                                         $typeColor = $typeColors[$item['type'] ?? 'other'] ?? 'secondary';
                                         ?>
                                         <span class="badge bg-<?= $typeColor ?>"><?= ucfirst(htmlspecialchars($item['type'] ?? 'other')) ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Platform">
                                         <span class="badge bg-<?= ($item['platform'] ?? '') === 'android' ? 'success' : (($item['platform'] ?? '') === 'ios' ? 'dark' : 'info') ?>">
                                             <?= ucfirst(htmlspecialchars($item['platform'] ?? 'N/A')) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Rating">
                                         <?php for ($i = 1; $i <= 5; $i++): ?>
                                             <i class="fas fa-star <?= $i <= (int)($item['rating'] ?? 0) ? 'text-warning' : 'text-muted' ?>"></i>
                                         <?php endfor; ?>
                                     </td>
-                                    <td><?= htmlspecialchars($item['title'] ?? '') ?></td>
-                                    <td>
+                                    <td data-label="Title"><?= htmlspecialchars($item['title'] ?? '') ?></td>
+                                    <td data-label="Status">
                                         <?php
                                         $statusColors = ['new' => 'primary', 'acknowledged' => 'info', 'in_progress' => 'warning', 'resolved' => 'success', 'closed' => 'secondary'];
                                         $statusColor = $statusColors[$item['status'] ?? 'new'] ?? 'secondary';
                                         ?>
                                         <span class="badge bg-<?= $statusColor ?>"><?= ucfirst(str_replace('_', ' ', $item['status'] ?? 'new')) ?></span>
                                     </td>
-                                    <td><?= isset($item['created_at']) ? date('M d, Y', strtotime($item['created_at'])) : '-' ?></td>
-                                    <td>
+                                    <td data-label="Created"><?= isset($item['created_at']) ? date('M d, Y', strtotime($item['created_at'])) : '-' ?></td>
+                                    <td data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= e($base) ?>/admin/app-feedback/<?= (int)$item['id'] ?>" class="btn btn-outline-primary" title="View">
                                                 <i class="fas fa-eye"></i>

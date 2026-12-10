@@ -52,24 +52,24 @@
                 <p class="text-muted text-center py-4">No feature flags found. <a href="<?= BASE_URL ?>/admin/feature-flags/create">Create one</a>.</p>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0 align-middle">
+                    <table class="table table-hover mb-0 align-middle aps-mcards">
                         <thead><tr><th scope="col">Key</th><th scope="col">Name</th><th scope="col">Group</th><th scope="col">Status</th><th scope="col">Rollout</th><th scope="col">Updated</th><th scope="col" class="text-end">Actions</th></tr></thead>
                         <tbody>
                         <?php foreach ($flags as $f): ?>
                             <tr>
-                                <td><code><?= htmlspecialchars($f['key']) ?></code></td>
-                                <td><?= htmlspecialchars($f['name']) ?><br><small class="text-muted"><?= htmlspecialchars(substr($f['description'] ?? '', 0, 60)) ?></small></td>
-                                <td><span class="badge bg-light text-dark"><?= htmlspecialchars($f['group'] ?? 'general') ?></span></td>
-                                <td>
+                                <td data-label="Key"><code><?= htmlspecialchars($f['key']) ?></code></td>
+                                <td data-label="Name"><?= htmlspecialchars($f['name']) ?><br><small class="text-muted"><?= htmlspecialchars(substr($f['description'] ?? '', 0, 60)) ?></small></td>
+                                <td data-label="Group"><span class="badge bg-light text-dark"><?= htmlspecialchars($f['group'] ?? 'general') ?></span></td>
+                                <td data-label="Status">
                                     <?php if ($f['enabled']): ?>
                                         <span class="badge bg-success">ON</span>
                                     <?php else: ?>
                                         <span class="badge bg-secondary">OFF</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><small><?= (int)($f['rollout_percentage'] ?? 100) ?>%</small></td>
-                                <td><small class="text-muted"><?= htmlspecialchars($f['updated_at'] ?? '') ?></small></td>
-                                <td class="text-end text-nowrap">
+                                <td data-label="Rollout"><small><?= (int)($f['rollout_percentage'] ?? 100) ?>%</small></td>
+                                <td data-label="Updated"><small class="text-muted"><?= htmlspecialchars($f['updated_at'] ?? '') ?></small></td>
+                                <td data-label="Actions" class="text-end text-nowrap">
                                     <form method="POST" action="<?= BASE_URL ?>/admin/feature-flags/toggle/<?= htmlspecialchars($f['key']) ?>" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                                         <button type="submit" class="btn btn-sm <?= $f['enabled'] ? 'btn-outline-secondary' : 'btn-outline-success' ?>" title="<?= $f['enabled'] ? 'Disable' : 'Enable' ?>">
