@@ -146,6 +146,15 @@ try {
     exit;
 }
 
+// RERA Registration Desk routes (2026-12-11): extracted lane file.
+try {
+    require_once APS_ROOT . '/routes/rera.php';
+} catch (\Throwable $e) {
+    error_log("RERA Routes Error: " . $e->getMessage());
+    echo "<h1>Error loading rera routes: " . htmlspecialchars($e->getMessage()) . "</h1>";
+    exit;
+}
+
 // Dispatch router
 try {
     $router->dispatch();

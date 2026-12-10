@@ -19,7 +19,7 @@ $colony = $colony ?? null;
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label text-white">RERA Number *</label>
-            <input aria-label="Rera number" type="text" name="rera_number" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. UPRERAPRJ12345">
+            <input aria-label="Rera number" type="text" name="rera_number" class="form-control bg-dark text-white border-secondary" required placeholder="Asli registered number jo UP-RERA se mila (e.g. UPRERAPRJ000000)">
           </div>
           <div class="col-md-6">
             <label class="form-label text-white">State Code</label>
