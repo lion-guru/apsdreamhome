@@ -128,6 +128,25 @@ Items 2–3 above stand answered on this basis (manager fee applies;
 registry ~₹40–50k per 1000 sqft). Fill rate ₹/cft and sellable % still to
 confirm; circle-rate lookup by desk pending.
 
+## Registry correction (owner, same day later): bigha-basis cheaper than Motiram
+
+Owner clarified: Suryoday is in Prempur, Gorakhpur Sadar, and its registry
+**per bigha will be cheaper than Motiram's** (Motiram agriculture:
+₹2–3L/bigha). The ₹40–50k per 1000 sqft figure is a per-plot deed cost;
+bulk land purchase (one deed per bigha) is far cheaper per sqft —
+₹2–3L/bigha = ₹7,652–11,478 per 1000 sqft — and it is the bulk rate that
+belongs in company land-costing (per-plot deeds are normally the buyer's
+stamp cost at sale time). Recomputed totals (manager ₹15–20k/katha,
+registry at bigha rate, fill 2.5 ft @₹20/cft, sellable 70%, by execution):
+
+- Rear total: **₹754–765 per sellable sqft** — D@999 left ~24%,
+  B@1250 ~39%, CL@1375 ~45%, rear violet@1500 ~49% (before infra/commission).
+- Road-facing total: **₹1,573–1,584/sellable sqft** — highway@2500 left
+  ~37%; @1500 remains a loss before infra/commission (cost ≈ ₹23.7L vs
+  sale ₹22.5L per 1500 sqft plot).
+- Suryoday per-bigha registry ≤ Motiram's ₹2–3L per owner; exact Prempur
+  circle figure still to be confirmed by desk (owner delegated lookup).
+
 Note: sale rates referenced are current DB rates after 2026-12-11 corrections
 (A ₹1500, B ₹1250, violet C ₹1500 available, CL ₹1375, D ₹999; A-1..A6 sold
 recorded at historical ₹750). Land tiers (road vs rear) per plot-number still
