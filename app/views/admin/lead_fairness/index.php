@@ -23,7 +23,7 @@ $flashError = $this->getFlash('error');
     <?php else: ?>
     <div class="card border-0 shadow-sm"><div class="card-body">
         <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
+            <table class="table table-sm align-middle mb-0 aps-mcards">
                 <thead>
                     <tr>
                         <th>Assignee</th><th>Role</th><th>Active leads</th><th>Assigned today</th><th>Flag</th>
@@ -36,11 +36,11 @@ $flashError = $this->getFlash('error');
                     $overCap = $dailyCap > 0 && $assignedToday > $dailyCap;
                     ?>
                     <tr>
-                        <td><?= $esc($r['name'] ?? 'Unknown user') ?> <small class="text-muted">#<?= (int) ($r['user_id'] ?? 0) ?></small></td>
-                        <td><?= $esc($r['role'] ?? '') ?></td>
-                        <td><?= (int) ($r['active_leads'] ?? 0) ?></td>
-                        <td><?= $assignedToday ?><?= $dailyCap > 0 ? ' / ' . $dailyCap : '' ?></td>
-                        <td>
+                        <td data-label="Assignee"><?= $esc($r['name'] ?? 'Unknown user') ?> <small class="text-muted">#<?= (int) ($r['user_id'] ?? 0) ?></small></td>
+                        <td data-label="Role"><?= $esc($r['role'] ?? '') ?></td>
+                        <td data-label="Active leads"><?= (int) ($r['active_leads'] ?? 0) ?></td>
+                        <td data-label="Assigned today"><?= $assignedToday ?><?= $dailyCap > 0 ? ' / ' . $dailyCap : '' ?></td>
+                        <td data-label="Flag">
                             <?php if ($overCap): ?>
                                 <span class="badge bg-danger">Over daily cap</span>
                             <?php else: ?>
