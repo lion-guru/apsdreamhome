@@ -108,6 +108,26 @@ sections) at ₹2500, say so and those available plots will be updated.
 5. Road-facing plots ka sale rate: ₹1500 hi rakhein ya highway ₹2500
    (land cost dekhte hue ₹2500 hi sustainable lagta hai)?
 
+## Final-cost update (owner, 2026-12-11 later): manager fee + registry apply in Suryoday too
+
+Owner: manager fee and registry apply in Suryoday as well; **registry for a
+1000 sqft plot comes to ~₹40,000–50,000** there (owner-reported; circle-rate
+cross-check delegated/pending — extrapolated ₹10.5–13.1L per bigha, much
+costlier than Motiram agriculture ₹2–3L/bigha). With manager
+₹15–20k/katha (₹11.47–15.29/gross sqft) and registry ₹40–50/gross sqft
+added, at fill 2.5 ft @₹20/cft and sellable 70% (computed):
+
+- Rear total: **₹800–820 per sellable sqft** — D 1000@999 left only ~19%
+  before infra/commission; B@1250 ~35%; CL@1375 ~41%; rear violet@1500 ~46%.
+- Road-facing total: **₹1,619–1,639/sellable sqft** — highway 1500@2500
+  left ~35%; @1500 is a **−9% loss** before infra/commission.
+- D-block pricing at ₹999 is therefore tight once roads/park/commission
+  load is added — flagged for owner pricing review (no rate changed here).
+
+Items 2–3 above stand answered on this basis (manager fee applies;
+registry ~₹40–50k per 1000 sqft). Fill rate ₹/cft and sellable % still to
+confirm; circle-rate lookup by desk pending.
+
 Note: sale rates referenced are current DB rates after 2026-12-11 corrections
 (A ₹1500, B ₹1250, violet C ₹1500 available, CL ₹1375, D ₹999; A-1..A6 sold
 recorded at historical ₹750). Land tiers (road vs rear) per plot-number still
