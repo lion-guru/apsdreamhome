@@ -130,7 +130,7 @@
         </div>
       <?php else: ?>
         <div class="table-responsive">
-          <table class="table table-hover aps-cp-table mb-0">
+          <table class="table table-hover aps-cp-table mb-0 aps-mcards">
             <thead class="tenant-header">
               <tr>
                 <th scope="col">#</th>
@@ -148,28 +148,28 @@
               <?php foreach ($contracts as $c): ?>
                 <tr>
                   <td><?= (int)$c['id'] ?></td>
-                  <td>
+                  <td data-label="Contract #">
                     <a href="<?= BASE_URL ?>/admin/contracts-amc/<?= (int)$c['id'] ?>" class="text-decoration-none fw-bold">
                       <?= htmlspecialchars($c['contract_number'] ?? '') ?>
                     </a>
                   </td>
-                  <td>
+                  <td data-label="Type">
                     <span class="aps-cp-pill aps-cp-pill-<?= $c['type'] === 'amc' ? 'primary' : ($c['type'] === 'rental' ? 'success' : ($c['type'] === 'service' ? 'info' : ($c['type'] === 'maintenance' ? 'warning' : 'secondary'))) ?>">
                       <?= ucfirst($c['type']) ?>
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Party">
                     <div class="fw-medium"><?= htmlspecialchars($c['party_name']) ?></div>
                     <small class="text-muted"><?= ucfirst($c['party_type']) ?><?= $c['party_id'] ? " (ID: {$c['party_id']})" : '' ?></small>
                   </td>
-                  <td>
+                  <td data-label="Period">
                     <small><?= date('d M Y', strtotime($c['start_date'])) ?> - <?= date('d M Y', strtotime($c['end_date'])) ?></small>
                     <?php if ($c['billing_cycle']): ?>
                       <br><span class="badge bg-light text-dark"><?= ucfirst(str_replace('_', ' ', $c['billing_cycle'])) ?></span>
                     <?php endif; ?>
                   </td>
-                  <td class="fw-medium"><?= $c['currency'] === 'INR' ? '₹' : '$' ?><?= number_format((float)$c['amount'], 2) ?></td>
-                  <td>
+                  <td class="fw-medium" data-label="Amount"><?= $c['currency'] === 'INR' ? '₹' : '$' ?><?= number_format((float)$c['amount'], 2) ?></td>
+                  <td data-label="Status">
                     <?php
                       $statusClass = match($c['status']) {
                         'active' => 'aps-cp-stat--green',
@@ -184,7 +184,7 @@
                       <?= ucfirst(str_replace('_', ' ', $c['status'])) ?>
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Days Left">
                     <?php if ($c['is_expired']): ?>
                       <span class="text-danger fw-bold"><i class="fas fa-exclamation-triangle me-1"></i> Overdue <?= abs($c['days_to_expiry']) ?> days</span>
                     <?php elseif ($c['is_expiring']): ?>
@@ -196,7 +196,7 @@
                       <span class="badge bg-info ms-1"><i class="fas fa-sync me-1"></i> Auto</span>
                     <?php endif; ?>
                   </td>
-                  <td>
+                  <td data-label="Actions">
                     <div class="btn-group btn-group-sm">
                       <a href="<?= BASE_URL ?>/admin/contracts-amc/<?= (int)$c['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                       <a href="<?= BASE_URL ?>/admin/contracts-amc/<?= (int)$c['id'] ?>/edit" class="btn btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>

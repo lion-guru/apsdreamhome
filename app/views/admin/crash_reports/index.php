@@ -116,7 +116,7 @@
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th>ID</th>
@@ -136,13 +136,13 @@
                             <?php foreach ($reports as $r): ?>
                             <tr>
                                 <td><a href="<?= BASE_URL ?>/admin/crash-reports/<?= (int)$r['id'] ?>"><?= (int)$r['id'] ?></a></td>
-                                <td class="small"><?= htmlspecialchars($r['created_at'] ?? '') ?></td>
-                                <td><span class="badge bg-secondary"><?= htmlspecialchars($r['platform'] ?? 'unknown') ?></span></td>
-                                <td class="small"><?= htmlspecialchars($r['app_version'] ?? '') ?></td>
-                                <td class="small"><?= htmlspecialchars(($r['device_model'] ?? '') . ' / ' . ($r['os_version'] ?? '')) ?></td>
-                                <td><span class="badge bg-danger"><?= htmlspecialchars($r['error_type'] ?? 'Unknown') ?></span></td>
-                                <td class="small text-truncate" style="max-width: 300px;" title="<?= htmlspecialchars($r['error_message'] ?? '') ?>"><?= htmlspecialchars(mb_substr($r['error_message'] ?? '', 0, 80)) ?></td>
-                                <td>
+                                <td class="small" data-label="Time"><?= htmlspecialchars($r['created_at'] ?? '') ?></td>
+                                <td data-label="Platform"><span class="badge bg-secondary"><?= htmlspecialchars($r['platform'] ?? 'unknown') ?></span></td>
+                                <td class="small" data-label="Version"><?= htmlspecialchars($r['app_version'] ?? '') ?></td>
+                                <td class="small" data-label="Device"><?= htmlspecialchars(($r['device_model'] ?? '') . ' / ' . ($r['os_version'] ?? '')) ?></td>
+                                <td data-label="Error Type"><span class="badge bg-danger"><?= htmlspecialchars($r['error_type'] ?? 'Unknown') ?></span></td>
+                                <td class="small text-truncate" style="max-width: 300px;" data-label="Message" title="<?= htmlspecialchars($r['error_message'] ?? '') ?>"><?= htmlspecialchars(mb_substr($r['error_message'] ?? '', 0, 80)) ?></td>
+                                <td data-label="Actions">
                                     <a href="<?= BASE_URL ?>/admin/crash-reports/<?= (int)$r['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                     <form method="post" action="<?= BASE_URL ?>/admin/crash-reports/delete/<?= (int)$r['id'] ?>" onsubmit="return confirm('Delete?');" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">

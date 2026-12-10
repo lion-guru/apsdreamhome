@@ -18,7 +18,7 @@
   <?php else: ?>
     <div class="card aps-cp-card">
       <div class="card-body p-0">
-        <div class="table-responsive"><table class="table table-hover mb-0">
+        <div class="table-responsive"><table class="table table-hover mb-0 aps-mcards">
           <thead class="table-light">
             <tr>
               <th scope="col">Colony</th>
@@ -38,34 +38,34 @@
                 $diff = ($recPrice && $curPrice > 0) ? round((($recPrice - $curPrice) / $curPrice) * 100, 1) : null;
               ?>
               <tr>
-                <td>
+                <td data-label="Colony">
                   <strong><?= htmlspecialchars($c['name'] ?? '') ?></strong>
                 </td>
-                <td class="text-center">
+                <td class="text-center" data-label="Plots">
                   <span class="badge bg-secondary"><?= (int) $c['total_plots'] ?></span>
                   <span class="text-muted small">(<?= (int) $c['available_plots'] ?> avail)</span>
                 </td>
-                <td class="text-end">
+                <td class="text-end" data-label="Current Price">
                   <?= $curPrice > 0 ? '₹' . number_format($curPrice, 0) . '/sqft' : '<span class="text-muted">—</span>' ?>
                 </td>
-                <td class="text-end">
+                <td class="text-end" data-label="Recommended ₹/sqft">
                   <?php if ($recPrice): ?>
                     <strong class="text-primary">₹<?= number_format($recPrice, 0) ?>/sqft</strong>
                   <?php else: ?>
                     <span class="text-muted">Not calculated</span>
                   <?php endif; ?>
                 </td>
-                <td class="text-end">
+                <td class="text-end" data-label="Cost Basis ₹/sqft">
                   <?= $c['cost_basis'] ? '₹' . number_format($c['cost_basis'], 0) : '<span class="text-muted">—</span>' ?>
                 </td>
-                <td class="text-center">
+                <td class="text-center" data-label="Last Calculated">
                   <?php if ($c['last_calculated']): ?>
                     <small class="text-muted"><?= date('d M Y H:i', strtotime($c['last_calculated'])) ?></small>
                   <?php else: ?>
                     <span class="text-muted">—</span>
                   <?php endif; ?>
                 </td>
-                <td class="text-center">
+                <td class="text-center" data-label="Action">
                   <a href="<?= BASE_URL ?>/admin/colony-feasibility/<?= (int) $c['colony_id'] ?>"
                      class="btn btn-sm btn-outline-primary">
                     <i class="fas fa-calculator me-1"></i>Calculate
