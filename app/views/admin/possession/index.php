@@ -109,7 +109,7 @@ $defectLabels = [
     </div>
     <div class="card-body aps-cp-card-body">
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">Booking #</th>
@@ -137,13 +137,13 @@ $defectLabels = [
                         <?php foreach ($bookings as $b): ?>
                             <?php $ps = $b['possession_status'] ?? 'not_due'; $pi = $possessionLabels[$ps] ?? ['label' => ucfirst($ps), 'class' => 'secondary']; ?>
                             <tr>
-                                <td><strong><?= htmlspecialchars($b['booking_number'] ?? 'N/A') ?></strong></td>
-                                <td><?= htmlspecialchars($b['property_title'] ?? 'N/A') ?><br><small class="text-muted">Plot: <?= htmlspecialchars($b['plot_number'] ?? 'N/A') ?>, <?= htmlspecialchars($b['colony_name'] ?? '') ?></small></td>
-                                <td><?= htmlspecialchars($b['customer_name'] ?? 'N/A') ?><br><small class="text-muted"><?= htmlspecialchars($b['customer_email'] ?? '') ?></small></td>
-                                <td><span class="badge bg-<?= $pi['class'] ?> fs-6"><?= $pi['label'] ?></span></td>
-                                <td><?= !empty($b['possession_date']) ? date('d M Y', strtotime($b['possession_date'])) : '-' ?></td>
-                                <td><small><?= htmlspecialchars($b['possession_letter_number'] ?? '-') ?></small></td>
-                                <td>
+                                <td data-label="Booking #"><strong><?= htmlspecialchars($b['booking_number'] ?? 'N/A') ?></strong></td>
+                                <td data-label="Property / Plot"><?= htmlspecialchars($b['property_title'] ?? 'N/A') ?><br><small class="text-muted">Plot: <?= htmlspecialchars($b['plot_number'] ?? 'N/A') ?>, <?= htmlspecialchars($b['colony_name'] ?? '') ?></small></td>
+                                <td data-label="Customer"><?= htmlspecialchars($b['customer_name'] ?? 'N/A') ?><br><small class="text-muted"><?= htmlspecialchars($b['customer_email'] ?? '') ?></small></td>
+                                <td data-label="Possession Status"><span class="badge bg-<?= $pi['class'] ?> fs-6"><?= $pi['label'] ?></span></td>
+                                <td data-label="Possession Date"><?= !empty($b['possession_date']) ? date('d M Y', strtotime($b['possession_date'])) : '-' ?></td>
+                                <td data-label="Letter #"><small><?= htmlspecialchars($b['possession_letter_number'] ?? '-') ?></small></td>
+                                <td data-label="Actions">
                                     <a href="<?= BASE_URL ?>/admin/possession/show/<?= $b['id'] ?>" class="btn btn-sm btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <?php if ($ps === 'handed_over' && !empty($b['possession_letter_number'])): ?>
                                         <a href="<?= BASE_URL ?>/admin/possession/letter/<?= $b['id'] ?>" class="btn btn-sm btn-outline-success" title="Download Letter" target="_blank"><i class="fas fa-file-pdf"></i></a>

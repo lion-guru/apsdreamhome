@@ -124,7 +124,7 @@ $totalPages = ceil(($stats['total'] ?? 0) / 20);
         <div class="card-body p-0">
             <?php if (!empty($requests)): ?>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">ID</th>
@@ -143,7 +143,7 @@ $totalPages = ceil(($stats['total'] ?? 0) / 20);
                                     <td>
                                         <span class="fw-bold text-primary">#<?= $r['id'] ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="User">
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-sm bg-gradient-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-2">
                                                 <?= strtoupper(substr($r['name'] ?? 'U', 0, 1)) ?>
@@ -154,7 +154,7 @@ $totalPages = ceil(($stats['total'] ?? 0) / 20);
                                             </div>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Role">
                                         <span class="badge bg-<?= 
                                             $r['role'] === 'customer' ? 'primary' : 
                                             ($r['role'] === 'associate' ? 'success' : 
@@ -162,8 +162,8 @@ $totalPages = ceil(($stats['total'] ?? 0) / 20);
                                             <?= ucfirst($r['role'] ?? 'unknown') ?>
                                         </span>
                                     </td>
-                                    <td class="text-end fw-bold text-primary">₹<?= number_format((float)($r['amount'] ?? 0), 2) ?></td>
-                                    <td>
+                                    <td class="text-end fw-bold text-primary" data-label="Amount">₹<?= number_format((float)($r['amount'] ?? 0), 2) ?></td>
+                                    <td data-label="Bank">
                                         <div class="small">
                                             <div class="fw-medium"><?= htmlspecialchars($r['account_holder_name'] ?? 'N/A') ?></div>
                                             <small class="text-muted"><?= htmlspecialchars($r['bank_name'] ?? 'N/A') ?></small>
@@ -171,7 +171,7 @@ $totalPages = ceil(($stats['total'] ?? 0) / 20);
                                             <small class="text-muted"><?= htmlspecialchars($r['ifsc_code'] ?? 'N/A') ?></small>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php 
                                         $statusClass = match($r['status']) {
                                             'pending' => 'warning',
@@ -195,8 +195,8 @@ $totalPages = ceil(($stats['total'] ?? 0) / 20);
                                             <?= ucfirst($r['status']) ?>
                                         </span>
                                     </td>
-                                    <td class="text-muted small"><?= date('d M Y H:i', strtotime($r['created_at'])) ?></td>
-                                    <td class="text-end">
+                                    <td class="text-muted small" data-label="Created"><?= date('d M Y H:i', strtotime($r['created_at'])) ?></td>
+                                    <td class="text-end" data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= $base ?>/admin/withdrawals/view/<?= $r['id'] ?>" class="btn btn-outline-primary" title="View Details">
                                                 <i class="fas fa-eye"></i>

@@ -80,7 +80,7 @@ $current_status = $current_status ?? 'all';
     <!-- Transfers Table -->
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">ID / NOC #</th>
@@ -104,7 +104,7 @@ $current_status = $current_status ?? 'all';
                     <?php else: ?>
                         <?php foreach ($transfers as $t): ?>
                             <tr>
-                                <td>
+                                <td data-label="ID / NOC #">
                                     <div class="fw-bold">#<?= (int)$t['id'] ?></div>
                                     <?php if (!empty($t['noc_number'])): ?>
                                         <span class="badge bg-light text-dark border font-monospace">
@@ -114,28 +114,28 @@ $current_status = $current_status ?? 'all';
                                         <small class="text-muted">Provisional</small>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Colony & Plot">
                                     <div class="fw-semibold text-primary">Plot <?= htmlspecialchars($t['plot_number'] ?? '—') ?></div>
                                     <small class="text-muted"><?= htmlspecialchars($t['colony_name'] ?? '—') ?> (<?= (float)($t['area_sqft'] ?? 0) ?> sq.ft)</small>
                                 </td>
-                                <td>
+                                <td data-label="Current Allottee">
                                     <div><?= htmlspecialchars($t['current_customer_name'] ?? '—') ?></div>
                                     <small class="text-muted"><?= htmlspecialchars($t['current_customer_phone'] ?? '—') ?></small>
                                 </td>
-                                <td>
+                                <td data-label="Proposed Transferee">
                                     <div class="fw-semibold"><?= htmlspecialchars($t['new_buyer_name'] ?? '—') ?></div>
                                     <small class="text-muted"><?= htmlspecialchars($t['new_buyer_phone'] ?? '—') ?></small>
                                 </td>
-                                <td>
+                                <td data-label="Transfer Type">
                                     <span class="badge bg-secondary">
                                         <?= strtoupper(str_replace('_', ' ', (string)($t['transfer_type'] ?? 'resale'))) ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Fee & Amount">
                                     <div>₹<?= number_format((float)($t['transfer_amount'] ?? 0), 2) ?></div>
                                     <small class="text-muted">Fee: ₹<?= number_format((float)($t['transfer_fee'] ?? 0), 2) ?> (<?= htmlspecialchars($t['transfer_fee_status'] ?? 'pending') ?>)</small>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <?php
                                     $st = $t['status'] ?? 'requested';
                                     $badge = match ($st) {
@@ -149,7 +149,7 @@ $current_status = $current_status ?? 'all';
                                     ?>
                                     <span class="badge bg-<?= $badge ?>"><?= strtoupper(str_replace('_', ' ', $st)) ?></span>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" data-label="Actions">
                                     <a href="<?= $base ?>/admin/plot-transfers/<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-primary" title="Review Request">
                                         <i class="fas fa-eye me-1"></i>Review
                                     </a>
