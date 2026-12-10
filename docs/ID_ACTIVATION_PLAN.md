@@ -1,0 +1,133 @@
+# ID Activation Income Plan — Research + Recommendation (2026-12-11, OWNER APPROVAL PENDING)
+
+> **1-minute summary (owner ke liye):** Aaj system me 4 alag-alag income definitions chal
+> rahi hain jo aapas me takraati hain. Meri recommendation hai **Option C — tapered hybrid**:
+> ₹1000 ID Activation par Direct Referral **₹150**, phir level income L1 ₹40 se shuru hokar
+> 25 levels tak halka-halka chalta hai component (max total company outgo ₹381 per
+> activation, company ke paas ₹619 gross bachta hai). Iske upar **Plot Target Ladder**:
+> associate jitne package bechega (team volume), utne sqft ka plot credit milega —
+> ₹25,000 sales par 100 sqft se ₹6,00,000 par 2000 sqft tak. Naye joiner ko kit
+> (Diary/Pen/File/ID Card/Visiting Cards) + ₹200 wallet credit + QR ID + training milta hai,
+> isliye joining attractive banti hai. **Abhi koi DB paisa-rule change nahi kiya gaya hai** —
+> ye plan approval ke liye hai. Ek code rukawat bhi mili hai: payout engine abhi sirf
+> 6 upline levels tak chalta hai, 25 levels ke liye depth badhani padegi (chhota code change).
+> Launch se pehle legal review zaroor karwayein (neeche section 2 dekhein).
+
+## 1. Aaj ki live sthiti (evidence, 2026-12-09 audit + 2026-12-11 re-check)
+
+| System | Live value | Flyer se match? |
+|---|---|---|
+| `mlm_rank_benefits` — plot-sale commission ladder (Ass 5% … Site Manager 20%, rewards Mobile→Luxury Car) | Live payout engine isi se padhta hai (`MLMCommissionEngine`, `RazorpayService`, `BookingLifecycleService`) | ✅ Hierarchy/percentages/rewards flyer se exact match |
+| `mlm_joining_packages.BASIC` — ₹1000, sponsor bonus ₹200, levels {1:100, 2:50, 3:25} | `MlmInvestmentEngine` registration packages (PREMIUM ₹5000 / BUSINESS ₹25000 bhi hain) | ❌ Price match, payouts flyer (₹100 + ₹10×25) se alag |
+| `mlm_levels` — direct % 10→22%, joining fee ₹100–400 | `RankEvaluationService` + admin settings only | ❌ Flyer se +2% har rank par — legacy ladder |
+| `wallet_activation_packages` — ₹499/₹1499/₹2999, referral 20%/5% | `WalletActivationService` wallet tiers | Alag system hai, ID Activation nahi |
+| Payout engine depth | `MlmInvestmentEngine::processJoiningPackage()` upline chain sirf **6 levels** tak leta hai (`getUplineChain($userId, 6)`, :51/:166) — L7+ payouts silently skip | ❌ 25-level income aaj ke code me chal hi nahi sakta |
+
+Existing policy note: `mlm_settings.global_cap_pct = 20` (plot commission par cap).
+Activation payout budget isse alag tay karna hoga (neeche Option C max 38.1% hai —
+owner ko ye budget explicitly approve karna hoga).
+
+## 2. Compliance guardrail (legal review required — ye legal advice nahi hai)
+
+India me direct-selling/MLM income ke liye sthit practice ye hai ki paisa **product/package
+ki bikri** se juda ho, sirf log jodne (recruitment) par nahi — recruitment-only income
+money-circulation ke risky zone me aata hai. Isi liye is plan me:
+
+- ₹1000 activation ek **asal product** hai: physical kit (Diary/Pen/File/ID Card/Visiting
+  Cards) + QR digital ID + training + poster toolkit. Kit ki delivery ka record hona chahiye.
+- Saari joining income **package sale** par hai (package kharidne wala khud associate banta
+  hai, kit + wallet credit + business tools ke saath) — hawa me joining fee nahi.
+- Plot rewards **sales volume** (packages beche gaye ₹) par hain, sirf headcount par nahi.
+- **Launch se pehle owner/legal-desk review zaroori hai** (Direct Selling Rules 2021 aur
+  money-circulation provisions ke against is structure ko check karwayein). Ye document
+  koi legal conclusion nahi deta.
+
+## 3. Recommended activation product — ₹1000 (joiner ko kya milta hai)
+
+Joining attractive banane ke liye naya joiner sirf "ID" nahi, ye sab paata hai:
+
+1. **Physical kit:** Diary, Pen, File/Folder, printed ID Card (QR ke saath), Visiting Cards.
+   (Planning assumption: print/kit cost lagbhag ₹200 — vendor quote se confirm karna hai.)
+2. **₹200 wallet credit** activation credit ke roop me — booking amount / EMI me use hota hai.
+   Company ke liye: cash pehle aata hai, credit booking par kharch hota hai (float benefit).
+3. **Digital identity:** QR ID card (app me pehle se hai), Visiting Card design, poster toolkit.
+4. **Training access** (basic onboarding modules, system me maujood).
+5. **Plot Target Ladder eligibility day-1 se** (section 5) — joiner ko turant ek goal milta hai.
+
+Company math per activation (planning assumptions upar marked hain):
+
+| Item | ₹ |
+|---|---|
+| Cash in (activation price) | 1000 |
+| Payouts max (Option C, neeche) | −381 |
+| Kit cost (assumption, vendor quote pending) | −200 |
+| Payment/admin allocation (assumption) | −50 |
+| **Company net (wallet credit redemption se pehle)** | **≈ 369** |
+
+## 4. Payout options — comparison (max per activation, computed)
+
+| Option | Direct | Level income | Max total outgo | Company gross keep (₹1000 − outgo) | Kami |
+|---|---|---|---|---|---|
+| **A. Flyer as-is** | ₹100 | ₹10 × 25 = ₹250 | **₹350** | ₹650 | L1 ko sirf ₹10 milta hai — sponsor/upline ko team banane ka hook kamzor |
+| **B. Current BASIC** | ₹200 | ₹100+₹50+₹25 (3 levels) = ₹175 | **₹375** | ₹625 | 3 levels ke aage team income zero — gehri team banane ka fayda nahi |
+| **C. Recommended (tapered hybrid)** | ₹150 | L1 ₹40, L2 ₹30, L3 ₹25, L4 ₹20, L5 ₹15, L6 ₹12, L7 ₹10, L8 ₹8, L9 ₹6, L10 ₹5, L11–25 ₹4×15 — yog ₹231 | **₹381** | ₹619 | Max outgo sabse zyada, lekin asal average payout gehraai par depend karega (zyada depth chain par hi max banta hai) |
+
+Option C kyun: sponsor hook mazboot (₹150 direct, BASIC ke ₹200 se kam lekin flyer ke
+₹100 se zyada), pehle 5 levels me asal kamai (₹115 tak sirf upar ke 5 se), aur 25 levels
+tak har upline ko kuch na kuch — team jitni gehri, har purane member ki income badhti hai.
+Plot-sale commission (rank ladder 5–20%) iske **upar** waise hi chalti rahegi — jo bande
+plot bechte hain unki asal kamai wahi se aayegi; joining income unke liye "neeche ki floor
+income" hai jab plot sale nahi hoti.
+
+## 5. Plot Target Ladder (team package-sales volume → plot credit)
+
+Associate ki **cumulative team package-sales** (uski apni sales + team ki sales, ₹ volume)
+par plot sqft credit milta hai. Perceived value C-block rate ₹999/sqft par:
+
+| Team package sales | Activations | Plot credit | Perceived value @ ₹999/sqft |
+|---|---|---|---|
+| ₹25,000 | 25 | 100 sqft | ₹99,900 |
+| ₹75,000 | 75 | 300 sqft | ₹2,99,700 |
+| ₹1,50,000 | 150 | 600 sqft | ₹5,99,400 (Block-C 3L wali sqft) |
+| ₹3,00,000 | 300 | 1000 sqft | ₹9,99,000 (Block-C 5L wali sqft) |
+| ₹6,00,000 | 600 | 2000 sqft | ₹19,98,000 |
+
+**Cost honesty (dono nazariye):**
+- *Cash-cost nazariya:* company ki land-bank cost lagbhag ₹5,000/decimal hai
+  (Motiram range ₹3,000–5,000/decimal, ≈ ₹11.5/sqft) — 1000 sqft reward ki land cost
+  sirf ~₹11,500 hai. Is hisaab se rewards company par bohot halke padte hain.
+- *Opportunity-cost nazariya:* agar wo plot bina reward diye ₹999/sqft par bik sakta tha,
+  to asal economic cost perceived value hai. Isiliye rewards **earmarked inventory**
+  (early-phase / slow-moving plots) se dene honge aur har colony ka % cap rakhna hoga.
+- **Launch gate:** ladder live karne se pehle har colony ki `colony_land_costing` se
+  landing+development cost/sqft verify karke tiers ko costing ke hisaab se final karein.
+  Upar ke tiers tabhi sahi hain jab developed cost/sqft kam ho; costing check ke baad
+  inhe adjust karna pad sakta hai. Plot credit ka ledger (kisne kitna earn kiya, kahan
+  adjust hua) ke liye future me ek chhoti table lagegi — wo migration owner-gated hai,
+  is plan me shamil nahi.
+
+## 6. System mapping — kya hai, kya badlega (approval ke baad)
+
+| Hissa | Aaj ki sthiti | Approval ke baad |
+|---|---|---|
+| BASIC package price | ₹1000 ✅ | Waisa hi rakhein |
+| `direct_sponsor_bonus` | ₹200 | ₹150 (Option C) |
+| `level_payout_json` | {1:100, 2:50, 3:25} | 25-level tapered map (JSON hai, schema change nahi) |
+| Engine upline depth | 6 (`MlmInvestmentEngine:51`) | **25 karna hoga** — warna L7+ payout silently skip hoga (chhota code change, is plan ka sabse zaroori technical point) |
+| Plot-sale rank % (`mlm_rank_benefits`) | Flyer-matching, live engine | **Koi change nahi** |
+| `mlm_levels` legacy ladder (+2%) | Sirf legacy rank-evaluation/admin me | Owner decision: align/deactivate (alag decision) |
+| Wallet tiers (₹499/1499/2999) | Alag system | Koi change nahi; naam-confusion ke liye UI par "Wallet Plan" saaf label rakhein |
+| Plot-credit ledger + kit-issue register | Maujood nahi | Future migration (owner-gated), is round me nahi |
+
+## 7. Owner decisions checklist (in par haan/na chahiye launch se pehle)
+
+1. **Payout option:** A (flyer ₹350 max) / B (current ₹375, 3-level) / **C (recommended ₹381, tapered 25-level)**?
+2. **Activation payout budget:** total outgo max ~38% approve hai, ya cap kam rakhein (jaise 35%)?
+3. **Kit cost:** vendor se Diary/Pen/File/ID Card/Visiting Cards ka actual print quote lein
+   (planning assumption ₹200 hai) — iske baad Option C ke numbers final honge.
+4. **Wallet credit:** ₹200 activation credit joiner ko milega ya nahi?
+5. **Plot ladder:** tiers (sales ₹ → sqft) upar wale sahi hain? Kaunsi colony/inventory
+   earmark hogi, aur har colony me reward plots ka % cap kitna?
+6. **Legal review:** structure ko legal desk se Direct Selling Rules / money-circulation
+   angle par check karwayein ge?
+7. **`mlm_levels` legacy ladder:** rank_benefits ke hisaab se align karein ya deactivate?
