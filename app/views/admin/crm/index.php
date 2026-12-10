@@ -149,7 +149,7 @@ $kpis = [
                         </div>
                     <?php else: ?>
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
+                            <table class="table table-hover align-middle mb-0 aps-mcards">
                                 <thead class="table-light">
                                     <tr>
                                         <th scope="col">Name</th>
@@ -182,20 +182,20 @@ $kpis = [
                                         };
                                     ?>
                                         <tr>
-                                            <td>
+                                            <td data-label="Name">
                                                 <div class="d-flex align-items-center gap-2">
                                                     <div class="recent-avatar"><?= strtoupper(substr($l['name'] ?? 'N', 0, 1)) ?></div>
                                                     <a href="<?= $base ?>/admin/leads/<?= $l['id'] ?>" class="text-decoration-none fw-bold text-dark"><?= htmlspecialchars($l['name'] ?? '') ?></a>
                                                 </div>
                                             </td>
-                                            <td><small class="text-muted"><?= htmlspecialchars($l['phone'] ?? '') ?></small></td>
-                                            <td><span class="badge bg-light text-dark"><?= htmlspecialchars($l['source'] ?? 'N/A') ?></span></td>
-                                            <td><span class="badge bg-<?= $statusBadge ?>"><?= ucfirst(str_replace('_',' ',$l['status'] ?? '')) ?></span></td>
-                                            <td>
+                                            <td data-label="Phone"><small class="text-muted"><?= htmlspecialchars($l['phone'] ?? '') ?></small></td>
+                                            <td data-label="Source"><span class="badge bg-light text-dark"><?= htmlspecialchars($l['source'] ?? 'N/A') ?></span></td>
+                                            <td data-label="Status"><span class="badge bg-<?= $statusBadge ?>"><?= ucfirst(str_replace('_',' ',$l['status'] ?? '')) ?></span></td>
+                                            <td data-label="Score">
                                                 <?php $score = (int)($l['lead_score'] ?? 0); ?>
                                                 <span class="badge bg-<?= $score >= 70 ? 'success' : ($score >= 40 ? 'warning' : 'danger') ?>"><?= $score ?></span>
                                             </td>
-                                            <td><small class="text-muted"><?= htmlspecialchars($l['assignee_name'] ?? 'Unassigned') ?></small></td>
+                                            <td data-label="Assigned"><small class="text-muted"><?= htmlspecialchars($l['assignee_name'] ?? 'Unassigned') ?></small></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>

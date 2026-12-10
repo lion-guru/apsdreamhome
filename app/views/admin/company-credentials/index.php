@@ -81,7 +81,7 @@ $statusColors = [
         <div class="card border-0 shadow-sm">
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Type</th>
@@ -97,21 +97,21 @@ $statusColors = [
                         <tbody>
                             <?php foreach ($credentials as $cred): ?>
                             <tr>
-                                <td>
+                                <td data-label="Type">
                                     <i class="fas <?= $typeIcons[$cred['credential_type']] ?? 'fa-certificate' ?> me-1 text-muted"></i>
                                     <?= htmlspecialchars($typeLabels[$cred['credential_type']] ?? $cred['credential_type']) ?>
                                 </td>
-                                <td><?= htmlspecialchars($cred['credential_label'] ?? '') ?></td>
-                                <td>
+                                <td data-label="Label"><?= htmlspecialchars($cred['credential_label'] ?? '') ?></td>
+                                <td data-label="Value">
                                     <code><?= htmlspecialchars($cred['credential_value'] ?? '') ?></code>
                                 </td>
-                                <td><?= htmlspecialchars($cred['issuer'] ?? '—') ?></td>
-                                <td>
+                                <td data-label="Issuer"><?= htmlspecialchars($cred['issuer'] ?? '—') ?></td>
+                                <td data-label="Status">
                                     <span class="badge bg-<?= $statusColors[$cred['status']] ?? 'secondary' ?>">
                                         <?= ucfirst(str_replace('_', ' ', $cred['status'])) ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Expiry">
                                     <?php if ($cred['expiry_date']): ?>
                                         <?php
                                         $exp = strtotime($cred['expiry_date']);
@@ -125,14 +125,14 @@ $statusColors = [
                                         <span class="text-muted">—</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center" data-label="Primary">
                                     <?php if ($cred['is_primary']): ?>
                                         <i class="fas fa-star text-warning"></i>
                                     <?php else: ?>
                                         <i class="far fa-star text-muted"></i>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" data-label="Actions">
                                     <a href="<?= BASE_URL ?>/admin/company-credentials/<?= $cred['id'] ?>" class="btn btn-sm btn-outline-primary" title="View">
                                         <i class="fas fa-eye"></i>
                                     </a>

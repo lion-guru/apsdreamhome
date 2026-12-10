@@ -31,16 +31,16 @@
                 <p class="text-muted text-center py-4">No tables found.</p>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover table-sm mb-0 align-middle">
+                    <table class="table table-hover table-sm mb-0 align-middle aps-mcards">
                         <thead><tr><th scope="col">Table</th><th scope="col" class="text-end">Rows (est)</th><th scope="col" class="text-end">Data MB</th><th scope="col" class="text-end">Index MB</th><th scope="col" class="text-end">Total MB</th></tr></thead>
                         <tbody>
                         <?php foreach ($tables as $t): ?>
                             <tr>
-                                <td><code class="small"><?= htmlspecialchars($t['table_name']) ?></code></td>
-                                <td class="text-end"><?= number_format((int)$t['table_rows']) ?></td>
-                                <td class="text-end"><?= number_format((float)$t['data_mb'], 2) ?></td>
-                                <td class="text-end"><?= number_format((float)$t['idx_mb'], 2) ?></td>
-                                <td class="text-end"><strong><?= number_format((float)$t['size_mb'], 2) ?></strong></td>
+                                <td data-label="Table"><code class="small"><?= htmlspecialchars($t['table_name']) ?></code></td>
+                                <td class="text-end" data-label="Rows (est)"><?= number_format((int)$t['table_rows']) ?></td>
+                                <td class="text-end" data-label="Data MB"><?= number_format((float)$t['data_mb'], 2) ?></td>
+                                <td class="text-end" data-label="Index MB"><?= number_format((float)$t['idx_mb'], 2) ?></td>
+                                <td class="text-end" data-label="Total MB"><strong><?= number_format((float)$t['size_mb'], 2) ?></strong></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
