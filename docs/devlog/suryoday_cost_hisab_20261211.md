@@ -84,6 +84,20 @@ changes for available violet plots wait for that list. Rear-land sale
 rates (D ₹999, B ₹1250, CL ₹1375, rear violet ₹1500) remain workable
 after commission only if infra (roads/park/amenities) load stays moderate.
 
+## Road-facing rate decision (owner, 2026-12-11): front strip only @ ₹2500
+
+Owner chose "sirf front strip wale" (highway-facing strip only — not every
+40ft-road-facing violet plot). Map-crop evidence: the highway strip is the
+A1–A6 column + C-1 at its head (C-1 is the violet plot directly beside/in
+front of A1, verified in both crops). Status of that strip today:
+A-1..A-6 sold (recorded @₹750 historical), C-1/C-2/C-3 sold (rate held
+pending bainama amounts). **No available front-strip violet plot exists
+today, so no DB rate change was made** — the ₹2500 rule is recorded for
+when front-strip inventory is sold next / bainama amounts are recorded.
+All other violet plots remain ₹1500 (32 available applied earlier).
+If owner instead means the entire 40-ft-road front row (C-4…C-38 across
+sections) at ₹2500, say so and those available plots will be updated.
+
 ## Pending owner confirmations (Suryoday)
 
 1. Suryoday me mitti bharai hai kya — kitne feet, aur rate ₹/cft?
