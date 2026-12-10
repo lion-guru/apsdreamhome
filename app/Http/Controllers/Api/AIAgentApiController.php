@@ -93,6 +93,11 @@ class AIAgentApiController extends BaseController
             $isPartner = in_array($userRole, $partnerRoles, true);
             $agentRole = $isPartner ? 'partnerSupport' : 'customerSupport';
             $context['user_role'] = $userRole ?? 'guest';
+            // Identity-bearing context keys are server-owned: the gateway's
+            // SelfLearning fallback reads user_id/session_id from $context,
+            // so never let the client spoof another user's profile/session.
+            $context['user_id'] = $userId;
+            $context['session_id'] = session_id() ?: ('mobile_' . ($userId ?? 'guest'));
 
             $customerCtx = null;
             if ($userId !== null && in_array($userRole, ['customer', 'user'], true)) {
@@ -317,7 +322,7 @@ class AIAgentApiController extends BaseController
         if ($phoneStr !== '') {
             $visitSql = "SELECT v.visit_date, v.visit_time, v.status, c.name AS colony_name
                          FROM site_visits v LEFT JOIN colonies c ON c.id = v.colony_id
-                         WHERE v.tenant_id = ? AND (v.user_id = ? OR v.visitor_phone = ?)
+                         WHERE v.tenant_id = ? AND (v.user_id = ? OR (v.user_id IS NULL AND v.visitor_phone = ?))
                            AND v.visit_date >= CURDATE() AND v.status NOT IN ('cancelled','completed')
                          ORDER BY v.visit_date ASC, v.visit_time ASC LIMIT 3";
             $stmt = $this->db->prepare($visitSql);

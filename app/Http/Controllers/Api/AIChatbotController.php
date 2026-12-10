@@ -96,7 +96,10 @@ class AIChatbotController extends BaseController
         // personal questions are answered from their rows only.
         $chatRole = (string) ($GLOBALS['api_user_role'] ?? '');
         if (!in_array($chatRole, ['admin', 'super_admin'], true)) {
-            unset($options['system_prompt']);
+            // `model` is forwarded verbatim into the provider payload
+            // downstream — a client-named premium model would bill the
+            // owner's key, so it is server-controlled like the prompt.
+            unset($options['system_prompt'], $options['model']);
         }
         if (in_array($chatRole, ['customer', 'user'], true)) {
             try {
