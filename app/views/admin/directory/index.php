@@ -24,7 +24,7 @@
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 aps-mcards">
                     <thead class="table-dark">
                         <tr><th scope="col">ID</th><th scope="col">Business</th><th scope="col">Category</th><th scope="col">City</th><th scope="col">Phone</th><th scope="col">Status</th><th scope="col">Views</th><th scope="col">Rating</th><th scope="col">Actions</th></tr>
                     </thead>
@@ -35,18 +35,18 @@
                             <?php foreach ($listings as $l): ?>
                                 <tr>
                                     <td><?= $l['id'] ?></td>
-                                    <td>
+                                    <td data-label="Business">
                                         <strong><?= htmlspecialchars($l['business_name'] ?? '') ?></strong>
                                         <?php if ($l['is_featured']): ?><span class="badge bg-warning text-dark ms-1"><i class="fas fa-crown"></i></span><?php endif; ?>
                                         <?php if ($l['is_verified']): ?><span class="badge bg-info ms-1"><i class="fas fa-check-circle"></i></span><?php endif; ?>
                                     </td>
-                                    <td><?= htmlspecialchars($l['category_name'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($l['city'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($l['phone'] ?? '') ?></td>
-                                    <td><span class="badge bg-<?= $l['status'] === 'approved' ? 'success' : ($l['status'] === 'pending' ? 'warning' : 'danger') ?>"><?= $l['status'] ?></span></td>
-                                    <td><?= number_format($l['views'] ?? 0) ?></td>
-                                    <td><?= $l['rating'] > 0 ? number_format($l['rating'], 1) . ' ★' : '-' ?></td>
-                                    <td>
+                                    <td data-label="Category"><?= htmlspecialchars($l['category_name'] ?? '') ?></td>
+                                    <td data-label="City"><?= htmlspecialchars($l['city'] ?? '') ?></td>
+                                    <td data-label="Phone"><?= htmlspecialchars($l['phone'] ?? '') ?></td>
+                                    <td data-label="Status"><span class="badge bg-<?= $l['status'] === 'approved' ? 'success' : ($l['status'] === 'pending' ? 'warning' : 'danger') ?>"><?= $l['status'] ?></span></td>
+                                    <td data-label="Views"><?= number_format($l['views'] ?? 0) ?></td>
+                                    <td data-label="Rating"><?= $l['rating'] > 0 ? number_format($l['rating'], 1) . ' ★' : '-' ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/directory/listing-form/<?= $l['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
                                         <a href="<?= BASE_URL ?>/services/listing/<?= $l['id'] ?>" target="_blank" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a>
                                         <form action="<?= BASE_URL ?>/admin/directory/delete-listing/<?= $l['id'] ?>" method="POST" class="d-inline" data-aps-confirm="Delete this listing? All reviews will also be deleted."><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="fas fa-trash"></i></button></form>

@@ -57,7 +57,7 @@ $activeLoans = $activeLoans ?? 0;
         <div class="card-header bg-white py-3"><h5 class="mb-0"><i class="fas fa-list me-2"></i>All Farmers</h5></div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0" id="farmersTable">
+                <table class="table table-hover mb-0 aps-mcards" id="farmersTable">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Farmer Name</th>
@@ -71,12 +71,12 @@ $activeLoans = $activeLoans ?? 0;
                     <tbody>
                         <?php foreach ($farmers as $f): ?>
                         <tr class="farmer-row">
-                            <td><strong><?php echo htmlspecialchars($f['name'] ?? ''); ?></strong></td>
-                            <td><?php echo htmlspecialchars($f['phone'] ?? ''); ?></td>
-                            <td><?php echo htmlspecialchars($f['holdings_count'] ?? '0'); ?></td>
-                            <td><?php echo htmlspecialchars($f['total_land_area'] ?? '0'); ?> sq.ft</td>
-                            <td><?php echo htmlspecialchars(($f['district'] ?? '') . ($f['city'] ? ', ' . $f['city'] : '')); ?></td>
-                            <td class="text-nowrap">
+                            <td data-label="Farmer Name"><strong><?php echo htmlspecialchars($f['name'] ?? ''); ?></strong></td>
+                            <td data-label="Mobile"><?php echo htmlspecialchars($f['phone'] ?? ''); ?></td>
+                            <td data-label="Holdings"><?php echo htmlspecialchars($f['holdings_count'] ?? '0'); ?></td>
+                            <td data-label="Total Land Area"><?php echo htmlspecialchars($f['total_land_area'] ?? '0'); ?> sq.ft</td>
+                            <td data-label="Location"><?php echo htmlspecialchars(($f['district'] ?? '') . ($f['city'] ? ', ' . $f['city'] : '')); ?></td>
+                            <td data-label="Actions" class="text-nowrap">
                                 <a href="<?php echo BASE_URL; ?>/admin/farmers/show/<?php echo e($f['id']); ?>" class="btn btn-sm btn-info" title="View"><i class="fas fa-eye"></i></a>
                             </td>
                         </tr>

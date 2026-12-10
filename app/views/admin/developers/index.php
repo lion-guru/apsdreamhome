@@ -41,7 +41,7 @@ $kycBadge = ['pending' => 'warning', 'verified' => 'success', 'rejected' => 'dan
     </div></div>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Developer</th><th scope="col">Contact</th><th scope="col" class="text-center">Projects</th><th scope="col">KYC</th><th scope="col">Status</th><th scope="col" style="min-width:280px">Desk update</th></tr></thead>
             <tbody>
             <?php if (empty($rows)): ?>
@@ -49,18 +49,18 @@ $kycBadge = ['pending' => 'warning', 'verified' => 'success', 'rejected' => 'dan
             <?php endif; ?>
             <?php foreach ($rows as $r): ?>
                 <tr>
-                    <td>
+                    <td data-label="Developer">
                         <strong><?= $esc($r['name'] ?? '') ?></strong>
                         <?php if (!empty($r['city'])): ?><div class="text-muted small"><?= $esc($r['city']) ?></div><?php endif; ?>
                     </td>
-                    <td class="small">
+                    <td data-label="Contact" class="small">
                         <?= $esc($r['contact_person'] ?? '—') ?><br>
                         <?= $esc($r['phone'] ?? '') ?><?= !empty($r['email']) ? '<br>' . $esc($r['email']) : '' ?>
                     </td>
-                    <td class="text-center"><span class="badge bg-secondary"><?= (int) ($r['project_count'] ?? 0) ?></span></td>
-                    <td><span class="badge bg-<?= $kycBadge[$r['kyc_status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucfirst((string) ($r['kyc_status'] ?? ''))) ?></span></td>
-                    <td><span class="badge bg-<?= ($r['status'] ?? '') === 'active' ? 'success' : 'dark' ?>"><?= $esc(ucfirst((string) ($r['status'] ?? ''))) ?></span></td>
-                    <td>
+                    <td data-label="Projects" class="text-center"><span class="badge bg-secondary"><?= (int) ($r['project_count'] ?? 0) ?></span></td>
+                    <td data-label="KYC"><span class="badge bg-<?= $kycBadge[$r['kyc_status'] ?? ''] ?? 'secondary' ?>"><?= $esc(ucfirst((string) ($r['kyc_status'] ?? ''))) ?></span></td>
+                    <td data-label="Status"><span class="badge bg-<?= ($r['status'] ?? '') === 'active' ? 'success' : 'dark' ?>"><?= $esc(ucfirst((string) ($r['status'] ?? ''))) ?></span></td>
+                    <td data-label="Desk update">
                         <form method="POST" action="<?= $esc($base) ?>/admin/developers/<?= (int) $r['id'] ?>/update" class="d-flex gap-1 align-items-center">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <select aria-label="KYC status" name="kyc_status" class="form-select form-select-sm" style="width:auto">
