@@ -1,21 +1,28 @@
 <#
 .SYNOPSIS
-    Daily PC power schedule: hibernate at 04:00, auto-wake at 09:10.
+    Daily PC power schedule for the solar-powered dev machine.
 .DESCRIPTION
-    Owner-run installer (run in an elevated PowerShell if the script does
-    not self-elevate). Enables full hibernation, allows wake timers on
-    AC+DC, and creates two SYSTEM scheduled tasks:
-      APS-PC-Hibernate-4AM  daily 04:00  shutdown /h
-      APS-PC-Wake-9AM       daily 09:10  WakeToRun=true, writes a wake log line
-    Hibernate (not shutdown) is used so open apps/state survive the night
-    and Windows wake timers can bring the machine back without relying on
-    BIOS RTC power-on. Re-running is safe (tasks are replaced with /F).
-    Remove with: schtasks /Delete /TN "APS-PC-Hibernate-4AM" /F
-                 schtasks /Delete /TN "APS-PC-Wake-9AM" /F
+    Owner-verified plan (2026-12-10): BIOS RTC alarm powers the machine ON
+    at 10:00 daily (dhoop tez = solar power achha). Windows side only has
+    to switch it OFF at night so the solar battery is not drained:
+      APS-PC-Shutdown-3AM  daily 03:00  shutdown /s /t 0   (SYSTEM task)
+    Full shutdown (not hibernate) because BIOS RTC power-on is reliable
+    from S5/off; hibernation is disabled so Fast Startup hybrid shutdown
+    cannot muddy the state, and the hiberfile space is freed too.
+    The earlier hibernate+9:10-wake variant (APS-PC-Hibernate-4AM /
+    APS-PC-Wake-9AM) is removed by this script — waking at 09:10 would
+    just burn 50 minutes of battery before the sun is strong.
+
+    To change the night-off time: edit $OffHour/$OffMinute below and
+    re-run (elevated). To cancel entirely:
+      schtasks /Delete /TN "APS-PC-Shutdown-3AM" /F
 #>
 param([switch]$Elevated)
 
 $ErrorActionPreference = 'Stop'
+
+$OffHour = 3
+$OffMinute = 0
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin -and -not $Elevated) {
@@ -25,23 +32,40 @@ if (-not $isAdmin -and -not $Elevated) {
     exit
 }
 
-Write-Host "== Enabling full hibernation ==" -ForegroundColor Cyan
-powercfg /hibernate /type full
+Write-Host "== Removing previous hibernate/wake tasks (if any) ==" -ForegroundColor Cyan
+schtasks /Delete /TN "APS-PC-Hibernate-4AM" /F 2>$null | Out-Null
+schtasks /Delete /TN "APS-PC-Wake-9AM" /F 2>$null | Out-Null
 
-Write-Host "== Allowing wake timers (AC + DC) ==" -ForegroundColor Cyan
-powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_SLEEP RTCWAKE 1
-powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_SLEEP RTCWAKE 1
-powercfg /SETACTIVE SCHEME_CURRENT
+Write-Host "== Disabling hibernation (clean S5 shutdown for BIOS RTC power-on) ==" -ForegroundColor Cyan
+powercfg /hibernate off
 
 function Next-Occurrence([datetime]$today) {
     $now = Get-Date
     if ($today -le $now) { $today = $today.AddDays(1) }
     return $today.ToString('yyyy-MM-ddTHH:mm:ss')
 }
-$sleepAt = Next-Occurrence ((Get-Date).Date.AddHours(4))
-$wakeAt = Next-Occurrence ((Get-Date).Date.AddHours(9).AddMinutes(10))
+$offAt = Next-Occurrence ((Get-Date).Date.AddHours($OffHour).AddMinutes($OffMinute))
 
-$commonSettings = @'
+$shutdownXml = @"
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>Daily 03:00 shutdown for solar saving; BIOS RTC powers on 10:00 (APS dev machine power schedule)</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <CalendarTrigger>
+      <StartBoundary>$offAt</StartBoundary>
+      <Enabled>true</Enabled>
+      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>
+    </CalendarTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>S-1-5-18</UserId>
+      <RunLevel>HighestAvailable</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
     <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
     <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <AllowHardTerminate>true</AllowHardTerminate>
@@ -50,7 +74,7 @@ $commonSettings = @'
       <RestartOnIdle>false</RestartOnIdle>
     </IdleSettings>
     <UseUnifiedSchedulingEngine>true</UseUnifiedSchedulingEngine>
-    <WakeToRun>{WAKE}</WakeToRun>
+    <WakeToRun>false</WakeToRun>
     <ExecutionTimeLimit>PT10M</ExecutionTimeLimit>
     <Priority>7</Priority>
     <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
@@ -58,83 +82,25 @@ $commonSettings = @'
     <AllowStartOnDemand>true</AllowStartOnDemand>
     <Enabled>true</Enabled>
     <Hidden>false</Hidden>
-'@
-
-$sleepXml = @"
-<?xml version="1.0" encoding="UTF-16"?>
-<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo>
-    <Description>Daily 04:00 hibernate (APS dev machine power schedule)</Description>
-  </RegistrationInfo>
-  <Triggers>
-    <CalendarTrigger>
-      <StartBoundary>$sleepAt</StartBoundary>
-      <Enabled>true</Enabled>
-      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>
-    </CalendarTrigger>
-  </Triggers>
-  <Principals>
-    <Principal id="Author">
-      <UserId>S-1-5-18</UserId>
-      <RunLevel>HighestAvailable</RunLevel>
-    </Principal>
-  </Principals>
-  <Settings>
-$($commonSettings -replace '\{WAKE\}', 'false')
   </Settings>
   <Actions Context="Author">
     <Exec>
       <Command>shutdown.exe</Command>
-      <Arguments>/h</Arguments>
+      <Arguments>/s /t 0</Arguments>
     </Exec>
   </Actions>
 </Task>
 "@
 
-$wakeXml = @"
-<?xml version="1.0" encoding="UTF-16"?>
-<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo>
-    <Description>Daily 09:10 wake from hibernate (APS dev machine power schedule). The action only writes a log line; waking is the point.</Description>
-  </RegistrationInfo>
-  <Triggers>
-    <CalendarTrigger>
-      <StartBoundary>$wakeAt</StartBoundary>
-      <Enabled>true</Enabled>
-      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>
-    </CalendarTrigger>
-  </Triggers>
-  <Principals>
-    <Principal id="Author">
-      <UserId>S-1-5-18</UserId>
-      <RunLevel>HighestAvailable</RunLevel>
-    </Principal>
-  </Principals>
-  <Settings>
-$($commonSettings -replace '\{WAKE\}', 'true')
-  </Settings>
-  <Actions Context="Author">
-    <Exec>
-      <Command>cmd.exe</Command>
-      <Arguments>/c echo wake &gt;&gt; %TEMP%\pc_wake_log.txt</Arguments>
-    </Exec>
-  </Actions>
-</Task>
-"@
+$shutdownPath = Join-Path $env:TEMP 'aps_shutdown.xml'
+$shutdownXml | Set-Content -Path $shutdownPath -Encoding Unicode
 
-$sleepPath = Join-Path $env:TEMP 'aps_sleep.xml'
-$wakePath = Join-Path $env:TEMP 'aps_wake.xml'
-$sleepXml | Set-Content -Path $sleepPath -Encoding Unicode
-$wakeXml | Set-Content -Path $wakePath -Encoding Unicode
-
-Write-Host "== Creating scheduled tasks ==" -ForegroundColor Cyan
-schtasks /Create /TN "APS-PC-Hibernate-4AM" /XML $sleepPath /F
-schtasks /Create /TN "APS-PC-Wake-9AM" /XML $wakePath /F
+Write-Host "== Creating shutdown task (03:00 daily) ==" -ForegroundColor Cyan
+schtasks /Create /TN "APS-PC-Shutdown-3AM" /XML $shutdownPath /F
 
 Write-Host "`n== Verification ==" -ForegroundColor Cyan
-powercfg /a | Select-String -Pattern 'Hibernate|Standby \(S3\)'
-powercfg /Q SCHEME_CURRENT SUB_SLEEP RTCWAKE | Select-String -Pattern 'Current (AC|DC)'
-schtasks /Query /TN "APS-PC-Hibernate-4AM" /V /FO LIST | Select-String -Pattern 'TaskName|Next Run Time|Wake to Run|Status:'
-schtasks /Query /TN "APS-PC-Wake-9AM" /V /FO LIST | Select-String -Pattern 'TaskName|Next Run Time|Wake to Run|Status:'
-Write-Host "`nDone. Hibernate 04:00 daily, wake 09:10 daily (SYSTEM tasks, logged-on not required)." -ForegroundColor Green
-Write-Host "Cancel anytime: schtasks /Delete /TN `"APS-PC-Hibernate-4AM`" /F ; schtasks /Delete /TN `"APS-PC-Wake-9AM`" /F"
+powercfg /a | Select-String -Pattern 'Hibernate|has not been enabled'
+schtasks /Query /TN "APS-PC-Shutdown-3AM" /V /FO LIST | Select-String -Pattern 'TaskName|Next Run Time|Status:'
+Write-Host "`nDone. Shutdown 03:00 daily; BIOS RTC powers on 10:00. Nothing runs the machine between 03:00-10:00." -ForegroundColor Green
+Write-Host "Change time: edit `$OffHour/`$OffMinute at top of this script and re-run elevated."
+Write-Host "Cancel: schtasks /Delete /TN `"APS-PC-Shutdown-3AM`" /F"
