@@ -142,7 +142,7 @@ $currentColony = $current_colony ?? null;
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="fireLogsTable">
+                    <table class="table table-hover align-middle mb-0 aps-mcards" id="fireLogsTable">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Date</th>
@@ -181,24 +181,24 @@ $currentColony = $current_colony ?? null;
                                 };
                             ?>
                             <tr>
-                                <td><strong><?= date('d M Y', strtotime($log['inspection_date'])) ?></strong></td>
-                                <td><?= htmlspecialchars($log['colony_name'] ?? '') ?></td>
-                                <td><code><?= htmlspecialchars($log['fire_zone_identifier']) ?></code></td>
-                                <td><span class="badge bg-info bg-opacity-15 text-info"><?= number_format((float)$log['static_line_pressure_bar'], 1) ?> Bar</span></td>
-                                <td><small class="<?= $jpClass ?>"><?= ucwords(str_replace('_', ' ', $log['jockey_pump_status'] ?? '')) ?></small></td>
-                                <td><small class="<?= $epClass ?>"><?= ucwords(str_replace('_', ' ', $log['main_electric_pump_status'] ?? '')) ?></small></td>
-                                <td>
+                                <td data-label="Date"><strong><?= date('d M Y', strtotime($log['inspection_date'])) ?></strong></td>
+                                <td data-label="Colony"><?= htmlspecialchars($log['colony_name'] ?? '') ?></td>
+                                <td data-label="Fire Zone"><code><?= htmlspecialchars($log['fire_zone_identifier']) ?></code></td>
+                                <td data-label="Pressure (Bar)"><span class="badge bg-info bg-opacity-15 text-info"><?= number_format((float)$log['static_line_pressure_bar'], 1) ?> Bar</span></td>
+                                <td data-label="Jockey Pump"><small class="<?= $jpClass ?>"><?= ucwords(str_replace('_', ' ', $log['jockey_pump_status'] ?? '')) ?></small></td>
+                                <td data-label="Electric Pump"><small class="<?= $epClass ?>"><?= ucwords(str_replace('_', ' ', $log['main_electric_pump_status'] ?? '')) ?></small></td>
+                                <td data-label="Valves H/T">
                                     <span class="badge bg-success bg-opacity-15 text-success"><?= (int)$log['hydrant_valves_healthy'] ?></span>
                                     <span class="text-muted">/ <?= (int)$log['hydrant_valves_tested'] ?></span>
                                 </td>
-                                <td><small class="fw-semibold <?= $nocClass ?>"><?= $nocLabel ?></small></td>
-                                <td>
+                                <td data-label="NOC Status"><small class="fw-semibold <?= $nocClass ?>"><?= $nocLabel ?></small></td>
+                                <td data-label="Fire Officer">
                                     <small>
                                         <?= htmlspecialchars($log['fire_officer_name'] ?? '—') ?><br>
                                         <span class="text-muted"><?= htmlspecialchars($log['fire_officer_contact'] ?? '') ?></span>
                                     </small>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" data-label="Actions">
                                     <a href="<?= BASE_URL ?>/admin/township-fire-safety/<?= (int)$log['id'] ?>/print"
                                        class="btn btn-outline-danger btn-sm" target="_blank" title="Print NOC Certificate">
                                         <i class="fas fa-print"></i>

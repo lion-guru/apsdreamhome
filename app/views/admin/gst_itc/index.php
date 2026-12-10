@@ -56,7 +56,7 @@ $money = static fn($v) => '₹' . number_format((float)$v, 2);
     <?php endif; ?>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col">Party</th><th scope="col">GSTIN</th><th scope="col">Taxable</th><th scope="col">Tax</th><th scope="col">Status</th><th scope="col">GSTR-1</th><th scope="col">GSTR-3B</th></tr></thead>
             <tbody>
             <?php if (empty($invoices)): ?>
@@ -64,15 +64,15 @@ $money = static fn($v) => '₹' . number_format((float)$v, 2);
             <?php endif; ?>
             <?php foreach ($invoices as $inv): ?>
                 <tr>
-                    <td class="fw-semibold"><?= htmlspecialchars($inv['invoice_number'] ?? '') ?></td>
-                    <td><small><?= htmlspecialchars($inv['invoice_date'] ?? '') ?></small></td>
-                    <td><?= htmlspecialchars($inv['customer_name'] ?? '-') ?></td>
-                    <td><small><?= htmlspecialchars($inv['customer_gstin'] ?? '-') ?></small></td>
-                    <td><?= $money($inv['taxable_value'] ?? 0) ?></td>
-                    <td><?= $money($inv['total_tax'] ?? 0) ?></td>
-                    <td><span class="badge bg-secondary"><?= htmlspecialchars($inv['status'] ?? '-') ?></span></td>
-                    <td><small><?= htmlspecialchars($inv['gstr1_status'] ?? '-') ?></small></td>
-                    <td><small><?= htmlspecialchars($inv['gstr3b_status'] ?? '-') ?></small></td>
+                    <td class="fw-semibold" data-label="Invoice"><?= htmlspecialchars($inv['invoice_number'] ?? '') ?></td>
+                    <td data-label="Date"><small><?= htmlspecialchars($inv['invoice_date'] ?? '') ?></small></td>
+                    <td data-label="Party"><?= htmlspecialchars($inv['customer_name'] ?? '-') ?></td>
+                    <td data-label="GSTIN"><small><?= htmlspecialchars($inv['customer_gstin'] ?? '-') ?></small></td>
+                    <td data-label="Taxable"><?= $money($inv['taxable_value'] ?? 0) ?></td>
+                    <td data-label="Tax"><?= $money($inv['total_tax'] ?? 0) ?></td>
+                    <td data-label="Status"><span class="badge bg-secondary"><?= htmlspecialchars($inv['status'] ?? '-') ?></span></td>
+                    <td data-label="GSTR-1"><small><?= htmlspecialchars($inv['gstr1_status'] ?? '-') ?></small></td>
+                    <td data-label="GSTR-3B"><small><?= htmlspecialchars($inv['gstr3b_status'] ?? '-') ?></small></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

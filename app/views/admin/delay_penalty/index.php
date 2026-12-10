@@ -17,7 +17,7 @@ $money = static fn($v) => '₹' . number_format((float)$v);
     </div>
 
     <div class="card border-0 shadow-sm mb-4"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Project</th><th scope="col">Developer</th><th scope="col">Promised possession</th><th scope="col">Days overdue</th><th scope="col">Progress</th><th scope="col">Status</th><?php if ($ratePerDay > 0): ?><th scope="col">Est. penalty @ entered rate</th><?php endif; ?></tr></thead>
             <tbody>
             <?php if (empty($delayed)): ?>
@@ -25,13 +25,13 @@ $money = static fn($v) => '₹' . number_format((float)$v);
             <?php endif; ?>
             <?php foreach ($delayed as $p): ?>
                 <tr>
-                    <td class="fw-semibold"><?= htmlspecialchars($p['name'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($p['developer_name'] ?? '-') ?></td>
-                    <td><?= htmlspecialchars($p['possession_date'] ?? '') ?></td>
-                    <td><span class="badge bg-danger"><?= (int)($p['days_overdue'] ?? 0) ?> days</span></td>
-                    <td><?= htmlspecialchars(number_format((float)($p['progress_pct'] ?? 0), 0)) ?>%</td>
-                    <td><span class="badge bg-secondary"><?= htmlspecialchars($p['status'] ?? '-') ?></span></td>
-                    <?php if ($ratePerDay > 0): ?><td><?= $money(((int)($p['days_overdue'] ?? 0)) * $ratePerDay) ?></td><?php endif; ?>
+                    <td class="fw-semibold" data-label="Project"><?= htmlspecialchars($p['name'] ?? '') ?></td>
+                    <td data-label="Developer"><?= htmlspecialchars($p['developer_name'] ?? '-') ?></td>
+                    <td data-label="Promised possession"><?= htmlspecialchars($p['possession_date'] ?? '') ?></td>
+                    <td data-label="Days overdue"><span class="badge bg-danger"><?= (int)($p['days_overdue'] ?? 0) ?> days</span></td>
+                    <td data-label="Progress"><?= htmlspecialchars(number_format((float)($p['progress_pct'] ?? 0), 0)) ?>%</td>
+                    <td data-label="Status"><span class="badge bg-secondary"><?= htmlspecialchars($p['status'] ?? '-') ?></span></td>
+                    <?php if ($ratePerDay > 0): ?><td data-label="Est. penalty @ entered rate"><?= $money(((int)($p['days_overdue'] ?? 0)) * $ratePerDay) ?></td><?php endif; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
