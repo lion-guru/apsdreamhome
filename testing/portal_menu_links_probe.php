@@ -21,6 +21,7 @@ $routeFiles = [
     APS_ROOT . '/routes/gap_builds.php',
     APS_ROOT . '/routes/ai.php',
     APS_ROOT . '/routes/employee.php',
+    APS_ROOT . '/routes/rera.php',
 ];
 
 $registered = [];
