@@ -48,7 +48,11 @@ class MlmInvestmentEngine
 
             $regNumber = $this->generateRegistrationNumber();
             $this->createRegistration($regNumber, $payerUserId, $packageId, $context);
-            $upline = $this->getUplineChain($payerUserId, 6);
+            // Depth 25: level payouts beyond L6 were silently skipped
+            // (isset check below) — plan §8/§11 taper needs the full chain.
+            // Zero behavior change today: current package JSONs carry only
+            // levels 1-3, so deeper levels simply have no payout entries.
+            $upline = $this->getUplineChain($payerUserId, 25);
 
             $directBonus = (float) $package['direct_sponsor_bonus'];
             $ledgerEntries = [];
@@ -163,7 +167,7 @@ class MlmInvestmentEngine
         return (float) $stmt->fetchColumn();
     }
 
-    private function getUplineChain(int $userId, int $maxLevels = 6): array
+    private function getUplineChain(int $userId, int $maxLevels = 25): array
     {
         $chain = [];
         $currentId = $userId;
