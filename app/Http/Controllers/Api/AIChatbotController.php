@@ -103,12 +103,25 @@ class AIChatbotController extends BaseController
         }
         if (in_array($chatRole, ['customer', 'user'], true)) {
             try {
-                $summary = $this->customerSummaryForChat((int) $userId);
-                if ($summary !== '') {
+                $facts = $this->customerChatFacts((int) $userId);
+                // Deterministic personal answers first (own EMI/visit/
+                // agreement numbers from DB, never LLM-guessed — the
+                // summary-in-prompt alone proved unreliable on device:
+                // the model asked for a Customer ID instead of answering).
+                $det = $this->customerDeterministicAnswer(mb_strtolower($userMessage), $facts);
+                if ($det !== null) {
+                    $this->jsonSuccess([
+                        'message' => $det,
+                        'provider' => 'aps-core',
+                        'model' => 'deterministic',
+                    ]);
+                    return;
+                }
+                if ($facts['summary'] !== '') {
                     $options['system_prompt'] = trim(
                         ($options['system_prompt'] ?? '')
                         . "\nCustomer account facts (use ONLY these numbers for personal questions like my EMI/booking/visit; never invent figures): "
-                        . $summary
+                        . $facts['summary']
                     );
                 }
             } catch (\Throwable $e) {
@@ -505,10 +518,11 @@ class AIChatbotController extends BaseController
     // Helper Methods
     // ============================================================
     /**
-     * Compact account summary for a signed-in customer, used as
-     * server-side chat context. Scoped strictly to this user_id.
+     * Signed-in customer's own account facts for chat (deterministic
+     * answers + prompt summary). Scoped strictly to this user_id.
+     * Mirror of AIAgentApiController::buildCustomerChatContext.
      */
-    private function customerSummaryForChat(int $userId): string
+    private function customerChatFacts(int $userId): array
     {
         $db = \App\Core\Database\Database::getInstance();
         // Tenant layer (audit F4): parent-table rows must belong to the
@@ -532,6 +546,27 @@ class AIChatbotController extends BaseController
             "SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)",
         ] as $sql) {
             $pendingEmi += (float) ($fetchOne($sql) ?: 0);
+        }
+
+        $nextDue = null;
+        $nextDueAmt = 0.0;
+        foreach ([
+            "SELECT s.due_date AS d, (s.amount - COALESCE(s.paid_amount,0)) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND (pb.tenant_id = ? OR pb.tenant_id IS NULL) AND s.status IN ('pending','overdue') ORDER BY s.due_date ASC LIMIT 1",
+            "SELECT e.due_date AS d, (e.amount - COALESCE(e.paid_amount,0)) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1",
+        ] as $sql) {
+            if ($nextDue !== null) {
+                break;
+            }
+            try {
+                $stmt = $db->prepare($sql);
+                $stmt->execute([$userId, $tid]);
+                $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+                if ($row) {
+                    $nextDue = $row['d'];
+                    $nextDueAmt = (float) $row['due'];
+                }
+            } catch (\Throwable $ignored) {
+            }
         }
 
         $nextVisit = '';
@@ -568,10 +603,85 @@ class AIChatbotController extends BaseController
             $parts[] = 'Customer name: ' . $name;
         }
         $parts[] = 'Active bookings: ' . $active;
-        $parts[] = 'Pending EMI total: Rs' . number_format($pendingEmi, 0);
+        $parts[] = 'Pending EMI total: Rs' . number_format($pendingEmi, 0)
+            . ($nextDue ? ' (next due Rs' . number_format($nextDueAmt, 0) . ' on ' . $nextDue . ')' : '');
         $parts[] = 'Next upcoming site visit: ' . ($nextVisit !== '' ? $nextVisit : 'none');
         $parts[] = 'Pending agreement signatures: ' . $pendingAgreements;
-        return implode('. ', $parts) . '.';
+
+        return [
+            'full_name' => $name,
+            'active_bookings' => $active,
+            'pending_emi' => $pendingEmi,
+            'next_emi_date' => $nextDue,
+            'next_emi_amount' => $nextDueAmt,
+            'next_visit' => $nextVisit,
+            'pending_agreements' => $pendingAgreements,
+            'summary' => implode('. ', $parts) . '.',
+        ];
+    }
+
+    /**
+     * Deterministic answers for the customer's OWN account questions.
+     * Mirror of AIAgentApiController::customerDeterministicAnswer.
+     */
+    private function customerDeterministicAnswer(string $lower, array $facts): ?string
+    {
+        $money = static fn($v) => '₹' . number_format((float) $v, 0);
+
+        foreach (['emi', 'installment', 'instalment', 'pending payment', 'payment pending', 'due amount', 'kitna baki', 'kitna bacha', 'balance due', 'next due'] as $kw) {
+            if (strpos($lower, $kw) !== false) {
+                if ((int) $facts['active_bookings'] === 0) {
+                    return 'Aapke naam par abhi koi active booking nahi hai. Plots dekhne ke liye Colonies section open karein, ya site visit book karein.';
+                }
+                if ((float) $facts['pending_emi'] > 0) {
+                    $text = 'Aapki kul pending EMI ' . $money($facts['pending_emi']) . ' hai.';
+                    if (!empty($facts['next_emi_date'])) {
+                        $text .= ' Next due: ' . $money($facts['next_emi_amount']) . ' (' . $facts['next_emi_date'] . ') hai.';
+                    }
+                    return $text . ' EMI Schedule section se poori schedule aur payment details dekh sakte hain.';
+                }
+                return 'Aapki koi pending EMI nahi hai — sab payments clear hain.';
+            }
+        }
+
+        foreach (['site visit', 'meri visit', 'visit kab', 'upcoming visit'] as $kw) {
+            if (strpos($lower, $kw) !== false) {
+                if (($facts['next_visit'] ?? '') === '') {
+                    return 'Aapki koi upcoming site visit scheduled nahi hai. Nayi visit "Book Site Visit" se schedule kar sakte hain.';
+                }
+                return 'Aapki agli upcoming site visit ' . $facts['next_visit'] . ' ko hai.';
+            }
+        }
+
+        foreach (['agreement', 'esign', 'e-sign', 'sign pending'] as $kw) {
+            if (strpos($lower, $kw) !== false) {
+                if ((int) $facts['pending_agreements'] > 0) {
+                    return 'Aapke ' . $facts['pending_agreements'] . ' agreement(s) par sign pending hai — "Agreements & E-Sign" section se sign kar sakte hain.';
+                }
+                return 'Aapke sign ke liye koi agreement pending nahi hai.';
+            }
+        }
+
+        foreach (['mera naam', 'my name', 'kaun hoon', 'kaun hu', 'who am i'] as $kw) {
+            if (strpos($lower, $kw) !== false && ($facts['full_name'] ?? '') !== '') {
+                return 'Aapka naam ' . $facts['full_name'] . ' hai.';
+            }
+        }
+
+        foreach (['meri booking', 'my booking', 'booking status'] as $kw) {
+            if (strpos($lower, $kw) !== false) {
+                if ((int) $facts['active_bookings'] === 0) {
+                    return 'Aapke naam par abhi koi active booking nahi hai. Plots dekhne ke liye Colonies section open karein.';
+                }
+                $text = 'Aapki ' . $facts['active_bookings'] . ' active booking(s) hain.';
+                if ((float) $facts['pending_emi'] > 0) {
+                    $text .= ' Kul pending EMI: ' . $money($facts['pending_emi']) . '.';
+                }
+                return $text . ' Details ke liye My Bookings section dekhein.';
+            }
+        }
+
+        return null;
     }
 
     protected function requireAuth(array $allowedRoles = []): int {

@@ -244,7 +244,14 @@ class _AIChatbotWidgetState extends ConsumerState<AIChatbotWidget> {
   }
 
   Widget _buildChatPanel() {
-    return Material(
+    // Lift the panel above the soft keyboard: without this the input
+    // row and send button sit underneath the keyboard (device-verified).
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: Material(
       elevation: 8,
       borderRadius: BorderRadius.circular(16),
       child: Container(
@@ -352,6 +359,7 @@ class _AIChatbotWidgetState extends ConsumerState<AIChatbotWidget> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
