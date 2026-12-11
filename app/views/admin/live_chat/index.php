@@ -89,7 +89,7 @@ ob_start();
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -114,39 +114,39 @@ ob_start();
                             <?php foreach ($sessions as $s): ?>
                                 <tr class="<?= ($s['unread_admin_count'] ?? 0) > 0 ? 'table-warning' : '' ?>">
                                     <td>#<?= $s['id'] ?></td>
-                                    <td>
+                                    <td data-label="Visitor">
                                         <strong><?= htmlspecialchars($s['visitor_name'] ?: $s['user_name'] ?: 'Anonymous') ?></strong>
                                         <?php if ($s['visitor_email']): ?>
                                             <br><small class="text-muted"><?= htmlspecialchars($s['visitor_email'] ?? '') ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Subject">
                                         <?= htmlspecialchars($s['subject'] ?: '—') ?>
                                         <?php if ($s['category']): ?>
                                             <br><span class="badge bg-light text-dark"><?= htmlspecialchars($s['category'] ?? '') ?></span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= ['open'=>'primary','assigned'=>'info','active'=>'success','on_hold'=>'warning','closed'=>'secondary','missed'=>'danger'][$s['status']] ?? 'secondary' ?>">
                                             <?= ucfirst($s['status']) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Priority">
                                         <span class="badge bg-<?= ['low'=>'light text-dark','normal'=>'secondary','high'=>'warning','urgent'=>'danger'][$s['priority']] ?? 'secondary' ?>">
                                             <?= ucfirst($s['priority']) ?>
                                         </span>
                                     </td>
-                                    <td><small><?= htmlspecialchars($s['agent_name'] ?? '—') ?></small></td>
-                                    <td><?= $s['message_count'] ?></td>
-                                    <td>
+                                    <td data-label="Agent"><small><?= htmlspecialchars($s['agent_name'] ?? '—') ?></small></td>
+                                    <td data-label="Messages"><?= $s['message_count'] ?></td>
+                                    <td data-label="Unread">
                                         <?php if (($s['unread_admin_count'] ?? 0) > 0): ?>
                                             <span class="badge bg-danger"><?= $s['unread_admin_count'] ?></span>
                                         <?php else: ?>
                                             <span class="text-muted">0</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><small><?= $s['last_message_at'] ? date('M j, H:i', strtotime($s['last_message_at'])) : '—' ?></small></td>
-                                    <td>
+                                    <td data-label="Last Activity"><small><?= $s['last_message_at'] ? date('M j, H:i', strtotime($s['last_message_at'])) : '—' ?></small></td>
+                                    <td data-label="Action">
                                         <a href="<?= BASE_URL ?>/admin/live-chat/open/<?= $s['id'] ?>" class="btn btn-sm btn-primary">
                                             <i class="fas fa-comments"></i> Open
                                         </a>

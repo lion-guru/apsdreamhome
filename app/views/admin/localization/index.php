@@ -52,7 +52,7 @@
         <div class="card-body aps-cp-card-body">
             <?php if (!empty($supported_locales)): ?>
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">Locale Code</th>
@@ -63,9 +63,9 @@
                     <tbody>
                         <?php foreach ($supported_locales as $code => $name): ?>
                         <tr>
-                            <td><code><?= htmlspecialchars($code ?? '') ?></code></td>
-                            <td><?= htmlspecialchars($name ?? '') ?></td>
-                            <td>
+                            <td data-label="Locale Code"><code><?= htmlspecialchars($code ?? '') ?></code></td>
+                            <td data-label="Name"><?= htmlspecialchars($name ?? '') ?></td>
+                            <td data-label="Actions">
                                 <a href="<?= BASE_URL ?>/admin/localization/editor?locale=<?= urlencode($code) ?>" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-edit me-1"></i> Edit Translations
                                 </a>

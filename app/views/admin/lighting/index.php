@@ -145,7 +145,7 @@ $currentColony = $current_colony ?? null;
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="bg-light text-muted small text-uppercase">
                         <tr>
                             <th scope="col" class="ps-3">Audit Date</th>
@@ -170,50 +170,50 @@ $currentColony = $current_colony ?? null;
                         <?php else: ?>
                             <?php foreach ($logs as $log): ?>
                                 <tr>
-                                    <td class="ps-3 fw-semibold">
+                                    <td data-label="Audit Date" class="ps-3 fw-semibold">
                                         <?= date('d M Y', strtotime($log['audit_date'])) ?>
                                         <div class="text-muted small">
                                             <?= $log['on_time'] ? date('h:i A', strtotime($log['on_time'])) : '--:--' ?> - 
                                             <?= $log['off_time'] ? date('h:i A', strtotime($log['off_time'])) : '--:--' ?>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Colony">
                                         <span class="fw-semibold text-dark"><?= htmlspecialchars($log['colony_name'] ?? 'N/A') ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Feeder Pillar">
                                         <span class="badge bg-secondary bg-opacity-10 text-dark border">
                                             <?= htmlspecialchars($log['feeder_pillar_code']) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Timer Mode">
                                         <span class="badge bg-info bg-opacity-10 text-info">
                                             <?= htmlspecialchars(str_replace('_', ' ', ucfirst($log['timer_mode']))) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Poles Functional / Total">
                                         <strong><?= (int)$log['poles_functional'] ?></strong> / <?= (int)$log['total_poles_connected'] ?>
                                         <?php if ((int)$log['poles_faulty'] > 0): ?>
                                             <span class="badge bg-danger ms-1"><?= (int)$log['poles_faulty'] ?> Faulty</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Uptime %">
                                         <?php $up = (float)$log['uptime_percent']; ?>
                                         <span class="badge bg-<?= ($up >= 95) ? 'success' : (($up >= 80) ? 'warning' : 'danger') ?>">
                                             <?= number_format($up, 1) ?>%
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Phase Balance">
                                         <span class="badge bg-<?= ($log['phase_balance_status'] === 'balanced_ryb') ? 'success' : 'danger' ?> bg-opacity-15 text-<?= ($log['phase_balance_status'] === 'balanced_ryb') ? 'success' : 'danger' ?>">
                                             <?= htmlspecialchars(str_replace('_', ' ', ucfirst($log['phase_balance_status']))) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Electrician">
                                         <?= htmlspecialchars($log['electrician_name'] ?: 'Duty Electrician') ?>
                                         <?php if (!empty($log['electrician_phone'])): ?>
                                             <div class="text-muted small"><?= htmlspecialchars($log['electrician_phone']) ?></div>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end pe-3">
+                                    <td data-label="Actions" class="text-end pe-3">
                                         <a href="<?= BASE_URL ?>/admin/township-lighting/<?= (int)$log['id'] ?>/print" target="_blank" class="btn btn-outline-primary btn-sm" title="Print Certificate">
                                             <i class="fas fa-print"></i>
                                         </a>
