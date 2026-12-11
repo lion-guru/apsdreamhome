@@ -7,6 +7,13 @@ $colonyHealth = $colony_health ?? [];
 $filterStage  = $filter_stage ?? null;
 $stages       = $stages ?? [];
 ?>
+<style>
+/* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+@media (max-width: 768px) {
+    .table-dark.aps-mcards tbody tr { background: #212529; border-color: #495057; }
+    .table-dark.aps-mcards tbody td[data-label]::before { color: #adb5bd; }
+}
+</style>
 <div class="container-fluid py-4">
   <!-- Header -->
   <div class="d-flex justify-content-between align-items-center mb-4">
@@ -164,7 +171,7 @@ function autoAdvance(event) {
       <?php endif; ?>
     </div>
     <div class="table-responsive">
-      <table class="table table-dark table-hover mb-0">
+      <table class="table table-dark table-hover mb-0 aps-mcards">
         <thead>
           <tr>
             <th scope="col">#</th>
@@ -200,15 +207,15 @@ function autoAdvance(event) {
               ?>
               <tr>
                 <td><?= $i + 1 ?></td>
-                <td>
+                <td data-label="Colony">
                   <strong><?= htmlspecialchars($c['name'] ?? '') ?></strong>
                   <?php if (!empty($c['land_owner_name'])): ?>
                     <br><small class="text-muted">Owner: <?= htmlspecialchars($c['land_owner_name'] ?? '') ?></small>
                   <?php endif; ?>
                 </td>
-                <td><?= htmlspecialchars($c['location'] ?? $c['name'] ?? '') ?></td>
-                <td><span class="badge <?= $stageBadge ?>"><?= $stageLabel ?></span></td>
-                <td>
+                <td data-label="Location"><?= htmlspecialchars($c['location'] ?? $c['name'] ?? '') ?></td>
+                <td data-label="Pipeline Stage"><span class="badge <?= $stageBadge ?>"><?= $stageLabel ?></span></td>
+                <td data-label="Health">
                   <?php
                     $hid = (int)($c['id'] ?? 0);
                     $health = $colonyHealth[$hid] ?? null;
@@ -240,11 +247,11 @@ function autoAdvance(event) {
                     <span class="text-muted"><i class="fas fa-minus-circle"></i></span>
                   <?php endif; ?>
                 </td>
-                <td><?= (int)($c['plot_count'] ?? 0) ?></td>
-                <td class="text-success"><?= (int)($c['available_count'] ?? 0) ?></td>
-                <td class="text-danger"><?= (int)($c['sold_count'] ?? 0) ?></td>
-                <td>₹<?= number_format(floatval($c['dev_cost_total'] ?? 0)) ?></td>
-                <td>
+                <td data-label="Plots"><?= (int)($c['plot_count'] ?? 0) ?></td>
+                <td class="text-success" data-label="Available"><?= (int)($c['available_count'] ?? 0) ?></td>
+                <td class="text-danger" data-label="Sold"><?= (int)($c['sold_count'] ?? 0) ?></td>
+                <td data-label="Dev Cost">₹<?= number_format(floatval($c['dev_cost_total'] ?? 0)) ?></td>
+                <td data-label="Actions">
                   <div class="btn-group btn-group-sm">
                     <a href="<?= $base ?>/admin/legal-colony-pipeline/detail/<?= $c['id'] ?>" class="btn btn-outline-info" title="Pipeline Detail">
                       <i class="fas fa-project-diagram"></i>

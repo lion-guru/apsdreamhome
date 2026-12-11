@@ -98,7 +98,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light text-muted small text-uppercase">
                         <tr>
                             <th scope="col" class="ps-3">Deal Token</th>
@@ -127,33 +127,33 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         <?php else: ?>
                             <?php foreach ($acquisitions as $deal): ?>
                                 <tr>
-                                    <td class="ps-3">
+                                    <td class="ps-3" data-label="Deal Token">
                                         <div class="fw-bold font-monospace text-dark"><?= htmlspecialchars($deal['deal_token']) ?></div>
                                         <div class="small text-muted"><?= date('d M Y', strtotime($deal['agreement_date'])) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Mauza / Village &amp; Gata">
                                         <div class="fw-semibold">Gata #<?= htmlspecialchars($deal['gata_number']) ?></div>
                                         <div class="small text-muted"><?= htmlspecialchars($deal['mauza_village']) ?>, <?= htmlspecialchars($deal['tehsil']) ?></div>
                                         <?php if (!empty($deal['colony_name'])): ?>
                                             <span class="badge bg-light text-primary border mt-1"><?= htmlspecialchars($deal['colony_name']) ?></span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Farmer / Landholder">
                                         <div class="fw-semibold"><?= htmlspecialchars($deal['farmer_name']) ?></div>
                                         <div class="small text-muted"><i class="fas fa-phone-alt me-1 text-secondary"></i><?= htmlspecialchars($deal['farmer_phone']) ?></div>
                                         <?php if (!empty($deal['khatauni_verified'])): ?>
                                             <span class="badge bg-success-subtle text-success small"><i class="fas fa-check-circle me-1"></i>Khatauni Verified</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Area (Bigha / Sq.Ft)">
                                         <div class="fw-bold fs-6 text-dark"><?= (float)$deal['area_bigha'] ?> Bigha</div>
                                         <div class="small text-muted"><?= number_format((float)$deal['area_sqft'], 0) ?> sq.ft</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Total Deal Value">
                                         <div class="fw-bold text-dark">₹<?= number_format((float)$deal['total_deal_amount'], 2) ?></div>
                                         <div class="small text-muted">@ ₹<?= number_format((float)$deal['rate_per_bigha'], 2) ?>/Bigha</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Disbursed">
                                         <div class="fw-semibold text-success">₹<?= number_format((float)$deal['paid_amount'], 2) ?></div>
                                         <?php 
                                             $pct = ($deal['total_deal_amount'] > 0) ? round(($deal['paid_amount'] / $deal['total_deal_amount']) * 100, 1) : 0;
@@ -162,7 +162,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                             <div class="progress-bar bg-success" role="progressbar" style="width: <?= $pct ?>%"></div>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php if ($deal['status'] === 'registry_completed'): ?>
                                             <span class="badge bg-success"><i class="fas fa-file-contract me-1"></i>Registry Done</span>
                                         <?php elseif ($deal['status'] === 'possession_taken'): ?>
@@ -173,7 +173,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                             <span class="badge bg-secondary"><i class="fas fa-handshake me-1"></i>Bayana Agreement</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end pe-3">
+                                    <td class="text-end pe-3" data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/farmer-acquisitions/<?= $deal['id'] ?>" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-list-ol me-1"></i>Milestones
                                         </a>

@@ -78,7 +78,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
             <h2  class="fs-6 fw-semibold fw-bold mb-0"><i class="fas fa-leaf text-success me-2"></i>Park Horticulture Logs &amp; Tree Plantation Register</h2>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col" class="ps-3">Date</th>
@@ -103,23 +103,23 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                     <?php else: ?>
                         <?php foreach ($logs as $l): ?>
                             <tr>
-                                <td class="ps-3">
+                                <td class="ps-3" data-label="Date">
                                     <span class="fw-semibold text-dark"><?= htmlspecialchars($l['census_date']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Colony &amp; Park Name">
                                     <span class="fw-semibold text-primary"><?= htmlspecialchars($l['colony_name'] ?? 'Colony #' . $l['colony_id']) ?></span><br>
                                     <span class="small fw-semibold text-dark"><?= htmlspecialchars($l['park_name']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Green Area (sqft)">
                                     <span class="fw-bold"><?= number_format((float)$l['green_area_sqft']) ?></span> sq.ft
                                 </td>
-                                <td>
+                                <td data-label="Trees Count">
                                     <span class="badge bg-success fs-6"><?= number_format((int)$l['trees_planted_count']) ?> Trees</span>
                                 </td>
-                                <td>
+                                <td data-label="Species Planted">
                                     <span class="small text-muted"><?= htmlspecialchars($l['tree_species_summary']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Survival Rate">
                                     <div class="d-flex align-items-center">
                                         <div class="progress flex-grow-1 me-2" style="height: 8px; width: 60px;">
                                             <div class="progress-bar bg-success" style="width: <?= (float)$l['survival_rate_pct'] ?>%;"></div>
@@ -127,13 +127,13 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                         <span class="small fw-bold"><?= number_format((float)$l['survival_rate_pct'], 1) ?>%</span>
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Watering Method">
                                     <span class="badge bg-light text-dark border text-capitalize"><?= str_replace('_', ' ', $l['watering_method']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Task Status">
                                     <span class="badge bg-info-subtle text-info-emphasis text-capitalize"><?= str_replace('_', ' ', $l['maintenance_tasks']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Supervisor">
                                     <span class="small fw-semibold"><?= htmlspecialchars($l['horticulture_supervisor']) ?></span><br>
                                     <span class="text-muted small"><?= htmlspecialchars($l['supervisor_contact'] ?? '') ?></span>
                                 </td>
