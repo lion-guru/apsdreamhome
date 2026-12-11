@@ -159,20 +159,37 @@ class InvestPage extends StatelessWidget {
                     _buildBullet(
                       'Property registration assistance from booking to deed',
                     ),
-                    _buildBullet('Transparent pricing with no hidden charges'),
+                    _buildBullet('Pricing shown upfront on every listing'),
                     _buildBullet(
-                      'Legal title verification before every purchase',
+                      'Legal desk review support before purchase',
                     ),
                     _buildBullet('Flexible payment plans and easy financing'),
                     _buildBullet('Resale assistance through our associate network'),
                     _buildBullet(
-                      'Dedicated investment advisor for each client',
+                      'Investment advisor assistance on request',
                     ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/investment-plans'),
+                icon: const Icon(Icons.trending_up_rounded),
+                label: const Text('View Investment Plans'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  foregroundColor: const Color(0xFF1A237E),
+                  side: const BorderSide(color: Color(0xFF1A237E)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(

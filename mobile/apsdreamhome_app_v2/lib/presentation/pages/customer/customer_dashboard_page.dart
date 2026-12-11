@@ -590,6 +590,12 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
         Colors.teal,
         () => context.push('/my-listings'),
       ),
+      _buildActionTile(
+        Icons.savings_outlined,
+        'My\nInvestments',
+        const Color(0xFF2E7D32),
+        () => context.push('/user/investments'),
+      ),
     ];
 
     // Owning tier — only meaningful once the customer has an active booking.
