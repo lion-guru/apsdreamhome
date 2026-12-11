@@ -338,15 +338,15 @@ class CustomerPassbookController extends BaseController
             // Build UPI string
             $upiString = sprintf(
                 'upi://pay?pa=%s&pn=%s&am=%.2f&cu=INR&tn=%s&tr=%s',
-                'apsdreamhome@icici',
-                'APS Dream Home',
+                \App\Services\PaymentAccountConfig::upiId(),
+                \App\Services\PaymentAccountConfig::upiDisplayName(),
                 $amount,
                 'EMI-' . $plotNumber . '-Inst-' . $installmentNo,
                 $txnRef
             );
 
             // Generate QR code via qrserver.com (free, no API key)
-            $upiVpa = 'apsdreamhome@icici';
+            $upiVpa = \App\Services\PaymentAccountConfig::upiId();
             $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . urlencode($upiString);
 
             $this->jsonResponse([

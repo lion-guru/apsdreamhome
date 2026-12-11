@@ -729,12 +729,12 @@ class PaymentController extends AdminController
             // Dynamic UPI pay link for the remaining balance (same VPA as customer passbook flow)
             $upi = null;
             if ($balanceDue > 0) {
-                $upiVpa = 'apsdreamhome@icici';
+                $upiVpa = \App\Services\PaymentAccountConfig::upiId();
                 $txnRef = 'RC' . date('YmdHis') . $paymentId;
                 $upiString = sprintf(
                     'upi://pay?pa=%s&pn=%s&am=%.2f&cu=INR&tn=%s&tr=%s',
                     $upiVpa,
-                    'APS Dream Home',
+                    \App\Services\PaymentAccountConfig::upiDisplayName(),
                     $balanceDue,
                     'Bal-' . ($payment['booking_number'] ?? $paymentId),
                     $txnRef

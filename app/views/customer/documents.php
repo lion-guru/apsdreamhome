@@ -372,7 +372,7 @@ $otherDocuments = $otherDocuments ?? [];
                     <?php else: ?>
                         <?php foreach ($maintenanceDues as $due):
                             $amt = max(0, (float)($due['total_due'] ?? 0) - (float)($due['paid_amount'] ?? 0));
-                            $upi = 'upi://pay?' . http_build_query(['pa' => 'apsdreamhome@icici', 'pn' => 'APS Dream Home', 'am' => number_format($amt, 2, '.', ''), 'cu' => 'INR', 'tn' => substr('Maintenance ' . ($due['booking_number'] ?? ''), 0, 80)]);
+                            $upi = 'upi://pay?' . http_build_query(['pa' => \App\Services\PaymentAccountConfig::upiId(), 'pn' => \App\Services\PaymentAccountConfig::upiDisplayName(), 'am' => number_format($amt, 2, '.', ''), 'cu' => 'INR', 'tn' => substr('Maintenance ' . ($due['booking_number'] ?? ''), 0, 80)]);
                         ?>
                             <div class="col-md-6 col-lg-4">
                                 <div class="card document-card h-100 border-0 shadow-sm">

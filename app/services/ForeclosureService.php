@@ -120,13 +120,13 @@ class ForeclosureService
      */
     public function generateForeclosureUpiQr(array $foreclosureData): array
     {
-        $upiVpa = 'apsdreamhome@icici'; // or from config
+        $upiVpa = PaymentAccountConfig::upiId(); // central config (site_settings > defaults)
         $txnRef = 'FC' . date('YmdHis') . rand(1000, 9999);
         
         $upiString = sprintf(
             'upi://pay?pa=%s&pn=%s&am=%.2f&cu=INR&tn=%s&tr=%s',
             $upiVpa,
-            'APS Dream Home',
+            PaymentAccountConfig::upiDisplayName(),
             $foreclosureData['final_amount'],
             'Foreclosure payoff for booking #' . $foreclosureData['booking_id'] ?? 'N/A',
             $txnRef

@@ -166,7 +166,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                                             <div class="mb-3">
                                                                 <label for="pay_mode_<?= $inv['id'] ?>" class="form-label">Payment Mode</label>
                                                                 <select aria-label="Payment mode" name="payment_mode" id="pay_mode_<?= $inv['id'] ?>" class="form-select">
-                                                                    <option value="upi">UPI / QR (apsdreamhome@icici)</option>
+                                                                    <option value="upi">UPI / QR (<?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?>)</option>
                                                                     <option value="neft">NEFT / RTGS</option>
                                                                     <option value="cheque">Cheque</option>
                                                                     <option value="cash">Cash Counter</option>

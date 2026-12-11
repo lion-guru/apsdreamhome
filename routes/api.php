@@ -1495,6 +1495,7 @@ $router->get('/api/v2/mobile/directory/categories', 'Api\MobileUserApiController
 $router->get('/api/v2/mobile/directory/featured', 'Api\MobileUserApiController@directoryFeatured');
 $router->get('/api/v2/mobile/directory/jobs', 'Api\MobileUserApiController@directoryJobs');
 $router->get('/api/v2/mobile/faqs', 'Api\MobileUserApiController@getFaqs');
+$router->get('/api/v2/mobile/payment-accounts', 'Api\MobileUserApiController@getPaymentAccounts')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // --- Property Valuation API (mobile) ---
 $router->post('/api/v2/mobile/property-valuation/calculate', 'Api\MobilePropertyApiController@propertyValuation');

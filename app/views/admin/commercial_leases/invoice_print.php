@@ -4,7 +4,7 @@
  */
 $invoice = $invoice ?? [];
 $invNo = $invoice['invoice_no'] ?? 'APS-RENT-GOR-2026-0000';
-$upiLink = "upi://pay?pa=apsdreamhome@icici&pn=APS+Dream+Home+Pvt+Ltd&am=" . urlencode((string)$invoice['total_due']) . "&cu=INR&tn=" . urlencode($invNo);
+$upiLink = 'upi://pay?pa=' . urlencode(\App\Services\PaymentAccountConfig::upiId()) . '&pn=' . urlencode(\App\Services\PaymentAccountConfig::upiDisplayName()) . '&am=' . urlencode((string)$invoice['total_due']) . '&cu=INR&tn=' . urlencode($invNo);
 $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($upiLink);
 ?>
 <!DOCTYPE html>
@@ -141,7 +141,7 @@ $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urle
                 <div class="small">Account Name: <strong>APS Dream Home Private Limited</strong></div>
                 <div class="small">Bank: <strong>ICICI Bank</strong> | Branch: <strong>Bank Road, Gorakhpur</strong></div>
                 <div class="small">Account No: <strong>005805012345</strong> | IFSC: <strong>ICIC0000058</strong></div>
-                <div class="small mt-1 text-muted">UPI VPA: <strong>apsdreamhome@icici</strong></div>
+                <div class="small mt-1 text-muted">UPI VPA: <strong><?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?></strong></div>
             </div>
             <div class="col-4 text-end">
                 <div class="small text-muted mb-1">Scan &amp; Pay via UPI</div>

@@ -160,8 +160,8 @@ $razorpay = $razorpay ?? ['key_id' => '', 'test' => true];
         </div>
 
         <?php
-        $companyVpa = 'apsdreamhome@icici';
-        $companyName = 'APS Dream Home Pvt Ltd';
+        $companyVpa = \App\Services\PaymentAccountConfig::upiId();
+        $companyName = \App\Services\PaymentAccountConfig::upiDisplayName();
         $instNum = (int)($installment['installment_number'] ?? $installment['id']);
         $bookingNum = htmlspecialchars($booking['booking_number'] ?? ('BK' . ($installment['booking_id'] ?? 0)));
         $upiTxnNote = 'EMI_' . $bookingNum . '_INST' . $instNum;

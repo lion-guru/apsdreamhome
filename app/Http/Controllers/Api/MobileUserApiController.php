@@ -791,6 +791,11 @@ class MobileUserApiController extends BaseController
                 }
                 $bankName = trim((string)($input['bank_name'] ?? ''));
                 $row = $this->recordManualPayment($userId, $emiId, $mode, $ref, $bankName !== '' ? $bankName : null);
+                if (is_array($row) && !empty($row['error'])) {
+                    http_response_code(500);
+                    echo json_encode(['success' => false, 'error' => 'Payment record failed — please retry, ya team se sampark karein: +91 92771 21112']);
+                    return;
+                }
                 if (!$row) {
                     http_response_code(404);
                     echo json_encode(['success' => false, 'error' => 'Installment not found for this account']);
@@ -884,7 +889,9 @@ class MobileUserApiController extends BaseController
                 $this->db->rollBack();
             }
             error_log('MobileUserApiController::recordManualPayment failed: ' . $e->getMessage());
-            return null;
+            // Distinct from the not-found null above: caller maps this to an
+            // honest 500 instead of a misleading "installment not found".
+            return ['error' => 'record_failed'];
         }
     }
 
@@ -2424,6 +2431,28 @@ class MobileUserApiController extends BaseController
         } catch (\Throwable $e) {
             error_log('getFaqs error: ' . $e->getMessage());
             echo json_encode(['success' => false, 'error' => 'FAQs load nahi hue']);
+        }
+    }
+
+    /** GET /api/v2/mobile/payment-accounts — company accounts customers pay into (UPI + bank transfer). */
+    public function getPaymentAccounts() {
+        $this->setCorsHeaders();
+        try {
+            $accounts = \App\Services\PaymentAccountConfig::accounts();
+            $upi = \App\Services\PaymentAccountConfig::primaryUpi();
+            $bank = \App\Services\PaymentAccountConfig::bankTransferAccount();
+            echo json_encode([
+                'success' => true,
+                'data' => [
+                    'accounts' => $accounts,
+                    'upi_id' => $upi['upi_id'] ?? null,
+                    'upi_name' => $upi['merchant_name'] ?? null,
+                    'bank_account' => $bank,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            error_log('getPaymentAccounts error: ' . $e->getMessage());
+            echo json_encode(['success' => false, 'error' => 'Payment accounts load nahi hue']);
         }
     }
 

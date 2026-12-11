@@ -590,7 +590,7 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
                         <div class="d-flex align-items-center mb-2">
                             <i class="fas fa-qrcode text-primary fs-4 me-2"></i>
                             <div>
-                                <strong class="small">Company UPI VPA:</strong> <code>apsdreamhome@icici</code>
+                                <strong class="small">Company UPI VPA:</strong> <code><?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?></code>
                             </div>
                         </div>
                         <small class="text-muted d-block">कंपनी खाते में जमा करने के बाद 12-अंकों का UTR / Transaction No नीचे दर्ज करें:</small>

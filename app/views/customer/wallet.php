@@ -64,7 +64,7 @@ $stats = $stats ?? ['balance' => 0, 'total_earned' => 0, 'total_redeemed' => 0];
                         <i class="fas fa-copy"></i> Copy
                     </button>
                 </div>
-                <small class="text-muted">Opens your UPI app (GPay, PhonePe, Paytm) with pre-filled amount. VPA: <strong>apsdreamhome@icici</strong></small>
+                <small class="text-muted">Opens your UPI app (GPay, PhonePe, Paytm) with pre-filled amount. VPA: <strong><?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?></strong></small>
             </div>
             <div class="col-md-4 text-md-end">
                 <a href="<?= BASE_URL ?>/user/pay-emi/upi-qr" class="btn btn-success btn-lg" target="_blank">

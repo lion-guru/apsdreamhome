@@ -174,7 +174,7 @@ $colonies = $colonies ?? [];
                             <i class="fas fa-exclamation-triangle me-1"></i> <strong>अपर्याप्त वॉलेट बैलेंस:</strong> आपके वॉलेट में ₹<?= number_format($wallet_balance ?? 0, 2) ?> उपलब्ध हैं। कृपया टोकन राशि के बराबर बैलेंस रखें या UPI / Bank Transfer चुनें।
                         </div>
                         <div id="mode_box_upi" class="alert alert-info py-2 px-3 small mt-2 mb-0 border-0" style="background:#e0f2fe; color:#0369a1; display:none;">
-                            <i class="fas fa-qrcode me-1"></i> <strong>Company UPI QR:</strong> <code>apsdreamhome@icici</code> पर ग्राहक से UPI कराएं और नीचे 12-अंकों का UTR नंबर दर्ज करें।
+                            <i class="fas fa-qrcode me-1"></i> <strong>Company UPI QR:</strong> <code><?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?></code> पर ग्राहक से UPI कराएं और नीचे 12-अंकों का UTR नंबर दर्ज करें।
                         </div>
                         <div id="mode_box_bank" class="alert alert-primary py-2 px-3 small mt-2 mb-0 border-0" style="background:#e0e7ff; color:#3730a3; display:none;">
                             <i class="fas fa-university me-1"></i> <strong>Bank Account:</strong> APS Dream Home Pvt Ltd | ICICI Bank | A/C: <code>002105001234</code> | IFSC: <code>ICIC0000021</code>

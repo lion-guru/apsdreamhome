@@ -20,6 +20,12 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
   List<dynamic> _installments = [];
   bool _isLoading = true;
 
+  // Company payment destination from backend central config
+  // (GET /payment-accounts); owner-confirmed fallbacks if fetch fails.
+  String _upiId = '7007444842.eazypay@icici';
+  String _upiName = 'APS DREAM HOMES PVT LTD';
+  Map<String, dynamic>? _bankAccount;
+
   String _formatCurrency(num amount) {
     final fixed = amount.toStringAsFixed(0);
     return '₹${fixed.replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}';
@@ -29,6 +35,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
   void initState() {
     super.initState();
     _fetchSchedule();
+    _fetchPaymentConfig();
   }
 
   Future<void> _fetchSchedule() async {
@@ -44,6 +51,25 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
     } catch (e) {
       AppLogger.error('Error fetching EMI schedule', e);
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _fetchPaymentConfig() async {
+    try {
+      final api = ApiService();
+      final response = await api.get('/payment-accounts');
+      final data = response['data'] as Map<String, dynamic>?;
+      if (data == null || !mounted) return;
+      setState(() {
+        final upiId = data['upi_id']?.toString() ?? '';
+        if (upiId.isNotEmpty) _upiId = upiId;
+        final upiName = data['upi_name']?.toString() ?? '';
+        if (upiName.isNotEmpty) _upiName = upiName;
+        final bank = data['bank_account'];
+        if (bank is Map<String, dynamic>) _bankAccount = bank;
+      });
+    } catch (_) {
+      // Fallback VPA/name above stay in use; config fetch must never block the EMI page.
     }
   }
 
@@ -232,9 +258,9 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
     final emiAmount = double.tryParse('${emi['amount'] ?? ''}') ?? 0;
     final emiNumber = int.tryParse('${emi['emi_number'] ?? ''}') ?? 0;
     final emiId = int.tryParse('${emi['id'] ?? ''}') ?? 0;
-    const vpa = 'apsdreamhome@icici';
+    final vpa = _upiId;
     final note = 'EMI_BK${widget.bookingId ?? 0}_INST$emiNumber';
-    final upiUri = 'upi://pay?pa=$vpa&pn=APS+Dream+Home&am=${emiAmount.toStringAsFixed(2)}&tn=$note&cu=INR';
+    final upiUri = 'upi://pay?pa=$vpa&pn=${Uri.encodeQueryComponent(_upiName)}&am=${emiAmount.toStringAsFixed(2)}&tn=$note&cu=INR';
 
     showModalBottomSheet<void>(
       context: context,
@@ -309,15 +335,15 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
               // Option 2: Copy UPI ID
               OutlinedButton.icon(
                 onPressed: () {
-                  Clipboard.setData(const ClipboardData(text: vpa));
+                  Clipboard.setData(ClipboardData(text: vpa));
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('UPI ID ($vpa) copied to clipboard!')),
+                      SnackBar(content: Text('UPI ID ($vpa) copied to clipboard!')),
                     );
                   }
                 },
                 icon: const Icon(Icons.copy, size: 18),
-                label: const Text('Copy UPI ID: $vpa'),
+                label: Text('Copy UPI ID: $vpa'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 46),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -387,6 +413,31 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                 }).toList(),
               ),
               const SizedBox(height: 12),
+              if (mode == 'upi') ...[
+                Text(
+                  'Pay to UPI: $_upiId ($_upiName)',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (mode == 'bank_transfer' && _bankAccount != null) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8)),
+                  child: SelectableText(
+                    [
+                      if (_bankAccount!['bank_name']?.toString().isNotEmpty ?? false) 'Bank: ${_bankAccount!['bank_name']}',
+                      if (_bankAccount!['account_name']?.toString().isNotEmpty ?? false) 'Account Name: ${_bankAccount!['account_name']}',
+                      if (_bankAccount!['account_number']?.toString().isNotEmpty ?? false) 'Account No: ${_bankAccount!['account_number']}',
+                      if (_bankAccount!['ifsc']?.toString().isNotEmpty ?? false) 'IFSC: ${_bankAccount!['ifsc']}',
+                      if (_bankAccount!['branch']?.toString().isNotEmpty ?? false) 'Branch: ${_bankAccount!['branch']}',
+                    ].join('\n'),
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               TextField(
                 controller: controller,
                 decoration: InputDecoration(

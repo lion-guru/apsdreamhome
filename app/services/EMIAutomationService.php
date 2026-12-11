@@ -516,8 +516,8 @@ class EMIAutomationService
     {
         if ($amount <= 0) return '';
         $params = [
-            'pa' => 'apsdreamhome@icici',
-            'pn' => 'APS Dream Home',
+            'pa' => PaymentAccountConfig::upiId(),
+            'pn' => PaymentAccountConfig::upiDisplayName(),
             'am' => number_format($amount, 2, '.', ''),
             'cu' => 'INR',
             'tn' => substr('EMI Inst ' . $installmentNo . ' ' . $bookingNumber, 0, 80),

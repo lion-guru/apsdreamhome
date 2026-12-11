@@ -443,7 +443,7 @@ class MobileFeatureEndpointsController extends BaseController
         $settlementAmount = max(0, $outstanding - $waiverDiscount);
 
         // UPI Intent payment URL
-        $upiLink = "upi://pay?pa=apsdreamhome@icici&pn=APS+Dream+Home+Foreclosure&am={$settlementAmount}&cu=INR&tn=Foreclosure+" . urlencode($booking['booking_number'] ?? 'APS-FC');
+        $upiLink = 'upi://pay?pa=' . urlencode(\App\Services\PaymentAccountConfig::upiId()) . '&pn=' . urlencode(\App\Services\PaymentAccountConfig::upiDisplayName()) . '&am=' . $settlementAmount . '&cu=INR&tn=Foreclosure+' . urlencode($booking['booking_number'] ?? 'APS-FC');
 
         $this->jsonResponse([
             'success' => true,

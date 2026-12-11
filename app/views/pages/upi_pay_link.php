@@ -4,8 +4,8 @@
  * Renders the pay QR + deep link without binding to a specific installment.
  * For per-installment payment (EMI QR), use /user/installments flow instead.
  */
-$vpa = 'apsdreamhome@icici';
-$uri = 'upi://pay?pa=' . urlencode($vpa) . '&pn=' . urlencode('APS Dream Home') . '&cu=INR';
+$vpa = \App\Services\PaymentAccountConfig::upiId();
+$uri = 'upi://pay?pa=' . urlencode($vpa) . '&pn=' . urlencode(\App\Services\PaymentAccountConfig::upiDisplayName()) . '&cu=INR';
 $qr  = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=' . urlencode($uri);
 ?><!DOCTYPE html>
 <html lang="en">
