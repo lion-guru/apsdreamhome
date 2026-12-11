@@ -268,3 +268,33 @@ Binary/matrix wholesale switch **nahi** suggest karte hain: hamari
 sponsor-chain tree aur ledger unilevel/stair-step par built hai, placement
 tree badalna poora network hila dega bina proportional fayde ke. Upar wale
 1–2 additions maujooda hybrid par hi judte hain.
+
+## 11. FINAL composition (owner selections 2026-12-11: all three additions)
+
+Owner ne teeno additions chune hain. Final plan = §9 three-tier joining +
+§8 plot rewards (Block-C 500/600/700, no commission, top-up) **plus**:
+
+1. **Fast-start sprint (first 30 days):** 5 package sales → ₹500 bonus;
+   10 sales → ₹1,500 bonus (cumulative max extra ₹2,000 per sprint
+   achiever, sirf pehli 10 sales par — baad me normal taper hi chalega).
+   Naya banda pehle mahine me hi daudta hai, team shuruaat se banti hai.
+   Cost sirf achievers par padti hai; non-achievers par zero.
+2. **Buyer-to-associate upgrade:** plot buyer ko ID free/upgrade —
+   booking ≥ ₹1L par Basic ID free, ≥ ₹5L par Pro ID free (company cost
+   sirf kit ~₹200/₹350). Free ID par **koi joining payout nahi** (paisa
+   liya hi nahi gaya, to commission ka sawal hi nahi — compliance saaf).
+   Uske aage ki sales par normal direct/level income aur ladder volume
+   milega. Kharidar hi sabse garam seller banta hai.
+3. **Monthly subscription (optional):** Pro ₹499/mahina, Premium
+   ₹999/mahina — leads priority, live training, support, monthly toolkit
+   refresh. **Upar commission nahi** (flat company revenue, wallet
+   auto-debit se). 500 subs ≈ ₹3.7L/mahina, 1000 ≈ ₹7.5L, 2000 ≈ ₹15L
+   gross (mix assumption avg ₹749). Zabardasti autoship nahi — opt-in
+   value service hi rahega.
+
+Implementation order (approval ke baad): (a) engine upline depth 6→25
+(safe, zero behavior change jab tak package JSON me 25 levels na aayein),
+(b) kit vendor quote, (c) legal review, (d) tier payout maps DB me,
+(e) sprint + buyer-upgrade rules config, (f) subscription product +
+reward ledger (future migration). **Abhi tak DB me koi paisa-rule change
+nahi kiya gaya hai** — ye section final composition ka record hai.
