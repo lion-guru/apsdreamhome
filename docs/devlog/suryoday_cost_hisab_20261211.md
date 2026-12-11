@@ -147,6 +147,14 @@ registry at bigha rate, fill 2.5 ft @₹20/cft, sellable 70%, by execution):
 - Suryoday per-bigha registry ≤ Motiram's ₹2–3L per owner; exact Prempur
   circle figure still to be confirmed by desk (owner delegated lookup).
 
+## D rate decision (owner, 2026-12-11): ₹1299 from a future date
+
+Owner confirms the planned D revision: **₹999 → ₹1299 from a future date**
+(owner will name the date; no DB change until then). This matches the
+actual-rates computation (`docs/devlog/actual_plot_rates_20261211.md`):
+at ₹999 the D plot keeps only ~19–25% before infra/commission; at ₹1299
+the required-rate test passes with room. D plots stay ₹999 in DB for now.
+
 Note: sale rates referenced are current DB rates after 2026-12-11 corrections
 (A ₹1500, B ₹1250, violet C ₹1500 available, CL ₹1375, D ₹999; A-1..A6 sold
 recorded at historical ₹750). Land tiers (road vs rear) per plot-number still
