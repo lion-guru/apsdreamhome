@@ -182,3 +182,44 @@ Implementation (approval ke baad, is order me): (a) engine depth 6→25,
 register, (d) reward-credit ledger (future migration, owner-gated) +
 Block-C reward inventory earmark + PlotCutter se 500/600/700 cuts,
 (e) legal review. **Abhi koi DB paisa-rule change nahi kiya gaya hai.**
+
+## 9. Multi-tier joining revision (owner input 2026-12-11 later)
+
+Owner feedback: single ₹1000 joining fee "kam lag rahi hai", aur joining
+price kai tarah ka ho jismein har tier ka fayda saaf dikhe — ye fee dene se
+yeh fayda milega. Plot-sale commission system waise hi badhiya hai, change
+nahi hoga. Isi liye ek-entry ki jagah **3 tiers** ka final suggestion:
+
+| Tier | Price | Joiner ko dikhne wala fayda | Direct | Level taper (max total) |
+|---|---|---|---|---|
+| **Basic** | ₹1,000 | ID Card + Visiting Cards (25), Diary/Pen, File, Wallet Basic features, **₹200 wallet credit**, online training, poster toolkit, ladder eligibility | ₹150 | L1 ₹40 … L10 ₹5, L11–25 ₹4×15 (max ₹381 = 38.1%) |
+| **Pro** | ₹4,999 | Premium kit (hardcover diary, metal pen, file case, premium ID, 100 visiting cards), **Pro Wallet features included**, **₹500 wallet credit**, poster+video toolkit, priority visit booking | ₹750 | L1 ₹200 … L10 ₹25, L11–25 ₹15×15 (max ₹1,830 = 36.6%) |
+| **Premium** | ₹9,999 | Sab Pro + **Premium Wallet features**, **₹1,000 wallet credit**, personal mentor onboarding, pehli bookings par sales launch support | ₹1,500 | L1 ₹400 … L10 ₹50, L11–25 ₹30×15 (max ₹3,660 = 36.6%) |
+
+Company economics per sale (computed; kit costs are planning assumptions —
+Basic ₹200 / Pro ₹350 / Premium ₹500 until vendor quote):
+
+| Tier | Max payout | Gross keep | Net after kit (before credit redemption) |
+|---|---|---|---|
+| Basic ₹1,000 | ₹381 | ₹619 | ~₹419 |
+| Pro ₹4,999 | ₹1,830 | ₹3,169 | ~₹2,819 |
+| Premium ₹9,999 | ₹3,660 | ₹6,339 | ~₹5,839 |
+
+Volume/points: har tier ki **poori price hi sales volume** me gin ti hai
+(plot-ladder thresholds ₹ volume par hain, section 8) — isliye
+500 sqft reward (₹7.5L volume) = 750 Basic **ya** 150 Pro **ya** sirf
+75 Premium sales. 100 personal sales par direct income: Basic ₹15,000 /
+Pro ₹75,000 / Premium ₹1,50,000. Upline ko har sale par taper milta hai,
+isliye bade tier bechne par upar walo ko bhi zyada milta hai — team growth
+ka incentive har level par kaam karta hai.
+
+Existing system mapping: DB me pehle se BASIC ₹1000 / PREMIUM ₹5000 /
+BUSINESS ₹25000 packages hain (~37% load) — Pro ₹4,999 unhi ka repriced
+roop hai, Premium ₹9,999 naya beech wala tier hai, BUSINESS ₹25,000 ko
+approval par Premium+ (corporate) ya retire karne ka faisla hoga. Wallet
+tiers (₹499/₹1,499/₹2,999) alag products reh sakte hain — Pro/Premium
+joining par corresponding wallet tier included dikhana sirf ek benefit
+bundle hai, wallet system change nahi hota. Compliance: bade tier matlab
+zyada asal product value (kit + credit + features), isliye structure
+product-linked rehta hai; legal review gate phir bhi launch se pehle
+zaroori hai. **Abhi koi DB change nahi kiya gaya hai.**
