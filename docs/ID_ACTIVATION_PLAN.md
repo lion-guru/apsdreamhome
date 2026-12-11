@@ -298,3 +298,78 @@ Implementation order (approval ke baad): (a) engine upline depth 6→25
 (e) sprint + buyer-upgrade rules config, (f) subscription product +
 reward ledger (future migration). **Abhi tak DB me koi paisa-rule change
 nahi kiya gaya hai** — ye section final composition ka record hai.
+
+## 12. Implementation tracker (owner approval 2026-12-11: "Haan, shuru karo")
+
+| Step | Kaam | Status |
+|---|---|---|
+| (a) | Engine upline depth 6→25 (`MlmInvestmentEngine::getUplineChain` call + default) | ✅ **DONE** (behavior-neutral until package JSON carries >6 levels) |
+| (b) | Kit vendor quote — Basic/Pro/Premium kit print rates (Diary/Pen/File/ID/Visiting Cards) | ⏳ Pending vendor quote (planning assumptions ₹200/₹350/₹500 until then) |
+| (c) | Legal review — full structure (tiers + sprint + buyer upgrade + subscription + plot rewards) vs Direct Selling Rules / money-circulation | ⏳ Pending legal desk |
+| (d) | DB tier payout maps (`mlm_joining_packages` direct_sponsor_bonus + level_payout_json per §9) | ⏳ **Blocked on (b)+(c)** — paisa-rule change inke baad hi |
+| (e) | Fast-start sprint + buyer-upgrade rules (config/code) | ⏳ Blocked on (c) |
+| (f) | Subscription product (₹499/₹999 opt-in, wallet auto-debit, no upline commission) | ⏳ Blocked on (c) |
+| (g) | Reward-credit ledger table + Block-C inventory earmark + PlotCutter 500/600/700 cuts | ⏳ Owner-gated migration, blocked on (c) |
+| (h) | `mlm_levels` legacy ladder align/deactivate | ⏳ Owner decision pending |
+
+## 13. Team retention & growth mechanics (owner direction 2026-12-11 later)
+
+Owner principle: **jitna bada team, utna bada business** — team ki growth hi
+company ki growth hai. Team tabhi humesha juda rehti hai jab (a) har banda
+kuch na kuch kamaye, (b) use khud dikhe ki "ye karne se ye milega", aur
+(c) zameen na bech paye tab bhi kamane ke dusre raaste hon. Research base:
+Wikipedia MLM page live-fetched 2026-12-11 (business model, income-disclosure
+studies, FTC guidance: commissions must rest on real product/service sales
+to end users, not merely recruitment); plan-mechanics below are standard
+direct-selling practice (general knowledge, labelled as such).
+
+### Har bande ke kamane ke 5 raaste (koi ek bhi chale to banda juda rehta hai)
+
+| Banda type | Kamai ka raasta | Plan me kahan hai |
+|---|---|---|
+| Plot bechne wala | Rank commission 5–20% (purana system, change nahi) | §1 live ladder |
+| Log jodne wala | Joining direct + level taper | §9 tiers |
+| Target pura karne wala | Plot reward 500/600/700 sqft (bina commission) | §8 |
+| Kharidar-banya-seller | Buyer upgrade free ID → uski aage ki sales | §11.2 |
+| Thaka-hua/sustainer | Monthly subscription benefits + company leads (§13 neeche) | §11.3 |
+
+### Retention mechanics (implementation order me judenge)
+
+1. **Growth Meter (sabse bada retention lever):** associate app/dashboard
+   me khud dikhe — plot-reward ladder par kitna aage badha hu, agla reward
+   kitna door hai (₹ volume bacha), sprint ke kitne din bache, aur is
+   mahine har stream (joining/plot/reward) se kitna aaya. "Ye karunga to
+   ye milega" khud dikhega to banda rukta hai.
+2. **Pehla payout jaldi:** fast-start ke saath pehli kamai 7 din ke andar
+   dikhane ka target (kit delivery + pehli sale ka celebration) — chhoti
+   pehli jeet hi aadat banati hai.
+3. **Recognition ladder (zero cost):** team 10/50/100/500 par badge,
+   stage samman, certificate — paisa nahi, pehchan. (Pehle fabricated
+   bonanza races isiliye hataye the kyunki wo jhoothe the; ye asal
+   milestones par asal samman hoga.)
+4. **Training academy levels:** Basic → Certified Consultant → Senior
+   Consultant (training modules + chhoti assessment). Level badhne par
+   company-lead priority badhti hai — seekhna hi kamai badhata hai.
+5. **Company lead-sharing by activity:** company ke leads un associates
+   ko milte hain jin ki activity (follow-up/training) sabse zyada hai.
+   Bina network wale bande ko bhi bechne ka mauka milta hai — zameen na
+   bech paye tab bhi raasta khulta hai.
+6. **Monthly REAL sprint:** har mahine ek asal prize-pool sprint
+   (budget commission envelope ke andar pehle se rakha hua), leaderboard
+   asal DB numbers se — fabricated race kabhi nahi.
+7. **Earnings simulator (honesty ke saath):** app me calculator — "agar
+   team har mahine N join kare to ganit ye kehta hai" — sirf ganit dikhega,
+   **koi income guarantee nahi** likha hoga saaf. (Income-disclosure
+   studies yahi dikhati hain ki zyadatar log kam kamate hain — isliye
+   simulator hamesha "ye sirf ganit hai, kamai ki guarantee nahi" ke
+   saath hi chalega.)
+
+Ceiling dhyaan: ye saare mechanics enrolment+payout envelope ke andar hi
+judenge (joining ≤~38%, plot commission global cap ~20%, reward cost
+thresholds ~35% sales) — team badhegi, company ka ghata nahi hoga aur
+paisa zyada distribute bhi nahi hoga. Legal review (step c) in sab par bhi
+laagu hai, display-only wale hisse (Growth Meter, badges, simulator)
+pehle aa sakte hain.
+
+Gate rule har step par: `php -l` → isolated PHPStan → master → commit.
+DB paisa-rule (d) se pehle (b) aur (c) dono bandh hona zaroori hai.
