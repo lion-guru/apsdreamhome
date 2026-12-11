@@ -607,6 +607,9 @@ class MarketplaceController extends BaseController
             };
 
             $service = new RazorpayService();
+            if (!$service->isConfigured()) {
+                return $this->jsonResponse(['success' => false, 'message' => 'Payment gateway abhi configured nahi hai. Kuch der baad try karein ya team se sampark karein: +91 92771 21112.'], 502);
+            }
             $resp = $service->createOrder($boostAmount, 'INR', 'BOOST_' . $propertyId . '_' . time(), [
                 'property_id' => $propertyId,
                 'user_id' => $_SESSION['user_id'],

@@ -72,6 +72,12 @@ class CheckoutController extends BaseController
         }
 
         $service = new RazorpayService();
+        if (!$service->isConfigured()) {
+            return $this->jsonResponse([
+                'success' => false,
+                'error'   => 'Payment gateway abhi configured nahi hai. Kuch der baad try karein ya team se sampark karein: +91 92771 21112.',
+            ], 502);
+        }
         $resp = $service->createOrder($amount, 'INR', 'BOOKING_' . $bookingId, [
             'booking_id'     => $bookingId,
             'user_id'        => (int)($booking['user_id'] ?? 0),

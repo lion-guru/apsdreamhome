@@ -3947,6 +3947,10 @@ class MobileUserApiController extends BaseController
             };
 
             $service = new \App\Services\Gateway\RazorpayService();
+            if (!$service->isConfigured()) {
+                echo json_encode(['success' => false, 'error' => 'Payment gateway abhi configured nahi hai. Kuch der baad try karein ya team se sampark karein: +91 92771 21112.']);
+                return;
+            }
             $resp = $service->createOrder($boostAmount, 'INR', 'BOOST_' . $propertyId . '_' . time(), [
                 'property_id' => $propertyId,
                 'user_id' => $userId,
