@@ -13,18 +13,18 @@
 
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
-            <table class="table mb-0 align-middle">
+            <table class="table mb-0 align-middle aps-mcards">
                 <thead><tr><th scope="col" style="width:60px">State</th><th scope="col">Service</th><th scope="col">Detail</th></tr></thead>
                 <tbody>
                 <?php foreach (($checks ?? []) as $c): ?>
                     <tr>
-                        <td class="text-center">
+                        <td class="text-center" data-label="State">
                             <?php if ($c['state'] === 'pass'): ?><span class="badge bg-success">PASS</span>
                             <?php elseif ($c['state'] === 'warn'): ?><span class="badge bg-warning text-dark">WARN</span>
                             <?php else: ?><span class="badge bg-danger">FAIL</span><?php endif; ?>
                         </td>
-                        <td><strong><?= htmlspecialchars($c['label']) ?></strong></td>
-                        <td><small class="text-muted"><?= htmlspecialchars($c['detail']) ?></small></td>
+                        <td data-label="Service"><strong><?= htmlspecialchars($c['label']) ?></strong></td>
+                        <td data-label="Detail"><small class="text-muted"><?= htmlspecialchars($c['detail']) ?></small></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
