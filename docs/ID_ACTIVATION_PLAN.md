@@ -223,3 +223,48 @@ bundle hai, wallet system change nahi hota. Compliance: bade tier matlab
 zyada asal product value (kit + credit + features), isliye structure
 product-linked rehta hai; legal review gate phir bhi launch se pehle
 zaroori hai. **Abhi koi DB change nahi kiya gaya hai.**
+
+## 10. Research-backed additions (web research 2026-12-11)
+
+Sources: Wikipedia "Multi-level marketing" fetched live (business model,
+income-level studies, legality incl. FTC guidance quoted there);
+web search was quota-blocked (HTTP 402), FTC direct page 404 — archetype
+mechanics below are standard industry compensation-plan knowledge, labelled
+as general knowledge, not fetched citations. FTC principle (via fetched
+page): commissions must be primarily supported by purchases of real
+goods/services by end users, not merely by recruitment — plans paying
+mainly for recruiting are treated as pyramid schemes. Hamara design isi
+test par khada hai: asli revenue plot sales + package product bundles se
+aata hai, joining payouts package price ke andar capped (~37%) hain.
+
+### Compensation archetypes — hamare system se fit compare
+
+| Plan type | Kaise chalta hai | Team growth par asar | Hamare system me fit |
+|---|---|---|---|
+| **Unilevel** | Ek sponsor line, har level par % (hamara taper jaisa) | Seedha, samajhne me asan; depth par paisa halka | ✅ Aaj ka structure yahi hai (sponsor-chain tree) |
+| **Binary** | Do legs (left/right), kamzor leg par matching % | Tez growth, lekin ek leg khaali ho to frustration; placement tree chahiye | ❌ Hamari tree sponsor-chain hai, binary placement nahi — bada change, abhi nahi |
+| **Matrix** | Fixed width × depth (jaise 3×10), khaali jagah spillover se bharti | Upar walo ko neeche walo ki madad ka incentive | ⚠️ Spillover placement chahiye hoga — baad ka vichar |
+| **Stair-step breakaway** | Rank badhne par level break, override % | Rank target saaf, badi team par asal kamai | ✅ Hamari rank ladder (5–20%) yahi hai, change nahi |
+| **Hybrid (hamara current)** | Rank % + generation bonus + infinity override + royalty pool + joining packages | Sab hisso ka mixture | ✅ Yahi chal raha hai — isi par additions judenge |
+
+### Graft karne layak additions (ranked, owner pick ke liye)
+
+1. **Fast-start sprint (30 din):** naya joiner pehle 30 din me 5 sales
+   par extra ₹500, 10 sales par ₹1,500 ya kit upgrade free. Chhota kharcha,
+   naya banda turant daudta hai — team shuruaat me hi banti hai.
+2. **Buyer-to-associate conversion:** plot khareedne wale ko ID free/
+   upgrade (uska paisa pehle se company ke paas hai, cost sirf kit ki).
+   Kharidar hi sabse garam seller banta hai — growth ka sabse sasta levers.
+3. **Monthly Pro/Premium subscription (optional):** leads + training +
+   support ₹499/₹999 mahina. Company ko recurring income, associate ko
+   har mahine dikhta fayda. Dhyaan: subscription **optional value service**
+   hona chahiye, zabardasti autoship nahi (compliance).
+4. **Rolling volume window (design choice):** plot-ladder ke liye lifetime
+   volume ki jagah pichhle 90 din ka rolling volume — purana volume
+   hamesha ke liye claim nahi deta, team hamesha active rehti hai.
+   (Owner faisla: lifetime rakhein ya rolling — dono chal sakte hain.)
+
+Binary/matrix wholesale switch **nahi** suggest karte hain: hamari
+sponsor-chain tree aur ledger unilevel/stair-step par built hai, placement
+tree badalna poora network hila dega bina proportional fayde ke. Upar wale
+1–2 additions maujooda hybrid par hi judte hain.
