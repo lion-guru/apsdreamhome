@@ -11,6 +11,10 @@
  *                                                            to storage/app/bhulekh/inspect/ (zero DB writes).
  *                                                            Do this first live run so selectors can be tuned.
  *   php scripts/bhulekh_worker.php --seed [--colony=6]       Seed sequence-neighbour candidates (idempotent).
+ *   php scripts/bhulekh_worker.php --queue [--colony=6]      Queue fetch jobs for parcel-linked
+ *                                                            candidate/failed records of the colony
+ *                                                            (records exist, jobs usually don't — the
+ *                                                            desk queues one-by-one from the UI).
  *   php scripts/bhulekh_worker.php --ingest=path.json        Ingest a manually saved khatauni JSON result.
  *   php scripts/bhulekh_worker.php --watch [--max=10]        Agent mode: process queued jobs one by one
  *                                                            (stops when the operator captcha is needed).
@@ -82,6 +86,41 @@ if ($has('seed')) {
             . implode(',', $r['centres']) . " radius={$r['radius']} village={$r['village']} "
             . "({$r['district']}/{$r['tehsil']}) — candidates UNVERIFIED\n";
     }
+    exit(0);
+}
+
+// ---------- Queue fetch jobs (parcel-linked candidates) ----------
+if ($has('queue')) {
+    $colonyOpt = $opt('colony');
+    $colonyId = $colonyOpt !== null && $colonyOpt !== true ? (int)$colonyOpt : 6;
+    // Parcel-linked gatas matched in PHP (SQL JOIN hits a collation clash
+    // between land_parcels.khasra_no and bhulekh_records.gata_number).
+    $parcelGatas = [];
+    $pst = $pdo->prepare("SELECT khasra_no FROM land_parcels WHERE colony_id = ?");
+    $pst->execute([$colonyId]);
+    foreach ($pst->fetchAll(PDO::FETCH_ASSOC) as $pr) {
+        if (preg_match('/(\d+)/', (string)$pr['khasra_no'], $m)) {
+            $parcelGatas[(int)$m[1]] = true;
+        }
+    }
+    $st = $pdo->prepare("SELECT id, gata_number, district, tehsil, village, fasli_year FROM bhulekh_records WHERE colony_id = ? AND fetch_status IN ('candidate','failed') ORDER BY CAST(gata_number AS UNSIGNED)");
+    $st->execute([$colonyId]);
+    $queued = 0;
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $rec) {
+        if (empty($parcelGatas[(int)$rec['gata_number']])) {
+            continue;
+        }
+        $exists = $pdo->prepare("SELECT COUNT(*) FROM bhulekh_fetch_jobs WHERE record_id = ? AND status IN ('queued','running')");
+        $exists->execute([(int)$rec['id']]);
+        if ((int)$exists->fetchColumn() > 0) {
+            echo "record {$rec['id']} Gata {$rec['gata_number']}: job pehle se queued\n";
+            continue;
+        }
+        $jobId = $svc->createFetchJob($colonyId, (string)$rec['gata_number'], (string)$rec['district'], (string)$rec['tehsil'], (string)$rec['village'], (string)($rec['fasli_year'] ?? ''), null);
+        echo "queued job #{$jobId} for record {$rec['id']} Gata {$rec['gata_number']}\n";
+        $queued++;
+    }
+    echo "Total queued this run: {$queued}\n";
     exit(0);
 }
 
