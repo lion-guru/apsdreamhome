@@ -37,7 +37,7 @@ $filters = $filters ?? ['status'=>'','from_date'=>'','to_date'=>'','from_entity'
     <div class="card">
         <div class="card-header"><h5 class="card-title mb-0">Transactions</h5></div>
         <div class="card-body p-0">
-            <table class="table table-striped mb-0">
+            <table class="table table-striped mb-0 aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">Number</th><th scope="col">Date</th><th scope="col">From Entity</th><th scope="col">To Entity</th><th scope="col">Type</th><th scope="col" class="text-end">Amount (INR)</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th>
@@ -49,14 +49,14 @@ $filters = $filters ?? ['status'=>'','from_date'=>'','to_date'=>'','from_entity'
                 <?php else: ?>
                     <?php foreach ($transactions as $t): ?>
                         <tr>
-                            <td><?= htmlspecialchars($t['transaction_number']) ?></td>
-                            <td><?= htmlspecialchars($t['transaction_date']) ?></td>
-                            <td><?= htmlspecialchars($t['from_entity_name']) ?></td>
-                            <td><?= htmlspecialchars($t['to_entity_name']) ?></td>
-                            <td><?= htmlspecialchars(ucfirst(str_replace('_',' ',$t['transaction_type']))) ?></td>
-                            <td class="text-end"><?= number_format((float)$t['amount_inr'], 2) ?></td>
-                            <td><span class="badge bg-<?= $t['status']==='posted'?'success':($t['status']==='draft'?'warning':($t['status']==='reconciled'?'info':'danger')) ?>"><?= ucfirst($t['status']) ?></span></td>
-                            <td class="text-end">
+                            <td data-label="Number"><?= htmlspecialchars($t['transaction_number']) ?></td>
+                            <td data-label="Date"><?= htmlspecialchars($t['transaction_date']) ?></td>
+                            <td data-label="From Entity"><?= htmlspecialchars($t['from_entity_name']) ?></td>
+                            <td data-label="To Entity"><?= htmlspecialchars($t['to_entity_name']) ?></td>
+                            <td data-label="Type"><?= htmlspecialchars(ucfirst(str_replace('_',' ',$t['transaction_type']))) ?></td>
+                            <td class="text-end" data-label="Amount (INR)"><?= number_format((float)$t['amount_inr'], 2) ?></td>
+                            <td data-label="Status"><span class="badge bg-<?= $t['status']==='posted'?'success':($t['status']==='draft'?'warning':($t['status']==='reconciled'?'info':'danger')) ?>"><?= ucfirst($t['status']) ?></span></td>
+                            <td class="text-end" data-label="Actions">
                                 <a href="<?= BASE_URL ?>/admin/inter-company/<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                 <?php if ($t['status']==='draft'): ?>
                                     <a href="<?= BASE_URL ?>/admin/inter-company/create?edit=<?= (int)$t['id'] ?>" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>

@@ -23,7 +23,7 @@ foreach ($counts as $c) { $countBy[(string)($c['status'] ?? '')] = (int)($c['c']
     </div>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Colony</th><th scope="col">Area (sq.ft.)</th><th scope="col">Consideration</th><th scope="col">Advance / Balance</th><th scope="col">Agreement · Registration</th><th scope="col">Mutation</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
             <tbody>
             <?php if (empty($deals)): ?>
@@ -31,14 +31,14 @@ foreach ($counts as $c) { $countBy[(string)($c['status'] ?? '')] = (int)($c['c']
             <?php endif; ?>
             <?php foreach ($deals as $d): ?>
                 <tr>
-                    <td class="fw-semibold"><?= htmlspecialchars($d['colony_name'] ?? ('Colony #' . (int)($d['colony_id'] ?? 0))) ?></td>
-                    <td><?= htmlspecialchars(number_format((float)($d['acquired_area_sqft'] ?? $d['total_area_sqft'] ?? 0))) ?></td>
-                    <td><?= $money($d['total_consideration'] ?? 0) ?></td>
-                    <td><small><?= $money($d['advance_paid'] ?? 0) ?> / <?= $money($d['balance_amount'] ?? 0) ?> bal.</small></td>
-                    <td><small><?= htmlspecialchars($d['sale_agreement_number'] ?? '-') ?><br><span class="text-muted"><?= htmlspecialchars($d['registration_number'] ?? '-') ?></span></small></td>
-                    <td><span class="badge bg-secondary"><?= htmlspecialchars(str_replace('_', ' ', (string)($d['mutation_status'] ?? '-'))) ?></span></td>
-                    <td><span class="badge bg-<?= $statusCls[strtolower((string)($d['status'] ?? ''))] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', (string)($d['status'] ?? '-'))) ?></span></td>
-                    <td>
+                    <td class="fw-semibold" data-label="Colony"><?= htmlspecialchars($d['colony_name'] ?? ('Colony #' . (int)($d['colony_id'] ?? 0))) ?></td>
+                    <td data-label="Area (sq.ft.)"><?= htmlspecialchars(number_format((float)($d['acquired_area_sqft'] ?? $d['total_area_sqft'] ?? 0))) ?></td>
+                    <td data-label="Consideration"><?= $money($d['total_consideration'] ?? 0) ?></td>
+                    <td data-label="Advance / Balance"><small><?= $money($d['advance_paid'] ?? 0) ?> / <?= $money($d['balance_amount'] ?? 0) ?> bal.</small></td>
+                    <td data-label="Agreement · Registration"><small><?= htmlspecialchars($d['sale_agreement_number'] ?? '-') ?><br><span class="text-muted"><?= htmlspecialchars($d['registration_number'] ?? '-') ?></span></small></td>
+                    <td data-label="Mutation"><span class="badge bg-secondary"><?= htmlspecialchars(str_replace('_', ' ', (string)($d['mutation_status'] ?? '-'))) ?></span></td>
+                    <td data-label="Status"><span class="badge bg-<?= $statusCls[strtolower((string)($d['status'] ?? ''))] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', (string)($d['status'] ?? '-'))) ?></span></td>
+                    <td data-label="Action">
                         <?php $idx = array_search((string)($d['status'] ?? ''), $flow, true); if ($idx !== false && $idx < count($flow) - 1): ?>
                         <form method="POST" action="<?= $base ?>/admin/land-pipeline/<?= (int)$d['id'] ?>/advance">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">

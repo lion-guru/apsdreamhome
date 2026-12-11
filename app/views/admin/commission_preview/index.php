@@ -25,7 +25,7 @@ $flashError = $this->getFlash('error');
     <?php else: ?>
     <div class="card border-0 shadow-sm"><div class="card-body">
         <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
+            <table class="table table-sm align-middle mb-0 aps-mcards">
                 <thead>
                     <tr>
                         <th>Beneficiary</th><th>Role</th><th>Ledger rows</th><th>Total</th><th>Avg per row</th>
@@ -34,11 +34,11 @@ $flashError = $this->getFlash('error');
                 <tbody>
                 <?php foreach ($rows as $r): ?>
                     <tr>
-                        <td><?= $esc($r['beneficiary_name'] ?? 'Unknown beneficiary') ?> <small class="text-muted">#<?= (int) ($r['beneficiary_user_id'] ?? 0) ?></small></td>
-                        <td><?= $esc($r['beneficiary_role'] ?? '') ?></td>
-                        <td><?= (int) ($r['rows_count'] ?? 0) ?></td>
-                        <td>₹<?= number_format((float) ($r['total_amount'] ?? 0), 2) ?></td>
-                        <td>₹<?= number_format((float) ($r['avg_amount'] ?? 0), 2) ?></td>
+                        <td data-label="Beneficiary"><?= $esc($r['beneficiary_name'] ?? 'Unknown beneficiary') ?> <small class="text-muted">#<?= (int) ($r['beneficiary_user_id'] ?? 0) ?></small></td>
+                        <td data-label="Role"><?= $esc($r['beneficiary_role'] ?? '') ?></td>
+                        <td data-label="Ledger rows"><?= (int) ($r['rows_count'] ?? 0) ?></td>
+                        <td data-label="Total">₹<?= number_format((float) ($r['total_amount'] ?? 0), 2) ?></td>
+                        <td data-label="Avg per row">₹<?= number_format((float) ($r['avg_amount'] ?? 0), 2) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
