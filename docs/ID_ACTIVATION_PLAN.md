@@ -142,3 +142,43 @@ par plot sqft credit milta hai. Perceived value C-block rate ₹999/sqft par:
 6. **Legal review:** structure ko legal desk se Direct Selling Rules / money-circulation
    angle par check karwayein ge?
 7. **`mlm_levels` legacy ladder:** rank_benefits ke hisaab se align karein ya deactivate?
+
+## 8. Revised final recommendation (owner inputs 2026-12-11 later) — ONE clear plan
+
+Owner confused tha teen options me, aur plot-reward ke liye apne inputs diye:
+reward plots **Motiram/Raghunath Block C** me (landing cost kam, price ₹999
+rakha hai isliye associate ko ₹999/sqft wala plot milne ka ehsaas hoga),
+reward par **koi commission nahi** (sidha ~20% bachat, kyunki ye sale nahi
+target reward hai), sizes **500/600/700 sqft**, aur top-up extension —
+600 sqft achieve karne wala chahe to extra area ka price dekar plot badha
+sakta hai (company ko bhi fayda, use bhi lagega paisa kam laga).
+
+**Final ek-plan (recommended):**
+1. **Joining income (Option C):** ₹1000 activation (kit product + QR ID +
+   training + ₹200 wallet credit joiner ko). Direct ₹150; level taper
+   L1 ₹40 … L10 ₹5, L11–25 ₹4 (max total ₹381, company gross keep ₹619,
+   kit ~₹200 ke baad ~₹419 net before gateway/admin). Kam se kam
+   100 activation personally karwane par direct se hi ₹15,000 — bina
+   plot beche bhi floor income.
+2. **Plot reward (Raghunath Block C, no commission):** team package-sales
+   volume par 500/600/700 sqft credit. Cash cost @ Gen-tier mid
+   (₹521/sellable sqft incl. 12 ft fill @₹17.33/cft): 500→₹2.61L,
+   600→₹3.13L, 700→₹3.65L. Perceived value @₹999: ₹4.995L/₹5.99L/₹6.99L.
+   Suggested thresholds (reward cost ≈35% of sales): **500 sqft @ ₹7.5L,
+   600 @ ₹9L, 700 @ ₹10.5L** package sales. Dumper capacity 200/400 cft
+   par cost ₹447–670/sqft range me rahega — thresholds usi range me
+   ±20% adjust honge, final contractor rate par lock honge.
+3. **Top-up extension:** 600 sqft reward wala 1500 sqft standard plot tak
+   badhana chahe to extra 900 sqft × ₹999 = **₹8,99,100** dekar badha
+   sakta hai. Company ko extra plot par 48% margin (cost ₹4.69L vs
+   ₹8.99L), associate ko 1500 sqft effective ₹599/sqft me — dono ko fayda
+   dikhta hai, aur reward plot asal sale me convert hota hai.
+4. **Plot-sale income alag se chalti rahegi** (rank ladder 5–20%, koi
+   change nahi) — jo bande plot bechte hain unki asal kamai wahi hai;
+   joining+reward unke liye floor + goal hai.
+
+Implementation (approval ke baad, is order me): (a) engine depth 6→25,
+(b) BASIC package JSON Option-C map par, (c) kit vendor quote + issue
+register, (d) reward-credit ledger (future migration, owner-gated) +
+Block-C reward inventory earmark + PlotCutter se 500/600/700 cuts,
+(e) legal review. **Abhi koi DB paisa-rule change nahi kiya gaya hai.**
