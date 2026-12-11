@@ -96,7 +96,7 @@ $money = static fn ($value): string => $value !== null && (float) $value > 0
     </div></div>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr>
                 <th scope="col">Competitor</th>
                 <th scope="col">Area</th>
@@ -122,15 +122,15 @@ $money = static fn ($value): string => $value !== null && (float) $value > 0
                 }
                 ?>
                 <tr>
-                    <td class="fw-semibold"><?= $esc($entry['competitor_name'] ?? '') ?></td>
-                    <td><?= $esc($entry['area_name'] ?? '') ?></td>
-                    <td><?= $esc($money($entry['price_per_sqft'] ?? null)) ?></td>
-                    <td><?= $esc($entry['launched_date'] ?? '—') ?></td>
-                    <td><?= $totalUnits !== null ? (int) $totalUnits : '—' ?></td>
-                    <td><?= $soldUnits !== null ? (int) $soldUnits : '—' ?></td>
-                    <td><?= $esc($absorption) ?></td>
-                    <td><small><?= $esc($entry['notes'] ?? '—') ?></small></td>
-                    <td><small><?= $esc($entry['created_at'] ?? '—') ?></small></td>
+                    <td class="fw-semibold" data-label="Competitor"><?= $esc($entry['competitor_name'] ?? '') ?></td>
+                    <td data-label="Area"><?= $esc($entry['area_name'] ?? '') ?></td>
+                    <td data-label="Price ₹/sqft"><?= $esc($money($entry['price_per_sqft'] ?? null)) ?></td>
+                    <td data-label="Launched"><?= $esc($entry['launched_date'] ?? '—') ?></td>
+                    <td data-label="Total units"><?= $totalUnits !== null ? (int) $totalUnits : '—' ?></td>
+                    <td data-label="Sold units"><?= $soldUnits !== null ? (int) $soldUnits : '—' ?></td>
+                    <td data-label="Absorption"><?= $esc($absorption) ?></td>
+                    <td data-label="Notes"><small><?= $esc($entry['notes'] ?? '—') ?></small></td>
+                    <td data-label="Recorded"><small><?= $esc($entry['created_at'] ?? '—') ?></small></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

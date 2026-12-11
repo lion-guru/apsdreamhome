@@ -94,7 +94,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -117,28 +117,28 @@ ob_start();
                             ?>
                                 <tr>
                                     <td>#<?= $c['id'] ?></td>
-                                    <td>
+                                    <td data-label="Name">
                                         <strong><?= htmlspecialchars($c['name'] ?? '') ?></strong>
                                         <br><small class="text-muted"><?= htmlspecialchars($c['creator_name'] ?? 'System') ?></small>
                                     </td>
-                                    <td>
+                                    <td data-label="Type">
                                         <?php
                                         $icons = ['email' => 'fa-envelope text-primary', 'sms' => 'fa-sms text-info', 'whatsapp' => 'fab fa-whatsapp text-success', 'push' => 'fa-bell text-warning', 'multi' => 'fa-layer-group text-secondary'];
                                         ?>
                                         <i class="<?= $icons[$c['type']] ?? 'fa-paper-plane' ?>"></i>
                                         <?= ucfirst($c['type']) ?>
                                     </td>
-                                    <td><span class="badge bg-<?= $statusClass ?>"><?= ucfirst($c['status']) ?></span></td>
-                                    <td><?= number_format($c['total_recipients'] ?? 0) ?></td>
-                                    <td><?= number_format($c['delivered_count'] ?? 0) ?></td>
-                                    <td>
+                                    <td data-label="Status"><span class="badge bg-<?= $statusClass ?>"><?= ucfirst($c['status']) ?></span></td>
+                                    <td data-label="Recipients"><?= number_format($c['total_recipients'] ?? 0) ?></td>
+                                    <td data-label="Delivered"><?= number_format($c['delivered_count'] ?? 0) ?></td>
+                                    <td data-label="Opened">
                                         <?= number_format($c['opened_count'] ?? 0) ?>
                                         <?php if (($c['delivered_count'] ?? 0) > 0): ?>
                                             <br><small class="text-muted"><?= round((($c['opened_count'] ?? 0) / $c['delivered_count']) * 100, 1) ?>%</small>
                                         <?php endif; ?>
                                     </td>
-                                    <td><small><?= date('M j, Y', strtotime($c['created_at'])) ?></small></td>
-                                    <td>
+                                    <td data-label="Created"><small><?= date('M j, Y', strtotime($c['created_at'])) ?></small></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/marketing-campaigns/show/<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                         <?php if ($c['status'] === 'draft'): ?>
                                             <form action="<?= BASE_URL ?>/admin/marketing-campaigns/send/<?= $c['id'] ?>" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit"  class="btn btn-sm btn-success" data-aps-confirm="Send this campaign now?" aria-label="Send"><i class="fas fa-paper-plane"></i></button></form>
