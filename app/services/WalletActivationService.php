@@ -115,6 +115,17 @@ class WalletActivationService
 
         $features = json_decode($package['features'] ?? '{}', true);
 
+        // Never mint a purchase (or a mock gateway order) when Razorpay
+        // is not actually configured: the gateway layer returns a fake
+        // test order for placeholder keys, which previously committed a
+        // pending purchase and reported success to the customer.
+        if ($paymentMode === 'razorpay') {
+            $gateway = new \App\Services\Gateway\RazorpayService();
+            if (!$gateway->isConfigured()) {
+                return ['success' => false, 'message' => 'Payment gateway abhi configured nahi hai. Kuch der baad try karein ya team se sampark karein: +91 92771 21112.'];
+            }
+        }
+
         try {
             $this->db->beginTransaction();
 
@@ -132,30 +143,29 @@ class WalletActivationService
             $orderId = $paymentRef;
             $keyId = '';
             if ($paymentMode === 'razorpay') {
-                try {
-                    $razorpay = new \App\Services\Gateway\RazorpayService();
-                    $keyId = $razorpay->getKeyId();
-                    $order = $razorpay->createOrder(
-                        (float)$package['price'],
-                        'INR',
-                        'WALLET_' . $purchaseId,
-                        [
-                            'user_id' => $userId,
-                            'package_id' => (int)$packageId,
-                            'package_name' => $package['name'] ?? '',
-                            'description' => 'Wallet Activation: ' . ($package['name'] ?? ('#' . $packageId)),
-                        ]
-                    );
-                    if (!empty($order['success']) && isset($order['data']['id'])) {
-                        $orderId = $order['data']['id'];
-                        $this->db->query(
-                            "UPDATE wallet_activation_purchases SET payment_ref = ? WHERE id = ?",
-                            [$orderId, $purchaseId]
-                        );
-                    }
-                } catch (\Throwable $e) {
-                    error_log("Razorpay order creation failed: " . $e->getMessage());
+                $razorpay = new \App\Services\Gateway\RazorpayService();
+                $keyId = $razorpay->getKeyId();
+                $order = $razorpay->createOrder(
+                    (float)$package['price'],
+                    'INR',
+                    'WALLET_' . $purchaseId,
+                    [
+                        'user_id' => $userId,
+                        'package_id' => (int)$packageId,
+                        'package_name' => $package['name'] ?? '',
+                        'description' => 'Wallet Activation: ' . ($package['name'] ?? ('#' . $packageId)),
+                    ]
+                );
+                if (empty($order['success']) || !isset($order['data']['id'])) {
+                    // Roll back the pending purchase (outer catch) instead
+                    // of committing it and reporting success.
+                    throw new \RuntimeException('Razorpay order creation failed: ' . ($order['error'] ?? 'unknown'));
                 }
+                $orderId = $order['data']['id'];
+                $this->db->query(
+                    "UPDATE wallet_activation_purchases SET payment_ref = ? WHERE id = ?",
+                    [$orderId, $purchaseId]
+                );
             }
 
             $this->db->commit();
