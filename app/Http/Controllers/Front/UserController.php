@@ -1895,10 +1895,13 @@ class UserController extends BaseController
             $walletBalance = $walletService->getBalance($userId);
         } catch (\Throwable $e) {}
 
-        // Create Razorpay order for the token amount
+        // Create Razorpay order for the token amount (only when the gateway
+        // is actually configured — never hand the page a mock test order).
         $tokenAmount = (float)($booking['booking_amount'] ?? 25000);
         $razorpaySvc = new \App\Services\Gateway\RazorpayService();
-        $orderResp = $razorpaySvc->createOrder(
+        $orderResp = ['success' => false];
+        if ($razorpaySvc->isConfigured()) {
+            $orderResp = $razorpaySvc->createOrder(
             $tokenAmount,
             'INR',
             'TOKEN_' . $booking['booking_number'],
@@ -1910,7 +1913,8 @@ class UserController extends BaseController
                 'customer_phone'=> $user['phone'] ?? '',
                 'description'   => 'Token payment for Plot ' . ($booking['plot_number'] ?? '') . ' — ' . ($booking['colony_name'] ?? ''),
             ]
-        );
+            );
+        }
 
         $orderId = null;
         if ($orderResp['success'] && isset($orderResp['data']['id'])) {
@@ -2272,7 +2276,9 @@ class UserController extends BaseController
         $amountDue = max(0, ($emiAmount - $paidAmount) + $lateFee + $accruedPenalty);
 
         $razorpaySvc = new \App\Services\Gateway\RazorpayService();
-        $orderResp = $razorpaySvc->createOrder(
+        $orderResp = ['success' => false];
+        if ($razorpaySvc->isConfigured()) {
+            $orderResp = $razorpaySvc->createOrder(
             $amountDue,
             'INR',
             'EMI_' . ($installment['booking_number'] ?? 'BK') . '_INST' . ($installment['installment_number'] ?? $installment['id']),
@@ -2285,7 +2291,8 @@ class UserController extends BaseController
                 'customer_phone' => $user['phone'] ?? '',
                 'description'    => 'EMI Installment #' . ($installment['installment_number'] ?? $instId) . ' — Plot ' . ($installment['plot_number'] ?? ''),
             ]
-        );
+            );
+        }
 
         $orderId = null;
         if ($orderResp['success'] && isset($orderResp['data']['id'])) {
