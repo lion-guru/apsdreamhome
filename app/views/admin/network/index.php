@@ -25,14 +25,14 @@
         <div class="card-header bg-white py-3"><h5 class="mb-0"><i class="fas fa-list me-2"></i>Network Members</h5></div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="bg-light"><tr><th scope="col" class="ps-4">#</th><th scope="col">Name</th><th scope="col">Sponsor</th><th scope="col">Level</th><th scope="col">Team Size</th><th scope="col">Status</th><th scope="col" class="text-end pe-4">Joined</th></tr></thead>
                     <tbody>
                         <?php if (empty($members)): ?>
                             <tr><td colspan="7" class="text-center py-5 text-muted"><i class="fas fa-network-wired fa-3x d-block mb-3"></i>No network data available</td></tr>
                         <?php else: ?>
                             <?php foreach ($members as $i => $m): ?>
-                            <tr><td class="ps-4"><?= $i+1 ?></td><td><strong><?= $m['name'] ?></strong></td><td><?= $m['sponsor_name'] ?? '—' ?></td><td><span class="badge bg-info-subtle text-info rounded-pill px-3">Level <?= $m['level'] ?? 1 ?></span></td><td><?= $m['team_size'] ?? 0 ?></td><td><span class="badge bg-<?= ($m['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?>-subtle text-<?= ($m['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?> rounded-pill px-3"><?= ucfirst($m['status'] ?? 'Active') ?></span></td><td class="text-end pe-4 small"><?= date('d M Y', strtotime($m['created_at'] ?? 'now')) ?></td></tr>
+                            <tr><td class="ps-4"><?= $i+1 ?></td><td data-label="Name"><strong><?= $m['name'] ?></strong></td><td data-label="Sponsor"><?= $m['sponsor_name'] ?? '—' ?></td><td data-label="Level"><span class="badge bg-info-subtle text-info rounded-pill px-3">Level <?= $m['level'] ?? 1 ?></span></td><td data-label="Team Size"><?= $m['team_size'] ?? 0 ?></td><td data-label="Status"><span class="badge bg-<?= ($m['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?>-subtle text-<?= ($m['status'] ?? 'active') === 'active' ? 'success' : 'secondary' ?> rounded-pill px-3"><?= ucfirst($m['status'] ?? 'Active') ?></span></td><td data-label="Joined" class="text-end pe-4 small"><?= date('d M Y', strtotime($m['created_at'] ?? 'now')) ?></td></tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </tbody>
