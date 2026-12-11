@@ -511,21 +511,25 @@ class AIChatbotController extends BaseController
     private function customerSummaryForChat(int $userId): string
     {
         $db = \App\Core\Database\Database::getInstance();
-        $fetchOne = static function (string $sql) use ($db, $userId) {
+        // Tenant layer (audit F4): parent-table rows must belong to the
+        // caller's tenant (legacy NULL-tenant rows still pass). user_id is
+        // already token-anchored, so this only hardens tenant isolation.
+        $tid = (int) \App\Core\Middleware\TenantContext::getId();
+        $fetchOne = static function (string $sql, bool $scoped = true) use ($db, $userId, $tid) {
             $stmt = $db->prepare($sql);
-            $stmt->execute([$userId]);
+            $stmt->execute($scoped ? [$userId, $tid] : [$userId]);
             return $stmt->fetchColumn();
         };
 
-        $name = (string) ($fetchOne("SELECT name FROM users WHERE id = ? LIMIT 1") ?: '');
-        $active = (int) ($fetchOne("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status IN ('confirmed', 'pending')") ?: 0)
-            + (int) ($fetchOne("SELECT COUNT(*) FROM plot_bookings WHERE customer_id = ? AND status <> 'cancelled' AND deleted_at IS NULL") ?: 0);
+        $name = (string) ($fetchOne("SELECT name FROM users WHERE id = ? LIMIT 1", false) ?: '');
+        $active = (int) ($fetchOne("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND (tenant_id = ? OR tenant_id IS NULL) AND status IN ('confirmed', 'pending')") ?: 0)
+            + (int) ($fetchOne("SELECT COUNT(*) FROM plot_bookings WHERE customer_id = ? AND (tenant_id = ? OR tenant_id IS NULL) AND status <> 'cancelled' AND deleted_at IS NULL") ?: 0);
 
         $pendingEmi = 0.0;
         foreach ([
-            "SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue')",
-            "SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending'",
-            "SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)",
+            "SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND (pb.tenant_id = ? OR pb.tenant_id IS NULL) AND s.status IN ('pending','overdue')",
+            "SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND e.status = 'pending'",
+            "SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)",
         ] as $sql) {
             $pendingEmi += (float) ($fetchOne($sql) ?: 0);
         }
@@ -535,10 +539,10 @@ class AIChatbotController extends BaseController
             $stmt = $db->prepare(
                 "SELECT v.visit_date, c.name AS colony_name FROM site_visits v
                  LEFT JOIN colonies c ON c.id = v.colony_id
-                 WHERE v.user_id = ? AND v.visit_date >= CURDATE() AND v.status NOT IN ('cancelled','completed')
+                 WHERE v.user_id = ? AND (v.tenant_id = ? OR v.tenant_id IS NULL) AND v.visit_date >= CURDATE() AND v.status NOT IN ('cancelled','completed')
                  ORDER BY v.visit_date ASC LIMIT 1"
             );
-            $stmt->execute([$userId]);
+            $stmt->execute([$userId, $tid]);
             $row = $stmt->fetch(\PDO::FETCH_ASSOC);
             if ($row) {
                 $nextVisit = ($row['visit_date'] ?? '') . ' - ' . ($row['colony_name'] ?? 'colony');
@@ -551,9 +555,10 @@ class AIChatbotController extends BaseController
             $stmt = $db->prepare(
                 "SELECT COUNT(*) FROM agreements
                  WHERE (party_b_id = ? OR party_a_id = ? OR created_by = ?)
+                   AND (tenant_id = ? OR tenant_id IS NULL)
                    AND status NOT IN ('signed','active','published','registered','cancelled','expired','rejected','completed')"
             );
-            $stmt->execute([$userId, $userId, $userId]);
+            $stmt->execute([$userId, $userId, $userId, $tid]);
             $pendingAgreements = (int) ($stmt->fetchColumn() ?: 0);
         } catch (\Throwable $ignored) {
         }

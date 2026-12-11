@@ -269,23 +269,23 @@ class AIAgentApiController extends BaseController
         $stmt->execute([$userId]);
         $ctx['full_name'] = (string) ($stmt->fetchColumn() ?: '');
 
-        $stmt = $this->db->prepare("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND status IN ('confirmed', 'pending')");
-        $stmt->execute([$userId]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM bookings WHERE customer_id = ? AND (tenant_id = ? OR tenant_id IS NULL) AND status IN ('confirmed', 'pending')");
+        $stmt->execute([$userId, $tid]);
         $legacyCount = (int) ($stmt->fetchColumn() ?: 0);
 
-        $stmt = $this->db->prepare("SELECT COUNT(*) FROM plot_bookings WHERE customer_id = ? AND status <> 'cancelled' AND deleted_at IS NULL");
-        $stmt->execute([$userId]);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM plot_bookings WHERE customer_id = ? AND (tenant_id = ? OR tenant_id IS NULL) AND status <> 'cancelled' AND deleted_at IS NULL");
+        $stmt->execute([$userId, $tid]);
         $plotCount = (int) ($stmt->fetchColumn() ?: 0);
         $ctx['active_bookings'] = $legacyCount + $plotCount;
 
         $latest = null;
         foreach ([
-            "SELECT booking_number, created_at FROM bookings WHERE customer_id = ? ORDER BY created_at DESC LIMIT 1",
-            "SELECT booking_number, created_at FROM plot_bookings WHERE customer_id = ? ORDER BY created_at DESC LIMIT 1",
+            "SELECT booking_number, created_at FROM bookings WHERE customer_id = ? AND (tenant_id = ? OR tenant_id IS NULL) ORDER BY created_at DESC LIMIT 1",
+            "SELECT booking_number, created_at FROM plot_bookings WHERE customer_id = ? AND (tenant_id = ? OR tenant_id IS NULL) ORDER BY created_at DESC LIMIT 1",
         ] as $sql) {
             try {
                 $stmt = $this->db->prepare($sql);
-                $stmt->execute([$userId]);
+                $stmt->execute([$userId, $tid]);
                 $row = $stmt->fetch(\PDO::FETCH_ASSOC);
                 if ($row && ($latest === null || ($row['created_at'] ?? '') > ($latest['created_at'] ?? ''))) {
                     $latest = $row;
@@ -295,29 +295,29 @@ class AIAgentApiController extends BaseController
         }
         $ctx['latest_booking'] = $latest['booking_number'] ?? null;
 
-        $stmt = $this->db->prepare("SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue')");
-        $stmt->execute([$userId]);
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND (pb.tenant_id = ? OR pb.tenant_id IS NULL) AND s.status IN ('pending','overdue')");
+        $stmt->execute([$userId, $tid]);
         $plotDue = (float) ($stmt->fetchColumn() ?: 0);
 
-        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending'");
-        $stmt->execute([$userId]);
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND e.status = 'pending'");
+        $stmt->execute([$userId, $tid]);
         $legacyDue = (float) ($stmt->fetchColumn() ?: 0);
 
-        $stmt = $this->db->prepare("SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)");
-        $stmt->execute([$userId]);
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)");
+        $stmt->execute([$userId, $tid]);
         $legacyBalanceDue = (float) ($stmt->fetchColumn() ?: 0);
         $ctx['pending_emi'] = $plotDue + $legacyDue + $legacyBalanceDue;
 
         foreach ([
-            "SELECT s.due_date AS d, (s.amount - COALESCE(s.paid_amount,0)) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue') ORDER BY s.due_date ASC LIMIT 1",
-            "SELECT e.due_date AS d, (e.amount - COALESCE(e.paid_amount,0)) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1",
+            "SELECT s.due_date AS d, (s.amount - COALESCE(s.paid_amount,0)) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND (pb.tenant_id = ? OR pb.tenant_id IS NULL) AND s.status IN ('pending','overdue') ORDER BY s.due_date ASC LIMIT 1",
+            "SELECT e.due_date AS d, (e.amount - COALESCE(e.paid_amount,0)) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1",
         ] as $sql) {
             if ($ctx['next_emi_date'] !== null) {
                 break;
             }
             try {
                 $stmt = $this->db->prepare($sql);
-                $stmt->execute([$userId]);
+                $stmt->execute([$userId, $tid]);
                 $row = $stmt->fetch(\PDO::FETCH_ASSOC);
                 if ($row) {
                     $ctx['next_emi_date'] = $row['d'];
