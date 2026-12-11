@@ -536,7 +536,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'APS Dream Homes Pvt Ltd\nPlot No. 123, Main Road\nGorakhpur, UP - 273001',
+              'Cash jama karke mili hui receipt ka number apni EMI Schedule page par submit karein. Payment accounts team ke verify karne ke baad hi clear hoga.',
               textAlign: TextAlign.center,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),

@@ -770,20 +770,33 @@ class MobileUserApiController extends BaseController
             }
             $emiId = (int)($input['emi_id'] ?? 0);
             if ($emiId > 0) {
-                // Mobile app submits a UTR reference for a specific canonical installment row.
-                $utr = trim((string)($input['utr_number'] ?? ''));
-                if (strlen($utr) < 6) {
+                // Mobile app submits an offline payment reference (UPI UTR,
+                // bank-transfer/NEFT/RTGS transaction no, or office cash
+                // receipt no) for a specific canonical installment row.
+                // The amount is always recomputed server-side from the
+                // schedule; accounts verify the reference against the
+                // bank statement before the installment clears.
+                $mode = strtolower(trim((string)($input['payment_mode'] ?? 'upi')));
+                $allowedModes = ['upi', 'bank_transfer', 'neft', 'rtgs', 'cash', 'cheque', 'dd', 'card'];
+                if (!in_array($mode, $allowedModes, true)) {
                     http_response_code(400);
-                    echo json_encode(['success' => false, 'error' => 'A valid UPI Reference / UTR number (minimum 6 characters) is required']);
+                    echo json_encode(['success' => false, 'error' => 'Invalid payment mode']);
                     return;
                 }
-                $row = $this->recordUtrPayment($userId, $emiId, $utr);
+                $ref = trim((string)($input['transaction_ref'] ?? ($input['utr_number'] ?? '')));
+                if (strlen($ref) < 6) {
+                    http_response_code(400);
+                    echo json_encode(['success' => false, 'error' => 'A valid transaction reference / UTR number (minimum 6 characters) is required']);
+                    return;
+                }
+                $bankName = trim((string)($input['bank_name'] ?? ''));
+                $row = $this->recordManualPayment($userId, $emiId, $mode, $ref, $bankName !== '' ? $bankName : null);
                 if (!$row) {
                     http_response_code(404);
                     echo json_encode(['success' => false, 'error' => 'Installment not found for this account']);
                     return;
                 }
-                echo json_encode(['success' => true, 'message' => 'UPI payment reference recorded. Our accounts team will verify shortly.', 'payment_id' => $row['receipt_id']]);
+                echo json_encode(['success' => true, 'message' => strtoupper($mode) . ' payment reference recorded. Our accounts team will verify shortly.', 'payment_id' => $row['receipt_id']]);
                 return;
             }
             $bookingId = (int)($input['booking_id'] ?? 0);
@@ -800,10 +813,10 @@ class MobileUserApiController extends BaseController
         }
     }
 
-    private function recordUtrPayment(int $userId, int $emiId, string $utr)
+    private function recordManualPayment(int $userId, int $emiId, string $mode, string $ref, ?string $bankName)
     {
         $stmt = $this->db->prepare("
-            SELECT s.id, s.booking_id, s.installment_no, s.amount, s.paid_amount, s.late_fee, s.accrued_penalty
+            SELECT s.id, s.tenant_id, s.booking_id, s.installment_no, s.amount, s.paid_amount, s.late_fee, s.accrued_penalty
             FROM booking_payment_schedules s
             JOIN plot_bookings pb ON pb.id = s.booking_id
             WHERE s.id = ? AND pb.customer_id = ?
@@ -816,46 +829,61 @@ class MobileUserApiController extends BaseController
         $amountDue = max(0.0, ((float)$s['amount'] - (float)($s['paid_amount'] ?? 0))
             + (float)($s['late_fee'] ?? 0) + (float)($s['accrued_penalty'] ?? 0));
 
+        $prefixes = [
+            'upi' => 'APS-UPI', 'bank_transfer' => 'APS-BANK', 'neft' => 'APS-NEFT',
+            'rtgs' => 'APS-RTGS', 'cash' => 'APS-CASH', 'cheque' => 'APS-CHQ',
+            'dd' => 'APS-DD', 'card' => 'APS-CARD',
+        ];
+        $prefix = $prefixes[$mode] ?? 'APS-MANUAL';
+        // payment_transactions.payment_method enum has no cash/neft/etc.
+        $txnMethod = $mode === 'upi' ? 'upi' : 'bank_transfer';
+
         try {
             $this->db->beginTransaction();
-            $receiptNumber = 'APS-UPI-' . date('Ymd') . '-' . str_pad((string)mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            $receiptNumber = $prefix . '-' . date('Ymd') . '-' . str_pad((string)mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
             $stmt = $this->db->prepare("
                 INSERT INTO booking_payment_receipts
-                    (booking_id, installment_id, receipt_number, amount, payment_mode,
-                     transaction_ref, status, receipt_date, created_at)
-                VALUES (?, ?, ?, ?, 'upi', ?, 'pending', NOW(), NOW())
+                    (tenant_id, booking_id, installment_id, receipt_number, amount, payment_mode,
+                     bank_name, transaction_ref, status, receipt_date, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', NOW(), NOW())
             ");
-            $stmt->execute([(int)$s['booking_id'], (int)$s['id'], $receiptNumber, $amountDue, $utr]);
+            $stmt->execute([
+                (int)($s['tenant_id'] ?? 1), (int)$s['booking_id'], (int)$s['id'],
+                $receiptNumber, $amountDue, $mode, $bankName, $ref,
+            ]);
             $receiptId = (int)$this->db->lastInsertId();
             $stmt = $this->db->prepare("
                 INSERT INTO payment_transactions
-                    (transaction_id, user_id, booking_id, amount, currency, payment_method,
+                    (tenant_id, transaction_id, user_id, booking_id, amount, currency, payment_method,
                      payment_status, gateway_transaction_id, gateway_response, created_at, updated_at)
-                VALUES (?, ?, ?, ?, 'INR', 'upi', 'pending', ?, ?, NOW(), NOW())
+                VALUES (?, ?, ?, ?, ?, 'INR', ?, 'pending', ?, ?, NOW(), NOW())
             ");
             $stmt->execute([
+                (int)($s['tenant_id'] ?? 1),
                 $receiptNumber, $userId, (int)$s['booking_id'], $amountDue,
-                $utr,
+                $txnMethod, $ref,
                 json_encode([
-                    'channel'    => 'upi_utr_mobile',
-                    'utr_number' => $utr,
+                    'channel'    => 'manual_' . $mode . '_mobile',
+                    'payment_mode' => $mode,
+                    'transaction_ref' => $ref,
+                    'bank_name' => $bankName,
                     'emi_schedule_id' => (int)$s['id'],
                 ]),
             ]);
             $stmt = $this->db->prepare("
                 UPDATE booking_payment_schedules
-                SET remarks = CONCAT(COALESCE(remarks, ''), ' [UPI UTR submitted: ', ?, ']'),
+                SET remarks = CONCAT(COALESCE(remarks, ''), ' [', UPPER(?), ' ref submitted: ', ?, ']'),
                     updated_at = NOW()
                 WHERE id = ?
             ");
-            $stmt->execute([$utr, (int)$s['id']]);
+            $stmt->execute([str_replace('_', ' ', $mode), $ref, (int)$s['id']]);
             $this->db->commit();
             return ['receipt_id' => $receiptId];
         } catch (\Throwable $e) {
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
-            error_log('MobileUserApiController::recordUtrPayment failed: ' . $e->getMessage());
+            error_log('MobileUserApiController::recordManualPayment failed: ' . $e->getMessage());
             return null;
         }
     }

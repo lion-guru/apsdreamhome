@@ -333,7 +333,7 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
                 },
                 icon: const Icon(Icons.receipt_long, size: 18, color: Colors.green),
                 label: const Text(
-                  'Already Paid? Submit 12-Digit UTR Reference',
+                  'Already Paid? Submit Transaction Reference',
                   style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
                 ),
                 style: TextButton.styleFrom(
@@ -349,86 +349,117 @@ class _EmiSchedulePageState extends ConsumerState<EmiSchedulePage> {
 
   void _showUtrSubmissionDialog(int emiId, int emiNumber, double amount) {
     final controller = TextEditingController();
+    String mode = 'upi';
+    const modeLabels = {
+      'upi': ('UPI', 'UPI Reference / UTR No.', 'e.g. 432156789012'),
+      'bank_transfer': (
+        'Bank Transfer / NEFT',
+        'Transaction / UTR No.',
+        'Bank se mila reference number'
+      ),
+      'cash': ('Cash (Office)', 'Office Receipt No.', 'Cash jama karne par mili receipt ka number'),
+    };
     showDialog<void>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text('Submit UTR for EMI #$emiNumber'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Amount: ${_formatCurrency(amount)}', style: const TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              decoration: const InputDecoration(
-                labelText: 'UPI UTR / Ref No.',
-                hintText: 'e.g. 432156789012',
-                border: OutlineInputBorder(),
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) => AlertDialog(
+          title: Text('Submit Payment Reference for EMI #$emiNumber'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Amount: ${_formatCurrency(amount)}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              const Text(
+                'Paisa jama karne ke baad yahan uska reference dein. Accounts team bank statement se verify karke EMI clear karegi — tab tak EMI pending rahegi.',
+                style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
-              keyboardType: TextInputType.text,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Cancel'),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: modeLabels.entries.map((e) {
+                  final selected = mode == e.key;
+                  return ChoiceChip(
+                    label: Text(e.value.$1),
+                    selected: selected,
+                    onSelected: (_) => setDialogState(() => mode = e.key),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                decoration: InputDecoration(
+                  labelText: modeLabels[mode]!.$2,
+                  hintText: modeLabels[mode]!.$3,
+                  border: const OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.text,
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () async {
-              final utr = controller.text.trim();
-              if (utr.length < 6) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Please enter a valid UTR number (at least 6 characters)')),
-                );
-                return;
-              }
-              Navigator.pop(dialogCtx);
-              setState(() => _isLoading = true);
-              try {
-                final api = ApiService();
-                final res = await api.post('/customer/pay-emi', data: {
-                  'emi_id': emiId,
-                  'amount': amount,
-                  'utr_number': utr,
-                  'payment_method': 'upi',
-                });
-                if ((res as Map<String, dynamic>?)?['success'] == true) {
-                  _fetchSchedule();
-                  if (mounted) {
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final ref = controller.text.trim();
+                if (ref.length < 6) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Please enter a valid transaction reference (at least 6 characters)')),
+                  );
+                  return;
+                }
+                Navigator.pop(dialogCtx);
+                setState(() => _isLoading = true);
+                try {
+                  final api = ApiService();
+                  final res = await api.post('/customer/pay-emi', data: {
+                    'emi_id': emiId,
+                    'amount': amount,
+                    'utr_number': ref,
+                    'transaction_ref': ref,
+                    'payment_mode': mode,
+                    'payment_method': mode,
+                  });
+                  if ((res as Map<String, dynamic>?)?['success'] == true) {
+                    _fetchSchedule();
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Payment reference submitted! Our accounts team will verify shortly.'),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    }
+                  } else if (mounted) {
+                    setState(() => _isLoading = false);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('UTR submitted successfully! Our accounts team will verify shortly.'),
-                        backgroundColor: Colors.green,
+                      SnackBar(
+                        content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? 'Submission was rejected by the server').toString()),
+                        backgroundColor: Colors.red,
                       ),
                     );
                   }
-                } else if (mounted) {
-                  setState(() => _isLoading = false);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? 'UTR submission was rejected by the server').toString()),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
+                } catch (e) {
+                  AppLogger.error('Error submitting payment reference', e);
+                  if (mounted) {
+                    setState(() => _isLoading = false);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Could not submit reference. Please try again.'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
                 }
-              } catch (e) {
-                AppLogger.error('Error submitting UTR', e);
-                if (mounted) {
-                  setState(() => _isLoading = false);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Could not submit UTR. Please try again.'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              }
-            },
-            child: const Text('Submit UTR'),
-          ),
-        ],
+              },
+              child: const Text('Submit Reference'),
+            ),
+          ],
+        ),
       ),
     );
   }
