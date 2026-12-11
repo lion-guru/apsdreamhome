@@ -69,40 +69,46 @@ class ListingPaymentController extends BaseApiController {
             return;
         }
 
-        $orderId = 'LSM-' . date('YmdHis') . '-' . substr(uniqid(), -6);
+        // Paid boost needs a REAL gateway order first. Previously this
+        // minted a local "LSM-..." id, inserted pending rows, and handed
+        // the app a key from a legacy settings field — the Razorpay
+        // sheet could never accept that order, and verifyPayment then
+        // activated boosts without checking any signature. Fail honestly
+        // (and write nothing) until Razorpay is actually configured.
+        $gateway = new \App\Services\Gateway\RazorpayService();
+        if (!$gateway->isConfigured()) {
+            http_response_code(503);
+            echo json_encode(['success' => false, 'message' => 'Payment gateway abhi configured nahi hai. Kuch der baad try karein ya team se sampark karein: +91 92771 21112.']);
+            return;
+        }
 
-        $this->db->query(
-            "INSERT INTO payment_orders (order_id, gateway, user_id, customer_name, customer_email, customer_phone, amount, currency, status, description, tenant_id) VALUES (?, 'razorpay', ?, ?, ?, ?, ?, 'INR', 'created', ?, ?)",
+        $order = $gateway->createOrder(
+            (float)$package['price'],
+            'INR',
+            'BOOST_' . $propertyId,
             [
-                $orderId,
-                $userId,
-                $property['name'] ?? 'Property',
-                '',
-                '',
-                $package['price'],
-                'Listing Upgrade: ' . $package['name'] . ' (Property #' . $propertyId . ')',
-                $tid
+                'user_id' => $userId,
+                'property_id' => $propertyId,
+                'package_id' => $packageId,
+                'package_name' => $package['name'] ?? '',
+                'description' => 'Listing Upgrade: ' . $package['name'] . ' (Property #' . $propertyId . ')',
             ]
         );
 
-        $paymentOrder = $this->db->query(
-            "SELECT id FROM payment_orders WHERE order_id = ? AND tenant_id = ?",
-            [$orderId, $tid]
-        )->fetch();
+        if (empty($order['success']) || !isset($order['data']['id'])) {
+            http_response_code(502);
+            echo json_encode(['success' => false, 'message' => 'Payment order create nahi hua. Dobara try karein.']);
+            return;
+        }
 
-        $boostOrderId = $paymentOrder['id'] ?? 0;
+        $orderId = (string)$order['data']['id'];
 
         $this->db->query(
-            "INSERT INTO property_boost_orders (user_id, property_id, package_id, amount, status, payment_method, tenant_id) VALUES (?, ?, ?, ?, 'pending', 'razorpay', ?)",
-            [$userId, $propertyId, $packageId, $package['price'], $tid]
+            "INSERT INTO property_boost_orders (user_id, property_id, package_id, amount, status, payment_method, payment_ref, tenant_id) VALUES (?, ?, ?, ?, 'pending', 'razorpay', ?, ?)",
+            [$userId, $propertyId, $packageId, $package['price'], $orderId, $tid]
         );
 
         $boostId = $this->db->query("SELECT LAST_INSERT_ID() as id")->fetch()['id'];
-
-        $this->db->query(
-            "UPDATE property_boost_orders SET payment_ref = ? WHERE id = ? AND tenant_id = ?",
-            [$orderId, $boostId, $tid]
-        );
 
         echo json_encode([
             'success' => true,
@@ -113,11 +119,11 @@ class ListingPaymentController extends BaseApiController {
             'package_name' => $package['name'],
             'package_id' => (int)$package['id'],
             'property_id' => $propertyId,
-            'razorpay_key_id' => $this->getRazorpayKeyId(),
+            'razorpay_key_id' => $gateway->getKeyId(),
             'prefill' => [
                 'name' => $property['name'] ?? '',
-                'email' => '',
-                'contact' => ''
+                'email' => $property['email'] ?? '',
+                'contact' => $property['phone'] ?? ''
             ]
         ]);
     }
@@ -137,9 +143,19 @@ class ListingPaymentController extends BaseApiController {
         $razorpayPaymentId = $input['razorpay_payment_id'] ?? '';
         $razorpaySignature = $input['razorpay_signature'] ?? '';
 
-        if (empty($orderId)) {
+        if (empty($orderId) || $razorpayPaymentId === '' || $razorpaySignature === '') {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Order ID is required']);
+            echo json_encode(['success' => false, 'message' => 'Order ID, payment ID and signature are required']);
+            return;
+        }
+
+        // Signature is verified BEFORE anything is marked paid: without
+        // this any client could activate a paid boost for free by
+        // posting invented payment ids.
+        $gateway = new \App\Services\Gateway\RazorpayService();
+        if (!$gateway->verifyPaymentSignature($orderId, $razorpayPaymentId, $razorpaySignature)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Invalid payment signature']);
             return;
         }
 
@@ -263,15 +279,6 @@ class ListingPaymentController extends BaseApiController {
             'message' => 'Listing upgraded to ' . $package['name'] . ' (free)',
             'payment_required' => false
         ]);
-    }
-
-    private function getRazorpayKeyId() {
-        $tid = (int)$this->tenantId();
-        $setting = $this->db->query(
-            "SELECT setting_value FROM listing_settings WHERE setting_key = 'razorpay_key_id' AND tenant_id = ?",
-            [$tid]
-        )->fetch();
-        return $setting['setting_value'] ?? '';
     }
 
     private function activateListing($propertyId, $package, $userId, $tid, $paymentMethod) {
