@@ -123,7 +123,7 @@ $templates = $templates ?? [];
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0" id="offboardingTable">
+                <table class="table table-hover mb-0 aps-mcards" id="offboardingTable">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Employee</th>
@@ -144,23 +144,23 @@ $templates = $templates ?? [];
                             $progress = $emp['total_items'] > 0 ? round(($emp['completed_items'] / $emp['total_items']) * 100) : 0;
                         ?>
                         <tr>
-                            <td>
+                            <td data-label="Employee">
                                 <div class="fw-semibold"><?= htmlspecialchars($emp['name']) ?></div>
                                 <small class="text-muted"><?= htmlspecialchars($emp['employee_code']) ?></small>
                             </td>
-                            <td><?= htmlspecialchars($emp['department'] ?? 'N/A') ?></td>
-                            <td>
+                            <td data-label="Department"><?= htmlspecialchars($emp['department'] ?? 'N/A') ?></td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $statusClass ?>">
                                     <?= ucfirst(str_replace('_', ' ', $emp['offboarding_status'])) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Progress">
                                 <div class="progress" style="height: 8px;">
                                     <div class="progress-bar bg-<?= $progress === 100 ? 'success' : 'primary' ?>" style="width: <?= $progress ?>%"></div>
                                 </div>
                                 <small class="text-muted"><?= $progress ?>% (<?= $emp['completed_items'] ?>/<?= $emp['total_items'] ?>)</small>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/offboarding/<?= $emp['id'] ?>" class="btn btn-outline-primary btn-sm">
                                         <i class="fas fa-eye"></i>

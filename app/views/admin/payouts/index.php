@@ -76,7 +76,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             <div class="card-body aps-cp-card-body">
                 <?php if (!empty($payouts)): ?>
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col">Payout ID</th>
@@ -90,16 +90,16 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <tbody>
                                 <?php foreach ($payouts as $payout): ?>
                                     <tr>
-                                        <td><?php echo htmlspecialchars($payout['payout_id'] ?? '-'); ?></td>
-                                        <td><?php echo htmlspecialchars($payout['user_name'] ?? '-'); ?></td>
-                                        <td>₹<?php echo number_format(floatval($payout['amount'] ?? 0) ?? 0); ?></td>
-                                        <td>
+                                        <td data-label="Payout ID"><?php echo htmlspecialchars($payout['payout_id'] ?? '-'); ?></td>
+                                        <td data-label="User"><?php echo htmlspecialchars($payout['user_name'] ?? '-'); ?></td>
+                                        <td data-label="Amount">₹<?php echo number_format(floatval($payout['amount'] ?? 0) ?? 0); ?></td>
+                                        <td data-label="Status">
                                             <span class="badge bg-<?php echo ($payout['status'] ?? '') === 'completed' ? 'success' : (($payout['status'] ?? '') === 'pending' ? 'warning' : 'secondary'); ?>">
                                                 <?php echo ucfirst($payout['status'] ?? 'unknown'); ?>
                                             </span>
                                         </td>
-                                        <td><?php echo isset($payout['created_at']) ? date('M d, Y', strtotime($payout['created_at'])) : '-'; ?></td>
-                                        <td>
+                                        <td data-label="Request Date"><?php echo isset($payout['created_at']) ? date('M d, Y', strtotime($payout['created_at'])) : '-'; ?></td>
+                                        <td data-label="Actions">
                                             <a href="<?php echo e($base); ?>/admin/payouts/show/<?php echo (int)($payout['id'] ?? 0); ?>" class="btn btn-sm btn-primary">View</a>
                                         </td>
                                     </tr>

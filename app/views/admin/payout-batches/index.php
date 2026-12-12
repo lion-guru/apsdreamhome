@@ -1,3 +1,10 @@
+<style>
+/* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+@media (max-width: 768px) {
+    .table-dark.aps-mcards tbody tr { background: #212529; border-color: #495057; color: #fff; }
+    .table-dark.aps-mcards tbody td[data-label]::before { color: #adb5bd; }
+}
+</style>
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col-8">
@@ -52,7 +59,7 @@
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-dark table-hover mb-0">
+                    <table class="table table-dark table-hover mb-0 aps-mcards">
                         <thead>
                             <tr >
                                 <th scope="col" >#</th>
@@ -71,18 +78,18 @@
                             <?php foreach ($items as $item): ?>
                                 <tr >
                                     <td><?= $item['id'] ?></td>
-                                    <td><strong ><?= htmlspecialchars($item['batch_name'] ?? '') ?></strong></td>
-                                    <td><span class="badge bg-info"><?= ucfirst($item['batch_type']) ?></span></td>
-                                    <td>
+                                    <td data-label="Name"><strong ><?= htmlspecialchars($item['batch_name'] ?? '') ?></strong></td>
+                                    <td data-label="Type"><span class="badge bg-info"><?= ucfirst($item['batch_type']) ?></span></td>
+                                    <td data-label="Period">
                                         <?php if ($item['period_from'] && $item['period_to']): ?>
                                             <small><?= date('d M', strtotime($item['period_from'])) ?> - <?= date('d M Y', strtotime($item['period_to'])) ?></small>
                                         <?php else: ?>
                                             <small >No period</small>
                                         <?php endif; ?>
                                     </td>
-                                    <td><strong><?= number_format($item['total_entries']) ?></strong></td>
-                                    <td >₹<?= number_format((float)$item['total_amount']) ?></td>
-                                    <td>
+                                    <td data-label="Entries"><strong><?= number_format($item['total_entries']) ?></strong></td>
+                                    <td data-label="Total (₹)" >₹<?= number_format((float)$item['total_amount']) ?></td>
+                                    <td data-label="Status">
                                         <?php
                                         $sc = $statusConfig[$item['status']] ?? ['color' => '#6c757d'];
                                         ?>
@@ -90,9 +97,9 @@
                                             <?= str_replace('_', ' ', ucfirst($item['status'])) ?>
                                         </span>
                                     </td>
-                                    <td><small><?= htmlspecialchars($item['created_by_name'] ?? 'Admin') ?></small></td>
-                                    <td><small><?= date('d M H:i', strtotime($item['created_at'])) ?></small></td>
-                                    <td>
+                                    <td data-label="Created By"><small><?= htmlspecialchars($item['created_by_name'] ?? 'Admin') ?></small></td>
+                                    <td data-label="Date"><small><?= date('d M H:i', strtotime($item['created_at'])) ?></small></td>
+                                    <td data-label="Action">
                                         <a href="<?= BASE_URL ?>/admin/payout-batches/<?= $item['id'] ?>" class="btn btn-sm btn-outline-info">
                                             <i class="fas fa-eye"></i>
                                         </a>
