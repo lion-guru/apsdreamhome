@@ -155,7 +155,7 @@ $csrf = $this->getCsrfToken();
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Assessment Year</th>
@@ -176,10 +176,10 @@ $csrf = $this->getCsrfToken();
                         <?php else: ?>
                             <?php foreach ($masters as $m): ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($m['assessment_year']) ?></td>
-                                    <td><span class="badge bg-secondary"><?= ucwords(str_replace('_', ' ', $m['tax_type'])) ?></span></td>
-                                    <td><?= htmlspecialchars($m['tax_authority']) ?><?= $m['ward_zone'] ? ' - ' . htmlspecialchars($m['ward_zone']) : '' ?></td>
-                                    <td>
+                                    <td data-label="Assessment Year"><?= htmlspecialchars($m['assessment_year']) ?></td>
+                                    <td data-label="Tax Type"><span class="badge bg-secondary"><?= ucwords(str_replace('_', ' ', $m['tax_type'])) ?></span></td>
+                                    <td data-label="Authority"><?= htmlspecialchars($m['tax_authority']) ?><?= $m['ward_zone'] ? ' - ' . htmlspecialchars($m['ward_zone']) : '' ?></td>
+                                    <td data-label="Colony / Plot">
                                         <?php if ($m['colony_name']): ?>
                                             <strong><?= htmlspecialchars($m['colony_name']) ?></strong>
                                             <?php if ($m['plot_number']): ?>
@@ -189,10 +189,10 @@ $csrf = $this->getCsrfToken();
                                             <span class="text-muted">-</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?= ucfirst($m['property_category']) ?></td>
-                                    <td class="fw-bold text-primary">₹<?= number_format($m['net_tax_amount'], 2) ?></td>
-                                    <td><?= $m['due_date'] ? date('d M Y', strtotime($m['due_date'])) : '-' ?></td>
-                                    <td>
+                                    <td data-label="Category"><?= ucfirst($m['property_category']) ?></td>
+                                    <td class="fw-bold text-primary" data-label="Net Tax">₹<?= number_format($m['net_tax_amount'], 2) ?></td>
+                                    <td data-label="Due Date"><?= $m['due_date'] ? date('d M Y', strtotime($m['due_date'])) : '-' ?></td>
+                                    <td data-label="Status">
                                         <span class="badge-status
                                             <?php
                                             switch ($m['status']) {
@@ -206,8 +206,8 @@ $csrf = $this->getCsrfToken();
                                             <?= ucfirst(str_replace('_', ' ', $m['status'])) ?>
                                         </span>
                                     </td>
-                                    <td><?= $m['demand_notice_number'] ? htmlspecialchars($m['demand_notice_number']) : '<span class="text-muted">-</span>' ?></td>
-                                    <td class="text-end">
+                                    <td data-label="Notice #"><?= $m['demand_notice_number'] ? htmlspecialchars($m['demand_notice_number']) : '<span class="text-muted">-</span>' ?></td>
+                                    <td class="text-end" data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= $base ?>/admin/property-tax/payments/<?= $m['id'] ?>" class="btn btn-outline-primary" title="Payments"><i class="fas fa-money-bill-wave"></i></a>
                                             <?php if ($m['status'] !== 'demand_generated' && $m['status'] !== 'closed'): ?>

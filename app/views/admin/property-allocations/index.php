@@ -74,7 +74,7 @@
         </div>
         <div class="card-body aps-cp-card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover">
+                <table class="table table-bordered table-hover aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Allocation #</th>
@@ -91,18 +91,18 @@
                         <?php if (!empty($allocations)): ?>
                             <?php foreach ($allocations as $allocation): ?>
                                 <tr>
-                                    <td><strong><?= htmlspecialchars($allocation['allocation_number'] ?? '') ?></strong></td>
-                                    <td>
+                                    <td data-label="Allocation #"><strong><?= htmlspecialchars($allocation['allocation_number'] ?? '') ?></strong></td>
+                                    <td data-label="Customer">
                                         <div><?= htmlspecialchars($allocation['customer_name'] ?? 'N/A') ?></div>
                                         <small class="text-muted"><?= htmlspecialchars($allocation['customer_email'] ?? '') ?></small>
                                     </td>
-                                    <td>
+                                    <td data-label="Property">
                                         <div><?= htmlspecialchars($allocation['property_title'] ?? 'N/A') ?></div>
                                         <small class="text-muted"><?= htmlspecialchars($allocation['property_location'] ?? '') ?></small>
                                     </td>
-                                    <td><strong>₹<?= number_format($allocation['booking_amount'] ?? 0) ?></strong></td>
-                                    <td><strong>₹<?= number_format($allocation['total_price'] ?? 0) ?></strong></td>
-                                    <td>
+                                    <td data-label="Booking Amount"><strong>₹<?= number_format($allocation['booking_amount'] ?? 0) ?></strong></td>
+                                    <td data-label="Total Price"><strong>₹<?= number_format($allocation['total_price'] ?? 0) ?></strong></td>
+                                    <td data-label="Status">
                                         <?php 
                                         $statusClass = [
                                             'confirmed' => 'success',
@@ -114,8 +114,8 @@
                                         ?>
                                         <span class="badge bg-<?= $class ?>"><?= htmlspecialchars($allocation['status_label'] ?? $allocation['status']) ?></span>
                                     </td>
-                                    <td><?= date('d M Y', strtotime($allocation['created_at'] ?? 'now')) ?></td>
-                                    <td>
+                                    <td data-label="Created"><?= date('d M Y', strtotime($allocation['created_at'] ?? 'now')) ?></td>
+                                    <td data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= BASE_URL ?>/admin/property-allocations/<?= $allocation['id'] ?>" class="btn btn-outline-primary" title="View">
                                                 <i class="fas fa-eye"></i>

@@ -86,7 +86,7 @@ $today = date('Y-m-d');
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Campaign &amp; Festival</th>
@@ -112,7 +112,7 @@ $today = date('Y-m-d');
                             $pct = (float)($o['discount_percentage'] ?? 0);
                         ?>
                         <tr>
-                            <td>
+                            <td data-label="Campaign &amp; Festival">
                                 <div class="d-flex align-items-center">
                                     <div class="me-2 p-2 bg-light rounded text-primary">
                                         <i class="fas fa-bullhorn"></i>
@@ -128,7 +128,7 @@ $today = date('Y-m-d');
                                     </div>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="Discount / Value">
                                 <?php if ($discountType === 'percentage'): ?>
                                     <span class="badge bg-success-subtle text-success border border-success fs-6"><?= $pct ?>% Concession</span>
                                 <?php elseif ($discountType === 'flat_amount'): ?>
@@ -144,26 +144,26 @@ $today = date('Y-m-d');
                                     <div class="text-muted small mt-1">Min. Booking: &#8377;<?= number_format((float)$o['min_booking_amount']) ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Promo Code">
                                 <?php if (!empty($o['promo_code'])): ?>
                                     <code class="px-2 py-1 bg-light border rounded text-danger fw-bold fs-6"><?= htmlspecialchars($o['promo_code']) ?></code>
                                 <?php else: ?>
                                     <span class="text-muted small">Auto-applied</span>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Colony Scope">
                                 <?php if (!empty($o['colony_name'])): ?>
                                     <span class="badge bg-light text-dark border"><i class="fas fa-map-marker-alt text-danger me-1"></i><?= htmlspecialchars($o['colony_name']) ?></span>
                                 <?php else: ?>
                                     <span class="badge bg-light text-primary border"><i class="fas fa-globe me-1"></i>All Townships</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-center small">
+                            <td class="text-center small" data-label="Validity Window">
                                 <div><i class="far fa-calendar-alt text-muted me-1"></i><?= !empty($o['valid_from']) ? date('d M Y', strtotime($o['valid_from'])) : 'Immediate' ?></div>
                                 <div class="text-muted">&darr; to</div>
                                 <div class="<?= $isExpired ? 'text-danger fw-bold' : 'text-dark' ?>"><?= !empty($o['valid_until']) ? date('d M Y', strtotime($o['valid_until'])) : 'Open' ?></div>
                             </td>
-                            <td class="text-center">
+                            <td class="text-center" data-label="Redemptions">
                                 <strong><?= (int)($o['times_redeemed'] ?? 0) ?></strong>
                                 <?php if (!empty($o['max_redemptions']) && (int)$o['max_redemptions'] > 0): ?>
                                     <span class="text-muted small">/ <?= (int)$o['max_redemptions'] ?></span>
@@ -171,7 +171,7 @@ $today = date('Y-m-d');
                                     <div class="text-muted small">No cap set</div>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <?php if ($isExpired): ?>
                                     <span class="badge bg-danger">Expired</span>
                                 <?php elseif (($o['status'] ?? '') === 'active'): ?>
@@ -180,7 +180,7 @@ $today = date('Y-m-d');
                                     <span class="badge bg-secondary"><?= htmlspecialchars($o['status'] ?? 'inactive') ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end" data-label="Actions">
                                 <form method="POST" action="<?= BASE_URL ?>/admin/promotional-offers/status" class="d-inline">
                                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                     <input type="hidden" name="id" value="<?= (int)$o['id'] ?>">
