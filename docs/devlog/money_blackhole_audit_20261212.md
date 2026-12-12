@@ -56,3 +56,25 @@ was possible before either (success only echoed after row creation).
 4. **Har naye money flow ka checklist:** DB row sirf gateway success ke
    baad; failure par rollback; user ko hamesha asal wajah dikhe (aaj wala
    1136-message fix isi ka hissa hai); pending ageing report me dikhe.
+
+## Ops ageing addendum (2026-12-13, read-only probes)
+
+- **`site_visits` scheduled = 31, ALL past-date** (visit_date range
+  2026-01-11 → 2026-10-16; all 31 are >30 days past; oldest record created
+  2026-05-29). Only 4 visits ever reached `completed`. There is no expiry
+  lifecycle: a scheduled visit whose date passes stays `scheduled`
+  forever (status is free-form varchar, no auto-transition). Dev dataset
+  today, but SmartAI auto-bookings (`pending_confirmation`) and mobile
+  bookings feed the same table in production — stale visits would mean
+  customers waiting with no follow-up and ops lists full of dead rows.
+  **Suggestion (owner rule needed):** scheduled visit_date + grace (e.g.
+  +2 days) ke baad auto-status `expired`/`no_show` (owner picks label),
+  plus Morning Brief me "past-date scheduled visits" count.
+- `agreements`: **0 rows** — nothing stuck pending signatures.
+- `emi_schedule` (legacy): paid 4 / pending 2 (Dec 2026, fresh) — clean.
+- `leads`: 13 `new` (oldest 2026-11-28, ~2 weeks), 1 converted — nothing
+  long-stuck in this dataset.
+- `recordManualPayment` honest-error fix (distinct `record_failed`
+  marker → 500 instead of misleading 404) verified **landed in HEAD**
+  (MobileUserApiController.php:894) via parallel lane's batch commit —
+  attribution: fix authored here, committed with their file batch.
