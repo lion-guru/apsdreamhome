@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/colony_model.dart';
 import '../../widgets/app_widgets.dart';
+import '../ai/ai_chatbot_page.dart';
 
 class ColonyDetailPage extends ConsumerWidget {
   final String colonyId;
@@ -53,6 +54,22 @@ class ColonyDetailPage extends ConsumerWidget {
                 floating: false,
                 pinned: true,
                 actions: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AIChatbotPage(
+                            contextType: 'colony',
+                            contextId: int.tryParse(colonyId),
+                            contextLabel: colony.name,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.auto_awesome, color: Colors.white),
+                    tooltip: 'Ask AI about this colony',
+                  ),
                   IconButton(
                     onPressed: () => _shareColony(colony),
                     icon: const Icon(Icons.share, color: Colors.white),

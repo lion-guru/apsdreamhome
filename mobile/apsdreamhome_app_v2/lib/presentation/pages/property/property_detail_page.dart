@@ -11,6 +11,7 @@ import '../../widgets/glass_card.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../data/services/property_listing_service.dart';
 import '../../../data/services/referral_service.dart';
+import '../ai/ai_chatbot_page.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 
@@ -230,6 +231,24 @@ class _PropertyDetailPageState extends ConsumerState<PropertyDetailPage> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           actions: [
+            IconButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AIChatbotPage(
+                      contextType: 'property',
+                      contextId: int.tryParse(widget.propertyId),
+                      contextLabel: _displayTitle.isNotEmpty
+                          ? _displayTitle
+                          : 'Property #${widget.propertyId}',
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.auto_awesome, color: Colors.white),
+              tooltip: 'Ask AI about this property',
+            ),
             if (_referralCode.isNotEmpty)
               IconButton(
                 onPressed: _shareViaWhatsApp,

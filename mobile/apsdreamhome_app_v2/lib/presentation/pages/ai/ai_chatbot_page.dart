@@ -9,7 +9,11 @@ import '../../../core/utils/logger.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
 class AIChatbotPage extends ConsumerStatefulWidget {
-  const AIChatbotPage({super.key});
+  final String? contextType;
+  final int? contextId;
+  final String? contextLabel;
+
+  const AIChatbotPage({super.key, this.contextType, this.contextId, this.contextLabel});
 
   @override
   ConsumerState<AIChatbotPage> createState() => _AIChatbotPageState();
@@ -29,17 +33,56 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
   bool _isListening = false;
   bool _voiceEnabled = true;
 
+  // Optional catalogue context (set when opened from a plot/colony/
+  // property page via "Ask AI"): backend resolves facts server-side.
+  String? _ctxType;
+  int? _ctxId;
+  String? _ctxLabel;
+
+  List<String> get _quickQuestions {
+    switch (_ctxType) {
+      case 'plot':
+        return const [
+          'Iski keemat kya hai?',
+          'Yeh plot available hai?',
+          'Is plot ki EMI kitni banegi?',
+          'Iska RERA status kya hai?',
+        ];
+      case 'colony':
+        return const [
+          'Yahan plot rate kya hai?',
+          'Kitne plots available hain?',
+          'Iska RERA status kya hai?',
+        ];
+      case 'property':
+        return const [
+          'Iski keemat kya hai?',
+          'Yeh available hai?',
+          'Location kahan hai?',
+        ];
+      default:
+        return const [];
+    }
+  }
+
   static const Color primaryColor = Color(0xFF0B194C);
 
   @override
   void initState() {
     super.initState();
+    _ctxType = widget.contextType;
+    _ctxId = widget.contextId;
+    _ctxLabel = widget.contextLabel;
     final firstName = (ref.read(authProvider)?.name ?? '').trim().split(' ').first;
+    final hello = firstName.isNotEmpty ? 'Hello $firstName!' : 'Hello!';
+    final content = _ctxLabel != null
+        ? '$hello You are asking about $_ctxLabel. Poochiye iski keemat, size, status ya RERA status — main live details se jawab dunga. Kuch aur bhi pooch sakte hain.'
+        : (firstName.isNotEmpty
+            ? '$hello I\'m your APS Dream Home assistant — ask me about our colonies and plots, or your own bookings, EMI, site visits and agreements.'
+            : 'Hello! I\'m your APS Dream Home assistant — ask me about our colonies and plots, or (after login) your own bookings, EMI, site visits and agreements.');
     _messages.add(_ChatMessage(
       role: 'assistant',
-      content: firstName.isNotEmpty
-          ? 'Hello $firstName! I\'m your APS Dream Home assistant — ask me about our colonies and plots, or your own bookings, EMI, site visits and agreements.'
-          : 'Hello! I\'m your APS Dream Home assistant — ask me about our colonies and plots, or (after login) your own bookings, EMI, site visits and agreements.',
+      content: content,
       timestamp: DateTime.now(),
     ));
   }
@@ -87,6 +130,11 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
         'use_rag': true,
         'temperature': 0.7,
         'max_tokens': 1000,
+        if (_ctxType != null && _ctxId != null)
+          'context': {
+            'property_context_type': _ctxType,
+            'property_context_id': _ctxId,
+          },
       };
       final response = await apiService.post('/ai-agent/chat', data: requestData);
 
@@ -320,6 +368,57 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
               ],
             ),
           ),
+
+          // Catalogue context chip + quick questions (when opened via "Ask AI")
+          if (_ctxType != null && _ctxLabel != null) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 10, 8, 4),
+              color: Colors.white,
+              child: Row(
+                children: [
+                  const Icon(Icons.push_pin_outlined, size: 16, color: Color(0xFF0B194C)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Asking about: $_ctxLabel',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0B194C)),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 18),
+                    tooltip: 'Clear context',
+                    onPressed: () => setState(() {
+                      _ctxType = null;
+                      _ctxId = null;
+                      _ctxLabel = null;
+                    }),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              color: Colors.white,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _quickQuestions
+                    .map((q) => ActionChip(
+                          label: Text(q, style: const TextStyle(fontSize: 12)),
+                          onPressed: _isLoading
+                              ? null
+                              : () {
+                                  _messageController.text = q;
+                                  _sendMessage();
+                                },
+                        ))
+                    .toList(),
+              ),
+            ),
+          ],
 
           // Messages
           Expanded(

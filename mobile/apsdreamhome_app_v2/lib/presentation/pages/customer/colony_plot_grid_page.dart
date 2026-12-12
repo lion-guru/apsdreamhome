@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/plot_model.dart';
+import '../ai/ai_chatbot_page.dart';
 
 class ColonyPlotGridPage extends ConsumerStatefulWidget {
   final int colonyId;
@@ -639,6 +640,27 @@ class PlotDetailBottomSheet extends StatelessWidget {
                     label: const Text('View Full Specifications & EMI Plan'),
                   ),
                 ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      final nav = Navigator.of(context);
+                      nav.pop();
+                      nav.push(
+                        MaterialPageRoute(
+                          builder: (_) => AIChatbotPage(
+                            contextType: 'plot',
+                            contextId: int.tryParse(plot.id),
+                            contextLabel: 'Plot ${plot.plotNumber}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.auto_awesome, size: 16),
+                    label: const Text('Ask AI about this plot'),
+                  ),
+                ),
               ] else ...[
                 SizedBox(
                   width: double.infinity,
@@ -679,6 +701,27 @@ class PlotDetailBottomSheet extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      final nav = Navigator.of(context);
+                      nav.pop();
+                      nav.push(
+                        MaterialPageRoute(
+                          builder: (_) => AIChatbotPage(
+                            contextType: 'plot',
+                            contextId: int.tryParse(plot.id),
+                            contextLabel: 'Plot ${plot.plotNumber}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.auto_awesome, size: 16),
+                    label: const Text('Ask AI about this plot'),
                   ),
                 ),
               ],

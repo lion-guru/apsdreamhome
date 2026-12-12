@@ -106,6 +106,9 @@ class AIAgentApiController extends BaseController
             // SelfLearning fallback reads user_id/session_id from $context,
             // so never let the client spoof another user's profile/session.
             $context['user_id'] = $userId;
+            // Summary contexts are server-owned facts: never let a client
+            // inject a fake customer/property summary into the prompt.
+            unset($context['customer_summary'], $context['property_summary']);
             $context['session_id'] = session_id() ?: ('mobile_' . ($userId ?? 'guest'));
 
             $customerCtx = null;
@@ -125,6 +128,26 @@ class AIAgentApiController extends BaseController
                 }
             }
 
+            // Optional catalogue context (user tapped "Ask AI" on a plot /
+            // colony / property page): the client sends only type+id, every
+            // fact is re-read server-side, tenant-scoped — a client can pick
+            // WHICH catalogue row to ask about, never inject facts.
+            $propertyCtx = null;
+            try {
+                $pType = (string)($context['property_context_type'] ?? '');
+                $pId = (int)($context['property_context_id'] ?? 0);
+                if ($pId > 0 && in_array($pType, ['plot', 'colony', 'property'], true)) {
+                    $tid = !empty($chatUser['tenant_id']) ? (int) $chatUser['tenant_id'] : 1;
+                    $propertyCtx = $this->buildPropertyChatContext($pType, $pId, $tid);
+                    if ($propertyCtx !== null) {
+                        $context['property_summary'] = $propertyCtx['summary'];
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('AI chat property context failed: ' . $e->getMessage());
+                $propertyCtx = null;
+            }
+
             // Deterministic live facts first: partner-economics guard for
             // non-partners, the signed-in customer's OWN numbers (EMI /
             // visits / agreements — computed from their rows, never
@@ -138,6 +161,9 @@ class AIAgentApiController extends BaseController
                 } elseif ($customerCtx !== null
                     && ($personal = $this->customerDeterministicAnswer(mb_strtolower($message), $customerCtx)) !== null) {
                     $detText = $personal;
+                } elseif ($propertyCtx !== null
+                    && ($prop = $this->propertyDeterministicAnswer(mb_strtolower($message), $propertyCtx)) !== null) {
+                    $detText = $prop;
                 } else {
                     $liveFacts = new \App\Services\AI\LivePlotFacts($this->db);
                     $detText = $liveFacts->reraAnswer($message);
@@ -374,6 +400,186 @@ class AIAgentApiController extends BaseController
         $ctx['summary'] = implode('. ', $lines) . '.';
 
         return $ctx;
+    }
+
+    /**
+     * Catalogue facts for the row the user is looking at (plot / colony /
+     * company property), re-read server-side and tenant-scoped. Returns
+     * null when the id/type does not resolve to a visible row — chat then
+     * behaves exactly as without context.
+     */
+    private function buildPropertyChatContext(string $type, int $id, int $tenantId): ?array
+    {
+        $tid = $tenantId > 0 ? $tenantId : 1;
+        $money = static fn($v) => 'Rs' . number_format((float) $v, 0);
+
+        if ($type === 'plot') {
+            $stmt = $this->db->prepare(
+                "SELECT p.plot_number, p.area_sqft, p.price_per_sqft, p.total_price, p.status, p.facing,
+                        c.name AS colony_name, c.location AS colony_location, c.rera_number
+                 FROM plots p JOIN colonies c ON c.id = p.colony_id
+                 WHERE p.id = ? AND p.tenant_id = ?"
+            );
+            $stmt->execute([$id, $tid]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!is_array($row)) {
+                return null;
+            }
+            $rera = $this->validReraNumber($row['rera_number'] ?? null);
+            $summary = sprintf(
+                "User is asking about Plot %s in %s (%s): %s sq.ft, %s/sqft, total %s, status %s, facing %s. RERA: %s",
+                (string) $row['plot_number'],
+                (string) $row['colony_name'],
+                (string) ($row['colony_location'] ?? ''),
+                number_format((float) $row['area_sqft'], 0),
+                $money($row['price_per_sqft']),
+                $money($row['total_price']),
+                (string) $row['status'],
+                (string) ($row['facing'] ?? 'n/a'),
+                $rera ?? 'not registered'
+            );
+            return ['type' => 'plot', 'summary' => $summary, 'row' => $row, 'rera' => $rera];
+        }
+
+        if ($type === 'colony') {
+            $stmt = $this->db->prepare(
+                "SELECT c.name, c.location, c.rera_number,
+                        (SELECT COUNT(*) FROM plots p WHERE p.colony_id = c.id AND p.tenant_id = c.tenant_id AND p.status = 'available') AS available_count,
+                        (SELECT MIN(p.price_per_sqft) FROM plots p WHERE p.colony_id = c.id AND p.tenant_id = c.tenant_id AND p.status = 'available') AS min_rate,
+                        (SELECT MAX(p.price_per_sqft) FROM plots p WHERE p.colony_id = c.id AND p.tenant_id = c.tenant_id AND p.status = 'available') AS max_rate
+                 FROM colonies c
+                 WHERE c.id = ? AND c.tenant_id = ? AND c.status <> 'inactive'"
+            );
+            $stmt->execute([$id, $tid]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!is_array($row)) {
+                return null;
+            }
+            $rera = $this->validReraNumber($row['rera_number'] ?? null);
+            $summary = sprintf(
+                "User is asking about colony %s (%s): %s plots available, live rate %s to %s per sqft. RERA: %s",
+                (string) $row['name'],
+                (string) ($row['location'] ?? ''),
+                (string) (int) ($row['available_count'] ?? 0),
+                $row['min_rate'] !== null ? $money($row['min_rate']) : 'n/a',
+                $row['max_rate'] !== null ? $money($row['max_rate']) : 'n/a',
+                $rera ?? 'not registered'
+            );
+            return ['type' => 'colony', 'summary' => $summary, 'row' => $row, 'rera' => $rera];
+        }
+
+        $stmt = $this->db->prepare(
+            "SELECT title, price, location, city, status FROM properties
+             WHERE id = ? AND tenant_id = ? AND status = 'active'"
+        );
+        $stmt->execute([$id, $tid]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!is_array($row)) {
+            return null;
+        }
+        $summary = sprintf(
+            "User is asking about property %s: %s, located at %s %s, status %s",
+            (string) $row['title'],
+            $money($row['price']),
+            (string) ($row['location'] ?? ''),
+            (string) ($row['city'] ?? ''),
+            (string) $row['status']
+        );
+        return ['type' => 'property', 'summary' => $summary, 'row' => $row, 'rera' => null];
+    }
+
+    private function validReraNumber($value): ?string
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+        $v = trim($value);
+        if ($v === '' || stripos($v, 'PENDING') === 0 || strcasecmp($v, 'NULL') === 0) {
+            return null;
+        }
+        return $v;
+    }
+
+    /**
+     * Deterministic answers about the catalogue row in context (price,
+     * EMI honesty, status, size, location, RERA). Money/number questions
+     * are answered from the DB row; anything else returns null so the
+     * conversation still flows to LivePlotFacts + gateway.
+     */
+    private function propertyDeterministicAnswer(string $lower, array $ctx): ?string
+    {
+        $row = $ctx['row'];
+        $type = (string) $ctx['type'];
+        $money = static fn($v) => 'Rs' . number_format((float) $v, 0);
+        $has = static function (array $needles) use ($lower): bool {
+            foreach ($needles as $n) {
+                if (strpos($lower, $n) !== false) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        $displayName = $type === 'plot'
+            ? 'Plot ' . (string) $row['plot_number'] . ' (' . (string) $row['colony_name'] . ')'
+            : (string) ($row['name'] ?? $row['title'] ?? 'Is property');
+
+        if ($has(['rera'])) {
+            if (!empty($ctx['rera'])) {
+                return $displayName . " ka RERA number " . $ctx['rera'] . " hai. Final verification up-rera.in par bhi kar sakte hain, ya legal desk (+91 70074 44842) se certificate maangein.";
+            }
+            return $displayName . " ka RERA number abhi hamare record me registered nahi hai. Colony-wise RERA status up-rera.in par verify karein ya legal desk (+91 70074 44842) se certificate maangein — hum RERA number guess nahi karte.";
+        }
+
+        if ($type === 'plot') {
+            if ($has(['emi', 'installment', 'instalment', 'kist', 'monthly'])) {
+                return $displayName . " ki total keemat " . $money($row['total_price']) . " hai. EMI bank terms aur tenure par depend karti hai — sahi estimate app ke EMI Calculator se milega, ya sales team (+91 92771 21112) se baat karein. Main khud koi EMI number guess nahi karta.";
+            }
+            if ($has(['price', 'rate', 'cost', 'kitna', 'kitne', 'keemat', 'daam', 'how much'])) {
+                return $displayName . " ka rate " . $money($row['price_per_sqft']) . "/sqft hai. Area " . number_format((float) $row['area_sqft'], 0) . " sq.ft, total keemat " . $money($row['total_price']) . ". Booking ya site visit ke liye +91 92771 21112 par call/WhatsApp karein.";
+            }
+            if ($has(['available', 'booked', 'hold', 'sold', 'status', 'milega'])) {
+                $extra = (string) $row['status'] === 'available' ? ' Aap app se booking ya site visit book kar sakte hain.' : '';
+                return $displayName . " ka abhi status '" . (string) $row['status'] . "' hai." . $extra;
+            }
+            if ($has(['size', 'area', 'sqft', 'bada', 'dimension'])) {
+                return $displayName . " ka area " . number_format((float) $row['area_sqft'], 0) . " sq.ft hai" . (!empty($row['facing']) ? ", facing " . (string) $row['facing'] : '') . ".";
+            }
+            if ($has(['location', 'kahan', 'where', 'address'])) {
+                return $displayName . " " . (string) $row['colony_name'] . " me hai" . (!empty($row['colony_location']) ? " — " . (string) $row['colony_location'] : '') . ".";
+            }
+            return null;
+        }
+
+        if ($type === 'colony') {
+            if ($has(['available', 'kitne plots', 'kitne plot', 'status', 'milega'])) {
+                return $displayName . " me abhi " . (int) ($row['available_count'] ?? 0) . " plots available hain. Plot list colony page par dekh sakte hain.";
+            }
+            if ($has(['price', 'rate', 'cost', 'kitna', 'kitne', 'keemat', 'daam', 'how much'])) {
+                if (($row['min_rate'] ?? null) === null) {
+                    return $displayName . " me abhi koi plot available nahi dikh raha, isliye live rate nahi de sakta. Naye plots aane par rate colony page par dikhega — +91 92771 21112 par pooch sakte hain.";
+                }
+                return $displayName . " me available plots ka rate " . $money($row['min_rate']) . " se " . $money($row['max_rate']) . " per sqft hai (live plots se). Exact plot ki keemat uske area par depend karti hai.";
+            }
+            if ($has(['location', 'kahan', 'where', 'address'])) {
+                return $displayName . " " . (string) ($row['location'] ?? '') . " me hai.";
+            }
+            return null;
+        }
+
+        // company property
+        if ($has(['price', 'rate', 'cost', 'kitna', 'kitne', 'keemat', 'daam', 'how much'])) {
+            $loc = trim((string) ($row['location'] ?? '') . (!empty($row['city']) ? ', ' . (string) $row['city'] : ''));
+            return $displayName . " ki keemat " . $money($row['price']) . " hai" . ($loc !== '' ? " ({$loc})" : '') . ". Details ya visit ke liye +91 92771 21112 par sampark karein.";
+        }
+        if ($has(['available', 'status', 'milega'])) {
+            return $displayName . " ka abhi status '" . (string) $row['status'] . "' hai.";
+        }
+        if ($has(['location', 'kahan', 'where', 'address'])) {
+            $loc = trim((string) ($row['location'] ?? '') . (!empty($row['city']) ? ', ' . (string) $row['city'] : ''));
+            return $loc !== '' ? $displayName . " {$loc} me hai." : null;
+        }
+        return null;
     }
 
     /**
