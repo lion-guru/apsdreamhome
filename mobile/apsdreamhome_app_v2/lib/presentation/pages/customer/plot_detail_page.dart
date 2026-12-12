@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/plot_model.dart';
 import '../../widgets/app_widgets.dart';
+import '../ai/ai_chatbot_page.dart';
 
 /// Provider to fetch plot details by ID
 final plotDetailProvider = FutureProvider.family<PlotModel?, String>((ref, plotId) async {
@@ -31,6 +32,29 @@ class PlotDetailPage extends ConsumerWidget {
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
+          plotAsync.maybeWhen(
+            data: (plot) {
+              if (plot == null) return const SizedBox.shrink();
+              return IconButton(
+                icon: const Icon(Icons.auto_awesome),
+                tooltip: 'Ask AI about this plot',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AIChatbotPage(
+                        contextType: 'plot',
+                        contextId: int.tryParse(plot.id),
+                        contextLabel:
+                            'Plot ${plot.plotNumber}${plot.colonyName.isNotEmpty ? ', ${plot.colonyName}' : ''}',
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+            orElse: () => const SizedBox.shrink(),
+          ),
           plotAsync.maybeWhen(
             data: (plot) {
               if (plot == null) return const SizedBox.shrink();
