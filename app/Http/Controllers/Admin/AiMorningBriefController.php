@@ -52,6 +52,17 @@ class AiMorningBriefController extends AdminController
             );
         } catch (\Throwable $e) { error_log('AiMorningBrief todayVisits: ' . $e->getMessage()); }
 
+        // ── 2b. Past-date scheduled visits (stale follow-up black hole) ──
+        // Scheduled visits whose date already passed never auto-expire;
+        // surface the count so ops can chase/close them (audit 2026-12-12).
+        $pastDateVisits = 0;
+        try {
+            $pastDateVisits = (int) ($this->db->fetchOne(
+                "SELECT COUNT(*) AS cnt FROM site_visits WHERE status = 'scheduled' AND visit_date < ?",
+                [$today]
+            )['cnt'] ?? 0);
+        } catch (\Throwable $e) { error_log('AiMorningBrief pastDateVisits: ' . $e->getMessage()); }
+
         // ── 3. Closed_won leads awaiting booking (lost in pipeline) ──
         $closedNotBooked = [];
         try {
@@ -102,6 +113,7 @@ class AiMorningBriefController extends AdminController
         $stats = [
             'top_leads'     => count($topLeads),
             'visits_today'  => count($todayVisits),
+            'past_date_visits' => $pastDateVisits,
             'lost_to_booking' => count($closedNotBooked),
             'revivable'     => count($coldReadyToRevive),
             'in_negotiation' => count($inNegotiation),
