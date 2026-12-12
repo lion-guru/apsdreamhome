@@ -85,7 +85,7 @@ $flash = $flash ?? [];
             <h2 class="h5 mb-0">Recent PDFs</h2>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive"><table class="table table-sm table-hover mb-0">
+            <div class="table-responsive"><table class="table table-sm table-hover mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">Type</th>
@@ -100,10 +100,10 @@ $flash = $flash ?? [];
                     <?php endif; ?>
                     <?php foreach ($recent as $f): ?>
                         <tr>
-                            <td><span class="badge bg-secondary"><?= htmlspecialchars($f['type'] ?? '') ?></span></td>
-                            <td><code><?= htmlspecialchars($f['filename'] ?? '') ?></code></td>
-                            <td><?= number_format((int)$f['bytes'] / 1024, 1) ?> KB</td>
-                            <td class="text-muted small"><?= htmlspecialchars($f['mtime'] ?? '') ?></td>
+                            <td data-label="Type"><span class="badge bg-secondary"><?= htmlspecialchars($f['type'] ?? '') ?></span></td>
+                            <td data-label="Filename"><code><?= htmlspecialchars($f['filename'] ?? '') ?></code></td>
+                            <td data-label="Size"><?= number_format((int)$f['bytes'] / 1024, 1) ?> KB</td>
+                            <td class="text-muted small" data-label="Generated"><?= htmlspecialchars($f['mtime'] ?? '') ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

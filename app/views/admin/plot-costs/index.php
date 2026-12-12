@@ -31,7 +31,7 @@ $page_title = 'Plot Development Cost Calculator - APS Dream Home';
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Colony Name</th>
@@ -46,16 +46,16 @@ $page_title = 'Plot Development Cost Calculator - APS Dream Home';
                         <tbody>
                             <?php foreach ($colonies as $colony): ?>
                             <tr>
-                                <td>
+                                <td data-label="Colony Name">
                                     <strong><?= htmlspecialchars($colony['name'] ?? 'N/A') ?></strong>
                                 </td>
-                                <td><?= htmlspecialchars($colony['location'] ?? 'N/A') ?></td>
-                                <td><span class="badge bg-info"><?= intval($colony['total_plots']) ?></span></td>
-                                <td><?= number_format(floatval($colony['total_area_sqft'] ?? 0) ?? 0) ?></td>
-                                <td>
+                                <td data-label="Location"><?= htmlspecialchars($colony['location'] ?? 'N/A') ?></td>
+                                <td data-label="Total Plots"><span class="badge bg-info"><?= intval($colony['total_plots']) ?></span></td>
+                                <td data-label="Total Area (sqft)"><?= number_format(floatval($colony['total_area_sqft'] ?? 0) ?? 0) ?></td>
+                                <td data-label="Total Cost">
                                     <strong class="text-success">₹<?= number_format(floatval($colony['total_cost'] ?? 0) ?? 0) ?></strong>
                                 </td>
-                                <td>
+                                <td data-label="Cost/Plot">
                                     <?php 
                                     $perPlot = $colony['total_plots'] > 0 
                                         ? ($colony['total_cost'] ?? 0) / $colony['total_plots'] 
@@ -63,7 +63,7 @@ $page_title = 'Plot Development Cost Calculator - APS Dream Home';
                                     ?>
                                     ₹<?= number_format($perPlot, 0) ?>
                                 </td>
-                                <td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/plot-costs/colony/<?= $colony['id'] ?>" class="btn btn-primary" title="View Details">
                                             <i class="fas fa-eye"></i>

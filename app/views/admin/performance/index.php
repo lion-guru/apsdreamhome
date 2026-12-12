@@ -116,7 +116,7 @@ $stats = $stats ?? [];
             </div>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col" style="width: 30%">Goal</th>
@@ -143,36 +143,36 @@ $stats = $stats ?? [];
                             $isOverdue = $goal['end_date'] && $goal['end_date'] < date('Y-m-d') && $goal['status'] !== 'completed';
                         ?>
                         <tr class="goal-row">
-                            <td>
+                            <td data-label="Goal">
                                 <div class="fw-semibold"><?= htmlspecialchars($goal['title']) ?></div>
                                 <div class="small text-muted text-truncate" style="max-width: 300px;"><?= htmlspecialchars($goal['description'] ?? '') ?></div>
                             </td>
-                            <td>
+                            <td data-label="Employee">
                                 <div class="fw-semibold"><?= htmlspecialchars($goal['employee_name'] ?? '—') ?></div>
                                 <div class="small text-muted"><?= htmlspecialchars($goal['employee_email'] ?? '') ?></div>
                             </td>
-                            <td>
+                            <td data-label="Type">
                                 <span class="badge bg-<?= $goal['goal_type'] === 'okr' ? 'primary' : ($goal['goal_type'] === 'kpi' ? 'success' : 'info') ?>">
                                     <?= strtoupper($goal['goal_type']) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Progress">
                                 <div class="progress progress-bar-mini mb-1">
                                     <div class="progress-bar bg-<?= $progress >= 100 ? 'success' : ($progress >= 75 ? 'success' : ($progress >= 50 ? 'info' : 'warning')) ?>" role="progressbar" style="width: <?= $progress ?>%" aria-valuenow="<?= $progress ?>" aria-valuemin="0" aria-valuemax="100"></div>
                                 </div>
                                 <small class="text-muted"><?= $progress ?>%</div>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $statusClass ?> status-badge">
                                     <?= ucfirst(str_replace('_', ' ', $goal['status'])) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Period">
                                 <small class="text-muted"><?= $goal['start_date'] ? date('d M Y', strtotime($goal['start_date'])) : '—' ?></small>
                                 <div class="small text-muted">to <?= $goal['end_date'] ? date('d M Y', strtotime($goal['end_date'])) : '—' ?></div>
                                 <?php if ($isOverdue): ?><span class="badge bg-danger ms-1">Overdue</span><?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/performance/<?= $goal['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <a href="<?= BASE_URL ?>/admin/performance/<?= $goal['id'] ?>/edit" class="btn btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>
