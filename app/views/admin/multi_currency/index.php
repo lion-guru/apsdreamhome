@@ -80,7 +80,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                             </div>
                         </div>
                         <div class="card-body p-0">
-                            <table class="table table-striped table-hover mb-0">
+                            <table class="table table-striped table-hover mb-0 aps-mcards">
                                 <thead>
                                     <tr>
                                         <th scope="col">Pair</th>
@@ -94,9 +94,9 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                 <tbody>
                                 <?php foreach (($rates ?? []) as $r): ?>
                                     <tr>
-                                        <td><strong><?php echo htmlspecialchars($r['base_currency']); ?> / <?php echo htmlspecialchars($r['target_currency']); ?></strong></td>
-                                        <td><?php echo number_format((float)$r['rate'], 6); ?></td>
-                                        <td>
+                                        <td data-label="Pair"><strong><?php echo htmlspecialchars($r['base_currency']); ?> / <?php echo htmlspecialchars($r['target_currency']); ?></strong></td>
+                                        <td data-label="Rate"><?php echo number_format((float)$r['rate'], 6); ?></td>
+                                        <td data-label="Source">
                                             <?php if ($r['source'] === 'api'): ?>
                                                 <span class="badge bg-info">API</span>
                                             <?php elseif ($r['source'] === 'manual'): ?>
@@ -105,15 +105,15 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                                 <span class="badge bg-secondary">Test</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td><small class="text-muted"><?php echo htmlspecialchars($r['fetched_at']); ?></small></td>
-                                        <td>
+                                        <td data-label="Fetched"><small class="text-muted"><?php echo htmlspecialchars($r['fetched_at']); ?></small></td>
+                                        <td data-label="Status">
                                             <?php if ((int)$r['is_active'] === 1): ?>
                                                 <span class="badge bg-success">Active</span>
                                             <?php else: ?>
                                                 <span class="badge bg-danger">Inactive</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-right" data-label="Actions">
                                             <a href="<?= BASE_URL ?>/admin/multi-currency/edit/<?php echo (int)$r['id']; ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
                                             <button class="btn btn-sm btn-outline-danger" onclick="deleteRate(<?php echo (int)$r['id']; ?>)"><i class="fas fa-trash"></i></button>
                                         </td>

@@ -17,7 +17,7 @@
     <div class="card-body">
         <?php if (!empty($colonies)): ?>
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">Colony</th>
@@ -30,15 +30,15 @@
                     <tbody>
                         <?php foreach ($colonies as $c): ?>
                         <tr>
-                            <td><i class="fas fa-building text-muted me-1"></i><?php echo  htmlspecialchars($c['name']) ?></td>
-                            <td><?php echo  htmlspecialchars($c['rera_number'] ?? '<span class="text-muted">—</span>') ?></td>
-                            <td class="text-center">
+                            <td data-label="Colony"><i class="fas fa-building text-muted me-1"></i><?php echo  htmlspecialchars($c['name']) ?></td>
+                            <td data-label="RERA Number"><?php echo  htmlspecialchars($c['rera_number'] ?? '<span class="text-muted">—</span>') ?></td>
+                            <td class="text-center" data-label="RERA Projects">
                                 <span class="badge bg-info"><?php echo  (int)$c['rera_count'] ?></span>
                             </td>
-                            <td class="text-center">
+                            <td class="text-center" data-label="Milestones">
                                 <span class="badge bg-primary"><?php echo  (int)$c['milestone_count'] ?></span>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end" data-label="Action">
                                 <?php if ((int)$c['rera_count'] > 0): ?>
                                     <a href="<?php echo  BASE_URL . '/admin/legal-colony-pipeline/milestones/' . (int)$c['id'] ?>"
                                        class="btn btn-sm btn-primary">
