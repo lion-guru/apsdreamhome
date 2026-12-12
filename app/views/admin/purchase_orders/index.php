@@ -25,19 +25,19 @@ $statuses = $statuses ?? [];
         </form>
     </div></div>
 
-    <div class="card"><div class="card-body p-0"><table class="table mb-0">
+    <div class="card"><div class="card-body p-0"><table class="table mb-0 aps-mcards">
         <thead><tr><th scope="col">PO Number</th><th scope="col">Vendor</th><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Payment</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <?php if (empty($orders)): ?><tr><td colspan="7" class="text-center text-muted py-4">No purchase orders found</td></tr>
         <?php else: foreach ($orders as $o): ?>
             <tr>
-                <td><code><?= htmlspecialchars($o['order_number']) ?></code></td>
-                <td><?= htmlspecialchars($o['vendor_name'] ?? '—') ?></td>
-                <td><?= date('M d, Y', strtotime($o['order_date'] ?? $o['created_at'])) ?></td>
-                <td>₹<?= number_format($o['total_amount'] ?? 0, 2) ?></td>
-                <td><span class="badge bg-<?= $o['payment_status']==='paid'?'success':($o['payment_status']==='partial'?'warning':'secondary') ?>"><?= ucfirst($o['payment_status'] ?? 'unpaid') ?></span></td>
-                <td><span class="badge bg-<?= match($o['status'] ?? '') { 'approved'=>'success', 'ordered'=>'primary', 'received'=>'info', 'closed'=>'dark', 'cancelled'=>'danger', default=>'warning' } ?>"><?= ucfirst($o['status'] ?? '') ?></span></td>
-                <td><a href="<?= BASE_URL ?>/admin/purchase-orders/<?= $o['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
+                <td data-label="PO Number"><code><?= htmlspecialchars($o['order_number']) ?></code></td>
+                <td data-label="Vendor"><?= htmlspecialchars($o['vendor_name'] ?? '—') ?></td>
+                <td data-label="Date"><?= date('M d, Y', strtotime($o['order_date'] ?? $o['created_at'])) ?></td>
+                <td data-label="Amount">₹<?= number_format($o['total_amount'] ?? 0, 2) ?></td>
+                <td data-label="Payment"><span class="badge bg-<?= $o['payment_status']==='paid'?'success':($o['payment_status']==='partial'?'warning':'secondary') ?>"><?= ucfirst($o['payment_status'] ?? 'unpaid') ?></span></td>
+                <td data-label="Status"><span class="badge bg-<?= match($o['status'] ?? '') { 'approved'=>'success', 'ordered'=>'primary', 'received'=>'info', 'closed'=>'dark', 'cancelled'=>'danger', default=>'warning' } ?>"><?= ucfirst($o['status'] ?? '') ?></span></td>
+                <td data-label="Actions"><a href="<?= BASE_URL ?>/admin/purchase-orders/<?= $o['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                 <?php if (in_array($o['status'] ?? '', ['draft', 'pending'], true)): ?>
                 <form method="POST" action="<?= BASE_URL ?>/admin/purchase-orders/approve/<?= $o['id'] ?>" class="d-inline" onsubmit="return confirm('Approve this PO?');"><input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>"><button class="btn btn-sm btn-outline-success" aria-label="Activate"><i class="fas fa-check"></i></button></form>
                 <?php endif; ?>

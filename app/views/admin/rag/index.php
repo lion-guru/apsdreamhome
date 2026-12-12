@@ -196,7 +196,7 @@ $stored = $health['stored_models'] ?? [];
     <div class="card">
         <div class="card-header"><h5 class="mb-0"><i class="fas fa-book me-2"></i>Indexed documents</h5></div>
         <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle">
+            <table class="table table-hover mb-0 align-middle aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">#</th><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Source</th>
@@ -209,18 +209,18 @@ $stored = $health['stored_models'] ?? [];
                 <?php else: foreach ($documents as $doc): ?>
                     <tr>
                         <td><?= (int)$doc['id'] ?></td>
-                        <td><?= htmlspecialchars((string)$doc['title']) ?></td>
-                        <td><?= htmlspecialchars((string)($doc['tags'] ?? '-')) ?></td>
-                        <td class="text-muted small"><?= htmlspecialchars((string)($doc['source'] ?? '-')) ?></td>
-                        <td class="text-center"><?= (int)($doc['chunk_count'] ?? 0) ?></td>
-                        <td>
+                        <td data-label="Title"><?= htmlspecialchars((string)$doc['title']) ?></td>
+                        <td data-label="Category"><?= htmlspecialchars((string)($doc['tags'] ?? '-')) ?></td>
+                        <td class="text-muted small" data-label="Source"><?= htmlspecialchars((string)($doc['source'] ?? '-')) ?></td>
+                        <td class="text-center" data-label="Chunks"><?= (int)($doc['chunk_count'] ?? 0) ?></td>
+                        <td data-label="Status">
                             <?php if ((int)$doc['is_active'] === 1): ?>
                                 <span class="badge bg-success">active</span>
                             <?php else: ?>
                                 <span class="badge bg-secondary">off</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-center">
+                        <td class="text-center" data-label="Versions">
                             <a href="<?= $base ?>/admin/rag/documents/<?= (int)$doc['id'] ?>/versions" class="text-decoration-none">
                                 <span class="badge bg-secondary"><?= (int)($doc['version_count'] ?? 0) ?></span> History
                             </a>

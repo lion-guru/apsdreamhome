@@ -56,7 +56,7 @@
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Title</th>
@@ -68,11 +68,11 @@
                         <tbody>
                             <?php foreach (array_slice($log, 0, 15) as $entry): ?>
                                 <tr>
-                                    <td class="fw-semibold"><?= htmlspecialchars($entry['title'] ?? '') ?></td>
-                                    <td class="text-muted">
+                                    <td class="fw-semibold" data-label="Title"><?= htmlspecialchars($entry['title'] ?? '') ?></td>
+                                    <td class="text-muted" data-label="Body">
                                         <?= htmlspecialchars($entry['body'] ?? '') ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php
                                             $statusBadge = match($entry['status'] ?? 'sent') {
                                                 'sent' => 'success',
@@ -82,7 +82,7 @@
                                         ?>
                                         <span class="badge bg-<?= $statusBadge ?>"><?= htmlspecialchars($entry['status'] ?? 'sent') ?></span>
                                     </td>
-                                    <td class="text-muted small"><?= htmlspecialchars($entry['created_at'] ?? '') ?></td>
+                                    <td class="text-muted small" data-label="Sent At"><?= htmlspecialchars($entry['created_at'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
