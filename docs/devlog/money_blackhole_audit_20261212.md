@@ -78,3 +78,25 @@ was possible before either (success only echoed after row creation).
   marker → 500 instead of misleading 404) verified **landed in HEAD**
   (MobileUserApiController.php:894) via parallel lane's batch commit —
   attribution: fix authored here, committed with their file batch.
+
+## Clawback beneficiary statement (2026-12-13 probe, owner decision input)
+
+Approved-negative clawbacks (−₹26,76,000, 22 rows, 2026-09-05) by beneficiary,
+with lifetime paid and net approved position (computed):
+
+| User | Name | Clawback approved | Positive approved | Lifetime paid | Net approved |
+|---|---|---|---|---|---|
+| 2108 | Deep SM - VP | −₹4,87,500 | — | ₹8,62,500 | −₹4,87,500 |
+| 2107 | Deep SM - President | −₹4,81,250 | — | ₹10,06,250 | −₹4,81,250 |
+| 2109 | Deep SM - SrBDM | −₹4,25,000 | — | ₹6,50,000 | −₹4,25,000 |
+| 2106 | Deep SM - SiteManager | −₹3,75,000 | — | ₹5,25,000 | −₹3,75,000 |
+| 2110 | Deep SM - BDM | −₹3,37,500 | — | ₹5,97,500 | −₹3,37,500 |
+| 2 | Agent One | −₹3,18,750 | — | ₹14,16,360 | −₹3,18,750 |
+| 2111 | Deep SM - SrAssociate | −₹2,50,000 | — | ₹4,15,000 | −₹2,50,000 |
+| 1 | Admin User | −₹1,000 | +₹74,300 (incl. ₹4,000 pending) | ₹4,41,495 | +₹74,300 |
+
+Reading: beneficiaries are almost entirely **"Deep SM" test-chain accounts**
+plus Agent One/Admin — dev-dataset bookkeeping, not real associate money at
+risk. Netting run (owner-approved) or write-off with sign-off closes this;
+amounts are small vs lifetime paid per account. No action taken here —
+ledger changes are money territory.
