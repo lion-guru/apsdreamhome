@@ -5,7 +5,7 @@
   </div>
   <div class="aps-cp-card">
     <div class="table-responsive">
-      <table class="table table-hover mb-0">
+      <table class="table table-hover mb-0 aps-mcards">
         <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Badge</th><th scope="col">Price</th><th scope="col">Duration</th><th scope="col">Priority</th><th scope="col">Active</th><th scope="col">Purchases</th><th scope="col">Actions</th></tr></thead>
         <tbody>
           <?php if (empty($packages)): ?>
@@ -24,14 +24,14 @@
               <?php $features = json_decode($pkg['features'] ?? '[]', true); ?>
               <tr>
                 <td>#<?= $pkg['id'] ?></td>
-                <td><strong><?= htmlspecialchars($pkg['name'] ?? '') ?></strong></td>
-                <td><span class="badge"><?= htmlspecialchars($pkg['badge_label'] ?? '') ?></span></td>
-                <td>₹<?= number_format($pkg['price']) ?></td>
-                <td><?= $pkg['duration_days'] ?> days</td>
-                <td><?= $pkg['priority_order'] ?></td>
-                <td><?= $pkg['is_active'] ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>' ?></td>
-                <td>-</td>
-                <td>
+                <td data-label="Name"><strong><?= htmlspecialchars($pkg['name'] ?? '') ?></strong></td>
+                <td data-label="Badge"><span class="badge"><?= htmlspecialchars($pkg['badge_label'] ?? '') ?></span></td>
+                <td data-label="Price">₹<?= number_format($pkg['price']) ?></td>
+                <td data-label="Duration"><?= $pkg['duration_days'] ?> days</td>
+                <td data-label="Priority"><?= $pkg['priority_order'] ?></td>
+                <td data-label="Active"><?= $pkg['is_active'] ? '<span class="badge bg-success">Yes</span>' : '<span class="badge bg-secondary">No</span>' ?></td>
+                <td data-label="Purchases">-</td>
+                <td data-label="Actions">
                   <a href="<?= BASE_URL ?>/admin/premium-packages/edit/<?= $pkg['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
                   <form method="post" action="<?= BASE_URL ?>/admin/premium-packages/delete/<?= $pkg['id'] ?>" class="d-inline" data-aps-confirm="Delete this package?">
                     <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">

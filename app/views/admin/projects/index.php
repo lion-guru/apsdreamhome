@@ -69,7 +69,7 @@ $stats = $stats ?? ['total' => 0, 'under_construction' => 0, 'completed' => 0, '
     <div class="card-body p-0">
         <?php if (!empty($projects)): ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="projectsTable">
+                <table class="table table-hover align-middle mb-0 aps-mcards" id="projectsTable">
                     <thead style="background:#f8fafc;">
                         <tr>
                             <th scope="col" class="px-4">Project Name</th>
@@ -91,7 +91,7 @@ $stats = $stats ?? ['total' => 0, 'under_construction' => 0, 'completed' => 0, '
                             $prMax = (float)($p['price_range_max'] ?? 0);
                         ?>
                         <tr class="project-row">
-                            <td class="px-4">
+                            <td class="px-4" data-label="Project Name">
                                 <div class="d-flex align-items-start gap-2">
                                     <div>
                                         <a href="<?= BASE_URL ?>/admin/projects/view/<?= $p['id'] ?>" class="fw-semibold text-dark text-decoration-none">
@@ -110,7 +110,7 @@ $stats = $stats ?? ['total' => 0, 'under_construction' => 0, 'completed' => 0, '
                                     </div>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="Colony / Location">
                                 <?php if (!empty($p['colony_name'])): ?>
                                     <a href="<?= BASE_URL ?>/admin/colonies?search=<?= urlencode($p['colony_name'] ?? '') ?>"
                                        class="text-decoration-none text-primary small fw-semibold">
@@ -121,10 +121,10 @@ $stats = $stats ?? ['total' => 0, 'under_construction' => 0, 'completed' => 0, '
                                     <?= htmlspecialchars($p['district_name'] ?? '') ?><?= !empty($p['state_name']) ? ', ' . htmlspecialchars($p['state_name']) : '' ?>
                                 </small>
                             </td>
-                            <td class="text-center">
+                            <td class="text-center" data-label="Status">
                                 <span class="badge bg-<?= $stColor ?>"><?= ucwords(str_replace('_', ' ', $st)) ?></span>
                             </td>
-                            <td style="min-width:100px;">
+                            <td style="min-width:100px;" data-label="Progress">
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="progress flex-grow-1" style="height:6px; border-radius:4px;">
                                         <div class="progress-bar bg-<?= $progress >= 100 ? 'success' : ($progress >= 50 ? 'info' : 'warning') ?>"
@@ -134,18 +134,18 @@ $stats = $stats ?? ['total' => 0, 'under_construction' => 0, 'completed' => 0, '
                                     <span class="small text-muted" style="white-space:nowrap;"><?= $progress ?>%</span>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="Plots">
                                 <span class="badge bg-primary bg-opacity-10 text-primary"><?= (int)($p['total_plots'] ?? 0) ?> total</span>
                                 <span class="badge bg-success bg-opacity-10 text-success"><?= (int)($p['available_plots'] ?? 0) ?> avail</span>
                             </td>
-                            <td class="small">
+                            <td class="small" data-label="Price Range">
                                 <?php if ($prMin > 0 || $prMax > 0): ?>
                                     ₹<?= number_format($prMin / 100000, 1) ?>L<?php if ($prMax > $prMin): ?> – ₹<?= number_format($prMax / 100000, 1) ?>L<?php endif; ?>
                                 <?php else: ?>
                                     <span class="text-muted">—</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end pe-4">
+                            <td class="text-end pe-4" data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/projects/view/<?= $p['id'] ?>" class="btn btn-outline-primary" title="View">
                                         <i class="fas fa-eye"></i>

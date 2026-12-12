@@ -16,7 +16,7 @@
     <div class="card shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover mb-0">
+                <table class="table table-striped table-hover mb-0 aps-mcards">
                     <thead class="table-dark">
                         <tr>
                             <th scope="col">#</th>
@@ -43,9 +43,9 @@
                                 <?php $budget = (float)($p['project_budget'] ?? 0); $spent = (float)($p['amount_spent'] ?? 0); ?>
                                 <tr>
                                     <td><?= $p['id'] ?? '' ?></td>
-                                    <td><strong><?= htmlspecialchars($p['name'] ?? '') ?></strong></td>
-                                    <td><?= htmlspecialchars($p['district_name'] ?? '') ?></td>
-                                    <td style="min-width:120px;">
+                                    <td data-label="Project Name"><strong><?= htmlspecialchars($p['name'] ?? '') ?></strong></td>
+                                    <td data-label="District"><?= htmlspecialchars($p['district_name'] ?? '') ?></td>
+                                    <td style="min-width:120px;" data-label="Progress">
                                         <?php $pct = (int)($p['progress_pct'] ?? 0); ?>
                                         <div class="d-flex align-items-center gap-2">
                                             <div class="progress flex-grow-1" style="height:6px;border-radius:4px;">
@@ -55,15 +55,15 @@
                                             <span class="small text-muted"><?= $pct ?>%</span>
                                         </div>
                                     </td>
-                                    <td><?= isset($p['progress_last_updated']) ? date('d M Y', strtotime($p['progress_last_updated'])) : '—' ?></td>
-                                    <td><?= htmlspecialchars($p['project_manager'] ?? '—') ?></td>
-                                    <td>₹<?= number_format($budget, 2) ?></td>
-                                    <td class="text-<?= $budget > 0 && $spent > $budget ? 'danger' : 'success' ?>">₹<?= number_format($spent, 2) ?></td>
-                                    <td>
+                                    <td data-label="Last Updated"><?= isset($p['progress_last_updated']) ? date('d M Y', strtotime($p['progress_last_updated'])) : '—' ?></td>
+                                    <td data-label="Manager"><?= htmlspecialchars($p['project_manager'] ?? '—') ?></td>
+                                    <td data-label="Budget">₹<?= number_format($budget, 2) ?></td>
+                                    <td class="text-<?= $budget > 0 && $spent > $budget ? 'danger' : 'success' ?>" data-label="Spent">₹<?= number_format($spent, 2) ?></td>
+                                    <td data-label="Risk">
                                         <?php $flags = $p['risk_flags'] ?? ''; ?>
                                         <span class="badge bg-<?= empty($flags) ? 'success' : 'danger' ?>"><?= empty($flags) ? 'None' : htmlspecialchars($flags ?? '') ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= BASE_URL ?>/admin/projects/view/<?= $p['id'] ?>" class="btn btn-outline-secondary" title="Project"><i class="fas fa-building"></i></a>
                                             <a href="<?= BASE_URL ?>/admin/projects/progress/show/<?= $p['id'] ?>" class="btn btn-outline-primary" title="Progress Detail"><i class="fas fa-chart-line"></i></a>
