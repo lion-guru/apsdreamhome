@@ -101,6 +101,19 @@ risk. Netting run (owner-approved) or write-off with sign-off closes this;
 amounts are small vs lifetime paid per account. No action taken here —
 ledger changes are money territory.
 
+## Bookings ageing addendum (2026-12-13 probe, read-only)
+
+- `plot_bookings`: emi_active 23 (fresh, Nov–Dec) · agreement_signed 3
+  (oldest 2026-07-19) · token_paid 2 (oldest 2026-09-20) · pending 1
+  (2026-07-19). Dev-dataset scale — no material stuck pool; the two
+  July rows are the only long-tail items to eyeball if this were prod.
+- `bookings` (legacy): confirmed 3 (2026-12-05 seeded) · pending 1
+  (2026-12-09) — fresh, clean.
+- Ask-AI listing context re-verified in passing: pending listings resolve
+  only for their owner (server-side tenant+ownership check in
+  `buildPropertyChatContext`), prices always re-read from DB — no
+  client-price trust path found.
+
 ## Legacy pending addendum (2026-12-13 probes, read-only)
 
 - `booking_refunds` / `booking_refund_schedules`: **both empty** — koi
