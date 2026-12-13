@@ -24,9 +24,8 @@ use PDO;
  *
  * Owner-confirmed fallbacks below keep payments working if the DB keys
  * are missing (e.g. fresh install): the ICICI eazypay UPI account for
- * APS DREAM HOMES PVT LTD and its collection bank account. The bank
- * account below has NO IFSC on record — never guess one; the key stays
- * empty until the owner supplies it.
+ * APS DREAM HOMES PVT LTD and its collection bank account (IFSC supplied
+ * by the owner 2026-12-13).
  */
 class PaymentAccountConfig
 {
@@ -55,7 +54,7 @@ class PaymentAccountConfig
                 'bank_name'      => 'ICICI Bank',
                 'account_name'   => 'APS DREAM HOMES PRIVATE LIMITED',
                 'account_number' => '740905000731',
-                'ifsc'           => '',
+                'ifsc'           => 'ICIC0007409',
                 'branch'         => 'Kunraghat, Gorakhpur',
                 'is_primary'     => false,
                 'is_active'      => true,
