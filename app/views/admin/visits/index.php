@@ -60,7 +60,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -79,19 +79,19 @@ ob_start();
                             <?php foreach ($visits as $v): ?>
                                 <tr>
                                     <td>#<?= $v['id'] ?></td>
-                                    <td>
+                                    <td data-label="Customer">
                                         <strong><?= htmlspecialchars($v['display_name'] ?? $v['customer_name'] ?? 'Guest') ?></strong>
                                         <br><small class="text-muted"><?= htmlspecialchars($v['customer_phone'] ?? '') ?></small>
                                     </td>
-                                    <td>
+                                    <td data-label="Property">
                                         <?= htmlspecialchars($v['property_title'] ?? 'Property #' . $v['property_id']) ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Date & Time">
                                         <strong><?= $v['visit_date'] ? date('M j, Y', strtotime($v['visit_date'])) : '—' ?></strong>
                                         <br><small class="text-muted"><?= $v['visit_time'] ? date('h:i A', strtotime($v['visit_time'])) : '—' ?></small>
                                     </td>
-                                    <td><span class="badge bg-light text-dark"><?= ucfirst(str_replace('_', ' ', $v['visit_type'] ?? 'site_visit')) ?></span></td>
-                                    <td>
+                                    <td data-label="Type"><span class="badge bg-light text-dark"><?= ucfirst(str_replace('_', ' ', $v['visit_type'] ?? 'site_visit')) ?></span></td>
+                                    <td data-label="Status">
                                         <?php
                                         $statusColors = ['scheduled' => 'warning', 'confirmed' => 'info', 'completed' => 'success', 'cancelled' => 'danger', 'rescheduled' => 'secondary', 'no_show' => 'dark'];
                                         ?>
@@ -99,7 +99,7 @@ ob_start();
                                             <?= ucfirst($v['status']) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <?php if ($v['status'] === 'scheduled'): ?>
                                             <a href="<?= $BASE_URL ?>/admin/visits/confirm?id=<?= $v['id'] ?>" class="btn btn-sm btn-info" title="Confirm"><i class="fas fa-check"></i></a>
                                         <?php endif; ?>

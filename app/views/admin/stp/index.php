@@ -147,7 +147,7 @@ $currentColony = $current_colony ?? null;
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light text-muted small text-uppercase">
                         <tr>
                             <th scope="col" class="ps-3">Date</th>
@@ -171,19 +171,19 @@ $currentColony = $current_colony ?? null;
                         <?php else: ?>
                             <?php foreach ($logs as $row): ?>
                                 <tr>
-                                    <td class="ps-3 text-nowrap">
+                                    <td class="ps-3 text-nowrap" data-label="Date">
                                         <div class="fw-bold text-dark"><?= date('d M Y', strtotime($row['log_date'])) ?></div>
                                         <small class="text-muted"><i class="fas fa-fan me-1"></i><?= number_format($row['aeration_blower_hours'], 1) ?>h Blowers</small>
                                     </td>
-                                    <td>
+                                    <td data-label="Colony & Plant Code">
                                         <div class="fw-bold text-dark"><?= htmlspecialchars($row['colony_name'] ?? 'Colony #' . $row['colony_id']) ?></div>
                                         <span class="badge bg-light text-dark border"><?= htmlspecialchars($row['stp_plant_code']) ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Inflow / Treated (kL)">
                                         <div class="fw-semibold text-dark"><?= number_format($row['raw_sewage_inflow_kl'], 1) ?> kL In</div>
                                         <div class="text-success small fw-bold"><?= number_format($row['treated_water_output_kl'], 1) ?> kL Out</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Effluent Quality (BOD / COD / TSS)">
                                         <div class="small">
                                             <strong>BOD:</strong> <?= $row['outlet_bod_mg_l'] !== null ? number_format($row['outlet_bod_mg_l'], 1) . ' mg/L' : 'N/A' ?>
                                             <?php if ($row['inlet_bod_mg_l']): ?>
@@ -195,11 +195,11 @@ $currentColony = $current_colony ?? null;
                                             <strong>TSS:</strong> <?= $row['outlet_tss_mg_l'] !== null ? number_format($row['outlet_tss_mg_l'], 1) : 'N/A' ?>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="pH & Chlorine">
                                         <div class="small"><strong>pH:</strong> <?= $row['outlet_ph'] !== null ? number_format($row['outlet_ph'], 2) : 'N/A' ?></div>
                                         <div class="small text-muted"><strong>Cl:</strong> <?= $row['chlorine_dosing_ppm'] !== null ? number_format($row['chlorine_dosing_ppm'], 2) . ' ppm' : 'N/A' ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Reuse Destination">
                                         <span class="badge bg-info bg-opacity-10 text-info">
                                             <?= ucwords(str_replace('_', ' ', $row['water_reuse_purpose'])) ?>
                                         </span>
@@ -207,7 +207,7 @@ $currentColony = $current_colony ?? null;
                                             <div class="text-muted small"><?= number_format($row['sludge_cake_disposed_kg'], 1) ?> kg Sludge</div>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="UPPCB Status">
                                         <?php
                                         $badgeClass = match ($row['uppcb_compliance_status']) {
                                             'fully_compliant' => 'bg-success',
@@ -220,7 +220,7 @@ $currentColony = $current_colony ?? null;
                                             <?= ucwords(str_replace('_', ' ', $row['uppcb_compliance_status'])) ?>
                                         </span>
                                     </td>
-                                    <td class="text-end pe-3 text-nowrap">
+                                    <td class="text-end pe-3 text-nowrap" data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/township-stp/<?= $row['id'] ?>/print" target="_blank" class="btn btn-sm btn-outline-primary" title="Print Official UPPCB Compliance Certificate">
                                             <i class="fas fa-print me-1"></i>Certificate
                                         </a>

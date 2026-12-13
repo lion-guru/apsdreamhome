@@ -116,7 +116,7 @@
                 <form method="POST" action="<?php echo BASE_URL; ?>/admin/user-properties/bulk-action" id="bulkActionFormSubmit">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col" style="width:50px;">
@@ -140,28 +140,28 @@
                                             <input aria-label="Ids" type="checkbox" name="ids[]" value="<?php echo e($p['id']); ?>" class="form-check-input rowCheckbox">
                                         </td>
                                         <td><?php echo e($p['id']); ?></td>
-                                        <td>
+                                        <td data-label="Property">
                                             <strong><?php echo htmlspecialchars($p['name'] ?? ''); ?></strong>
                                             <br><small class="text-muted"><?php echo e($p['area_sqft']); ?> sq ft</small>
                                         </td>
-                                        <td>
+                                        <td data-label="Owner">
                                             <strong><?php echo htmlspecialchars($p['name'] ?? ''); ?></strong>
                                             <br><small><?php echo htmlspecialchars($p['phone'] ?? ''); ?></small>
                                         </td>
-                                        <td>
+                                        <td data-label="Location">
                                             <?php echo htmlspecialchars($p['city_name'] ?? ''); ?>,
                                             <?php echo htmlspecialchars($p['district_name'] ?? ''); ?>
                                             <br><small class="text-muted"><?php echo htmlspecialchars($p['state_name'] ?? ''); ?></small>
                                         </td>
-                                        <td>
+                                        <td data-label="Price">
                                             <strong class="text-success">₹<?php echo number_format(floatval($p['price'] ?? 0)); ?></strong>
                                             <br><small class="text-muted"><?php echo ucfirst($p['price_type']); ?></small>
                                         </td>
-                                        <td>
+                                        <td data-label="Type">
                                             <span class="badge bg-secondary"><?php echo ucfirst($p['property_type']); ?></span>
                                             <br><small class="text-muted"><?php echo ucfirst($p['listing_type']); ?></small>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <?php
                                             $statusClass = match($p['status']) {
                                                 'pending' => 'warning',
@@ -174,10 +174,10 @@
                                             ?>
                                             <span class="badge bg-<?php echo e($statusClass); ?>"><?php echo ucfirst($p['status']); ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Date">
                                             <?php echo date('d M Y', strtotime($p['created_at'])); ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <div class="btn-group btn-group-sm">
                                                 <a href="<?php echo BASE_URL; ?>/admin/user-properties/verify/<?php echo e($p['id']); ?>" class="btn btn-primary" title="View & Verify">
                                                     <i class="fas fa-eye"></i>
