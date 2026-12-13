@@ -95,7 +95,7 @@
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <div class="table-responsive">
-                        <table class="table table-striped">
+                        <table class="table table-striped aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col" style="width: 50px;">
@@ -123,23 +123,23 @@
                                 <tr>
                                     <td><input type="checkbox" name="ids[]" value="<?= e($state['id']) ?>" class="rowCheckbox" onchange="updateSelectedCount()" aria-label="Select state <?= e($state['id']) ?>"></td>
                                     <td><?= e($state['id']) ?></td>
-                                    <td>
+                                    <td data-label="Name">
                                         <strong><?= htmlspecialchars($state['name'] ?? '') ?></strong>
                                     </td>
-                                    <td>
+                                    <td data-label="Code">
                                         <span class="badge bg-secondary"><?= htmlspecialchars($state['code'] ?? '') ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Districts">
                                         <a href="<?= BASE_URL ?>/admin/locations/districts?state_id=<?= e($state['id']) ?>" class="btn btn-sm btn-outline-primary">
                                             <?= e($state['district_count']) ?> Districts
                                         </a>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= $state['is_active'] ? 'success' : 'danger' ?>">
                                             <?= $state['is_active'] ? 'Active' : 'Inactive' ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= BASE_URL ?>/admin/locations/districts?state_id=<?= e($state['id']) ?>" class="btn btn-outline-info" title="View Districts">
                                                 <i class="fas fa-city"></i>

@@ -25,19 +25,19 @@ $statuses = $statuses ?? [];
         </form>
     </div></div>
 
-    <div class="card"><div class="card-body p-0"><table class="table mb-0">
+    <div class="card"><div class="card-body p-0"><table class="table mb-0 aps-mcards">
         <thead><tr><th scope="col">GRN Number</th><th scope="col">PO Number</th><th scope="col">Vendor</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Received</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <?php if (empty($grns)): ?><tr><td colspan="7" class="text-center text-muted py-4">No GRNs found</td></tr>
         <?php else: foreach ($grns as $g): ?>
             <tr>
-                <td><code><?= htmlspecialchars($g['grn_number']) ?></code></td>
-                <td><?= htmlspecialchars($g['order_number'] ?? '—') ?></td>
-                <td><?= htmlspecialchars($g['vendor_name'] ?? '—') ?></td>
-                <td>₹<?= number_format($g['total_amount'] ?? 0, 2) ?></td>
-                <td><span class="badge bg-<?= match($g['status']) { 'accepted'=>'success', 'verified'=>'info', 'rejected'=>'danger', 'partial'=>'warning', default=>'secondary' } ?>"><?= ucfirst($g['status']) ?></span></td>
-                <td><?= $g['received_at'] ? date('M d, Y', strtotime($g['received_at'])) : '—' ?></td>
-                <td>
+                <td data-label="GRN Number"><code><?= htmlspecialchars($g['grn_number']) ?></code></td>
+                <td data-label="PO Number"><?= htmlspecialchars($g['order_number'] ?? '—') ?></td>
+                <td data-label="Vendor"><?= htmlspecialchars($g['vendor_name'] ?? '—') ?></td>
+                <td data-label="Amount">₹<?= number_format($g['total_amount'] ?? 0, 2) ?></td>
+                <td data-label="Status"><span class="badge bg-<?= match($g['status']) { 'accepted'=>'success', 'verified'=>'info', 'rejected'=>'danger', 'partial'=>'warning', default=>'secondary' } ?>"><?= ucfirst($g['status']) ?></span></td>
+                <td data-label="Received"><?= $g['received_at'] ? date('M d, Y', strtotime($g['received_at'])) : '—' ?></td>
+                <td data-label="Actions">
                     <a href="<?= BASE_URL ?>/admin/grn/<?= $g['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                     <?php if ($g['status'] === 'draft'): ?>
                     <form method="POST" action="<?= BASE_URL ?>/admin/grn/delete/<?= $g['id'] ?>" class="d-inline" onsubmit="return confirm('Delete this GRN?');"><input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>"><button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="fas fa-trash"></i></button></form>

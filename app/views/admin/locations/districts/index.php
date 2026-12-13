@@ -78,7 +78,7 @@
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <div class="table-responsive">
-                        <table class="table table-striped">
+                        <table class="table table-striped aps-mcards">
                             <thead>
                                 <tr>
                                     <th scope="col" style="width: 50px;">
@@ -107,28 +107,28 @@
                                 <tr>
                                     <td><input type="checkbox" name="ids[]" value="<?= e($district['id']) ?>" class="rowCheckbox" onchange="updateSelectedCount()" aria-label="Select district <?= e($district['id']) ?>"></td>
                                     <td><?= e($district['id']) ?></td>
-                                    <td>
+                                    <td data-label="Name">
                                         <strong><?= htmlspecialchars($district['name'] ?? '') ?></strong>
                                     </td>
-                                    <td>
+                                    <td data-label="Code">
                                         <span class="badge bg-secondary"><?= htmlspecialchars($district['code'] ?? '') ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="State">
                                         <a href="<?= BASE_URL ?>/admin/locations/districts?state_id=<?= e($district['state_id']) ?>" class="btn btn-sm btn-outline-info">
                                             <?= htmlspecialchars($district['state_name'] ?? '') ?>
                                         </a>
                                     </td>
-                                    <td>
+                                    <td data-label="Colonies">
                                         <a href="<?= BASE_URL ?>/admin/colonies?district_id=<?= e($district['id']) ?>" class="btn btn-sm btn-outline-success">
                                             <?= e($district['colony_count']) ?> Colonies
                                         </a>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= $district['is_active'] ? 'success' : 'danger' ?>">
                                             <?= $district['is_active'] ? 'Active' : 'Inactive' ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= BASE_URL ?>/admin/colonies?district_id=<?= e($district['id']) ?>" class="btn btn-outline-success" title="View Colonies">
                                                 <i class="fas fa-home"></i>
