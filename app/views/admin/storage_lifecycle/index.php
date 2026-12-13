@@ -24,17 +24,17 @@ $rules = $rules ?? [];
         <?php if (empty($rules)): ?>
             <div class="text-center text-muted py-5">No lifecycle rules. Add one above.</div>
         <?php else: ?>
-        <table class="table mb-0">
+        <table class="table mb-0 aps-mcards">
             <thead><tr><th scope="col">Prefix</th><th scope="col">Action</th><th scope="col">Days</th><th scope="col">Status</th><th scope="col">Last Run</th><th scope="col">Actions</th></tr></thead>
             <tbody>
             <?php foreach ($rules as $r): ?>
                 <tr>
-                    <td><code><?= htmlspecialchars($r['prefix']) ?></code></td>
-                    <td><span class="badge bg-<?= $r['action'] === 'delete' ? 'danger' : ($r['action'] === 'archive' ? 'info' : 'warning') ?>"><?= ucfirst($r['action']) ?></span></td>
-                    <td><?= (int)$r['days'] ?></td>
-                    <td><span class="badge bg-<?= $r['is_active'] ? 'success' : 'secondary' ?>"><?= $r['is_active'] ? 'Active' : 'Inactive' ?></span></td>
-                    <td><?= $r['last_run'] ? date('M d, Y h:i A', strtotime($r['last_run'])) : '—' ?></td>
-                    <td>
+                    <td data-label="Prefix"><code><?= htmlspecialchars($r['prefix']) ?></code></td>
+                    <td data-label="Action"><span class="badge bg-<?= $r['action'] === 'delete' ? 'danger' : ($r['action'] === 'archive' ? 'info' : 'warning') ?>"><?= ucfirst($r['action']) ?></span></td>
+                    <td data-label="Days"><?= (int)$r['days'] ?></td>
+                    <td data-label="Status"><span class="badge bg-<?= $r['is_active'] ? 'success' : 'secondary' ?>"><?= $r['is_active'] ? 'Active' : 'Inactive' ?></span></td>
+                    <td data-label="Last Run"><?= $r['last_run'] ? date('M d, Y h:i A', strtotime($r['last_run'])) : '—' ?></td>
+                    <td data-label="Actions">
                         <button type="button" class="btn btn-sm btn-outline-<?= $r['is_active'] ? 'warning' : 'success' ?>" onclick="toggleRule(<?= $r['id'] ?>)"><?= $r['is_active'] ? 'Disable' : 'Enable' ?></button>
                         <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteRule(<?= $r['id'] ?>)"><i class="fas fa-trash"></i></button>
                     </td>

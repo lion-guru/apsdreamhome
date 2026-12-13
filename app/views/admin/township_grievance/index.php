@@ -122,7 +122,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light text-muted small text-uppercase">
                         <tr>
                             <th scope="col" class="ps-3">Ticket</th>
@@ -146,28 +146,28 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         <?php else: ?>
                             <?php foreach ($grievances as $row): ?>
                                 <tr>
-                                    <td class="ps-3">
+                                    <td class="ps-3" data-label="Ticket">
                                         <div class="fw-bold font-monospace text-dark"><?= htmlspecialchars($row['ticket_token']) ?></div>
                                         <div class="small text-muted"><?= date('d M Y, H:i', strtotime($row['created_at'])) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Colony &amp; Plot">
                                         <div class="fw-semibold"><?= htmlspecialchars($row['colony_name'] ?? 'APS Township') ?></div>
                                         <?php if (!empty($row['plot_number'])): ?>
                                             <div class="small text-muted">Plot #<?= htmlspecialchars($row['plot_number']) ?></div>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Resident">
                                         <div class="fw-semibold"><?= htmlspecialchars($row['resident_name']) ?></div>
                                         <div class="small text-muted"><i class="fas fa-phone-alt me-1 text-secondary"></i><?= htmlspecialchars($row['resident_phone']) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Issue Details">
                                         <span class="badge bg-light text-dark border text-capitalize mb-1">
                                             <?= str_replace('_', ' ', htmlspecialchars($row['category'])) ?>
                                         </span>
                                         <div class="fw-bold text-dark fs-6"><?= htmlspecialchars($row['title']) ?></div>
                                         <div class="small text-muted text-truncate" style="max-width: 250px;"><?= htmlspecialchars($row['description']) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Priority &amp; SLA">
                                         <?php if ($row['priority'] === 'emergency'): ?>
                                             <span class="badge bg-danger">Emergency</span>
                                         <?php elseif ($row['priority'] === 'high'): ?>
@@ -179,7 +179,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                             SLA: <?= !empty($row['sla_deadline']) ? date('d M H:i', strtotime($row['sla_deadline'])) : 'N/A' ?>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Contractor / Tech">
                                         <?php if (!empty($row['assigned_contractor_name'])): ?>
                                             <div class="fw-semibold text-primary"><?= htmlspecialchars($row['assigned_contractor_name']) ?></div>
                                             <div class="small text-muted"><?= htmlspecialchars($row['assigned_contact']) ?></div>
@@ -188,7 +188,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                             <span class="badge bg-light text-muted border">Unassigned</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php if ($row['status'] === 'closed'): ?>
                                             <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Closed</span>
                                             <?php if (!empty($row['resident_rating'])): ?>
@@ -202,7 +202,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                             <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Open</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end pe-3">
+                                    <td class="text-end pe-3" data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <?php if ($row['status'] === 'open' || empty($row['assigned_contractor_name'])): ?>
                                                 <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#assignModal<?= $row['id'] ?>">

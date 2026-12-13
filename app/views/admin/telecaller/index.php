@@ -133,7 +133,7 @@ $telecallerFilter = $telecallerFilter ?? '';
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">#</th>
@@ -165,21 +165,21 @@ $telecallerFilter = $telecallerFilter ?? '';
                             <?php foreach ($tasks as $t): ?>
                                 <tr>
                                     <td><?php echo e($t['id']); ?></td>
-                                    <td>
+                                    <td data-label="Telecaller">
                                         <strong><?php echo htmlspecialchars($t['telecaller_name'] ?? 'N/A'); ?></strong>
                                         <br><small class="text-muted"><?php echo htmlspecialchars($t['email'] ?? ''); ?></small>
                                     </td>
-                                    <td><?php echo htmlspecialchars($t['task_date'] ?? ''); ?></td>
-                                    <td><?php echo number_format($t['total_leads_assigned'] ?? 0); ?></td>
-                                    <td><?php echo number_format($t['calls_made'] ?? 0); ?></td>
-                                    <td><?php echo number_format($t['calls_connected'] ?? 0); ?></td>
-                                    <td>
+                                    <td data-label="Date"><?php echo htmlspecialchars($t['task_date'] ?? ''); ?></td>
+                                    <td data-label="Leads"><?php echo number_format($t['total_leads_assigned'] ?? 0); ?></td>
+                                    <td data-label="Calls Made"><?php echo number_format($t['calls_made'] ?? 0); ?></td>
+                                    <td data-label="Connected"><?php echo number_format($t['calls_connected'] ?? 0); ?></td>
+                                    <td data-label="Converted">
                                         <span class="badge bg-success"><?php echo number_format($t['leads_converted'] ?? 0); ?></span>
                                     </td>
-                                    <td><?php echo number_format($t['leads_callback'] ?? 0); ?></td>
-                                    <td><?php echo number_format($t['pending_calls'] ?? 0); ?></td>
-                                    <td><?php echo number_format($t['target_calls'] ?? 0); ?></td>
-                                    <td>
+                                    <td data-label="Callback"><?php echo number_format($t['leads_callback'] ?? 0); ?></td>
+                                    <td data-label="Pending"><?php echo number_format($t['pending_calls'] ?? 0); ?></td>
+                                    <td data-label="Target"><?php echo number_format($t['target_calls'] ?? 0); ?></td>
+                                    <td data-label="Actions">
                                         <a href="<?php echo BASE_URL; ?>/admin/telecaller/task/<?php echo e($t['id']); ?>" class="btn btn-sm btn-outline-info" title="View">
                                             <i class="fas fa-eye"></i>
                                         </a>
