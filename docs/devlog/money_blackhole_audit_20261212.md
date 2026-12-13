@@ -100,3 +100,24 @@ plus Agent One/Admin — dev-dataset bookkeeping, not real associate money at
 risk. Netting run (owner-approved) or write-off with sign-off closes this;
 amounts are small vs lifetime paid per account. No action taken here —
 ledger changes are money territory.
+
+## Legacy pending addendum (2026-12-13 probes, read-only)
+
+- `booking_refunds` / `booking_refund_schedules`: **both empty** — koi
+  stuck refund nahi hai. `wallet_transactions`: 6 rows, sab `completed`.
+- **`mlm_commissions` (legacy table): 8 `pending` rows totaling ₹7,90,284,
+  oldest 2025-10-24 (~14 months), aur sab rows me `user_id` NULL hai** —
+  beneficiary hi nahi hai jinhe paisa diya ja sake. Round amounts
+  (₹48,284 / ₹3,00,000 / ₹1,50,000 / ₹90,000 / ₹60,000 / ₹30,000 /
+  ₹12,000 / ₹1,00,000) aur Oct-2025/May-2026 ki cluster dates test/seed
+  origin ki taraf ishara karti hain. Live system `mlm_commission_ledger`
+  hai; ye legacy pending rows usi ka purana parallel khaata lagta hai.
+  **Owner decision:** legacy rows ko archive/delete karein ya beneficiaries
+  link karke asal pending maanein — bina iske kuch payable nahi hai.
+- **`mlm_payout_batches` #2 draft ₹7,00,824** 2026-06-26 se bina approve
+  hue pada hai (~5.5 mahine). Saath wala approved batch (₹20,97,248) paid
+  ho chuka hai (mlm_payouts total se match). Is draft ko approve karke
+  chalana hai ya cancel karna hai — owner/finance faisla baki hai.
+- `payout_batches`: 2 draft rows ₹0.00 (July 2026 shells) — harmless
+  khaali drafts, cleanup me saaf ho jayenge.
+- `commission_payouts`: 1 paid ₹75,000 — saaf.
