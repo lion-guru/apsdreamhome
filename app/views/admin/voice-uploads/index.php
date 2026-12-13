@@ -107,7 +107,7 @@ $error = $error ?? null;
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">ID</th>
@@ -125,25 +125,25 @@ $error = $error ?? null;
                             <?php foreach ($uploads as $u): ?>
                             <tr>
                                 <td>#<?= (int)$u['id'] ?></td>
-                                <td><?= htmlspecialchars($u['user_name'] ?? '—') ?></td>
-                                <td><?= htmlspecialchars($u['user_phone'] ?? '—') ?></td>
-                                <td><?= htmlspecialchars(strtoupper($u['language'] ?? 'hi')) ?></td>
-                                <td><?= (int)($u['duration_seconds'] ?? 0) ?>s</td>
-                                <td><?php
+                                <td data-label="User Name"><?= htmlspecialchars($u['user_name'] ?? '—') ?></td>
+                                <td data-label="Phone"><?= htmlspecialchars($u['user_phone'] ?? '—') ?></td>
+                                <td data-label="Language"><?= htmlspecialchars(strtoupper($u['language'] ?? 'hi')) ?></td>
+                                <td data-label="Duration"><?= (int)($u['duration_seconds'] ?? 0) ?>s</td>
+                                <td data-label="File Size"><?php
                                     $bytes = (int)($u['file_size_bytes'] ?? 0);
                                     if ($bytes >= 1048576) echo round($bytes / 1048576, 1) . ' MB';
                                     elseif ($bytes >= 1024) echo round($bytes / 1024, 1) . ' KB';
                                     else echo $bytes . ' B';
                                 ?></td>
-                                <td>
+                                <td data-label="Status">
                                     <?php
                                     $statusColors = ['pending' => 'warning', 'processed' => 'success', 'failed' => 'danger', 'deleted' => 'secondary'];
                                     $color = $statusColors[$u['status']] ?? 'secondary';
                                     ?>
                                     <span class="badge bg-<?= $color ?>"><?= ucfirst($u['status']) ?></span>
                                 </td>
-                                <td><?= date('d M Y H:i', strtotime($u['created_at'] ?? 'now')) ?></td>
-                                <td>
+                                <td data-label="Created"><?= date('d M Y H:i', strtotime($u['created_at'] ?? 'now')) ?></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/voice-uploads/<?= (int)$u['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                         <?php if ($u['status'] === 'pending'): ?>

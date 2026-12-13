@@ -65,19 +65,19 @@
                 <div class="text-center text-muted py-4"><i class="fas fa-check-circle me-2"></i>No pending calls in queue</div>
                 <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead class="table-light"><tr>
                             <th scope="col">Lead</th><th scope="col">Phone</th><th scope="col">Scheduled</th><th scope="col">Agent</th><th scope="col">Priority</th><th scope="col">Action</th>
                         </tr></thead>
                         <tbody>
                         <?php foreach ($pendingCalls as $c): ?>
                             <tr>
-                                <td><?= htmlspecialchars($c['lead_name'] ?? 'N/A', ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars($c['phone'] ?? $c['lead_phone'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><?= date('d M Y', strtotime($c['scheduled_date'] ?? '')) ?><br><small class="text-muted"><?= date('h:i A', strtotime($c['scheduled_time'] ?? '')) ?></small></td>
-                                <td><?= htmlspecialchars($c['agent_name'] ?? 'Unassigned', ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><span class="badge bg-<?= $c['priority'] === 'urgent' ? 'danger' : ($c['priority'] === 'high' ? 'warning' : 'secondary') ?>"><?= $c['priority'] ?? 'medium' ?></span></td>
-                                <td><a href="<?= BASE_URL ?>/admin/voice-scheduler/calls/<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary">View</a></td>
+                                <td data-label="Lead"><?= htmlspecialchars($c['lead_name'] ?? 'N/A', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td data-label="Phone"><?= htmlspecialchars($c['phone'] ?? $c['lead_phone'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td data-label="Scheduled"><?= date('d M Y', strtotime($c['scheduled_date'] ?? '')) ?><br><small class="text-muted"><?= date('h:i A', strtotime($c['scheduled_time'] ?? '')) ?></small></td>
+                                <td data-label="Agent"><?= htmlspecialchars($c['agent_name'] ?? 'Unassigned', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td data-label="Priority"><span class="badge bg-<?= $c['priority'] === 'urgent' ? 'danger' : ($c['priority'] === 'high' ? 'warning' : 'secondary') ?>"><?= $c['priority'] ?? 'medium' ?></span></td>
+                                <td data-label="Action"><a href="<?= BASE_URL ?>/admin/voice-scheduler/calls/<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary">View</a></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>

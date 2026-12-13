@@ -78,7 +78,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
             <h2  class="fs-6 fw-semibold fw-bold mb-0"><i class="fas fa-trash-alt text-success me-2"></i>Daily Door-to-Door Waste Collection &amp; Disposal Operations</h2>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col" class="ps-3">Date &amp; Shift</th>
@@ -103,33 +103,33 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                     <?php else: ?>
                         <?php foreach ($logs as $l): ?>
                             <tr>
-                                <td class="ps-3">
+                                <td class="ps-3" data-label="Date &amp; Shift">
                                     <span class="fw-semibold text-dark"><?= htmlspecialchars($l['collection_date']) ?></span><br>
                                     <span class="badge bg-light text-dark border text-capitalize"><?= str_replace('_', ' ', $l['shift']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Colony">
                                     <span class="fw-semibold text-primary"><?= htmlspecialchars($l['colony_name'] ?? 'Colony #' . $l['colony_id']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Plots Serviced">
                                     <span class="fw-bold"><?= (int)$l['plots_serviced_count'] ?></span> plots
                                 </td>
-                                <td>
+                                <td data-label="Waste Weight (Wet / Dry)">
                                     <span class="small text-muted"><span class="text-dark fw-semibold"><?= number_format((float)$l['wet_waste_kg'], 1) ?> kg</span> Wet / <span class="text-dark fw-semibold"><?= number_format((float)$l['dry_waste_kg'], 1) ?> kg</span> Dry</span>
                                 </td>
-                                <td>
+                                <td data-label="Total Waste">
                                     <span class="fw-bold text-success fs-6"><?= number_format((float)$l['total_waste_kg'], 1) ?> kg</span><br>
                                     <span class="small text-muted"><?= (int)$l['tractor_trips_count'] ?> tractor trip(s)</span>
                                 </td>
-                                <td>
+                                <td data-label="Compost Diverted">
                                     <span class="badge bg-info text-dark"><?= number_format((float)$l['compost_pit_diverted_kg'], 1) ?> kg</span>
                                 </td>
-                                <td>
+                                <td data-label="Destination">
                                     <span class="badge bg-light text-dark border text-capitalize"><?= str_replace('_', ' ', $l['disposal_destination']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Drain Clean Status">
                                     <span class="badge <?= $l['drain_cleaning_status'] === 'completed' ? 'bg-success' : 'bg-warning text-dark' ?> text-capitalize"><?= str_replace('_', ' ', $l['drain_cleaning_status']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Sanitation Supervisor">
                                     <span class="small fw-semibold"><?= htmlspecialchars($l['sanitation_supervisor']) ?></span><br>
                                     <span class="text-muted small"><?= htmlspecialchars($l['supervisor_contact'] ?? '') ?></span>
                                 </td>
