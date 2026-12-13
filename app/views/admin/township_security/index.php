@@ -93,7 +93,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
         <div class="tab-pane fade show active" id="rosters-pane" role="tabpanel">
             <div class="card border-0 shadow-sm">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col" class="ps-3">Date &amp; Shift</th>
@@ -116,29 +116,29 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                             <?php else: ?>
                                 <?php foreach ($rosters as $r): ?>
                                     <tr>
-                                        <td class="ps-3">
+                                        <td class="ps-3" data-label="Date &amp; Shift">
                                             <span class="fw-semibold text-dark"><?= htmlspecialchars($r['roster_date']) ?></span><br>
                                             <span class="badge bg-light text-dark border"><?= str_replace('_', ' ', $r['shift']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Colony &amp; Gate">
                                             <span class="fw-semibold text-primary"><?= htmlspecialchars($r['colony_name'] ?? 'Colony #' . $r['colony_id']) ?></span><br>
                                             <span class="small text-muted"><?= htmlspecialchars($r['gate_name']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Security Guard">
                                             <span class="fw-bold"><?= htmlspecialchars($r['guard_name']) ?></span><br>
                                             <span class="small text-muted"><i class="fas fa-phone-alt me-1"></i><?= htmlspecialchars($r['guard_phone']) ?> | Aadhaar: ****<?= htmlspecialchars($r['guard_aadhaar_last4']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Agency &amp; Supervisor">
                                             <span class="small fw-semibold"><?= htmlspecialchars($r['agency_name']) ?></span><br>
                                             <span class="small text-muted">Sup: <?= htmlspecialchars($r['supervisor_name']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span class="badge <?= $r['status'] === 'checked_in' ? 'bg-success' : 'bg-secondary' ?> text-capitalize"><?= str_replace('_', ' ', $r['status']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Boom Barrier">
                                             <span class="badge <?= $r['boom_barrier_status'] === 'functional' ? 'bg-success' : 'bg-warning text-dark' ?> text-capitalize"><?= str_replace('_', ' ', $r['boom_barrier_status']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Visitors">
                                             <span class="fw-bold text-dark"><?= (int)$r['visitor_vehicles_logged'] ?></span> vehicles
                                         </td>
                                     </tr>
@@ -154,7 +154,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
         <div class="tab-pane fade" id="incidents-pane" role="tabpanel">
             <div class="card border-0 shadow-sm">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col" class="ps-3">Token &amp; Time</th>
@@ -185,30 +185,30 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                     };
                                     ?>
                                     <tr>
-                                        <td class="ps-3">
+                                        <td class="ps-3" data-label="Token &amp; Time">
                                             <span class="badge bg-dark font-monospace"><?= htmlspecialchars($inc['incident_token']) ?></span><br>
                                             <span class="small text-muted"><?= htmlspecialchars($inc['incident_date']) ?> <?= substr($inc['incident_time'], 0, 5) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Colony &amp; Location">
                                             <span class="fw-semibold text-primary"><?= htmlspecialchars($inc['colony_name'] ?? 'Colony #' . $inc['colony_id']) ?></span><br>
                                             <span class="small text-muted"><?= htmlspecialchars($inc['location_detail']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Category">
                                             <span class="badge bg-light text-dark border text-capitalize"><?= str_replace('_', ' ', $inc['category']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Severity">
                                             <span class="badge <?= $sevBadge ?> text-uppercase"><?= htmlspecialchars($inc['severity']) ?></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Description">
                                             <div class="small fw-semibold text-dark"><?= htmlspecialchars(substr($inc['description'], 0, 80)) ?><?= strlen($inc['description']) > 80 ? '...' : '' ?></div>
                                             <?php if (!empty($inc['action_taken'])): ?>
                                                 <div class="small text-muted"><i class="fas fa-check text-success me-1"></i>Action: <?= htmlspecialchars($inc['action_taken']) ?></div>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span class="badge <?= $inc['status'] === 'resolved' ? 'bg-success' : 'bg-warning text-dark' ?> text-capitalize"><?= str_replace('_', ' ', $inc['status']) ?></span>
                                         </td>
-                                        <td class="text-end pe-3">
+                                        <td class="text-end pe-3" data-label="Action">
                                             <?php if ($inc['status'] !== 'resolved'): ?>
                                                 <button class="btn btn-sm btn-outline-success" onclick="openResolveModal(<?= $inc['id'] ?>, '<?= htmlspecialchars($inc['incident_token']) ?>')">
                                                     <i class="fas fa-check-circle me-1"></i> Resolve
