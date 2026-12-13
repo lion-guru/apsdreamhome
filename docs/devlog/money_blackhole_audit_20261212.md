@@ -114,6 +114,22 @@ ledger changes are money territory.
   `buildPropertyChatContext`), prices always re-read from DB — no
   client-price trust path found.
 
+## Receipts verification ageing (2026-12-13 probe, read-only)
+
+- `booking_payment_receipts`: cleared 3 (₹4,24,600) · **pending 1 —
+  receipt APS-UPI-20261113-0983, ₹73,260 UPI, installment 25, submitted
+  2026-11-14, still `pending` ~1 month later.** Ye wahi ₹73,260 hai jo
+  customer chat me "next due" ki tarah dikhta hai — matlab manual UPI
+  reference submit hone ke baad bhi accounts verification queue me pada
+  hai, schedule par due khada dikhta hai. Dev-scale single row, lekin
+  mechanism asal black hole hai: **offline payment verification ageing
+  par koi alert nahi hai.**
+- `site_visits` `pending_confirmation`: **0 rows** — SmartAI auto-bookings
+  is dataset me persisted nahi hain; scheduled/completed hi hain (upar
+  wala past-date scheduled wala finding waise hi khada hai).
+- Suggestion: Morning Brief/accounts view me "receipts pending >7 din"
+  count dikhe, taaki verification queue ka purana maal roz dikhe.
+
 ## Legacy pending addendum (2026-12-13 probes, read-only)
 
 - `booking_refunds` / `booking_refund_schedules`: **both empty** — koi
