@@ -97,10 +97,19 @@ class EMIAutomationService
     public function updateInstallmentStatus(): bool
     {
         try {
+            // Rows with a payment receipt still awaiting verification are
+            // excluded: the customer has already paid, accounts just has
+            // not cleared the reference yet (live case: schedule 25 /
+            // booking 12, Rs73,260 receipt pending since 2026-11-14).
             $sql = "UPDATE booking_payment_schedules
                     SET status = 'overdue', updated_at = NOW()
                     WHERE status = 'pending'
-                      AND due_date < CURDATE()"
+                      AND due_date < CURDATE()
+                      AND NOT EXISTS (
+                          SELECT 1 FROM booking_payment_receipts r
+                           WHERE r.installment_id = booking_payment_schedules.id
+                             AND r.status = 'pending'
+                      )"
                   . $this->tenantSql();
             $this->db->execute($sql);
             return true;
