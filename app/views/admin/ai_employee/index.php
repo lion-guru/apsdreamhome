@@ -28,17 +28,17 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     </div>
 
     <div class="card mb-4"><div class="card-header fw-bold">Employees</div>
-        <div class="table-responsive"><table class="table table-hover mb-0">
+        <div class="table-responsive"><table class="table table-hover mb-0 aps-mcards">
             <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Workload</th><th scope="col">Last active</th><th scope="col">Task types</th><th scope="col">Actions</th></tr></thead>
             <tbody>
             <?php foreach ($employees as $e): ?>
                 <tr>
-                    <td class="fw-bold"><?= htmlspecialchars($e['name'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($e['role'] ?? '') ?></td>
-                    <td><span class="badge bg-<?= ($e['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>"><?= htmlspecialchars($e['status'] ?? '') ?></span></td>
-                    <td><?= (int)($e['workload'] ?? 0) ?></td>
-                    <td><?= htmlspecialchars($e['last_active'] ?? '-') ?></td>
-                    <td>
+                    <td class="fw-bold" data-label="Name"><?= htmlspecialchars($e['name'] ?? '') ?></td>
+                    <td data-label="Role"><?= htmlspecialchars($e['role'] ?? '') ?></td>
+                    <td data-label="Status"><span class="badge bg-<?= ($e['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>"><?= htmlspecialchars($e['status'] ?? '') ?></span></td>
+                    <td data-label="Workload"><?= (int)($e['workload'] ?? 0) ?></td>
+                    <td data-label="Last active"><?= htmlspecialchars($e['last_active'] ?? '-') ?></td>
+                    <td data-label="Task types">
                         <?php
                         $scope = json_decode((string)($e['scope'] ?? ''), true);
                         $enabledTypes = (is_array($scope) && isset($scope['enabled_task_types']) && is_array($scope['enabled_task_types']) && $scope['enabled_task_types'] !== []) ? $scope['enabled_task_types'] : null;
@@ -60,7 +60,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                             </form>
                         </details>
                     </td>
-                    <td class="d-flex gap-1">
+                    <td class="d-flex gap-1" data-label="Actions">
                         <form method="POST" action="<?= $base ?>/admin/ai-employee/<?= (int)$e['id'] ?>/status">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <input type="hidden" name="status" value="<?= ($e['status'] ?? '') === 'active' ? 'paused' : 'active' ?>">
@@ -108,18 +108,18 @@ $csrf = $_SESSION['csrf_token'] ?? '';
     </div></div>
 
     <div class="card"><div class="card-header fw-bold">Task Queue</div>
-        <div class="table-responsive"><table class="table table-hover mb-0">
+        <div class="table-responsive"><table class="table table-hover mb-0 aps-mcards">
             <thead><tr><th scope="col">#</th><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Lead</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Approval</th><th scope="col">Result</th></tr></thead>
             <tbody>
             <?php foreach ($queue as $q): ?>
                 <tr>
                     <td><?= (int)$q['id'] ?></td>
-                    <td><?= (int)$q['employee_id'] ?></td>
-                    <td><?= htmlspecialchars($q['type'] ?? '') ?></td>
-                    <td><?= $q['lead_id'] ? '#' . (int)$q['lead_id'] : '-' ?></td>
-                    <td><span class="badge bg-<?= in_array($q['status'], ['done']) ? 'success' : ($q['status'] === 'failed' ? 'danger' : 'warning') ?>"><?= htmlspecialchars($q['status'] ?? '') ?></span></td>
-                    <td><?= htmlspecialchars($q['created_at'] ?? '') ?></td>
-                    <td>
+                    <td data-label="Employee"><?= (int)$q['employee_id'] ?></td>
+                    <td data-label="Type"><?= htmlspecialchars($q['type'] ?? '') ?></td>
+                    <td data-label="Lead"><?= $q['lead_id'] ? '#' . (int)$q['lead_id'] : '-' ?></td>
+                    <td data-label="Status"><span class="badge bg-<?= in_array($q['status'], ['done']) ? 'success' : ($q['status'] === 'failed' ? 'danger' : 'warning') ?>"><?= htmlspecialchars($q['status'] ?? '') ?></span></td>
+                    <td data-label="Created"><?= htmlspecialchars($q['created_at'] ?? '') ?></td>
+                    <td data-label="Approval">
                     <?php $appr = (json_decode((string)($q['payload'] ?? ''), true) ?: [])['_approval'] ?? null; ?>
                     <?php if (($q['status'] ?? '') === 'pending' && !empty($appr['required']) && ($appr['status'] ?? '') === 'pending'): ?>
                         <span class="badge bg-warning text-dark">awaiting approval</span>
@@ -133,7 +133,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                         <span class="text-muted">—</span>
                     <?php endif; ?>
                     </td>
-                    <td><details><summary><small><?= htmlspecialchars(mb_substr((string)($q['result'] ?? ''), 0, 90)) ?></small></summary><small class="text-muted d-block mt-1" style="white-space:normal;word-break:break-word"><?= htmlspecialchars((string)($q['result'] ?? '')) ?></small></details></td>
+                    <td data-label="Result"><details><summary><small><?= htmlspecialchars(mb_substr((string)($q['result'] ?? ''), 0, 90)) ?></small></summary><small class="text-muted d-block mt-1" style="white-space:normal;word-break:break-word"><?= htmlspecialchars((string)($q['result'] ?? '')) ?></small></details></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($queue)): ?>

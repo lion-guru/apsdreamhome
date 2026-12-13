@@ -109,7 +109,7 @@ $today = date('Y-m-d');
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 aps-mcards">
                             <thead class="table-light small">
                                 <tr>
                                     <th scope="col">Campaign / Festival</th>
@@ -127,7 +127,7 @@ $today = date('Y-m-d');
                                 <?php foreach ($offers as $o): ?>
                                     <?php $live = ($o['status'] ?? '') === 'active' && $today >= ($o['starts_at'] ?? '') && $today <= ($o['ends_at'] ?? ''); ?>
                                     <tr>
-                                        <td>
+                                        <td data-label="Campaign / Festival">
                                             <div class="fw-bold text-dark"><?= htmlspecialchars($o['title'] ?? '') ?></div>
                                             <span class="badge bg-danger bg-opacity-10 text-danger border border-danger small">
                                                 <?= htmlspecialchars($o['festival_name'] ?? 'Festival Special') ?>
@@ -136,7 +136,7 @@ $today = date('Y-m-d');
                                                 <small class="text-muted ms-1"><i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars($o['colony_name']) ?></small>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Target Requirement">
                                             <div class="fw-bold">
                                                 <?= ($o['criteria_type'] ?? '') === 'booking_count'
                                                     ? (int)($o['criteria_value'] ?? 0) . ' Bookings'
@@ -146,21 +146,21 @@ $today = date('Y-m-d');
                                                 <small class="text-muted"><i class="fas fa-route"></i> Min <?= (int)$o['min_site_visits'] ?> Site Visits</small>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Reward &amp; Mode">
                                             <span class="badge bg-light text-dark border">
                                                 <i class="fas fa-award text-warning me-1"></i><?= htmlspecialchars($o['reward_item'] ?? ($rewardLabels[$o['reward_type']] ?? 'Reward')) ?>
                                             </span>
                                             <div class="small fw-bold text-success mt-1">₹<?= number_format((float)($o['reward_value'] ?? 0), 2) ?></div>
                                         </td>
-                                        <td class="small">
+                                        <td class="small" data-label="Duration Window">
                                             <?= htmlspecialchars($o['starts_at'] ?? '') ?> &rarr; <?= htmlspecialchars($o['ends_at'] ?? '') ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <span class="badge bg-<?= $live ? 'success' : (($o['status'] ?? '') === 'active' ? 'warning text-dark' : 'secondary') ?>">
                                                 <?= $live ? 'Live' : htmlspecialchars($o['status'] ?? '') ?>
                                             </span>
                                         </td>
-                                        <td class="text-end">
+                                        <td class="text-end" data-label="Actions">
                                             <?php if (($o['status'] ?? '') === 'draft'): ?>
                                                 <form method="POST" action="<?= BASE_URL ?>/admin/associate-offers/activate" class="d-inline">
                                                     <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
@@ -201,7 +201,7 @@ $today = date('Y-m-d');
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 aps-mcards">
                             <thead class="table-light small">
                                 <tr>
                                     <th scope="col">Claim ID</th>
@@ -220,26 +220,26 @@ $today = date('Y-m-d');
                                 <?php foreach ($claims as $cl): ?>
                                     <tr>
                                         <td><strong>#<?= $cl['id'] ?></strong></td>
-                                        <td>
+                                        <td data-label="Associate Details">
                                             <div class="fw-bold text-dark"><?= htmlspecialchars($cl['associate_name'] ?? 'N/A') ?></div>
                                             <small class="text-muted"><?= htmlspecialchars($cl['associate_phone'] ?? '') ?> · <?= htmlspecialchars($cl['associate_email'] ?? '') ?></small>
                                         </td>
-                                        <td>
+                                        <td data-label="Festival Campaign">
                                             <div class="fw-bold"><?= htmlspecialchars($cl['offer_title'] ?? '') ?></div>
                                             <small class="text-muted"><i class="fas fa-award text-warning"></i> <?= htmlspecialchars($cl['reward_item'] ?? '') ?></small>
                                         </td>
-                                        <td>
+                                        <td data-label="Target Achieved">
                                             <span class="badge bg-light text-dark border">
                                                 Achieved: <?= number_format((float)($cl['achieved_value'] ?? 0)) ?> / <?= number_format((float)($cl['target_value'] ?? 0)) ?>
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Mode &amp; Value">
                                             <div class="fw-bold text-success">₹<?= number_format((float)($cl['cash_amount'] ?? 0), 2) ?></div>
                                             <small class="badge bg-<?= ($cl['claim_mode'] ?? '') === 'physical_gift' ? 'info text-white' : 'success' ?>">
                                                 <?= ($cl['claim_mode'] ?? '') === 'physical_gift' ? 'Physical Gift' : 'Wallet Cash' ?>
                                             </small>
                                         </td>
-                                        <td>
+                                        <td data-label="Status">
                                             <?php if ($cl['claim_status'] === 'claimed'): ?>
                                                 <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i> Pending Verification</span>
                                             <?php elseif ($cl['claim_status'] === 'approved'): ?>
@@ -252,7 +252,7 @@ $today = date('Y-m-d');
                                                 <span class="badge bg-danger"><i class="fas fa-times me-1"></i> Rejected</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="text-end">
+                                        <td class="text-end" data-label="Fulfillment Actions">
                                             <?php if ($cl['claim_status'] === 'claimed'): ?>
                                                 <form method="POST" action="<?= BASE_URL ?>/admin/associate-offers/claims/<?= $cl['id'] ?>/approve" class="d-inline">
                                                     <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
