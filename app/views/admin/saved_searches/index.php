@@ -118,7 +118,7 @@
                                 </div>
                             <?php else: ?>
                                 <div class="table-responsive">
-                                    <table class="table table-hover mb-0">
+                                    <table class="table table-hover mb-0 aps-mcards">
                                         <thead class="table-light">
                                             <tr>
                                                 <th scope="col"></th>
@@ -141,14 +141,14 @@
                                                             <i class="fas fa-share-alt text-info" title="Public/Shared"></i>
                                                         <?php endif; ?>
                                                     </td>
-                                                    <td>
+                                                    <td data-label="Name">
                                                         <strong><?php echo htmlspecialchars($s['name'] ?? ''); ?></strong>
                                                         <?php if (!empty($s['description'])): ?>
                                                             <br><small class="text-muted"><?php echo htmlspecialchars($s['description'] ?? ''); ?></small>
                                                         <?php endif; ?>
                                                     </td>
-                                                    <td><span class="badge bg-secondary"><?php echo htmlspecialchars($s['entity_type'] ?? ''); ?></span></td>
-                                                    <td>
+                                                    <td data-label="Entity"><span class="badge bg-secondary"><?php echo htmlspecialchars($s['entity_type'] ?? ''); ?></span></td>
+                                                    <td data-label="Filters">
                                                         <?php
                                                         $fkeys = array_keys($s['filters'] ?? []);
                                                         $shown = array_slice($fkeys, 0, 3);
@@ -159,15 +159,15 @@
                                                             <span class="badge bg-light text-muted">+<?php echo count($fkeys) - 3; ?></span>
                                                         <?php endif; ?>
                                                     </td>
-                                                    <td><span class="badge bg-info"><?php echo (int)$s['use_count']; ?></span></td>
-                                                    <td>
+                                                    <td data-label="Uses"><span class="badge bg-info"><?php echo (int)$s['use_count']; ?></span></td>
+                                                    <td data-label="Last Used">
                                                         <?php if ($s['last_used_at']): ?>
                                                             <small><?php echo date('M j, g:i a', strtotime($s['last_used_at'])); ?></small>
                                                         <?php else: ?>
                                                             <span class="text-muted">Never</span>
                                                         <?php endif; ?>
                                                     </td>
-                                                    <td class="text-end">
+                                                    <td class="text-end" data-label="Actions">
                                                         <div class="btn-group btn-group-sm">
                                                             <a href="<?php echo BASE_URL; ?>/admin/saved-searches/apply/<?php echo e($s['id']); ?>" class="btn btn-outline-primary" title="Apply">
                                                                 <i class="fas fa-play"></i>

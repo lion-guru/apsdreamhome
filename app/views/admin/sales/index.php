@@ -97,7 +97,7 @@ $page_title = $page_title ?? 'Sales Management';
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col" class="ps-4">Sale #</th>
@@ -114,31 +114,31 @@ $page_title = $page_title ?? 'Sales Management';
                         <?php if (!empty($sales)): ?>
                             <?php foreach ($sales as $sale): ?>
                                 <tr>
-                                    <td class="ps-4">
+                                    <td class="ps-4" data-label="Sale #">
                                         <span class="fw-semibold"><?= htmlspecialchars($sale['sale_number'] ?? 'N/A') ?></span>
                                         <?php if (!empty($sale['booking_number'])): ?>
                                             <br><small class="text-muted">Booking: <?= htmlspecialchars($sale['booking_number'] ?? '') ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Property">
                                         <?= htmlspecialchars($sale['property_title'] ?? 'N/A') ?>
                                         <br><small class="text-muted">₹<?= number_format($sale['property_price'] ?? 0, 0) ?></small>
                                     </td>
-                                    <td>
+                                    <td data-label="Customer">
                                         <?= htmlspecialchars($sale['customer_name'] ?? 'N/A') ?>
                                         <br><small class="text-muted"><?= htmlspecialchars($sale['customer_email'] ?? '') ?></small>
                                     </td>
-                                    <td><?= htmlspecialchars($sale['associate_name'] ?? 'Unassigned') ?></td>
-                                    <td>
+                                    <td data-label="Associate"><?= htmlspecialchars($sale['associate_name'] ?? 'Unassigned') ?></td>
+                                    <td data-label="Value">
                                         <span class="fw-semibold">₹<?= number_format($sale['sale_value'] ?? 0, 0) ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= ($sale['status'] ?? '') === 'completed' ? 'success' : (($sale['status'] ?? '') === 'pending' ? 'warning' : 'danger') ?>">
                                             <?= ucfirst($sale['status'] ?? 'Unknown') ?>
                                         </span>
                                     </td>
-                                    <td><?= isset($sale['created_at']) ? date('d M Y', strtotime($sale['created_at'])) : 'N/A' ?></td>
-                                    <td class="text-end pe-4">
+                                    <td data-label="Date"><?= isset($sale['created_at']) ? date('d M Y', strtotime($sale['created_at'])) : 'N/A' ?></td>
+                                    <td class="text-end pe-4" data-label="Actions">
                                         <button class="btn btn-sm btn-outline-primary" aria-label="Add"><i class="fas fa-eye"></i></button>
                                     </td>
                                 </tr>

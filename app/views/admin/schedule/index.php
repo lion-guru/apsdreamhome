@@ -70,15 +70,15 @@ $day_of_week = $day_of_week ?? date('w');
                         <div class="text-center py-4 text-muted">No shifts scheduled for today</div>
                     <?php else: ?>
                         <div class="table-responsive">
-                            <table class="table table-sm mb-0">
+                            <table class="table table-sm mb-0 aps-mcards">
                                 <thead><tr><th scope="col">Employee</th><th scope="col">Shift</th><th scope="col">Time</th><th scope="col">Status</th></tr></thead>
                                 <tbody>
                                 <?php foreach ($today_shifts as $shift): ?>
                                     <tr>
-                                        <td><?= htmlspecialchars($shift['employee_name'] ?? '') ?></td>
-                                        <td><span class="badge"><?= htmlspecialchars($shift['shift_type_name'] ?? '') ?></span></td>
-                                        <td><?= htmlspecialchars($shift['shift_start_time'] ?? '') ?>-<?= htmlspecialchars($shift['shift_end_time'] ?? '') ?></td>
-                                        <td><?= htmlspecialchars($shift['status'] ?? '') ?></td>
+                                        <td data-label="Employee"><?= htmlspecialchars($shift['employee_name'] ?? '') ?></td>
+                                        <td data-label="Shift"><span class="badge"><?= htmlspecialchars($shift['shift_type_name'] ?? '') ?></span></td>
+                                        <td data-label="Time"><?= htmlspecialchars($shift['shift_start_time'] ?? '') ?>-<?= htmlspecialchars($shift['shift_end_time'] ?? '') ?></td>
+                                        <td data-label="Status"><?= htmlspecialchars($shift['status'] ?? '') ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>
