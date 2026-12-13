@@ -53,7 +53,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-hover" id="tbl-slow-queries">
+                        <table class="table table-hover aps-mcards" id="tbl-slow-queries">
                             <thead>
                                 <tr>
                                     <th scope="col">Query (truncated)</th>
@@ -81,7 +81,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-hover" id="tbl-table-stats">
+                        <table class="table table-hover aps-mcards" id="tbl-table-stats">
                             <thead>
                                 <tr>
                                     <th scope="col">Table</th>
@@ -108,7 +108,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-hover" id="tbl-index-stats">
+                        <table class="table table-hover aps-mcards" id="tbl-index-stats">
                             <thead>
                                 <tr>
                                     <th scope="col">Table</th>
@@ -153,7 +153,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-hover" id="tbl-processes">
+                        <table class="table table-hover aps-mcards" id="tbl-processes">
                             <thead>
                                 <tr>
                                     <th scope="col" class="text-center">ID</th>
@@ -247,13 +247,13 @@ async function loadSlowQueries() {
     if (!data.success) { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger">Failed to load</td></tr>'; return; }
     tbody.innerHTML = data.data.map(q => `
         <tr>
-            <td class="font-monospace small">${escapeHtml(truncate(q.SQL_TEXT || q.sql_text || '', 100))}</td>
-            <td class="text-center">${(parseFloat(q.AVG_TIMER_WAIT || q.avg_timer_wait || 0) / 1e6).toFixed(2)}</td>
-            <td class="text-center">${(parseFloat(q.MAX_TIMER_WAIT || q.max_timer_wait || 0) / 1e6).toFixed(2)}</td>
-            <td class="text-center">${q.EXEC_COUNT || q.exec_count || 0}</td>
-            <td class="text-center">${q.ROWS_SENT || q.rows_sent || 0}</td>
-            <td class="text-center">${q.ROWS_EXAMINED || q.rows_examined || 0}</td>
-            <td>${q.DB || q.db || ''}</td>
+            <td data-label="Query (truncated)" class="font-monospace small">${escapeHtml(truncate(q.SQL_TEXT || q.sql_text || '', 100))}</td>
+            <td data-label="Avg Time (ms)" class="text-center">${(parseFloat(q.AVG_TIMER_WAIT || q.avg_timer_wait || 0) / 1e6).toFixed(2)}</td>
+            <td data-label="Max Time (ms)" class="text-center">${(parseFloat(q.MAX_TIMER_WAIT || q.max_timer_wait || 0) / 1e6).toFixed(2)}</td>
+            <td data-label="Exec Count" class="text-center">${q.EXEC_COUNT || q.exec_count || 0}</td>
+            <td data-label="Rows Sent" class="text-center">${q.ROWS_SENT || q.rows_sent || 0}</td>
+            <td data-label="Rows Examined" class="text-center">${q.ROWS_EXAMINED || q.rows_examined || 0}</td>
+            <td data-label="DB">${q.DB || q.db || ''}</td>
             <td><button class="btn btn-sm btn-outline-primary" onclick="explainQuery('${escapeJs(q.SQL_TEXT || q.sql_text || '')}')" aria-label="Search"><i class="fas fa-search"></i></button></td>
         </tr>
     `).join('') || '<tr><td colspan="8" class="text-center text-muted">No slow queries found</td></tr>';
@@ -265,13 +265,13 @@ async function loadTableStats() {
     if (!data.success) { tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Failed to load</td></tr>'; return; }
     tbody.innerHTML = data.data.map(t => `
         <tr>
-            <td><strong>${t.TABLE_NAME || t.table_name}</strong></td>
-            <td class="text-center">${Number(t.TABLE_ROWS || t.table_rows || 0).toLocaleString()}</td>
-            <td class="text-center">${formatBytes(t.DATA_LENGTH || t.data_length || 0)}</td>
-            <td class="text-center">${formatBytes(t.INDEX_LENGTH || t.index_length || 0)}</td>
-            <td class="text-center">${formatBytes((t.DATA_LENGTH || 0) + (t.INDEX_LENGTH || 0))}</td>
-            <td class="text-center">${t.ENGINE || t.engine || ''}</td>
-            <td class="text-center">${t.UPDATE_TIME || t.update_time || 'N/A'}</td>
+            <td data-label="Table"><strong>${t.TABLE_NAME || t.table_name}</strong></td>
+            <td data-label="Rows" class="text-center">${Number(t.TABLE_ROWS || t.table_rows || 0).toLocaleString()}</td>
+            <td data-label="Data Size" class="text-center">${formatBytes(t.DATA_LENGTH || t.data_length || 0)}</td>
+            <td data-label="Index Size" class="text-center">${formatBytes(t.INDEX_LENGTH || t.index_length || 0)}</td>
+            <td data-label="Total Size" class="text-center">${formatBytes((t.DATA_LENGTH || 0) + (t.INDEX_LENGTH || 0))}</td>
+            <td data-label="Engine" class="text-center">${t.ENGINE || t.engine || ''}</td>
+            <td data-label="Updated" class="text-center">${t.UPDATE_TIME || t.update_time || 'N/A'}</td>
         </tr>
     `).join('') || '<tr><td colspan="7" class="text-center text-muted">No tables</td></tr>';
 }
@@ -282,13 +282,13 @@ async function loadIndexStats() {
     if (!data.success) { tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Failed to load</td></tr>'; return; }
     tbody.innerHTML = data.data.map(i => `
         <tr>
-            <td>${i.TABLE_NAME || i.table_name}</td>
-            <td>${i.INDEX_NAME || i.index_name}</td>
-            <td class="text-center">${i.COLUMN_NAME || i.column_name}</td>
-            <td class="text-center">${i.SEQ_IN_INDEX || i.seq_in_index}</td>
-            <td class="text-center">${(i.NON_UNIQUE || i.non_unique) == 0 ? 'Yes' : 'No'}</td>
-            <td class="text-center">${i.INDEX_TYPE || i.index_type || ''}</td>
-            <td class="text-center">${Number(i.CARDINALITY || i.cardinality || 0).toLocaleString()}</td>
+            <td data-label="Table">${i.TABLE_NAME || i.table_name}</td>
+            <td data-label="Index">${i.INDEX_NAME || i.index_name}</td>
+            <td data-label="Column" class="text-center">${i.COLUMN_NAME || i.column_name}</td>
+            <td data-label="Seq" class="text-center">${i.SEQ_IN_INDEX || i.seq_in_index}</td>
+            <td data-label="Unique" class="text-center">${(i.NON_UNIQUE || i.non_unique) == 0 ? 'Yes' : 'No'}</td>
+            <td data-label="Type" class="text-center">${i.INDEX_TYPE || i.index_type || ''}</td>
+            <td data-label="Cardinality" class="text-center">${Number(i.CARDINALITY || i.cardinality || 0).toLocaleString()}</td>
         </tr>
     `).join('') || '<tr><td colspan="7" class="text-center text-muted">No indexes</td></tr>';
 }
@@ -319,13 +319,13 @@ async function loadProcesses() {
     tbody.innerHTML = data.data.map(p => `
         <tr>
             <td class="text-center">${p.ID || p.id}</td>
-            <td>${p.USER || p.user}</td>
-            <td>${p.HOST || p.host}</td>
-            <td>${p.DB || p.db || '-'}</td>
-            <td><span class="badge bg-secondary">${p.COMMAND || p.command}</span></td>
-            <td class="text-center">${p.TIME || p.time}</td>
-            <td>${p.STATE || p.state || ''}</td>
-            <td class="font-monospace small">${truncate(p.INFO || p.info || '', 80)}</td>
+            <td data-label="User">${p.USER || p.user}</td>
+            <td data-label="Host">${p.HOST || p.host}</td>
+            <td data-label="DB">${p.DB || p.db || '-'}</td>
+            <td data-label="Command"><span class="badge bg-secondary">${p.COMMAND || p.command}</span></td>
+            <td data-label="Time (s)" class="text-center">${p.TIME || p.time}</td>
+            <td data-label="State">${p.STATE || p.state || ''}</td>
+            <td data-label="Info (truncated)" class="font-monospace small">${truncate(p.INFO || p.info || '', 80)}</td>
             <td>
                 <button class="btn btn-sm btn-danger" onclick="killProcess(${p.ID || p.id})" title="Kill"><i class="fas fa-times"></i></button>
             </td>
