@@ -64,7 +64,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -91,28 +91,28 @@ ob_start();
                             <?php foreach ($reviews as $r): ?>
                                 <tr>
                                     <td>#<?= $r['id'] ?></td>
-                                    <td>
+                                    <td data-label="Customer">
                                         <?php if ($r['anonymous']): ?>
                                             <em class="text-muted">Anonymous</em>
                                         <?php else: ?>
                                             <strong><?= htmlspecialchars($r['customer_name'] ?? 'Guest') ?></strong>
                                         <?php endif; ?>
                                     </td>
-                                    <td><small><?= htmlspecialchars($r['property_title'] ?? 'Property #' . $r['property_id']) ?></small></td>
-                                    <td>
+                                    <td data-label="Property"><small><?= htmlspecialchars($r['property_title'] ?? 'Property #' . $r['property_id']) ?></small></td>
+                                    <td data-label="Rating">
                                         <?php for ($i = 1; $i <= 5; $i++): ?>
                                             <i class="fas fa-star <?= $i <= $r['rating'] ? 'text-warning' : 'text-muted' ?>"></i>
                                         <?php endfor; ?>
                                     </td>
-                                    <td><small><?= htmlspecialchars(substr($r['review_text'] ?? '', 0, 80)) ?><?= strlen($r['review_text'] ?? '') > 80 ? '...' : '' ?></small></td>
-                                    <td><span class="badge bg-secondary"><?= $r['helpful_count'] ?? 0 ?></span></td>
-                                    <td>
+                                    <td data-label="Review"><small><?= htmlspecialchars(substr($r['review_text'] ?? '', 0, 80)) ?><?= strlen($r['review_text'] ?? '') > 80 ? '...' : '' ?></small></td>
+                                    <td data-label="Helpful"><span class="badge bg-secondary"><?= $r['helpful_count'] ?? 0 ?></span></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= ['pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger'][$r['status']] ?? 'secondary' ?>">
                                             <?= ucfirst($r['status']) ?>
                                         </span>
                                     </td>
-                                    <td><small><?= date('M j', strtotime($r['created_at'])) ?></small></td>
-                                    <td>
+                                    <td data-label="Date"><small><?= date('M j', strtotime($r['created_at'])) ?></small></td>
+                                    <td data-label="Actions">
                                         <?php if ($r['status'] === 'pending'): ?>
                                             <form action="<?= BASE_URL ?>/admin/reviews/approve?id=<?= $r['id'] ?>" method="POST" class="d-inline"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-sm btn-success" title="Approve">
                                                 <i class="fas fa-check"></i>
@@ -157,7 +157,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -187,38 +187,38 @@ ob_start();
                             <?php foreach ($testimonials as $t): ?>
                                 <tr>
                                     <td>#<?= $t['id'] ?></td>
-                                    <td>
+                                    <td data-label="Customer">
                                         <strong><?= htmlspecialchars($t['customer_name'] ?? '') ?></strong>
                                         <?php if (!empty($t['client_photo'])): ?>
                                             <br><img alt="" src="<?= BASE_URL ?>/assets/images/placeholder/property.svg" class="rounded-circle mt-1" />
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Project / Location">
                                         <strong><?= htmlspecialchars($t['project_name'] ?? 'N/A') ?></strong>
                                         <?php if ($t['location']): ?>
                                             <br><small class="text-muted"><?= htmlspecialchars($t['location'] ?? '') ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Rating">
                                         <?php for ($i = 1; $i <= 5; $i++): ?>
                                             <i class="fas fa-star <?= $i <= ($t['rating'] ?? 5) ? 'text-warning' : 'text-muted' ?>"></i>
                                         <?php endfor; ?>
                                     </td>
-                                    <td><small><?= htmlspecialchars(substr($t['testimonial'] ?? '', 0, 100)) ?>...</small></td>
-                                    <td>
+                                    <td data-label="Content"><small><?= htmlspecialchars(substr($t['testimonial'] ?? '', 0, 100)) ?>...</small></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= ['pending' => 'warning', 'approved' => 'success', 'rejected' => 'danger'][$t['status']] ?? 'secondary' ?>">
                                             <?= ucfirst($t['status']) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Featured">
                                         <?php if (!empty($t['is_featured'])): ?>
                                             <i class="fas fa-star text-warning" title="Featured"></i>
                                         <?php else: ?>
                                             <i class="far fa-star text-muted"></i>
                                         <?php endif; ?>
                                     </td>
-                                    <td><small><?= date('M j, Y', strtotime($t['created_at'])) ?></small></td>
-                                    <td>
+                                    <td data-label="Date"><small><?= date('M j, Y', strtotime($t['created_at'])) ?></small></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/reviews/feature-testimonial?id=<?= $t['id'] ?>" class="btn btn-sm btn-outline-warning" title="Toggle featured">
                                             <i class="fas fa-star"></i>
                                         </a>

@@ -89,7 +89,7 @@ $stats = $stats ?? [];
             </div>
         <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">Property Title</th>
@@ -105,17 +105,17 @@ $stats = $stats ?? [];
                     <tbody>
                         <?php foreach ($properties as $p): ?>
                             <tr>
-                                <td>
+                                <td data-label="Property Title">
                                     <strong><?= htmlspecialchars($p['name'] ?? 'Untitled') ?></strong>
                                     <?php if (!empty($p['is_featured'])): ?>
                                         <span class="badge bg-warning ms-1"><i class="fas fa-star"></i></span>
                                     <?php endif; ?>
                                 </td>
-                                <td><span class="badge bg-primary"><?= ucfirst(htmlspecialchars($p['property_type'] ?? '')) ?></span></td>
-                                <td><?= htmlspecialchars($p['seller_name'] ?? $p['name'] ?? 'N/A') ?></td>
-                                <td><?= htmlspecialchars($p['location'] ?? $p['city_name'] ?? '') ?></td>
-                                    <td><strong>₹<?= number_format((float)($p['price'] ?? 0)) ?></strong></td>
-                                <td>
+                                <td data-label="Type"><span class="badge bg-primary"><?= ucfirst(htmlspecialchars($p['property_type'] ?? '')) ?></span></td>
+                                <td data-label="Seller"><?= htmlspecialchars($p['seller_name'] ?? $p['name'] ?? 'N/A') ?></td>
+                                <td data-label="Location"><?= htmlspecialchars($p['location'] ?? $p['city_name'] ?? '') ?></td>
+                                    <td data-label="Price"><strong>₹<?= number_format((float)($p['price'] ?? 0)) ?></strong></td>
+                                <td data-label="Status">
                                     <?php
                                     $statusColors = [
                                         'pending' => 'warning',
@@ -129,8 +129,8 @@ $stats = $stats ?? [];
                                     ?>
                                     <span class="badge bg-<?= $color ?>"><?= ucfirst($st) ?></span>
                                 </td>
-                                <td><?= (int)($p['views'] ?? 0) ?></td>
-                                <td>
+                                <td data-label="Views"><?= (int)($p['views'] ?? 0) ?></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= $base ?>/admin/resell-properties/view/<?= $p['id'] ?>" class="btn btn-outline-info"><i class="fas fa-eye"></i></a>
                                         <a href="<?= $base ?>/admin/resell-properties/edit/<?= $p['id'] ?>" class="btn btn-outline-warning"><i class="fas fa-edit"></i></a>
@@ -181,7 +181,7 @@ $stats = $stats ?? [];
             <p class="text-muted text-center py-3 mb-0">No public resell marketplace submissions yet.</p>
         <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">Title</th>
@@ -205,21 +205,21 @@ $stats = $stats ?? [];
                             };
                             ?>
                             <tr>
-                                <td>
+                                <td data-label="Title">
                                     <strong><?= htmlspecialchars($rp['title'] ?? 'Untitled') ?></strong>
                                     <div class="small text-muted"><?= htmlspecialchars($rp['location'] ?? '') ?></div>
                                 </td>
-                                <td><span class="badge bg-info text-dark"><?= ucfirst(htmlspecialchars($rp['property_type'] ?? '')) ?></span></td>
-                                <td>
+                                <td data-label="Type"><span class="badge bg-info text-dark"><?= ucfirst(htmlspecialchars($rp['property_type'] ?? '')) ?></span></td>
+                                <td data-label="Seller">
                                     <?= htmlspecialchars($rp['seller_name'] ?? 'User #' . (int)($rp['user_id'] ?? 0)) ?>
                                     <?php if (!empty($rp['seller_phone'])): ?>
                                         <div class="small text-muted"><?= htmlspecialchars($rp['seller_phone']) ?></div>
                                     <?php endif; ?>
                                 </td>
-                                <td><strong>₹<?= number_format((float)($rp['asking_price'] ?? 0)) ?></strong></td>
-                                <td><?= number_format((float)($rp['area_sqft'] ?? 0)) ?> sqft</td>
-                                <td><span class="badge bg-<?= $rpColor ?>"><?= ucfirst(htmlspecialchars($rpStatus)) ?></span></td>
-                                <td>
+                                <td data-label="Asking Price"><strong>₹<?= number_format((float)($rp['asking_price'] ?? 0)) ?></strong></td>
+                                <td data-label="Area"><?= number_format((float)($rp['area_sqft'] ?? 0)) ?> sqft</td>
+                                <td data-label="Status"><span class="badge bg-<?= $rpColor ?>"><?= ucfirst(htmlspecialchars($rpStatus)) ?></span></td>
+                                <td data-label="Moderate">
                                     <div class="d-flex gap-1">
                                         <form method="POST" action="<?= $base ?>/admin/resell-properties/moderate/<?= (int)$rp['id'] ?>" class="d-inline">
                                             <?= CSRFProtection::csrfField() ?>
