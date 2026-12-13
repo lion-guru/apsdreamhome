@@ -29,19 +29,19 @@ $statuses = $statuses ?? [];
         </form>
     </div></div>
 
-    <div class="card"><div class="card-body p-0"><table class="table mb-0">
+    <div class="card"><div class="card-body p-0"><table class="table mb-0 aps-mcards">
         <thead><tr><th scope="col">Template</th><th scope="col">Frequency</th><th scope="col">Next Execution</th><th scope="col">Last Executed</th><th scope="col">Count</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <?php if (empty($rjes)): ?><tr><td colspan="7" class="text-center text-muted py-4">No recurring journal entries</td></tr>
         <?php else: foreach ($rjes as $r): ?>
             <tr>
-                <td><strong><?= htmlspecialchars($r['template_name']) ?></strong><br><small class="text-muted"><?= htmlspecialchars($r['description'] ?? '') ?></small></td>
-                <td><?= ucfirst($r['frequency']) ?></td>
-                <td><?= $r['next_execution_date'] ? date('M d, Y', strtotime($r['next_execution_date'])) : '—' ?></td>
-                <td><?= $r['last_execution_date'] ? date('M d, Y', strtotime($r['last_execution_date'])) : '—' ?></td>
-                <td><?= (int)($r['execution_count'] ?? 0) ?></td>
-                <td><span class="badge bg-<?= $r['is_active'] ? 'success' : 'secondary' ?>"><?= $r['is_active'] ? 'Active' : 'Inactive' ?></span></td>
-                <td>
+                <td data-label="Template"><strong><?= htmlspecialchars($r['template_name']) ?></strong><br><small class="text-muted"><?= htmlspecialchars($r['description'] ?? '') ?></small></td>
+                <td data-label="Frequency"><?= ucfirst($r['frequency']) ?></td>
+                <td data-label="Next Execution"><?= $r['next_execution_date'] ? date('M d, Y', strtotime($r['next_execution_date'])) : '—' ?></td>
+                <td data-label="Last Executed"><?= $r['last_execution_date'] ? date('M d, Y', strtotime($r['last_execution_date'])) : '—' ?></td>
+                <td data-label="Count"><?= (int)($r['execution_count'] ?? 0) ?></td>
+                <td data-label="Status"><span class="badge bg-<?= $r['is_active'] ? 'success' : 'secondary' ?>"><?= $r['is_active'] ? 'Active' : 'Inactive' ?></span></td>
+                <td data-label="Actions">
                     <a href="<?= BASE_URL ?>/admin/recurring-journal-entries/<?= $r['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                     <?php if ($r['is_active']): ?>
                     <button type="button" class="btn btn-sm btn-success" onclick="executeJe(<?= $r['id'] ?>)"><i class="fas fa-play"></i> Execute Now</button>

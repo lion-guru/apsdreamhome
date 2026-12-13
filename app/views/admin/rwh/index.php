@@ -145,7 +145,7 @@ $currentColony = $current_colony ?? null;
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="bg-light text-muted small text-uppercase">
                         <tr>
                             <th scope="col" class="ps-3">Audit Date</th>
@@ -171,44 +171,44 @@ $currentColony = $current_colony ?? null;
                         <?php else: ?>
                             <?php foreach ($logs as $log): ?>
                                 <tr>
-                                    <td class="ps-3 fw-semibold">
+                                    <td class="ps-3 fw-semibold" data-label="Audit Date">
                                         <?= date('d M Y', strtotime($log['audit_date'])) ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Colony">
                                         <span class="fw-semibold text-dark"><?= htmlspecialchars($log['colony_name'] ?? 'N/A') ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Recharge Shaft / Pit">
                                         <span class="badge bg-primary bg-opacity-10 text-primary border">
                                             <?= htmlspecialchars($log['pit_identifier']) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Recharge Type">
                                         <span class="small text-muted">
                                             <?= htmlspecialchars(str_replace('_', ' ', ucfirst($log['recharge_type']))) ?>
                                         </span>
                                     </td>
-                                    <td class="fw-bold text-success">
+                                    <td class="fw-bold text-success" data-label="Capacity (kL)">
                                         <?= number_format((float)$log['recharge_capacity_kl'], 1) ?> kL
                                     </td>
-                                    <td>
+                                    <td data-label="Filtration Media">
                                         <span class="badge bg-<?= ($log['filtration_media_status'] === 'clean_gravel_sand') ? 'success' : 'warning' ?> bg-opacity-15 text-<?= ($log['filtration_media_status'] === 'clean_gravel_sand') ? 'success' : 'warning' ?>">
                                             <?= htmlspecialchars(str_replace('_', ' ', ucfirst($log['filtration_media_status']))) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Water Table Depth">
                                         <?= $log['water_table_depth_ft'] ? number_format((float)$log['water_table_depth_ft'], 1) . ' ft' : '--' ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Monsoon Score">
                                         <span class="badge bg-<?= ($log['monsoon_readiness_score'] === 'optimal_ready') ? 'success' : 'danger' ?>">
                                             <?= htmlspecialchars(str_replace('_', ' ', ucfirst($log['monsoon_readiness_score']))) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="CGWB / UP NOC">
                                         <span class="badge bg-<?= ($log['up_groundwater_noc_status'] === 'compliant_valid') ? 'success' : 'info' ?> bg-opacity-15 text-<?= ($log['up_groundwater_noc_status'] === 'compliant_valid') ? 'success' : 'info' ?>">
                                             <?= htmlspecialchars(str_replace('_', ' ', ucfirst($log['up_groundwater_noc_status']))) ?>
                                         </span>
                                     </td>
-                                    <td class="text-end pe-3">
+                                    <td class="text-end pe-3" data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/township-rwh/<?= (int)$log['id'] ?>/print" target="_blank" class="btn btn-outline-info btn-sm" title="Print Certificate">
                                             <i class="fas fa-print"></i>
                                         </a>

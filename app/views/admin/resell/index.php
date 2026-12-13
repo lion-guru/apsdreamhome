@@ -22,7 +22,7 @@ $money = static fn($v) => '₹' . number_format((float)$v);
     </div>
 
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Listing</th><th scope="col">Seller</th><th scope="col">Location</th><th scope="col">Area</th><th scope="col">Asking</th><th scope="col">Status</th><th scope="col">Submitted</th><th scope="col">Action</th></tr></thead>
             <tbody>
             <?php if (empty($listings)): ?>
@@ -30,14 +30,14 @@ $money = static fn($v) => '₹' . number_format((float)$v);
             <?php endif; ?>
             <?php foreach ($listings as $l): ?>
                 <tr>
-                    <td class="fw-semibold"><?= htmlspecialchars($l['title'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($l['seller_name'] ?? '-') ?></td>
-                    <td><small><?= htmlspecialchars($l['location'] ?? '-') ?></small></td>
-                    <td><?= htmlspecialchars((string)($l['area_sqft'] ?? '-')) ?> sq.ft.</td>
-                    <td><?= $money($l['asking_price'] ?? 0) ?></td>
-                    <td><span class="badge bg-secondary"><?= htmlspecialchars($l['status'] ?? '-') ?></span></td>
-                    <td><small class="text-muted"><?= htmlspecialchars($l['created_at'] ?? '') ?></small></td>
-                    <td>
+                    <td class="fw-semibold" data-label="Listing"><?= htmlspecialchars($l['title'] ?? '') ?></td>
+                    <td data-label="Seller"><?= htmlspecialchars($l['seller_name'] ?? '-') ?></td>
+                    <td data-label="Location"><small><?= htmlspecialchars($l['location'] ?? '-') ?></small></td>
+                    <td data-label="Area"><?= htmlspecialchars((string)($l['area_sqft'] ?? '-')) ?> sq.ft.</td>
+                    <td data-label="Asking"><?= $money($l['asking_price'] ?? 0) ?></td>
+                    <td data-label="Status"><span class="badge bg-secondary"><?= htmlspecialchars($l['status'] ?? '-') ?></span></td>
+                    <td data-label="Submitted"><small class="text-muted"><?= htmlspecialchars($l['created_at'] ?? '') ?></small></td>
+                    <td data-label="Action">
                         <div class="d-flex gap-1">
                             <?php if (($l['status'] ?? '') === 'pending'): ?>
                             <form method="POST" action="<?= $base ?>/admin/resell/<?= (int)$l['id'] ?>/approve">
