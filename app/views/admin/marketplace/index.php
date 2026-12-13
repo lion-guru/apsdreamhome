@@ -145,18 +145,18 @@ $builderStats = $builderStats ?? ['total_builders' => 0, 'active_subscriptions' 
                 <div class="text-center text-muted py-4"><i class="fas fa-store fa-2x mb-2"></i><p>No listings found</p></div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead><tr><th scope="col">ID</th><th scope="col">Property</th><th scope="col">Type</th><th scope="col">Price</th><th scope="col">Location</th><th scope="col">Seller</th><th scope="col">Premium</th><th scope="col">Status</th><th scope="col">Views</th><th scope="col">Actions</th></tr></thead>
                         <tbody>
                         <?php foreach ($recentListings as $p): ?>
                             <tr>
                                 <td>#<?= $p['id'] ?></td>
-                                <td><strong><?= htmlspecialchars(mb_substr($p['name'] ?? '', 0, 40)) ?></strong></td>
-                                <td><span class="text-capitalize"><?= htmlspecialchars($p['property_type'] ?? '') ?></span></td>
-                                <td>₹<?= $p['price'] > 100000 ? number_format($p['price']/100000,1).'L' : number_format($p['price']) ?></td>
-                                <td class="small"><?= htmlspecialchars($p['location'] ?? $p['city_name'] ?? 'N/A') ?></td>
-                                <td class="small"><?= htmlspecialchars($p['seller_name'] ?? 'N/A') ?></td>
-                                <td>
+                                <td data-label="Property"><strong><?= htmlspecialchars(mb_substr($p['name'] ?? '', 0, 40)) ?></strong></td>
+                                <td data-label="Type"><span class="text-capitalize"><?= htmlspecialchars($p['property_type'] ?? '') ?></span></td>
+                                <td data-label="Price">₹<?= $p['price'] > 100000 ? number_format($p['price']/100000,1).'L' : number_format($p['price']) ?></td>
+                                <td data-label="Location" class="small"><?= htmlspecialchars($p['location'] ?? $p['city_name'] ?? 'N/A') ?></td>
+                                <td data-label="Seller" class="small"><?= htmlspecialchars($p['seller_name'] ?? 'N/A') ?></td>
+                                <td data-label="Premium">
                                     <?php if (!empty($p['is_premium'])): ?><span class="badge bg-primary" title="Premium">P</span><?php endif; ?>
                                     <?php if (!empty($p['is_featured'])): ?><span class="badge bg-warning text-dark" title="Featured"><i class="fas fa-star"></i></span><?php endif; ?>
                                     <?php if (!empty($p['is_urgent'])): ?><span class="badge bg-danger" title="Urgent"><i class="fas fa-bolt"></i></span><?php endif; ?>
@@ -164,9 +164,9 @@ $builderStats = $builderStats ?? ['total_builders' => 0, 'active_subscriptions' 
                                         <span class="text-muted small">—</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><span class="aps-cp-badge badge bg-<?= $p['status'] === 'approved' ? 'success' : ($p['status'] === 'pending' ? 'warning' : ($p['status'] === 'sold' ? 'info' : 'danger')) ?>"><?= ucfirst(htmlspecialchars($p['status'] ?? '')) ?></span></td>
-                                <td><?= (int)$p['views'] ?></td>
-                                <td>
+                                <td data-label="Status"><span class="aps-cp-badge badge bg-<?= $p['status'] === 'approved' ? 'success' : ($p['status'] === 'pending' ? 'warning' : ($p['status'] === 'sold' ? 'info' : 'danger')) ?>"><?= ucfirst(htmlspecialchars($p['status'] ?? '')) ?></span></td>
+                                <td data-label="Views"><?= (int)$p['views'] ?></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <form method="post" action="<?= $base ?>/admin/marketplace/toggle-featured" class="d-inline">
                                             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
@@ -204,7 +204,7 @@ $builderStats = $builderStats ?? ['total_builders' => 0, 'active_subscriptions' 
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
@@ -218,10 +218,10 @@ $builderStats = $builderStats ?? ['total_builders' => 0, 'active_subscriptions' 
                             <?php foreach ($recentBoostTransactions as $txn): ?>
                                 <tr>
                                     <td>#<?= $txn['id'] ?></td>
-                                    <td><strong><?= htmlspecialchars(mb_substr($txn['property_name'] ?? '', 0, 30)) ?></strong></td>
-                                    <td class="small"><?= htmlspecialchars($txn['seller_name'] ?? 'N/A') ?></td>
-                                    <td>₹<?= number_format($txn['amount']) ?></td>
-                                    <td class="small"><?= date('d M Y H:i', strtotime($txn['recorded_at'])) ?></td>
+                                    <td data-label="Property"><strong><?= htmlspecialchars(mb_substr($txn['property_name'] ?? '', 0, 30)) ?></strong></td>
+                                    <td data-label="Seller" class="small"><?= htmlspecialchars($txn['seller_name'] ?? 'N/A') ?></td>
+                                    <td data-label="Amount">₹<?= number_format($txn['amount']) ?></td>
+                                    <td data-label="Date" class="small"><?= date('d M Y H:i', strtotime($txn['recorded_at'])) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -245,7 +245,7 @@ $builderStats = $builderStats ?? ['total_builders' => 0, 'active_subscriptions' 
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">Builder</th>
@@ -257,10 +257,10 @@ $builderStats = $builderStats ?? ['total_builders' => 0, 'active_subscriptions' 
                         <tbody>
                             <?php foreach ($builderStats['top_builders'] as $builder): ?>
                                 <tr>
-                                    <td><strong><?= htmlspecialchars($builder['name'] ?? 'N/A') ?></strong></td>
-                                    <td class="small"><?= htmlspecialchars($builder['email'] ?? 'N/A') ?></td>
-                                    <td><span class="badge bg-primary"><?= (int)$builder['listing_count'] ?></span></td>
-                                    <td>₹<?= number_format($builder['total_value']) ?></td>
+                                    <td data-label="Builder"><strong><?= htmlspecialchars($builder['name'] ?? 'N/A') ?></strong></td>
+                                    <td data-label="Email" class="small"><?= htmlspecialchars($builder['email'] ?? 'N/A') ?></td>
+                                    <td data-label="Listings"><span class="badge bg-primary"><?= (int)$builder['listing_count'] ?></span></td>
+                                    <td data-label="Total Value">₹<?= number_format($builder['total_value']) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

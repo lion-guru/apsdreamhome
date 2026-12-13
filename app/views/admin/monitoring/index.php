@@ -74,7 +74,7 @@
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-sm mb-0">
+                <table class="table table-sm mb-0 aps-mcards">
                     <thead class="bg-light">
                         <tr>
                             <th scope="col" class="ps-4">Check</th>
@@ -89,10 +89,10 @@
                         $cls = $st === 'ok' ? 'success' : ($st === 'warning' ? 'warning' : 'danger');
                     ?>
                         <tr>
-                            <td class="ps-4"><code><?= htmlspecialchars((string)$name) ?></code></td>
-                            <td><span class="badge bg-<?= $cls ?>"><?= strtoupper(htmlspecialchars((string)$st)) ?></span></td>
-                            <td><?= htmlspecialchars((string)($c['message'] ?? '')) ?></td>
-                            <td class="small text-muted">
+                            <td data-label="Check" class="ps-4"><code><?= htmlspecialchars((string)$name) ?></code></td>
+                            <td data-label="Status"><span class="badge bg-<?= $cls ?>"><?= strtoupper(htmlspecialchars((string)$st)) ?></span></td>
+                            <td data-label="Message"><?= htmlspecialchars((string)($c['message'] ?? '')) ?></td>
+                            <td data-label="Details" class="small text-muted">
                                 <?php
                                 $details = $c['details'] ?? null;
                                 if (is_array($details)) {
@@ -120,7 +120,7 @@
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-sm mb-0">
+                        <table class="table table-sm mb-0 aps-mcards">
                             <thead class="bg-light">
                                 <tr>
                                     <th scope="col" class="ps-4">Level</th>
@@ -139,19 +139,19 @@
                                 $cls = $lvl === 'critical' ? 'danger' : ($lvl === 'warning' ? 'warning' : 'secondary');
                             ?>
                                 <tr>
-                                    <td class="ps-4"><span class="badge bg-<?= $cls ?>"><?= htmlspecialchars((string)$lvl) ?></span></td>
-                                    <td>
+                                    <td data-label="Level" class="ps-4"><span class="badge bg-<?= $cls ?>"><?= htmlspecialchars((string)$lvl) ?></span></td>
+                                    <td data-label="Message">
                                         <div class="text-truncate" title="<?= htmlspecialchars((string)($e['message'] ?? '')) ?>">
                                             <?= htmlspecialchars((string)($e['message'] ?? '')) ?>
                                         </div>
                                     </td>
-                                    <td class="small text-muted">
+                                    <td data-label="Source" class="small text-muted">
                                         <?= htmlspecialchars((string)($e['source'] ?? '')) ?>
                                         <?php if (!empty($e['file'])): ?>
                                             <div class="text-truncate"><?= htmlspecialchars((string)$e['file']) ?>:<?= (int)($e['line'] ?? 0) ?></div>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end pe-4 small text-muted"><?= htmlspecialchars((string)($e['created_at'] ?? '')) ?></td>
+                                    <td data-label="When" class="text-end pe-4 small text-muted"><?= htmlspecialchars((string)($e['created_at'] ?? '')) ?></td>
                                 </tr>
                             <?php endforeach; endif; ?>
                             </tbody>
@@ -169,7 +169,7 @@
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-sm mb-0">
+                        <table class="table table-sm mb-0 aps-mcards">
                             <thead class="bg-light">
                                 <tr>
                                     <th scope="col" class="ps-4">Severity</th>
@@ -187,14 +187,14 @@
                                 $cls = $sev === 'critical' ? 'danger' : ($sev === 'warning' ? 'warning' : 'info');
                             ?>
                                 <tr>
-                                    <td class="ps-4">
+                                    <td data-label="Severity" class="ps-4">
                                         <span class="badge bg-<?= $cls ?>"><?= htmlspecialchars((string)$sev) ?></span>
                                         <div class="small text-muted mt-1 text-truncate" title="<?= htmlspecialchars((string)($a['message'] ?? '')) ?>">
                                             <?= htmlspecialchars((string)($a['message'] ?? '')) ?>
                                         </div>
                                     </td>
-                                    <td class="small"><?= htmlspecialchars((string)($a['source'] ?? '')) ?></td>
-                                    <td class="text-end pe-4 small text-muted"><?= htmlspecialchars((string)($a['created_at'] ?? '')) ?></td>
+                                    <td data-label="Source" class="small"><?= htmlspecialchars((string)($a['source'] ?? '')) ?></td>
+                                    <td data-label="When" class="text-end pe-4 small text-muted"><?= htmlspecialchars((string)($a['created_at'] ?? '')) ?></td>
                                 </tr>
                             <?php endforeach; endif; ?>
                             </tbody>

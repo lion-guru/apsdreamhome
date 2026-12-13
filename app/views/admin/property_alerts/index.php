@@ -124,7 +124,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -148,27 +148,27 @@ ob_start();
                             <?php foreach ($subscriptions as $sub): ?>
                                 <tr>
                                     <td><?= $sub['id'] ?></td>
-                                    <td>
+                                    <td data-label="User">
                                         <strong><?= htmlspecialchars($sub['name'] ?? 'N/A') ?></strong>
                                         <?php if ($sub['user_id']): ?>
                                             <br><small class="text-muted">UID: <?= $sub['user_id'] ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Contact">
                                         <i class="fas fa-envelope text-muted"></i> <?= htmlspecialchars($sub['email'] ?? '') ?>
                                         <?php if ($sub['phone']): ?>
                                             <br><i class="fas fa-phone text-muted"></i> <?= htmlspecialchars($sub['phone'] ?? '') ?>
                                         <?php endif; ?>
                                     </td>
-                                    <td><span class="badge bg-secondary"><?= htmlspecialchars($sub['property_type'] ?? 'any') ?></span></td>
-                                    <td><span class="badge bg-info"><?= htmlspecialchars($sub['listing_type'] ?? 'any') ?></span></td>
-                                    <td>
+                                    <td data-label="Type"><span class="badge bg-secondary"><?= htmlspecialchars($sub['property_type'] ?? 'any') ?></span></td>
+                                    <td data-label="Listing"><span class="badge bg-info"><?= htmlspecialchars($sub['listing_type'] ?? 'any') ?></span></td>
+                                    <td data-label="Location">
                                         <?= htmlspecialchars($sub['city'] ?? 'any city') ?>
                                         <?php if ($sub['state']): ?>
                                             <br><small class="text-muted"><?= htmlspecialchars($sub['state'] ?? '') ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Price Range">
                                         <?php if ($sub['min_price'] || $sub['max_price']): ?>
                                             <?= $sub['min_price'] ? '₹' . number_format($sub['min_price']) : '₹0' ?>
                                             -
@@ -177,29 +177,29 @@ ob_start();
                                             <span class="text-muted">Any</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Frequency">
                                         <span class="badge bg-<?= $sub['frequency'] === 'instant' ? 'warning' : ($sub['frequency'] === 'daily' ? 'info' : 'secondary') ?>">
                                             <?= ucfirst($sub['frequency']) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Channels">
                                         <?php if ($sub['notify_email']): ?><i class="fas fa-envelope text-primary" title="Email"></i><?php endif; ?>
                                         <?php if ($sub['notify_sms']): ?><i class="fas fa-sms text-info ms-1" title="SMS"></i><?php endif; ?>
                                         <?php if ($sub['notify_whatsapp']): ?><i class="fab fa-whatsapp text-success ms-1" title="WhatsApp"></i><?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Notified">
                                         <strong><?= $sub['total_notifications'] ?? 0 ?></strong>
                                         <?php if ($sub['last_notified_at']): ?>
                                             <br><small class="text-muted"><?= date('M j', strtotime($sub['last_notified_at'])) ?></small>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" <?= $sub['is_active'] ? 'checked' : '' ?>
                                                    onchange="toggleSub(<?= $sub['id'] ?>, this.checked ? 1 : 0)">
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Actions">
                                         <button class="btn btn-sm btn-outline-info" onclick="testMatch(<?= $sub['id'] ?>)" title="Test match">
                                             <i class="fas fa-search"></i>
                                         </button>
@@ -223,7 +223,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-sm mb-0">
+                <table class="table table-sm mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Time</th>
@@ -240,16 +240,16 @@ ob_start();
                         <?php else: ?>
                             <?php foreach ($recent_notifications as $n): ?>
                                 <tr>
-                                    <td><small><?= date('M j, H:i', strtotime($n['created_at'])) ?></small></td>
-                                    <td><?= htmlspecialchars($n['sub_name'] ?? 'Unknown') ?></td>
-                                    <td><?= $n['property_id'] ?></td>
-                                    <td><span class="badge bg-light text-dark"><?= htmlspecialchars($n['channel'] ?? '') ?></span></td>
-                                    <td>
+                                    <td data-label="Time"><small><?= date('M j, H:i', strtotime($n['created_at'])) ?></small></td>
+                                    <td data-label="Subscriber"><?= htmlspecialchars($n['sub_name'] ?? 'Unknown') ?></td>
+                                    <td data-label="Property ID"><?= $n['property_id'] ?></td>
+                                    <td data-label="Channel"><span class="badge bg-light text-dark"><?= htmlspecialchars($n['channel'] ?? '') ?></span></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= $n['status'] === 'sent' ? 'success' : ($n['status'] === 'failed' ? 'danger' : 'warning') ?>">
                                             <?= ucfirst($n['status']) ?>
                                         </span>
                                     </td>
-                                    <td><small class="text-muted"><?= htmlspecialchars(substr($n['message'] ?? '', 0, 60)) ?></small></td>
+                                    <td data-label="Message"><small class="text-muted"><?= htmlspecialchars(substr($n['message'] ?? '', 0, 60)) ?></small></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
