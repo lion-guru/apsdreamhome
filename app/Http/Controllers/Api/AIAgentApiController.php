@@ -136,9 +136,9 @@ class AIAgentApiController extends BaseController
             try {
                 $pType = (string)($context['property_context_type'] ?? '');
                 $pId = (int)($context['property_context_id'] ?? 0);
-                if ($pId > 0 && in_array($pType, ['plot', 'colony', 'property'], true)) {
+                if ($pId > 0 && in_array($pType, ['plot', 'colony', 'property', 'listing'], true)) {
                     $tid = !empty($chatUser['tenant_id']) ? (int) $chatUser['tenant_id'] : 1;
-                    $propertyCtx = $this->buildPropertyChatContext($pType, $pId, $tid);
+                    $propertyCtx = $this->buildPropertyChatContext($pType, $pId, $tid, $userId);
                     if ($propertyCtx !== null) {
                         $context['property_summary'] = $propertyCtx['summary'];
                     }
@@ -408,7 +408,7 @@ class AIAgentApiController extends BaseController
      * null when the id/type does not resolve to a visible row — chat then
      * behaves exactly as without context.
      */
-    private function buildPropertyChatContext(string $type, int $id, int $tenantId): ?array
+    private function buildPropertyChatContext(string $type, int $id, int $tenantId, ?int $userId = null): ?array
     {
         $tid = $tenantId > 0 ? $tenantId : 1;
         $money = static fn($v) => 'Rs' . number_format((float) $v, 0);
@@ -466,6 +466,41 @@ class AIAgentApiController extends BaseController
                 $rera ?? 'not registered'
             );
             return ['type' => 'colony', 'summary' => $summary, 'row' => $row, 'rera' => $rera];
+        }
+
+        if ($type === 'listing') {
+            $stmt = $this->db->prepare(
+                "SELECT name, price, price_type, property_type, listing_type, area_sqft, bedrooms,
+                        address, location, city_name, status, user_id, posted_by
+                 FROM user_properties WHERE id = ? AND tenant_id = ?"
+            );
+            $stmt->execute([$id, $tid]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!is_array($row)) {
+                return null;
+            }
+            $isOwner = $userId !== null && $userId > 0
+                && ((int) ($row['user_id'] ?? 0) === $userId || (int) ($row['posted_by'] ?? 0) === $userId);
+            $public = in_array((string) $row['status'], ['verified', 'approved', 'active'], true);
+            if (!$public && !$isOwner) {
+                return null;
+            }
+            $isRent = in_array(strtolower((string) ($row['price_type'] ?? '')), ['per_month', 'rent', 'monthly'], true)
+                || strtolower((string) ($row['listing_type'] ?? '')) === 'rent';
+            $row['is_rent'] = $isRent;
+            $row['is_owner'] = $isOwner;
+            $summary = sprintf(
+                "User is asking about owner listing %s: %s%s, %s, %s sq.ft, %s BHK, located at %s, status %s",
+                (string) $row['name'],
+                $money($row['price']),
+                $isRent ? '/month (rent)' : ' (sale)',
+                (string) ($row['property_type'] ?? ''),
+                number_format((float) ($row['area_sqft'] ?? 0), 0),
+                (string) ($row['bedrooms'] ?? '-'),
+                trim((string) ($row['address'] ?? '') . ' ' . (string) ($row['location'] ?? '') . ' ' . (string) ($row['city_name'] ?? '')),
+                (string) $row['status']
+            );
+            return ['type' => 'listing', 'summary' => $summary, 'row' => $row, 'rera' => null];
         }
 
         $stmt = $this->db->prepare(
@@ -535,15 +570,15 @@ class AIAgentApiController extends BaseController
             if ($has(['emi', 'installment', 'instalment', 'kist', 'monthly'])) {
                 return $displayName . " ki total keemat " . $money($row['total_price']) . " hai. EMI bank terms aur tenure par depend karti hai — sahi estimate app ke EMI Calculator se milega, ya sales team (+91 92771 21112) se baat karein. Main khud koi EMI number guess nahi karta.";
             }
+            if ($has(['size', 'area', 'sqft', 'bada', 'dimension'])) {
+                return $displayName . " ka area " . number_format((float) $row['area_sqft'], 0) . " sq.ft hai" . (!empty($row['facing']) ? ", facing " . (string) $row['facing'] : '') . ".";
+            }
             if ($has(['price', 'rate', 'cost', 'kitna', 'kitne', 'keemat', 'daam', 'how much'])) {
                 return $displayName . " ka rate " . $money($row['price_per_sqft']) . "/sqft hai. Area " . number_format((float) $row['area_sqft'], 0) . " sq.ft, total keemat " . $money($row['total_price']) . ". Booking ya site visit ke liye +91 92771 21112 par call/WhatsApp karein.";
             }
             if ($has(['available', 'booked', 'hold', 'sold', 'status', 'milega'])) {
                 $extra = (string) $row['status'] === 'available' ? ' Aap app se booking ya site visit book kar sakte hain.' : '';
                 return $displayName . " ka abhi status '" . (string) $row['status'] . "' hai." . $extra;
-            }
-            if ($has(['size', 'area', 'sqft', 'bada', 'dimension'])) {
-                return $displayName . " ka area " . number_format((float) $row['area_sqft'], 0) . " sq.ft hai" . (!empty($row['facing']) ? ", facing " . (string) $row['facing'] : '') . ".";
             }
             if ($has(['location', 'kahan', 'where', 'address'])) {
                 return $displayName . " " . (string) $row['colony_name'] . " me hai" . (!empty($row['colony_location']) ? " — " . (string) $row['colony_location'] : '') . ".";
@@ -563,6 +598,41 @@ class AIAgentApiController extends BaseController
             }
             if ($has(['location', 'kahan', 'where', 'address'])) {
                 return $displayName . " " . (string) ($row['location'] ?? '') . " me hai.";
+            }
+            return null;
+        }
+
+        if ($type === 'listing') {
+            $isRent = !empty($row['is_rent']);
+            if ($has(['size', 'area', 'sqft', 'bada', 'bhk', 'bedroom'])) {
+                $bits = [];
+                if ((float) ($row['area_sqft'] ?? 0) > 0) {
+                    $bits[] = number_format((float) $row['area_sqft'], 0) . ' sq.ft';
+                }
+                if (!empty($row['bedrooms'])) {
+                    $bits[] = (string) $row['bedrooms'] . ' BHK';
+                }
+                if (!empty($row['property_type'])) {
+                    $bits[] = (string) $row['property_type'];
+                }
+                if ($bits !== []) {
+                    return $displayName . " — " . implode(', ', $bits) . ".";
+                }
+            }
+            if ($has(['price', 'rate', 'cost', 'kitna', 'kitne', 'keemat', 'daam', 'kiraya', 'rent', 'how much'])) {
+                return $isRent
+                    ? $displayName . " ka kiraya " . $money($row['price']) . " per month hai."
+                    : $displayName . " ki keemat " . $money($row['price']) . " hai.";
+            }
+            if ($has(['available', 'status', 'milega', 'verified', 'live'])) {
+                if (!empty($row['is_owner']) && in_array((string) $row['status'], ['pending', 'under_review'], true)) {
+                    return "Aapki listing '{$displayName}' abhi verification me hai (status: " . (string) $row['status'] . ") — approve hone par buyers ko dikhegi.";
+                }
+                return $displayName . " abhi live hai (status: " . (string) $row['status'] . "). Interest dikhane ke liye listing page se inquiry bhej sakte hain.";
+            }
+            if ($has(['location', 'kahan', 'where', 'address'])) {
+                $loc = trim((string) ($row['address'] ?? '') . ' ' . (string) ($row['location'] ?? '') . ' ' . (string) ($row['city_name'] ?? ''));
+                return $loc !== '' ? $displayName . " {$loc} me hai." : null;
             }
             return null;
         }

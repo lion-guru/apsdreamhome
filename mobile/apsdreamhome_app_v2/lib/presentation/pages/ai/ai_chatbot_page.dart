@@ -60,6 +60,13 @@ class _AIChatbotPageState extends ConsumerState<AIChatbotPage> {
           'Yeh available hai?',
           'Location kahan hai?',
         ];
+      case 'listing':
+        return const [
+          'Iski keemat kya hai?',
+          'Yeh listing available hai?',
+          'Iska size kitna hai?',
+          'Location kahan hai?',
+        ];
       default:
         return const [];
     }

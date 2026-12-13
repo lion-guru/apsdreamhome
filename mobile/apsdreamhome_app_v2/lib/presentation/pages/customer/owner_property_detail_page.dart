@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../widgets/app_widgets.dart';
 import '../../../data/services/property_listing_service.dart';
+import '../ai/ai_chatbot_page.dart';
 
 /// Detail screen for a direct-from-owner verified listing.
 /// Seller's contact is shared only as a masked version; the buyer expresses
@@ -96,6 +97,27 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
         title: const Text('Owner Listing'),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
+        actions: [
+          if (_listing != null)
+            IconButton(
+              icon: const Icon(Icons.auto_awesome),
+              tooltip: 'Ask AI about this listing',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AIChatbotPage(
+                      contextType: 'listing',
+                      contextId: widget.listingId,
+                      contextLabel: _listing!.title.isNotEmpty
+                          ? _listing!.title
+                          : 'Listing #${widget.listingId}',
+                    ),
+                  ),
+                );
+              },
+            ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
