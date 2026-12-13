@@ -112,7 +112,7 @@ $stats = $stats ?? [];
             </div>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col" style="width: 100px">Code</th>
@@ -138,36 +138,36 @@ $stats = $stats ?? [];
                             $appsCount = $job['applications_count'] ?? 0;
                         ?>
                         <tr class="job-row">
-                            <td><code class="small"><?= htmlspecialchars($job['job_code']) ?></code></td>
-                            <td>
+                            <td data-label="Code"><code class="small"><?= htmlspecialchars($job['job_code']) ?></code></td>
+                            <td data-label="Title">
                                 <div class="fw-semibold"><?= htmlspecialchars($job['title']) ?></div>
                                 <div class="small text-muted text-truncate" style="max-width: 300px;"><?= htmlspecialchars($job['location'] ?? '') ?></div>
                             </td>
-                            <td>
+                            <td data-label="Department">
                                 <span class="badge bg-light text-dark" style="background: #f1f5f9; color: #475569;">
                                     <?= htmlspecialchars($job['department'] ?? '—') ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Type">
                                 <span class="badge bg-<?= $job['employment_type'] === 'full_time' ? 'primary' : ($job['employment_type'] === 'contract' ? 'info' : 'secondary') ?>">
                                     <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $job['employment_type']))) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $statusClass ?> status-badge">
                                     <?= ucfirst($job['status']) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Applications">
                                 <span class="fw-semibold"><?= $appsCount ?></span>
                                 <?php if ($job['openings'] > 0): ?>
                                     <small class="text-muted ms-1">/ <?= $job['openings'] ?></small>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Openings">
                                 <span class="fw-semibold"><?= $job['openings'] - $job['hired_count'] ?> left</div>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <div class="btn-group btn-group-sm">
                                     <a href="<?= BASE_URL ?>/admin/recruitment/<?= $job['id'] ?>" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                     <a href="<?= BASE_URL ?>/admin/recruitment/<?= $job['id'] ?>/edit" class="btn btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>

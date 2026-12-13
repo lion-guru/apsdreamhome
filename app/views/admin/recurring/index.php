@@ -30,7 +30,7 @@ $filters = $filters ?? ['status'=>''];
         </form>
     </div></div>
 
-    <div class="card"><div class="card-body p-0"><table class="table mb-0">
+    <div class="card"><div class="card-body p-0"><table class="table mb-0 aps-mcards">
         <thead><tr><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Amount</th><th scope="col">Frequency</th><th scope="col">Next Due</th><th scope="col">Last Run</th><th scope="col">Count</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <?php if (empty($transactions)): ?>
@@ -38,14 +38,14 @@ $filters = $filters ?? ['status'=>''];
         <?php else: ?>
             <?php foreach ($transactions as $t): ?>
                 <tr>
-                    <td><?= ucfirst($t['transaction_type']) ?></td>
-                    <td><?= htmlspecialchars($t['description'] ?? '—') ?></td>
-                    <td>₹<?= number_format($t['amount'], 2) ?></td>
-                    <td><?= ucfirst($t['frequency']) ?></td>
-                    <td><?= date('M d, Y', strtotime($t['next_execution_date'])) ?></td>
-                    <td><?= $t['last_execution_date'] ? date('M d, Y', strtotime($t['last_execution_date'])) : '—' ?></td>
-                    <td><?= $t['execution_count'] ?><?= $t['max_executions'] ? '/' . $t['max_executions'] : '' ?></td>
-                    <td>
+                    <td data-label="Type"><?= ucfirst($t['transaction_type']) ?></td>
+                    <td data-label="Description"><?= htmlspecialchars($t['description'] ?? '—') ?></td>
+                    <td data-label="Amount">₹<?= number_format($t['amount'], 2) ?></td>
+                    <td data-label="Frequency"><?= ucfirst($t['frequency']) ?></td>
+                    <td data-label="Next Due"><?= date('M d, Y', strtotime($t['next_execution_date'])) ?></td>
+                    <td data-label="Last Run"><?= $t['last_execution_date'] ? date('M d, Y', strtotime($t['last_execution_date'])) : '—' ?></td>
+                    <td data-label="Count"><?= $t['execution_count'] ?><?= $t['max_executions'] ? '/' . $t['max_executions'] : '' ?></td>
+                    <td data-label="Status">
                         <?php if ($t['is_active'] && $t['next_execution_date'] <= date('Y-m-d')): ?>
                             <span class="badge bg-warning">Due</span>
                         <?php elseif ($t['is_active']): ?>
@@ -54,7 +54,7 @@ $filters = $filters ?? ['status'=>''];
                             <span class="badge bg-secondary">Inactive</span>
                         <?php endif; ?>
                     </td>
-                    <td>
+                    <td data-label="Actions">
                         <a href="<?= BASE_URL ?>/admin/recurring/edit/<?= $t['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
                         <?php if ($t['is_active'] && $t['next_execution_date'] <= date('Y-m-d')): ?>
                         <form method="POST" action="<?= BASE_URL ?>//admin/recurring/execute/<?= $t['id'] ?>" class="d-inline" onsubmit="return confirm('Execute now?');">
