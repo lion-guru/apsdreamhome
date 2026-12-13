@@ -158,7 +158,7 @@ $base = BASE_URL;
                         </div>
                         <div class="card-body p-0" id="group-<?= htmlspecialchars($groupName) ?>">
                             <div class="table-responsive">
-                                <table class="table table-hover mb-0">
+                                <table class="table table-hover mb-0 aps-mcards">
                                     <thead class="table-light">
                                         <tr>
                                             <th scope="col" style="width: 30%">Key</th>
@@ -171,13 +171,13 @@ $base = BASE_URL;
                                     <tbody>
                                         <?php foreach ($groupConfigs as $key => $config): ?>
                                             <tr class="config-row" data-key="<?= htmlspecialchars($key) ?>">
-                                                <td>
+                                                <td data-label="Key">
                                                     <code class="config-key"><?= htmlspecialchars($key) ?></code>
                                                     <?php if (!empty($config['description'])): ?>
                                                         <div class="text-muted small mt-1"><?= htmlspecialchars($config['description']) ?></div>
                                                     <?php endif; ?>
                                                 </td>
-                                                <td>
+                                                <td data-label="Value">
                                                     <div class="config-value">
                                                         <?php if (is_array($config['value'])): ?>
                                                             <pre class="mb-0 small"><?= htmlspecialchars(json_encode($config['value'], JSON_PRETTY_PRINT)) ?></pre>
@@ -190,10 +190,10 @@ $base = BASE_URL;
                                                         <?php endif; ?>
                                                     </div>
                                                 </td>
-                                                <td>
+                                                <td data-label="Type">
                                                     <span class="badge bg-secondary"><?= htmlspecialchars($config['type']) ?></span>
                                                 </td>
-                                                <td>
+                                                <td data-label="Flags">
                                                     <div class="d-flex gap-1 flex-wrap">
                                                         <?php if ($config['is_editable']): ?>
                                                             <span class="badge bg-success" title="Editable"><i class="fas fa-edit"></i></span>
@@ -205,7 +205,7 @@ $base = BASE_URL;
                                                         <?php endif; ?>
                                                     </div>
                                                 </td>
-                                                <td>
+                                                <td data-label="Actions">
                                                     <div class="btn-group btn-group-sm">
                                                         <button type="button" class="btn btn-outline-primary" onclick="editConfig('<?= htmlspecialchars($key, ENT_QUOTES) ?>')" title="Edit">
                                                             <i class="fas fa-edit"></i>

@@ -124,7 +124,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                     <div class="card">
                         <div class="card-header"><h3 class="card-title">TDS Challans</h3></div>
                         <div class="card-body p-0">
-                            <table class="table table-sm mb-0">
+                            <table class="table table-sm mb-0 aps-mcards">
                                 <thead><tr><th scope="col">Quarter</th><th scope="col">Deposit Date</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
                                 <tbody>
                                 <?php if (empty($tds['challans'])) : ?>
@@ -132,10 +132,10 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                                 <?php else : ?>
                                     <?php foreach ($tds['challans'] as $c) : ?>
                                         <tr>
-                                            <td><?php echo htmlspecialchars($c['quarter'] ?? ''); ?></td>
-                                            <td><?php echo htmlspecialchars($c['deposit_date'] ?? ''); ?></td>
-                                            <td><?php echo number_format((float)($c['total_amount'] ?? 0), 2); ?></td>
-                                            <td><?php echo htmlspecialchars($c['status'] ?? ''); ?></td>
+                                            <td data-label="Quarter"><?php echo htmlspecialchars($c['quarter'] ?? ''); ?></td>
+                                            <td data-label="Deposit Date"><?php echo htmlspecialchars($c['deposit_date'] ?? ''); ?></td>
+                                            <td data-label="Amount"><?php echo number_format((float)($c['total_amount'] ?? 0), 2); ?></td>
+                                            <td data-label="Status"><?php echo htmlspecialchars($c['status'] ?? ''); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
@@ -149,7 +149,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
             <div class="card mt-3">
                 <div class="card-header"><h3 class="card-title">Advance Tax Schedule</h3></div>
                 <div class="card-body p-0">
-                    <table class="table table-striped mb-0">
+                    <table class="table table-striped mb-0 aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">Q</th>
@@ -165,12 +165,12 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                         <tbody>
                         <?php foreach ($schedule as $q) : ?>
                             <tr>
-                                <td><?php echo (int)$q['quarter']; ?></td>
-                                <td><?php echo htmlspecialchars($q['due_date']); ?></td>
-                                <td><?php echo (float)$q['cumulative_pct']; ?>%</td>
-                                <td><?php echo number_format((float)$q['due_amount'], 2); ?></td>
-                                <td><?php echo number_format((float)$q['paid_amount'], 2); ?></td>
-                                <td>
+                                <td data-label="Q"><?php echo (int)$q['quarter']; ?></td>
+                                <td data-label="Due Date"><?php echo htmlspecialchars($q['due_date']); ?></td>
+                                <td data-label="Cumulative %"><?php echo (float)$q['cumulative_pct']; ?>%</td>
+                                <td data-label="Due Amount"><?php echo number_format((float)$q['due_amount'], 2); ?></td>
+                                <td data-label="Paid"><?php echo number_format((float)$q['paid_amount'], 2); ?></td>
+                                <td data-label="Status">
                                     <?php if ($q['status'] === 'paid') : ?>
                                         <span class="badge bg-success">Paid</span>
                                     <?php elseif ($q['status'] === 'overdue') : ?>
@@ -179,8 +179,8 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                                         <span class="badge bg-warning">Pending</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><?php echo htmlspecialchars($q['challan_ref'] ?? ''); ?></td>
-                                <td class="text-right">
+                                <td data-label="Challan Ref"><?php echo htmlspecialchars($q['challan_ref'] ?? ''); ?></td>
+                                <td data-label="Action" class="text-right">
                                     <?php if (!empty($q['db_id'])) : ?>
                                         <button type="button" class="btn btn-sm btn-outline-primary" onclick="openPay(<?php echo (int)$q['db_id']; ?>, <?php echo (float)$q['due_amount']; ?>)">Record Payment</button>
                                     <?php endif; ?>
