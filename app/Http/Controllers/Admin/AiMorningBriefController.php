@@ -63,6 +63,17 @@ class AiMorningBriefController extends AdminController
             )['cnt'] ?? 0);
         } catch (\Throwable $e) { error_log('AiMorningBrief pastDateVisits: ' . $e->getMessage()); }
 
+        // ── 2c. Stale pending payment receipts (verification queue ageing) ──
+        // Manual UPI/bank references stay 'pending' until accounts verify
+        // them against the bank statement; anything older than 7 days is
+        // surfaced so the queue cannot silently rot (audit 2026-12-12).
+        $staleReceipts = 0;
+        try {
+            $staleReceipts = (int) ($this->db->fetchOne(
+                "SELECT COUNT(*) AS cnt FROM booking_payment_receipts WHERE status = 'pending' AND created_at < DATE_SUB(NOW(), INTERVAL 7 DAY)"
+            )['cnt'] ?? 0);
+        } catch (\Throwable $e) { error_log('AiMorningBrief staleReceipts: ' . $e->getMessage()); }
+
         // ── 3. Closed_won leads awaiting booking (lost in pipeline) ──
         $closedNotBooked = [];
         try {
@@ -114,6 +125,7 @@ class AiMorningBriefController extends AdminController
             'top_leads'     => count($topLeads),
             'visits_today'  => count($todayVisits),
             'past_date_visits' => $pastDateVisits,
+            'stale_receipts' => $staleReceipts,
             'lost_to_booking' => count($closedNotBooked),
             'revivable'     => count($coldReadyToRevive),
             'in_negotiation' => count($inNegotiation),
