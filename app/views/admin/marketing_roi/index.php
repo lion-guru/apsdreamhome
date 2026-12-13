@@ -76,7 +76,7 @@ $flashError = $this->getFlash('error');
         </div></div>
 
         <div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-header fw-bold">Recent entries</div>
-            <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+            <div class="table-responsive"><table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead><tr><th scope="col">Month</th><th scope="col">Source / Campaign</th><th scope="col" class="text-end">Amount (₹)</th></tr></thead>
                 <tbody>
                 <?php if (empty($recent)): ?>
@@ -84,9 +84,9 @@ $flashError = $this->getFlash('error');
                 <?php endif; ?>
                 <?php foreach ($recent as $r): ?>
                     <tr>
-                        <td><?= $esc($r['spend_month'] ?? '') ?></td>
-                        <td><?= $esc($r['source_name'] ?? '') ?><?= !empty($r['campaign_name']) ? '<br><small class="text-muted">' . $esc($r['campaign_name']) . '</small>' : '' ?></td>
-                        <td class="text-end"><?= number_format((float) ($r['spend_amount'] ?? 0), 2) ?></td>
+                        <td data-label="Month"><?= $esc($r['spend_month'] ?? '') ?></td>
+                        <td data-label="Source / Campaign"><?= $esc($r['source_name'] ?? '') ?><?= !empty($r['campaign_name']) ? '<br><small class="text-muted">' . $esc($r['campaign_name']) . '</small>' : '' ?></td>
+                        <td data-label="Amount (₹)" class="text-end"><?= number_format((float) ($r['spend_amount'] ?? 0), 2) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

@@ -78,7 +78,7 @@ $days = static function ($v): string {
 
     <h6 class="mt-4 mb-2">Stuck leads (open, older than 30 days) — oldest first</h6>
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Lead</th><th scope="col">Phone</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Age</th></tr></thead>
             <tbody>
             <?php if (empty($stuck)): ?>
@@ -86,12 +86,12 @@ $days = static function ($v): string {
             <?php endif; ?>
             <?php foreach ($stuck as $l): ?>
                 <tr>
-                    <td><a href="<?= BASE_URL ?>/admin/leads/<?= (int) $l['id'] ?>"><?= $esc($l['name'] ?? ('Lead #' . (int) $l['id'])) ?></a></td>
-                    <td><?= $esc($l['phone'] ?? '') ?></td>
-                    <td><?= $esc($l['source'] ?? '—') ?></td>
-                    <td><?= $esc(ucwords(str_replace('_', ' ', (string) ($l['status'] ?? '')))) ?></td>
-                    <td><?= $esc($l['created_at'] ?? '') ?></td>
-                    <td><span class="badge bg-danger"><?= $num($l['age_days']) ?>d</span></td>
+                    <td data-label="Lead"><a href="<?= BASE_URL ?>/admin/leads/<?= (int) $l['id'] ?>"><?= $esc($l['name'] ?? ('Lead #' . (int) $l['id'])) ?></a></td>
+                    <td data-label="Phone"><?= $esc($l['phone'] ?? '') ?></td>
+                    <td data-label="Source"><?= $esc($l['source'] ?? '—') ?></td>
+                    <td data-label="Status"><?= $esc(ucwords(str_replace('_', ' ', (string) ($l['status'] ?? '')))) ?></td>
+                    <td data-label="Created"><?= $esc($l['created_at'] ?? '') ?></td>
+                    <td data-label="Age"><span class="badge bg-danger"><?= $num($l['age_days']) ?>d</span></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
