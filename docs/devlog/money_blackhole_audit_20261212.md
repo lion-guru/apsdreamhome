@@ -250,3 +250,32 @@ kyc/application/commission/wallet/emi/agreement/verification/approval —
   Definition earning-roles tak rakhi hai taaki customer/test seat noise
   card ko hamesha red na rakhe; chase list users page se role filter
   karke niklegi.
+
+## Autonomous ops cleanup (2026-12-13, owner delegation: "khud decision lo")
+
+- **`mlm_commissions` orphans archive:** 8 pending rows me se 6
+  `associate_id IS NULL` (ids 3-8, ek hi 2026-05-12 seed batch) —
+  beneficiary hi nahi, aur app me is table ka koi reader/writer nahi
+  (live engine `mlm_commission_ledger` hai; grep me sirf
+  `apply_critical_indexes.php` mila jo is table par `user_id` index
+  banane ki koshish karta hai jabki aisa column hai hi nahi — us
+  script ko chalane se pehle fix chahiye hoga, alag note).
+  Migration `archive_orphan_mlm_commissions_20261213.php` se 6 rows
+  `mlm_commissions_archive` me gayi, live table me 2 rows bache
+  (ids 1-2, associate_id=1, ₹48,284 + ₹3,00,000 pending) — **jaanbujh
+  kar nahi chheda**: naam wala beneficiary hai to wo finance ka
+  faisla hai, ops cleanup nahi.
+- **Stale site visits expire:** 31 `scheduled` visits (visit_date
+  2026-01-11..2026-10-16, sab >30 din purane) migration
+  `expire_stale_scheduled_visits_20261213.php` se `cancelled` hue —
+  remaining stale 0, rerun idempotent. Saath me runner DAILY task 58
+  "Stale Visit Expiry" joda jo roz wahi rule lagata hai (operational
+  only — koi paisa, koi customer contact nahi), taaki Morning Brief
+  ka past-date card dobara chupchaap na bhare.
+- **Jo faisle maine khud nahi liye, aur kyun (soch ka hissa):**
+  `TenantContext` fail-open ko fail-closed karna (cron/API sab isi par
+  hain — galat call poora system rok sakta hai); draft payout batch
+  ₹7,00,824 approve/cancel (asal paisa movement); associate_id=1 wali
+  pending commission rows (naam ke saath ledger rows mitaana finance
+  ka adhikar hai). Ye teeno "decision" nahi, "risk transfer" hote —
+  isliye ruk kar record kiye, chheda nahi.
