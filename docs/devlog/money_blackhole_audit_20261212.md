@@ -195,6 +195,27 @@ kyc/application/commission/wallet/emi/agreement/verification/approval —
   `helpdesk_tickets` open 1 (17 Nov). `expense_approvals` pending 1
   (11 June) — chhote singles, Morning Brief par card overkill hoga.
 
+## Autodialer watchdog + legacy payouts verdict (2026-12-13)
+
+- **`scripts/cron_ai_autodialer.php` watchdog unreachable tha:** stuck-call
+  watchdog (processing >15 min → failed) processing loop ke baad rakha
+  tha, lekin `empty($due)` par script pehle `exit(0)` kar deta hai — aur
+  jab koi pending due call na ho tabhi watchdog ki sabse zyada zaroorat
+  padti hai. Live rows 10/11 July 2026 se `processing` me atke the
+  (lead/campaign NULL). **Fix:** watchdog block empty-check se pehle
+  le gaya; post-fix dry-run (`--force`, bina `--execute`, koi call nahi
+  lagi) ne "Marked 2 stale call(s) as failed"print kiya, read-back me
+  dono rows `failed` + timeout note ke saath hain. Dialing behavior
+  bilkul nahi badla (`--execute` gate waise hi hai).
+- **Legacy `payouts` table verdict:** table live-read hai
+  (`Associate\ExportController` associate_id se padhta hai), lekin
+  uske 5 rows me se **sab me `associate_id` NULL hai**, period khaali,
+  payout_percent 0 — completed rows par bhi paid_at NULL. App/scripts
+  me koi `INSERT INTO payouts` writer nahi mila. NULL rows kisi
+  associate ko match hi nahi karte, isliye ye orphan seed rows hain:
+  koi paisa kisi ko dena baki nahi hai is table me. Cleanup (archive/
+  delete) owner faisla hai; bina faisle ke rows waise hi rakhe hain.
+
 ## KYC card added (2026-12-13)
 
 - Morning Brief par **Team KYC Pending = 30** card lagaya (live verified):

@@ -90,6 +90,25 @@ $stmt = $db->prepare(
 $stmt->execute();
 $due = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+// Stuck-call watchdog: processing > 15 min without completion = stale.
+// MUST run before the empty-due exit below — when no calls are pending
+// (exactly the state the watchdog exists for) the old placement after
+// the processing loop was unreachable and rows stayed 'processing'
+// forever (live rows 10/11 stuck since July, audit 2026-12-13).
+$stmt = $db->prepare(
+    "UPDATE ai_calling_schedule
+        SET status = 'failed',
+            result_notes = 'Timed out (no status callback within 15 min)',
+            updated_at = NOW()
+      WHERE status = 'processing'
+        AND updated_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)"
+);
+$stmt->execute();
+$timedOut = $stmt->rowCount();
+if ($timedOut > 0) {
+    echo "Marked $timedOut stale call(s) as failed.\n";
+}
+
 if (empty($due)) {
     echo "No due calls to process.\n";
     exit(0);
@@ -124,20 +143,5 @@ foreach ($due as $call) {
 }
 
 echo "\nProcessed: $processed | Failed: $failed\n";
-
-// Stuck-call watchdog: processing > 15 min without completion = stale
-$stmt = $db->prepare(
-    "UPDATE ai_calling_schedule
-        SET status = 'failed',
-            result_notes = 'Timed out (no status callback within 15 min)',
-            updated_at = NOW()
-      WHERE status = 'processing'
-        AND updated_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)"
-);
-$stmt->execute();
-$timedOut = $stmt->rowCount();
-if ($timedOut > 0) {
-    echo "Marked $timedOut stale call(s) as failed.\n";
-}
 
 exit(0);
