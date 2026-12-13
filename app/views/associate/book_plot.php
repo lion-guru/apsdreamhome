@@ -176,8 +176,9 @@ $colonies = $colonies ?? [];
                         <div id="mode_box_upi" class="alert alert-info py-2 px-3 small mt-2 mb-0 border-0" style="background:#e0f2fe; color:#0369a1; display:none;">
                             <i class="fas fa-qrcode me-1"></i> <strong>Company UPI QR:</strong> <code><?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?></code> पर ग्राहक से UPI कराएं और नीचे 12-अंकों का UTR नंबर दर्ज करें।
                         </div>
+                        <?php $bankAcct = \App\Services\PaymentAccountConfig::bankTransferAccount() ?: []; ?>
                         <div id="mode_box_bank" class="alert alert-primary py-2 px-3 small mt-2 mb-0 border-0" style="background:#e0e7ff; color:#3730a3; display:none;">
-                            <i class="fas fa-university me-1"></i> <strong>Bank Account:</strong> APS Dream Home Pvt Ltd | ICICI Bank | A/C: <code>002105001234</code> | IFSC: <code>ICIC0000021</code>
+                            <i class="fas fa-university me-1"></i> <strong>Bank Account:</strong> <?= htmlspecialchars($bankAcct['account_name'] ?? 'APS DREAM HOMES PRIVATE LIMITED') ?> | <?= htmlspecialchars($bankAcct['bank_name'] ?? 'ICICI Bank') ?> | A/C: <code><?= htmlspecialchars($bankAcct['account_number'] ?? '') ?></code> | IFSC: <code><?= htmlspecialchars($bankAcct['ifsc'] ?? '') ?></code>
                         </div>
                         <div id="mode_box_cheque" class="alert alert-secondary py-2 px-3 small mt-2 mb-0 border-0" style="background:#f1f5f9; color:#334155; display:none;">
                             <i class="fas fa-money-check me-1"></i> <strong>Cheque / DD:</strong> "APS Dream Home Private Limited" के पक्ष में चेक विवरण नीचे दर्ज करें।

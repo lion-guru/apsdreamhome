@@ -162,6 +162,7 @@ $razorpay = $razorpay ?? ['key_id' => '', 'test' => true];
         <?php
         $companyVpa = \App\Services\PaymentAccountConfig::upiId();
         $companyName = \App\Services\PaymentAccountConfig::upiDisplayName();
+        $bankAcct = \App\Services\PaymentAccountConfig::bankTransferAccount() ?: [];
         $instNum = (int)($installment['installment_number'] ?? $installment['id']);
         $bookingNum = htmlspecialchars($booking['booking_number'] ?? ('BK' . ($installment['booking_id'] ?? 0)));
         $upiTxnNote = 'EMI_' . $bookingNum . '_INST' . $instNum;
@@ -347,33 +348,29 @@ $razorpay = $razorpay ?? ['key_id' => '', 'test' => true];
                                 <tbody>
                                     <tr>
                                         <th scope="row" class="bg-light" style="width:35%;">Account Beneficiary</th>
-                                        <td><strong>APS Dream Home Private Limited</strong></td>
+                                        <td><strong><?= htmlspecialchars($bankAcct['account_name'] ?? 'APS DREAM HOMES PRIVATE LIMITED') ?></strong></td>
                                     </tr>
                                     <tr>
                                         <th scope="row" class="bg-light">Bank Name</th>
-                                        <td>ICICI Bank Limited</td>
+                                        <td><?= htmlspecialchars($bankAcct['bank_name'] ?? 'ICICI Bank') ?></td>
                                     </tr>
                                     <tr>
                                         <th scope="row" class="bg-light">Account Number</th>
                                         <td>
-                                            <span class="font-monospace fw-bold fs-6">002105001234</span>
-                                            <button class="btn btn-sm btn-outline-secondary ms-2 py-0 px-2" onclick="navigator.clipboard.writeText('002105001234');alert('Account number copied!')" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                                            <span class="font-monospace fw-bold fs-6"><?= htmlspecialchars($bankAcct['account_number'] ?? '') ?></span>
+                                            <button class="btn btn-sm btn-outline-secondary ms-2 py-0 px-2" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($bankAcct['account_number'] ?? '', ENT_QUOTES) ?>');alert('Account number copied!')" aria-label="Copy"><i class="fas fa-copy"></i></button>
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row" class="bg-light">IFSC Code</th>
                                         <td>
-                                            <span class="font-monospace fw-bold">ICIC0000021</span>
-                                            <button class="btn btn-sm btn-outline-secondary ms-2 py-0 px-2" onclick="navigator.clipboard.writeText('ICIC0000021');alert('IFSC copied!')" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                                            <span class="font-monospace fw-bold"><?= htmlspecialchars($bankAcct['ifsc'] ?? '') ?></span>
+                                            <button class="btn btn-sm btn-outline-secondary ms-2 py-0 px-2" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($bankAcct['ifsc'] ?? '', ENT_QUOTES) ?>');alert('IFSC copied!')" aria-label="Copy"><i class="fas fa-copy"></i></button>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th scope="row" class="bg-light">Account Type</th>
-                                        <td>Current Account</td>
-                                    </tr>
-                                    <tr>
                                         <th scope="row" class="bg-light">Branch</th>
-                                        <td>Golghar Main Branch, Gorakhpur (UP)</td>
+                                        <td><?= htmlspecialchars($bankAcct['branch'] ?? '') ?></td>
                                     </tr>
                                 </tbody>
                             </table>

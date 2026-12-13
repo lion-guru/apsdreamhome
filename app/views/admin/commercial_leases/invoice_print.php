@@ -4,6 +4,7 @@
  */
 $invoice = $invoice ?? [];
 $invNo = $invoice['invoice_no'] ?? 'APS-RENT-GOR-2026-0000';
+$bankAcct = \App\Services\PaymentAccountConfig::bankTransferAccount() ?: [];
 $upiLink = 'upi://pay?pa=' . urlencode(\App\Services\PaymentAccountConfig::upiId()) . '&pn=' . urlencode(\App\Services\PaymentAccountConfig::upiDisplayName()) . '&am=' . urlencode((string)$invoice['total_due']) . '&cu=INR&tn=' . urlencode($invNo);
 $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urlencode($upiLink);
 ?>
@@ -138,9 +139,9 @@ $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urle
         <div class="row align-items-center">
             <div class="col-8">
                 <h6 class="fw-bold mb-1"><i class="fas fa-university me-2 text-primary"></i>Direct Bank RTGS / NEFT Details:</h6>
-                <div class="small">Account Name: <strong>APS Dream Home Private Limited</strong></div>
-                <div class="small">Bank: <strong>ICICI Bank</strong> | Branch: <strong>Bank Road, Gorakhpur</strong></div>
-                <div class="small">Account No: <strong>005805012345</strong> | IFSC: <strong>ICIC0000058</strong></div>
+                <div class="small">Account Name: <strong><?= htmlspecialchars($bankAcct['account_name'] ?? 'APS DREAM HOMES PRIVATE LIMITED') ?></strong></div>
+                <div class="small">Bank: <strong><?= htmlspecialchars($bankAcct['bank_name'] ?? 'ICICI Bank') ?></strong> | Branch: <strong><?= htmlspecialchars($bankAcct['branch'] ?? '') ?></strong></div>
+                <div class="small">Account No: <strong><?= htmlspecialchars($bankAcct['account_number'] ?? '') ?></strong> | IFSC: <strong><?= htmlspecialchars($bankAcct['ifsc'] ?? '') ?></strong></div>
                 <div class="small mt-1 text-muted">UPI VPA: <strong><?= htmlspecialchars(\App\Services\PaymentAccountConfig::upiId()) ?></strong></div>
             </div>
             <div class="col-4 text-end">
