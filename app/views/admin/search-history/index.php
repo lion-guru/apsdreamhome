@@ -88,7 +88,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col" style="width:60px">ID</th>
@@ -105,14 +105,14 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                         <?php foreach ($history as $h): ?>
                             <tr>
                                 <td><small class="text-muted">#<?= (int)($h['id'] ?? 0) ?></small></td>
-                                <td>
+                                <td data-label="User Name">
                                     <?php if (!empty($h['user_name'])): ?>
                                         <span class="fw-semibold"><?= htmlspecialchars($h['user_name']) ?></span>
                                     <?php else: ?>
                                         <span class="text-muted fst-italic">Anonymous</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="User Role">
                                     <?php
                                     $role = $h['user_role'] ?? '';
                                     $roleClass = match(true) {
@@ -125,7 +125,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                                     ?>
                                     <span class="badge <?= $roleClass ?>"><?= htmlspecialchars($role ?: '-') ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Entity Type">
                                     <?php
                                     $et = $h['entity_type'] ?? '';
                                     $etClass = match($et) {
@@ -138,7 +138,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                                     ?>
                                     <span class="badge <?= $etClass ?>"><?= htmlspecialchars($et ?: '-') ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Filters">
                                     <?php
                                     $filtersRaw = $h['filters'] ?? '';
                                     if (is_string($filtersRaw)) {
@@ -151,9 +151,9 @@ $base = defined('BASE_URL') ? BASE_URL : '/apsdreamhome';
                                     ?>
                                     <small class="text-muted" title="<?= htmlspecialchars($filtersStr) ?>"><?= htmlspecialchars($preview) ?></small>
                                 </td>
-                                <td class="text-center"><span class="badge bg-light text-dark"><?= (int)($h['results_count'] ?? 0) ?></span></td>
-                                <td><small class="text-muted"><?= htmlspecialchars($h['ip_address'] ?? '-') ?></small></td>
-                                <td><small class="text-muted"><?= date('d M Y H:i', strtotime($h['created_at'] ?? 'now')) ?></small></td>
+                                <td class="text-center" data-label="Results"><span class="badge bg-light text-dark"><?= (int)($h['results_count'] ?? 0) ?></span></td>
+                                <td data-label="IP Address"><small class="text-muted"><?= htmlspecialchars($h['ip_address'] ?? '-') ?></small></td>
+                                <td data-label="Date"><small class="text-muted"><?= date('d M Y H:i', strtotime($h['created_at'] ?? 'now')) ?></small></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>

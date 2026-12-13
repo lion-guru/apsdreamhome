@@ -78,7 +78,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
             <h2  class="fs-6 fw-semibold fw-bold mb-0"><i class="fas fa-list-alt text-primary me-2"></i>Recent Water Supply &amp; Pumping Operations</h2>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 aps-mcards">
                 <thead class="table-light">
                     <tr>
                         <th scope="col" class="ps-3">Date &amp; Shift</th>
@@ -109,26 +109,26 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                             $healthBadge = $l['pump_health'] === 'optimal' ? 'bg-success' : 'bg-warning text-dark';
                             ?>
                             <tr>
-                                <td class="ps-3">
+                                <td class="ps-3" data-label="Date &amp; Shift">
                                     <span class="fw-semibold text-dark"><?= htmlspecialchars($l['log_date']) ?></span><br>
                                     <span class="badge bg-light text-dark text-capitalize border"><?= htmlspecialchars($l['shift']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Colony">
                                     <span class="fw-semibold text-primary"><?= htmlspecialchars($l['colony_name'] ?? 'Colony #' . $l['colony_id']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Pump Station">
                                     <span class="small fw-semibold"><?= htmlspecialchars($l['pump_number']) ?></span><br>
                                     <span class="text-muted small"><?= $l['pump_start_time'] ? substr($l['pump_start_time'], 0, 5) : '--' ?> to <?= $l['pump_stop_time'] ? substr($l['pump_stop_time'], 0, 5) : '--' ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Hours &amp; Power">
                                     <span class="fw-semibold"><?= number_format((float)$l['run_hours'], 1) ?> hrs</span><br>
                                     <span class="text-muted small"><?= number_format((float)$l['power_units_kwh'], 1) ?> kWh</span>
                                 </td>
-                                <td>
+                                <td data-label="Volume (kL)">
                                     <span class="fw-bold text-dark"><?= number_format((float)$l['water_pumped_kl'], 1) ?> kL</span><br>
                                     <span class="text-muted small"><?= number_format((float)$l['water_pumped_kl'] * 1000) ?> L</span>
                                 </td>
-                                <td>
+                                <td data-label="OHT Level">
                                     <div class="d-flex align-items-center">
                                         <div class="progress flex-grow-1 me-2" style="height: 8px;">
                                             <div class="progress-bar bg-info" style="width: <?= (int)$l['oht_level_pct'] ?>%;"></div>
@@ -137,18 +137,18 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                                     </div>
                                     <span class="text-muted small"><?= number_format((float)$l['line_pressure_bar'], 2) ?> bar</span>
                                 </td>
-                                <td>
+                                <td data-label="TDS &amp; pH">
                                     <span class="badge <?= $tdsBadge ?>"><?= $tdsVal ?> PPM</span>
                                     <span class="badge bg-secondary">pH <?= number_format((float)$l['ph_level'], 1) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Pump Health">
                                     <span class="badge <?= $healthBadge ?> text-capitalize"><?= str_replace('_', ' ', $l['pump_health']) ?></span>
                                 </td>
-                                <td>
+                                <td data-label="Operator">
                                     <span class="fw-semibold small"><?= htmlspecialchars($l['operator_name']) ?></span><br>
                                     <span class="text-muted small"><?= htmlspecialchars($l['operator_phone'] ?? '') ?></span>
                                 </td>
-                                <td class="text-end pe-3">
+                                <td class="text-end pe-3" data-label="Action">
                                     <a href="<?= BASE_URL ?>/admin/township-water-supply/print?id=<?= $l['id'] ?>" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print Log Slip">
                                         <i class="fas fa-print"></i>
                                     </a>
