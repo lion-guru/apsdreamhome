@@ -98,6 +98,18 @@ class AiMorningBriefController extends AdminController
             )['cnt'] ?? 0);
         } catch (\Throwable $e) { error_log('AiMorningBrief pastDuePending: ' . $e->getMessage()); }
 
+        // ── 2f. Team accounts with KYC still pending ──
+        // Associates/agents cannot properly activate or earn with KYC
+        // pending, so the count for the earning roles is surfaced daily
+        // (audit 2026-12-13; live 30 = associate 25, agent 2, senior
+        // associate/team lead/senior agent 1 each). Count-only.
+        $teamKycPending = 0;
+        try {
+            $teamKycPending = (int) ($this->db->fetchOne(
+                "SELECT COUNT(*) AS cnt FROM users WHERE kyc_status = 'pending' AND role IN ('associate','senior_associate','agent','senior_agent','associate_team_lead')"
+            )['cnt'] ?? 0);
+        } catch (\Throwable $e) { error_log('AiMorningBrief teamKycPending: ' . $e->getMessage()); }
+
         // ── 3. Closed_won leads awaiting booking (lost in pipeline) ──
         $closedNotBooked = [];
         try {
@@ -152,6 +164,7 @@ class AiMorningBriefController extends AdminController
             'stale_receipts' => $staleReceipts,
             'stale_grievances' => $staleGrievances,
             'past_due_pending' => $pastDuePending,
+            'team_kyc_pending' => $teamKycPending,
             'lost_to_booking' => count($closedNotBooked),
             'revivable'     => count($coldReadyToRevive),
             'in_negotiation' => count($inNegotiation),

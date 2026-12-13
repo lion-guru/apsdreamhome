@@ -194,3 +194,12 @@ kyc/application/commission/wallet/emi/agreement/verification/approval —
 - `leads`: new 13 (sabse purana 28 Nov), >14d open sirf 1 — saaf.
   `helpdesk_tickets` open 1 (17 Nov). `expense_approvals` pending 1
   (11 June) — chhote singles, Morning Brief par card overkill hoga.
+
+## KYC card added (2026-12-13)
+
+- Morning Brief par **Team KYC Pending = 30** card lagaya (live verified):
+  earning roles associate 25 + agent 2 + senior_associate 1 +
+  associate_team_lead 1 + senior_agent 1; inme status='active' 16 hain.
+  Definition earning-roles tak rakhi hai taaki customer/test seat noise
+  card ko hamesha red na rakhe; chase list users page se role filter
+  karke niklegi.
