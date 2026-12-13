@@ -53,7 +53,7 @@ $active_page = 'sites';
 <div class="card aps-cp-card">
     <div class="card-body aps-cp-card-body">
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table class="table table-striped table-hover aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">Site Name</th>
@@ -75,24 +75,24 @@ $active_page = 'sites';
                     <?php else: ?>
                         <?php foreach ($sites as $site): ?>
                             <tr>
-                                <td>
+                                <td data-label="Site Name">
                                     <strong><?= htmlspecialchars($site['site_name'] ?? '') ?></strong>
                                     <?php if (!empty($site['description'])): ?>
                                         <br><small class="text-muted"><?= htmlspecialchars(substr($site['description'], 0, 100)) ?>...</small>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Location">
                                     <?= htmlspecialchars($site['location'] ?? '') ?>
                                     <?php if (!empty($site['city'])): ?>
                                         <br><small class="text-muted"><?= htmlspecialchars($site['city'] ?? '') ?></small>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Type">
                                     <span class="badge bg-info text-dark">
                                         <?= htmlspecialchars(ucfirst($site['site_type'])) ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <?php
                                     $statusColors = [
                                         'planning' => 'secondary',
@@ -107,18 +107,18 @@ $active_page = 'sites';
                                         <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $site['status']))) ?>
                                     </span>
                                 </td>
-                                <td><?= number_format(floatval($site['total_area'] ?? 0), 2) ?></td>
-                                <td>
+                                <td data-label="Total Area"><?= number_format(floatval($site['total_area'] ?? 0), 2) ?></td>
+                                <td data-label="Plots">
                                     <span class="badge bg-primary"><?= $site['total_plots'] ?></span>
                                     <br><small class="text-muted">
                                         <?= $site['available_plots'] ?> available
                                     </small>
                                 </td>
-                                <td>
+                                <td data-label="Properties">
                                     <span class="badge bg-info"><?= $site['property_count'] ?? $site['total_properties'] ?? 0 ?></span>
                                 </td>
-                                <td><?= date('M j, Y', strtotime($site['created_at'])) ?></td>
-                                <td>
+                                <td data-label="Created"><?= date('M j, Y', strtotime($site['created_at'])) ?></td>
+                                <td data-label="Actions">
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= BASE_URL ?>/admin/sites/<?= $site['id'] ?>" class="btn btn-outline-primary" title="View">
                                             <i class="fas fa-eye"></i>

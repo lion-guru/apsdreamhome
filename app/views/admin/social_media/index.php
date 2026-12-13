@@ -57,7 +57,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-hover mb-0">
+                        <table class="table table-hover mb-0 aps-mcards">
                             <thead class="table-light">
                                 <tr>
                                     <th scope="col">Platform</th>
@@ -73,32 +73,32 @@ $csrf = $_SESSION['csrf_token'] ?? '';
                             <tbody>
                                 <?php foreach ($accounts as $acc): ?>
                                 <tr>
-                                    <td>
+                                    <td data-label="Platform">
                                         <span class="badge bg-<?= match($acc['platform']) { 'facebook' => 'primary', 'instagram' => 'danger', 'linkedin' => 'info', 'whatsapp_business' => 'success', 'twitter' => 'dark', 'youtube' => 'danger', default => 'secondary' } ?> fs-6">
                                             <i class="fab fa-<?= $acc['platform'] === 'whatsapp_business' ? 'whatsapp' : $acc['platform'] ?> me-1"></i>
                                             <?= ucfirst(str_replace('_', ' ', $acc['platform'])) ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Account">
                                         <strong><?= htmlspecialchars($acc['account_name'] ?? '') ?></strong>
                                         <br><small class="text-muted">ID: <?= htmlspecialchars($acc['account_id'] ?? '') ?></small>
                                     </td>
-                                    <td><?= ucfirst(str_replace('_', ' ', $acc['account_type'] ?? 'personal')) ?></td>
-                                    <td>
+                                    <td data-label="Type"><?= ucfirst(str_replace('_', ' ', $acc['account_type'] ?? 'personal')) ?></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= match($acc['status']) { 'connected' => 'success', 'expired' => 'warning', 'revoked' => 'danger', 'error' => 'danger', default => 'secondary' } ?>">
                                             <?= ucfirst($acc['status']) ?>
                                         </span>
                                     </td>
-                                    <td><span class="badge bg-primary"><?= $acc['leads_count'] ?? 0 ?></span></td>
-                                    <td><span class="badge bg-info"><?= $acc['active_campaigns'] ?? 0 ?></span></td>
-                                    <td>
+                                    <td data-label="Leads"><span class="badge bg-primary"><?= $acc['leads_count'] ?? 0 ?></span></td>
+                                    <td data-label="Campaigns"><span class="badge bg-info"><?= $acc['active_campaigns'] ?? 0 ?></span></td>
+                                    <td data-label="Last Sync">
                                         <?php if (!empty($acc['last_sync_at'])): ?>
                                             <small><?= date('M d, H:i', strtotime($acc['last_sync_at'])) ?></small>
                                         <?php else: ?>
                                             <span class="text-muted">Never</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" data-label="Actions">
                                         <div class="btn-group btn-group-sm">
                                             <a href="<?= BASE_URL ?>/admin/social-media/leads/<?= $acc['id'] ?>" class="btn btn-outline-primary" title="View Leads">
                                                 <i class="fas fa-users"></i>

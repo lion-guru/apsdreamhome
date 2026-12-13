@@ -35,7 +35,7 @@ $labelBadge = ['positive' => 'success', 'negative' => 'danger', 'neutral' => 'se
         <div class="alert alert-info">No lead activities recorded yet — sentiment appears once calls/notes are logged.</div>
     <?php else: ?>
     <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr>
                 <th scope="col">Lead</th><th scope="col" class="text-end">Interactions</th>
                 <th scope="col" class="text-end">Neg / Pos</th><th scope="col" class="text-end">Avg score</th>
@@ -44,15 +44,15 @@ $labelBadge = ['positive' => 'success', 'negative' => 'danger', 'neutral' => 'se
             <tbody>
             <?php foreach ($perLead as $row): ?>
                 <tr>
-                    <td>
+                    <td data-label="Lead">
                         <a href="<?= BASE_URL ?>/admin/leads/<?= (int) $row['lead_id'] ?>"><?= $esc($row['lead_name']) ?></a>
                         <br><span class="small text-muted"><?= $esc($row['lead_phone'] ?? '') ?> · <?= $esc(ucwords(str_replace('_', ' ', (string) ($row['lead_status'] ?? '')))) ?></span>
                     </td>
-                    <td class="text-end"><?= (int) $row['count'] ?></td>
-                    <td class="text-end"><span class="text-danger"><?= (int) $row['negatives'] ?></span> / <span class="text-success"><?= (int) $row['positives'] ?></span></td>
-                    <td class="text-end"><?= number_format((float) $row['avg'], 2) ?></td>
-                    <td><span class="badge bg-<?= $labelBadge[$row['last_label']] ?? 'secondary' ?>"><?= $esc(ucfirst($row['last_label'])) ?></span> <span class="small text-muted"><?= $esc($row['last_at'] ?? '') ?></span></td>
-                    <td class="small">
+                    <td class="text-end" data-label="Interactions"><?= (int) $row['count'] ?></td>
+                    <td class="text-end" data-label="Neg / Pos"><span class="text-danger"><?= (int) $row['negatives'] ?></span> / <span class="text-success"><?= (int) $row['positives'] ?></span></td>
+                    <td class="text-end" data-label="Avg score"><?= number_format((float) $row['avg'], 2) ?></td>
+                    <td data-label="Last interaction"><span class="badge bg-<?= $labelBadge[$row['last_label']] ?? 'secondary' ?>"><?= $esc(ucfirst($row['last_label'])) ?></span> <span class="small text-muted"><?= $esc($row['last_at'] ?? '') ?></span></td>
+                    <td class="small" data-label="Trend">
                         <?php if ($row['trend'] === null): ?>
                             <span class="text-muted">— (needs 4+ interactions)</span>
                         <?php elseif ($row['trend'] > 0.05): ?>
@@ -63,7 +63,7 @@ $labelBadge = ['positive' => 'success', 'negative' => 'danger', 'neutral' => 'se
                             <span class="text-muted">flat</span>
                         <?php endif; ?>
                     </td>
-                    <td>
+                    <td data-label="Alert">
                         <?php if ($row['streak'] >= 3): ?>
                             <span class="badge bg-danger"><?= (int) $row['streak'] ?>× negative in a row — review</span>
                         <?php else: ?>
