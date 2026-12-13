@@ -476,9 +476,23 @@ class _CheckInPageState extends ConsumerState<CheckInPage> {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: AppTheme.errorColor.withValues(alpha: 0.3)),
               ),
-              child: Text(
-                _error!,
-                style: const TextStyle(fontFamily: 'Inter', color: AppTheme.errorColor, fontSize: 13),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _error!,
+                    style: const TextStyle(fontFamily: 'Inter', color: AppTheme.errorColor, fontSize: 13),
+                  ),
+                  if (_error!.startsWith('Load failed'))
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _refresh,
+                        icon: const Icon(Icons.refresh, size: 16),
+                        label: const Text('Retry'),
+                      ),
+                    ),
+                ],
               ),
             ),
 
