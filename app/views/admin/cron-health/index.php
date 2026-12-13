@@ -96,7 +96,7 @@
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 aps-mcards">
                         <thead class="table-light">
                             <tr>
                                 <th scope="col">Timestamp</th>
@@ -114,20 +114,20 @@
                                 $errors = $data['errors'] ?? 0;
                             ?>
                             <tr>
-                                <td class="text-nowrap"><?= htmlspecialchars($entry['timestamp']) ?></td>
-                                <td>
+                                <td data-label="Timestamp" class="text-nowrap"><?= htmlspecialchars($entry['timestamp']) ?></td>
+                                <td data-label="Mode">
                                     <span class="badge bg-<?= $entry['mode'] === 'DAILY' ? 'primary' : ($entry['mode'] === 'MONTHLY' ? 'warning' : 'info') ?>">
                                         <?= htmlspecialchars($entry['mode']) ?>
                                     </span>
                                 </td>
-                                <td><?= htmlspecialchars($data['tasks'] ?? '-') ?></td>
-                                <td>
+                                <td data-label="Tasks Run"><?= htmlspecialchars($data['tasks'] ?? '-') ?></td>
+                                <td data-label="Errors">
                                     <span class="badge bg-<?= $errors > 0 ? 'danger' : 'success' ?>">
                                         <?= $errors > 0 ? $errors . ' error(s)' : 'OK' ?>
                                     </span>
                                 </td>
-                                <td><?= htmlspecialchars(($data['elapsed'] ?? '-') . 's') ?></td>
-                                <td>
+                                <td data-label="Duration"><?= htmlspecialchars(($data['elapsed'] ?? '-') . 's') ?></td>
+                                <td data-label="Details">
                                     <button class="btn btn-sm btn-outline-info" onclick="showDetails(<?= json_encode($data) ?>)">
                                         <i class="fas fa-eye me-1"></i>Details
                                     </button>

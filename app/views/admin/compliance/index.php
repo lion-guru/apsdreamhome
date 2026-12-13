@@ -62,20 +62,20 @@ $pendingTds = $pendingTds ?? 0;
                         <div class="text-center text-muted py-4"><i class="fas fa-info-circle fa-2x mb-2"></i><p>No RERA filings recorded</p></div>
                     <?php else: ?>
                         <div class="table-responsive">
-                            <table class="table table-hover mb-0">
+                            <table class="table table-hover mb-0 aps-mcards">
                                 <thead><tr><th scope="col">Colony</th><th scope="col">Quarter</th><th scope="col">Year</th><th scope="col">Progress</th><th scope="col">Amount Withdrawn</th><th scope="col">Status</th></tr></thead>
                                 <tbody>
                                 <?php foreach ($reraFilings as $r): ?>
                                     <tr>
-                                        <td><strong><?= htmlspecialchars($r['colony_name'] ?? 'N/A') ?></strong></td>
-                                        <td><?= htmlspecialchars($r['quarter'] ?? '') ?></td>
-                                        <td><?= $r['year'] ?></td>
-                                        <td>
+                                        <td data-label="Colony"><strong><?= htmlspecialchars($r['colony_name'] ?? 'N/A') ?></strong></td>
+                                        <td data-label="Quarter"><?= htmlspecialchars($r['quarter'] ?? '') ?></td>
+                                        <td data-label="Year"><?= $r['year'] ?></td>
+                                        <td data-label="Progress">
                                             <div class="progress"><div class="progress-bar bg-<?= $r['progress_percent'] >= 70 ? 'success' : 'warning' ?>"></div></div>
                                             <small><?= $r['progress_percent'] ?>%</small>
                                         </td>
-                                        <td>₹<?= number_format($r['amount_withdrawn']) ?></td>
-                                        <td><span class="aps-cp-badge badge bg-<?= $r['status'] === 'accepted' ? 'success' : ($r['status'] === 'rejected' ? 'danger' : ($r['status'] === 'submitted' ? 'info' : 'warning')) ?>"><?= ucfirst(htmlspecialchars($r['status'] ?? '')) ?></span></td>
+                                        <td data-label="Amount Withdrawn">₹<?= number_format($r['amount_withdrawn']) ?></td>
+                                        <td data-label="Status"><span class="aps-cp-badge badge bg-<?= $r['status'] === 'accepted' ? 'success' : ($r['status'] === 'rejected' ? 'danger' : ($r['status'] === 'submitted' ? 'info' : 'warning')) ?>"><?= ucfirst(htmlspecialchars($r['status'] ?? '')) ?></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>
@@ -93,15 +93,15 @@ $pendingTds = $pendingTds ?? 0;
                         <div class="text-center text-muted py-3"><i class="fas fa-info-circle me-1"></i>No GST returns filed</div>
                     <?php else: ?>
                         <div class="table-responsive">
-                            <table class="table table-sm mb-0">
+                            <table class="table table-sm mb-0 aps-mcards">
                                 <thead><tr><th scope="col">Period</th><th scope="col">Type</th><th scope="col">Tax</th><th scope="col">Status</th></tr></thead>
                                 <tbody>
                                 <?php foreach ($gstReturns as $g): ?>
                                     <tr>
-                                        <td><?= htmlspecialchars($g['return_period'] ?? '') ?></td>
-                                        <td><span class="aps-cp-badge badge bg-info"><?= strtoupper(htmlspecialchars($g['return_type'] ?? '')) ?></span></td>
-                                        <td>₹<?= number_format($g['total_tax_amount']) ?></td>
-                                        <td><span class="aps-cp-badge badge bg-<?= $g['filing_status'] === 'filed' ? 'success' : ($g['filing_status'] === 'late_filed' ? 'danger' : 'warning') ?>"><?= ucfirst(htmlspecialchars($g['filing_status'] ?? '')) ?></span></td>
+                                        <td data-label="Period"><?= htmlspecialchars($g['return_period'] ?? '') ?></td>
+                                        <td data-label="Type"><span class="aps-cp-badge badge bg-info"><?= strtoupper(htmlspecialchars($g['return_type'] ?? '')) ?></span></td>
+                                        <td data-label="Tax">₹<?= number_format($g['total_tax_amount']) ?></td>
+                                        <td data-label="Status"><span class="aps-cp-badge badge bg-<?= $g['filing_status'] === 'filed' ? 'success' : ($g['filing_status'] === 'late_filed' ? 'danger' : 'warning') ?>"><?= ucfirst(htmlspecialchars($g['filing_status'] ?? '')) ?></span></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>
