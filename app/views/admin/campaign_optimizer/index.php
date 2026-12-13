@@ -47,19 +47,19 @@ $weekdayLabels = [1 => 'Sunday', 2 => 'Monday', 3 => 'Tuesday', 4 => 'Wednesday'
     <?php endif; ?>
 
     <div class="card mb-4"><div class="card-header fw-bold">Campaign Leaderboard (by sends)</div>
-        <div class="table-responsive"><table class="table table-hover mb-0">
+        <div class="table-responsive"><table class="table table-hover mb-0 aps-mcards">
             <thead><tr><th scope="col">Campaign</th><th scope="col">Subject</th><th scope="col">Status</th><th scope="col" class="text-end">Sent</th><th scope="col" class="text-end">Opened</th><th scope="col" class="text-end">Open %</th><th scope="col" class="text-end">Clicked</th><th scope="col" class="text-end">Click %</th></tr></thead>
             <tbody>
             <?php foreach ($leaderboard as $row): ?>
                 <tr>
-                    <td class="fw-bold"><?= $esc($row['name'] ?? '') ?></td>
-                    <td><small><?= $esc(mb_strimwidth((string) ($row['subject'] ?? ''), 0, 60, '…')) ?></small></td>
-                    <td><span class="badge bg-secondary"><?= $esc($row['status'] ?? '') ?></span></td>
-                    <td class="text-end"><?= (int) ($row['sent'] ?? 0) ?></td>
-                    <td class="text-end"><?= (int) ($row['opened'] ?? 0) ?></td>
-                    <td class="text-end"><?= $fmtRate($row['open_rate'] ?? null) ?></td>
-                    <td class="text-end"><?= (int) ($row['clicked'] ?? 0) ?></td>
-                    <td class="text-end"><?= $fmtRate($row['click_rate'] ?? null) ?></td>
+                    <td class="fw-bold" data-label="Campaign"><?= $esc($row['name'] ?? '') ?></td>
+                    <td data-label="Subject"><small><?= $esc(mb_strimwidth((string) ($row['subject'] ?? ''), 0, 60, '…')) ?></small></td>
+                    <td data-label="Status"><span class="badge bg-secondary"><?= $esc($row['status'] ?? '') ?></span></td>
+                    <td class="text-end" data-label="Sent"><?= (int) ($row['sent'] ?? 0) ?></td>
+                    <td class="text-end" data-label="Opened"><?= (int) ($row['opened'] ?? 0) ?></td>
+                    <td class="text-end" data-label="Open %"><?= $fmtRate($row['open_rate'] ?? null) ?></td>
+                    <td class="text-end" data-label="Clicked"><?= (int) ($row['clicked'] ?? 0) ?></td>
+                    <td class="text-end" data-label="Click %"><?= $fmtRate($row['click_rate'] ?? null) ?></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (empty($leaderboard)): ?>

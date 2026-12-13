@@ -37,16 +37,16 @@ $daysBadge = static function ($daysLeft) use ($esc): string {
         <?php if (empty($legalExpired)): ?>
             <p class="text-muted mb-0">No expired legal documents with recorded expiry dates.</p>
         <?php else: ?>
-            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0 aps-mcards">
                 <thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Effective expiry</th><th>Status</th></tr></thead>
                 <tbody>
                 <?php foreach ($legalExpired as $r): ?>
                     <tr>
-                        <td><?= $esc($r['title'] ?? '') ?></td>
-                        <td><?= $esc($r['category'] ?? '') ?></td>
-                        <td><?= $esc($r['document_type'] ?? '') ?></td>
-                        <td><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
-                        <td><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
+                        <td data-label="Title"><?= $esc($r['title'] ?? '') ?></td>
+                        <td data-label="Category"><?= $esc($r['category'] ?? '') ?></td>
+                        <td data-label="Type"><?= $esc($r['document_type'] ?? '') ?></td>
+                        <td data-label="Effective expiry"><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
+                        <td data-label="Status"><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -59,16 +59,16 @@ $daysBadge = static function ($daysLeft) use ($esc): string {
         <?php if (empty($legalNext7)): ?>
             <p class="text-muted mb-0">No legal documents expiring in the next 7 days.</p>
         <?php else: ?>
-            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0 aps-mcards">
                 <thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Effective expiry</th><th>Status</th></tr></thead>
                 <tbody>
                 <?php foreach ($legalNext7 as $r): ?>
                     <tr>
-                        <td><?= $esc($r['title'] ?? '') ?></td>
-                        <td><?= $esc($r['category'] ?? '') ?></td>
-                        <td><?= $esc($r['document_type'] ?? '') ?></td>
-                        <td><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
-                        <td><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
+                        <td data-label="Title"><?= $esc($r['title'] ?? '') ?></td>
+                        <td data-label="Category"><?= $esc($r['category'] ?? '') ?></td>
+                        <td data-label="Type"><?= $esc($r['document_type'] ?? '') ?></td>
+                        <td data-label="Effective expiry"><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
+                        <td data-label="Status"><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -81,16 +81,16 @@ $daysBadge = static function ($daysLeft) use ($esc): string {
         <?php if (empty($legalNext30)): ?>
             <p class="text-muted mb-0">No legal documents expiring in 8–30 days.</p>
         <?php else: ?>
-            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0 aps-mcards">
                 <thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Effective expiry</th><th>Status</th></tr></thead>
                 <tbody>
                 <?php foreach ($legalNext30 as $r): ?>
                     <tr>
-                        <td><?= $esc($r['title'] ?? '') ?></td>
-                        <td><?= $esc($r['category'] ?? '') ?></td>
-                        <td><?= $esc($r['document_type'] ?? '') ?></td>
-                        <td><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
-                        <td><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
+                        <td data-label="Title"><?= $esc($r['title'] ?? '') ?></td>
+                        <td data-label="Category"><?= $esc($r['category'] ?? '') ?></td>
+                        <td data-label="Type"><?= $esc($r['document_type'] ?? '') ?></td>
+                        <td data-label="Effective expiry"><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
+                        <td data-label="Status"><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -106,16 +106,16 @@ $daysBadge = static function ($daysLeft) use ($esc): string {
         <?php if (empty($insExpired)): ?>
             <p class="text-muted mb-0">No expired insurance policies.</p>
         <?php else: ?>
-            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0 aps-mcards">
                 <thead><tr><th>Policy</th><th>Plan</th><th>Customer</th><th>End date</th><th>Status</th></tr></thead>
                 <tbody>
                 <?php foreach ($insExpired as $r): ?>
                     <tr>
-                        <td><?= $esc($r['policy_number'] ?? '') ?></td>
-                        <td><?= $esc($r['plan_name'] ?? '') ?></td>
-                        <td><?= $esc($r['customer_name'] ?? '') ?></td>
-                        <td><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
-                        <td><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
+                        <td data-label="Policy"><?= $esc($r['policy_number'] ?? '') ?></td>
+                        <td data-label="Plan"><?= $esc($r['plan_name'] ?? '') ?></td>
+                        <td data-label="Customer"><?= $esc($r['customer_name'] ?? '') ?></td>
+                        <td data-label="End date"><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
+                        <td data-label="Status"><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -128,16 +128,16 @@ $daysBadge = static function ($daysLeft) use ($esc): string {
         <?php if (empty($insNext7)): ?>
             <p class="text-muted mb-0">No insurance policies ending in the next 7 days.</p>
         <?php else: ?>
-            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0 aps-mcards">
                 <thead><tr><th>Policy</th><th>Plan</th><th>Customer</th><th>End date</th><th>Status</th></tr></thead>
                 <tbody>
                 <?php foreach ($insNext7 as $r): ?>
                     <tr>
-                        <td><?= $esc($r['policy_number'] ?? '') ?></td>
-                        <td><?= $esc($r['plan_name'] ?? '') ?></td>
-                        <td><?= $esc($r['customer_name'] ?? '') ?></td>
-                        <td><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
-                        <td><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
+                        <td data-label="Policy"><?= $esc($r['policy_number'] ?? '') ?></td>
+                        <td data-label="Plan"><?= $esc($r['plan_name'] ?? '') ?></td>
+                        <td data-label="Customer"><?= $esc($r['customer_name'] ?? '') ?></td>
+                        <td data-label="End date"><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
+                        <td data-label="Status"><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -150,16 +150,16 @@ $daysBadge = static function ($daysLeft) use ($esc): string {
         <?php if (empty($insNext30)): ?>
             <p class="text-muted mb-0">No insurance policies ending in 8–30 days.</p>
         <?php else: ?>
-            <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0 aps-mcards">
                 <thead><tr><th>Policy</th><th>Plan</th><th>Customer</th><th>End date</th><th>Status</th></tr></thead>
                 <tbody>
                 <?php foreach ($insNext30 as $r): ?>
                     <tr>
-                        <td><?= $esc($r['policy_number'] ?? '') ?></td>
-                        <td><?= $esc($r['plan_name'] ?? '') ?></td>
-                        <td><?= $esc($r['customer_name'] ?? '') ?></td>
-                        <td><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
-                        <td><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
+                        <td data-label="Policy"><?= $esc($r['policy_number'] ?? '') ?></td>
+                        <td data-label="Plan"><?= $esc($r['plan_name'] ?? '') ?></td>
+                        <td data-label="Customer"><?= $esc($r['customer_name'] ?? '') ?></td>
+                        <td data-label="End date"><?= $esc($r['effective_expiry'] ?? '') ?> <?= $daysBadge($r['days_left'] ?? null) ?></td>
+                        <td data-label="Status"><span class="badge bg-secondary"><?= $esc($r['status'] ?? '') ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
