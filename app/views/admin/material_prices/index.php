@@ -24,7 +24,7 @@ $statusCls = ['in_stock' => 'success', 'low_stock' => 'warning text-dark', 'out_
     </div>
 
     <div class="card border-0 shadow-sm mb-4"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Material</th><th scope="col">Category</th><th scope="col">Supplier</th><th scope="col">Stock</th><th scope="col">Unit cost</th><th scope="col">Status</th><th scope="col">Update cost</th></tr></thead>
             <tbody>
             <?php if (empty($materials)): ?>
@@ -32,13 +32,13 @@ $statusCls = ['in_stock' => 'success', 'low_stock' => 'warning text-dark', 'out_
             <?php endif; ?>
             <?php foreach ($materials as $m): ?>
                 <tr>
-                    <td class="fw-semibold"><?= htmlspecialchars($m['material_name'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($m['material_category'] ?? '-') ?></td>
-                    <td><?= htmlspecialchars($m['supplier_name'] ?? '-') ?></td>
-                    <td><?= htmlspecialchars($m['current_stock'] ?? '0') ?> <?= htmlspecialchars($m['unit'] ?? '') ?><br><small class="text-muted">min <?= htmlspecialchars($m['minimum_stock'] ?? '0') ?></small></td>
-                    <td class="fw-semibold"><?= $money($m['unit_cost'] ?? 0) ?>/<?= htmlspecialchars($m['unit'] ?? '') ?></td>
-                    <td><span class="badge bg-<?= $statusCls[strtolower((string)($m['status'] ?? 'in_stock'))] ?? 'secondary' ?>"><?= htmlspecialchars($m['status'] ?? '-') ?></span></td>
-                    <td>
+                    <td class="fw-semibold" data-label="Material"><?= htmlspecialchars($m['material_name'] ?? '') ?></td>
+                    <td data-label="Category"><?= htmlspecialchars($m['material_category'] ?? '-') ?></td>
+                    <td data-label="Supplier"><?= htmlspecialchars($m['supplier_name'] ?? '-') ?></td>
+                    <td data-label="Stock"><?= htmlspecialchars($m['current_stock'] ?? '0') ?> <?= htmlspecialchars($m['unit'] ?? '') ?><br><small class="text-muted">min <?= htmlspecialchars($m['minimum_stock'] ?? '0') ?></small></td>
+                    <td class="fw-semibold" data-label="Unit cost"><?= $money($m['unit_cost'] ?? 0) ?>/<?= htmlspecialchars($m['unit'] ?? '') ?></td>
+                    <td data-label="Status"><span class="badge bg-<?= $statusCls[strtolower((string)($m['status'] ?? 'in_stock'))] ?? 'secondary' ?>"><?= htmlspecialchars($m['status'] ?? '-') ?></span></td>
+                    <td data-label="Update cost">
                         <form method="POST" action="<?= BASE_URL ?>/admin/material-prices/<?= (int)$m['id'] ?>/cost" class="d-flex gap-1">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                             <input aria-label="New unit cost" type="number" step="any" min="0.01" name="unit_cost" class="form-control form-control-sm" style="width:110px" value="<?= htmlspecialchars((string)($m['unit_cost'] ?? '')) ?>" required>

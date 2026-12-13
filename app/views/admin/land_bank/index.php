@@ -29,7 +29,7 @@ $flashError = $this->getFlash('error');
     </div>
 
     <div class="card border-0 shadow-sm mb-4"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 aps-mcards">
             <thead><tr><th scope="col">Parcel</th><th scope="col">Colony</th><th scope="col">Village / Tehsil</th><th scope="col">Area</th><th scope="col">Acquired</th><th scope="col">Share</th><th scope="col">Mutation</th><th scope="col">NOC</th><th scope="col">CLU</th><th scope="col">Update approvals</th></tr></thead>
             <tbody>
             <?php if (empty($parcels)): ?>
@@ -37,16 +37,16 @@ $flashError = $this->getFlash('error');
             <?php endif; ?>
             <?php foreach ($parcels as $p): ?>
                 <tr>
-                    <td class="fw-semibold"><?= htmlspecialchars($p['khasra_no'] ?? ('Parcel #' . (int)$p['id'])) ?><?= !empty($p['khata_no']) ? ' <small class="text-muted">Khata ' . htmlspecialchars($p['khata_no']) . '</small>' : '' ?></td>
-                    <td><?= htmlspecialchars($p['colony_name'] ?? '-') ?></td>
-                    <td><small><?= htmlspecialchars(trim(($p['village'] ?? '') . ' · ' . ($p['tehsil'] ?? ''))) ?></small></td>
-                    <td><?= htmlspecialchars(number_format((float)($p['area_acres'] ?? 0), 2)) ?> acres<br><small class="text-muted"><?= htmlspecialchars(number_format((float)($p['area_sqft'] ?? 0))) ?> sq.ft.</small></td>
-                    <td><?= htmlspecialchars(number_format((float)($p['acquired_area_acres'] ?? 0), 2)) ?> acres</td>
-                    <td><?= htmlspecialchars((string)($p['share_pct'] ?? '-')) ?>%</td>
-                    <td><span class="badge bg-<?= $mutCls[strtolower((string)($p['mutation_status'] ?? 'pending'))] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', (string)($p['mutation_status'] ?? 'pending'))) ?></span></td>
-                    <td><span class="badge bg-<?= $apprCls[strtolower((string)($p['noc_status'] ?? 'pending'))] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', (string)($p['noc_status'] ?? 'pending'))) ?></span><?php if (!empty($p['noc_date'])): ?><br><small class="text-muted"><?= htmlspecialchars($p['noc_date']) ?></small><?php endif; ?></td>
-                    <td><span class="badge bg-<?= $apprCls[strtolower((string)($p['clu_status'] ?? 'pending'))] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', (string)($p['clu_status'] ?? 'pending'))) ?></span><?php if (!empty($p['clu_date'])): ?><br><small class="text-muted"><?= htmlspecialchars($p['clu_date']) ?></small><?php endif; ?></td>
-                    <td>
+                    <td class="fw-semibold" data-label="Parcel"><?= htmlspecialchars($p['khasra_no'] ?? ('Parcel #' . (int)$p['id'])) ?><?= !empty($p['khata_no']) ? ' <small class="text-muted">Khata ' . htmlspecialchars($p['khata_no']) . '</small>' : '' ?></td>
+                    <td data-label="Colony"><?= htmlspecialchars($p['colony_name'] ?? '-') ?></td>
+                    <td data-label="Village / Tehsil"><small><?= htmlspecialchars(trim(($p['village'] ?? '') . ' · ' . ($p['tehsil'] ?? ''))) ?></small></td>
+                    <td data-label="Area"><?= htmlspecialchars(number_format((float)($p['area_acres'] ?? 0), 2)) ?> acres<br><small class="text-muted"><?= htmlspecialchars(number_format((float)($p['area_sqft'] ?? 0))) ?> sq.ft.</small></td>
+                    <td data-label="Acquired"><?= htmlspecialchars(number_format((float)($p['acquired_area_acres'] ?? 0), 2)) ?> acres</td>
+                    <td data-label="Share"><?= htmlspecialchars((string)($p['share_pct'] ?? '-')) ?>%</td>
+                    <td data-label="Mutation"><span class="badge bg-<?= $mutCls[strtolower((string)($p['mutation_status'] ?? 'pending'))] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', (string)($p['mutation_status'] ?? 'pending'))) ?></span></td>
+                    <td data-label="NOC"><span class="badge bg-<?= $apprCls[strtolower((string)($p['noc_status'] ?? 'pending'))] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', (string)($p['noc_status'] ?? 'pending'))) ?></span><?php if (!empty($p['noc_date'])): ?><br><small class="text-muted"><?= htmlspecialchars($p['noc_date']) ?></small><?php endif; ?></td>
+                    <td data-label="CLU"><span class="badge bg-<?= $apprCls[strtolower((string)($p['clu_status'] ?? 'pending'))] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', (string)($p['clu_status'] ?? 'pending'))) ?></span><?php if (!empty($p['clu_date'])): ?><br><small class="text-muted"><?= htmlspecialchars($p['clu_date']) ?></small><?php endif; ?></td>
+                    <td data-label="Update approvals">
                         <details><summary><small>Update…</small></summary>
                         <form method="POST" action="<?= $base ?>/admin/land-bank/<?= (int)$p['id'] ?>/approvals" class="mt-1 d-flex flex-wrap gap-1 align-items-center">
                             <input type="hidden" name="csrf_token" value="<?= $csrf ?>">

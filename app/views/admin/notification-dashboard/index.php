@@ -69,6 +69,9 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
         @media (max-width: 768px) {
             .stat-card .value { font-size: 1.5rem; }
             .page-header { padding: 1.5rem; }
+            /* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+            .table-dark.aps-mcards tbody tr { background: #0f172a; border-color: rgba(255,255,255,0.08); }
+            .table-dark.aps-mcards tbody td[data-label]::before { color: #94a3b8; }
         }
 </style>
 
@@ -217,7 +220,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
         <div class="section-card">
             <h3><i class="fas fa-history"></i>Recent Activity</h3>
             <?php if (!empty($recent_logs)): ?>
-                <table class="table table-dark table-hover">
+                <table class="table table-dark table-hover aps-mcards">
                     <thead>
                         <tr>
                             <th scope="col">Time</th>
@@ -230,11 +233,11 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                     <tbody>
                         <?php foreach ($recent_logs as $log): ?>
                             <tr>
-                                <td ><?= date('d M, H:i', strtotime($log['created_at'] ?? '')) ?></td>
-                                <td ><?= htmlspecialchars($log['type'] ?? '') ?></td>
-                                <td><span class="badge-channel badge-<?= $log['channel'] ?? 'email' ?>"><?= strtoupper($log['channel'] ?? 'email') ?></span></td>
-                                <td><?= htmlspecialchars(($log['user_name'] ?? $log['recipient_token'] ?? 'System')) ?></td>
-                                <td><span class="badge-status badge-<?= $log['status'] ?? 'sent' ?>"><?= ucfirst($log['status'] ?? 'sent') ?></span></td>
+                                <td data-label="Time"><?= date('d M, H:i', strtotime($log['created_at'] ?? '')) ?></td>
+                                <td data-label="Type"><?= htmlspecialchars($log['type'] ?? '') ?></td>
+                                <td data-label="Channel"><span class="badge-channel badge-<?= $log['channel'] ?? 'email' ?>"><?= strtoupper($log['channel'] ?? 'email') ?></span></td>
+                                <td data-label="Recipient"><?= htmlspecialchars(($log['user_name'] ?? $log['recipient_token'] ?? 'System')) ?></td>
+                                <td data-label="Status"><span class="badge-status badge-<?= $log['status'] ?? 'sent' ?>"><?= ucfirst($log['status'] ?? 'sent') ?></span></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
