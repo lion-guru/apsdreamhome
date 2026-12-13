@@ -74,6 +74,30 @@ class AiMorningBriefController extends AdminController
             )['cnt'] ?? 0);
         } catch (\Throwable $e) { error_log('AiMorningBrief staleReceipts: ' . $e->getMessage()); }
 
+        // ── 2d. Open resident grievances older than 7 days ──
+        // Township grievances (water/road/lighting/drainage...) that stay
+        // open/in_progress for over a week are surfaced so the queue cannot
+        // silently rot (audit 2026-12-13). Count-only.
+        $staleGrievances = 0;
+        try {
+            $staleGrievances = (int) ($this->db->fetchOne(
+                "SELECT COUNT(*) AS cnt FROM township_resident_grievances WHERE status NOT IN ('closed','resolved') AND created_at < DATE_SUB(NOW(), INTERVAL 7 DAY)"
+            )['cnt'] ?? 0);
+        } catch (\Throwable $e) { error_log('AiMorningBrief staleGrievances: ' . $e->getMessage()); }
+
+        // ── 2e. Installments past due date but still 'pending' ──
+        // The overdue flag is not flipped automatically (live: only 1 row
+        // carries status='overdue' while 22 pending rows sit past their due
+        // date), so anything keyed on status='overdue' misses them. Surface
+        // the count daily; flipping statuses stays an owner-ordered job.
+        $pastDuePending = 0;
+        try {
+            $pastDuePending = (int) ($this->db->fetchOne(
+                "SELECT COUNT(*) AS cnt FROM booking_payment_schedules WHERE status = 'pending' AND due_date < ?",
+                [$today]
+            )['cnt'] ?? 0);
+        } catch (\Throwable $e) { error_log('AiMorningBrief pastDuePending: ' . $e->getMessage()); }
+
         // ── 3. Closed_won leads awaiting booking (lost in pipeline) ──
         $closedNotBooked = [];
         try {
@@ -126,6 +150,8 @@ class AiMorningBriefController extends AdminController
             'visits_today'  => count($todayVisits),
             'past_date_visits' => $pastDateVisits,
             'stale_receipts' => $staleReceipts,
+            'stale_grievances' => $staleGrievances,
+            'past_due_pending' => $pastDuePending,
             'lost_to_booking' => count($closedNotBooked),
             'revivable'     => count($coldReadyToRevive),
             'in_negotiation' => count($inNegotiation),

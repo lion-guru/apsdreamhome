@@ -150,3 +150,47 @@ ledger changes are money territory.
 - `payout_batches`: 2 draft rows ₹0.00 (July 2026 shells) — harmless
   khaali drafts, cleanup me saaf ho jayenge.
 - `commission_payouts`: 1 paid ₹75,000 — saaf.
+
+## Ageing sweep #2 + Morning Brief cards 3-4 (2026-12-13 probes, read-only)
+
+Full candidate-table sweep (payout/withdraw/refund/grievance/support/ticket/
+kyc/application/commission/wallet/emi/agreement/verification/approval —
+~110 tables). Jod hai, cards bhi lagaye (count-only, koi mutation nahi):
+
+- **`township_resident_grievances`: open 12 + in_progress 5 = 17 rows >7d
+  (sab 2026-11-05 ki ek hi timestamp wale — seed/import batch lagta hai;
+  categories me water_supply 4, road_civil 3, park 3, street_light 2,
+  drainage 2, other 2, security 1; emergency/high priority bhi shamil).**
+  Morning Brief card lagaya: **Open Grievances >7d = 17** (live verified).
+- **`booking_payment_schedules` status lag: 22 `pending` installments jin
+  ki due_date 2026-12-05 beet chuki hai (₹35,30,053 total; bookings
+  387–406 seed cluster ×20 + booking 12 ₹73,260 jiska receipt abhi
+  verification-pending hai + booking 5 ₹2,40,000), jabki status='overdue'
+  sirf 1 row par hai** — matlab overdue flag auto-flip nahi hota; jo bhi
+  reminder/dunning status='overdue' par chalta hai ye 22 miss karega.
+  Card lagaya: **Pending Past Due Date = 22**. Status-flip job banana
+  owner-ordered money-adjacent kaam hai — faisla baki hai.
+- `users.kyc_status='pending'`: **141 accounts** (customer 47, associate
+  25, employee 5, admin 4, agent 2, baaki roles 1-1 tester seats);
+  >30 din purane 69; associate/agent/senior_associate milakar 28.
+  Suggestion (card nahi lagaya — definition owner pick karega): "KYC
+  pending associates" card ID-activation funnel ke liye seedha kaam ka
+  hoga, kyunki bina KYC associate activate/earn sahi se nahi karta.
+- `mlm_commission_ledger` pending: 3 rows ₹4,000 (beneficiary user_id 1,
+  2026-09-05) — test-scale, card nahi banta.
+- Legacy `payouts` table: pending 1 (₹28,600, May 2026) + processing 1
+  (₹60,566) + failed 1 (₹65,488) atke hain; live `mlm_payouts` sab paid
+  hain. Ye legacy table lagta hai — action se pehle usage confirm hoga.
+- `ai_calling_schedule`: 2 rows July 2026 se `processing` me atki (lead/
+  campaign dono NULL) — stuck seed rows, live dialing owner-gated hi hai.
+- `career_applications` pending 3 (sab test naam, July 2026); `tasks`
+  pending 5 (title khaali, Nov 2025 seed); generic `payment_schedules`
+  overdue 1 + active 4 (entity 9001/9002 fake ids) — sab seed junk,
+  production se pehle cleanup list me jayenge, card nahi banta.
+- `rera_application_documents`: 12 pending (11 Dec ko bani checklist),
+  lekin **due_date aur responsible dono har row me NULL** — accountability
+  black-hole pattern: checklist hai, par deadline/owner nahi. Legal lane
+  ka area hai, sirf suggestion record hai.
+- `leads`: new 13 (sabse purana 28 Nov), >14d open sirf 1 — saaf.
+  `helpdesk_tickets` open 1 (17 Nov). `expense_approvals` pending 1
+  (11 June) — chhote singles, Morning Brief par card overkill hoga.
