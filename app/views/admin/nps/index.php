@@ -62,7 +62,7 @@ ob_start();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 aps-mcards">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -81,19 +81,19 @@ ob_start();
                             <?php foreach ($surveys as $s): ?>
                                 <tr>
                                     <td>#<?= $s['id'] ?></td>
-                                    <td><strong><?= htmlspecialchars($s['title'] ?? '') ?></strong></td>
-                                    <td><?= htmlspecialchars($s['question_text'] ?? '') ?></td>
-                                    <td>
+                                    <td data-label="Title"><strong><?= htmlspecialchars($s['title'] ?? '') ?></strong></td>
+                                    <td data-label="Question"><?= htmlspecialchars($s['question_text'] ?? '') ?></td>
+                                    <td data-label="Status">
                                         <span class="badge bg-<?= $s['is_active'] ? 'success' : 'secondary' ?>">
                                             <?= $s['is_active'] ? 'Active' : 'Inactive' ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Responses">
                                         <!-- We don't have response count per survey in the list, but we can fetch it or leave blank -->
                                         <small>-</small>
                                     </td>
-                                    <td><small><?= date('M j, Y', strtotime($s['created_at'])) ?></small></td>
-                                    <td>
+                                    <td data-label="Created"><small><?= date('M j, Y', strtotime($s['created_at'])) ?></small></td>
+                                    <td data-label="Actions">
                                         <a href="<?= BASE_URL ?>/admin/nps/show/<?= $s['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                                         <a href="<?= BASE_URL ?>/admin/nps/edit/<?= $s['id'] ?>" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
                                         <form action="<?= BASE_URL ?>/admin/nps/delete?id=<?= $s['id'] ?>" method="POST" class="d-inline" data-aps-confirm="Delete this survey and all its responses?"><?= \App\Helpers\SecurityHelper::csrfField() ?><button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="fas fa-trash"></i></button></form>

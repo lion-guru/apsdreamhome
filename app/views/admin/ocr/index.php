@@ -58,6 +58,12 @@ $doc_type_labels = $doc_type_labels ?? [];
 .ocr-pagination a:hover{border-color:#3b82f6;color:#60a5fa}
 .ocr-pagination .active{background:#3b82f6;border-color:#3b82f6;color:#fff}
 .ocr-filename{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+/* Mobile card-view: keep dark theme (global .aps-mcards cards are white) */
+@media (max-width: 768px) {
+    .ocr-table.aps-mcards tbody tr { background: #1e293b; border-color: #334155; }
+    .ocr-table.aps-mcards tbody td[data-label]::before { color: #94a3b8; }
+    .ocr-table.aps-mcards tbody td .ocr-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}
 </style>
 
 <div class="ocr-page">
@@ -162,7 +168,7 @@ $doc_type_labels = $doc_type_labels ?? [];
                 </div>
             <?php else: ?>
                 <div class="table-responsive">
-                    <table class="ocr-table">
+                    <table class="ocr-table aps-mcards">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
@@ -179,30 +185,30 @@ $doc_type_labels = $doc_type_labels ?? [];
                             <?php foreach ($documents as $doc): ?>
                                 <tr>
                                     <td >#<?= $doc['id'] ?></td>
-                                    <td>
+                                    <td data-label="File">
                                         <span class="ocr-filename" title="<?= htmlspecialchars($doc['original_name'] ?? '') ?>">
                                             <i class="fas fa-file me-1"></i><?= htmlspecialchars($doc['original_name'] ?? $doc['file_name'] ?? 'Unknown') ?>
                                         </span>
                                     </td>
-                                    <td><span class="ocr-badge ocr-badge-identity"><?= $doc_type_labels[$doc['document_type']] ?? $doc['document_type'] ?? '?' ?></span></td>
-                                    <td>
+                                    <td data-label="Type"><span class="ocr-badge ocr-badge-identity"><?= $doc_type_labels[$doc['document_type']] ?? $doc['document_type'] ?? '?' ?></span></td>
+                                    <td data-label="OCR Status">
                                         <?php
                                         $sClass = 'ocr-badge-' . ($doc['ocr_status'] ?? 'pending');
                                         ?>
                                         <span class="ocr-badge <?= $sClass ?>"><?= ucfirst($doc['ocr_status'] ?? 'pending') ?></span>
                                     </td>
-                                    <td>
+                                    <td data-label="Confidence">
                                         <?php $conf = (float)($doc['confidence_score'] ?? 0); ?>
                                         <span >
                                             <?= number_format($conf * 100, 0) ?>%
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Validation">
                                         <?php $vClass = 'ocr-badge-' . ($doc['validation_status'] ?? 'pending'); ?>
                                         <span class="ocr-badge <?= $vClass ?>"><?= ucfirst($doc['validation_status'] ?? 'pending') ?></span>
                                     </td>
-                                    <td ><?= date('d M Y, h:i A', strtotime($doc['created_at'] ?? 'now')) ?></td>
-                                    <td>
+                                    <td data-label="Uploaded"><?= date('d M Y, h:i A', strtotime($doc['created_at'] ?? 'now')) ?></td>
+                                    <td data-label="Actions">
                                         <div class="d-flex gap-1">
                                             <a href="<?= BASE_URL ?>/admin/ocr/detail/<?= $doc['id'] ?>" class="ocr-btn ocr-btn-outline"><i class="fas fa-eye"></i></a>
                                             <?php if (($doc['ocr_status'] ?? '') === 'pending'): ?>
