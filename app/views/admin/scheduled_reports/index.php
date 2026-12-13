@@ -24,19 +24,19 @@ $statuses = $statuses ?? [];
         </form>
     </div></div>
 
-    <div class="card"><div class="card-body p-0"><table class="table mb-0">
+    <div class="card"><div class="card-body p-0"><table class="table mb-0 aps-mcards">
         <thead><tr><th scope="col">Title</th><th scope="col">Report Type</th><th scope="col">Frequency</th><th scope="col">Format</th><th scope="col">Next Run</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
         <tbody>
         <?php if (empty($reports)): ?><tr><td colspan="7" class="text-center text-muted py-4">No scheduled reports</td></tr>
         <?php else: foreach ($reports as $r): ?>
             <tr>
-                <td><strong><?= htmlspecialchars($r['title']) ?></strong><?php if ($r['notes']): ?><br><small class="text-muted"><?= htmlspecialchars($r['notes']) ?></small><?php endif; ?></td>
-                <td><?= ucfirst($r['report_type']) ?></td>
-                <td><?= ucfirst($r['frequency']) ?></td>
-                <td><?= strtoupper($r['format']) ?></td>
-                <td><?= $r['next_run'] ? date('M d, Y h:i A', strtotime($r['next_run'])) : '—' ?></td>
-                <td><span class="badge bg-<?= $r['status']==='active'?'success':'secondary' ?>"><?= ucfirst($r['status']) ?></span></td>
-                <td>
+                <td data-label="Title"><strong><?= htmlspecialchars($r['title']) ?></strong><?php if ($r['notes']): ?><br><small class="text-muted"><?= htmlspecialchars($r['notes']) ?></small><?php endif; ?></td>
+                <td data-label="Report Type"><?= ucfirst($r['report_type']) ?></td>
+                <td data-label="Frequency"><?= ucfirst($r['frequency']) ?></td>
+                <td data-label="Format"><?= strtoupper($r['format']) ?></td>
+                <td data-label="Next Run"><?= $r['next_run'] ? date('M d, Y h:i A', strtotime($r['next_run'])) : '—' ?></td>
+                <td data-label="Status"><span class="badge bg-<?= $r['status']==='active'?'success':'secondary' ?>"><?= ucfirst($r['status']) ?></span></td>
+                <td data-label="Actions">
                     <a href="<?= BASE_URL ?>/admin/scheduled-reports/<?= $r['id'] ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
                     <button type="button" class="btn btn-sm btn-success" onclick="runNow(<?= $r['id'] ?>)" aria-label="Run now"><i class="fas fa-play"></i></button>
                     <form method="POST" action="<?= BASE_URL ?>/admin/scheduled-reports/delete/<?= $r['id'] ?>" class="d-inline" onsubmit="return confirm('Delete this schedule?');"><input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>"><button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="fas fa-trash"></i></button></form>

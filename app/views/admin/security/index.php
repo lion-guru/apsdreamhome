@@ -69,16 +69,16 @@ $recentBlocked = $recentBlocked ?? [];
                         <div class="text-center text-muted py-4"><i class="fas fa-check-circle fa-2x mb-2 text-success"></i><p>No recent security events</p></div>
                     <?php else: ?>
                         <div class="table-responsive">
-                            <table class="table table-hover mb-0">
+                            <table class="table table-hover mb-0 aps-mcards">
                                 <thead><tr><th scope="col">User</th><th scope="col">Action</th><th scope="col">Details</th><th scope="col">IP</th><th scope="col">Time</th></tr></thead>
                                 <tbody>
                                 <?php foreach ($recentEvents as $ev): ?>
                                     <tr>
-                                        <td><strong><?= htmlspecialchars($ev['name'] ?? 'System') ?></strong></td>
-                                        <td><span class="aps-cp-badge badge bg-<?= in_array($ev['action'] ?? '', ['login_failed','blocked']) ? 'danger' : (in_array($ev['action'] ?? '', ['login']) ? 'success' : 'info') ?>"><?= htmlspecialchars($ev['action'] ?? '') ?></span></td>
-                                        <td class="text-muted small"><?= htmlspecialchars(mb_substr($ev['details'] ?? '', 0, 80)) ?></td>
-                                        <td><code><?= htmlspecialchars($ev['ip_address'] ?? '') ?></code></td>
-                                        <td class="text-muted small"><?= htmlspecialchars($ev['created_at'] ?? '') ?></td>
+                                        <td data-label="User"><strong><?= htmlspecialchars($ev['name'] ?? 'System') ?></strong></td>
+                                        <td data-label="Action"><span class="aps-cp-badge badge bg-<?= in_array($ev['action'] ?? '', ['login_failed','blocked']) ? 'danger' : (in_array($ev['action'] ?? '', ['login']) ? 'success' : 'info') ?>"><?= htmlspecialchars($ev['action'] ?? '') ?></span></td>
+                                        <td class="text-muted small" data-label="Details"><?= htmlspecialchars(mb_substr($ev['details'] ?? '', 0, 80)) ?></td>
+                                        <td data-label="IP"><code><?= htmlspecialchars($ev['ip_address'] ?? '') ?></code></td>
+                                        <td class="text-muted small" data-label="Time"><?= htmlspecialchars($ev['created_at'] ?? '') ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>

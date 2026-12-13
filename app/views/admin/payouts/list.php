@@ -27,14 +27,14 @@
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 aps-mcards">
                     <thead class="bg-light"><tr><th scope="col" class="ps-4">#</th><th scope="col">User</th><th scope="col">Amount</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Date</th><th scope="col" class="text-end pe-4">Actions</th></tr></thead>
                     <tbody>
                         <?php if (empty($payouts)): ?>
                             <tr><td colspan="7" class="text-center py-5 text-muted"><i class="fas fa-money-bill-wave fa-3x d-block mb-3"></i>No payouts found</td></tr>
                         <?php else: ?>
                             <?php foreach ($payouts as $i => $p): ?>
-                            <tr><td class="ps-4"><?= $p['id'] ?? $i+1 ?></td><td><strong><?= $p['user_name'] ?? 'User #'.$p['user_id'] ?></strong></td><td class="fw-bold">₹<?= number_format($p['amount'] ?? 0, 2) ?></td><td><?= $p['type'] ?? 'Commission' ?></td><td><span class="badge bg-<?= ($p['status'] ?? 'pending') === 'paid' ? 'success' : (($p['status'] ?? 'pending') === 'processing' ? 'warning' : 'secondary') ?>-subtle text-<?= ($p['status'] ?? 'pending') === 'paid' ? 'success' : (($p['status'] ?? 'pending') === 'processing' ? 'warning' : 'secondary') ?> rounded-pill px-3"><?= ucfirst($p['status'] ?? 'Pending') ?></span></td><td><?= date('d M Y', strtotime($p['created_at'] ?? 'now')) ?></td><td class="text-end pe-4"><a href="<?= BASE_URL ?>/admin/payouts/show/<?= $p['id'] ?>" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a></td></tr>
+                            <tr><td class="ps-4"><?= $p['id'] ?? $i+1 ?></td><td data-label="User"><strong><?= $p['user_name'] ?? 'User #'.$p['user_id'] ?></strong></td><td class="fw-bold" data-label="Amount">₹<?= number_format($p['amount'] ?? 0, 2) ?></td><td data-label="Type"><?= $p['type'] ?? 'Commission' ?></td><td data-label="Status"><span class="badge bg-<?= ($p['status'] ?? 'pending') === 'paid' ? 'success' : (($p['status'] ?? 'pending') === 'processing' ? 'warning' : 'secondary') ?>-subtle text-<?= ($p['status'] ?? 'pending') === 'paid' ? 'success' : (($p['status'] ?? 'pending') === 'processing' ? 'warning' : 'secondary') ?> rounded-pill px-3"><?= ucfirst($p['status'] ?? 'Pending') ?></span></td><td data-label="Date"><?= date('d M Y', strtotime($p['created_at'] ?? 'now')) ?></td><td class="text-end pe-4" data-label="Actions"><a href="<?= BASE_URL ?>/admin/payouts/show/<?= $p['id'] ?>" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a></td></tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </tbody>
