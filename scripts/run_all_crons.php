@@ -63,6 +63,8 @@
  *        EMIAutomationService::updateInstallmentStatus ONLY - no penalties,
  *        emails or auto-payments; rows with a receipt pending verification
  *        excluded inside the service)
+ *    58. Stale Visit Expiry (scheduled visits >30d past visit_date ->
+ *        cancelled; operational only, no money, no customer contact)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -982,6 +984,33 @@ try {
         } catch (\Throwable $e) {
             echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
             $errors[] = 'overdue_status_marker: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
+
+        // 58. STALE VISIT EXPIRY (operational only). Scheduled visits
+        //     never auto-expired: 31 rows sat 'scheduled' with visit_date
+        //     2026-01-11..2026-10-16 (audit 2026-12-13), inflating the
+        //     Morning Brief past-date card forever and letting reminder
+        //     jobs chase months-dead visits. Rule mirrors the one-off
+        //     cleanup migration: still 'scheduled' 30+ days past its
+        //     visit_date -> 'cancelled'. No money, no customer contact.
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  Stale Visit Expiry (>30d past scheduled date)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $stmt = $pdo->prepare(
+                "UPDATE site_visits SET status = 'cancelled'
+                  WHERE status = 'scheduled'
+                    AND visit_date < DATE_SUB(CURDATE(), INTERVAL 30 DAY) {$tenantSql}"
+            );
+            $stmt->execute();
+            $expiredCount = $stmt->rowCount();
+            $log['stale_visit_expiry'] = ['status' => 'completed', 'expired' => $expiredCount];
+            echo "  [OK] stale visit expiry done: {$expiredCount} visit(s) expired" . PHP_EOL;
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'stale_visit_expiry: ' . $e->getMessage();
         }
         echo PHP_EOL;
     }
