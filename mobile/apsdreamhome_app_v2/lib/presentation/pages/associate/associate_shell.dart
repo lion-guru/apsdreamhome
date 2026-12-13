@@ -5,7 +5,7 @@ import '../../../core/theme/app_theme.dart';
 
 /// Associate Shell - Bottom Navigation for the Associate / MLM Portal.
 /// Wraps the associate role routes so partners always see the same five
-/// destinations: Dashboard, Leads, Team, Bookings, Profile.
+/// destinations: Dashboard, Leads, Team, Book Plot (offline booking), Profile.
 class AssociateShell extends StatefulWidget {
   final Widget child;
 
@@ -70,7 +70,7 @@ class _AssociateShellState extends State<AssociateShell> {
           BottomNavigationBarItem(
             icon: Icon(Icons.event_available_outlined),
             activeIcon: Icon(Icons.event_available),
-            label: 'Bookings',
+            label: 'Book Plot',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),

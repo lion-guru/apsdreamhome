@@ -277,7 +277,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'No $status leads',
+                        status == 'all' ? 'No leads yet' : 'No $status leads',
                         style: TextStyle(
                           fontSize: 18,
                           color: Colors.grey.shade600,
@@ -286,7 +286,9 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Try adjusting your filters',
+                        status == 'all'
+                            ? 'New leads will appear here'
+                            : 'Try adjusting your filters',
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade500,
