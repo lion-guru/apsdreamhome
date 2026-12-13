@@ -195,6 +195,32 @@ kyc/application/commission/wallet/emi/agreement/verification/approval —
   `helpdesk_tickets` open 1 (17 Nov). `expense_approvals` pending 1
   (11 June) — chhote singles, Morning Brief par card overkill hoga.
 
+## Overdue flip + orphan payouts archive executed (2026-12-13, owner "do next all")
+
+- **Root cause (teeno layers padh kar confirm):** runner task 1
+  `PenaltyService::applyDailyPenalties` sirf 90-day deed grace ke baad
+  penalty jodta hai aur status kabhi `overdue` nahi karta;
+  `EMIAutomationService::updateInstallmentStatus()` flip to karta hai
+  lekin sirf `cron_emi_dunning.php` ke live `runAll()` se reachable tha,
+  jo runner me `dry-unless-live` wired hai — isliye default nightly
+  me flip kabhi chalta hi nahi tha.
+- **Fix (naya wheel nahi):** (1) service method me receipt guard joda —
+  jin rows par payment receipt abhi `pending` verification me hai
+  unhe flip nahi karega (customer paisa de chuka, accounts clear
+  karna baki hai); (2) runner me DAILY task 57 "Overdue Status Marker"
+  joda jo **sirf** wahi method call karta hai — penalties, reminder/
+  dunning emails aur auto-payments is task me nahi hain.
+- **Live execution (ek baar, method se):** candidates 22 → flip ke baad
+  `overdue` 1→**22 rows**, pending-past-due sirf **1 row** bacha
+  (booking 12 / schedule 25, ₹73,260 — guarded, sahi pending). Flip
+  hua amount ₹34,56,793 (21 rows). Morning Brief ka "Pending Past Due
+  Date" card ab 22 ke bajay 1 dikhayega — jeeta-jagta saboot.
+- **`payouts` orphan archive:** migration
+  `database/migrations/archive_orphan_payouts_20261213.php` run kiya —
+  5 NULL-associate rows `payouts_archive` (LIKE copy) me gaye,
+  live `payouts` khaali, rerun idempotent ("SKIP nothing to archive")
+  verify hua. Rows delete nahi hui, archive me mehfooz hain.
+
 ## Autodialer watchdog + legacy payouts verdict (2026-12-13)
 
 - **`scripts/cron_ai_autodialer.php` watchdog unreachable tha:** stuck-call

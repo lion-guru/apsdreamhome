@@ -59,6 +59,10 @@
  *    56. Sentiment Alerts (3+ consecutive negative interactions per lead;
  *        in-app admin notification, one per lead per day; dry-run unless
  *        --live)
+ *    57. Overdue Status Marker (pending past due_date -> overdue via
+ *        EMIAutomationService::updateInstallmentStatus ONLY - no penalties,
+ *        emails or auto-payments; rows with a receipt pending verification
+ *        excluded inside the service)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -940,6 +944,46 @@ try {
         $runScriptTask('Nightly Code Review (report file only)', 'nightly_code_review.php', 'always');
         $runScriptTask('AI Social Content Drafts (dry-run unless --live)', 'cron_social_content.php', 'dry-unless-live');
         $runScriptTask('Sentiment Alerts (dry-run unless --live)', 'cron_sentiment_alerts.php', 'dry-unless-live');
+
+        // OVERDUE STATUS MARKER (status flip only). Root gap found
+        // 2026-12-13: PenaltyService (task 1) accrues penalties after the
+        // 90-day deed grace but never sets status='overdue', and
+        // EMIAutomationService::updateInstallmentStatus() was only
+        // reachable via cron_emi_dunning's live runAll(), which this
+        // runner wires dry-unless-live — so pending rows past their due
+        // date stayed 'pending' forever (live: 22 rows / Rs35.3L).
+        // This task calls ONLY the status-flip method: no penalties, no
+        // reminder/dunning emails, no auto-payments. Rows with a receipt
+        // still pending verification are excluded inside the service
+        // (customer already paid; accounts has not cleared it yet).
+        // Owner-approved 2026-12-13 ("do next all").
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  Overdue Status Marker (status flip only)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $markerPdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $candidates = (int) $markerPdo->query(
+                "SELECT COUNT(*) FROM booking_payment_schedules
+                  WHERE status = 'pending' AND due_date < CURDATE()
+                    AND NOT EXISTS (
+                        SELECT 1 FROM booking_payment_receipts r
+                         WHERE r.installment_id = booking_payment_schedules.id
+                           AND r.status = 'pending'
+                    )"
+            )->fetchColumn();
+            $emiSvc = new \App\Services\EMIAutomationService();
+            $ok = $emiSvc->updateInstallmentStatus();
+            $log['overdue_status_marker'] = ['status' => $ok ? 'completed' : 'failed', 'candidates_before' => $candidates];
+            echo ($ok ? "  [OK] overdue status marker done: {$candidates} candidate(s) before flip" : "  [FAIL] overdue status flip failed (see php_error.log)") . PHP_EOL;
+            if (!$ok) {
+                $errors[] = 'overdue_status_marker: updateInstallmentStatus returned false';
+            }
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'overdue_status_marker: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
     }
 
     // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
