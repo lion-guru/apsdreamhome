@@ -14,7 +14,7 @@ $page_title = 'Labour Law Compliance';
     </div>
     <div class="card">
         <div class="card-body">
-            <table class="table table-striped">
+            <table class="table table-striped aps-mcards">
                 <thead>
                     <tr>
                         <th scope="col">Law</th>
@@ -28,12 +28,12 @@ $page_title = 'Labour Law Compliance';
                 <tbody>
                     <?php foreach ($items as $item): ?>
                     <tr>
-                        <td><?= htmlspecialchars($item['law_name']) ?></td>
-                        <td><?= htmlspecialchars($item['compliance_type']) ?></td>
-                        <td><?= htmlspecialchars($item['registration_no'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($item['due_date'] ?? '') ?></td>
-                        <td><?= htmlspecialchars($item['status']) ?></td>
-                        <td><a href="<?= BASE_URL ?>/admin/labour-law-compliance/show/<?= (int)$item['id'] ?>" class="btn btn-sm btn-outline-primary">View</a></td>
+                        <td data-label="Law"><?= htmlspecialchars($item['law_name']) ?></td>
+                        <td data-label="Type"><?= htmlspecialchars($item['compliance_type']) ?></td>
+                        <td data-label="Registration"><?= htmlspecialchars($item['registration_no'] ?? '') ?></td>
+                        <td data-label="Due Date"><?= htmlspecialchars($item['due_date'] ?? '') ?></td>
+                        <td data-label="Status"><?= htmlspecialchars($item['status']) ?></td>
+                        <td data-label="Action"><a href="<?= BASE_URL ?>/admin/labour-law-compliance/show/<?= (int)$item['id'] ?>" class="btn btn-sm btn-outline-primary">View</a></td>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>

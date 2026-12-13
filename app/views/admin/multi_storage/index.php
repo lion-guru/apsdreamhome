@@ -30,29 +30,29 @@ $driverLabels = [
     <div class="card mb-4">
         <div class="card-header fw-bold">Provider Status Overview</div>
         <div class="card-body p-0">
-            <table class="table mb-0">
+            <table class="table mb-0 aps-mcards">
                 <thead><tr><th scope="col">Provider</th><th scope="col">Status</th><th scope="col">Latency</th><th scope="col">Failures</th><th scope="col">Last Check</th><th scope="col">Actions</th></tr></thead>
                 <tbody>
                 <?php foreach ($providerNames as $name): ?>
                     <?php $h = $health[$name] ?? ['healthy' => false, 'latency_ms' => 'N/A', 'consecutive_failures' => 0, 'last_check' => 'Never', 'last_error' => 'Not checked']; ?>
                     <tr class="<?= $h['healthy'] ? '' : 'table-danger' ?>">
-                        <td>
+                        <td data-label="Provider">
                             <strong><?= ucfirst(str_replace('_', ' ', $name)) ?></strong>
                             <?php if ($activeProvider === $name): ?><span class="badge bg-success ms-2">ACTIVE</span><?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             <span class="badge bg-<?= $health[$name]['healthy'] ?? false ? 'success' : 'danger' ?>">
                                 <?= $health[$name]['healthy'] ? 'Healthy' : 'Degraded' ?>
                             </span>
                         </td>
-                        <td><?= $health[$name]['latency_ms'] ?? 'N/A' ?> ms</td>
-                        <td>
+                        <td data-label="Latency"><?= $health[$name]['latency_ms'] ?? 'N/A' ?> ms</td>
+                        <td data-label="Failures">
                             <span class="badge bg-<?= ($health[$name]['consecutive_failures'] ?? 0) > 0 ? 'danger' : 'success' ?>">
                                 <?= $health[$name]['consecutive_failures'] ?? 0 ?>
                             </span>
                         </td>
-                        <td><?= $health[$name]['last_check'] ?? 'Never' ?></td>
-                        <td>
+                        <td data-label="Last Check"><?= $health[$name]['last_check'] ?? 'Never' ?></td>
+                        <td data-label="Actions">
                             <div class="btn-group btn-group-sm">
                                 <button class="btn btn-outline-primary" onclick="checkProvider('<?= $name ?>')"><i class="fas fa-sync"></i></button>
                                 <button class="btn btn-outline-warning" onclick="forceFailover('<?= $name ?>')" <?= $activeProvider === $name ? 'disabled' : '' ?>><i class="fas fa-exchange-alt"></i> Failover</button>
