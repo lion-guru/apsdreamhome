@@ -182,9 +182,21 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) return _buildShimmer();
-    if (_error != null) return _buildError();
-    return _buildBody();
+    // Standalone route (no shell behind it): own the cream background the
+    // light-theme content expects — without a Scaffold the window's black
+    // default made the dark text invisible.
+    final Widget body;
+    if (_isLoading) {
+      body = _buildShimmer();
+    } else if (_error != null) {
+      body = _buildError();
+    } else {
+      body = _buildBody();
+    }
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAF7F0),
+      body: SafeArea(child: body),
+    );
   }
 
   // ─── Shimmer Skeleton ──────────────────────────────────────────────
@@ -342,7 +354,9 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
                 Text('My Leads',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                 Text('Your assigned leads & follow-ups',
-                    style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -354,9 +368,13 @@ class _AgentCRMPageState extends ConsumerState<AgentCRMPage> {
           const SizedBox(width: 4),
           ElevatedButton.icon(
             onPressed: _showCreateLeadDialog,
-            icon: const Icon(Icons.add, size: 18),
+            icon: const Icon(Icons.add, size: 16),
             label: const Text('New Lead'),
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryColor),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ),
         ],
       ),
