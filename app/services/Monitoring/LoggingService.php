@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Custom;
+namespace App\Services\Monitoring;
 
 use App\Traits\ServiceTenantTrait;
 
@@ -225,7 +225,7 @@ class LoggingService
     /**
      * Log system error with exception
      */
-    public function logException(Exception $exception, $context = [])
+    public function logException(\Exception $exception, $context = [])
     {
         $this->log("Exception: " . $exception->getMessage(), self::LEVEL_ERROR, self::CATEGORY_SYSTEM, array_merge([
             'exception_class' => get_class($exception),
@@ -252,15 +252,23 @@ class LoggingService
     private function storeInDatabase($logEntry)
     {
         try {
+            // Canonical system_logs mapping (App\Services\LoggingService::
+            // logToDatabase): level string lives in `action` (uppercase),
+            // message+context in `new_values` JSON. The previous column
+            // list (level/category/message/context/request_id) faulted
+            // 1054 on every call — none of those columns exist.
             $this->database->insert('system_logs', array_merge([
-                'level' => $logEntry['level'],
-                'category' => $logEntry['category'],
-                'message' => $logEntry['message'],
-                'context' => json_encode($logEntry['context']),
-                'ip_address' => $logEntry['ip'],
-                'user_id' => $logEntry['user_id'],
-                'user_agent' => $logEntry['user_agent'],
-                'request_id' => $logEntry['request_id'],
+                'action' => strtoupper((string)($logEntry['level'] ?? 'INFO')),
+                'table_name' => 'application',
+                'record_id' => 0,
+                'old_values' => '',
+                'new_values' => json_encode(array_merge(
+                    ['message' => $logEntry['message'] ?? '', 'category' => $logEntry['category'] ?? null, 'request_id' => $logEntry['request_id'] ?? null],
+                    is_array($logEntry['context'] ?? null) ? $logEntry['context'] : []
+                )),
+                'ip_address' => $logEntry['ip'] ?? null,
+                'user_id' => $logEntry['user_id'] ?? null,
+                'user_agent' => $logEntry['user_agent'] ?? null,
                 'created_at' => date('Y-m-d H:i:s')
             ], $this->tenantInsertData()));
         } catch (\Throwable $e) {
@@ -434,8 +442,10 @@ class LoggingService
         $params = [];
         
         if ($category) {
-            $where[] = "category = ?";
-            $params[] = $category;
+            // Category is not persisted in system_logs (see getLogStats);
+            // the filter applies to the stored level in `action`.
+            $where[] = "action = ?";
+            $params[] = strtoupper((string)$category);
         }
         
         if ($startDate) {
@@ -461,19 +471,19 @@ class LoggingService
         $csvFile = $this->logDir . 'export_' . date('Y-m-d_H-i-s') . '.csv';
         $handle = fopen($csvFile, 'w');
         
-        // Header
-        fputcsv($handle, ['timestamp', 'level', 'category', 'message', 'ip_address', 'user_id', 'created_at']);
-        
+        // Header (real system_logs columns, mirroring canonical exportLogs)
+        fputcsv($handle, ['id', 'action', 'user_id', 'ip_address', 'old_values', 'new_values', 'created_at']);
+
         // Data
         foreach ($logs as $log) {
             fputcsv($handle, [
-                $log['timestamp'],
-                $log['level'],
-                $log['category'],
-                $log['message'],
-                $log['ip_address'],
-                $log['user_id'],
-                $log['created_at']
+                $log['id'] ?? '',
+                $log['action'] ?? '',
+                $log['user_id'] ?? '',
+                $log['ip_address'] ?? '',
+                $log['old_values'] ?? '',
+                $log['new_values'] ?? '',
+                $log['created_at'] ?? ''
             ]);
         }
         
