@@ -443,7 +443,9 @@ class NotificationService
             $params = [];
             if ($tid > 1) { $sql .= ' AND tenant_id = ?'; $params[] = $tid; }
             if ($userId) {
-                $sql .= ' AND (user_id = ? OR user_id IS NULL)';
+                // user_id IS NULL rows are admin/broadcast records never shown
+                // in the user's list — counting them makes the badge lie.
+                $sql .= ' AND user_id = ?';
                 $params[] = $userId;
             }
             $st = $this->db->prepare($sql);
