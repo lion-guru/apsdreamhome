@@ -1031,6 +1031,18 @@ class PdfService
                 $row['title'] = $row['title'] ?? $row['colony_name'] . ' - Plot ' . ($row['plot_number'] ?? $propertyId);
                 $row['type'] = $row['type'] ?? 'Residential Plot';
                 $row['location'] = ($row['colony_name'] ?? '') . ', ' . ($row['district_name'] ?? 'Gorakhpur');
+            } else {
+                // Public property detail pages are also served from `properties`;
+                // those IDs have no `plots` row. Fall back so the brochure CTA
+                // on that page actually generates a PDF.
+                $stmt2 = $this->db->prepare('SELECT * FROM properties WHERE id = ? LIMIT 1');
+                $stmt2->execute([(int)$propertyId]);
+                $row = $stmt2->fetch(\PDO::FETCH_ASSOC);
+                if ($row) {
+                    $row['title'] = $row['title'] ?: ('Property #' . $propertyId);
+                    $row['type'] = $row['type'] ?: 'Residential';
+                    $row['location'] = $row['location'] ?: 'Gorakhpur, UP';
+                }
             }
             return $row ?: null;
         } catch (\Throwable $e) {

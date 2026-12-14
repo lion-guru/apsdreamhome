@@ -36,8 +36,11 @@ class PdfController extends BaseController
             return;
         }
 
-        // Token check (skipped for admins)
-        if (!$this->isAdmin()) {
+        // Token check (skipped for admins). Property brochures are public
+        // marketing material and are linked from the public property detail
+        // page without a signed URL — treat them as the one public PDF type.
+        $publicTypes = [PdfService::TYPE_BROCHURE];
+        if (!$this->isAdmin() && !in_array($type, $publicTypes, true)) {
             $token = $_GET['token'] ?? '';
             $expected = $this->sign($type, $id);
             if (!hash_equals($expected, $token)) {

@@ -145,7 +145,7 @@ $isManager = in_array($_SESSION['admin_role'] ?? $_SESSION['role'] ?? 'admin', [
                     <div class="card-body">
                         <i class="fas fa-user-tie fa-2x text-success mb-2"></i>
                         <h5 class="card-title">AI Employee Desk</h5>
-                        <p class="card-text small text-muted"><?= (int)($ai_employee_counts['active'] ?? 0) ?> active · <?= (int)($ai_employee_counts['paused'] ?? 0) ?> paused — <?= (int)($ai_employee_counts['pending_tasks'] ?? 0) ?> task(s) pending. The staff that actually triages leads (Aira→Vivaan→Sahil).</p>
+                        <p class="card-text small text-muted"><?= (int)($ai_employee_counts['active'] ?? 0) ?> active · <?= (int)($ai_employee_counts['paused'] ?? 0) ?> paused — <?= (int)($ai_employee_counts['pending_tasks'] ?? 0) ?> task(s) pending. Names and roles are managed on the AI Employee Desk — no hardcoded personas here.</p>
                     </div>
                 </div>
             </a>
