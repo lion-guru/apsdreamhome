@@ -164,7 +164,7 @@ foreach (glob($root . '/routes/*.php') ?: [] as $rf) {
             }
             $csrc = @file_get_contents($file);
             if ($csrc !== false && strpos($csrc, '__call') === false
-                && !preg_match('/function\s+' . preg_quote($meth, '/') . '\s*\(/', $csrc)) {
+                && !preg_match('/function\s+' . preg_quote($meth, '/') . '\s*\(/i', $csrc)) {
                 if (preg_match('/class\s+\w+\s+extends\s+\w+/', $csrc)) {
                     $routeWarnings[$key] = basename($rf);
                 } else {
