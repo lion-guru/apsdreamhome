@@ -351,6 +351,29 @@ nahi, kyunki failures credential/configuration-driven nikle:
   asal kaam (tokens/scheduler) owner territory hai. Record hi sahi
   jagah hai; jab WA/FCM/SMTP credentials live honge, failure-rate
   khud girayega ya nahi — tab dobara naapa jayega.
+
+## Grievance assignment-readiness + RequestService verdict (2026-12-14)
+
+- **Grievances: 17 open/in_progress, 17/17 unassigned**
+  (`assigned_contractor_name` sab khaali), **17/17 bina
+  `estimated_cost`**. Category × priority failaav: water_supply 4,
+  road_civil 3, park 3, street_lighting 2, drainage 2, other 2,
+  security 1; emergency 4 (2 open + 2 in_progress) shamil. Table me
+  fields (`assigned_contractor_name/contact`, `estimated_cost`,
+  `sla_deadline`) poori tarah ready hain — kami data ki nahi, naam
+  tay karne ki hai: category-wise contractor/staff owner milte hi
+  assignment bharna ek seedha update hai. Naam invent karna mera
+  kaam nahi, isliye sirf readiness record hai.
+- **Monitoring `RequestService` (593 lines): dead utility, latent risk
+  shunya.** Poori scan: app me iska ek hi match uski apni class
+  declaration hai (baaki hits `DepartmentRequestService` ke the, alag
+  class); same-namespace unqualified callers bhi zero; aur isme ek
+  bhi SQL query nahi hai (pure request-parsing helper) — isliye
+  `LoggingService` wala phantom-column risk is par lagu nahi hota.
+  Namespace `Custom` mismatch hai par unreferenced class par asar
+  shunya hai. **Faisla: chheda nahi.** Parallel Monitoring lane ne
+  kal hi `MonitoringService` wiring fix ki hai (`346abdbdd`) — agar
+  kabhi isey wire karein to namespace usi batch me theek hoga.
 - **Stale site visits expire:** 31 `scheduled` visits (visit_date
   2026-01-11..2026-10-16, sab >30 din purane) migration
   `expire_stale_scheduled_visits_20261213.php` se `cancelled` hue —
