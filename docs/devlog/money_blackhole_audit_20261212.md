@@ -312,6 +312,45 @@ Owner ne teeno par "thik karo" kaha — teeno ka ghhota aur fix:
   (drop nahi — schema-dump consistency). Aage generic schedule ka
   kaam ho to `booking_payment_schedules` hi reuse karein, is table
   ko revive na karein.
+
+## Queues ageing sweep #3 (2026-12-14 probes, read-only)
+
+Communication/token queues ki fresh ginti — koi code fix is round me
+nahi, kyunki failures credential/configuration-driven nikle:
+
+- **`notification_logs`: failed 21,652 vs sent 1,534.** Channel-wise:
+  NULL channel 16,277 failed (Jun-2026 se legacy rows) · push
+  2,869 failed vs 7 sent (push_tokens sirf 51, fcm_tokens 0 — valid
+  device tokens hi nahi is dev DB me) · email 1,966 failed vs 910
+  sent (newest sent aaj 22:58 — SMTP kabhi-kabhi chalti hai) · sms
+  262 failed vs 16 sent (newest failure 14-Nov) · whatsapp 278
+  failed, **0 sent ever** (coordinator verdict `ece444720`: WA token
+  08-Dec ko expired mila tha live probe me). **`notifications_unified`
+  email failed 1,822 vs sent 926** — wahi population ka mirror.
+  **Data-quality smell:** teeno tables ke 21,652 failed rows par
+  `error_message` NULL hai — failure reasons record hi nahi hote,
+  isliye channel verdicts sent/failed pattern + coordinator token
+  verdicts se inference hain, provider error text se nahi.
+- **`email_queue`: pending 1** — "Payment Receipt - EMI #4" (gmail,
+  smtp, high priority) 2026-05-31 se atka; failed 1 (Booking
+  Confirmed, 19-Jul). Queue worker runner me `dry-unless-live` wired
+  hai — dev me kabhi live drain nahi hota; production Task Scheduler
+  invocation mode owner-side confirm karega (AGENTS scheduler item).
+- **`sms_queue` pending 17:** 16 provider=`log` (dry-run artifacts,
+  jaanbujh kar bheje hi nahi gaye) + 1 twilio (31-May). Bug nahi.
+- **`api_tokens`: 2,052 total, 595 expired** (sabse purani expiry
+  08-Dec) — 30-day TTL churn dev ki hai; runner ka API Token Prune
+  task (expired >30d) wired hai, threshold abhi aaya nahi (Jan se
+  pehle kuch prune nahi hoga). Card nahi banta.
+- Chhote saaf hisse: `login_attempts` 14 rows (lockout sirf last
+  15-min gin... dekhta hai, purane rows be-adar), `password_reset_
+  tokens` 2 expired (Jun), `sync_queue` 6 unsynced (11-Aug se).
+- **Card kyun nahi:** email pending single hai, sms pending
+  dry-artifacts hain, notification failures historical credential
+  era ke hain — Morning Brief par inka card hamesha laal rahega aur
+  asal kaam (tokens/scheduler) owner territory hai. Record hi sahi
+  jagah hai; jab WA/FCM/SMTP credentials live honge, failure-rate
+  khud girayega ya nahi — tab dobara naapa jayega.
 - **Stale site visits expire:** 31 `scheduled` visits (visit_date
   2026-01-11..2026-10-16, sab >30 din purane) migration
   `expire_stale_scheduled_visits_20261213.php` se `cancelled` hue —
