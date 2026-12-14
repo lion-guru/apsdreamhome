@@ -153,6 +153,15 @@ class ApiAuthService
             if ($tid > 1) $apiParams[] = $tid;
             $stmt->execute($apiParams);
 
+            // Stamp last_login_at on successful API login (mirrors
+            // AuthService::updateLastLogin). Without it the column stayed
+            // NULL for mobile logins and every "active in last N days"
+            // report was fiction. Best-effort: never fail a login for it.
+            try {
+                $this->db->prepare("UPDATE users SET last_login_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))
+                    ->execute($tid > 1 ? [$user['id'], $tid] : [$user['id']]);
+            } catch (\Throwable $e) { /* login stamp is best-effort */ }
+
             try {
                 // Fetch full profile info for initial app state
                 $stmt = $this->db->prepare(
