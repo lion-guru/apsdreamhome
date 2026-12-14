@@ -440,11 +440,22 @@ class LegalApprovalService
         return is_array($row) ? $row : null;
     }
 
+    /**
+     * service_configs has UNIQUE(service_name, config_key) with no tenant_id.
+     * Namespacing our own two keys keeps tenant 2+ from colliding with tenant 1
+     * without touching that shared key (which other services intentionally
+     * read globally). No other code path uses the legal_content service name.
+     */
+    private function configKey(string $key): string
+    {
+        return $key . '_t' . $this->tenantId();
+    }
+
     private function readConfig(string $key): ?string
     {
         $row = $this->db->fetch(
             'SELECT config_value FROM service_configs WHERE tenant_id = ? AND group_name = ? AND service_name = ? AND config_key = ? LIMIT 1',
-            [$this->tenantId(), self::GROUP, self::SERVICE_NAME, $key]
+            [$this->tenantId(), self::GROUP, self::SERVICE_NAME, $this->configKey($key)]
         );
         if (!is_array($row) || !array_key_exists('config_value', $row) || $row['config_value'] === null) {
             return null;
@@ -458,9 +469,9 @@ class LegalApprovalService
         try {
             $existing = $this->db->fetch(
                 'SELECT id FROM service_configs WHERE tenant_id = ? AND group_name = ? AND service_name = ? AND config_key = ? LIMIT 1',
-                [$this->tenantId(), self::GROUP, self::SERVICE_NAME, $key]
+                [$this->tenantId(), self::GROUP, self::SERVICE_NAME, $this->configKey($key)]
             );
-            $params = [$value, $description, $this->tenantId(), self::GROUP, self::SERVICE_NAME, $key];
+            $params = [$value, $description, $this->tenantId(), self::GROUP, self::SERVICE_NAME, $this->configKey($key)];
             if (is_array($existing) && isset($existing['id'])) {
                 $this->db->execute(
                     'UPDATE service_configs SET config_value = ?, description = ?, updated_at = NOW()
@@ -473,7 +484,7 @@ class LegalApprovalService
                         (tenant_id, service_name, config_key, config_value, config_type, description, group_name, is_secret, sort_order, created_at, updated_at)
                      VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, NOW(), NOW())',
                     [
-                        $this->tenantId(), self::SERVICE_NAME, $key, $value, 'json', $description, self::GROUP,
+                        $this->tenantId(), self::SERVICE_NAME, $this->configKey($key), $value, 'json', $description, self::GROUP,
                     ]
                 );
             }
