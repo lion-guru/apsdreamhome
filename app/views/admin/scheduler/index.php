@@ -9,6 +9,8 @@ $health = $health ?? [
 ];
 $tasks = $tasks ?? [];
 ?>
+<!-- DataTables (desktop only init below; CSS is inert for mobile card-view) -->
+<link rel="stylesheet" media="(min-width: 769px)" href="<?= BASE_URL ?>/assets/plugins/datatables/dataTables.bootstrap5.min.css">
 
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -228,15 +230,41 @@ $tasks = $tasks ?? [];
 })();
 // DataTables initialization. jQuery loads AFTER view content
 // (layouts/admin.php), so defer to the load event, not document.ready.
-window.addEventListener('load', function() {
-    // Desktop only: on mobile the table renders as stacked cards (.aps-mcards) instead of DataTables.
-    if (window.matchMedia('(min-width: 769px)').matches && window.jQuery && window.$.fn && window.$.fn.DataTable && document.querySelector('#tasksTable')) {
+var apsInitSchedulerDataTable = function () {
+    // Desktop only: on mobile the table renders as stacked cards (.aps-mcards)
+    // with the vanilla filter above, and no DataTables asset is loaded at all.
+    // The plugin JS is not part of the admin layout, so load it lazily here
+    // (jQuery is guaranteed present by window-load time) and fail soft to the
+    // plain table if the files ever go missing.
+    if (!window.matchMedia('(min-width: 769px)').matches || !window.jQuery || !document.querySelector('#tasksTable')) return;
+    var initTable = function () {
+        if (window.$.fn.DataTable.isDataTable('#tasksTable')) return;
         window.$('#tasksTable').DataTable({
             order: [[3, 'desc']],
             pageLength: 25
         });
-    }
-});
+    };
+    if (window.$.fn && window.$.fn.DataTable) { initTable(); return; }
+    if (document.getElementById('apsDataTablesJs')) return; // lazy load already in flight
+    var s = document.createElement('script');
+    s.id = 'apsDataTablesJs';
+    s.src = <?= json_encode(BASE_URL . '/assets/plugins/datatables/jquery.dataTables.min.js') ?>;
+    s.onload = function () {
+        if (document.getElementById('apsDataTablesBs5')) return;
+        var s2 = document.createElement('script');
+        s2.id = 'apsDataTablesBs5';
+        s2.src = <?= json_encode(BASE_URL . '/assets/plugins/datatables/dataTables.bootstrap5.min.js') ?>;
+        s2.onload = initTable;
+        s2.onerror = function () { s2.remove(); console.warn('DataTables bootstrap5 integration failed to load; plain table kept.'); };
+        document.head.appendChild(s2);
+    };
+    s.onerror = function () { s.remove(); console.warn('DataTables failed to load; plain table kept.'); };
+    document.head.appendChild(s);
+};
+// Run on window load normally; if this script executes after load already
+// fired (layout AJAX re-injection path), run immediately instead of never.
+if (document.readyState === 'complete') { apsInitSchedulerDataTable(); }
+else { window.addEventListener('load', apsInitSchedulerDataTable); }
 </script>
 
 
