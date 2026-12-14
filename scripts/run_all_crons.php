@@ -65,6 +65,9 @@
  *        excluded inside the service)
  *    58. Stale Visit Expiry (scheduled visits >30d past visit_date ->
  *        cancelled; operational only, no money, no customer contact)
+ *    59. AI Insight Digest (churn risk + colony runway + unassigned leads;
+ *        one advisory in-app admin notification per day, signal-gated;
+ *        dry-run unless --live)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -215,6 +218,7 @@ if ($statusOnly || $dryRun) {
         echo "   54. Nightly Code Review (report file only)" . PHP_EOL;
         echo "   55. AI Social Content Drafts (drafts only, approval-gated)" . PHP_EOL;
         echo "   56. Sentiment Alerts (dry-run unless --live)" . PHP_EOL;
+        echo "   59. AI Insight Digest (dry-run unless --live)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -946,6 +950,8 @@ try {
         $runScriptTask('Nightly Code Review (report file only)', 'nightly_code_review.php', 'always');
         $runScriptTask('AI Social Content Drafts (dry-run unless --live)', 'cron_social_content.php', 'dry-unless-live');
         $runScriptTask('Sentiment Alerts (dry-run unless --live)', 'cron_sentiment_alerts.php', 'dry-unless-live');
+        $runScriptTask('AI Insight Digest (dry-run unless --live)', 
+'cron_ai_insight_digest.php', 'dry-unless-live');
 
         // OVERDUE STATUS MARKER (status flip only). Root gap found
         // 2026-12-13: PenaltyService (task 1) accrues penalties after the
