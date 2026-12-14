@@ -1,3 +1,6 @@
+<!-- Select2 (employee dropdown; JS lazy-loaded below after jQuery) -->
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2.min.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2-bootstrap-5-theme.min.css">
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-plus-circle text-primary me-2"></i>Create Salary Payment</h1>
@@ -127,12 +130,22 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function(){
-    // Initialize Select2
-    if($.fn.select2) {
+    // Initialize Select2 (plugin is not in the admin layout, so lazy-load
+    // it here; the native <select> keeps working if it ever fails)
+    var initPaymentCreateSelect2 = function () {
         $('.select2-init').select2({
             theme: 'bootstrap-5',
             width: '100%'
         });
+    };
+    if (window.$ && $.fn.select2) { initPaymentCreateSelect2(); }
+    else if (!document.getElementById('apsSelect2Js')) {
+        var pcSelect2Script = document.createElement('script');
+        pcSelect2Script.id = 'apsSelect2Js';
+        pcSelect2Script.src = <?= json_encode(BASE_URL . '/assets/plugins/select2/select2.min.js') ?>;
+        pcSelect2Script.onload = initPaymentCreateSelect2;
+        pcSelect2Script.onerror = function () { pcSelect2Script.remove(); console.warn('Select2 failed to load; native dropdown kept.'); };
+        document.head.appendChild(pcSelect2Script);
     }
 
     const structSelect = document.getElementById('structSelect');

@@ -1,3 +1,6 @@
+<!-- Select2 (employee dropdown in the apply modal; JS lazy-loaded below after jQuery) -->
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2.min.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2-bootstrap-5-theme.min.css">
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-umbrella-beach text-primary me-2"></i>Leave Applications</h1>
@@ -215,12 +218,22 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize Select2 in Modal
-    if($.fn.select2) {
+    // Initialize Select2 in Modal (plugin is not in the admin layout, so
+    // lazy-load it here; the native <select> keeps working if it ever fails)
+    var initLeavesSelect2 = function () {
         $('.select2-modal').select2({
             dropdownParent: $('#applyModal'),
             theme: 'bootstrap-5'
         });
+    };
+    if (window.$ && $.fn.select2) { initLeavesSelect2(); }
+    else if (!document.getElementById('apsSelect2Js')) {
+        var leavesSelect2Script = document.createElement('script');
+        leavesSelect2Script.id = 'apsSelect2Js';
+        leavesSelect2Script.src = <?= json_encode(BASE_URL . '/assets/plugins/select2/select2.min.js') ?>;
+        leavesSelect2Script.onload = initLeavesSelect2;
+        leavesSelect2Script.onerror = function () { leavesSelect2Script.remove(); console.warn('Select2 failed to load; native dropdown kept.'); };
+        document.head.appendChild(leavesSelect2Script);
     }
 
     // No DataTables here on purpose: HRController::leaves() already paginates

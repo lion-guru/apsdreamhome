@@ -1,5 +1,8 @@
 <!-- DataTables (desktop only init below; CSS is inert for mobile card-view) -->
 <link rel="stylesheet" media="(min-width: 769px)" href="<?= BASE_URL ?>/assets/plugins/datatables/dataTables.bootstrap5.min.css">
+<!-- Select2 (employee dropdown in the create modal; JS lazy-loaded below after jQuery) -->
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2.min.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2-bootstrap-5-theme.min.css">
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-layer-group text-primary me-2"></i>Salary Structures</h1>
@@ -432,12 +435,22 @@ else { window.addEventListener('load', apsInitStructuresDataTable); }
 <!-- Select2 & Calculator Initialization -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize Select2 in Modal
-    if($.fn.select2) {
+    // Initialize Select2 in Modal (plugin is not in the admin layout, so
+    // lazy-load it here; the native <select> keeps working if it ever fails)
+    var initStructSelect2 = function () {
         $('.select2-modal').select2({
             dropdownParent: $('#createModal'),
             theme: 'bootstrap-5'
         });
+    };
+    if (window.$ && $.fn.select2) { initStructSelect2(); }
+    else if (!document.getElementById('apsSelect2Js')) {
+        var structSelect2Script = document.createElement('script');
+        structSelect2Script.id = 'apsSelect2Js';
+        structSelect2Script.src = <?= json_encode(BASE_URL . '/assets/plugins/select2/select2.min.js') ?>;
+        structSelect2Script.onload = initStructSelect2;
+        structSelect2Script.onerror = function () { structSelect2Script.remove(); console.warn('Select2 failed to load; native dropdown kept.'); };
+        document.head.appendChild(structSelect2Script);
     }
 
     // Live Calculation Logic

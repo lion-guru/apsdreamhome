@@ -1,5 +1,8 @@
 <!-- DataTables (desktop only init below; CSS is inert for mobile card-view) -->
 <link rel="stylesheet" media="(min-width: 769px)" href="<?= BASE_URL ?>/assets/plugins/datatables/dataTables.bootstrap5.min.css">
+<!-- Select2 (employee filter dropdown; JS lazy-loaded below after jQuery) -->
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2.min.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2-bootstrap-5-theme.min.css">
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-money-check-alt text-primary me-2"></i>Salary Payments</h1>
@@ -285,12 +288,22 @@ else { window.addEventListener('load', apsInitPaymentsDataTable); }
 <!-- Scripts -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Initialize Select2
-    if($.fn.select2) {
+    // Initialize Select2 (plugin is not in the admin layout, so lazy-load
+    // it here; the native <select> keeps working if it ever fails)
+    var initPaySelect2 = function () {
         $('.select2-filter').select2({
             theme: 'bootstrap-5',
             width: '100%'
         });
+    };
+    if (window.$ && $.fn.select2) { initPaySelect2(); }
+    else if (!document.getElementById('apsSelect2Js')) {
+        var paySelect2Script = document.createElement('script');
+        paySelect2Script.id = 'apsSelect2Js';
+        paySelect2Script.src = <?= json_encode(BASE_URL . '/assets/plugins/select2/select2.min.js') ?>;
+        paySelect2Script.onload = initPaySelect2;
+        paySelect2Script.onerror = function () { paySelect2Script.remove(); console.warn('Select2 failed to load; native dropdown kept.'); };
+        document.head.appendChild(paySelect2Script);
     }
 });
 </script>

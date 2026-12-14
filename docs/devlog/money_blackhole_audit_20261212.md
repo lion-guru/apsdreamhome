@@ -388,3 +388,21 @@ nahi, kyunki failures credential/configuration-driven nikle:
   pending commission rows (naam ke saath ledger rows mitaana finance
   ka adhikar hai). Ye teeno "decision" nahi, "risk transfer" hote —
   isliye ruk kar record kiye, chheda nahi.
+
+## RequestService namespace + web stamp verification (2026-12-14/15)
+
+- **Monitoring `RequestService` namespace theek kiya:** `App\Services\
+  Custom` → `App\Services\Monitoring` (path se match). Upar wala
+  "chheda nahi" verdict is file par badla gaya kyunki: zero callers
+  (same-namespace unqualified bhi check kiye), zero SQL (phantom risk
+  nahi), saare deps fully-qualified `\App\Core\...` hain — namespace
+  change ka koi resolution side-effect nahi. Isolated PHPStan [OK],
+  `class_exists(App\Services\Monitoring\RequestService)` true.
+  Class abhi bhi koi call nahi karta — ye latent-correctness hai,
+  activation nahi (parallel Monitoring lane ka faisla rahega).
+- **Web login stamp verified complete:** `AuthService:104` aur dusre
+  `AuthenticationService:90` dono apne login success paths par
+  `updateLastLogin` call karte hain — matlab web stamp pehle se wired
+  tha; gap sirf mobile `ApiAuthService` me tha (2026-12-14 ko fix).
+  Dormant card ki definition ab teeno asal login paths par bharosa
+  kar sakti hai (test_login dev-bypass stamp nahi karta, dev-only).
