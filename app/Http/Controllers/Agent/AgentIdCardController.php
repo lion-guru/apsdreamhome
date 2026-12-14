@@ -27,15 +27,29 @@ class AgentIdCardController extends BaseController
             $this->redirect('/agent/login');
             return;
         }
-        $rank = $this->db->fetchOne("SELECT COUNT(*) AS c FROM users WHERE role = 'agent' AND id < ?", [$this->userId]);
-        $rankLabel = ((int)($rank['c'] ?? 0) < 10) ? 'Gold' : 'Silver';
-        $rankClass = $rankLabel === 'Gold' ? 'bg-warning text-dark' : 'bg-secondary';
-        $referralCode = $user['referral_code'] ?: ('AGT' . str_pad((string)$user['id'], 6, '0', STR_PAD_LEFT));
-        $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' . urlencode($referralCode);
+        // Honest ID card (mirrors mobile getAssociateIdCard): only a real
+        // stored referral code (users, else mlm_profiles) is shown, and
+        // the rank label is the stored mlm_profiles.current_level string.
+        // Previously a code-less agent was issued an INVENTED 'AGT'+id
+        // code and a Gold/Silver badge from an arbitrary agent count.
+        $profile = null;
+        try {
+            $profile = $this->db->fetchOne("SELECT referral_code, current_level FROM mlm_profiles WHERE user_id = ? LIMIT 1", [$this->userId]);
+        } catch (\Throwable $e) {
+            error_log('[AgentIdCard] profile lookup failed: ' . $e->getMessage());
+        }
+        $profileRow = is_array($profile) ? $profile : [];
+        $referralCode = !empty($user['referral_code']) ? (string)$user['referral_code']
+            : (!empty($profileRow['referral_code']) ? (string)$profileRow['referral_code'] : null);
+        $currentLevel = !empty($profileRow['current_level']) ? (string)$profileRow['current_level'] : null;
+        $rankBadge = ['label' => $currentLevel, 'class' => 'bg-warning text-dark'];
+        $qrCodeUrl = $referralCode !== null
+            ? 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' . urlencode($referralCode)
+            : '';
         return $this->render('agent/id_card', [
             'page_title' => 'My ID Card',
             'user' => $user,
-            'rankBadge' => ['label' => $rankLabel, 'class' => $rankClass],
+            'rankBadge' => $rankBadge,
             'referralCode' => $referralCode,
             'qrCodeUrl' => $qrCodeUrl,
         ]);
