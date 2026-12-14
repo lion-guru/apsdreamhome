@@ -58,10 +58,20 @@ class LegalApprovalService
     ];
 
     private Database $db;
+    private ?string $lastError = null;
 
     public function __construct(Database $db)
     {
         $this->db = $db;
+    }
+
+    /**
+     * Last write failure, surfaced to the admin flash instead of a silent
+     * generic error. Null when the last write succeeded.
+     */
+    public function lastError(): ?string
+    {
+        return $this->lastError;
     }
 
     /**
@@ -444,6 +454,7 @@ class LegalApprovalService
 
     private function writeConfig(string $key, string $value, string $description): bool
     {
+        $this->lastError = null;
         try {
             $existing = $this->db->fetch(
                 'SELECT id FROM service_configs WHERE tenant_id = ? AND group_name = ? AND service_name = ? AND config_key = ? LIMIT 1',
@@ -468,7 +479,14 @@ class LegalApprovalService
             }
             return true;
         } catch (\Throwable $e) {
-            error_log('LegalApproval writeConfig: ' . $e->getMessage());
+            $message = $e->getMessage();
+            if (strpos($message, '1062') !== false || stripos($message, 'Duplicate entry') !== false) {
+                $this->lastError = 'Config key collision (1062): service_configs unique key lacks tenant_id — owner migration required before tenant 2+ can save.';
+                error_log('LegalApproval writeConfig: ' . $this->lastError . ' ' . $message);
+            } else {
+                $this->lastError = 'Storage write failed — see error log.';
+                error_log('LegalApproval writeConfig: ' . $message);
+            }
             return false;
         }
     }

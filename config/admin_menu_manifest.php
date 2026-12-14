@@ -9305,6 +9305,32 @@ return array (
       ),
     ),
   ),
+  '/admin/legal-approval' => 
+  array (
+    'name' => 'Legal Approval',
+    'icon' => 'fas fa-gavel',
+    'section' => 'cms',
+    'parent_url' => NULL,
+    'order' => 10,
+    'perm' => 'pages.manage',
+    'roles' => 
+    array (
+      'admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+      'super_admin' => 
+      array (
+        'view' => 1,
+        'create' => 1,
+        'edit' => 1,
+        'delete' => 0,
+      ),
+    ),
+  ),
   '/admin/settings/payment' => 
   array (
     'name' => 'Payment Gateway Settings',

@@ -55,7 +55,7 @@ class LegalApprovalController extends AdminController
 
         $item = $this->service->createDraft($_POST, $this->adminId());
         if ($item === null) {
-            $this->setFlash('error', 'Draft was not saved — choose a valid target page.');
+            $this->errorFlash('Draft was not saved — choose a valid target page.');
         } else {
             $this->setFlash('success', 'Draft #' . (int)$item['id'] . ' saved. Live page is unchanged.');
         }
@@ -70,7 +70,7 @@ class LegalApprovalController extends AdminController
         if ($this->service->submit($id, $this->adminId(), $_POST)) {
             $this->setFlash('success', 'Draft #' . $id . ' submitted for review. Nothing published yet.');
         } else {
-            $this->setFlash('error', 'Could not submit draft #' . $id . ' — only drafts can be submitted.');
+            $this->errorFlash('Could not submit draft #' . $id . ' — only drafts can be submitted.');
         }
         $this->redirect('/admin/legal-approval');
     }
@@ -84,7 +84,7 @@ class LegalApprovalController extends AdminController
         if ($this->service->returnToDraft($id, $reason)) {
             $this->setFlash('success', 'Item #' . $id . ' returned to draft. Nothing published.');
         } else {
-            $this->setFlash('error', 'Could not return item #' . $id . ' — only pending items can be returned.');
+            $this->errorFlash('Could not return item #' . $id . ' — only pending items can be returned.');
         }
         $this->redirect('/admin/legal-approval');
     }
@@ -97,7 +97,7 @@ class LegalApprovalController extends AdminController
         if ($this->service->deleteDraft($id)) {
             $this->setFlash('success', 'Draft #' . $id . ' removed. Published approvals are kept as history.');
         } else {
-            $this->setFlash('error', 'Could not remove item #' . $id . ' — published approvals cannot be deleted here.');
+            $this->errorFlash('Could not remove item #' . $id . ' — published approvals cannot be deleted here.');
         }
         $this->redirect('/admin/legal-approval');
     }
@@ -109,7 +109,11 @@ class LegalApprovalController extends AdminController
         $this->validateCsrfOrFail();
 
         $result = $this->service->publish($id, $this->adminId());
-        $this->setFlash($result['success'] ? 'success' : 'error', $result['message']);
+        if ($result['success']) {
+            $this->setFlash('success', $result['message']);
+        } else {
+            $this->errorFlash($result['message']);
+        }
         $this->redirect('/admin/legal-approval');
     }
 
@@ -122,7 +126,7 @@ class LegalApprovalController extends AdminController
         if ($this->service->saveOfficer($_POST, $this->adminId())) {
             $this->setFlash('success', 'Grievance Officer details saved as an admin draft. They are NOT published to the website.');
         } else {
-            $this->setFlash('error', 'Could not save Grievance Officer details.');
+            $this->errorFlash('Could not save Grievance Officer details.');
         }
         $this->redirect('/admin/legal-approval');
     }
@@ -130,6 +134,13 @@ class LegalApprovalController extends AdminController
     private function adminId(): int
     {
         return (int)($_SESSION['admin_id'] ?? 0);
+    }
+
+    /** Append the service's concrete write failure (e.g. 1062 tenant collision) to the error flash. */
+    private function errorFlash(string $message): void
+    {
+        $detail = $this->service->lastError();
+        $this->setFlash('error', $detail ? $message . ' ' . $detail : $message);
     }
 
     /**
