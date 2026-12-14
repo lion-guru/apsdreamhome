@@ -2,9 +2,9 @@
 $page_title = 'Add New Booking';
 $active_page = 'bookings';
 ?>
-<!-- Select2 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<!-- Select2 CSS (vendored) -->
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2.min.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2-bootstrap-5-theme.min.css">
 
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2">Add New Booking</h1>
@@ -376,8 +376,8 @@ $active_page = 'bookings';
             document.getElementById('new_customer_phone').removeAttribute('required');
         }
 
-        // Initialize Select2 for searchable dropdowns
-        if (typeof jQuery !== 'undefined') {
+        // Initialize Select2 for searchable dropdowns (vendored, lazy-loaded)
+        var initBookingSelect2 = function () {
             $('#property_id').select2({
                 theme: 'bootstrap-5',
                 placeholder: 'Select a plot...'
@@ -391,22 +391,30 @@ $active_page = 'bookings';
                 theme: 'bootstrap-5',
                 placeholder: 'Select an existing customer...'
             });
+            // Re-bind change events for Select2 elements — Select2 signals via jQuery only
+            $('#property_id').off('change', propertyChangeHandler).on('change', propertyChangeHandler);
+            $('#associate_id').off('change', associateChangeHandler).on('change', associateChangeHandler);
+        };
 
-            // Re-bind change events for Select2 elements
-            $('#property_id').on('change', function() {
-                const selectedOption = this.options[this.selectedIndex];
-                const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
-                totalValueInput.value = price.toFixed(2);
-                updateCommissionPreview();
-            });
+        var propertyChangeHandler = function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+            totalValueInput.value = price.toFixed(2);
+            updateCommissionPreview();
+        };
+        var associateChangeHandler = function() {
+            updateCommissionPreview();
+            resolveAssociateName();
+        };
 
-            $('#associate_id').on('change', function() {
-                updateCommissionPreview();
-                resolveAssociateName();
-            });
+        if (window.$ && $.fn.select2) { initBookingSelect2(); }
+        else if (!document.getElementById('apsSelect2Js')) {
+            var bkSelect2Script = document.createElement('script');
+            bkSelect2Script.id = 'apsSelect2Js';
+            bkSelect2Script.src = <?= json_encode(BASE_URL . '/assets/plugins/select2/select2.min.js') ?>;
+            bkSelect2Script.onload = initBookingSelect2;
+            bkSelect2Script.onerror = function () { bkSelect2Script.remove(); console.warn('Select2 failed to load; native dropdowns kept.'); };
+            document.head.appendChild(bkSelect2Script);
         }
     }
 </script>
-<!-- jQuery and Select2 JS -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
