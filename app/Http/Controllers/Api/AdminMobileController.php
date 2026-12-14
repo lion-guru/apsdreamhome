@@ -462,7 +462,11 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
 
     /**
      * GET /api/v2/mobile/admin/emi-collection
-     * Returns today's dues, stats, history, and earnings for field agents.
+     * Returns today's dues, stats, history, and earnings. Admins/managers
+     * get the full planning view; agent/associate field collectors are
+     * scoped to dues of bookings made through them (the EMI collection
+     * page is their field desk, so the route authenticates any partner
+     * token and this handler enforces the scope).
      */
     public function emiCollection()
     {
@@ -473,7 +477,19 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
             }
             $today = date('Y-m-d');
 
-            // Today's dues (individual items with customer info)
+            $roleRow = $this->db->fetchOne("SELECT role FROM users WHERE id = ? LIMIT 1", [(int)$userId]);
+            $role = (string)($roleRow['role'] ?? '');
+            $isAdminLike = in_array($role, ['admin', 'super_admin', 'manager'], true);
+            $isField = in_array($role, ['agent', 'associate'], true);
+            if (!$isAdminLike && !$isField) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Forbidden'], 403);
+            }
+            $scope = $isField ? ' AND b.associate_id = ?' : '';
+            $scopeParams = $isField ? [(int)$userId] : [];
+
+            // Today's dues (individual items with customer info). Canonical
+            // join: booking_payment_schedules.booking_id -> plot_bookings
+            // (the legacy `bookings` join matched no schedule rows).
             $todayDues = $this->db->fetchAll(
                 "SELECT bps.id, bps.booking_id, bps.installment_no, bps.due_date, bps.amount as emi_amount,
                         bps.status, bps.paid_amount, bps.accrued_penalty, bps.late_fee,
@@ -482,26 +498,29 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
                         p.plot_number, c.name as colony_name,
                         DATEDIFF(CURDATE(), bps.due_date) as days_overdue
                  FROM booking_payment_schedules bps
-                 JOIN bookings b ON bps.booking_id = b.id
-                 LEFT JOIN users u ON b.user_id = u.id
-                 LEFT JOIN plots p ON b.plot_id = p.id
-                 LEFT JOIN colonies c ON b.colony_id = c.id
-                 WHERE bps.status IN ('pending','overdue')
+                 JOIN plot_bookings b ON bps.booking_id = b.id AND bps.tenant_id = b.tenant_id
+                 LEFT JOIN users u ON u.id = b.customer_id
+                 LEFT JOIN plots p ON p.id = b.plot_id
+                 LEFT JOIN colonies c ON c.id = b.colony_id
+                 WHERE bps.status IN ('pending','overdue'){$scope}
                  ORDER BY
                     CASE WHEN bps.due_date < CURDATE() THEN 0 ELSE 1 END,
                     bps.due_date ASC
-                 LIMIT 50"
+                 LIMIT 50",
+                $scopeParams
             );
 
             // Today's stats
             $todayStats = $this->db->fetchOne(
                 "SELECT
                     COUNT(*) as total_due,
-                    COALESCE(SUM(CASE WHEN due_date < CURDATE() THEN 1 ELSE 0 END), 0) as overdue_count,
-                    COALESCE(SUM(CASE WHEN due_date = CURDATE() THEN 1 ELSE 0 END), 0) as due_today,
-                    COALESCE(SUM(amount), 0) as total_amount_due
-                 FROM booking_payment_schedules
-                 WHERE status IN ('pending','overdue')"
+                    COALESCE(SUM(CASE WHEN bps.due_date < CURDATE() THEN 1 ELSE 0 END), 0) as overdue_count,
+                    COALESCE(SUM(CASE WHEN bps.due_date = CURDATE() THEN 1 ELSE 0 END), 0) as due_today,
+                    COALESCE(SUM(bps.amount), 0) as total_amount_due
+                 FROM booking_payment_schedules bps
+                 JOIN plot_bookings b ON bps.booking_id = b.id AND bps.tenant_id = b.tenant_id
+                 WHERE bps.status IN ('pending','overdue'){$scope}",
+                $scopeParams
             );
 
             // Today's collections (paid today)
@@ -510,33 +529,38 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
                         bps.paid_date, bps.late_fee, bps.remarks,
                         u.name as customer_name, p.plot_number, c.name as colony_name
                  FROM booking_payment_schedules bps
-                 JOIN bookings b ON bps.booking_id = b.id
-                 LEFT JOIN users u ON b.user_id = u.id
-                 LEFT JOIN plots p ON b.plot_id = p.id
-                 LEFT JOIN colonies c ON b.colony_id = c.id
-                 WHERE bps.paid_date = CURDATE()
+                 JOIN plot_bookings b ON bps.booking_id = b.id AND bps.tenant_id = b.tenant_id
+                 LEFT JOIN users u ON u.id = b.customer_id
+                 LEFT JOIN plots p ON p.id = b.plot_id
+                 LEFT JOIN colonies c ON c.id = b.colony_id
+                 WHERE bps.paid_date = CURDATE(){$scope}
                  ORDER BY bps.paid_date DESC
-                 LIMIT 20"
+                 LIMIT 20",
+                $scopeParams
             );
 
             // Collection history (last 30 days)
             $history = $this->db->fetchAll(
-                "SELECT DATE(paid_date) as date, COUNT(*) as count,
-                        COALESCE(SUM(paid_amount), 0) as collected
-                 FROM booking_payment_schedules
-                 WHERE paid_date IS NOT NULL AND paid_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
-                 GROUP BY DATE(paid_date)
-                 ORDER BY date DESC"
+                "SELECT DATE(bps.paid_date) as date, COUNT(*) as count,
+                        COALESCE(SUM(bps.paid_amount), 0) as collected
+                 FROM booking_payment_schedules bps
+                 JOIN plot_bookings b ON bps.booking_id = b.id AND bps.tenant_id = b.tenant_id
+                 WHERE bps.paid_date IS NOT NULL AND bps.paid_date >= DATE_SUB(NOW(), INTERVAL 30 DAY){$scope}
+                 GROUP BY DATE(bps.paid_date)
+                 ORDER BY date DESC",
+                $scopeParams
             );
 
             // Earnings summary (current month)
             $earnings = $this->db->fetchOne(
                 "SELECT
-                    COALESCE(SUM(CASE WHEN status='paid' THEN amount ELSE 0 END), 0) as total_collected,
-                    COUNT(CASE WHEN status='paid' THEN 1 END) as total_paid_count,
-                    COALESCE(SUM(late_fee), 0) as total_late_fees
-                 FROM booking_payment_schedules
-                 WHERE MONTH(due_date) = MONTH(CURDATE()) AND YEAR(due_date) = YEAR(CURDATE())"
+                    COALESCE(SUM(CASE WHEN bps.status='paid' THEN bps.amount ELSE 0 END), 0) as total_collected,
+                    COUNT(CASE WHEN bps.status='paid' THEN 1 END) as total_paid_count,
+                    COALESCE(SUM(bps.late_fee), 0) as total_late_fees
+                 FROM booking_payment_schedules bps
+                 JOIN plot_bookings b ON bps.booking_id = b.id AND bps.tenant_id = b.tenant_id
+                 WHERE MONTH(bps.due_date) = MONTH(CURDATE()) AND YEAR(bps.due_date) = YEAR(CURDATE()){$scope}",
+                $scopeParams
             );
 
             return $this->jsonResponse(['success' => true, 'data' => [

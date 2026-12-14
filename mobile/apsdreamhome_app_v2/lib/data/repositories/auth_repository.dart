@@ -196,19 +196,18 @@ class AuthRepository {
 
   /// Get current user
   Future<UserModel?> getCurrentUser() async {
-    // Try local SQLite first
     final localUser = await _dbHelper.getCurrentUser();
-    if (localUser != null) {
-      return UserModel.fromJson(localUser);
-    }
 
     // Check for token — skip API if no token
     final token = await _apiService.getToken();
     if (token == null || token.isEmpty) {
-      return null;
+      return localUser != null ? UserModel.fromJson(localUser) : null;
     }
 
-    // If online, fetch from API (real token only)
+    // If online, fetch fresh from API first (the SQLite snapshot is from
+    // login time and goes stale — e.g. a referral code activated later
+    // never appeared on the dashboard banner). Local cache is only the
+    // offline/failure fallback.
     if (await _apiService.isConnected()) {
       try {
         final response = await _apiService.getProfile();
@@ -218,11 +217,12 @@ class AuthRepository {
         await _dbHelper.saveUser(user.toJson());
         return user;
       } catch (e) {
+        if (localUser != null) return UserModel.fromJson(localUser);
         return null;
       }
     }
 
-    return null;
+    return localUser != null ? UserModel.fromJson(localUser) : null;
   }
 
   /// Update user profile

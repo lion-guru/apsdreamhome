@@ -531,6 +531,21 @@ class MobileUserApiController extends BaseController
                 } catch (\Throwable $ignored) {
                     $row['saved_count'] = 0;
                 }
+                // Referral code (users column, else MLM profile) — the app
+                // banner/header reads this key; truly absent = not issued.
+                try {
+                    $c = $this->db->prepare("SELECT referral_code FROM users WHERE id = ? LIMIT 1");
+                    $c->execute([$userId]);
+                    $code = trim((string)($c->fetchColumn() ?: ''));
+                    if ($code === '') {
+                        $c = $this->db->prepare("SELECT referral_code FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+                        $c->execute([$userId]);
+                        $code = trim((string)($c->fetchColumn() ?: ''));
+                    }
+                    $row['referral_code'] = $code !== '' ? $code : null;
+                } catch (\Throwable $ignored) {
+                    $row['referral_code'] = null;
+                }
             }
             return $row;
         } catch (\Throwable $e) {

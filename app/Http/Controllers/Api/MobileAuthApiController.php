@@ -51,6 +51,38 @@ class MobileAuthApiController extends BaseController
         $result = $this->apiAuthService->login($email, $password);
 
         if ($result['success']) {
+            $payload = $result['data'] ?? $result;
+            // Hydrate referral_code on the session user (users column,
+            // else MLM profile) so app surfaces that read it from the
+            // session snapshot agree with the profile/ID-card surfaces.
+            if (is_array($payload) && isset($payload['user']) && is_array($payload['user']) && (isset($payload['user']['id']) || isset($payload['user']['userId']))) {
+                $uid = (int)($payload['user']['id'] ?? $payload['user']['userId']);
+                $code = trim((string)($payload['user']['referral_code'] ?? ''));
+                if ($code === '') {
+                    try {
+                        $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+                        $s = $pdo->prepare("SELECT referral_code FROM users WHERE id = ? LIMIT 1");
+                        $s->execute([$uid]);
+                        $code = trim((string)($s->fetchColumn() ?: ''));
+                        if ($code === '') {
+                            $s = $pdo->prepare("SELECT referral_code FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+                            $s->execute([$uid]);
+                            $code = trim((string)($s->fetchColumn() ?: ''));
+                        }
+                    } catch (\Throwable $e) {
+                        error_log('[MobileAuth] referral_code hydrate failed: ' . $e->getMessage());
+                    }
+                }
+                $payload['user']['referral_code'] = $code !== '' ? $code : null;
+                $role = (string)($payload['user']['role'] ?? '');
+                $curRank = (string)($payload['user']['rank'] ?? '');
+                if (($curRank === '' || $curRank === 'Customer') && $role === 'associate') {
+                    $payload['user']['rank'] = 'Associate';
+                } elseif (($curRank === '' || $curRank === 'Customer') && $role === 'agent') {
+                    $payload['user']['rank'] = 'Agent';
+                }
+                return $this->jsonSuccess($payload, $result['message'] ?? 'Login successful');
+            }
             return $this->jsonSuccess($result['data'] ?? $result, $result['message'] ?? 'Login successful');
         } else {
             // ApiAuthService reports failures under 'message' (lockout /

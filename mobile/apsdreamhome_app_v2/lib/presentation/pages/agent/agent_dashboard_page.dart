@@ -453,6 +453,66 @@ class AgentDashboardPage extends ConsumerWidget {
       },
     ];
 
+    final fourthActions = [
+      {
+        'icon': Icons.point_of_sale_outlined,
+        'label': 'Collections',
+        'route': '/agent/collections',
+        'color': const Color(0xFF065F46),
+      },
+      {
+        'icon': Icons.account_balance_wallet_outlined,
+        'label': 'EMI Collect',
+        'route': '/agent/emi-collection',
+        'color': const Color(0xFF0F766E),
+      },
+      {
+        'icon': Icons.handshake_outlined,
+        'label': 'CRM',
+        'route': '/agent/crm',
+        'color': const Color(0xFF7C3AED),
+      },
+      {
+        'icon': Icons.badge_outlined,
+        'label': 'ID Card',
+        'route': '/associate/id-card',
+        'color': const Color(0xFF0B194C),
+      },
+      {
+        'icon': Icons.folder_shared_outlined,
+        'label': 'Customer Docs',
+        'route': '/associate/customer-documents',
+        'color': const Color(0xFF0D9488),
+      },
+      {
+        'icon': Icons.flag_outlined,
+        'label': 'Complaints',
+        'route': '/associate/complaints',
+        'color': const Color(0xFFB45309),
+      },
+    ];
+
+    final fifthActions = [
+      {
+        'icon': Icons.emoji_events_outlined,
+        'label': 'Bonanza',
+        'route': '/associate/bonanza-races',
+        'color': const Color(0xFFD97706),
+      },
+      {
+        'icon': Icons.image_outlined,
+        'label': 'Posters',
+        'route': '/associate/marketing-posters',
+        'color': const Color(0xFF9333EA),
+      },
+      {
+        'icon': Icons.receipt_long_outlined,
+        'label': 'TDS Desk',
+        'route': '/associate/tds',
+        'color': const Color(0xFF475569),
+      },
+    ];
+
     Widget actionRow(List<Map<String, Object>> rows) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -506,6 +566,10 @@ class AgentDashboardPage extends ConsumerWidget {
           actionRow(moreActions),
           const SizedBox(height: 14),
           actionRow(thirdActions),
+          const SizedBox(height: 14),
+          actionRow(fourthActions),
+          const SizedBox(height: 14),
+          actionRow(fifthActions),
         ],
       ),
     );

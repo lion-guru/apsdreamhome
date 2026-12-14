@@ -720,7 +720,11 @@ class MobileFeatureEndpointsController extends BaseController
         $rankName = null;
         $profile = null;
         try {
-            $pStmt = $this->pdo->prepare("SELECT referral_code, level FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+            // mlm_profiles has no `level` column; the string level lives in
+            // `current_level` (MlmProfile convention). The phantom column
+            // faulted 1054 on every lookup ([IdCard] profile lookup
+            // failed), so mlm_profiles-only codes/ranks never resolved.
+            $pStmt = $this->pdo->prepare("SELECT referral_code, current_level FROM mlm_profiles WHERE user_id = ? LIMIT 1");
             $pStmt->execute([$userId]);
             $found = $pStmt->fetch(PDO::FETCH_ASSOC);
             $profile = $found ?: null;
@@ -730,17 +734,8 @@ class MobileFeatureEndpointsController extends BaseController
         if (empty($refCode) && $profile && !empty($profile['referral_code'])) {
             $refCode = (string)$profile['referral_code'];
         }
-        if ($profile && !empty($profile['level'])) {
-            try {
-                $rStmt = $this->pdo->prepare("SELECT rank_name FROM mlm_ranks WHERE id = ? LIMIT 1");
-                $rStmt->execute([(int)$profile['level']]);
-                $rn = $rStmt->fetchColumn();
-                if (is_string($rn) && $rn !== '') {
-                    $rankName = $rn;
-                }
-            } catch (\Throwable $e) {
-                error_log('[IdCard] rank lookup failed: ' . $e->getMessage());
-            }
+        if ($profile && !empty($profile['current_level'])) {
+            $rankName = (string)$profile['current_level'];
         }
         $issued = !empty($refCode);
         $qrUrl = $issued
@@ -753,7 +748,7 @@ class MobileFeatureEndpointsController extends BaseController
                 'associate_name' => $user['name'],
                 'associate_code' => $issued ? $refCode : null,
                 'code_issued' => $issued,
-                'designation' => $issued ? 'Authorized Channel Partner / Associate' : null,
+                'designation' => $issued ? (($user['role'] ?? '') === 'agent' ? 'Authorized Sales Agent' : 'Authorized Channel Partner / Associate') : null,
                 'rank' => $rankName,
                 'phone' => $user['phone'],
                 'email' => $user['email'],
@@ -1006,26 +1001,18 @@ class MobileFeatureEndpointsController extends BaseController
     {
         $userId = $this->requireUserId();
 
-        $stmt = $this->pdo->prepare(
-            "SELECT c.*, b.booking_number 
-             FROM field_collections c
-             LEFT JOIN plot_bookings b ON b.id = c.plot_booking_id
-             WHERE c.user_id = ? 
-             ORDER BY c.id DESC LIMIT 30"
-        );
-        $stmt->execute([$userId]);
-        $collections = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $todayTotal = 0;
-        $pendingCount = 0;
-        foreach ($collections as $c) {
-            if (($c['collection_date'] ?? '') === date('Y-m-d')) {
-                $todayTotal += (float)($c['amount'] ?? 0);
-            }
-            if (($c['status'] ?? '') === 'pending' || ($c['status'] ?? '') === 'pending_verification') {
-                $pendingCount++;
-            }
+        // Canonical cash_collections (the table the web/admin verification
+        // desk reads) via the shared service — mobile previously read a
+        // separate field_collections table the desk never sees.
+        $svc = new \App\Services\FieldCollectionService($this->pdo);
+        $collections = $svc->getMyCollections($userId, '', '', '', 30);
+        foreach ($collections as &$row) {
+            $row['receipt_number'] = $row['collection_number'] ?? ($row['receipt_number'] ?? null);
         }
+        unset($row);
+        $stats = $svc->getMyStats($userId);
+        $todayTotal = (float)($stats['today_amount'] ?? 0);
+        $pendingCount = (int)($stats['pending_count'] ?? 0);
 
         $this->jsonResponse([
             'success' => true,
@@ -1040,38 +1027,76 @@ class MobileFeatureEndpointsController extends BaseController
     public function createAgentCollection(): void
     {
         $userId = $this->requireUserId();
-        $raw = file_get_contents('php://input');
-        $data = json_decode($raw, true) ?: $_POST;
 
-        $customerName = trim($data['customer_name'] ?? '');
-        $customerPhone = trim($data['customer_phone'] ?? '');
-        $bookingId = (int)($data['plot_booking_id'] ?? 0);
-        $amount = (float)($data['amount'] ?? 0);
-        $mode = trim($data['payment_mode'] ?? 'cash');
-        $chequeNo = trim($data['cheque_number'] ?? '');
-        $remarks = trim($data['remarks'] ?? 'Field collection recorded via Mobile App');
-
-        if (empty($customerName) || $amount <= 0) {
-            $this->jsonResponse(['success' => false, 'message' => 'Please provide customer name and valid collection amount'], 422);
+        // Field collections are a partner function (web parity:
+        // requireFieldAuth allows associate/agent only).
+        $role = $this->userRole($userId);
+        if (!in_array($role, ['associate', 'agent'], true)) {
+            $this->jsonResponse(['success' => false, 'message' => 'Collections are for associates/agents only.'], 403);
             return;
         }
 
-        $receiptNo = 'COL-' . date('Ymd') . '-' . rand(1000, 9999);
+        $raw = file_get_contents('php://input');
+        $data = json_decode($raw, true) ?: $_POST;
 
-        $stmt = $this->pdo->prepare(
-            "INSERT INTO field_collections (tenant_id, user_id, user_role, collection_date, customer_name, customer_phone, plot_booking_id, amount, payment_mode, cheque_number, remarks, receipt_generated, receipt_number, status, created_at)
-             VALUES (1, ?, 'associate', CURDATE(), ?, ?, ?, ?, ?, ?, ?, 1, ?, 'pending', NOW())"
-        );
-        $stmt->execute([
-            $userId, $customerName, $customerPhone, $bookingId, $amount, $mode, $chequeNo, $remarks, $receiptNo
-        ]);
+        $customerName = trim((string)($data['customer_name'] ?? ''));
+        $amount = (float)($data['amount'] ?? 0);
+        $mode = trim((string)($data['payment_mode'] ?? 'cash'));
+        $chequeNo = trim((string)($data['cheque_number'] ?? ''));
+        $remarks = trim((string)($data['remarks'] ?? ''));
+        $bookingId = (int)($data['plot_booking_id'] ?? 0);
+
+        if ($customerName === '' || $amount <= 0) {
+            $this->jsonResponse(['success' => false, 'message' => 'Please provide customer name and valid collection amount'], 422);
+            return;
+        }
+        if (!in_array($mode, ['cash', 'cheque', 'dd'], true)) {
+            $this->jsonResponse(['success' => false, 'message' => 'Invalid payment mode.'], 422);
+            return;
+        }
+        if ($mode !== 'cash' && $chequeNo === '') {
+            $this->jsonResponse(['success' => false, 'message' => 'Cheque/DD number is required for non-cash collections.'], 422);
+            return;
+        }
+
+        // Optional booking link must be a booking made through this collector.
+        if ($bookingId > 0) {
+            $bStmt = $this->pdo->prepare("SELECT id FROM plot_bookings WHERE id = ? AND associate_id = ? AND deleted_at IS NULL LIMIT 1");
+            $bStmt->execute([$bookingId, $userId]);
+            if (!$bStmt->fetchColumn()) {
+                $this->jsonResponse(['success' => false, 'message' => 'Booking is not linked to your account.'], 422);
+                return;
+            }
+        }
+
+        // Canonical cash_collections via the shared service (same table and
+        // validation the web desk uses; status 'submitted' = pending H.O.
+        // verification). Previously this wrote to a separate
+        // field_collections table the verification desk never sees, with
+        // hardcoded tenant_id=1 and user_role='associate'.
+        $svc = new \App\Services\FieldCollectionService($this->pdo);
+        $result = $svc->submitFieldCollection([
+            'customer_name' => $customerName,
+            'amount' => $amount,
+            'collection_date' => date('Y-m-d'),
+            'payment_method' => $mode,
+            'reference_number' => $chequeNo !== '' ? $chequeNo : null,
+            'notes' => $remarks !== '' ? $remarks : null,
+            'booking_id' => $bookingId > 0 ? $bookingId : null,
+        ], $userId);
+
+        if (empty($result['success'])) {
+            $this->jsonResponse(['success' => false, 'message' => $result['error'] ?? 'Failed to record collection'], 422);
+            return;
+        }
 
         $this->jsonResponse([
             'success' => true,
-            'message' => 'Collection logged successfully. Instant receipt issued.',
-            'receipt_number' => $receiptNo,
+            'message' => 'Collection recorded. Receipt pending H.O. verification.',
+            'receipt_number' => $result['collection_number'] ?? null,
+            'collection_id' => $result['collection_id'] ?? null,
             'amount' => $amount,
-            'status' => 'pending'
+            'status' => 'submitted',
         ]);
     }
 
@@ -1555,7 +1580,7 @@ class MobileFeatureEndpointsController extends BaseController
     public function getAssociateCustomerDocuments(): void
     {
         $userId = $this->requireUserId();
-        if ($this->userRole($userId) !== 'associate') {
+        if (!in_array($this->userRole($userId), ['associate', 'agent'], true)) {
             $this->jsonResponse(['success' => false, 'error' => 'Associate access required'], 403);
             return;
         }
@@ -1591,7 +1616,7 @@ class MobileFeatureEndpointsController extends BaseController
     public function downloadAssociateCustomerDocument($id): void
     {
         $userId = $this->requireUserId();
-        if ($this->userRole($userId) !== 'associate') {
+        if (!in_array($this->userRole($userId), ['associate', 'agent'], true)) {
             $this->jsonResponse(['success' => false, 'error' => 'Associate access required'], 403);
             return;
         }
@@ -1717,7 +1742,7 @@ class MobileFeatureEndpointsController extends BaseController
     public function getAssociateComplaints(): void
     {
         $userId = $this->requireUserId();
-        if ($this->userRole($userId) !== 'associate') {
+        if (!in_array($this->userRole($userId), ['associate', 'agent'], true)) {
             $this->jsonResponse(['success' => false, 'error' => 'Associate access required'], 403);
             return;
         }
