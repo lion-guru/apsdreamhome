@@ -124,6 +124,22 @@ class AiMorningBriefController extends AdminController
             )['cnt'] ?? 0);
         } catch (\Throwable $e) { error_log('AiMorningBrief dormantTeam: ' . $e->getMessage()); }
 
+        // ── 2h. Mobile web page views, last 30 days ──
+        // Device class from the UA stored on visitor_sessions (same
+        // CASE as UserInsightsController::deviceSplit — keep in sync).
+        // Unknown-UA sessions (probes/bots) are excluded, never guessed.
+        $webMobile30d = 0;
+        try {
+            $webMobile30d = (int) ($this->db->fetchOne(
+                "SELECT COUNT(*) AS cnt FROM visitor_page_views v
+                  LEFT JOIN (SELECT session_id, MAX(user_agent) AS ua FROM visitor_sessions GROUP BY session_id) u
+                    ON u.session_id = v.session_id
+                 WHERE v.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                   AND (u.ua LIKE '%Mobile%' OR u.ua LIKE '%Android%' OR u.ua LIKE '%iPhone%' OR u.ua LIKE '%iPod%')
+                   AND u.ua NOT LIKE '%iPad%' AND u.ua NOT LIKE '%Tablet%'"
+            )['cnt'] ?? 0);
+        } catch (\Throwable $e) { error_log('AiMorningBrief webMobile30d: ' . $e->getMessage()); }
+
         // ── 3. Closed_won leads awaiting booking (lost in pipeline) ──
         $closedNotBooked = [];
         try {
@@ -180,6 +196,7 @@ class AiMorningBriefController extends AdminController
             'past_due_pending' => $pastDuePending,
             'team_kyc_pending' => $teamKycPending,
             'dormant_team' => $dormantTeam,
+            'web_mobile_30d' => $webMobile30d,
             'lost_to_booking' => count($closedNotBooked),
             'revivable'     => count($coldReadyToRevive),
             'in_negotiation' => count($inNegotiation),

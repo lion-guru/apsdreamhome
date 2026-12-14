@@ -89,6 +89,9 @@ $router->get('/admin/ai-morning-brief', 'App\\Http\\Controllers\\Admin\\AiMornin
 $router->post('/admin/ai-morning-brief/run-churn-analysis', 'App\\Http\\Controllers\\Admin\\AiMorningBriefController@runChurnAnalysis');
 $router->post('/admin/ai-morning-brief/run-smart-assignment', 'App\\Http\\Controllers\\Admin\\AiMorningBriefController@runSmartAssignment');
 
+// User Insights (devices, problems, feedback — read-only)
+$router->get('/admin/user-insights', 'App\\Http\\Controllers\\Admin\\UserInsightsController@index');
+
 // AI Training
 $router->get('/admin/ai-training', 'App\\Http\\Controllers\\Admin\\AdminAIController@training');
 
