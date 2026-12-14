@@ -570,35 +570,80 @@ class NavigationHelper
      * ================================================================ */
 
     /**
-     * Items for the mobile sticky bottom navigation.
-     * Admin is intentionally excluded - admin users should use the admin panel layout.
+     * Items for the mobile sticky bottom navigation (hybrid by role, 5 tabs):
+     * - Customer gets the owner-requested set: Home, Properties, My Bookings,
+     *   Profile, Support (all routes verified: /user/bookings, /user/support).
+     * - Associate/Agent/Employee keep their work tabs (Dashboard, Profile)
+     *   with Support (/support) replacing the generic Search tab.
+     * - Admin (on public pages) gets Admin + Bookings shortcuts instead of
+     *   the old guest Login/About fallthrough.
+     * - Guest: Home, Properties, Search, Login, Support.
+     * Every URL below is a registered GET route; do not add tabs for routes
+     * that do not exist.
      */
     public function getMobileBottomNavItems(): array
     {
-        $items = [
-            ['label' => 'Home',        'url' => '/',             'icon' => 'fas fa-home',        'key' => 'home'],
-            ['label' => 'Properties',  'url' => '/properties',   'icon' => 'fas fa-building',    'key' => 'properties'],
-            ['label' => 'Search',      'url' => '/search',       'icon' => 'fas fa-search',      'key' => 'search'],
-        ];
+        $home = ['label' => 'Home', 'url' => '/', 'icon' => 'fas fa-home', 'key' => 'home'];
+        $properties = ['label' => 'Properties', 'url' => '/properties', 'icon' => 'fas fa-building', 'key' => 'properties'];
+        $support = ['label' => 'Support', 'url' => '/support', 'icon' => 'fas fa-life-ring', 'key' => 'support'];
 
-        if ($this->auth['is_associate']) {
-            $items[] = ['label' => 'Dashboard', 'url' => '/associate/dashboard',  'icon' => 'fas fa-tachometer-alt', 'key' => 'dashboard'];
-            $items[] = ['label' => 'Profile',   'url' => '/associate/profile',    'icon' => 'fas fa-user',           'key' => 'profile'];
-        } elseif ($this->auth['is_agent']) {
-            $items[] = ['label' => 'Dashboard', 'url' => '/agent/dashboard',      'icon' => 'fas fa-tachometer-alt', 'key' => 'dashboard'];
-            $items[] = ['label' => 'Profile',   'url' => '/agent/profile',        'icon' => 'fas fa-user',           'key' => 'profile'];
-        } elseif ($this->auth['is_employee']) {
-            $items[] = ['label' => 'Dashboard', 'url' => '/employee/dashboard',   'icon' => 'fas fa-tachometer-alt', 'key' => 'dashboard'];
-            $items[] = ['label' => 'Profile',   'url' => '/employee/profile',     'icon' => 'fas fa-user',           'key' => 'profile'];
-        } elseif ($this->auth['is_customer']) {
-            $items[] = ['label' => 'Dashboard', 'url' => '/user/dashboard',       'icon' => 'fas fa-tachometer-alt', 'key' => 'dashboard'];
-            $items[] = ['label' => 'Profile',   'url' => '/user/profile',         'icon' => 'fas fa-user',           'key' => 'profile'];
-        } else {
-            $items[] = ['label' => 'Login',     'url' => '/login',              'icon' => 'fas fa-sign-in-alt',    'key' => 'login'];
-            $items[] = ['label' => 'About',     'url' => '/about',              'icon' => 'fas fa-info-circle',      'key' => 'about'];
+        if ($this->auth['is_admin']) {
+            return [
+                $home,
+                $properties,
+                ['label' => 'Admin',    'url' => '/admin/dashboard', 'icon' => 'fas fa-shield-halved',  'key' => 'dashboard'],
+                ['label' => 'Bookings', 'url' => '/admin/bookings',  'icon' => 'fas fa-calendar-check', 'key' => 'bookings'],
+                $support,
+            ];
         }
 
-        return $items;
+        if ($this->auth['is_associate']) {
+            return [
+                $home,
+                $properties,
+                ['label' => 'Dashboard', 'url' => '/associate/dashboard', 'icon' => 'fas fa-tachometer-alt', 'key' => 'dashboard'],
+                ['label' => 'Profile',   'url' => '/associate/profile',   'icon' => 'fas fa-user',           'key' => 'profile'],
+                $support,
+            ];
+        }
+
+        if ($this->auth['is_agent']) {
+            return [
+                $home,
+                $properties,
+                ['label' => 'Dashboard', 'url' => '/agent/dashboard', 'icon' => 'fas fa-tachometer-alt', 'key' => 'dashboard'],
+                ['label' => 'Profile',   'url' => '/agent/profile',   'icon' => 'fas fa-user',           'key' => 'profile'],
+                $support,
+            ];
+        }
+
+        if ($this->auth['is_employee']) {
+            return [
+                $home,
+                $properties,
+                ['label' => 'Dashboard', 'url' => '/employee/dashboard', 'icon' => 'fas fa-tachometer-alt', 'key' => 'dashboard'],
+                ['label' => 'Profile',   'url' => '/employee/profile',   'icon' => 'fas fa-user',           'key' => 'profile'],
+                $support,
+            ];
+        }
+
+        if ($this->auth['is_customer']) {
+            return [
+                $home,
+                $properties,
+                ['label' => 'My Bookings', 'url' => '/user/bookings', 'icon' => 'fas fa-calendar-check', 'key' => 'bookings'],
+                ['label' => 'Profile',     'url' => '/user/profile',  'icon' => 'fas fa-user',           'key' => 'profile'],
+                ['label' => 'Support',     'url' => '/user/support',  'icon' => 'fas fa-life-ring',      'key' => 'support'],
+            ];
+        }
+
+        return [
+            $home,
+            $properties,
+            ['label' => 'Search',  'url' => '/search',  'icon' => 'fas fa-search',      'key' => 'search'],
+            ['label' => 'Login',   'url' => '/login',   'icon' => 'fas fa-sign-in-alt', 'key' => 'login'],
+            $support,
+        ];
     }
 
     /* ================================================================

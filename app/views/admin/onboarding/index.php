@@ -122,6 +122,20 @@ $employees = $employees ?? [];
             </a>
         </div>
         <div class="card-body p-0">
+            <?php if (!empty($employees)): ?>
+            <!-- Mobile-only card filter (DataTables search is desktop-gated on this page) -->
+            <div class="aps-msearch px-3 pt-3">
+                <label class="visually-hidden" for="onbMobileSearch">Search employees</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="search" id="onbMobileSearch" class="form-control aps-msearch-input" placeholder="Search employee, department, status..." autocomplete="off">
+                </div>
+                <div class="aps-msearch-count small text-muted mt-1" aria-live="polite"></div>
+                <div class="aps-msearch-empty alert alert-secondary mt-2 mb-0 py-2 d-none" role="status">
+                    No matching employees. <button type="button" class="btn btn-link p-0 align-baseline aps-msearch-clear">Clear search</button>
+                </div>
+            </div>
+            <?php endif; ?>
             <div class="table-responsive">
                 <table class="table table-hover mb-0 aps-mcards" id="onboardingTable">
                     <thead class="table-light">
@@ -178,6 +192,37 @@ $employees = $employees ?? [];
 </div>
 
 <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
+// Mobile card filter: vanilla JS (no jQuery dependency), hides/shows tbody
+// rows by text. The empty-state colspan row is excluded. Resizing back to
+// desktop clears the filter so no row stays hidden under DataTables.
+(function () {
+    var input = document.getElementById('onbMobileSearch');
+    var table = document.getElementById('onboardingTable');
+    if (!input || !table || !table.tBodies.length) return;
+    var wrap = input.closest('.aps-msearch');
+    var countEl = wrap.querySelector('.aps-msearch-count');
+    var emptyEl = wrap.querySelector('.aps-msearch-empty');
+    var clearBtn = wrap.querySelector('.aps-msearch-clear');
+    var rows = Array.prototype.filter.call(table.tBodies[0].rows, function (r) {
+        return !r.querySelector('td[colspan]');
+    });
+    function apply() {
+        var q = input.value.trim().toLowerCase();
+        var visible = 0;
+        rows.forEach(function (r) {
+            var show = !q || r.textContent.toLowerCase().indexOf(q) > -1;
+            r.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        countEl.textContent = q ? (visible + ' of ' + rows.length + ' shown') : '';
+        emptyEl.classList.toggle('d-none', !(q && visible === 0));
+    }
+    input.addEventListener('input', apply);
+    if (clearBtn) clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+    var mq = window.matchMedia('(min-width: 769px)');
+    var onMqChange = function (e) { if (e.matches) { input.value = ''; apply(); } };
+    if (mq.addEventListener) mq.addEventListener('change', onMqChange);
+})();
 // DataTables initialization if needed. jQuery loads AFTER view content
 // (layouts/admin.php line ~955), so defer to the load event, not document.ready.
 window.addEventListener('load', function() {

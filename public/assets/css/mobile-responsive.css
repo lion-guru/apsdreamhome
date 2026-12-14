@@ -149,6 +149,27 @@
 }
 
 /* ============================================
+   MOBILE CARD SEARCH (.aps-msearch)
+   Pages whose tables become cards on mobile (DataTables is
+   desktop-gated there) get a client-side filter box instead.
+   Hidden above 768px where DataTables search takes over.
+   Opt in per page: wrapper + input.aps-msearch-input.
+   ============================================ */
+.aps-msearch {
+  display: none;
+}
+@media (max-width: 768px) {
+  .aps-msearch {
+    display: block;
+    margin-bottom: 12px;
+  }
+  .aps-msearch .aps-msearch-input {
+    min-height: 44px;
+    font-size: 16px; /* >=16px stops iOS Safari focus auto-zoom */
+  }
+}
+
+/* ============================================
    BOOTSTRAP GRID MOBILE FIXES
    ============================================ */
 

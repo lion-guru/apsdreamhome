@@ -76,6 +76,20 @@ $tasks = $tasks ?? [];
             <h6 class="m-0 font-weight-bold text-primary">Scheduled Tasks</h6>
         </div>
         <div class="card-body aps-cp-card-body">
+            <?php if (!empty($tasks)): ?>
+            <!-- Mobile-only card filter (DataTables search is desktop-gated on this page) -->
+            <div class="aps-msearch">
+                <label class="visually-hidden" for="schedMobileSearch">Search tasks</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="search" id="schedMobileSearch" class="form-control aps-msearch-input" placeholder="Search task name, schedule, status..." autocomplete="off">
+                </div>
+                <div class="aps-msearch-count small text-muted mt-1" aria-live="polite"></div>
+                <div class="aps-msearch-empty alert alert-secondary mt-2 mb-0 py-2 d-none" role="status">
+                    No matching tasks. <button type="button" class="btn btn-link p-0 align-baseline aps-msearch-clear">Clear search</button>
+                </div>
+            </div>
+            <?php endif; ?>
             <div class="table-responsive">
                 <table class="table table-bordered table-hover aps-mcards" id="tasksTable">
                     <thead>
@@ -181,6 +195,37 @@ $tasks = $tasks ?? [];
 </div>
 
 <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
+// Mobile card filter: vanilla JS (no jQuery dependency), hides/shows tbody
+// rows by text. The empty-state colspan row is excluded. Resizing back to
+// desktop clears the filter so no row stays hidden under DataTables.
+(function () {
+    var input = document.getElementById('schedMobileSearch');
+    var table = document.getElementById('tasksTable');
+    if (!input || !table || !table.tBodies.length) return;
+    var wrap = input.closest('.aps-msearch');
+    var countEl = wrap.querySelector('.aps-msearch-count');
+    var emptyEl = wrap.querySelector('.aps-msearch-empty');
+    var clearBtn = wrap.querySelector('.aps-msearch-clear');
+    var rows = Array.prototype.filter.call(table.tBodies[0].rows, function (r) {
+        return !r.querySelector('td[colspan]');
+    });
+    function apply() {
+        var q = input.value.trim().toLowerCase();
+        var visible = 0;
+        rows.forEach(function (r) {
+            var show = !q || r.textContent.toLowerCase().indexOf(q) > -1;
+            r.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        countEl.textContent = q ? (visible + ' of ' + rows.length + ' shown') : '';
+        emptyEl.classList.toggle('d-none', !(q && visible === 0));
+    }
+    input.addEventListener('input', apply);
+    if (clearBtn) clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+    var mq = window.matchMedia('(min-width: 769px)');
+    var onMqChange = function (e) { if (e.matches) { input.value = ''; apply(); } };
+    if (mq.addEventListener) mq.addEventListener('change', onMqChange);
+})();
 // DataTables initialization. jQuery loads AFTER view content
 // (layouts/admin.php), so defer to the load event, not document.ready.
 window.addEventListener('load', function() {
