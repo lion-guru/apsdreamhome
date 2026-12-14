@@ -19,7 +19,7 @@ class MonitoringService
     public function __construct($db = null)
     {
         $this->db = $db;
-        $this->loggingService = new LoggingService($db);
+        $this->loggingService = new LoggingService();
     }
 
     /**
