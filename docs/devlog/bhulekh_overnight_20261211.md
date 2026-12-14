@@ -89,5 +89,32 @@ to avoid a collation clash on the SQL JOIN) and ran it for colony 6:
 - Fetch itself still needs the operator-captcha headed flow:
   `php scripts/bhulekh_worker.php --watch --max=20` with owner present to
   solve each captcha in the visible browser (agent never solves). Jobs stay
-  queued safely until then — this is the overnight-ready state.
+  queued safely until then - this is the overnight-ready state.
+
+## Owner-session checklist (prepared 2026-12-14, read-only verification)
+
+Re-verified live against `bhulekh_fetch_jobs` (note: the queue table is
+`bhulekh_fetch_jobs`, not `document_extraction_jobs` — that one holds a
+single completed Dec-09 job and is a different system):
+
+- **14 queued jobs #9-#22, all Rampur Tappa Rajdhani, queued
+  2026-12-11 23:32:55, zero duplicates/gaps:** #9→record 1 (1206),
+  #10→3 (1207), #11→5 (1208), #12→9 (1211), #13→13 (1260), #14→20
+  (1266), #15→22 (1267), #16→24 (1268), #17→28 (1293), #18→35 (1357),
+  #19→42 (1372), #20→44 (1373), #21→46 (1374), #22→48 (1375). Record
+  5 (1208) rides as fresh job #11; its old failed jobs #1/#2 stay as
+  history. Queue totals: queued 14 · succeeded 1 (Gata 508) · failed 7.
+- **Session steps:** run `php scripts/bhulekh_worker.php --watch
+  --max=20` with owner present. Per job the worker does the keypad
+  gata entry and खोजें → radio → उद्धरण देखें flow itself; the
+  **operator types each captcha** in the visible browser (14 captchas,
+  agent never solves). Success → record `fetch_status=parsed` +
+  evidence PDF saved (never `verified` — desk verification is a
+  separate step). "Koi record nahi" is treated as failure, never as
+  success. If Bhulekh throttles/blocks, stop and resume later — jobs
+  stay queued safely.
+- **After the session:** read back succeeded/failed/queued counts and
+  per-record `fetch_status`; khatauni details (khata number, khatedar
+  naam+hissa, rakba) go to the records as parsed evidence; parcels/
+  plots are not touched by fetching.
 
