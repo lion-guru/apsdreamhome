@@ -123,7 +123,7 @@ $employees = $employees ?? [];
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0" id="onboardingTable">
+                <table class="table table-hover mb-0 aps-mcards" id="onboardingTable">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Employee</th>
@@ -139,23 +139,23 @@ $employees = $employees ?? [];
                             $statusClass = $emp['completed_items'] == $emp['total_items'] && $emp['total_items'] > 0 ? 'success' : ($emp['total_items'] > 0 ? 'warning' : 'secondary');
                         ?>
                         <tr>
-                            <td>
+                            <td data-label="Employee">
                                 <div class="fw-semibold"><?= htmlspecialchars($emp['name']) ?></div>
                                 <small class="text-muted"><?= htmlspecialchars($emp['employee_code']) ?></small>
                             </td>
-                            <td><?= htmlspecialchars($emp['department'] ?? 'N/A') ?></td>
-                            <td>
+                            <td data-label="Department"><?= htmlspecialchars($emp['department'] ?? 'N/A') ?></td>
+                            <td data-label="Progress">
                                 <div class="progress" style="height: 8px;">
                                     <div class="progress-bar bg-<?= $progress === 100 ? 'success' : 'primary' ?>" style="width: <?= $progress ?>%"></div>
                                 </div>
                                 <small class="text-muted"><?= $progress ?>% (<?= $emp['completed_items'] ?>/<?= $emp['total_items'] ?>)</small>
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <span class="badge bg-<?= $statusClass ?>"><?= 
                                     $progress === 100 ? 'Complete' : ($progress > 0 ? 'In Progress' : 'Not Started') 
                                 ?></span>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <a href="<?= BASE_URL ?>/admin/onboarding/assign/<?= $emp['id'] ?>" class="btn btn-sm btn-outline-primary">
                                     <i class="fas fa-eye me-1"></i> View
                                 </a>
@@ -181,7 +181,8 @@ $employees = $employees ?? [];
 // DataTables initialization if needed. jQuery loads AFTER view content
 // (layouts/admin.php line ~955), so defer to the load event, not document.ready.
 window.addEventListener('load', function() {
-    if (window.jQuery && window.$.fn && window.$.fn.DataTable && document.querySelector('#onboardingTable')) {
+    // Desktop only: on mobile the table renders as stacked cards (.aps-mcards) instead of DataTables.
+    if (window.matchMedia('(min-width: 769px)').matches && window.jQuery && window.$.fn && window.$.fn.DataTable && document.querySelector('#onboardingTable')) {
         window.$('#onboardingTable').DataTable({
             pageLength: 10,
             order: [[3, 'asc']],

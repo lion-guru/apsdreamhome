@@ -77,7 +77,7 @@ $tasks = $tasks ?? [];
         </div>
         <div class="card-body aps-cp-card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover" id="tasksTable">
+                <table class="table table-bordered table-hover aps-mcards" id="tasksTable">
                     <thead>
                         <tr>
                             <th scope="col">Status</th>
@@ -105,26 +105,26 @@ $tasks = $tasks ?? [];
                         <?php else: ?>
                         <?php foreach ($tasks as $task): ?>
                         <tr>
-                            <td>
+                            <td data-label="Status">
                                 <?php if ($task['is_active'] ?? false): ?>
                                     <span class="badge bg-success">Active</span>
                                 <?php else: ?>
                                     <span class="badge bg-secondary">Inactive</span>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Name">
                                 <strong><?= htmlspecialchars($task['name'] ?? 'Untitled') ?></strong>
                                 <br><small class="text-muted"><?= htmlspecialchars($task['description'] ?? '') ?></small>
                             </td>
-                            <td><code><?= htmlspecialchars($task['schedule'] ?? 'N/A') ?></code></td>
-                            <td>
+                            <td data-label="Schedule"><code><?= htmlspecialchars($task['schedule'] ?? 'N/A') ?></code></td>
+                            <td data-label="Last Run">
                                 <?= ($task['last_run_at'] ?? null) ? date('Y-m-d H:i', strtotime($task['last_run_at'])) : 'Never' ?>
                             </td>
-                            <td>
+                            <td data-label="Next Run">
                                 <?= ($task['next_run_at'] ?? null) ? date('Y-m-d H:i', strtotime($task['next_run_at'])) : 'Not scheduled' ?>
                             </td>
-                            <td><?= $task['run_count'] ?? 0 ?></td>
-                            <td>
+                            <td data-label="Runs"><?= $task['run_count'] ?? 0 ?></td>
+                            <td data-label="Last Status">
                                 <?php if (($task['last_status'] ?? '') === 'success'): ?>
                                     <span class="badge bg-success">Success</span>
                                 <?php elseif (($task['last_status'] ?? '') === 'failed'): ?>
@@ -135,7 +135,7 @@ $tasks = $tasks ?? [];
                                     <span class="badge bg-secondary">-</span>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td data-label="Actions">
                                 <a href="<?= BASE_URL ?>/admin/scheduler/tasks/<?= $task['id'] ?? 0 ?>" class="btn btn-sm btn-info">
                                     <i class="fas fa-eye"></i>
                                 </a>
@@ -184,7 +184,8 @@ $tasks = $tasks ?? [];
 // DataTables initialization. jQuery loads AFTER view content
 // (layouts/admin.php), so defer to the load event, not document.ready.
 window.addEventListener('load', function() {
-    if (window.jQuery && window.$.fn && window.$.fn.DataTable && document.querySelector('#tasksTable')) {
+    // Desktop only: on mobile the table renders as stacked cards (.aps-mcards) instead of DataTables.
+    if (window.matchMedia('(min-width: 769px)').matches && window.jQuery && window.$.fn && window.$.fn.DataTable && document.querySelector('#tasksTable')) {
         window.$('#tasksTable').DataTable({
             order: [[3, 'desc']],
             pageLength: 25
