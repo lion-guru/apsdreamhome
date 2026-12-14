@@ -26,7 +26,7 @@
 - `employee_grievances`, `township_resident_grievances`, `grievance_comments` — internal complaint workflows.
 - Mobile API `MobileUserApiController` has grievance endpoints for **employees only**.
 - There is **no public Grievance Officer page**. An admin draft field now exists at `/admin/legal-approval`; it does **not** publish anything to the website.
-- The admin form is prefilled only with the owner-supplied values below. Unconfirmed fields are blank on purpose.
+- The admin form is prefilled with the owner-supplied values below plus the owner-delegated 2026-12-08 suggestions (designation/hours/SLAs; address from company settings on record). Nothing there is published to the website until the owner explicitly approves it.
 
 ## Who can change it
 See [`APPROVAL_WORKFLOW.md`](APPROVAL_WORKFLOW.md). Terms/Privacy can be edited at `/admin/legal-pages`; the dedicated Grievance Officer draft field is at `/admin/legal-approval`. This file remains the source of the owner-supplied draft values. All fields are now filled (owner-delegated suggestions for designation/hours/SLAs; address from company settings on record) — publication on the public website still requires the owner's explicit approval, and legal review of the wording is recommended before going live.

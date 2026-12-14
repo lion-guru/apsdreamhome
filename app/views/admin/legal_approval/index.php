@@ -188,7 +188,7 @@ $badge = static function (string $status) use ($esc): string {
                     <span class="badge bg-secondary">admin draft · not public</span>
                 </div>
                 <div class="card-body">
-                    <div class="alert alert-warning small">Only the owner-supplied values are prefilled. Designation, address, hours and SLA are <strong>blank on purpose</strong> — no agent invents them. Nothing saved here is shown on the website yet.</div>
+                    <div class="alert alert-warning small">Prefilled from the owner-supplied details plus the owner-delegated 2026-12-08 suggestions (designation, address, hours, SLAs). These are <strong>admin-draft, not legally reviewed and not published</strong> — verify them before any publication. Saved values in this form win over the defaults.</div>
                     <?php
                     $officerFields = [
                         'name' => 'Name',
@@ -206,7 +206,7 @@ $badge = static function (string $status) use ($esc): string {
                         <?php foreach ($officerFields as $key => $label): ?>
                             <div class="mb-2">
                                 <label class="form-label small mb-0" for="la_off_<?= $esc($key) ?>"><?= $esc($label) ?></label>
-                                <input type="text" class="form-control form-control-sm" id="la_off_<?= $esc($key) ?>" name="<?= $esc($key) ?>" maxlength="300" value="<?= $esc($officer[$key] ?? '') ?>" placeholder="Owner to confirm — leave blank until supplied">
+                                <input type="text" class="form-control form-control-sm" id="la_off_<?= $esc($key) ?>" name="<?= $esc($key) ?>" maxlength="300" value="<?= $esc($officer[$key] ?? '') ?>" placeholder="Verify before publishing">
                             </div>
                         <?php endforeach; ?>
                         <button type="submit" class="btn btn-outline-primary btn-sm mt-2"><i class="fas fa-save me-1"></i>Save officer details</button>

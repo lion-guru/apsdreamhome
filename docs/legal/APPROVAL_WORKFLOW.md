@@ -32,7 +32,7 @@ DRAFT workflow for owner + CSUIT/admin staff. No agent approves or publishes leg
 - Queue state and officer details live in `service_configs` (`group_name = legal_approval`) — no migration, no new tables.
 - A draft never touches `pages`. Only the explicit **Approve & publish** POST writes live content, snapshots the old page into `page_versions`, and marks the item published — atomically.
 - Publishing is refused when owner placeholders (`[OWNER TO CONFIRM]`, `[...]`, `[N]`, etc.) remain in the text.
-- Officer fields the owner never supplied stay blank by design; no designation/address/hours/SLA is invented.
+- Officer fields include owner-supplied details plus owner-delegated 2026-12-08 suggestions (designation/hours/SLAs; address from company settings on record). They are admin-draft and not legally reviewed — verify before any publication; saved form values win over defaults.
 
 ## Rule
 An AI agent may **draft** and **verify**, never **approve** or **publish**. Money, legal text and live policy pages are owner-gated.

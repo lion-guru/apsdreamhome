@@ -291,8 +291,8 @@ class LegalApprovalService
             $this->db->beginTransaction();
 
             $nextVersion = (int)$this->db->fetchColumn(
-                'SELECT COALESCE(MAX(version_number), 0) + 1 FROM page_versions WHERE page_id = ?',
-                [$pageId]
+                'SELECT COALESCE(MAX(version_number), 0) + 1 FROM page_versions WHERE page_id = ? AND tenant_id = ?',
+                [$pageId, $this->tenantId()]
             );
             $this->db->execute(
                 'INSERT INTO page_versions
@@ -339,7 +339,7 @@ class LegalApprovalService
             $this->db->commit();
             return [
                 'success' => true,
-                'message' => 'Approved and published to /' . (string)($page['slug'] ?? '') . ' (previous content saved as version ' . $nextVersion . ').',
+                'message' => 'Approved and published CMS page "' . (string)($item['title'] ?? '') . '" (page #' . $pageId . '). Previous content saved as version ' . $nextVersion . '. Verify the public route separately — this page may not have a generic /slug URL.',
             ];
         } catch (\Throwable $e) {
             if ($this->db->inTransaction()) {

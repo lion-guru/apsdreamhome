@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Core\Database\Database;
+use App\Http\Middleware\RBACManager;
 use App\Services\Legal\LegalApprovalService;
 
 /**
@@ -10,6 +11,8 @@ use App\Services\Legal\LegalApprovalService;
  * published workflow and for editing Grievance Officer contact details.
  *
  * GET is read-only. Every write is a CSRF-validated POST behind requireAdmin().
+ * Publishing and officer edits are additionally restricted to super_admin/admin —
+ * requireAdmin() alone also admits staff roles, which must never publish legal text.
  * No AI route can approve or publish anything here.
  */
 class LegalApprovalController extends AdminController
@@ -102,6 +105,7 @@ class LegalApprovalController extends AdminController
     public function publish(int $id): void
     {
         $this->requireAdmin();
+        $this->requireLegalAuthority();
         $this->validateCsrfOrFail();
 
         $result = $this->service->publish($id, $this->adminId());
@@ -112,6 +116,7 @@ class LegalApprovalController extends AdminController
     public function saveOfficer(): void
     {
         $this->requireAdmin();
+        $this->requireLegalAuthority();
         $this->validateCsrfOrFail();
 
         if ($this->service->saveOfficer($_POST, $this->adminId())) {
@@ -125,5 +130,23 @@ class LegalApprovalController extends AdminController
     private function adminId(): int
     {
         return (int)($_SESSION['admin_id'] ?? 0);
+    }
+
+    /**
+     * requireAdmin() admits every ADMIN_ROLES seat (manager, telecaller,
+     * employee, content_writer, ...). Publishing legal text and editing the
+     * Grievance Officer record are owner-grade actions: super_admin/admin only.
+     */
+    private function requireLegalAuthority(): void
+    {
+        $role = RBACManager::getUserRole() ?? '';
+        if (!in_array($role, ['super_admin', 'admin'], true)) {
+            http_response_code(403);
+            echo (string)json_encode([
+                'success' => false,
+                'error' => 'Only super_admin/admin may publish legal content or edit officer details',
+            ]);
+            exit;
+        }
     }
 }
