@@ -109,7 +109,7 @@
    is completely unchanged. Opt in per-page by adding the
    class to the <table> and data-label attributes to its <td>s.
    ============================================ */
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
   .aps-mcards thead {
     display: none;
   }
@@ -158,7 +158,7 @@
 .aps-msearch {
   display: none;
 }
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
   .aps-msearch {
     display: block;
     margin-bottom: 12px;

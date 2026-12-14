@@ -1,3 +1,5 @@
+<!-- DataTables (desktop only init below; CSS is inert for mobile card-view) -->
+<link rel="stylesheet" media="(min-width: 769px)" href="<?= BASE_URL ?>/assets/plugins/datatables/dataTables.bootstrap5.min.css">
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-chart-line text-primary me-2"></i>Attendance Report</h1>
@@ -50,8 +52,22 @@
             </button>
         </div>
         <div class="card-body p-0">
+            <?php if (!empty($report ?? [])): ?>
+            <!-- Mobile-only card filter (DataTables search is desktop-gated on this page) -->
+            <div class="aps-msearch px-3 pt-3">
+                <label class="visually-hidden" for="attMobileSearch">Search attendance report</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="search" id="attMobileSearch" class="form-control aps-msearch-input" placeholder="Search employee..." autocomplete="off">
+                </div>
+                <div class="aps-msearch-count small text-muted mt-1" aria-live="polite"></div>
+                <div class="aps-msearch-empty alert alert-secondary mt-2 mb-0 py-2 d-none" role="status">
+                    No matching employees. <button type="button" class="btn btn-link p-0 align-baseline aps-msearch-clear">Clear search</button>
+                </div>
+            </div>
+            <?php endif; ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="reportTable">
+                <table class="table table-hover align-middle mb-0 aps-mcards" id="reportTable">
                     <thead class="table-light">
                         <tr>
                             <th scope="col" class="ps-4">Employee</th>
@@ -75,7 +91,7 @@
                                     $rateClass = $rate >= 90 ? 'success' : ($rate >= 75 ? 'warning' : 'danger');
                                 ?>
                                 <tr>
-                                    <td class="ps-4 fw-bold text-gray-800">
+                                    <td data-label="Employee" class="ps-4 fw-bold text-gray-800">
                                         <div class="d-flex align-items-center">
                                             <div class="avatar bg-light text-primary rounded-circle me-3 d-flex align-items-center justify-content-center border">
                                                 <?= strtoupper(substr(htmlspecialchars($r['name'] ?? 'E'), 0, 1)) ?>
@@ -83,13 +99,13 @@
                                             <?= htmlspecialchars($r['name'] ?? '') ?>
                                         </div>
                                     </td>
-                                    <td class="text-center"><span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 fs-6"><?= (int)($r['present'] ?? 0) ?></span></td>
-                                    <td class="text-center"><span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 fs-6"><?= (int)($r['absent'] ?? 0) ?></span></td>
-                                    <td class="text-center"><span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 fs-6"><?= (int)($r['half_day'] ?? 0) ?></span></td>
-                                    <td class="text-center"><span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3 fs-6"><?= (int)($r['leave_count'] ?? 0) ?></span></td>
-                                    <td class="text-center"><span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 fs-6"><?= (int)($r['holiday'] ?? 0) ?></span></td>
-                                    <td class="text-center fw-bold text-gray-700 fs-5"><?= (int)($r['total_days'] ?? 0) ?></td>
-                                    <td class="pe-4">
+                                    <td data-label="Present" class="text-center"><span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 fs-6"><?= (int)($r['present'] ?? 0) ?></span></td>
+                                    <td data-label="Absent" class="text-center"><span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 fs-6"><?= (int)($r['absent'] ?? 0) ?></span></td>
+                                    <td data-label="Half Day" class="text-center"><span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 fs-6"><?= (int)($r['half_day'] ?? 0) ?></span></td>
+                                    <td data-label="Leave" class="text-center"><span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3 fs-6"><?= (int)($r['leave_count'] ?? 0) ?></span></td>
+                                    <td data-label="Holiday" class="text-center"><span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 fs-6"><?= (int)($r['holiday'] ?? 0) ?></span></td>
+                                    <td data-label="Total Days" class="text-center fw-bold text-gray-700 fs-5"><?= (int)($r['total_days'] ?? 0) ?></td>
+                                    <td data-label="Attendance Rate" data-order="<?= (float)$rate ?>" class="pe-4">
                                         <div class="d-flex align-items-center justify-content-between mb-1">
                                             <span class="small font-weight-bold text-<?= $rateClass ?>"><?= $rate ?>%</span>
                                         </div>
@@ -126,11 +142,50 @@
 }
 </style>
 
+<!-- Mobile card filter + desktop DataTables lazy loader (plugin is not in the admin layout) -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    if($.fn.DataTable) {
-        $('#reportTable').DataTable({
-            responsive: true,
+// Mobile card filter: vanilla JS (no jQuery dependency), hides/shows tbody rows by text.
+(function () {
+    var input = document.getElementById('attMobileSearch');
+    var table = document.getElementById('reportTable');
+    if (!input || !table || !table.tBodies.length) return;
+    var wrap = input.closest('.aps-msearch');
+    var countEl = wrap.querySelector('.aps-msearch-count');
+    var emptyEl = wrap.querySelector('.aps-msearch-empty');
+    var clearBtn = wrap.querySelector('.aps-msearch-clear');
+    var rows = Array.prototype.filter.call(table.tBodies[0].rows, function (r) {
+        return !r.querySelector('td[colspan]');
+    });
+    function apply() {
+        var q = input.value.trim().toLowerCase();
+        var visible = 0;
+        rows.forEach(function (r) {
+            var show = !q || r.textContent.toLowerCase().indexOf(q) > -1;
+            r.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        countEl.textContent = q ? (visible + ' of ' + rows.length + ' shown') : '';
+        emptyEl.classList.toggle('d-none', !(q && visible === 0));
+    }
+    input.addEventListener('input', apply);
+    if (clearBtn) clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+    var mq = window.matchMedia('(min-width: 769px)');
+    var onMqChange = function (e) { if (e.matches) { input.value = ''; apply(); } };
+    if (mq.addEventListener) mq.addEventListener('change', onMqChange);
+})();
+
+var apsInitAttendanceDataTable = function () {
+    // Desktop only: on mobile the table renders as stacked cards (.aps-mcards)
+    // with the vanilla filter above, and no DataTables asset is loaded at all.
+    // Fail soft to the plain table if the files ever go missing.
+    if (!window.matchMedia('(min-width: 769px)').matches || !window.jQuery || !document.querySelector('#reportTable')) return;
+    // Only the designed empty-state colspan row present: DataTables cannot
+    // index colspan rows (throws), and the plain table shows it best anyway.
+    var attTbody = document.querySelector('#reportTable tbody');
+    if (attTbody && attTbody.rows.length && !Array.prototype.some.call(attTbody.rows, function (r) { return !r.querySelector('td[colspan]'); })) return;
+    var initTable = function () {
+        if (window.$.fn.DataTable.isDataTable('#reportTable')) return;
+        window.$('#reportTable').DataTable({
             pageLength: 50,
             order: [[0, 'asc']],
             bInfo: false,
@@ -139,6 +194,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 searchPlaceholder: "Search employee..."
             }
         });
-    }
-});
+    };
+    if (window.$.fn && window.$.fn.DataTable) { initTable(); return; }
+    if (document.getElementById('apsDataTablesJs')) return; // lazy load already in flight
+    var s = document.createElement('script');
+    s.id = 'apsDataTablesJs';
+    s.src = <?= json_encode(BASE_URL . '/assets/plugins/datatables/jquery.dataTables.min.js') ?>;
+    s.onload = function () {
+        if (document.getElementById('apsDataTablesBs5')) return;
+        var s2 = document.createElement('script');
+        s2.id = 'apsDataTablesBs5';
+        s2.src = <?= json_encode(BASE_URL . '/assets/plugins/datatables/dataTables.bootstrap5.min.js') ?>;
+        s2.onload = initTable;
+        s2.onerror = function () { s2.remove(); console.warn('DataTables bootstrap5 integration failed to load; plain table kept.'); };
+        document.head.appendChild(s2);
+    };
+    s.onerror = function () { s.remove(); console.warn('DataTables failed to load; plain table kept.'); };
+    document.head.appendChild(s);
+};
+// Run on window load normally; if this script executes after load already
+// fired (layout AJAX re-injection path), run immediately instead of never.
+if (document.readyState === 'complete') { apsInitAttendanceDataTable(); }
+else { window.addEventListener('load', apsInitAttendanceDataTable); }
 </script>

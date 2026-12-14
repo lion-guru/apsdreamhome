@@ -47,7 +47,7 @@
     <div class="card shadow mb-4 border-bottom-primary">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="leavesTable">
+                <table class="table table-hover align-middle mb-0 aps-mcards" id="leavesTable">
                     <thead class="table-light">
                         <tr>
                             <th scope="col" class="ps-4">Employee</th>
@@ -65,7 +65,7 @@
                         <?php else: ?>
                             <?php foreach ($leaves as $l): ?>
                                 <tr>
-                                    <td class="ps-4">
+                                    <td data-label="Employee" class="ps-4">
                                         <div class="d-flex align-items-center">
                                             <div class="avatar bg-info text-white rounded-circle me-3 d-flex align-items-center justify-content-center shadow-sm">
                                                 <?= strtoupper(substr(htmlspecialchars($l['employee_name'] ?? 'E'), 0, 1)) ?>
@@ -73,24 +73,24 @@
                                             <strong><?= htmlspecialchars($l['employee_name'] ?? '') ?></strong>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Leave Type">
                                         <span class="badge bg-light text-dark border px-2 py-1">
                                             <i class="fas fa-tag text-muted me-1"></i> <?= htmlspecialchars($l['leave_type_name'] ?? $l['leave_type'] ?? 'General') ?>
                                         </span>
                                     </td>
-                                    <td>
+                                    <td data-label="Duration">
                                         <div class="small fw-bold text-gray-800"><?= date('d M Y', strtotime($l['start_date'] ?? 'now')) ?></div>
                                         <div class="small text-muted">to <?= date('d M Y', strtotime($l['end_date'] ?? 'now')) ?></div>
                                     </td>
-                                    <td>
+                                    <td data-label="Total Days">
                                         <span class="badge bg-primary rounded-pill px-3 py-1 fs-6"><?= $l['total_days'] ?? '0' ?> Days</span>
                                     </td>
-                                    <td>
+                                    <td data-label="Reason">
                                         <div class="text-truncate d-inline-block text-muted small" title="<?= htmlspecialchars($l['reason'] ?? '') ?>">
                                             <?= htmlspecialchars($l['reason'] ?? '-') ?>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         <?php
                                             $status = $l['status'] ?? 'pending';
                                             $badgeClass = match($status) {
@@ -110,7 +110,7 @@
                                             <i class="fas fa-<?= $icon ?> me-1"></i> <?= ucfirst($status) ?>
                                         </span>
                                     </td>
-                                    <td class="text-end pe-4">
+                                    <td data-label="Actions" class="text-end pe-4">
                                         <?php if (($l['status'] ?? '') === 'pending'): ?>
                                             <div class="btn-group shadow-sm" role="group">
                                                 <form method="POST" action="<?= BASE_URL ?>/admin/hr/leaves/approve/<?= $l['id'] ?>" class="d-inline" onsubmit="return confirm('Are you sure you want to approve this leave request?');">
@@ -223,18 +223,10 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Initialize DataTable
-    if($.fn.DataTable) {
-        $('#leavesTable').DataTable({
-            responsive: true,
-            pageLength: 25,
-            order: [[0, 'desc']], // Wait, ID isn't in column 0, actually date might be better. Let's just disable default sorting.
-            bSort: false, // Server side is already sorting by newest
-            language: {
-                search: "_INPUT_",
-                searchPlaceholder: "Search applications..."
-            }
-        });
-    }
+    // No DataTables here on purpose: HRController::leaves() already paginates
+    // server-side (25/page, newest first, footer links below). A client-side
+    // DataTable would double-paginate and its search would silently filter
+    // only the current server page, which looks like a global search.
 });
+
 </script>

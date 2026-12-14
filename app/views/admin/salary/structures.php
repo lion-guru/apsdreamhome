@@ -1,3 +1,5 @@
+<!-- DataTables (desktop only init below; CSS is inert for mobile card-view) -->
+<link rel="stylesheet" media="(min-width: 769px)" href="<?= BASE_URL ?>/assets/plugins/datatables/dataTables.bootstrap5.min.css">
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-layer-group text-primary me-2"></i>Salary Structures</h1>
@@ -123,8 +125,22 @@
             <h6 class="m-0 font-weight-bold text-primary">Active Employee Structures</h6>
         </div>
         <div class="card-body">
+            <?php if (!empty($structures)): ?>
+            <!-- Mobile-only card filter (DataTables search is desktop-gated on this page) -->
+            <div class="aps-msearch">
+                <label class="visually-hidden" for="structMobileSearch">Search structures</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="search" id="structMobileSearch" class="form-control aps-msearch-input" placeholder="Search employee, ID, status..." autocomplete="off">
+                </div>
+                <div class="aps-msearch-count small text-muted mt-1" aria-live="polite"></div>
+                <div class="aps-msearch-empty alert alert-secondary mt-2 mb-0 py-2 d-none" role="status">
+                    No matching structures. <button type="button" class="btn btn-link p-0 align-baseline aps-msearch-clear">Clear search</button>
+                </div>
+            </div>
+            <?php endif; ?>
             <div class="table-responsive">
-                <table class="table table-bordered table-hover w-100" id="structuresTable">
+                <table class="table table-bordered table-hover w-100 aps-mcards" id="structuresTable">
                     <thead class="table-light">
                         <tr>
                             <th scope="col">ID</th>
@@ -145,8 +161,8 @@
                         <?php if (!empty($structures)): ?>
                             <?php foreach ($structures as $s): ?>
                             <tr>
-                                <td>#<?= $s['id'] ?></td>
-                                <td>
+                                <td data-label="ID" data-order="<?= (int)($s['id'] ?? 0) ?>">#<?= $s['id'] ?></td>
+                                <td data-label="Employee">
                                     <div class="d-flex align-items-center">
                                         <div class="avatar bg-primary text-white rounded-circle me-2 d-flex align-items-center justify-content-center">
                                             <?= strtoupper(substr(htmlspecialchars($s['employee_name'] ?? 'U'), 0, 1)) ?>
@@ -157,31 +173,38 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td>₹<?= number_format($s['basic_salary'] ?? 0, 2) ?></td>
-                                <td>₹<?= number_format($s['hra'] ?? 0, 2) ?></td>
-                                <td>₹<?= number_format($s['conveyance'] ?? 0, 2) ?></td>
-                                <?php 
-                                    $other_earnings = ($s['medical_allowance'] ?? 0) + ($s['special_allowance'] ?? 0) + ($s['other_allowances'] ?? 0); 
+                                <td data-label="Basic" data-order="<?= (float)($s['basic_salary'] ?? 0) ?>">₹<?= number_format($s['basic_salary'] ?? 0, 2) ?></td>
+                                <td data-label="HRA" data-order="<?= (float)($s['hra'] ?? 0) ?>">₹<?= number_format($s['hra'] ?? 0, 2) ?></td>
+                                <td data-label="Conv." data-order="<?= (float)($s['conveyance'] ?? 0) ?>">₹<?= number_format($s['conveyance'] ?? 0, 2) ?></td>
+                                <?php
+                                    $other_earnings = ($s['medical_allowance'] ?? 0) + ($s['special_allowance'] ?? 0) + ($s['other_allowances'] ?? 0);
                                 ?>
-                                <td>₹<?= number_format($other_earnings, 2) ?></td>
-                                <td class="text-success fw-bold">₹<?= number_format($s['gross_salary'] ?? 0, 2) ?></td>
-                                <td class="text-danger fw-bold">₹<?= number_format($s['total_deductions'] ?? 0, 2) ?></td>
-                                <td class="text-primary fw-bold">₹<?= number_format($s['net_salary'] ?? 0, 2) ?></td>
-                                <td><?= date('d M Y', strtotime($s['effective_date'] ?? 'now')) ?></td>
-                                <td>
+                                <td data-label="Med+Spl+Oth" data-order="<?= (float)$other_earnings ?>">₹<?= number_format($other_earnings, 2) ?></td>
+                                <td data-label="Gross" data-order="<?= (float)($s['gross_salary'] ?? 0) ?>" class="text-success fw-bold">₹<?= number_format($s['gross_salary'] ?? 0, 2) ?></td>
+                                <td data-label="Deductions" data-order="<?= (float)($s['total_deductions'] ?? 0) ?>" class="text-danger fw-bold">₹<?= number_format($s['total_deductions'] ?? 0, 2) ?></td>
+                                <td data-label="Net Salary" data-order="<?= (float)($s['net_salary'] ?? 0) ?>" class="text-primary fw-bold">₹<?= number_format($s['net_salary'] ?? 0, 2) ?></td>
+                                <td data-label="Effective" data-order="<?= date('Y-m-d', strtotime($s['effective_date'] ?? 'now')) ?>"><?= date('d M Y', strtotime($s['effective_date'] ?? 'now')) ?></td>
+                                <td data-label="Status">
                                     <?php if(($s['status'] ?? 'inactive') === 'active'): ?>
                                         <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">Active</span>
                                     <?php else: ?>
                                         <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3">Inactive</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Actions">
                                     <a href="<?= BASE_URL ?>/admin/salary/structures/edit/<?= $s['id'] ?>" class="btn btn-sm btn-outline-warning" title="Edit Structure">
                                         <i class="fas fa-edit"></i> Edit
                                     </a>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="12" class="text-center py-5 text-muted">
+                                    <i class="fas fa-layer-group fa-2x mb-2 d-block"></i>
+                                    <div>No salary structures found.</div>
+                                </td>
+                            </tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
@@ -331,13 +354,50 @@
     </div>
 </div>
 
-<!-- Select2 & DataTables Initialization -->
+<!-- Mobile card filter + desktop DataTables lazy loader (plugin is not in the admin layout) -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize DataTable
-    if($.fn.DataTable) {
-        $('#structuresTable').DataTable({
-            responsive: true,
+// Mobile card filter: vanilla JS (no jQuery dependency), hides/shows tbody rows by text.
+(function () {
+    var input = document.getElementById('structMobileSearch');
+    var table = document.getElementById('structuresTable');
+    if (!input || !table || !table.tBodies.length) return;
+    var wrap = input.closest('.aps-msearch');
+    var countEl = wrap.querySelector('.aps-msearch-count');
+    var emptyEl = wrap.querySelector('.aps-msearch-empty');
+    var clearBtn = wrap.querySelector('.aps-msearch-clear');
+    var rows = Array.prototype.filter.call(table.tBodies[0].rows, function (r) {
+        return !r.querySelector('td[colspan]');
+    });
+    function apply() {
+        var q = input.value.trim().toLowerCase();
+        var visible = 0;
+        rows.forEach(function (r) {
+            var show = !q || r.textContent.toLowerCase().indexOf(q) > -1;
+            r.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        countEl.textContent = q ? (visible + ' of ' + rows.length + ' shown') : '';
+        emptyEl.classList.toggle('d-none', !(q && visible === 0));
+    }
+    input.addEventListener('input', apply);
+    if (clearBtn) clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+    var mq = window.matchMedia('(min-width: 769px)');
+    var onMqChange = function (e) { if (e.matches) { input.value = ''; apply(); } };
+    if (mq.addEventListener) mq.addEventListener('change', onMqChange);
+})();
+
+var apsInitStructuresDataTable = function () {
+    // Desktop only: on mobile the table renders as stacked cards (.aps-mcards)
+    // with the vanilla filter above, and no DataTables asset is loaded at all.
+    // Fail soft to the plain table if the files ever go missing.
+    if (!window.matchMedia('(min-width: 769px)').matches || !window.jQuery || !document.querySelector('#structuresTable')) return;
+    // Only the designed empty-state colspan row present: DataTables cannot
+    // index colspan rows (throws), and the plain table shows it best anyway.
+    var structTbody = document.querySelector('#structuresTable tbody');
+    if (structTbody && structTbody.rows.length && !Array.prototype.some.call(structTbody.rows, function (r) { return !r.querySelector('td[colspan]'); })) return;
+    var initTable = function () {
+        if (window.$.fn.DataTable.isDataTable('#structuresTable')) return;
+        window.$('#structuresTable').DataTable({
             pageLength: 25,
             order: [[0, 'desc']],
             language: {
@@ -345,8 +405,33 @@ document.addEventListener('DOMContentLoaded', function() {
                 searchPlaceholder: "Search structures..."
             }
         });
-    }
+    };
+    if (window.$.fn && window.$.fn.DataTable) { initTable(); return; }
+    if (document.getElementById('apsDataTablesJs')) return; // lazy load already in flight
+    var s = document.createElement('script');
+    s.id = 'apsDataTablesJs';
+    s.src = <?= json_encode(BASE_URL . '/assets/plugins/datatables/jquery.dataTables.min.js') ?>;
+    s.onload = function () {
+        if (document.getElementById('apsDataTablesBs5')) return;
+        var s2 = document.createElement('script');
+        s2.id = 'apsDataTablesBs5';
+        s2.src = <?= json_encode(BASE_URL . '/assets/plugins/datatables/dataTables.bootstrap5.min.js') ?>;
+        s2.onload = initTable;
+        s2.onerror = function () { s2.remove(); console.warn('DataTables bootstrap5 integration failed to load; plain table kept.'); };
+        document.head.appendChild(s2);
+    };
+    s.onerror = function () { s.remove(); console.warn('DataTables failed to load; plain table kept.'); };
+    document.head.appendChild(s);
+};
+// Run on window load normally; if this script executes after load already
+// fired (layout AJAX re-injection path), run immediately instead of never.
+if (document.readyState === 'complete') { apsInitStructuresDataTable(); }
+else { window.addEventListener('load', apsInitStructuresDataTable); }
+</script>
 
+<!-- Select2 & Calculator Initialization -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
     // Initialize Select2 in Modal
     if($.fn.select2) {
         $('.select2-modal').select2({

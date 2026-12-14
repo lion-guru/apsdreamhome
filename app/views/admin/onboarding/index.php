@@ -234,6 +234,10 @@ var apsInitOnboardingDataTable = function () {
     // (jQuery is guaranteed present by window-load time) and fail soft to the
     // plain table if the files ever go missing.
     if (!window.matchMedia('(min-width: 769px)').matches || !window.jQuery || !document.querySelector('#onboardingTable')) return;
+    // Only the designed empty-state colspan row present: DataTables cannot
+    // index colspan rows (throws), and the plain table shows it best anyway.
+    var onbTbody = document.querySelector('#onboardingTable tbody');
+    if (onbTbody && onbTbody.rows.length && !Array.prototype.some.call(onbTbody.rows, function (r) { return !r.querySelector('td[colspan]'); })) return;
     var initTable = function () {
         if (window.$.fn.DataTable.isDataTable('#onboardingTable')) return;
         window.$('#onboardingTable').DataTable({
