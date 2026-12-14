@@ -69,7 +69,7 @@ $badge = static function (string $status) use ($esc): string {
                 <p class="text-muted mb-0">No drafts yet. Use the form below to start one — the live CMS pages are untouched until a human approves.</p>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
+                <table class="table table-sm table-hover align-middle mb-0 aps-mcards">
                     <thead><tr><th>#</th><th>Title / target</th><th>Status</th><th>Submitted</th><th>Approved</th><th class="text-end">Actions</th></tr></thead>
                     <tbody>
                     <?php foreach ($items as $item): ?>
@@ -81,7 +81,7 @@ $badge = static function (string $status) use ($esc): string {
                         ?>
                         <tr>
                             <td class="text-muted">#<?= $id ?></td>
-                            <td>
+                            <td data-label="Title / target">
                                 <div class="fw-semibold"><?= $esc($item['title'] ?? '') ?></div>
                                 <div class="small text-muted">/<?= $esc($item['slug'] ?? '') ?> · page #<?= (int)($item['page_id'] ?? 0) ?></div>
                                 <?php if (!empty($item['note'])): ?><div class="small text-muted fst-italic"><?= $esc($item['note']) ?></div><?php endif; ?>
@@ -93,18 +93,18 @@ $badge = static function (string $status) use ($esc): string {
                                 <?php endif; ?>
                                 <details class="mt-1"><summary class="small text-primary">View draft text</summary><pre class="bg-light p-2 mt-1 small" style="white-space:pre-wrap;max-height:220px;overflow:auto"><?= $esc($item['content'] ?? '') ?></pre></details>
                             </td>
-                            <td><?= $badge($status) ?></td>
-                            <td class="small text-muted">
+                            <td data-label="Status"><?= $badge($status) ?></td>
+                            <td class="small text-muted" data-label="Submitted">
                                 <?php if (!empty($item['submitted_at'])): ?>
                                     <?= $esc($item['submitted_at']) ?><br>admin #<?= (int)($item['submitted_by'] ?? 0) ?>
                                 <?php else: ?>—<?php endif; ?>
                             </td>
-                            <td class="small text-muted">
+                            <td class="small text-muted" data-label="Approved">
                                 <?php if (!empty($item['approved_at'])): ?>
                                     <?= $esc($item['approved_at']) ?><br>admin #<?= (int)($item['approved_by'] ?? 0) ?>
                                 <?php else: ?>—<?php endif; ?>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end" data-label="Actions">
                                 <div class="d-flex justify-content-end gap-1 flex-wrap">
                                     <?php if ($status === 'draft'): ?>
                                         <form method="POST" action="<?= $base ?>/admin/legal-approval/<?= $id ?>/submit" class="m-0">
