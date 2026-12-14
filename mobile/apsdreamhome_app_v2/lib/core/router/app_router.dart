@@ -169,6 +169,8 @@ import '../../presentation/pages/associate/genealogy_page.dart';
 import '../../presentation/pages/associate/associate_emi_tracker_page.dart';
 import '../../presentation/pages/associate/associate_offers_page.dart';
 import '../../presentation/pages/associate/marketing_hub_page.dart';
+import '../../presentation/pages/associate/associate_customer_documents_page.dart';
+import '../../presentation/pages/associate/associate_complaints_page.dart';
 
 // Agent
 import '../../presentation/pages/agent/agent_dashboard_page.dart';
@@ -1711,6 +1713,14 @@ isDisclaimer ||
       GoRoute(
         path: '/associate/marketing-hub',
         builder: (context, state) => const MarketingHubPage(),
+      ),
+      GoRoute(
+        path: '/associate/customer-documents',
+        builder: (context, state) => const AssociateCustomerDocumentsPage(),
+      ),
+      GoRoute(
+        path: '/associate/complaints',
+        builder: (context, state) => const AssociateComplaintsPage(),
       ),
 
       // Legacy MLM routes (redirect to associate routes)

@@ -707,31 +707,58 @@ class MobileFeatureEndpointsController extends BaseController
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$user) {
-            $user = [
-                'id' => $userId,
-                'name' => 'APS Dream Home Associate',
-                'email' => 'associate@apsdreamhome.com',
-                'phone' => '+91 92771 21112',
-                'role' => 'associate',
-                'referral_code' => 'APS' . str_pad((string)$userId, 5, '0', STR_PAD_LEFT),
-                'created_at' => '2025-01-01'
-            ];
+            $this->jsonResponse(['success' => false, 'error' => 'User record not found'], 404);
+            return;
         }
 
-        $refCode = $user['referral_code'] ?: ('APS' . str_pad((string)$user['id'], 5, '0', STR_PAD_LEFT));
-        $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' . urlencode("https://apsdreamhome.com/ref/{$refCode}");
+        // Real referral code only (users, else mlm_profiles). Previously a
+        // code-less associate was issued an INVENTED 'APS'+id code with a
+        // QR pointing at a dead /ref/ link, presented as their official
+        // credential. Code-less associates now honestly get code_issued
+        // false and the app offers one-tap activation instead.
+        $refCode = !empty($user['referral_code']) ? (string)$user['referral_code'] : null;
+        $rankName = null;
+        $profile = null;
+        try {
+            $pStmt = $this->pdo->prepare("SELECT referral_code, level FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+            $pStmt->execute([$userId]);
+            $found = $pStmt->fetch(PDO::FETCH_ASSOC);
+            $profile = $found ?: null;
+        } catch (\Throwable $e) {
+            error_log('[IdCard] profile lookup failed: ' . $e->getMessage());
+        }
+        if (empty($refCode) && $profile && !empty($profile['referral_code'])) {
+            $refCode = (string)$profile['referral_code'];
+        }
+        if ($profile && !empty($profile['level'])) {
+            try {
+                $rStmt = $this->pdo->prepare("SELECT rank_name FROM mlm_ranks WHERE id = ? LIMIT 1");
+                $rStmt->execute([(int)$profile['level']]);
+                $rn = $rStmt->fetchColumn();
+                if (is_string($rn) && $rn !== '') {
+                    $rankName = $rn;
+                }
+            } catch (\Throwable $e) {
+                error_log('[IdCard] rank lookup failed: ' . $e->getMessage());
+            }
+        }
+        $issued = !empty($refCode);
+        $qrUrl = $issued
+            ? 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' . urlencode("https://apsdreamhome.com/ref/{$refCode}")
+            : null;
 
         $this->jsonResponse([
             'success' => true,
             'data' => [
                 'associate_name' => $user['name'],
-                'associate_code' => $refCode,
-                'designation' => 'Authorized Channel Partner / Associate',
-                'rank' => 'Associate',
+                'associate_code' => $issued ? $refCode : null,
+                'code_issued' => $issued,
+                'designation' => $issued ? 'Authorized Channel Partner / Associate' : null,
+                'rank' => $rankName,
                 'phone' => $user['phone'],
                 'email' => $user['email'],
-                'joined_date' => date('d M Y', strtotime($user['created_at'] ?? '2025-01-01')),
-                'valid_till' => date('d M Y', strtotime('+1 year', strtotime($user['created_at'] ?? 'now'))),
+                'joined_date' => !empty($user['created_at']) ? date('d M Y', strtotime((string)$user['created_at'])) : null,
+                'valid_till' => null, // no validity record source - never invented
                 'qr_code_url' => $qrUrl,
                 'company_info' => [
                     'name' => 'APS Dream Home Developers Pvt. Ltd.',
@@ -750,7 +777,9 @@ class MobileFeatureEndpointsController extends BaseController
     public function getAssociatePosters(): void
     {
         $userId = $this->requireUserId();
-        $user = $this->pdo->query("SELECT name, phone, referral_code FROM users WHERE id = {$userId} LIMIT 1")->fetch(PDO::FETCH_ASSOC) ?: [
+        $uStmt = $this->pdo->prepare("SELECT name, phone, referral_code FROM users WHERE id = ? LIMIT 1");
+        $uStmt->execute([$userId]);
+        $user = $uStmt->fetch(PDO::FETCH_ASSOC) ?: [
             'name' => 'APS Dream Home', 'phone' => '+91 92771 21112', 'referral_code' => ''
         ];
 
@@ -767,7 +796,7 @@ class MobileFeatureEndpointsController extends BaseController
         foreach ($posterColonies as $col) {
             $price = (float)($col['starting_price'] ?? 0);
             $priceTxt = $price > 0
-                ? 'Plots from \u20b9' . number_format($price) . '/sq.ft.'
+                ? 'Plots from ₹' . number_format($price) . '/sq.ft.'
                 : 'Plots available';
             $imgPath = (string)($col['image_path'] ?? '');
             $img = $imgPath !== ''
@@ -777,8 +806,8 @@ class MobileFeatureEndpointsController extends BaseController
                 'id' => (int)$col['id'],
                 'title' => $col['name'],
                 'category' => 'Colony',
-                'badge' => $price > 0 ? 'From \u20b9' . number_format($price) . '/sq.ft.' : 'Now Selling',
-                'headline' => $priceTxt . (!empty($col['district_name']) ? ' \u2014 ' . $col['district_name'] : ''),
+                'badge' => $price > 0 ? 'From ₹' . number_format($price) . '/sq.ft.' : 'Now Selling',
+                'headline' => $priceTxt . (!empty($col['district_name']) ? ' — ' . $col['district_name'] : ''),
                 'image_url' => $img,
                 'caption' => "\u{1F3E1} *{$col['name']}* by APS Dream Home\n\n\u2728 {$priceTxt}\n\u2728 RERA status colony-wise \u2014 verify at up-rera.in\n\n\u{1F4DE} Call/WhatsApp: {$user['name']} ({$user['phone']})\n\u{1F310} Referral Code: {$user['referral_code']}",
             ];
@@ -789,7 +818,7 @@ class MobileFeatureEndpointsController extends BaseController
             'title' => 'Book a Free Site Visit',
             'category' => 'Site Visit',
             'badge' => 'In the App',
-            'headline' => 'See the colony in person \u2014 book from the app',
+            'headline' => 'See the colony in person — book from the app',
             'image_url' => '',
             'caption' => "\u{1F697} *Plan your visit to any APS Dream Home colony.*\n\nBook a free site visit from the app or call:\n\u{1F464} {$user['name']}\n\u{1F4F1} {$user['phone']}",
         ];
@@ -933,7 +962,9 @@ class MobileFeatureEndpointsController extends BaseController
         $leaderboard = [];
         try {
             $lStmt = $this->pdo->query(
-                "SELECT u.name AS name, COUNT(*) AS plots_booked
+                "SELECT u.name AS name, COUNT(*) AS plots_booked,
+                        (SELECT COALESCE(SUM(amount), 0) FROM mlm_commission_ledger
+                         WHERE beneficiary_user_id = pb.associate_id AND status IN ('approved', 'paid')) AS total_commission
                  FROM plot_bookings pb
                  JOIN users u ON u.id = pb.associate_id
                  WHERE pb.associate_id IS NOT NULL AND pb.deleted_at IS NULL
@@ -944,13 +975,13 @@ class MobileFeatureEndpointsController extends BaseController
             $rows = $lStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
             $rank = 1;
             foreach ($rows as $r) {
-                $plots = (int)$r['plots_booked'];
                 $leaderboard[] = [
                     'rank' => $rank++,
                     'name' => (string)$r['name'],
-                    'city' => '',
-                    'plots_booked' => $plots,
-                    'points' => $plots * 2000,
+                    'plots_booked' => (int)$r['plots_booked'],
+                    // Real earned commission (approved+paid). Previously an
+                    // invented plots*2000 "points" figure was shown.
+                    'total_commission' => round((float)($r['total_commission'] ?? 0), 2),
                 ];
             }
         } catch (\Throwable $e) {
@@ -1358,15 +1389,52 @@ class MobileFeatureEndpointsController extends BaseController
     public function applyAssociateAdvance(): void
     {
         $userId = $this->requireUserId();
+
+        // Partner-only benefit: a customer (or any non-partner role) must
+        // never be able to raise a commission advance.
+        $role = $this->userRole($userId);
+        if (!in_array($role, ['associate', 'agent', 'admin', 'super_admin'], true)) {
+            $this->jsonResponse(['success' => false, 'message' => 'Advances are for registered associates only.'], 403);
+            return;
+        }
+
         $input = file_get_contents('php://input');
         $data = json_decode($input, true) ?: $_POST;
 
         $amount = (float)($data['requested_amount'] ?? 0);
         $tenure = (int)($data['tenure_months'] ?? 3);
-        $purpose = trim($data['purpose'] ?? 'Festival / Medical Emergency');
+        $purpose = trim((string)($data['purpose'] ?? ''));
+        if ($purpose === '') {
+            $purpose = 'Festival / Medical Emergency';
+        }
+        $purpose = mb_substr($purpose, 0, 200);
 
         if ($amount < 5000 || $amount > 100000) {
             $this->jsonResponse(['success' => false, 'message' => 'Requested advance amount must be between ₹5,000 and ₹1,00,000'], 422);
+            return;
+        }
+        if ($tenure < 1 || $tenure > 12) {
+            $this->jsonResponse(['success' => false, 'message' => 'Tenure must be between 1 and 12 months.'], 422);
+            return;
+        }
+
+        // Eligibility cap (same policy as getAssociateAdvances): 50% of the
+        // pending commission pipeline, max ₹1,00,000. Fail-closed: if the
+        // pipeline cannot be computed, nothing is inserted.
+        try {
+            $pStmt = $this->pdo->prepare(
+                "SELECT COALESCE(SUM(amount), 0) FROM mlm_commission_ledger WHERE beneficiary_user_id = ? AND status = 'pending'"
+            );
+            $pStmt->execute([$userId]);
+            $pendingPipeline = (float)$pStmt->fetchColumn();
+            $cap = min(100000.00, $pendingPipeline * 0.5);
+        } catch (\Throwable $e) {
+            error_log('[Advances] apply eligibility failed: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'message' => 'Eligibility check failed. Please retry later.'], 500);
+            return;
+        }
+        if ($amount > $cap) {
+            $this->jsonResponse(['success' => false, 'message' => 'Your eligibility limit is ₹' . number_format($cap, 0) . ' (50% of pending pipeline). You cannot apply for more than that.'], 422);
             return;
         }
 
@@ -1416,6 +1484,264 @@ class MobileFeatureEndpointsController extends BaseController
             'success' => true,
             'documents' => $docs
         ]);
+    }
+
+    // =========================================================================
+    // 15b. ASSOCIATE PARITY: CUSTOMER DOCUMENTS, LEGAL CONSENT, ASSIGNED TICKETS
+    // (mirrors of the web associate portal desks: /associate/customer-documents,
+    // /associate/legal-consent/*, /associate/complaints — token identity)
+    // =========================================================================
+
+    private function userRole(int $userId): string
+    {
+        try {
+            $s = $this->pdo->prepare("SELECT role FROM users WHERE id = ? LIMIT 1");
+            $s->execute([$userId]);
+            return (string)($s->fetchColumn() ?: '');
+        } catch (\Throwable $e) {
+            error_log('[MobileFeatureEndpoints] role lookup failed: ' . $e->getMessage());
+            return '';
+        }
+    }
+
+    private function associateTenantId(int $userId): int
+    {
+        try {
+            $s = $this->pdo->prepare("SELECT tenant_id FROM users WHERE id = ? LIMIT 1");
+            $s->execute([$userId]);
+            $t = (int)$s->fetchColumn();
+            return $t > 0 ? $t : 1;
+        } catch (\Throwable $e) {
+            return 1;
+        }
+    }
+
+    /** @return int[] customer user ids who booked through this associate */
+    private function associateCustomerIds(int $userId, int $tid): array
+    {
+        $ids = [$userId];
+        try {
+            $s = $this->pdo->prepare("SELECT id FROM associates WHERE user_id = ? LIMIT 1");
+            $s->execute([$userId]);
+            $aid = $s->fetchColumn();
+            if ($aid) {
+                $ids[] = (int)$aid;
+            }
+        } catch (\Throwable $e) {
+            error_log('[AssociateCustomerDocs] legacy id resolve failed: ' . $e->getMessage());
+        }
+        $ids = array_values(array_unique($ids));
+        $ph = implode(',', array_fill(0, count($ids), '?'));
+        $params = $ids;
+        $tidSql = '';
+        if ($tid > 1) {
+            $tidSql = ' AND pb.tenant_id = ?';
+            $params[] = $tid;
+        }
+        try {
+            $stmt = $this->pdo->prepare(
+                "SELECT DISTINCT pb.customer_id FROM plot_bookings pb
+                 WHERE pb.associate_id IN ({$ph}) AND pb.customer_id IS NOT NULL AND pb.deleted_at IS NULL{$tidSql}"
+            );
+            $stmt->execute($params);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            return array_map('intval', array_column($rows, 'customer_id'));
+        } catch (\Throwable $e) {
+            error_log('[AssociateCustomerDocs] customers failed: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    public function getAssociateCustomerDocuments(): void
+    {
+        $userId = $this->requireUserId();
+        if ($this->userRole($userId) !== 'associate') {
+            $this->jsonResponse(['success' => false, 'error' => 'Associate access required'], 403);
+            return;
+        }
+        $tid = $this->associateTenantId($userId);
+        $customerIds = $this->associateCustomerIds($userId, $tid);
+        $rows = [];
+        if (!empty($customerIds)) {
+            $ph = implode(',', array_fill(0, count($customerIds), '?'));
+            $params = $customerIds;
+            $tidSql = '';
+            if ($tid > 1) {
+                $tidSql = ' AND ud.tenant_id = ?';
+                $params[] = $tid;
+            }
+            try {
+                $stmt = $this->pdo->prepare(
+                    "SELECT ud.id, ud.document_type, ud.document_name, ud.tags, ud.verification_status, ud.created_at,
+                            cu.name AS customer_name, cu.phone AS customer_phone
+                     FROM user_documents ud
+                     JOIN users cu ON cu.id = ud.user_id
+                     WHERE ud.user_id IN ({$ph}){$tidSql}
+                     ORDER BY ud.created_at DESC LIMIT 100"
+                );
+                $stmt->execute($params);
+                $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            } catch (\Throwable $e) {
+                error_log('[AssociateCustomerDocs] list failed: ' . $e->getMessage());
+            }
+        }
+        $this->jsonResponse(['success' => true, 'data' => ['documents' => $rows]]);
+    }
+
+    public function downloadAssociateCustomerDocument($id): void
+    {
+        $userId = $this->requireUserId();
+        if ($this->userRole($userId) !== 'associate') {
+            $this->jsonResponse(['success' => false, 'error' => 'Associate access required'], 403);
+            return;
+        }
+        $tid = $this->associateTenantId($userId);
+        $customerIds = $this->associateCustomerIds($userId, $tid);
+        if (empty($customerIds)) {
+            $this->jsonResponse(['success' => false, 'error' => 'Document not found'], 404);
+            return;
+        }
+        $ph = implode(',', array_fill(0, count($customerIds), '?'));
+        $params = array_merge([(int)$id], $customerIds);
+        $tidSql = '';
+        if ($tid > 1) {
+            $tidSql = ' AND ud.tenant_id = ?';
+            $params[] = $tid;
+        }
+        $stmt = $this->pdo->prepare(
+            "SELECT ud.document_path, ud.document_name FROM user_documents ud WHERE ud.id = ? AND ud.user_id IN ({$ph}){$tidSql} LIMIT 1"
+        );
+        $stmt->execute($params);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row || empty($row['document_path'])) {
+            $this->jsonResponse(['success' => false, 'error' => 'Document not found'], 404);
+            return;
+        }
+        // Same containment rule as the web associate download.
+        $storageBase = realpath(dirname(__DIR__, 4) . '/storage/app');
+        $absolutePath = $storageBase !== false ? realpath($storageBase . '/' . ltrim((string)$row['document_path'], '/')) : false;
+        if ($absolutePath === false || $storageBase === false || !str_starts_with($absolutePath, rtrim($storageBase, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) || !is_file($absolutePath)) {
+            $this->jsonResponse(['success' => false, 'error' => 'Document not found'], 404);
+            return;
+        }
+        $downloadName = basename((string)($row['document_name'] ?? 'document'));
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . str_replace('"', '', $downloadName) . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . filesize($absolutePath));
+        readfile($absolutePath);
+        exit;
+    }
+
+    public function getAssociateLegalConsent(): void
+    {
+        $userId = $this->requireUserId();
+        if ($this->userRole($userId) !== 'associate') {
+            $this->jsonResponse(['success' => false, 'error' => 'Associate access required'], 403);
+            return;
+        }
+        $tid = $this->associateTenantId($userId);
+        $accepted = null;
+        try {
+            $stmt = $this->pdo->prepare("SELECT legal_consent_accepted FROM associate_profiles WHERE user_id = ? AND tenant_id = ? LIMIT 1");
+            $stmt->execute([$userId, $tid]);
+            $v = $stmt->fetchColumn();
+            $accepted = $v === false ? null : $v;
+        } catch (\Throwable $e) {
+            error_log('[LegalConsent] status failed: ' . $e->getMessage());
+        }
+        $this->jsonResponse([
+            'success' => true,
+            'data' => [
+                'accepted' => !empty($accepted),
+                'accepted_at' => $accepted ?: null,
+            ],
+        ]);
+    }
+
+    public function acceptAssociateLegalConsent(): void
+    {
+        $userId = $this->requireUserId();
+        if ($this->userRole($userId) !== 'associate') {
+            $this->jsonResponse(['success' => false, 'message' => 'Associate access required'], 403);
+            return;
+        }
+        $input = file_get_contents('php://input');
+        $data = json_decode($input, true) ?: $_POST;
+        $confirmed = $data['consent_confirmed'] ?? '';
+        if ($confirmed !== '1' && $confirmed !== 1 && $confirmed !== true) {
+            $this->jsonResponse(['success' => false, 'message' => 'You must explicitly confirm acceptance.'], 400);
+            return;
+        }
+        $tid = $this->associateTenantId($userId);
+        $now = date('Y-m-d H:i:s');
+        try {
+            $stmt = $this->pdo->prepare("SELECT legal_consent_accepted FROM associate_profiles WHERE user_id = ? AND tenant_id = ? LIMIT 1");
+            $stmt->execute([$userId, $tid]);
+            $existing = $stmt->fetchColumn();
+            if ($existing) {
+                $this->jsonResponse(['success' => true, 'message' => 'Code of Conduct already accepted.', 'accepted_at' => $existing]);
+                return;
+            }
+            if ($existing === false) {
+                // No profile row yet (the web modal's UPDATE silently
+                // no-ops for such associates) - create the minimal row.
+                $ins = $this->pdo->prepare(
+                    "INSERT INTO associate_profiles (user_id, tenant_id, legal_consent_accepted, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW())"
+                );
+                $ins->execute([$userId, $tid, $now]);
+            } else {
+                $upd = $this->pdo->prepare("UPDATE associate_profiles SET legal_consent_accepted = ? WHERE user_id = ? AND tenant_id = ?");
+                $upd->execute([$now, $userId, $tid]);
+            }
+        } catch (\Throwable $e) {
+            error_log('[LegalConsent] accept failed: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'message' => 'Failed to record acceptance. Please try again.'], 500);
+            return;
+        }
+        try {
+            $audit = $this->pdo->prepare("INSERT INTO user_activity_logs_unified (user_id, action, context, ip_address, user_agent, created_at) VALUES (?, ?, ?, ?, ?, NOW())");
+            $audit->execute([
+                $userId,
+                'legal_consent_accepted',
+                json_encode(['type' => 'associate_code_of_conduct', 'version' => '1.0', 'channel' => 'mobile']),
+                $_SERVER['REMOTE_ADDR'] ?? '',
+                $_SERVER['HTTP_USER_AGENT'] ?? '',
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[LegalConsent] audit log failed: ' . $e->getMessage());
+        }
+        $this->jsonResponse(['success' => true, 'message' => 'Code of Conduct accepted successfully. Welcome to the Associate Portal.', 'accepted_at' => $now]);
+    }
+
+    public function getAssociateComplaints(): void
+    {
+        $userId = $this->requireUserId();
+        if ($this->userRole($userId) !== 'associate') {
+            $this->jsonResponse(['success' => false, 'error' => 'Associate access required'], 403);
+            return;
+        }
+        $tid = $this->associateTenantId($userId);
+        $tidSql = $tid > 1 ? ' AND t.tenant_id = ?' : '';
+        $params = $tid > 1 ? [$userId, $tid] : [$userId];
+        $rows = [];
+        try {
+            $stmt = $this->pdo->prepare(
+                "SELECT t.id, t.ticket_number, t.subject, t.category, t.priority, t.status,
+                        t.message, t.sla_deadline, t.sla_breached, t.created_at, t.booking_id,
+                        cu.name AS customer_name, cu.phone AS customer_phone
+                 FROM support_tickets t
+                 LEFT JOIN users cu ON cu.id = t.user_id
+                 WHERE t.assigned_to = ?{$tidSql}
+                 ORDER BY (t.sla_deadline IS NULL), t.sla_deadline ASC, t.created_at DESC
+                 LIMIT 100"
+            );
+            $stmt->execute($params);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('[AssociateComplaints] list failed: ' . $e->getMessage());
+        }
+        $this->jsonResponse(['success' => true, 'data' => ['tickets' => $rows]]);
     }
 
     // =========================================================================

@@ -180,7 +180,7 @@ class AssociateBonanzaPage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(lb['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
-                          Text('City: ${lb['city']?.toString() ?? '—'}', style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                          if ((lb['city']?.toString() ?? '').isNotEmpty) Text('City: ${lb['city']}', style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
                         ],
                       ),
                     ),
@@ -188,7 +188,8 @@ class AssociateBonanzaPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text('${lb['plots_booked'] ?? 0} Plots', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF0B194C))),
-                        Text('${lb['points'] ?? 0} pts', style: const TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600)),
+                        if (lb['total_commission'] != null)
+                          Text('₹${(num.tryParse('${lb['total_commission']}') ?? 0).toStringAsFixed(0)} earned', style: const TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600)),
                       ],
                     )
                   ],

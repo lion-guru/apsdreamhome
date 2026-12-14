@@ -606,6 +606,14 @@ $router->post('/api/v2/mobile/associate/advances/apply', 'Api\MobileFeatureEndpo
 // Associate Official Document Vault
 $router->get('/api/v2/mobile/associate/documents', 'Api\MobileFeatureEndpointsController@getAssociateDocuments');
 
+// Associate web-parity: my customers' locker documents (read-only), legal
+// consent status/accept, complaints assigned to me (read-only v1)
+$router->get('/api/v2/mobile/associate/customer-documents', 'Api\MobileFeatureEndpointsController@getAssociateCustomerDocuments');
+$router->get('/api/v2/mobile/associate/customer-documents/{id}/download', 'Api\MobileFeatureEndpointsController@downloadAssociateCustomerDocument');
+$router->get('/api/v2/mobile/associate/legal-consent/status', 'Api\MobileFeatureEndpointsController@getAssociateLegalConsent');
+$router->post('/api/v2/mobile/associate/legal-consent/accept', 'Api\MobileFeatureEndpointsController@acceptAssociateLegalConsent');
+$router->get('/api/v2/mobile/associate/complaints', 'Api\MobileFeatureEndpointsController@getAssociateComplaints');
+
 // Multi-Channel Notification Preferences
 $router->get('/api/v2/mobile/notification-preferences', 'Api\MobileFeatureEndpointsController@getNotificationPreferences');
 $router->post('/api/v2/mobile/notification-preferences/save', 'Api\MobileFeatureEndpointsController@saveNotificationPreferences');

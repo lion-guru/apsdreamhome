@@ -404,6 +404,23 @@ class ApiService {
     return {'success': true, 'bytes': response.data, 'filename': 'document_$id'};
   }
 
+  /// Authenticated download of a customer's locker document that the
+  /// calling associate is allowed to see (customers who booked through
+  /// them; scoped server-side). Returns bytes + filename; throws on
+  /// HTTP errors.
+  Future<Map<String, dynamic>> downloadAssociateCustomerDocument(int id) async {
+    var path = '${AppConstants.apiVersion}/associate/customer-documents/$id/download';
+    if (path.startsWith('/')) path = path.substring(1);
+    if (path.startsWith('api/v2/mobile/')) {
+      path = path.substring('api/v2/mobile/'.length);
+    }
+    final response = await _dio.get(
+      path,
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return {'success': true, 'bytes': response.data, 'filename': 'document_$id'};
+  }
+
   /// Authenticated download of the signed allotment letter PDF
   /// (owner-scoped server-side). Returns bytes + filename.
   Future<Map<String, dynamic>> downloadAllotmentLetter(int allotmentId) async {

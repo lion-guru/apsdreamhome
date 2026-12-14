@@ -10,6 +10,23 @@ import '../../../data/repositories/mlm_repository.dart';
 import '../../../data/models/user_model.dart';
 import '../../widgets/app_widgets.dart';
 import '../../../core/utils/parse_helpers.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
+
+/// Server-side Code of Conduct consent (web portal parity — the web
+/// dashboard blocks until accepted). Mobile mirror: status endpoint.
+final legalConsentStatusProvider =
+    FutureProvider<Map<String, dynamic>>((ref) async {
+  final api = ApiService();
+  AppConstants.initBaseUrl();
+  final res = await api.get('/api/v2/mobile/associate/legal-consent/status');
+  if (res['success'] == true && res['data'] is Map) {
+    return Map<String, dynamic>.from(res['data'] as Map);
+  }
+  throw Exception(res['error']?.toString() ?? 'Could not load consent status.');
+});
+
+bool _legalConsentDialogShown = false;
 
 class AssociateDashboardPage extends ConsumerWidget {
   const AssociateDashboardPage({super.key});
@@ -27,6 +44,18 @@ class AssociateDashboardPage extends ConsumerWidget {
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
+
+          // Legal consent gate (web parity): prompt once per app session
+          // until the server records Code of Conduct acceptance.
+          final consentAsync = ref.watch(legalConsentStatusProvider);
+          consentAsync.whenData((st) {
+            if (st['accepted'] != true && !_legalConsentDialogShown) {
+              _legalConsentDialogShown = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (context.mounted) _showLegalConsentDialog(context, ref);
+              });
+            }
+          });
 
           final commissionAsync = ref.watch(mlmSummaryProvider);
           final rankProgressAsync = ref.watch(rankProgressProvider);
@@ -447,6 +476,153 @@ class AssociateDashboardPage extends ConsumerWidget {
     );
   }
 
+  void _showLegalConsentDialog(BuildContext context, WidgetRef ref) {
+    var checked = false;
+    String? errorText;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) => AlertDialog(
+          title: const Text('Associate Code of Conduct',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border(
+                          left: BorderSide(
+                              color: Colors.amber.shade700, width: 4)),
+                    ),
+                    child: const Text(
+                      'First-Time Login Required: You must read and accept this Code of Conduct before accessing the Associate Portal. This constitutes a legally binding digital agreement under the Indian Information Technology Act, 2000.',
+                      style: TextStyle(fontSize: 13, height: 1.5),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                      'Parties: APS Dream Home (Company) aur aap (Associate).',
+                      style: TextStyle(fontSize: 13, height: 1.5)),
+                  const SizedBox(height: 12),
+                  const Text('Associate Obligations',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                  const SizedBox(height: 6),
+                  ...[
+                    'Professional Conduct: saare dealings professional, ethical aur lawful tareeke se karein.',
+                    'Fiduciary Duty: company aur client dono ke best interest me kaam karein; har material fact disclose karein.',
+                    'Anti-Bribery: koi bribe, kickback ya improper inducement na dein, na lein.',
+                    'Confidentiality: company ki proprietary information, client data aur pricing strategies confidential rakhein.',
+                    'Data Protection: client personal data DPDP Act, 2023 ke hisaab se handle karein; bina permission kisi third party ko share na karein.',
+                    'Marketing Compliance: saara marketing RERA ke hisaab se karein; koi misleading ya false claim nahi.',
+                    'Commission Structure: Tripartite Master Deed ke hisaab se; deviation sirf company ki written approval se.',
+                    'Compliance with Laws: RERA, Indian Contract Act 1872, Transfer of Property Act 1882 aur Stamp Act 1899 follow karein.',
+                    'No Unauthorized Representations: company ki taraf se bina prior written approval koi commitment na karein.',
+                    'Termination: dono taraf se 30 din written notice; outstanding commissions settlement policy ke hisaab se settle honge.',
+                  ]
+                      .map((s) => Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Text('• $s',
+                                style: const TextStyle(
+                                    fontSize: 13, height: 1.45)),
+                          )),
+                  const SizedBox(height: 10),
+                  const Text('Breach Consequences',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                  const SizedBox(height: 6),
+                  ...[
+                    'Account turant suspend ho sakta hai',
+                    'Pending commissions forfeit ho sakte hain',
+                    'Association terminate ho sakti hai',
+                    'Losses ki recovery ke liye legal action ho sakta hai',
+                  ]
+                      .map((s) => Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Text('• $s',
+                                style: const TextStyle(
+                                    fontSize: 13, height: 1.45)),
+                          )),
+                  const SizedBox(height: 12),
+                  CheckboxListTile(
+                    value: checked,
+                    onChanged: (v) => setDialogState(() {
+                      checked = v ?? false;
+                      errorText = null;
+                    }),
+                    title: const Text(
+                      'I, the Associate, have carefully read, understood, and agree to be legally bound by all terms and conditions of this Associate Code of Conduct, the Tripartite Master Deed, and all Company policies referenced herein.',
+                      style: TextStyle(fontSize: 13, height: 1.5),
+                    ),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  if (errorText != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(errorText!,
+                          style: const TextStyle(
+                              color: Colors.red, fontSize: 12)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await AuthService().logout();
+                if (context.mounted) context.go('/login');
+              },
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              child: const Text('I Decline'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (!checked) {
+                  setDialogState(() => errorText =
+                      'You must check this box to confirm acceptance of the Code of Conduct.');
+                  return;
+                }
+                try {
+                  final api = ApiService();
+                  AppConstants.initBaseUrl();
+                  final res = await api.post(
+                    '/api/v2/mobile/associate/legal-consent/accept',
+                    data: {'consent_confirmed': '1'},
+                  );
+                  if (!dialogCtx.mounted) return;
+                  if ((res as Map<String, dynamic>?)?['success'] == true) {
+                    ref.invalidate(legalConsentStatusProvider);
+                    Navigator.pop(dialogCtx);
+                  } else {
+                    setDialogState(() => errorText =
+                        (res['error'] ?? res['message'] ?? 'Failed to record acceptance. Please try again.')
+                            .toString());
+                  }
+                } catch (e) {
+                  if (dialogCtx.mounted) {
+                    setDialogState(() => errorText =
+                        'Failed to record acceptance. Please try again.');
+                  }
+                }
+              },
+              child: const Text('I Accept the Code of Conduct'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildQuickActions(BuildContext context) {
     final actions = [
       {
@@ -514,6 +690,54 @@ class AssociateDashboardPage extends ConsumerWidget {
         'label': 'Site Visits',
         'route': '/associate/site-visits',
         'color': const Color(0xFF1565C0),
+      },
+      {
+        'icon': Icons.folder_shared_outlined,
+        'label': 'Customer Docs',
+        'route': '/associate/customer-documents',
+        'color': const Color(0xFF0D9488),
+      },
+      {
+        'icon': Icons.flag_outlined,
+        'label': 'Complaints',
+        'route': '/associate/complaints',
+        'color': const Color(0xFFB45309),
+      },
+      {
+        'icon': Icons.badge_outlined,
+        'label': 'ID Card',
+        'route': '/associate/id-card',
+        'color': const Color(0xFF0B194C),
+      },
+      {
+        'icon': Icons.image_outlined,
+        'label': 'Posters',
+        'route': '/associate/marketing-posters',
+        'color': const Color(0xFF9333EA),
+      },
+      {
+        'icon': Icons.emoji_events_outlined,
+        'label': 'Bonanza',
+        'route': '/associate/bonanza-races',
+        'color': const Color(0xFFD97706),
+      },
+      {
+        'icon': Icons.receipt_long_outlined,
+        'label': 'TDS Desk',
+        'route': '/associate/tds',
+        'color': const Color(0xFF475569),
+      },
+      {
+        'icon': Icons.handshake_outlined,
+        'label': 'Advances',
+        'route': '/associate-advances',
+        'color': const Color(0xFF15803D),
+      },
+      {
+        'icon': Icons.folder_outlined,
+        'label': 'Documents',
+        'route': '/associate-documents',
+        'color': const Color(0xFF0369A1),
       },
     ];
 

@@ -30,6 +30,37 @@ class AssociateIdCardPage extends ConsumerStatefulWidget {
 
 class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
   bool _showBack = false;
+  bool _activatingCode = false;
+
+  Future<void> _activateCode() async {
+    if (_activatingCode) return;
+    setState(() => _activatingCode = true);
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final res = await api.post('/api/v2/mobile/user/referral/activate-code');
+      if (!mounted) return;
+      if (res['success'] == true) {
+        final code = ((res['data'] as Map?)?['referral_code'] ?? '').toString();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Your referral code is ready: $code'), backgroundColor: Colors.green),
+        );
+        ref.invalidate(associateIdCardProvider);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(res['error']?.toString() ?? 'Could not create code. Try again.'), backgroundColor: Colors.red),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not create code: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _activatingCode = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +94,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
     // never a fabricated identity.
     final name = (data['associate_name'] ?? data['name'])?.toString() ?? '';
     final code = (data['associate_code'] ?? data['referral_code'])?.toString() ?? '';
+    final codeIssued = data['code_issued'] == true && code.isNotEmpty;
     final rank = data['rank']?.toString() ?? '';
     final designation = data['designation']?.toString() ?? '';
     final phone = data['phone']?.toString() ?? '';
@@ -107,15 +139,34 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                 ),
                 icon: const Icon(Icons.share),
                 label: const Text('Share on WhatsApp', style: TextStyle(fontWeight: FontWeight.w700)),
-                onPressed: () async {
-                  final text = '👋 Hello! I am *$name*, authorized real estate channel partner at *APS Dream Home Developers Gorakhpur*.\n\n🆔 Associate Code: *$code*\n🌟 Rank: *$rank*\n📞 Call/WhatsApp: $phone\n\nExplore our RERA & Mutation-verified townships: https://apsdreamhome.com/ref/$code';
+                onPressed: codeIssued ? () async {
+                  final text = '👋 Hello! I am *$name*, authorized real estate channel partner at *APS Dream Home Developers Gorakhpur*.\n\n🆔 Associate Code: *$code*\n🌟 Rank: *$rank*\n📞 Call/WhatsApp: $phone\n\nExplore APS Dream Home townships: https://apsdreamhome.com/ref/$code';
                   final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
                   if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
-                },
+                } : null,
               ),
             ),
           ],
         ),
+        if (!codeIssued) ...[
+          const SizedBox(height: 4),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0B194C),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: _activatingCode
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.verified),
+              label: Text(_activatingCode ? 'Code activate ho raha hai…' : 'Activate My Referral Code', style: const TextStyle(fontWeight: FontWeight.w700)),
+              onPressed: _activatingCode ? null : _activateCode,
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
 
         // Verification & Authenticity Notice
@@ -132,7 +183,12 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                 ],
               ),
               const SizedBox(height: 6),
-              Text('This digital identity card confirms that $name ($code) is an authorized representative of APS Dream Home Developers Pvt. Ltd. Clients can verify authenticity by scanning the QR code on the reverse.', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+              Text(
+                codeIssued
+                    ? 'This digital identity card confirms that $name ($code) is an authorized representative of APS Dream Home Developers Pvt. Ltd. Clients can verify authenticity by scanning the QR code on the reverse.'
+                    : 'Ye card referral code activate hone ke baad official verification ke liye valid hoga. Upar "Activate My Referral Code" dabayein.',
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              ),
             ],
           ),
         )
@@ -208,13 +264,15 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                 // Associate Name & Designation
                 Text(name, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 18)),
                 const SizedBox(height: 4),
-                Text(designation, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w600, fontSize: 12)),
+                if (designation.isNotEmpty)
+                  Text(designation, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w600, fontSize: 12)),
                 const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-                  child: Text('🌟 $rank', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
-                ),
+                if (rank.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                    child: Text('🌟 $rank', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                  ),
                 const Spacer(),
 
                 // Bottom Meta
@@ -227,7 +285,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text('Associate Code:', style: TextStyle(color: Colors.white70, fontSize: 11)),
-                          Text(code, style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w800, fontSize: 12)),
+                          Text(code.isNotEmpty ? code : 'Not issued yet', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w800, fontSize: 12)),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -243,7 +301,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text('Valid Till:', style: TextStyle(color: Colors.white70, fontSize: 11)),
-                          Text(validTill, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11)),
+                          Text(validTill.isNotEmpty ? validTill : '—', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11)),
                         ],
                       ),
                     ],
@@ -283,8 +341,13 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
             Image.network(qrUrl, width: 140, height: 140, errorBuilder: (_, _, _) => const Icon(Icons.qr_code_2, size: 120, color: Color(0xFF0B194C)))
           else
             const Icon(Icons.qr_code_2, size: 120, color: Color(0xFF0B194C)),
+          if (qrUrl.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Referral code activate hone par QR milega', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 11)),
+            ),
           const SizedBox(height: 8),
-          Text('Code: $code', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C), fontSize: 13)),
+          Text(code.isNotEmpty ? 'Code: $code' : 'Code: Not issued yet', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C), fontSize: 13)),
           const Divider(height: 24),
 
           // Office Address & Terms
@@ -292,7 +355,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
           const SizedBox(height: 4),
           const Text('Medical College Road, Mohaddipur, Gorakhpur, UP - 273008', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 10)),
           const SizedBox(height: 4),
-          const Text('Helpline: +91 9450000000 | info@apsdreamhome.com', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 10)),
+          const Text('Helpline: +91 92771 21112 | info@apsdreamhome.com', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 10)),
           const Spacer(),
           const Text('Strictly non-transferable. Misuse is a punishable legal offense.', textAlign: TextAlign.center, style: TextStyle(color: Colors.redAccent, fontSize: 9, fontStyle: FontStyle.italic)),
         ],
