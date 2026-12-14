@@ -130,3 +130,16 @@ Format: `timestamp | task | result | gate | files touched | note`. Full session 
 | 2026-12-09 18:04:43 | A58+A61 | done (main pickup) | USER_GUIDE:475 self-link verified verbatim; manuals' title lines read; DOCS_INDEX +3 manual rows + TESTER_LOGIN_DETAILS row; DOC_STATUS +TESTER_LOGIN_DETAILS historical bullet (QA_ACCOUNTS canonical) | 2 | Preconditions: DOCS_INDEX/DOC_STATUS each held one pre-existing parallel line (PHASE_SUGGESTIONS registration) - preserved untouched, targeted appends only |
 | 2026-12-09 18:04:43 | A59+A62 | done (main pickup) | SYSTEM_MAP §7 +2 bullets before Gate snapshot: 68/68 tester verification + builder E2E chain PASS (throwaway phone, rows cleaned) + test_login 14-25 + unique phones; mobile routing verdict (app_router.dart:2171, user_model.dart:159 catch-all) | 2 | SYSTEM_MAP.md was git-clean at execution |
 | 2026-12-09 18:04:43 | A60 | done (main pickup) | audit re-run exit 0 flags=9 (unlimited 5, guaranteed 3, rera 1); all 9 hits read in context: 6 admin-internal form labels + 3 negation disclaimers (chat_widget:660 public-but-denies-guarantee, pmay:45 + rental_enquiry:17 behind requireCustomerLogin) = ZERO public unqualified claims, no DEFECT_REGISTER row needed | 3 | DOC_STATUS +3 grouped Conflicts rows; no code changed |
+| 2026-12-09 19:09:54 | A63 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 3 | outside files noted (left untouched): ocs/DOCS_INDEX.md, ocs/DOC_STATUS.md, obile/apsdreamhome_app_v2/lib/presentation/pages/associate/associate_dashboard_page.dart |
+| 2026-12-10 01:08:51 | A64 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 4 | outside files noted (left untouched): ocs/ai-team/SYSTEM_MAP.md, obile/apsdreamhome_app_v2/lib/presentation/pages/customer/referral_earnings_page.dart, obile/apsdreamhome_app_v2/lib/presentation/pages/customer/user_network_page.dart, cripts/setup_daily_power.ps1 |
+| 2026-12-10 13:05:28 | A65 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-10 19:11:04 | A67 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-11 01:05:01 | A68 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-11 13:06:04 | A70 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-12 01:05:59 | A71 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-13 01:35:27 | A72 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-13 13:09:47 | A73 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 2 | outside files noted (left untouched): pp/Http/Controllers/Api/AIAgentApiController.php, ocs/DEBUGGING.md |
+| 2026-12-13 19:07:28 | A74 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-14 11:13:59 | A75 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-14 19:06:08 | A77 | done | 5/5 ran PASS (2 skipped, 0 env-down) | 0 | allowlist respected |
+| 2026-12-14 22:54:27 | A69 | done | AGENTS integrity OK; stale-phrase grep 0 hits | 0 | zero-diff pass: SYSTEM_MAP.md:63 already carries the 2026-12-09 Corrected modes 8-25 text; neither 'no test_login modes exist for them' nor 'modes ≥8 silently fall back to super_admin' remains. File was git-dirty (parallel lane) and left untouched — no checkout/stash/rollback |
