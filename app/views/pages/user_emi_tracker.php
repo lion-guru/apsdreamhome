@@ -32,7 +32,7 @@ $today = date('Y-m-d');
             <div class="aps-cp-stat-icon"><i class="fas fa-hourglass-half"></i></div>
             <div class="aps-cp-stat-body">
                 <div class="aps-cp-stat-value"><?= $stats['active_emis'] ?></div>
-                <div class="aps-cp-stat-label">Active EMIs</div>
+                <div class="aps-cp-stat-label">Upcoming Installments</div>
             </div>
         </div>
     </div>
@@ -67,7 +67,7 @@ $today = date('Y-m-d');
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
                 <h6 class="mb-1"><i class="fas fa-bell me-2"></i>Next Payment Due</h6>
-                <div class="fw-bold">Installment #<?= htmlspecialchars($np['installment_number'] ?? '—') ?> — <?= htmlspecialchars($np['booking_number'] ?? '') ?></div>
+                <div class="fw-bold"><?= !empty($np['installment_number']) ? 'Installment #' . htmlspecialchars((string)$np['installment_number']) . ' — ' : '' ?><?= htmlspecialchars($np['booking_number'] ?? '') ?></div>
                 <div class="text-muted">Due: <?= date('D, d M Y', strtotime($np['due_date'])) ?> | Plot: <?= htmlspecialchars($np['plot_number'] ?? '—') ?>, <?= htmlspecialchars($np['colony_name'] ?? '') ?></div>
             </div>
             <div class="text-end">
@@ -124,7 +124,7 @@ $today = date('Y-m-d');
                             <td><strong><?= $idx + 1 ?></strong></td>
                             <td>
                                 <small class="text-muted"><?= htmlspecialchars($inst['booking_number'] ?? '') ?></small>
-                                <br>Inst #<?= htmlspecialchars($inst['installment_number'] ?? '—') ?>
+                                <br>Inst #<?= htmlspecialchars((string)($inst['installment_number'] ?: ($idx + 1))) ?>
                             </td>
                             <td>
                                 <?= htmlspecialchars($inst['plot_number'] ?? '—') ?>

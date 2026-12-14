@@ -167,7 +167,7 @@ $page_title = $property['title'] . ' - APS Dream Home';
 
                             <?php if (isset($_SESSION['user_id'])): ?>
                                 <!-- Logged In View: Show Contact & Track Lead -->
-                                <div class="mt-2" id="revealed-contact" >
+                                <div class="mt-2" id="revealed-contact" style="display:none">
                                     <h5 class="text-success fw-bold mb-0">
                                         <?php echo !empty($property['owner_contact']) ? htmlspecialchars($property['owner_contact'] ?? '') : htmlspecialchars($phoneDisplay ?? ''); ?>
                                     </h5>
@@ -179,7 +179,8 @@ $page_title = $property['title'] . ' - APS Dream Home';
                             <?php else: ?>
                                 <!-- Logged Out View: Lead Capture Wall -->
                                 <div class="mt-2 position-relative">
-                                    <h5 class="text-white-50 fw-bold mb-0"><?= htmlspecialchars($phoneDisplay ?? '') ?></h5>
+                                    <h5 class="text-white-50 fw-bold mb-0">+91 ••••• ••••</h5>
+                                    <small class="text-white-50">Owner contact is shown after login. Office: <?= htmlspecialchars($phoneDisplay ?? '') ?></small>
                                 </div>
                                 <a href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/login?redirect=property/<?php echo $property['id']; ?>" class="btn btn-sm btn-warning mt-3 w-100 fw-bold shadow">
                                     <i class="bi bi-lock-fill me-1"></i> Login to View Contact
