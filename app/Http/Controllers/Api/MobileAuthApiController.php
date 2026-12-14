@@ -226,6 +226,100 @@ class MobileAuthApiController extends BaseController
                 }
             }
 
+            // MLM linkage parity with web registration (UserRegistrationService):
+            // mobile registrations previously created only users +
+            // associate_profiles rows, so the new user was invisible to the
+            // sponsor's MLM network (direct counts, team stats and genealogy
+            // read mlm_referrals / mlm_network_tree / mlm_profiles). Every
+            // step below is best-effort: failures log, registration succeeds.
+            $linkTenantId = 1;
+            try {
+                $tStmt = $pdo->prepare("SELECT tenant_id FROM users WHERE id = ? LIMIT 1");
+                $tStmt->execute([$userId]);
+                $linkTenantId = (int)($tStmt->fetchColumn() ?: 1);
+                if ($linkTenantId < 1) $linkTenantId = 1;
+            } catch (\Throwable $ignored) {
+            }
+
+            $isMlmRole = in_array($role, ['associate', 'agent'], true);
+            if ($isMlmRole && $ownCode !== null && $ownCode !== '') {
+                try {
+                    $mpExists = $pdo->prepare("SELECT id FROM mlm_profiles WHERE user_id = ? LIMIT 1");
+                    $mpExists->execute([$userId]);
+                    if (!$mpExists->fetchColumn()) {
+                        $pdo->prepare("INSERT INTO mlm_profiles (tenant_id, user_id, referral_code, sponsor_user_id, sponsor_code, user_type, current_level, total_team_size, direct_referrals, total_commission, pending_commission, lifetime_sales, verification_status, status, created_at, updated_at) VALUES (?, ?, ?, ?, NULL, ?, 'associate', 0, 0, 0.00, 0.00, 0.00, 'pending', 'active', NOW(), NOW())")
+                            ->execute([$linkTenantId, $userId, $ownCode, $sponsorId, $role]);
+                    }
+                } catch (\Throwable $e) {
+                    error_log('MobileAuth register: mlm_profiles row failed: ' . $e->getMessage());
+                }
+
+                try {
+                    $rootId = $userId;
+                    $parentId = null;
+                    $level = 1;
+                    $position = 'left';
+                    if ($sponsorId) {
+                        $st = $pdo->prepare("SELECT root_id, level FROM network_tree WHERE associate_id = ? LIMIT 1");
+                        $st->execute([$sponsorId]);
+                        $sponsorTree = $st->fetch(PDO::FETCH_ASSOC);
+                        if ($sponsorTree) {
+                            $rootId = (int)$sponsorTree['root_id'];
+                            $parentId = $sponsorId;
+                            $level = (int)$sponsorTree['level'] + 1;
+                            $lc = $pdo->prepare("SELECT COUNT(*) FROM network_tree WHERE parent_id = ? AND position = 'left'");
+                            $lc->execute([$sponsorId]);
+                            $leftCount = (int)$lc->fetchColumn();
+                            $rc = $pdo->prepare("SELECT COUNT(*) FROM network_tree WHERE parent_id = ? AND position = 'right'");
+                            $rc->execute([$sponsorId]);
+                            $rightCount = (int)$rc->fetchColumn();
+                            $position = $leftCount <= $rightCount ? 'left' : 'right';
+                        }
+                    }
+                    $pdo->prepare("INSERT INTO network_tree (associate_id, root_id, parent_id, level, position, total_left_count, total_right_count, total_left_bv, total_right_bv, personal_bv, is_active, joined_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, 0, 0.00, 0.00, 0.00, 1, NOW(), NOW())")
+                        ->execute([$userId, $rootId, $parentId, $level, $position]);
+                    $pdo->prepare("INSERT INTO mlm_network_tree (tenant_id, associate_id, sponsor_id, parent_id, level) VALUES (?, ?, ?, ?, ?)")
+                        ->execute([$linkTenantId, $userId, $sponsorId, $parentId ?? 1, $level]);
+                } catch (\Throwable $e) {
+                    error_log('MobileAuth register: network tree row failed: ' . $e->getMessage());
+                }
+
+                try {
+                    $asExists = $pdo->prepare("SELECT id FROM associates WHERE user_id = ? LIMIT 1");
+                    $asExists->execute([$userId]);
+                    if (!$asExists->fetchColumn()) {
+                        $validType = $role === 'agent' ? 'freelancer' : 'mlm_company';
+                        $pdo->prepare("INSERT INTO associates (user_id, name, email, phone, referral_code, sponsor_id, level, agent_type, agent_track, status, joining_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'associate', ?, ?, 'active', CURDATE(), NOW(), NOW())")
+                            ->execute([$userId, $name, $email, $phone, $ownCode, $sponsorId, $validType, $role === 'agent' ? 'independent' : 'mlm']);
+                    }
+                } catch (\Throwable $e) {
+                    error_log('MobileAuth register: associates row failed: ' . $e->getMessage());
+                }
+            }
+
+            // Referral linkage for every role with a resolved sponsor:
+            // mlm_referrals row + sponsor counters (web parity).
+            if ($sponsorId) {
+                try {
+                    $dupStmt = $pdo->prepare("SELECT id FROM mlm_referrals WHERE referrer_user_id = ? AND referred_user_id = ? LIMIT 1");
+                    $dupStmt->execute([$sponsorId, $userId]);
+                    if (!$dupStmt->fetchColumn()) {
+                        $pdo->prepare("INSERT INTO mlm_referrals (referrer_user_id, referred_user_id, referral_type, channel, tenant_id, created_at) VALUES (?, ?, ?, 'direct_link', ?, NOW())")
+                            ->execute([$sponsorId, $userId, $role, $linkTenantId]);
+                    }
+                    $pdo->prepare("UPDATE mlm_profiles SET direct_referrals = direct_referrals + 1, total_team_size = total_team_size + 1, updated_at = NOW() WHERE user_id = ?")
+                        ->execute([$sponsorId]);
+                } catch (\Throwable $e) {
+                    error_log('MobileAuth register: referral linkage failed: ' . $e->getMessage());
+                }
+            }
+
+            try {
+                (new \App\Services\WalletService())->ensureWallet($userId);
+            } catch (\Throwable $e) {
+                error_log('MobileAuth register: wallet ensure failed: ' . $e->getMessage());
+            }
+
             $result = $this->apiAuthService->login($email, $password);
 
             if ($result['success']) {
@@ -372,6 +466,12 @@ class MobileAuthApiController extends BaseController
             }
             $stmt = $pdo->prepare("INSERT INTO api_tokens ($tokenCols) VALUES ($tokenVals)");
             $stmt->execute($tokenParams);
+
+            // Stamp last_login_at (mirrors AuthService::updateLastLogin).
+            try {
+                $pdo->prepare("UPDATE users SET last_login_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))
+                    ->execute($tid > 1 ? [$user['id'], $tid] : [$user['id']]);
+            } catch (\Throwable $e) { /* login stamp is best-effort */ }
 
             try {
                 $profileSql = "SELECT u.id as userId, u.name, u.email, u.phone, u.role,
@@ -584,6 +684,11 @@ class MobileAuthApiController extends BaseController
             if (isset($user['farmer_id']) && $user['farmer_id']) {
                 $_SESSION['farmer_id'] = (int)$user['farmer_id'];
             }
+
+            // Stamp last_login_at (mirrors AuthService::updateLastLogin).
+            try {
+                $db->execute("UPDATE users SET last_login_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tid > 1 ? [(int)$user['id'], $tid] : [(int)$user['id']]);
+            } catch (\Throwable $e) { /* login stamp is best-effort */ }
 
             // Generate JWT token for mobile
             $jwtService = new \App\Services\Auth\JWTAuthService();
