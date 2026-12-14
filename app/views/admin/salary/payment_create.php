@@ -137,6 +137,13 @@ document.addEventListener('DOMContentLoaded', function(){
             theme: 'bootstrap-5',
             width: '100%'
         });
+        // Bind the autofill at actual plugin-init time: Select2 signals a
+        // selection via jQuery events only (select2:select / trigger('change')
+        // never reach native addEventListener listeners), so a handler bound
+        // at DOMContentLoaded - before this async load - would never fire and
+        // amounts would stay 0. autoFillFromStructure is idempotent.
+        var structEl = document.getElementById('structSelect');
+        if (structEl) { $(structEl).off('select2:select', autoFillFromStructure).on('select2:select', autoFillFromStructure); }
     };
     if (window.$ && $.fn.select2) { initPaymentCreateSelect2(); }
     else if (!document.getElementById('apsSelect2Js')) {
@@ -179,14 +186,11 @@ document.addEventListener('DOMContentLoaded', function(){
         calculateNet();
     }
 
-    // Event listeners
+    // Event listeners: native change is the pre-load / fail-soft fallback
+    // (the select2:select handler is bound in initPaymentCreateSelect2 above,
+    // because at this point the plugin may not have loaded yet).
     if (structSelect) {
-        // Handle jQuery select2 change event if present, otherwise native
-        if ($.fn.select2) {
-            $(structSelect).on('select2:select', autoFillFromStructure);
-        } else {
-            structSelect.addEventListener('change', autoFillFromStructure);
-        }
+        structSelect.addEventListener('change', autoFillFromStructure);
     }
     
     basicInput.addEventListener('input', calculateNet);

@@ -406,3 +406,21 @@ nahi, kyunki failures credential/configuration-driven nikle:
   tha; gap sirf mobile `ApiAuthService` me tha (2026-12-14 ko fix).
   Dormant card ki definition ab teeno asal login paths par bharosa
   kar sakti hai (test_login dev-bypass stamp nahi karta, dev-only).
+
+- **Alternate login paths par stamp completion (2026-12-15):** Google
+  login (`MobileAuthApiController::googleLogin`, apna token banata
+  hai) aur Air/OTP login (`verifyAirLoginOtp`, session+JWT banata
+  hai) dono me success path par best-effort `last_login_at` stamp
+  joda gaya — dono regions parallel lane ke dirty hunk (line 229)
+  se disjoint hain, isliye edits unke batch commit ke saath
+  jayenge (attribution yahi record hai); file par isolated PHPStan
+  [OK] hai. **Ek found-broken path alag se mila:** `firebaseLogin`
+  controller `ApiAuthService::firebaseLogin()` call karta hai jo
+  service me **exist hi nahi karta** (koi `__call` bhi nahi) — token
+  bhejte hi route 500 dega. Isey is round me implement nahi kiya:
+  Firebase ID-token verification security-sensitive hai (Google
+  tokeninfo + audience check) aur mobile-auth parallel lane ka
+  area hai — unke batch me sahi tareeke se banna chahiye, aadha
+  hasti implement issey zyada khatarnak hota. Dormant signal ke
+  liye asar ye hai ki Firebase logins (jo aaj 500 hain) stamp ki
+  ginati me aate hi nahi — shunya asar, kyunki wo login hota hi nahi.
