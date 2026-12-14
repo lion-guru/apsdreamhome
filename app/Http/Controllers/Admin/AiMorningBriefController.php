@@ -110,6 +110,20 @@ class AiMorningBriefController extends AdminController
             )['cnt'] ?? 0);
         } catch (\Throwable $e) { error_log('AiMorningBrief teamKycPending: ' . $e->getMessage()); }
 
+        // ── 2g. Dormant team accounts (active, no login in 30 days) ──
+        // Definition: active earning-role accounts whose last_login_at is
+        // NULL (never logged in / pre-tracking) or older than 30 days.
+        // The stamp is now written by ApiAuthService::login (2026-12-14,
+        // mirroring AuthService::updateLastLogin) — before that mobile
+        // logins never stamped, so counts shrink as real logins land.
+        // test_login dev-bypass logins do not stamp (dev only).
+        $dormantTeam = 0;
+        try {
+            $dormantTeam = (int) ($this->db->fetchOne(
+                "SELECT COUNT(*) AS cnt FROM users WHERE status = 'active' AND role IN ('associate','senior_associate','agent','senior_agent','associate_team_lead') AND (last_login_at IS NULL OR last_login_at < DATE_SUB(NOW(), INTERVAL 30 DAY))"
+            )['cnt'] ?? 0);
+        } catch (\Throwable $e) { error_log('AiMorningBrief dormantTeam: ' . $e->getMessage()); }
+
         // ── 3. Closed_won leads awaiting booking (lost in pipeline) ──
         $closedNotBooked = [];
         try {
@@ -165,6 +179,7 @@ class AiMorningBriefController extends AdminController
             'stale_grievances' => $staleGrievances,
             'past_due_pending' => $pastDuePending,
             'team_kyc_pending' => $teamKycPending,
+            'dormant_team' => $dormantTeam,
             'lost_to_booking' => count($closedNotBooked),
             'revivable'     => count($coldReadyToRevive),
             'in_negotiation' => count($inNegotiation),

@@ -265,6 +265,53 @@ kyc/application/commission/wallet/emi/agreement/verification/approval —
   (ids 1-2, associate_id=1, ₹48,284 + ₹3,00,000 pending) — **jaanbujh
   kar nahi chheda**: naam wala beneficiary hai to wo finance ka
   faisla hai, ops cleanup nahi.
+
+## Dormant data fix + dead LoggingService repair + payment_schedules (2026-12-14)
+
+Owner ne teeno par "thik karo" kaha — teeno ka ghhota aur fix:
+
+- **Dormant Associates — data hi galat tha, goal sahi tha.** Root cause:
+  `last_login_at` likhne wale methods (`AuthService::updateLastLogin`)
+  web me maujood the, lekin mobile wale `ApiAuthService::login` me
+  stamp hi nahi tha — isliye 27/30 team accounts NULL pade the aur
+  koi bhi "active in 30d" signal fiction tha. **Fix:** ApiAuthService
+  success path par best-effort stamp joda (login kabhi fail nahi
+  hoga isse). Live probe: asli mobile login (agent36) se
+  `last_login_at 2026-10-18 → 2026-12-14 22:34:14` stamp hua, token
+  se IdCard par asal code AGE36838 mila. Morning Brief par card
+  lagaya: **Dormant Team (No Login 30d) = 15** (active earning-role
+  accounts, NULL ya >30d; agent36 ke fresh stamp ke baad 16→15).
+  NULL me pre-tracking accounts bhi aate hain — jaise-jaise asli
+  logins honge count ghatega. test_login dev-bypass stamp nahi
+  karta (dev only, production me asal logins hi chalenge).
+- **Monitoring LoggingService phantom insert — thik kiya, revive nahi.**
+  Scan: poori tree me iske zero callers (app/routes/scripts), namespace
+  bhi galat tha (`Custom` jabki file `Monitoring/` me). Fixes:
+  namespace `App\Services\Monitoring` sahi kiya (side-effect me
+  `logException(Exception)` ka unqualified type bhi pakda gaya —
+  `\Exception` qualify kiya warna unknown-class errors aate);
+  `storeInDatabase` ko canonical `system_logs` mapping par laya
+  (action=strtoupper(level), message+context `new_values` JSON —
+  pehle `level/category/message/context/request_id` phantom columns
+  par insert 1054 par girta tha); `exportLogs` ka `category = ?`
+  phantom filter `action = ?` kiya aur CSV columns asal schema par
+  laya. Reflection probe se asli method chalaya: row sahi columns ke
+  saath insert hui (action=ERROR), probe row cleanup kar di gayi, log
+  me koi "Failed to store" nahi. Class abhi bhi koi call nahi karta —
+  ye fix latent-safety hai, activation nahi; chahiye to canonical
+  `App\Services\LoggingService` hi use karein, is duplicate ko nahi.
+- **Generic `payment_schedules` — scan ke baad archive.**
+  Suggestion pehle di thi, scan airtight nikla to execute bhi kiya:
+  exact table name ke refs app/routes/scripts/config/public/tests
+  me **zero** (sirf schema dumps + creation migration). 5 seed rows
+  me 4 ke entities exist hi nahi karte (bookings/plot_bookings
+  9001-9002 absent, booking_emis khaali); 5vi (plot 1) ka entity hai
+  par table kahin read nahi hoti. Migration
+  `archive_generic_payment_schedules_20261214.php` se 5 rows
+  `payment_schedules_archive` me gayin, live table khaali rakhi hai
+  (drop nahi — schema-dump consistency). Aage generic schedule ka
+  kaam ho to `booking_payment_schedules` hi reuse karein, is table
+  ko revive na karein.
 - **Stale site visits expire:** 31 `scheduled` visits (visit_date
   2026-01-11..2026-10-16, sab >30 din purane) migration
   `expire_stale_scheduled_visits_20261213.php` se `cancelled` hue —
