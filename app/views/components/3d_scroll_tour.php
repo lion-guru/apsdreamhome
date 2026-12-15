@@ -137,9 +137,9 @@
 </style>
 
 <!-- Load Dependencies -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/three/three.min.js"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/three/OrbitControls.js"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/gsap/gsap.min.js"></script>
 <!-- Load our custom viewer -->
 <script src="<?= BASE_URL ?>/public/assets/js/colony-viewer3d.js"></script>
 
