@@ -23,6 +23,7 @@ $log = $log ?? [];
         .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 11px; }
         .badge-success { background: #dcfce7; color: #166534; }
         .badge-info { background: #e0f2fe; color: #0369a1; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
         .footer-signatures { margin-top: 60px; display: flex; justify-content: space-between; text-align: center; }
         .sig-block { width: 220px; border-top: 1px solid #475569; padding-top: 6px; font-size: 11px; font-weight: bold; }
         @media print { .no-print { display: none; } body { padding: 0; } .cert-container { border: 2px solid #000; } }
