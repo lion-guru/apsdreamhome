@@ -110,7 +110,7 @@ $meta_keywords = 'real estate, properties, plots, flats, villas, farmhouses, ' .
 .props-grid-card .prop-price{font-size:1.3rem;font-weight:800;color:#0d9488;line-height:1}
 .props-grid-card .prop-price small{font-size:0.7rem;font-weight:500;color:#94a3b8}
 .props-grid-card .prop-actions{display:flex;gap:6px;position:relative;z-index:2}
-.props-grid-card .prop-actions .btn{border-radius:10px;font-size:0.78rem;padding:6px 14px;font-weight:600;transition:all 0.2s}
+.props-grid-card .prop-actions .btn{border-radius:10px;font-size:0.78rem;padding:6px 14px;font-weight:600;transition:all 0.2s;white-space:nowrap;flex:0 0 auto;min-height:44px}
 .props-grid-card .btn-interest{background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;border:none}
 .props-grid-card .btn-interest:hover{background:linear-gradient(135deg,#0f766e,#115e59);transform:translateY(-1px)}
 .props-grid-card .btn-compare{border:1.5px solid #e2e8f0;color:#64748b;background:transparent}

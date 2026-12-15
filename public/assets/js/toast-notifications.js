@@ -14,7 +14,7 @@
             this.container.id = 'aps-toast-container';
             this.container.style.cssText = `
                 position: fixed;
-                bottom: 24px;
+                bottom: ${window.innerWidth < 1200 ? '84px' : '24px'};
                 right: 24px;
                 z-index: 100000;
                 display: flex;

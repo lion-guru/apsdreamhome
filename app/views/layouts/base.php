@@ -187,9 +187,9 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
     <!-- Core Components -->
     <link href="<?php echo BASE_URL; ?>/assets/css/frontend.css?v=8" rel="stylesheet">
     <!-- Navigation & Header -->
-    <link href="<?php echo BASE_URL; ?>/assets/css/header.css?v=11" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>/assets/css/header.css?v=13" rel="stylesheet">
     <!-- Real Estate Theme & Gradients -->
-    <link href="<?php echo BASE_URL; ?>/assets/css/premium-theme.css?v=18" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>/assets/css/premium-theme.css?v=19" rel="stylesheet">
     <!-- Homepage Specific Extras -->
     <link href="<?php echo BASE_URL; ?>/assets/css/homepage.css?v=17" rel="stylesheet">
     <link href="<?php echo BASE_URL; ?>/assets/css/modern-animations.css?v=2" rel="stylesheet">
@@ -323,7 +323,7 @@ $bodyClass = $isHomePage ? 'page-home' : '';
     <script defer src="<?php echo BASE_URL; ?>/assets/js/notification-widget.js"></script>
     <?php endif; ?>
     <!-- Toast Notifications -->
-    <script defer src="<?php echo BASE_URL; ?>/assets/js/toast-notifications.js"></script>
+    <script defer src="<?php echo BASE_URL; ?>/assets/js/toast-notifications.js?v=3"></script>
     <!-- Image Gallery Lightbox -->
     <script defer src="<?php echo BASE_URL; ?>/assets/js/image-gallery.js"></script>
 

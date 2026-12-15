@@ -2042,7 +2042,7 @@ section[style*="linear-gradient"] .btn-warning {
 
   /* Larger touch targets on mobile */
   .props-grid-card .img-actions .favorite-btn,
-  .props-grid-card .prop-actions .btn {
+  .props-grid-card .prop-actions .btn:not(.btn-interest) {
     width: 44px;
     height: 44px;
     font-size: 1rem;
