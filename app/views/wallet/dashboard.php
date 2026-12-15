@@ -271,7 +271,7 @@ $isAssociate = (!empty($is_associate) || ($_SESSION['role'] ?? '') === 'associat
                     <div class="balance-display">₹<?php echo number_format($wallet['points_balance'], 2); ?></div>
                 </div>
                 <div class="text-end">
-                    <div class="small opacity-75">Total Earned</div>
+                    <div class="small opacity-75">Total Earned (wallet points)</div>
                     <div class="fs-4 fw-bold">₹<?php echo number_format($wallet['total_earned'], 2); ?></div>
                 </div>
             </div>

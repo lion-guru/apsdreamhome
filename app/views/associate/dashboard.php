@@ -398,7 +398,7 @@ if ($activeFestiveCount > 0):
         <div class="stat-card-glass">
             <div class="stat-icon-wrapper"><i class="fas fa-rupee-sign"></i></div>
             <div class="stat-value">₹<?= number_format($totalEarnings) ?></div>
-            <div class="stat-label">Total Earnings</div>
+            <div class="stat-label">Earnings (commission ledger)</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">

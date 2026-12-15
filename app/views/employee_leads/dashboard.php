@@ -14,7 +14,7 @@ $user_level = $user_level ?? 1;
 $completedTasks = $performance['completed_tasks'] ?? 0;
 $pendingTasks = $performance['pending_tasks'] ?? 0;
 $attendanceDays = count($attendance);
-$totalActivities = count($activities);
+$totalActivities = (int)($dashboardData['activities_total'] ?? count($activities));
 
 $employeeName = htmlspecialchars($employee['name'] ?? $_SESSION['employee_name'] ?? 'Employee');
 $employeeEmail = htmlspecialchars($employee['email'] ?? $_SESSION['employee_email'] ?? '');

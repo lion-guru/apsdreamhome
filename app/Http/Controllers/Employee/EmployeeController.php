@@ -223,7 +223,7 @@ class EmployeeController extends BaseController
         $userPoints = 0;
         $userLevel = 1;
         try {
-            $uStmt = $this->db->fetchOne("SELECT total_points, current_level FROM users WHERE id = ?", [$employeeId]);
+            $uStmt = $this->db->fetchOne("SELECT total_points, current_level FROM users WHERE id = ?", [(int)($_SESSION['employee_user_id'] ?? $_SESSION['user_id'] ?? $employeeId)]);
             if ($uStmt) {
                 $userPoints = (int)($uStmt['total_points'] ?? 0);
                 $userLevel = (int)($uStmt['current_level'] ?? 1);
@@ -329,26 +329,41 @@ class EmployeeController extends BaseController
         try {
             $data = [];
 
+            // Resolve both id spaces canonically: tasks/performance and the
+            // employee-info lookup live in users.id space, while attendance
+            // and activities live in employees.id space. The raw session
+            // employee_id is door-dependent (employee_profiles.id via the
+            // admin door vs employees.id via the employee door), which made
+            // the greeting and counts follow the wrong person.
+            $sessionUserId = (int)($_SESSION['employee_user_id'] ?? $_SESSION['user_id'] ?? 0);
+            $empRow = $sessionUserId > 0
+                ? $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? LIMIT 1", [$sessionUserId])
+                : null;
+            $employeesId = $empRow ? (int)$empRow['id'] : (int)$employeeId;
+            $usersId = $sessionUserId > 0 ? $sessionUserId : (int)$employeeId;
+
             // Get employee info
             $employeeQuery = "SELECT name, email, created_at FROM users WHERE id = ?";
-            $employee = $this->db->fetchOne($employeeQuery, [$employeeId]);
+            $employee = $this->db->fetchOne($employeeQuery, [$usersId]);
             $data['employee'] = $employee;
 
             // Get tasks
-            $data['tasks'] = $this->getEmployeeTasks($employeeId);
+            $data['tasks'] = $this->getEmployeeTasks($usersId);
 
             // Get performance
-            $data['performance'] = $this->getEmployeePerformance($employeeId);
+            $data['performance'] = $this->getEmployeePerformance($usersId);
 
             // Get attendance
-            $data['attendance'] = $this->getEmployeeAttendance($employeeId);
+            $data['attendance'] = $this->getEmployeeAttendance($employeesId);
 
-            // Get activities
-            $data['activities'] = $this->getEmployeeActivities($employeeId);
+            // Get activities (list is capped at 10; total is the true count)
+            $data['activities'] = $this->getEmployeeActivities($employeesId);
+            $actCount = $this->db->fetchOne("SELECT COUNT(*) as c FROM employee_activities WHERE employee_id = ?", [$employeesId]);
+            $data['activities_total'] = (int)($actCount['c'] ?? 0);
 
             // Get inquiries assigned to this employee
             try {
-                $empUserId = $_SESSION['employee_user_id'] ?? $employeeId;
+                $empUserId = $_SESSION['employee_user_id'] ?? $usersId;
                 $inquiriesCount = $this->db->fetchOne(
                     "SELECT COUNT(*) as total, 
                             SUM(CASE WHEN status IN ('pending', 'new') THEN 1 ELSE 0 END) as pending_cnt
