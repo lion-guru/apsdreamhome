@@ -21,9 +21,7 @@
                                    class="form-control"
                                    placeholder="Search Farmers..."
                                    value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
-                            <div class="input-group-append">
-                                <button class="btn btn-outline-secondary" type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
-                            </div>
+                            <button class="btn btn-outline-secondary" type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
                         </div>
                     </form>
                     <a href="<?php echo BASE_URL; ?>/farmers/create" class="btn btn-primary">

@@ -66,7 +66,7 @@ $_date = $date ?? date('Y-m-d');
                                     $sc = ['completed' => 'success', 'running' => 'info', 'failed' => 'danger', 'escalated' => 'warning', 'pending' => 'secondary'];
                                     $badge = $sc[$l['status']] ?? 'secondary';
                                     ?>
-                                    <span class="badge badge-<?= $badge ?>"><?= $l['status'] ?></span>
+                                    <span class="badge bg-<?= $badge ?> <?= $badge === 'warning' ? 'text-dark' : '' ?>"><?= $l['status'] ?></span>
                                 </td>
                                 <td><?= round(($l['confidence'] ?? 0) * 100) ?>%</td>
                                 <td class="small text-muted">

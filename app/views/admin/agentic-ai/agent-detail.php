@@ -48,7 +48,7 @@ $_escalations = $escalations ?? [];
                                         $sc = ['completed' => 'success', 'running' => 'info', 'failed' => 'danger', 'escalated' => 'warning', 'pending' => 'secondary'];
                                         $badge = $sc[$t['status']] ?? 'secondary';
                                         ?>
-                                        <td><span class="badge badge-<?= $badge ?>"><?= $t['status'] ?></span></td>
+                                        <td><span class="badge bg-<?= $badge ?> <?= $badge === 'warning' ? 'text-dark' : '' ?>"><?= $t['status'] ?></span></td>
                                         <td><?= round(($t['confidence'] ?? 0) * 100) ?>%</td>
                                     </tr>
                                     <?php endforeach; ?>

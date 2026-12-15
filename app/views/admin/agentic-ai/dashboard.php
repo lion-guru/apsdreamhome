@@ -158,7 +158,7 @@ $_ag = $agents ?? [];
                                             $statusColors = ['completed' => 'success', 'running' => 'info', 'failed' => 'danger', 'escalated' => 'warning', 'pending' => 'secondary'];
                                             $sc = $statusColors[$act['status']] ?? 'secondary';
                                             ?>
-                                            <span class="badge badge-<?= $sc ?>"><?= $act['status'] ?></span>
+                                            <span class="badge bg-<?= $sc ?> <?= $sc === 'warning' ? 'text-dark' : '' ?>"><?= $act['status'] ?></span>
                                         </td>
                                     </tr>
                                     <?php endforeach; ?>

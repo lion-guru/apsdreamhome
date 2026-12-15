@@ -43,14 +43,14 @@ $_ag = $agents ?? [];
                                     <span class="text-muted">Unknown</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><span class="badge badge-light"><?= $c['channel'] ?></span></td>
+                                <td><span class="badge bg-light text-dark"><?= $c['channel'] ?></span></td>
                                 <td><?= htmlspecialchars($c['agent_name'] ?? 'Unassigned') ?></td>
                                 <td>
                                     <?php
                                     $sc = ['active' => 'success', 'resolved' => 'secondary', 'escalated' => 'warning'];
                                     $badge = $sc[$c['status']] ?? 'secondary';
                                     ?>
-                                    <span class="badge badge-<?= $badge ?>"><?= $c['status'] ?></span>
+                                    <span class="badge bg-<?= $badge ?> <?= $badge === 'warning' ? 'text-dark' : '' ?>"><?= $c['status'] ?></span>
                                 </td>
                                 <td class="small text-muted"><?= htmlspecialchars($c['last_message'] ?? '') ?></td>
                                 <td>

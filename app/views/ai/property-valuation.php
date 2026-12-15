@@ -201,6 +201,11 @@ include __DIR__ . '/../layouts/base.php';
         color: white;
     }
 
+    .badge.badge-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+
     .spinner-border {
         display: inline-block;
         width: 2rem;
