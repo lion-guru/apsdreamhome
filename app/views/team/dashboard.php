@@ -38,8 +38,8 @@ $jsEarningsData = json_encode($performanceData['monthly_earnings'] ?? []);
 <?php $this->end(); ?>
 
 <?php $this->start('scripts'); ?>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="<?= BASE_URL ?>/assets/js/vendor/chart.umd.js"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/d3/d3.min.js"></script>
 <script>
     // Pass PHP data to JavaScript
     window.TEAM_HIERARCHY_DATA = <?= $jsHierarchyData ?>;

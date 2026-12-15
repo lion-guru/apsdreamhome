@@ -7,7 +7,7 @@
     <title>My Network | APS Dream Home</title>
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+    <script src="<?= BASE_URL ?>/assets/plugins/d3/d3.min.js"></script>
     <style>
         * { box-sizing: border-box; }
         body { 

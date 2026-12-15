@@ -16,7 +16,7 @@ $rightCount = (int)($stats['right'] ?? 0);
 $maxDepth = (int)($stats['max_depth'] ?? 1);
 ?>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/d3/d3.min.js"></script>
 
 <style>
 .genealogy-wrapper {
