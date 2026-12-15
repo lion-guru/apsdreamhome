@@ -333,6 +333,26 @@ status 200, 450,531 bytes, needle h1 `API Documentation`.
 never delete or archive the method without the view, nor the view without
 the method, outside a steps 3–6 change; both stay in place until then.
 
+## Registered zero-route stub — `Api\ChatController`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: `app/Http/Controllers/Api/ChatController.php` (40 lines)
+is a comment-only stub — `class ChatController extends BaseController` at
+`ChatController.php:9`, `skipCsrfProtection()` returning true at `:11-14`,
+and five empty stub methods with comment-only bodies
+(`getConversations()` at `ChatController.php:16`,
+`getMessages($otherUserId)` at `:21`, `sendMessage()` at `:26`,
+`markMessagesRead($otherUserId)` at `:31`, `getUnreadCount()` at `:36`).
+Exact FQCN string, `ChatController::class` / `new ChatController`, and
+handler strings return 0 live includers in every live tree; the only
+`ChatController@` route registrations are the distinct `LiveChatController`
+at `routes/web.php:828-836` (live-chat admin, not this class). Generic
+method names on other live controllers (e.g. `MobileUserApiController`)
+are different classes, not includers of this stub. No live replacement
+exists because this stub is never dispatched. Per protocol step 7 it
+stays in place until steps 3–6 are executed as their own change; do not
+delete outright, and do not confuse it with `LiveChatController`.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
