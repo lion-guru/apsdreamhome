@@ -43,7 +43,7 @@ try {
          FROM user_properties
          WHERE expires_at IS NOT NULL
            AND expires_at <= NOW()
-           AND status NOT IN ('expired', 'sold')
+           AND status IN ('verified', 'approved')
            {$cronTenantSql}
          ORDER BY expires_at ASC
          LIMIT 500"
@@ -56,10 +56,15 @@ try {
 
     foreach ($expiredListings as $listing) {
         try {
-            // Update status to 'expired'
+            // Expire via 'rejected' + explanatory admin_notes: the status enum
+            // (pending/verified/approved/rejected/sold) has no 'expired' value, so
+            // writing it faulted every row under strict mode. Public surfaces also
+            // predicate on expires_at directly, so expired rows disappear even
+            // before this cron runs; this transition makes them desk-visible.
             $rows = $db->execute(
                 "UPDATE user_properties 
-                 SET status = 'expired', 
+                 SET status = 'rejected',
+                     admin_notes = 'Auto-expired: listing validity period ended. Contact support to renew.',
                      updated_at = NOW() 
                  WHERE id = ? AND expires_at <= NOW() {$cronTenantSql}",
                 [$listing['id']]
@@ -82,7 +87,7 @@ try {
     // These are stale drafts that were never published
     $staleStmt = $db->execute(
         "UPDATE user_properties
-         SET status = 'expired', updated_at = NOW()
+         SET status = 'rejected', admin_notes = 'Auto-expired: stale pending listing (>90 days, never verified).', updated_at = NOW()
          WHERE status = 'pending'
            AND expires_at IS NULL
            AND created_at <= DATE_SUB(NOW(), INTERVAL 90 DAY)
