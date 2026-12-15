@@ -1142,7 +1142,7 @@ class AdminController extends BaseController
                 $stmt = $db->prepare(
                     "SELECT COUNT(*) FROM admin_role_menu_permissions rp
                      JOIN admin_menu_items mi ON mi.id = rp.menu_item_id
-                     WHERE rp.role = ? AND mi.url = ? AND mi.is_active = 1"
+                     WHERE rp.role = ? AND mi.url = ? AND mi.is_active = 1 AND rp.can_view = 1"
                 );
                 $stmt->execute([$role, $url]);
                 return (int)$stmt->fetchColumn() > 0;
