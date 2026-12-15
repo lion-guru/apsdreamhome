@@ -125,10 +125,21 @@ class EmployeeDashboardController extends BaseController
             return;
         }
         $tid = \App\Core\Middleware\TenantContext::getId();
-        $emp = $this->db->fetchOne(
-            "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
-            [(int)$this->employeeId, $tid]
-        );
+        // Canonical resolution by users.id first: raw session employee_id
+        // is door-dependent (profiles.id via admin test door) and failed
+        // this guard. Legacy employees.id lookup only without a user id.
+        $uid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+        if ($uid > 0) {
+            $emp = $this->db->fetchOne(
+                "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1",
+                [$uid, $tid]
+            );
+        } else {
+            $emp = $this->db->fetchOne(
+                "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+                [(int)$this->employeeId, $tid]
+            );
+        }
         $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
         $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
         if (!in_array($deptNorm, $departments, true) && !in_array($desigNorm, $designations, true)) {

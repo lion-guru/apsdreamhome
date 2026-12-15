@@ -657,6 +657,24 @@ try {
 
     public function createTask($data) {
         try {
+            // Range-strict datetime validation: shape-only regexes accepted
+            // 99:99 / 2026-99-99, which passed through to a 1292 DB failure
+            // and lost the task. Invalid times are nullified; an invalid
+            // due_date (a required column) fails fast with a field error.
+            $dueTime = null;
+            if (isset($data['due_time']) && is_string($data['due_time']) && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', trim($data['due_time']))) {
+                $dueTime = trim($data['due_time']);
+            }
+            $reminderAt = null;
+            if (isset($data['reminder_at']) && is_string($data['reminder_at']) && preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[ T](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?)?$/', trim($data['reminder_at']), $rm) && checkdate((int)$rm[2], (int)$rm[3], (int)$rm[1])) {
+                $reminderAt = trim($data['reminder_at']);
+            }
+            $dueDateRaw = is_string($data['due_date'] ?? null) ? trim($data['due_date']) : '';
+            if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $dueDateRaw, $dm) || !checkdate((int)$dm[2], (int)$dm[3], (int)$dm[1])) {
+                return ['success' => false, 'error' => 'Invalid due_date format (use YYYY-MM-DD)'];
+            }
+            $dueDate = substr($dueDateRaw, 0, 10);
+
             $cols = "lead_id, assigned_to, created_by, task_type, title, description, priority, status, due_date, due_time, reminder_at";
             $vals = "?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?";
             $params = [
@@ -667,9 +685,9 @@ try {
                 $data['title'],
                 $data['description'] ?? null,
                 $data['priority'] ?? 'medium',
-                $data['due_date'],
-                (isset($data['due_time']) && is_string($data['due_time']) && preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', trim($data['due_time']))) ? trim($data['due_time']) : null,
-                (isset($data['reminder_at']) && is_string($data['reminder_at']) && preg_match('/^\d{4}-\d{2}-\d{2}([ T]\d{1,2}:\d{2}(:\d{2})?)?$/', trim($data['reminder_at']))) ? trim($data['reminder_at']) : null,
+                $dueDate,
+                $dueTime,
+                $reminderAt,
             ];
             if ($tid = $this->tid()) { $cols .= ", tenant_id"; $vals .= ", ?"; $params[] = $tid; }
             $stmt = $this->db->query(
@@ -678,7 +696,10 @@ try {
             );
             return ['success' => true, 'task_id' => $this->db->lastInsertId()];
         } catch (\Throwable $e) {
-            return ['success' => false, 'error' => $e->getMessage()];
+            // Generic text for callers (several echo this verbatim); the
+            // real DB error stays in the server log only.
+            error_log('CRMService::createTask failed: ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Failed to create task'];
         }
     }
 
@@ -761,7 +782,10 @@ try {
             }
             return ['success' => true];
         } catch (\Throwable $e) {
-            return ['success' => false, 'error' => $e->getMessage()];
+            // Generic text — LeadController/API echo this result verbatim;
+            // raw SQLSTATE details must not reach the browser.
+            error_log('CRMService::completeTask failed: ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Could not complete task'];
         }
     }
 

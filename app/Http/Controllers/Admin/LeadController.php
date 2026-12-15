@@ -983,8 +983,14 @@ class LeadController extends AdminController
         }
 
         $dueTimeRaw = trim((string)($_POST['due_time'] ?? ''));
-        if ($dueTimeRaw !== '' && !preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $dueTimeRaw)) {
+        if ($dueTimeRaw !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $dueTimeRaw)) {
             echo json_encode(['success' => false, 'error' => 'Invalid due_time format (use HH:MM)']);
+            return;
+        }
+
+        $dueDateRaw = trim((string)($_POST['due_date'] ?? date('Y-m-d')));
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $dueDateRaw, $dm) || !checkdate((int)$dm[2], (int)$dm[3], (int)$dm[1])) {
+            echo json_encode(['success' => false, 'error' => 'Invalid due_date format (use YYYY-MM-DD)']);
             return;
         }
 
@@ -996,7 +1002,7 @@ class LeadController extends AdminController
             'title' => $title,
             'description' => trim($_POST['description'] ?? ''),
             'priority' => trim($_POST['priority'] ?? 'medium'),
-            'due_date' => trim($_POST['due_date'] ?? date('Y-m-d')),
+            'due_date' => substr($dueDateRaw, 0, 10),
             'due_time' => $dueTimeRaw !== '' ? $dueTimeRaw : null,
         ]);
 

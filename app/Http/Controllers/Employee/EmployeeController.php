@@ -205,8 +205,10 @@ class EmployeeController extends BaseController
 
         $employeeId = $_SESSION['employee_id'];
 
-        // Redirect to role-specific dashboard based on designation
-        $dashboardRoute = $this->resolveDashboardRoute($employeeId);
+        // Redirect to role-specific dashboard based on designation.
+        // resolveDashboardRoute keys employees by users.id — pass the
+        // canonical session user id, never the door-dependent employee_id.
+        $dashboardRoute = $this->resolveDashboardRoute((int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0));
         if ($dashboardRoute) {
             $this->redirect($dashboardRoute);
             return;
@@ -223,15 +225,18 @@ class EmployeeController extends BaseController
         $userPoints = 0;
         $userLevel = 1;
         try {
-            $uStmt = $this->db->fetchOne("SELECT total_points, current_level FROM users WHERE id = ?", [(int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? $employeeId)]);
+            // Gamification is keyed by users.id — never fall back to the
+            // door-dependent session employee_id (wrong id space here).
+            $dashUserId = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+            $uStmt = $this->db->fetchOne("SELECT total_points, current_level FROM users WHERE id = ?", [$dashUserId]);
             if ($uStmt) {
                 $userPoints = (int)($uStmt['total_points'] ?? 0);
                 $userLevel = (int)($uStmt['current_level'] ?? 1);
             }
-            if (class_exists('\App\Services\Gamification\GamificationService')) {
+            if ($dashUserId > 0 && class_exists('\App\Services\Gamification\GamificationService')) {
                 $gamificationService = new \App\Services\Gamification\GamificationService();
-                $userBadges = $gamificationService->getUserBadges($employeeId);
-                $userRank = $gamificationService->getUserRank($employeeId);
+                $userBadges = $gamificationService->getUserBadges($dashUserId);
+                $userRank = $gamificationService->getUserRank($dashUserId);
             }
             $allBadges = $this->db->fetchAll("SELECT * FROM badges WHERE is_active = 1 ORDER BY points_required ASC LIMIT 8") ?: [];
         } catch (\Throwable $e) {
@@ -255,13 +260,16 @@ class EmployeeController extends BaseController
     /**
      * Resolve the role-specific dashboard route for an employee based on designation
      */
-    private function resolveDashboardRoute(int $employeeId): ?string
+    private function resolveDashboardRoute(int $userId): ?string
     {
+        if ($userId <= 0) {
+            return null;
+        }
         try {
             $emp = $this->db->fetchOne(
                 "SELECT e.designation, e.department
-                 FROM employees e WHERE e.user_id = ? LIMIT 1",
-                [$employeeId]
+                 FROM employees e WHERE e.user_id = ? AND e.tenant_id = ? LIMIT 1",
+                [$userId, $this->tenantId()]
             );
             if (!$emp || empty($emp['designation'])) {
                 return null;
@@ -347,15 +355,25 @@ class EmployeeController extends BaseController
                 $employeesId = (int)$empRow['id'];
             } elseif ($sessionUserId > 0) {
                 // No employees row: resolve via profile legacy_id (the
-                // employees.id the AuthSessionTrait minted), else 0 —
-                // never reinterpret the raw session employee_id (door-
-                // dependent id space) as employees.id.
-                $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? LIMIT 1", [$sessionUserId]);
-                $employeesId = !empty($prof['legacy_id']) ? (int)$prof['legacy_id'] : 0;
+                // employees.id the AuthSessionTrait minted), tenant-scoped
+                // and verified against employees(user_id, tenant_id) before
+                // use, else 0 — never reinterpret the raw session
+                // employee_id (door-dependent id space) as employees.id.
+                $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessionUserId, $this->tenantId()]);
+                $legacyId = !empty($prof['legacy_id']) ? (int)$prof['legacy_id'] : 0;
+                if ($legacyId > 0) {
+                    $verified = $this->db->fetchOne("SELECT id FROM employees WHERE id = ? AND user_id = ? AND tenant_id = ? LIMIT 1", [$legacyId, $sessionUserId, $this->tenantId()]);
+                    $employeesId = $verified ? $legacyId : 0;
+                } else {
+                    $employeesId = 0;
+                }
             } else {
-                $employeesId = (int)$employeeId;
+                // Legacy employee_id-only session with no user id anywhere:
+                // fail closed (empty data) instead of reinterpreting the
+                // door-dependent id in either id space.
+                $employeesId = 0;
             }
-            $usersId = $sessionUserId > 0 ? $sessionUserId : (int)$employeeId;
+            $usersId = $sessionUserId;
 
             // Get employee info
             $employeeQuery = "SELECT name, email, created_at FROM users WHERE id = ?";
@@ -378,7 +396,9 @@ class EmployeeController extends BaseController
 
             // Get inquiries assigned to this employee
             try {
-                $empUserId = $_SESSION['employee_user_id'] ?? $usersId;
+                // Canonical users.id from resolution above — not the stale
+                // employee_user_id (impersonation keeps the admin's id there).
+                $empUserId = $usersId;
                 $inquiriesCount = $this->db->fetchOne(
                     "SELECT COUNT(*) as total, 
                             SUM(CASE WHEN status IN ('pending', 'new') THEN 1 ELSE 0 END) as pending_cnt
@@ -1993,11 +2013,22 @@ class EmployeeController extends BaseController
         if (in_array($role, ['super_admin', 'admin'], true)) {
             return;
         }
-        $employeeId = (int)($_SESSION['employee_id'] ?? 0);
-        $emp = $this->db->fetchOne(
-            "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
-            [$employeeId, $this->tenantId()]
-        );
+        // Canonical resolution by users.id: the raw session employee_id is
+        // door-dependent (employee_profiles.id via the admin test door),
+        // which failed this guard and looped dashboard <-> designation
+        // bounce. Legacy employees.id lookup only when no user id exists.
+        $uid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+        if ($uid > 0) {
+            $emp = $this->db->fetchOne(
+                "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1",
+                [$uid, $this->tenantId()]
+            );
+        } else {
+            $emp = $this->db->fetchOne(
+                "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+                [(int)($_SESSION['employee_id'] ?? 0), $this->tenantId()]
+            );
+        }
         $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
         $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
         if (!in_array($deptNorm, $departments, true) && !in_array($desigNorm, $designations, true)) {
