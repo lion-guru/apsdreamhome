@@ -558,7 +558,7 @@ class DocumentController extends AdminController
             // are created/confirmed against it) — document_locker was
             // the wrong join and rendered empty titles.
             $stmt = $db->prepare("SELECT s.id, s.document_id, s.user_id, s.expires_at, s.revoked_at, s.last_accessed_at, s.access_count, s.created_at,
-                                         ud.title AS doc_title, ud.document_name AS doc_name, u.name AS owner_name
+                                         ud.document_name AS doc_title, ud.document_name AS doc_name, u.name AS owner_name
                                   FROM document_share_links s
                                   LEFT JOIN user_documents ud ON ud.id = s.document_id
                                   LEFT JOIN users u ON u.id = s.user_id

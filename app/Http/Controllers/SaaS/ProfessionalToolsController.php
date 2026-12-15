@@ -40,10 +40,10 @@ class ProfessionalToolsController extends BaseController
         $plots = [];
         try {
             if (class_exists('App\Models\Project')) {
-                $projects = $this->model('Project')->all(['where' => ['builder_id' => $user['uid'] ?? 0]]);
+                $projects = $this->model('Project')->getAll(['builder_id' => $user['uid'] ?? 0])['records'] ?? [];
             }
             if (class_exists('App\Models\Plot')) {
-                $plots = $this->model('Plot')->all(['limit' => 20]);
+                $plots = $this->model('Plot')->getAll([], null, 1, 20)['records'] ?? [];
             }
         } catch (\Throwable $e) {
             error_log("ProfessionalToolsController::inventory - " . $e->getMessage());
@@ -151,7 +151,7 @@ class ProfessionalToolsController extends BaseController
         $referrals = [];
         try {
             if (class_exists('App\Models\Referral')) {
-                $referrals = $this->model('Referral')->all(['where' => ['referred_by' => $user['uid'] ?? 0]]);
+                $referrals = $this->model('Referral')->getAll(['referred_by' => $user['uid'] ?? 0])['records'] ?? [];
             }
         } catch (\Throwable $e) {
             error_log("ProfessionalToolsController::referrals - " . $e->getMessage());

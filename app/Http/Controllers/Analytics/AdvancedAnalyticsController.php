@@ -259,6 +259,27 @@ class AdvancedAnalyticsController extends AdminController
     }
 
     /**
+     * Chatbot aggregates for the MLM analytics card (total conversations +
+     * average rating; resolution rate has no source column and the view
+     * honestly shows N/A for it).
+     */
+    private function getChatbotStatsForMlm(): array
+    {
+        $stats = ['total_conversations' => 0, 'avg_rating' => 'N/A'];
+        try {
+            $row = $this->db->fetchOne("SELECT COUNT(*) as c FROM ai_chatbot_conversations");
+            $stats['total_conversations'] = (int)($row['c'] ?? 0);
+            $row2 = $this->db->fetchOne("SELECT AVG(rating) as a FROM ai_chatbot_feedback");
+            if (($row2['a'] ?? null) !== null) {
+                $stats['avg_rating'] = round((float)$row2['a'], 2);
+            }
+        } catch (\Throwable $e) {
+            error_log('MLM chatbot stats error: ' . $e->getMessage());
+        }
+        return $stats;
+    }
+
+    /**
      * Get MLM network analytics
      */
     private function getMLMAnalytics()
@@ -290,11 +311,18 @@ class AdvancedAnalyticsController extends AdminController
             // so we want system-wide analytics or top-level analytics.
             $data['advanced_analytics'] = $mlmAnalytics ? $mlmAnalytics->generateMLMAnalytics(null, 'monthly') : [];
 
-            // Top performers
-            $data['top_performers'] = $associateMLM->getTopPerformers(20);
+            // Top performers — real implementation lives in
+            // Business\AssociateService; the AssociateMLM model magic-forwards
+            // to QueryBuilder, which has no getTopPerformers (every call
+            // faulted the whole method into []).
+            $perf = (new \App\Services\Business\AssociateService())->getTopPerformers(20);
+            $data['top_performers'] = $perf['data'] ?? [];
 
-            // Chatbot analytics
-            $data['chatbot_stats'] = $chatbot->getChatbotStats();
+            // Chatbot analytics — AIChatbot model has no getChatbotStats()
+            // (magic-forward faulted the whole method into []); compute the
+            // aggregates this card's view expects from the same source
+            // tables AiController uses.
+            $data['chatbot_stats'] = $this->getChatbotStatsForMlm();
 
             return $data;
         } catch (\Throwable $e) {

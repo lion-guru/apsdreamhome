@@ -354,7 +354,7 @@ class AiController extends AdminController
         try {
             $sql = "SELECT * FROM ai_predictions 
                     WHERE created_at >= CURDATE() 
-                    ORDER BY confidence_score DESC 
+                    ORDER BY confidence DESC 
                     LIMIT 20";
             $stmt = $this->db->query($sql);
             return $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];

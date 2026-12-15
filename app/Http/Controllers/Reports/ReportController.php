@@ -412,17 +412,16 @@ class ReportController extends AdminController
 
             $users = [];
             try {
-                $stmt = $this->db->query(
+                $users = $this->db->fetchAll(
                     "SELECT u.id, u.name, u.email, u.role, u.created_at,
                             (SELECT COUNT(*) FROM leads WHERE assigned_to = u.id) as lead_count,
                             (SELECT COUNT(*) FROM user_properties WHERE user_id = u.id) as property_count,
                             (SELECT COUNT(*) FROM inquiries WHERE email = u.email COLLATE utf8mb4_unicode_ci) as inquiry_count
                      FROM users u
                      WHERE u.created_at BETWEEN ? AND ?
-                     ORDER BY u.created_at DESC"
+                     ORDER BY u.created_at DESC",
+                    [$startDate . ' 00:00:00', $endDate . ' 23:59:59']
                 );
-                $stmt->execute([$startDate . ' 00:00:00', $endDate . ' 23:59:59']);
-                $users = $stmt->fetchAll(\PDO::FETCH_ASSOC);
             } catch (\Throwable $e) {
                 $users = [];
             }
