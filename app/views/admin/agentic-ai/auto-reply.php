@@ -32,7 +32,7 @@
                                 <h3 class="card-title"><i class="fas fa-cog"></i> Configuration</h3>
                             </div>
                             <div class="card-body">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <div class="custom-control custom-switch">
                                         <input aria-label="Auto reply enabled" type="checkbox" class="custom-control-input" id="auto_reply_enabled" name="auto_reply_enabled" <?= !empty($settings['auto_reply_enabled']) ? 'checked' : '' ?>>
                                         <label class="custom-control-label" for="auto_reply_enabled"><strong>Enable Auto-Reply</strong></label>
@@ -40,13 +40,13 @@
                                     <small class="text-muted">When enabled, the AI will automatically respond to incoming messages.</small>
                                 </div>
 
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Greeting Message</label>
                                     <textarea aria-label="Greeting message" name="greeting_message" class="form-control" rows="3" placeholder="Namaste! APS Dream Homes mein aapka swagat hai..."><?= htmlspecialchars($settings['greeting_message'] ?? 'Namaste! APS Dream Homes mein aapka swagat hai. Main aapki kya madad kar sakta hoon?') ?></textarea>
                                     <small class="text-muted">First message sent to new customers.</small>
                                 </div>
 
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Away Message (After Hours)</label>
                                     <textarea aria-label="Away message" name="away_message" class="form-control" rows="3" placeholder="Abhi hamare agents busy hain..."><?= htmlspecialchars($settings['away_message'] ?? 'Abhi hamare agents busy hain. Ham jald hi aapse sampark karenge.') ?></textarea>
                                     <small class="text-muted">Sent when message received outside business hours.</small>
@@ -54,13 +54,13 @@
 
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <div class="form-group">
+                                        <div class="mb-3">
                                             <label>Business Hours Start</label>
                                             <input aria-label="Business hours start" type="time" name="business_hours_start" class="form-control" value="<?= htmlspecialchars($settings['business_hours_start'] ?? '09:00') ?>">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <div class="form-group">
+                                        <div class="mb-3">
                                             <label>Business Hours End</label>
                                             <input aria-label="Business hours end" type="time" name="business_hours_end" class="form-control" value="<?= htmlspecialchars($settings['business_hours_end'] ?? '19:00') ?>">
                                         </div>
@@ -69,7 +69,7 @@
 
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <div class="form-group">
+                                        <div class="mb-3">
                                             <label>AI Model</label>
                                             <select aria-label="Ai model" name="ai_model" class="form-control">
                                                 <option value="chatgpt" <?= ($settings['ai_model'] ?? '') === 'chatgpt' ? 'selected' : '' ?>>ChatGPT (via SmartAI)</option>
@@ -79,7 +79,7 @@
                                         </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <div class="form-group">
+                                        <div class="mb-3">
                                             <label>Max Auto-Replies Before Human Handoff</label>
                                             <input aria-label="Max auto replies" type="number" name="max_auto_replies" class="form-control" value="<?= (int)($settings['max_auto_replies'] ?? 5) ?>" min="1" max="20">
                                             <small class="text-muted">After this many AI replies, conversation is flagged for human agent.</small>

@@ -25,15 +25,15 @@ $_date = $date ?? date('Y-m-d');
                 <div class="card-body">
                     <form method="GET" class="form-inline">
     <?php echo CSRFProtection::csrfField(); ?>
-                        <label class="mr-2">Agent:</label>
-                        <select aria-label="Agent" name="agent" class="form-control form-control-sm mr-3">
+                        <label class="me-2">Agent:</label>
+                        <select aria-label="Agent" name="agent" class="form-control form-control-sm me-3">
                             <option value="">All Agents</option>
                             <?php foreach ($_ag as $key => $a): ?>
                             <option value="<?= $key ?>" <?= $_filter === $key ? 'selected' : '' ?>><?= htmlspecialchars($a['name'] ?? '') ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <label class="mr-2">Date:</label>
-                        <input aria-label="Date" type="date" name="date" value="<?= $_date ?>" class="form-control form-control-sm mr-3">
+                        <label class="me-2">Date:</label>
+                        <input aria-label="Date" type="date" name="date" value="<?= $_date ?>" class="form-control form-control-sm me-3">
                         <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-filter"></i> Filter</button>
                     </form>
                 </div>

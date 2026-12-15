@@ -4,7 +4,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0"><i class="fas fa-user-tag mr-2"></i> <?= $page_title ?? 'Designation Form' ?></h1>
+                    <h1 class="m-0"><i class="fas fa-user-tag me-2"></i> <?= $page_title ?? 'Designation Form' ?></h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -33,7 +33,7 @@
     <?php echo CSRFProtection::csrfField(); ?>
                         <div class="row">
                             <div class="col-md-5">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Designation Name *</label>
                                     <input aria-label="Name" type="text" name="name" class="form-control" required
                                            value="<?= htmlspecialchars($designation['name'] ?? '') ?>"
@@ -41,7 +41,7 @@
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Department *</label>
                                     <select aria-label="Department id" name="department_id" class="form-control" required>
                                         <option value=""> Select Department </option>
@@ -54,7 +54,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Level *</label>
                                     <select aria-label="Level" name="level" class="form-control" required>
                                         <option value="1" <?= ($designation['level'] ?? 1) == 1 ? 'selected' : '' ?>>1  Junior</option>
@@ -69,21 +69,21 @@
 
                         <div class="row">
                             <div class="col-md-4">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Min Salary (?/month)</label>
                                     <input aria-label="Min salary" type="number" name="min_salary" class="form-control" min="0" step="1000"
                                            value="<?= $designation['min_salary'] ?? 0 ?>">
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Max Salary (?/month)</label>
                                     <input aria-label="Max salary" type="number" name="max_salary" class="form-control" min="0" step="1000"
                                            value="<?= $designation['max_salary'] ?? 0 ?>">
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Status</label>
                                     <select aria-label="Status" name="status" class="form-control">
                                         <option value="active" <?= ($designation['status'] ?? '') === 'active' ? 'selected' : '' ?>>Active</option>
@@ -95,7 +95,7 @@
 
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Sub-Role (RBAC)</label>
                                     <input aria-label="Sub role" type="text" name="sub_role" class="form-control"
                                            value="<?= htmlspecialchars($designation['sub_role'] ?? '') ?>"
@@ -104,7 +104,7 @@
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Dashboard View</label>
                                     <input aria-label="Dashboard view" type="text" name="dashboard_view" class="form-control"
                                            value="<?= htmlspecialchars($designation['dashboard_view'] ?? '') ?>"
@@ -116,9 +116,9 @@
 
                         <div class="mt-3">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save mr-1"></i> <?= $designation ? 'Update Designation' : 'Create Designation' ?>
+                                <i class="fas fa-save me-1"></i> <?= $designation ? 'Update Designation' : 'Create Designation' ?>
                             </button>
-                            <a href="<?= BASE_URL ?>/admin/designations" class="btn btn-secondary ml-2">Cancel</a>
+                            <a href="<?= BASE_URL ?>/admin/designations" class="btn btn-secondary ms-2">Cancel</a>
                         </div>
                     </form>
                 </div>

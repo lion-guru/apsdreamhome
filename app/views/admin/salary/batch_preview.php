@@ -4,7 +4,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0"><i class="fas fa-calculator mr-2"></i> Payroll Preview — <?= $month ?>/<?= $year ?></h1>
+                    <h1 class="m-0"><i class="fas fa-calculator me-2"></i> Payroll Preview — <?= $month ?>/<?= $year ?></h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -32,19 +32,19 @@
             <div class="card mb-4">
                 <div class="card-body">
                     <form method="GET" action="<?= BASE_URL ?>/admin/salary/batch/preview" class="form-inline">
-                        <label class="mr-2">Month:</label>
-                        <select aria-label="Month" name="month" class="form-control form-control-sm mr-2">
+                        <label class="me-2">Month:</label>
+                        <select aria-label="Month" name="month" class="form-control form-control-sm me-2">
                             <?php for ($m = 1; $m <= 12; $m++): ?>
                                 <option value="<?= $m ?>" <?= $m == $month ? 'selected' : '' ?>><?= date('F', mktime(0,0,0,$m,1)) ?></option>
                             <?php endfor; ?>
                         </select>
-                        <label class="mr-2">Year:</label>
-                        <select aria-label="Year" name="year" class="form-control form-control-sm mr-2">
+                        <label class="me-2">Year:</label>
+                        <select aria-label="Year" name="year" class="form-control form-control-sm me-2">
                             <?php for ($y = date('Y'); $y >= date('Y')-2; $y--): ?>
                                 <option value="<?= $y ?>" <?= $y == $year ? 'selected' : '' ?>><?= $y ?></option>
                             <?php endfor; ?>
                         </select>
-                        <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-eye mr-1"></i> Preview</button>
+                        <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-eye me-1"></i> Preview</button>
                     </form>
                 </div>
             </div>
@@ -86,7 +86,7 @@
                             <input type="hidden" name="month" value="<?= $month ?>">
                             <input type="hidden" name="year" value="<?= $year ?>">
                             <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
-                            <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check-circle mr-1"></i> Generate Payslips</button>
+                            <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-check-circle me-1"></i> Generate Payslips</button>
                         </form>
                     <?php endif; ?>
                 </div>

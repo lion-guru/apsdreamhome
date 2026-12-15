@@ -16,19 +16,19 @@ $today = $today ?? date('Y-m-d');
                         <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?? '' ?>">
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Transaction Number</label>
                                     <input aria-label="Transaction number" type="text" name="transaction_number" class="form-control" value="" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Transaction Date</label>
                                     <input aria-label="Transaction date" type="date" name="transaction_date" class="form-control" value="<?= htmlspecialchars($today) ?>" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">From Entity</label>
                                     <select aria-label="From entity id" name="from_entity_id" class="form-select" required>
                                         <option value="">Select source entity</option>
@@ -37,7 +37,7 @@ $today = $today ?? date('Y-m-d');
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">To Entity</label>
                                     <select aria-label="To entity id" name="to_entity_id" class="form-select" required>
                                         <option value="">Select destination entity</option>
@@ -45,7 +45,7 @@ $today = $today ?? date('Y-m-d');
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Transaction Type</label>
                                     <select aria-label="Transaction type" name="transaction_type" class="form-select" required>
                                         <option value="sale">Sale</option>
@@ -59,13 +59,13 @@ $today = $today ?? date('Y-m-d');
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Amount</label>
                                     <input aria-label="Amount" type="number" name="amount" class="form-control" step="0.01" min="0.01" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Currency</label>
                                     <select aria-label="Currency" name="currency" class="form-select">
                                         <option value="INR">INR</option>
@@ -77,31 +77,31 @@ $today = $today ?? date('Y-m-d');
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Exchange Rate</label>
                                     <input aria-label="Exchange rate" type="number" name="exchange_rate" class="form-control" step="0.0001" value="1" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Amount (INR)</label>
                                     <input aria-label="Amount inr" type="number" name="amount_inr" class="form-control" step="0.01" readonly>
                                 </div>
                             </div>
                             <div class="col-md-12">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Description</label>
                                     <textarea aria-label="Description" name="description" class="form-control" rows="3"></textarea>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Reference Document</label>
                                     <input aria-label="Reference document" type="text" name="reference_document" class="form-control" placeholder="Invoice/PO number">
                                 </div>
                             </div>
                             <div class="col-md-12">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label class="form-label">Notes</label>
                                     <textarea aria-label="Notes" name="notes" class="form-control" rows="2"></textarea>
                                 </div>

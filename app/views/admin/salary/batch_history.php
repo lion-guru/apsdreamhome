@@ -4,7 +4,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0"><i class="fas fa-history mr-2"></i> Payroll Batch History</h1>
+                    <h1 class="m-0"><i class="fas fa-history me-2"></i> Payroll Batch History</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -20,8 +20,8 @@
     <section class="content">
         <div class="container-fluid">
             <div class="mb-3">
-                <a href="<?= BASE_URL ?>/admin/salary/batch/preview" class="btn btn-primary"><i class="fas fa-calculator mr-1"></i> New Payroll Batch</a>
-                <a href="<?= BASE_URL ?>/admin/salary" class="btn btn-outline-secondary ml-2"><i class="fas fa-arrow-left mr-1"></i> Back to Salary</a>
+                <a href="<?= BASE_URL ?>/admin/salary/batch/preview" class="btn btn-primary"><i class="fas fa-calculator me-1"></i> New Payroll Batch</a>
+                <a href="<?= BASE_URL ?>/admin/salary" class="btn btn-outline-secondary ms-2"><i class="fas fa-arrow-left me-1"></i> Back to Salary</a>
             </div>
 
             <div class="card">

@@ -4,7 +4,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0"><i class="fas fa-user-tag mr-2"></i> Designation Management</h1>
+                    <h1 class="m-0"><i class="fas fa-user-tag me-2"></i> Designation Management</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -59,16 +59,16 @@
             <div class="row mb-3">
                 <div class="col-md-8">
                     <a href="<?= BASE_URL ?>/admin/designations/create" class="btn btn-primary">
-                        <i class="fas fa-plus mr-1"></i> Add Designation
+                        <i class="fas fa-plus me-1"></i> Add Designation
                     </a>
-                    <a href="<?= BASE_URL ?>/admin/departments" class="btn btn-outline-secondary ml-2">
-                        <i class="fas fa-building mr-1"></i> Departments
+                    <a href="<?= BASE_URL ?>/admin/departments" class="btn btn-outline-secondary ms-2">
+                        <i class="fas fa-building me-1"></i> Departments
                     </a>
                 </div>
                 <div class="col-md-4 text-end">
                     <form method="GET" action="<?= BASE_URL ?>/admin/designations" class="form-inline justify-content-end">
     <?php echo CSRFProtection::csrfField(); ?>
-                        <label class="mr-2">Filter by Dept:</label>
+                        <label class="me-2">Filter by Dept:</label>
                         <select aria-label="Department id" name="department_id" class="form-control form-control-sm" onchange="this.form.submit()">
                             <option value="">All Departments</option>
                             <?php foreach ($departments as $d): ?>

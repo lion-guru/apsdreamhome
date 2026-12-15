@@ -16,7 +16,7 @@ $employee_id = (int)($employee_id ?? 0);
                     <?php endforeach; ?>
                 </select>
             </form>
-            <a href="<?= BASE_URL ?>/admin/pf-esi" class="btn btn-outline-secondary ml-2"><i class="fas fa-arrow-left me-2"></i>Back</a>
+            <a href="<?= BASE_URL ?>/admin/pf-esi" class="btn btn-outline-secondary ms-2"><i class="fas fa-arrow-left me-2"></i>Back</a>
         </div>
     </div>
 

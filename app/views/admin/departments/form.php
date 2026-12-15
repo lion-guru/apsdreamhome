@@ -4,7 +4,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0"><i class="fas fa-building mr-2"></i> <?= $page_title ?? 'Department Form' ?></h1>
+                    <h1 class="m-0"><i class="fas fa-building me-2"></i> <?= $page_title ?? 'Department Form' ?></h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -33,7 +33,7 @@
     <?php echo CSRFProtection::csrfField(); ?>
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Department Name *</label>
                                     <input aria-label="Name" type="text" name="name" class="form-control" required
                                            value="<?= htmlspecialchars($department['name'] ?? '') ?>"
@@ -41,7 +41,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Code *</label>
                                     <input aria-label="Code" type="text" name="code" class="form-control" required
                                            value="<?= htmlspecialchars($department['code'] ?? '') ?>"
@@ -50,7 +50,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Status</label>
                                     <select aria-label="Status" name="status" class="form-control">
                                         <option value="active" <?= ($department['status'] ?? '') === 'active' ? 'selected' : '' ?>>Active</option>
@@ -60,7 +60,7 @@
                             </div>
                         </div>
 
-                        <div class="form-group">
+                        <div class="mb-3">
                             <label>Description</label>
                             <textarea aria-label="Description" name="description" class="form-control" rows="3"
                                       placeholder="Brief description of department responsibilities"><?= htmlspecialchars($department['description'] ?? '') ?></textarea>
@@ -68,7 +68,7 @@
 
                         <div class="row">
                             <div class="col-md-4">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Department Head</label>
                                     <select aria-label="Head user id" name="head_user_id" class="form-control">
                                         <option value="">— Select Head —</option>
@@ -81,7 +81,7 @@
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Parent Department</label>
                                     <select aria-label="Parent dept id" name="parent_dept_id" class="form-control">
                                         <option value="">— None (Root) —</option>
@@ -96,7 +96,7 @@
                                 </div>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <label>Annual Budget (₹)</label>
                                     <input aria-label="Dept budget" type="number" name="dept_budget" class="form-control" min="0" step="100000"
                                            value="<?= $department['dept_budget'] ?? 0 ?>">
@@ -106,9 +106,9 @@
 
                         <div class="mt-3">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save mr-1"></i> <?= $department ? 'Update Department' : 'Create Department' ?>
+                                <i class="fas fa-save me-1"></i> <?= $department ? 'Update Department' : 'Create Department' ?>
                             </button>
-                            <a href="<?= BASE_URL ?>/admin/departments" class="btn btn-secondary ml-2">Cancel</a>
+                            <a href="<?= BASE_URL ?>/admin/departments" class="btn btn-secondary ms-2">Cancel</a>
                         </div>
                     </form>
                 </div>

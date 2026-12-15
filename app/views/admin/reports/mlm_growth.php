@@ -33,7 +33,7 @@ $report = $report ?? [
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-primary text-uppercase mb-1">
                                 Total users
                             </div>
@@ -53,7 +53,7 @@ $report = $report ?? [
             <div class="card border-left-success shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-success text-uppercase mb-1">
                                 Total Commissions
                             </div>
@@ -73,7 +73,7 @@ $report = $report ?? [
             <div class="card border-left-info shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-info text-uppercase mb-1">
                                 Active Earners
                             </div>
@@ -93,7 +93,7 @@ $report = $report ?? [
             <div class="card border-left-warning shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-warning text-uppercase mb-1">
                                 Avg Commission
                             </div>

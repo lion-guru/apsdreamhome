@@ -175,7 +175,7 @@ $_ag = $agents ?? [];
                     <div class="card card-outline card-purple">
                         <div class="card-header"><h3 class="card-title"><i class="fas fa-info-circle"></i> How It Works</h3></div>
                         <div class="card-body">
-                            <ol class="small mb-0 pl-3">
+                            <ol class="small mb-0 ps-3">
                                 <li class="mb-2"><strong>Each agent</strong> specializes in one business function</li>
                                 <li class="mb-2"><strong>Cron jobs</strong> trigger agents at scheduled intervals</li>
                                 <li class="mb-2"><strong>AI processes</strong> data and takes autonomous actions</li>

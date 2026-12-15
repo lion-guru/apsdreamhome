@@ -23,7 +23,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
                                 <div class="row">
                                     <div class="col-md-4">
-                                        <div class="form-group">
+                                        <div class="mb-3">
                                             <label>Base Currency <span class="text-danger">*</span></label>
                                             <select aria-label="Base currency" name="base_currency" class="form-control" required>
                                             <?php foreach (($currencies ?? []) as $c): ?>
@@ -33,7 +33,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                         </div>
                                     </div>
                                     <div class="col-md-4">
-                                        <div class="form-group">
+                                        <div class="mb-3">
                                             <label>Target Currency <span class="text-danger">*</span></label>
                                             <select aria-label="Target currency" name="target_currency" class="form-control" required>
                                                 <option value="">-- Select --</option>
@@ -44,13 +44,13 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                         </div>
                                     </div>
                                     <div class="col-md-4">
-                                        <div class="form-group">
+                                        <div class="mb-3">
                                             <label>Rate <span class="text-danger">*</span></label>
                                             <input aria-label="Rate" type="number" name="rate" class="form-control" step="0.000001" min="0.000001" required placeholder="e.g. 83.50">
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-group">
+                                <div class="mb-3">
                                     <div class="custom-control custom-checkbox">
                                         <input type="hidden" name="is_active" value="1">
                                         <input aria-label="Is active" type="checkbox" class="custom-control-input" id="isActive" checked>

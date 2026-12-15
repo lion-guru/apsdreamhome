@@ -20,7 +20,7 @@
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-primary text-uppercase mb-1">
                                 Total Files
                             </div>
@@ -40,7 +40,7 @@
             <div class="card border-left-success shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-success text-uppercase mb-1">
                                 Storage Used
                             </div>
@@ -60,7 +60,7 @@
             <div class="card border-left-info shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-info text-uppercase mb-1">
                                 Disk Usage
                             </div>
@@ -80,7 +80,7 @@
             <div class="card border-left-warning shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-warning text-uppercase mb-1">
                                 Free Space
                             </div>
@@ -161,7 +161,7 @@
                         <?php foreach ($files['files'] ?? [] as $file): ?>
                         <tr>
                             <td data-label="File">
-                                <i class="fas fa-file-<?= $file['file_type'] === 'image' ? 'image text-success' : ($file['file_type'] === 'document' ? 'text text-primary' : 'alt text-secondary') ?> mr-2"></i>
+                                <i class="fas fa-file-<?= $file['file_type'] === 'image' ? 'image text-success' : ($file['file_type'] === 'document' ? 'text text-primary' : 'alt text-secondary') ?> me-2"></i>
                                 <strong><?= htmlspecialchars($file['original_name'] ?? '') ?></strong>
                                 <?php if ($file['is_versioned']): ?>
                                     <span class="badge bg-info">v<?= $file['version_number'] ?></span>

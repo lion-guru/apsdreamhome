@@ -31,7 +31,7 @@
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-primary text-uppercase mb-1">Total Records</div>
                             <div class="h5 mb-0 fw-bold text-gray-800"><?= count($records ?? []) ?></div>
                         </div>
@@ -44,7 +44,7 @@
             <div class="card border-left-success shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-success text-uppercase mb-1">Present Today</div>
                             <div class="h5 mb-0 fw-bold text-gray-800"><?= $present ?></div>
                         </div>
@@ -57,7 +57,7 @@
             <div class="card border-left-danger shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-danger text-uppercase mb-1">Absent Today</div>
                             <div class="h5 mb-0 fw-bold text-gray-800"><?= $absent ?></div>
                         </div>
@@ -70,7 +70,7 @@
             <div class="card border-left-warning shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
+                        <div class="col me-2">
                             <div class="text-xs fw-bold text-warning text-uppercase mb-1">Half Day</div>
                             <div class="h5 mb-0 fw-bold text-gray-800"><?= $halfday ?></div>
                         </div>

@@ -4,7 +4,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0"><i class="fas fa-building mr-2"></i> Department Management</h1>
+                    <h1 class="m-0"><i class="fas fa-building me-2"></i> Department Management</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -76,10 +76,10 @@
             <!-- Action Bar -->
             <div class="mb-3">
                 <a href="<?= BASE_URL ?>/admin/departments/create" class="btn btn-primary">
-                    <i class="fas fa-plus mr-1"></i> Add Department
+                    <i class="fas fa-plus me-1"></i> Add Department
                 </a>
                 <a href="<?= BASE_URL ?>/admin/designations" class="btn btn-outline-secondary">
-                    <i class="fas fa-user-tag mr-1"></i> Manage Designations
+                    <i class="fas fa-user-tag me-1"></i> Manage Designations
                 </a>
             </div>
 

@@ -134,11 +134,11 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                             <h3 class="card-title">Currency Converter</h3>
                         </div>
                         <div class="card-body">
-                            <div class="form-group">
+                            <div class="mb-3">
                                 <label>Amount</label>
                                 <input aria-label="Conv amount" type="number" class="form-control" id="convAmount" value="1" step="0.01" min="0.01">
                             </div>
-                            <div class="form-group">
+                            <div class="mb-3">
                                 <label>From</label>
                                 <select aria-label="Conv from" class="form-control" id="convFrom">
                                 <?php foreach (($currencies ?? []) as $c): ?>
@@ -146,7 +146,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                 <?php endforeach; ?>
                                 </select>
                             </div>
-                            <div class="form-group">
+                            <div class="mb-3">
                                 <label>To</label>
                                 <select aria-label="Conv to" class="form-control" id="convTo">
                                 <?php foreach (($currencies ?? []) as $c): ?>

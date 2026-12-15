@@ -14,9 +14,9 @@ $month_years = $month_years ?? [];
                         <option value="<?= $my['month_year'] ?>" <?= $my['month_year'] === $month_year ? 'selected' : '' ?>><?= htmlspecialchars($my['month_year']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <button type="submit" class="btn btn-primary btn-sm ml-2">View</button>
+                <button type="submit" class="btn btn-primary btn-sm ms-2">View</button>
             </form>
-            <a href="<?= BASE_URL ?>/admin/pf-esi" class="btn btn-outline-secondary ml-2"><i class="fas fa-arrow-left me-2"></i>Back</a>
+            <a href="<?= BASE_URL ?>/admin/pf-esi" class="btn btn-outline-secondary ms-2"><i class="fas fa-arrow-left me-2"></i>Back</a>
         </div>
     </div>
 
