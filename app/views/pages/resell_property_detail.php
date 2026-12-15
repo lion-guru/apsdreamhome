@@ -74,7 +74,7 @@ $content = $content ?? '';
               <h5><?= __('user_resell_detail_photos', 'Photos') ?></h5>
               <div class="row g-2">
                 <?php foreach ($property['images'] as $img): ?>
-                  <div class="col-md-4"><img src="<?= BASE_URL ?>/assets/images/placeholder/property.svg" class="img-fluid rounded" alt="" /></div>
+                  <div class="col-md-4"><img src="<?= !empty($img) ? (str_starts_with((string)$img, 'http') ? htmlspecialchars((string)$img) : BASE_URL . '/' . ltrim((string)$img, '/')) : BASE_URL . '/assets/images/placeholder/property.svg' ?>" class="img-fluid rounded" alt="" /></div>
                 <?php endforeach; ?>
               </div>
             <?php endif; ?>
@@ -83,7 +83,7 @@ $content = $content ?? '';
       </div>
 
       <div class="col-md-4">
-        <?php if (!empty($property['latitude']) && !empty($property['longitude'])): ?>
+        <?php if (!empty($_SESSION['user_id']) && !empty($property['latitude']) && !empty($property['longitude'])): ?>
         <div class="card shadow-sm mb-3">
           <div class="card-body aps-cp-card-body">
             <h5 class="card-title"><i class="fas fa-map-marker-alt me-2 text-primary"></i>Property Location</h5>
@@ -103,6 +103,7 @@ $content = $content ?? '';
         <div class="card shadow-sm mb-3">
           <div class="card-body aps-cp-card-body">
             <h5 class="card-title"><?= __('user_resell_detail_contact_owner', 'Contact Owner') ?></h5>
+            <?php if (!empty($_SESSION['user_id'])): ?>
             <p class="mb-2"><i class="fas fa-user me-2"></i><strong><?= htmlspecialchars($property['owner_name'] ?? __('user_resell_detail_default_owner', 'Owner')) ?></strong></p>
             <?php if (!empty($property['owner_phone'])): ?>
               <p class="mb-2"><i class="fas fa-phone me-2"></i><a href="tel:<?= htmlspecialchars($property['owner_phone'] ?? '') ?>"><?= htmlspecialchars($property['owner_phone'] ?? '') ?></a></p>
@@ -110,6 +111,9 @@ $content = $content ?? '';
             <?php if (!empty($property['owner_email'])): ?>
               <p class="mb-2"><i class="fas fa-envelope me-2"></i><a href="mailto:<?= htmlspecialchars($property['owner_email'] ?? '') ?>"><?= htmlspecialchars($property['owner_email'] ?? '') ?></a></p>
             <?php endif; ?>
+          <?php else: ?>
+            <p class="mb-2 text-muted small">Owner contact details are visible after login.</p>
+          <?php endif; ?>
             <hr>
             <a href="<?= BASE_URL ?>/contact?property_id=<?= (int)$property['id'] ?>" class="btn btn-primary w-100 mb-2"><i class="fas fa-envelope me-1"></i> <?= __('user_resell_detail_send_inquiry', 'Send Inquiry') ?></a>
             <a href="<?= BASE_URL ?>/contact?property_id=<?= (int)$property['id'] ?>&interest=site_visit" class="btn btn-outline-primary w-100"><i class="fas fa-calendar me-1"></i> <?= __('user_resell_detail_schedule_visit', 'Schedule Visit') ?></a>

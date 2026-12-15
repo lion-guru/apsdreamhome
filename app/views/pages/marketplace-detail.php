@@ -77,6 +77,7 @@
       <div class="aps-cp-card mb-3">
         <div class="aps-cp-card-header"><i class="fas fa-user me-2"></i>Contact Owner</div>
         <div class="aps-cp-card-body">
+          <?php if (!empty($_SESSION['user_id'])): ?>
           <?php if (!empty($prop['name'])): ?>
             <p class="mb-1"><strong><?= htmlspecialchars($prop['name'] ?? '') ?></strong></p>
           <?php endif; ?>
@@ -91,6 +92,10 @@
             <a href="https://wa.me/91<?= preg_replace('/[^0-9]/', '', $prop['phone'] ?? '') ?>?text=Hi%2C%20I'm%20interested%20in%20your%20property%20listed%20on%20APS%20Dream%20Home" target="_blank" class="btn btn-success btn-sm flex-fill"><i class="fab fa-whatsapp me-1"></i>WhatsApp</a>
             <a href="tel:<?= htmlspecialchars($prop['phone'] ?? '') ?>" class="btn btn-primary btn-sm flex-fill"><i class="fas fa-phone me-1"></i>Call</a>
           </div>
+          <?php else: ?>
+            <p class="mb-3 text-muted small">Owner contact details are visible after login.</p>
+            <a href="<?= BASE_URL ?>/login" class="btn btn-primary w-100"><i class="fas fa-sign-in-alt me-1"></i>Login to Contact Owner</a>
+          <?php endif; ?>
         </div>
       </div>
 

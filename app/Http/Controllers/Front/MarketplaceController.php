@@ -44,7 +44,7 @@ class MarketplaceController extends BaseController
             'max_price' => trim($_GET['max_price'] ?? ''),
             'location' => trim($_GET['location'] ?? ''),
         ];
-        $where = ["up.status = 'approved'"];
+        $where = ["up.status = 'approved'", "(up.expires_at IS NULL OR up.expires_at > NOW())"];
         $params = [];
         if ($filters['type'] !== '') { $where[] = "up.property_type = ?"; $params[] = $filters['type']; }
         if ($filters['listing_type'] !== '') { $where[] = "up.listing_type = ?"; $params[] = $filters['listing_type']; }
@@ -167,7 +167,7 @@ class MarketplaceController extends BaseController
                 SELECT up.*, u.name as seller_name, u.phone as seller_phone
                 FROM user_properties up
                 LEFT JOIN users u ON up.user_id = u.id
-                WHERE up.id = ?{$tenantWhere}
+                WHERE up.id = ? AND up.status = 'approved' AND (up.expires_at IS NULL OR up.expires_at > NOW()){$tenantWhere}
                 LIMIT 1
             ");
             $stmt->execute(array_merge([$propertyId], $tenantParams));
@@ -198,7 +198,7 @@ class MarketplaceController extends BaseController
 
         $this->layout = 'layouts/base';
         $this->render('pages/marketplace-detail', [
-            'page_title' => ($property['name'] ?? 'Property') . ' - APS Dream Home',
+            'page_title' => (($property['property_type'] ?? 'Property') . ' in ' . ($property['location'] ?? $property['city_name'] ?? 'India')) . ' - APS Dream Home',
             'property' => $property,
         ]);
     }

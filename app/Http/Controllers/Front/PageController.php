@@ -821,7 +821,7 @@ public function becomeAssociate()
             // pending/verified/approved/rejected/sold — the old status='active'
             // check matched NO row, so every approved listing redirected away.
             $tid = (int)$this->tenantId();
-            $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ? AND status IN ('verified','approved') AND tenant_id = ? LIMIT 1");
+            $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ? AND status IN ('verified','approved') AND (expires_at IS NULL OR expires_at > NOW()) AND tenant_id = ? LIMIT 1");
             $stmt->execute([$id, $tid > 0 ? $tid : 1]);
             $property = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$property) { header('Location: ' . $base . '/resell'); exit; }
@@ -839,6 +839,10 @@ public function becomeAssociate()
             $property['owner_name'] = $property['name'] ?? '';
             $property['owner_phone'] = $property['phone'] ?? '';
             $property['owner_email'] = $property['email'] ?? '';
+            $imgs = [];
+            if (!empty($property['image'])) { $imgs[] = $property['image']; }
+            if (is_array($meta) && !empty($meta['images']) && is_array($meta['images'])) { $imgs = array_merge($imgs, $meta['images']); }
+            $property['images'] = array_values(array_filter($imgs));
             if ($isAgriLand) {
                 $property['property_type'] = 'Agricultural Land';
             }
