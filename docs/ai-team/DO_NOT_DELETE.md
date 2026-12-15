@@ -571,6 +571,44 @@ place until steps 3–6 are executed as their own change; never archive
 the whole `AdminController` under this entry, and never delete these
 two methods outside a steps 3–6 change.
 
+## Registered LIVE zero-route parents/delegates — 7 controllers KEPT in place, never dead (2026-12-15)
+
+Verified 2026-12-15: the seven controllers below have zero direct
+route registrations (`Class@` / `Class::class` in `routes/*.php`) yet
+are LIVE — zero routes here means parent/delegate use, never dead, and
+a future zero-route grep must never archive them on that evidence
+alone (D-050 precedent). (1) `Api\BaseApiController` at
+`BaseApiController.php:7` (`app/Http/Controllers/Api/BaseApiController.php`)
+is the live parent of the routed API lane: 35
+`extends BaseApiController` hits under `app/Http/Controllers/Api/`
+today, e.g. `WorkflowController.php:8`, `SystemController.php:4`,
+`StampDutyController.php:7`. (2) `Front\PlotBaseController` is
+`abstract class` at `PlotBaseController.php:25`
+(`app/Http/Controllers/Front/PlotBaseController.php`), extended by
+`PlotPaymentController.php:10`, `PlotIndexController.php:8`,
+`PlotBookingController.php:12` and `CustomerJourneyController.php:13`
+(all under `app/Http/Controllers/Front/`). (3) Five `Front` page
+controllers — `HomePageController`, `ContentPageController`,
+`ContactCareerPageController`, `LegalFinancialSystemPageController`,
+`MobileSystemPageController`, each `class ... extends BaseController`
+at line 16 of its own file — are the live delegates of the routed
+`Front\PageController` facade (class at `PageController.php:13`,
+docblock at `PageController.php:9-12` "Delegates to focused
+sub-controllers"): typed properties at `PageController.php:18`
+(Home), `:20` (Content), `:22` (ContactCareer), `:23`
+(LegalFinancialSystem), `:24` (Mobile), instantiated with `new` at
+`PageController.php:31`, `PageController.php:33`,
+`PageController.php:35`, `PageController.php:36`,
+`PageController.php:37` respectively.
+Explicitly out of scope: sibling delegates `PropertyPageController`
+(`PageController.php:19` / `:32`) and `ToolsPageController`
+(`PageController.php:21` / `:34`) are NOT claimed zero-route here, and
+`AdminBaseController` — the eighth zero-route controller in the same
+scan — is already registered live at line 63 above and is not
+re-registered. Verdict: all seven classes stay in place as LIVE;
+never delete or archive any of them outside a steps 3–6 change that
+also rewires every includer named above.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
