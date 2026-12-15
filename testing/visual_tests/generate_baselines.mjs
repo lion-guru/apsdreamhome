@@ -22,7 +22,7 @@ const PAGE_MAP = {
   'associate-dashboard': ['associate_dashboard.png'],
   'agent-dashboard': ['agent_dashboard.png'],
   'property-detail': ['property_detail.png', 'scan_property_detail.png'],
-  'emi-schedule': ['emi_schedule.png'],
+  'bookings': [], // no verified /user/bookings source capture on disk (06-bookings-list.png is the admin list, not this page)
   'payment': ['payment.png', 'payments.png'],
 };
 
