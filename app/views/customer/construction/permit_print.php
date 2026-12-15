@@ -11,8 +11,8 @@ $qrUrl = "https://apsdreamhome.com/verify/construction/" . urlencode($token);
 <head>
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($page_title ?? 'Construction Permit NOC') ?></title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46Zmdt9E+9a7k/10/r8g==" crossorigin="anonymous">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css">
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; color: #212529; }
         .cert-container { max-width: 820px; margin: 30px auto; background: #fff; padding: 45px 50px; border: 2px solid #0d6efd; box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative; }
