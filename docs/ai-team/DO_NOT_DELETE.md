@@ -258,6 +258,38 @@ of these files is ever served.
 Per protocol step 7 all 13 stay in place until steps 3–6 are executed as
 their own change. Do not delete outright.
 
+## Registered legacy images — img tree split verdict, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` for `admin/assets/img`: the only path-qualified includers
+are the three favicon lines — `app/views/wallet/store.php:11`,
+`app/views/auth/admin_login.php:21` (moved from the `:23` cited at
+`DO_NOT_DELETE.md:131-134` era), `app/views/agent/layouts/agent.php:21` —
+all loading `favicon.png`. **Split verdict: `favicon.png` is keep-live and
+must never be archived with this tree**; the other 9 files have no
+path-qualified live includer (`apslogonew.jpg` live loads all point at the
+PUBLIC copy `/assets/images/logo/apslogonew.jpg`, e.g.
+`app/views/layouts/base.php:65`, never the legacy-tree copy; distinctive
+basenames `restatelg_whiteaps`, `rsadmin`, `avatar-01`, `PLOT.JPG` return
+0 in `app/` PHP, and `logo-small` matches only the `.logo-small` CSS class
+inside the already-registered dead `admin/assets/css/style.css`). No live
+replacement exists for the 9 because none of them is ever served.
+
+- `app/views/admin/assets/img/favicon.png` — **keep-live** (3 includers above).
+- `app/views/admin/assets/img/aps.png` — zero live includers.
+- `app/views/admin/assets/img/apslogonew.jpg` — zero live includers (public copy live).
+- `app/views/admin/assets/img/logo-small.png` — zero live includers.
+- `app/views/admin/assets/img/PLOT.JPG` — zero live includers.
+- `app/views/admin/assets/img/restatelg_whiteaps.png` — zero live includers.
+- `app/views/admin/assets/img/rsadmin.png` — zero live includers.
+- `app/views/admin/assets/img/rsadmin1.png` — zero live includers.
+- `app/views/admin/assets/img/rsadmin1aps.png` — zero live includers.
+- `app/views/admin/assets/img/profiles/avatar-01.png` — zero live includers.
+
+Per protocol step 7 the 9 stay in place until steps 3–6 are executed as
+their own change. Do not delete outright, and never archive `favicon.png`
+with this tree.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
