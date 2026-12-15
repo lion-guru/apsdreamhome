@@ -38,7 +38,7 @@ $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
                        LEFT JOIN users u ON p.user_id = u.id 
                        LEFT JOIN districts d ON p.district_id = d.id
                        LEFT JOIN states s ON p.state_id = s.id
-                       WHERE p.status = 'approved'" . $this->tenantSql();
+                       WHERE p.status IN ('verified', 'approved')" . $this->tenantSql();
             
             $bindings = [];
             
@@ -209,7 +209,7 @@ $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
                 1
             );
             if (!is_string($countQuery) || $countQuery === '') {
-                $countQuery = "SELECT COUNT(*) as total FROM user_properties p WHERE p.status = 'approved'";
+                $countQuery = "SELECT COUNT(*) as total FROM user_properties p WHERE p.status IN ('verified', 'approved')";
             }
             $countQuery = preg_replace('/ORDER BY.*$/s', '', $countQuery);
             $countQuery = preg_replace('/LIMIT.*$/s', '', $countQuery);
@@ -361,15 +361,15 @@ $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
             $facets = [];
             
             // Property types
-            $propertyTypes = $this->db->query("SELECT DISTINCT property_type FROM user_properties WHERE status = 'approved'" . $this->tenantSql() . " ORDER BY property_type")->fetchAll(PDO::FETCH_COLUMN);
+            $propertyTypes = $this->db->query("SELECT DISTINCT property_type FROM user_properties WHERE status IN ('verified', 'approved')" . $this->tenantSql() . " ORDER BY property_type")->fetchAll(PDO::FETCH_COLUMN);
             $facets['property_types'] = $propertyTypes;
             
             // Listing types
-            $listingTypes = $this->db->query("SELECT DISTINCT listing_type FROM user_properties WHERE status = 'approved'" . $this->tenantSql() . " ORDER BY listing_type")->fetchAll(PDO::FETCH_COLUMN);
+            $listingTypes = $this->db->query("SELECT DISTINCT listing_type FROM user_properties WHERE status IN ('verified', 'approved')" . $this->tenantSql() . " ORDER BY listing_type")->fetchAll(PDO::FETCH_COLUMN);
             $facets['listing_types'] = $listingTypes;
             
             // Price ranges
-            $priceRanges = $this->db->query("SELECT MIN(price) as min_price, MAX(price) as max_price FROM user_properties WHERE status = 'approved'" . $this->tenantSql())->fetch(PDO::FETCH_ASSOC);
+            $priceRanges = $this->db->query("SELECT MIN(price) as min_price, MAX(price) as max_price FROM user_properties WHERE status IN ('verified', 'approved')" . $this->tenantSql())->fetch(PDO::FETCH_ASSOC);
             $facets['price_ranges'] = [
                 'min' => (int)($priceRanges['min_price'] ?? 0),
                 'max' => (int)($priceRanges['max_price'] ?? 10000000)

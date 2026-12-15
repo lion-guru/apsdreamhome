@@ -791,7 +791,7 @@ class MobilePropertyApiController extends BaseController
         try {
             $pdo = \App\Core\Database\Database::getInstance()->getConnection();
 
-            $where = ["up.status = 'approved'"];
+            $where = ["up.status IN ('verified', 'approved')"];
             $params = [];
 
             $tid = $this->tenantId();
@@ -904,7 +904,7 @@ class MobilePropertyApiController extends BaseController
                        up.image as main_image
                 FROM user_properties up
                 LEFT JOIN users u ON u.id = up.user_id
-                WHERE up.status = 'approved' AND (up.is_premium = 1 OR up.is_featured = 1 OR up.is_urgent = 1) {$tCond}
+                WHERE up.status IN ('verified', 'approved') AND (up.is_premium = 1 OR up.is_featured = 1 OR up.is_urgent = 1) {$tCond}
                 ORDER BY up.is_premium DESC, up.is_featured DESC, up.created_at DESC
                 LIMIT ?
             ");

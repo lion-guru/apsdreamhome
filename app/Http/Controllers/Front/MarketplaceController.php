@@ -44,7 +44,7 @@ class MarketplaceController extends BaseController
             'max_price' => trim($_GET['max_price'] ?? ''),
             'location' => trim($_GET['location'] ?? ''),
         ];
-        $where = ["up.status = 'approved'", "(up.expires_at IS NULL OR up.expires_at > NOW())"];
+        $where = ["up.status IN ('verified', 'approved')", "(up.expires_at IS NULL OR up.expires_at > NOW())"];
         $params = [];
         if ($filters['type'] !== '') { $where[] = "up.property_type = ?"; $params[] = $filters['type']; }
         if ($filters['listing_type'] !== '') { $where[] = "up.listing_type = ?"; $params[] = $filters['listing_type']; }
@@ -99,7 +99,7 @@ class MarketplaceController extends BaseController
                         SELECT up.*, u.name as seller_name
                         FROM user_properties up
                         LEFT JOIN users u ON up.user_id = u.id
-                        WHERE up.status = 'approved' AND (up.is_premium = 1 OR up.is_featured = 1 OR up.is_urgent = 1){$tWhere}
+                        WHERE up.status IN ('verified', 'approved') AND (up.is_premium = 1 OR up.is_featured = 1 OR up.is_urgent = 1){$tWhere}
                         ORDER BY up.is_premium DESC, up.created_at DESC
                         LIMIT 10
                     ");
@@ -111,12 +111,12 @@ class MarketplaceController extends BaseController
             // Facets cached 1 hour
             $propertyTypes = CacheService::cache('marketplace_property_types_' . $tid, 3600, function() use ($tWhere, $tParams) {
                 try {
-                    return array_column($this->db->fetchAll("SELECT DISTINCT up.property_type FROM user_properties up WHERE up.status = 'approved'{$tWhere} ORDER BY up.property_type", $tParams) ?: [], 'property_type');
+                    return array_column($this->db->fetchAll("SELECT DISTINCT up.property_type FROM user_properties up WHERE up.status IN ('verified', 'approved'){$tWhere} ORDER BY up.property_type", $tParams) ?: [], 'property_type');
                 } catch (\Throwable $e) { error_log("MarketplaceController::index facets: " . $e->getMessage()); return []; }
             });
             $listingTypes = CacheService::cache('marketplace_listing_types_' . $tid, 3600, function() use ($tWhere, $tParams) {
                 try {
-                    return array_column($this->db->fetchAll("SELECT DISTINCT up.listing_type FROM user_properties up WHERE up.status = 'approved'{$tWhere} ORDER BY up.listing_type", $tParams) ?: [], 'listing_type');
+                    return array_column($this->db->fetchAll("SELECT DISTINCT up.listing_type FROM user_properties up WHERE up.status IN ('verified', 'approved'){$tWhere} ORDER BY up.listing_type", $tParams) ?: [], 'listing_type');
                 } catch (\Throwable $e) { error_log("MarketplaceController::index facets: " . $e->getMessage()); return []; }
             });
 
@@ -167,7 +167,7 @@ class MarketplaceController extends BaseController
                 SELECT up.*, u.name as seller_name, u.phone as seller_phone
                 FROM user_properties up
                 LEFT JOIN users u ON up.user_id = u.id
-                WHERE up.id = ? AND up.status = 'approved' AND (up.expires_at IS NULL OR up.expires_at > NOW()){$tenantWhere}
+                WHERE up.id = ? AND up.status IN ('verified', 'approved') AND (up.expires_at IS NULL OR up.expires_at > NOW()){$tenantWhere}
                 LIMIT 1
             ");
             $stmt->execute(array_merge([$propertyId], $tenantParams));
