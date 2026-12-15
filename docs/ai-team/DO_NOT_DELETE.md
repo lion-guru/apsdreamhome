@@ -1639,6 +1639,106 @@ steps 3–6 change, and never archive either distinct live class under
 this entry. Registration only — no money or payroll behaviour
 touched.
 
+## Registered zero-includer classes — four classes in the `App\Services\Security` directory, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name: four classes
+declared in the `App\Services\Security` directory have no live
+includer — `Security\RBACManager` (namespace at
+`app/Services/Security/RBACService.php:3`, class at
+`RBACService.php:16` — the filename names RBACService, not the class
+— with own-file helpers `check_permission` at `:263` and
+`enforce_permission` at `:269` self-calling `RBACManager::hasPermission`
+at `:266` and `RBACManager::enforceAccess` at `:272`),
+`Security\AccessDeniedException` (same file at `RBACService.php:258`,
+thrown only inside RBACManager at `RBACService.php:250`, so
+dead-by-transitivity if RBACManager has no live includer),
+`Legacy\RateLimiter` (namespace `App\Services\Legacy` at
+`app/Services/Security/RateLimitService.php:3`, class at
+`RateLimitService.php:9` — both namespace and filename mismatch the
+directory name Security — top-level self-instantiation
+`new RateLimiter()` at `RateLimitService.php:167` executing only if
+the file itself is included), and `Security\CSRFProtection`
+(namespace at `app/Services/Security/CSRFProtection.php:3`, class at
+`CSRFProtection.php:12`, instantiated only at
+`app/Services/Business/FinancialService.php:39` via its import at
+`:22` — FinancialService itself is the A124-registered zero-includer
+class, so CSRFProtection is dead-by-transitivity through that sole
+includer). Bounded sample: Services total 561 php files per the A124
+count recorded 2026-12-16; depth-checked before today are `Archives`
+(28 files, 0 classes, excluded), `Business` (A124), `Caching`
+(A126), `Utility` (A128), `Finance` (A129), `Property` (A130),
+`Admin` twins (A131), `Auth` (A132), `Performance` (A133) and
+`Payroll` (A134), with spot-count exclusions live `Cache` (3 files),
+`Async` (1), `Loan` (3), `Loyalty` (1), `Experimentation` (1) and
+`Messenger` (1), coordinator depth-checks finding Bulk, File,
+Backoffice, Campaign, Document, Esign, Features, Media, ML, PDF,
+Pricing, Sales, Scheduler, User, AgenticAI, Booking, Gamification,
+KYC, HR, CRM, Gateway, Filing, Legal, Notification and sampled Land
+live, Providers dispatch live via `VoiceProviderManager.php:233`
+dynamic class construction with instantiation at `:240` (checked
+today), `Storage` (8 files) live with named includers (checked
+today), the `Database` directory holding 1 file with 0 class
+declarations (excluded), `I18n` already registered (A106), and the
+empty Alerts, Backup, Map, SEO, UI, Customer, Farmer, Queue,
+Training, Core and Operations directories; `Security` holds 6
+files, all checked here, of which 3 siblings below are live and the
+4 in-scope classes in 3 files are proved without a live includer.
+Evidence: FQCN fragments for all in-scope names in single-escaped
+and double-escaped spellings return 0 in every live tree (public
+text sources), except `Security\CSRFProtection` whose only `app/`
+hits are the two in `FinancialService.php` accounted above (import
+at `:22`, comment at `:15`); word `RBACManager` over `app/` returns
+only its own file (definition at `RBACService.php:16`, self-calls at
+`:266`/`:272`) plus the distinct Middleware class below;
+`AccessDeniedException` word hits are only the own file (docblock at
+`:235`, throw at `:250`, definition at `:258`) plus the distinct
+Middleware class; `new RBACManager` and `RBACManager::class` forms
+return 0 in `app/`; helpers `check_permission` and
+`enforce_permission` return only their own definitions at
+`RBACService.php:263` and `:269`; `new RateLimiter` in `app/`
+returns only the own top-level call at `RateLimitService.php:167`
+and `RateLimiter::class` returns 0; direct filename includes of
+`RBACService.php` return 0 in `app/`, and the only
+`RateLimitService.php` path mention in `app/` is the `file_exists`
+text check at `SecurityTestSuite.php:367` with `file_get_contents`
+at `:371`, which reads the file as text and never includes it; all
+in-scope names return 0 in `app/Services/DependencyContainer.php`
+(audit of its `cache` singleton at `:388` is an anonymous class, not
+these classes) and in `scripts/run_all_crons.php`. Distinct live
+classes excluded by full name, never archived under this entry:
+`Http\Middleware\RBACManager` (namespace at
+`app/Http/Middleware/RBACManager.php:3`, class at `:12`, used
+throughout `app/` including `AdminController.php:12` import),
+`Http\Middleware\AccessDeniedException` (class at
+`app/Http/Middleware/AccessDeniedException.php:11`, imported at
+`AccessControlMiddleware.php:7`), `App\Middleware\RateLimiter`
+(class at `app/Middleware/RateLimiter.php:4`, require_once includers
+in employee and auth controllers), `Cache\RedisRateLimiter` (class
+at `app/Services/Cache/RedisRateLimiter.php:18`), and the global
+Helpers CSRFProtection class (`app/Helpers/CSRFProtection.php:6`
+with `csrfField` at `:79` that the views actually call unqualified).
+Live siblings, likewise never archived under this entry:
+`Security\SecurityService` (namespace at
+`app/Services/Security/SecurityService.php:3`, class at `:12`, live
+through the root wrapper at `app/Services/SecurityService.php:5`
+import and `:12` extends), `Security\ComplianceService` (namespace
+at `app/Services/Security/ComplianceService.php:3`, class at `:8`,
+use at `app/Http/Controllers/Admin/ComplianceController.php:5` and
+instantiation at `:14`), and `Security\SecurityTestSuite`
+(namespace at `app/Services/Security/SecurityTestSuite.php:3`, class
+at `:7`, use at
+`app/Http/Controllers/Admin/SecurityTestController.php:5` and
+instantiation at `:24`). Verdict per class: `Security\RBACManager`,
+`Security\AccessDeniedException`, `Legacy\RateLimiter` and
+`Security\CSRFProtection` each stay in place until steps 3–6 are
+executed as their own change; never archive or delete any of them
+outside a steps 3–6 change (AccessDeniedException only ever moves
+with RBACManager's own archival change, and CSRFProtection only
+when its sole dead includer FinancialService is dealt with in the
+same change), and never archive any distinct live class named above
+under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
