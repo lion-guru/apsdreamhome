@@ -97,7 +97,7 @@ $byLevel    = (is_array($churnStats) && isset($churnStats['by_level']) && is_arr
                         </table>
                     </div>
                     <?php else: ?>
-                    <div class="text-muted small py-3 text-center border rounded">No churn predictions yet. Click <strong>Refresh Churn Analysis</strong> to score open leads (cached, bounded to 300).</div>
+                    <div class="text-muted small py-3 text-center border rounded"><?php if ((int)($churnStats['total_predictions'] ?? 0) > 0): ?>No high-risk leads right now. <?= (int)$churnStats['total_predictions'] ?> lead(s) scored — click <strong>Refresh Churn Analysis</strong> to rescore (cached, bounded to 300).<?php else: ?>No churn predictions yet. Click <strong>Refresh Churn Analysis</strong> to score open leads (cached, bounded to 300).<?php endif; ?></div>
                     <?php endif; ?>
                 </div>
 

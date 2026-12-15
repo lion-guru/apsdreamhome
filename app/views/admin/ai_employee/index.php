@@ -111,10 +111,11 @@ $csrf = $_SESSION['csrf_token'] ?? '';
         <div class="table-responsive"><table class="table table-hover mb-0 aps-mcards">
             <thead><tr><th scope="col">#</th><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Lead</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Approval</th><th scope="col">Result</th></tr></thead>
             <tbody>
+            <?php $empNames = []; foreach ($employees as $e) { $empNames[(int)$e['id']] = $e['name'] ?? ''; } ?>
             <?php foreach ($queue as $q): ?>
                 <tr>
                     <td><?= (int)$q['id'] ?></td>
-                    <td data-label="Employee"><?= (int)$q['employee_id'] ?></td>
+                    <td data-label="Employee"><?= htmlspecialchars($empNames[(int)$q['employee_id']] ?? ('#' . (int)$q['employee_id'])) ?></td>
                     <td data-label="Type"><?= htmlspecialchars($q['type'] ?? '') ?></td>
                     <td data-label="Lead"><?= $q['lead_id'] ? '#' . (int)$q['lead_id'] : '-' ?></td>
                     <td data-label="Status"><span class="badge bg-<?= in_array($q['status'], ['done']) ? 'success' : ($q['status'] === 'failed' ? 'danger' : 'warning') ?>"><?= htmlspecialchars($q['status'] ?? '') ?></span></td>
