@@ -374,6 +374,49 @@ Per protocol step 7 it stays in place until steps 3–6 are executed as
 their own change; do not delete outright, and never archive
 `DepartmentRequestService` with this entry — it is a distinct live class.
 
+## Registered zero-caller services — EXPLORE-SUPP remainder, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` (word-boundary short names + FQCN fragments, excluding the
+distinct similarly-named live classes noted per item): each class below
+returns only its own definition (CommissionEngine additionally its own
+internal log lines) and 0 includers in every live tree. Prior checklist
+evidence only: `AUTONOMOUS_LOG.md:91` (EXPLORE-SUPP, 2026-12-06) lists
+these five among zero-caller additions — cited as prior evidence, never
+sole proof (protocol step 4).
+
+- `App\Services\Admin\DashboardService` (`app/Services/Admin/DashboardService.php:14`,
+  namespace `:3`) — distinct from `AdminDashboardService`
+  (`app/Services/Admin/AdminDashboardService.php:15`) and live
+  `AccountingDashboardService` (`app/Services/Accounting/AccountingDashboardService.php:13`,
+  instantiated at `app/Services/Accounting/MoneyWorkflowService.php:88`).
+- `App\Services\AI\WorkflowEngine` (`app/Services/AI/WorkflowEngine.php:12`,
+  namespace `:3`) — distinct from live `WorkflowEngineService`
+  (`app/Services/WorkflowEngineService.php:12`, used at
+  `app/Http/Controllers/Api/WorkflowController.php:6`/`15` and
+  `app/Http/Controllers/Admin/AdminWorkflowController.php:6`/`35`); an
+  archived same-namespace copy at `_archive/dead_ai_services/WorkflowEngine.php:3`
+  is not the live copy — this entry covers the live `app/` copy only.
+- `App\Services\Commission\CommissionEngine` (`app/Services/Commission/CommissionEngine.php:15`,
+  namespace `:3`) — distinct from live `HybridCommissionEngine`
+  (`app/Services/HybridCommissionEngine.php:29`) and `MLMCommissionEngine`
+  (`app/Services/MLM/MLMCommissionEngine.php:34`); its strategies
+  (`DirectSaleStrategy`/`InvestmentStrategy`/`SalaryStrategy`/`PayoutStrategy`)
+  are instantiated only at `CommissionEngine.php:33-36` — dead-by-transitivity,
+  never register them as live.
+- `App\Services\PaymentService` (`app/Services/PaymentService.php:9`,
+  namespace `:2`) — distinct from `EMIAutoPaymentService` strings at
+  `app/Services/Payment/EMIAutoPaymentService.php:71` onward (different class).
+- `App\Services\SiteSettings` (`app/Services/SiteSettings.php:7`, namespace
+  `:2`) — distinct from `SiteSettingsController`
+  (`app/Http/Controllers/Admin/SiteSettingsController.php:6`) and the
+  `getSiteSettings()` method at
+  `app/Http/Controllers/Api/MobileUserApiController.php:40`.
+
+Per protocol step 7 all five stay in place until steps 3–6 are executed as
+their own change. Do not delete outright, and never archive the distinct
+live similarly-named classes with this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
