@@ -58,7 +58,11 @@ class TelecallingController extends AdminController
         // Detect admin/super-admin/manager session
         $hasAdminSession = isset($_SESSION['admin_id']) && !empty($_SESSION['admin_id']);
         $hasAdminRole = isset($_SESSION['admin_role']) && in_array($_SESSION['admin_role'], ['admin', 'super_admin', 'manager']);
-        $hasGenericRole = isset($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'super_admin', 'manager', 'employee', 'telecaller']);
+        // employee/telecaller roles alone do not pass: they must carry a
+        // resolved employee_user_id (set by AuthSessionTrait for real staff
+        // sessions). Generic-role pass-through previously let identity-less
+        // staff sessions into the desk with a null-scoped identity.
+        $hasGenericRole = isset($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'super_admin', 'manager']);
 
         $isAdmin = $hasAdminSession || $hasAdminRole || $hasGenericRole;
 
@@ -930,11 +934,15 @@ class TelecallingController extends AdminController
     public function assign()
     {
         $this->requireAdmin();
+        $role = \App\Http\Middleware\RBACManager::getUserRole() ?? '';
+        if (!in_array($role, ['super_admin', 'admin', 'manager'], true)) {
+            $this->redirect('/admin/dashboard');
+        }
         $leads = [];
         $telecallers = [];
         try {
-            $leads = $this->db->fetchAll("SELECT id, name, phone, source, status, created_at FROM leads ORDER BY created_at DESC LIMIT 50");
             [$tidSql, $tidParams] = $this->tenantWhere();
+            $leads = $this->db->fetchAll("SELECT id, name, phone, source, status, created_at FROM leads WHERE 1=1{$tidSql} ORDER BY created_at DESC LIMIT 50", $tidParams);
             $telecallers = $this->db->fetchAll("SELECT u.id, u.name FROM users u WHERE u.role = 'employee'{$tidSql} ORDER BY u.name", $tidParams);
         } catch (\Throwable $e) {
             error_log("Telecalling assign error: " . $e->getMessage());
@@ -968,11 +976,16 @@ class TelecallingController extends AdminController
     public function approvals()
     {
         $this->requireAdmin();
+        $role = \App\Http\Middleware\RBACManager::getUserRole() ?? '';
+        if (!in_array($role, ['super_admin', 'admin', 'manager'], true)) {
+            $this->redirect('/admin/dashboard');
+        }
         $pendingApprovals = [];
         try {
+            [$tidSql, $tidParams] = $this->tenantWhere();
             $pendingApprovals = $this->db->fetchAll("SELECT l.id, l.name, l.phone, l.status, l.created_at, 
                 (SELECT COUNT(*) FROM leads WHERE id = l.id AND status = 'converted') as deals 
-                FROM leads l WHERE l.status = 'pending_approval' ORDER BY l.created_at DESC LIMIT 20");
+                FROM leads l WHERE l.status = 'pending_approval'{$tidSql} ORDER BY l.created_at DESC LIMIT 20", $tidParams);
         } catch (\Throwable $e) {
             error_log("Telecalling approvals error: " . $e->getMessage());
         }

@@ -32,15 +32,19 @@ class LandManagerController extends BaseController
             @session_start();
         }
 
-        $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
+        $role = strtolower(trim((string)preg_replace('/[\s_]+/', ' ', (string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? ''))));
         $isAdminRole = in_array($role, ['super_admin', 'admin'], true);
+        // land_manager portal accounts get no employee_id from login paths;
+        // admit them via user_id only, and require a real Land employees
+        // row in the guard below before any desk data is touched.
+        $hasLandManagerRole = ($role === 'land manager');
 
         // Only real employee sessions (employee_id = employees.id) may use
-        // this desk. The user_id fallback is kept ONLY for admin roles so
-        // panel admins keep access; portal sessions carry user_id but never
+        // this desk. The user_id fallback is kept ONLY for admin and
+        // land_manager roles; other portal sessions carry user_id but never
         // employee_id, and must not fall through into an employees.id
         // collision (independent id spaces).
-        $this->employeeId = $_SESSION['employee_id'] ?? ($isAdminRole ? ($_SESSION['user_id'] ?? null) : null);
+        $this->employeeId = $_SESSION['employee_id'] ?? (($isAdminRole || $hasLandManagerRole) ? ($_SESSION['user_id'] ?? null) : null);
 
         if (!$this->employeeId) {
             header('Location: ' . BASE_URL . '/employee/login');
@@ -57,8 +61,14 @@ class LandManagerController extends BaseController
                 "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
                 [(int)$this->employeeId, $tid]
             );
-            $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
-            $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
+            if (!$emp && $hasLandManagerRole) {
+                $emp = $this->db->fetchOne(
+                    "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? LIMIT 1",
+                    [(int)$this->employeeId, $tid]
+                );
+            }
+            $deptNorm = strtolower(trim((string)preg_replace('/[\s_]+/', ' ', (string)($emp['department'] ?? ''))));
+            $desigNorm = strtolower(trim((string)preg_replace('/[\s_]+/', ' ', (string)($emp['designation'] ?? ''))));
             $isLand = $emp && (
                 $deptNorm === 'land'
                 || in_array($desigNorm, ['land manager', 'land director', 'land executive', 'liaison officer', 'surveyor', 'senior surveyor'], true)
