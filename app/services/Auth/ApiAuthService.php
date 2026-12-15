@@ -105,6 +105,108 @@ class ApiAuthService
     }
 
     /**
+     * Firebase ID-token login.
+     *
+     * MobileAuthApiController::firebaseLogin() has called this method
+     * since the route was registered, but it was never implemented —
+     * every attempt 500'd with "Call to undefined method". The mobile
+     * app currently sends no Firebase tokens (no Firebase Auth imports),
+     * so this stays fail-closed until a Firebase project is configured:
+     * the expected audience is the FIREBASE_PROJECT_ID env value (the
+     * `aud` claim of Firebase ID tokens); without it every attempt is
+     * refused structurally instead of crashing. With it set, the token
+     * is verified via Google tokeninfo (audience + expiry + verified
+     * email required) and only then is a session token issued for an
+     * existing active account — no auto-create here.
+     */
+    public function firebaseLogin($idToken): array
+    {
+        try {
+            $idToken = substr(trim((string)$idToken), 0, 2048);
+            if (strlen($idToken) < 100) {
+                return ['success' => false, 'message' => 'Valid Firebase ID token required'];
+            }
+            $expectedAud = trim((string)(getenv('FIREBASE_PROJECT_ID') ?: ''));
+            if ($expectedAud === '') {
+                return ['success' => false, 'message' => 'Firebase login is not configured on this server'];
+            }
+            $raw = @file_get_contents(
+                'https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($idToken),
+                false,
+                stream_context_create(['http' => ['timeout' => 10, 'method' => 'GET', 'header' => "User-Agent: apsdreamhome\r\n"]])
+            );
+            if ($raw === false) {
+                return ['success' => false, 'message' => 'Could not reach Google to verify token'];
+            }
+            $ti = json_decode($raw, true);
+            if (!is_array($ti)) {
+                return ['success' => false, 'message' => 'Google returned an invalid verification response'];
+            }
+            if ((string)($ti['aud'] ?? '') !== $expectedAud) {
+                return ['success' => false, 'message' => 'Firebase token audience mismatch'];
+            }
+            if ((int)($ti['expires_in'] ?? -1) < 0) {
+                return ['success' => false, 'message' => 'Firebase token already expired'];
+            }
+            $email = strtolower(trim((string)($ti['email'] ?? '')));
+            if ($email === '' || (string)($ti['email_verified'] ?? 'false') !== 'true') {
+                return ['success' => false, 'message' => 'Firebase token carried no verified email'];
+            }
+
+            $tid = $this->getTenantId();
+            $stmt = $this->db->prepare("SELECT * FROM users WHERE email = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""));
+            $params = [$email];
+            if ($tid > 1) $params[] = $tid;
+            $stmt->execute($params);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$user || ($user['status'] ?? 'active') !== 'active') {
+                return ['success' => false, 'message' => 'Invalid credentials'];
+            }
+
+            $token = Security::generateRandomString(64);
+            $expiresAt = date('Y-m-d H:i:s', strtotime('+30 days'));
+            $deviceInfo = trim((string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+            $tokenCols = "user_id, token, expires_at, created_at";
+            $tokenVals = "?, ?, ?, NOW()";
+            $tokenParams = [$user['id'], hash('sha256', $token), $expiresAt];
+            if ($deviceInfo !== '') {
+                $tokenCols .= ", device_info";
+                $tokenVals .= ", ?";
+                $tokenParams[] = substr($deviceInfo, 0, 255);
+            }
+            if ($tid > 1) {
+                $tokenCols .= ", tenant_id";
+                $tokenVals .= ", ?";
+                $tokenParams[] = $tid;
+            }
+            $this->db->prepare("INSERT INTO api_tokens ($tokenCols) VALUES ($tokenVals)")->execute($tokenParams);
+
+            try {
+                $this->db->prepare("UPDATE users SET last_login_at = NOW() WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))
+                    ->execute($tid > 1 ? [$user['id'], $tid] : [$user['id']]);
+            } catch (\Throwable $e) { /* login stamp is best-effort */ }
+
+            return [
+                'success' => true,
+                'data' => [
+                    'user' => [
+                        'userId' => (int)$user['id'],
+                        'name' => $user['name'] ?? '',
+                        'email' => $user['email'] ?? $email,
+                        'phone' => $user['phone'] ?? '',
+                        'role' => $user['role'] ?? 'customer',
+                    ],
+                    'token' => $token,
+                ],
+                'expires_at' => $expiresAt,
+            ];
+        } catch (\Throwable $e) {
+            error_log('[ApiAuthService::firebaseLogin] ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Firebase login failed'];
+        }
+    }
+
+    /**
      * Authenticate a user and generate an API token
      */
     public function login($email, $password, $deviceInfo = null)

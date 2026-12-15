@@ -424,3 +424,13 @@ nahi, kyunki failures credential/configuration-driven nikle:
   hasti implement issey zyada khatarnak hota. Dormant signal ke
   liye asar ye hai ki Firebase logins (jo aaj 500 hain) stamp ki
   ginati me aate hi nahi — shunya asar, kyunki wo login hota hi nahi.
+  **Resolution 2026-12-15:** `ApiAuthService::firebaseLogin()`
+  implement kiya — `FIREBASE_PROJECT_ID` env na ho to structured
+  refusal (route ab 500 nahi deta), configured ho to tokeninfo +
+  `aud === project id` + expiry + `email_verified` check ke baad hi
+  existing active account ko token + last_login stamp milta hai
+  (auto-create nahi). Live probes: short token → 'Valid Firebase ID
+  token required', long bogus → 'Firebase login is not configured on
+  this server' — dono structured, error log saaf. App abhi Firebase
+  bhejta hi nahi, isliye ye latent-correctness hai; project
+  configure hote hi bina code-change chalega.
