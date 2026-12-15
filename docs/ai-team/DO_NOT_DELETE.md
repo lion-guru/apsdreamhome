@@ -675,6 +675,43 @@ executed as their own change; never archive the whole
 `MLMTreeController` under this entry, and never delete this method
 outside a steps 3–6 change.
 
+## Registered unrouted method — `AchievementController::awardPoints()`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: one method of the live `AchievementController`
+(`app/Http/Controllers/AchievementController.php`, namespace at `:3`,
+`class AchievementController extends BaseController` at
+`AchievementController.php:12`) is unrouted — `awardPoints($userId,
+$action, $points = null)` at `AchievementController.php:57` (inserts
+into `user_points` at `:77`, self-log string at `:92`). Exact handler
+`AchievementController@awardPoints` returns 0 in every live tree (and
+0 in `routes/web.php.backup`); every `->awardPoints(` hit in the live
+trees is one of the 6 explicit successor includers
+`(new \App\Services\GamificationService())->awardPoints(...)` at
+`LeadService.php:1796`, `CRMService.php:304`
+(`app/Services/CRMService.php`), `EmployeeController.php:2620`,
+`CrmController.php:450` and `AgentDashboardController.php:644`/:1158 —
+none calls this controller; `extends AchievementController` and
+`AchievementController::class` return 0 repo-wide (no subclasses, no
+inherited-dispatch trap), and plain `awardPoints` returns 0 in
+`app/views` and `public/` (no JS caller). Live successor/distinction:
+`GamificationService::awardPoints()` at `GamificationService.php:66`
+(`app/Services/GamificationService.php`, namespace at `:9`, class at
+`:14`) is the distinct service every includer spells; the second
+distinct class `App\Services\Gamification\GamificationService`
+(`app/Services/Gamification/GamificationService.php:13`) is not the
+class any of the 6 includers uses. Bounded sample: the controller has
+5 `public function` matches (`__construct` at `:17` plus 4 actions —
+`index` :27, `awardPoints` :57, `getPoints` :305, `getBadges` :323);
+the other 3 actions are routed (`index` at `routes/web.php:1294`,
+`getPoints` at `:1295`, `getBadges` at `:1296`), so the controller
+itself is LIVE routed — only `awardPoints()` is registered here, and
+no other method (including inherited `BaseController` methods) is
+covered. Per protocol step 7 the method stays in place until steps
+3–6 are executed as their own change; never archive the whole
+`AchievementController` under this entry, and never delete this
+method outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
