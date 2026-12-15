@@ -450,7 +450,9 @@ LPHEAD;
             if (prevBtn) prevBtn.disabled = (i === 0);
             if (nextBtn) nextBtn.style.display = (i === total - 1) ? 'none' : '';
             if (submitBtn) submitBtn.style.display = (i === total - 1) ? '' : 'none';
-            wizard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Only scroll on an actual step change — the initial show(0) at
+            // page load must not yank the viewport down to the wizard.
+            if (i !== prevStep) wizard.scrollIntoView({ behavior: 'smooth', block: 'start' });
             
             // GA4 event for step change
             if (i !== prevStep && typeof gtagEvent === 'function') {

@@ -122,6 +122,13 @@
     document.addEventListener('DOMContentLoaded', () => {
         // Auto-convert existing backend flash messages to toasts
         document.querySelectorAll('.alert-success, .alert-danger').forEach(alert => {
+            // Skip alerts inside modals (e.g. the referral-code result) and
+            // hidden alerts: they are shown in place by their own flow, and
+            // scraping their text here produced a phantom toast (with an
+            // empty code) that vanished again after 4 seconds.
+            if (alert.closest('.modal') || alert.getClientRects().length === 0) {
+                return;
+            }
             const msg = alert.innerText.replace('×', '').trim();
             if (msg) {
                 const type = alert.classList.contains('alert-success') ? 'success' : 'error';
