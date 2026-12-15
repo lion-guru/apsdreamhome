@@ -141,9 +141,12 @@ plugin inits target ids that exist in no live view.
 - `app/views/admin/assets/js/script.js` (9,212 bytes) — Ventura template
   script (select2/datetimepicker/DataTable/summernote inits); zero includers.
 
-Per protocol step 7 both stay in place until steps 3–6 (replacement check,
-independent second-pass verification, reversible `git mv` to `_archive/`,
-post-move gates) are executed as their own change. Do not delete outright.
+Per protocol step 7 both stayed in place until steps 3–6 were executed:
+replacement check = never served (zero includers, above); second-pass
+verification = the two independent scans above; reversible pure renames
+`git mv` to `_archive/dead_js/` on 2026-12-15 (post-move gates in the
+archive commit). Recoverable from `_archive/dead_js/` even though git
+history also holds them. Do not delete outright.
 
 ## Automation-critical accounts
 
