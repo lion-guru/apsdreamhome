@@ -2715,6 +2715,51 @@ analytics paths; never archive or delete any of them outside a steps
 zero-includer claim is made for any of the three under this entry.
 Registration only — no valuation or pricing behaviour touched.
 
+## Registered LIVE pair — `AI\RAGKnowledgeManager` + top-level `AI\RecommendationEngine`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: `RAGKnowledgeManager` (namespace at
+`app/Services/AI/RAGKnowledgeManager.php:9`, class at
+`RAGKnowledgeManager.php:11` extending RAGService, constructor at
+`:16`) and top-level `AI\RecommendationEngine` (namespace at
+`app/Services/AI/RecommendationEngine.php:8`, class at
+`RecommendationEngine.php:12`, constructor at `:19`) are LIVE in
+routed production paths and registered nowhere in this file today
+(grep for each name returns 0 own-FQCN registrations here; the only
+mentions are inside other entries). Bounded sample: Services total
+561 php files per the A124 count recorded 2026-12-16; `AI` holds 55
+files with only these 2 top-level files depth-checked here and
+A141-A152 accounted, specialized registered in A141, modules in
+A142, Agents branch LIVE-registered in A143, legacy wrappers in
+A144, RAGEmbedding/Ollama in A145, ExecutiveAIService twins LIVE in
+A146, predictive trio LIVE in A147, VoiceProviderManager LIVE in
+A148, structural parents LIVE in A149, AiCoachPacks LIVE in A150,
+IntentDetector trio LIVE in A151 and valuation trio LIVE in A152,
+the remaining depth-checked namespaces as recorded in A124-A152.
+Evidence of liveness per class: RAGKnowledgeManager is imported at
+`AIAnalyticsController.php:11`
+(`app/Http/Controllers/Api/AIAnalyticsController.php`) and
+instantiated via `RAGKnowledgeManager::getInstance()` at
+`AIAnalyticsController.php:22`; top-level RecommendationEngine is
+imported at `AIBotController.php:7`
+(`app/Http/Controllers/Front/AIBotController.php`) and instantiated
+at `AIBotController.php:242`, imported at
+`AIAgentApiController.php:9` and instantiated at
+`AIAgentApiController.php:903`, and instantiated at
+`ExecutiveAIService.php:27`
+(`app/Services/ExecutiveAIService.php` root twin constructor) —
+every hit resolves to this top-level class by import, distinct from
+the A142-registered `modules\RecommendationEngine` proxy (whose
+sole instantiator is the A141-registered `RecommendationAgent` at
+`RecommendationAgent.php:24`, never archived under this entry).
+Verdict per class: `AI\RAGKnowledgeManager` and top-level
+`AI\RecommendationEngine` are LIVE keep-in-place services on routed
+controller paths; never archive or delete either outside a steps
+3–6 change that also rewires every includer named above, and no
+zero-includer claim is made for either under this entry.
+Registration only — no RAG or recommendation behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
