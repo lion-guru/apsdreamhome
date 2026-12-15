@@ -1038,6 +1038,51 @@ the method stays in place until steps 3–6 are executed as their own
 change; never archive the whole controller under this entry, and
 never delete this method outside a steps 3–6 change.
 
+## Registered zero-route class — root `App\Http\Controllers\FAQController`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name in both spellings:
+the root class `App\Http\Controllers\FAQController`
+(`app/Http/Controllers/FAQController.php`, namespace at `:3`,
+`use App\Http\Controllers\BaseController` at `:5`,
+`class FAQController extends BaseController` at
+`FAQController.php:11`) has zero live route registrations — literal
+`App\Http\Controllers\FAQController@` returns 0 in `routes/` and
+literal double-escaped `App\\Http\\Controllers\\FAQController@` also
+returns 0 in `routes/` (both spellings also 0 in `app/ scripts/
+config/ public/ tests/`); bare quoted `'FAQController@` returns 0 in
+`routes/` including `routes/web.php.backup` (0 `FAQController` there
+at all); word `FAQController` over `app/` returns only the root
+docblock at `:8`, the root definition at `FAQController.php:11` and
+the distinct successor definition at `Front\FAQController.php:8`;
+`new FAQController`, `extends FAQController` and
+`FAQController::class` each return 0 in the live trees; the word
+returns 0 in `scripts/`, `config/`, `public/`, `tests/`. Bounded
+sample: exactly 1 `public function` match — `index()` at
+`FAQController.php:17`, rendering `faq/index` at
+`FAQController.php:19` — and no declared constructor. Live
+successors, distinguished by full class name: (1) the distinct
+`Front\FAQController` (namespace at
+`app/Http/Controllers/Front/FAQController.php:3`, class at
+`Front\FAQController.php:8`, `__construct` at `:11`, own `index()` at
+`:16` and `show($id)` at `:30`) is routed at `routes/web.php:6041`
+and `:6042` for `/faq-list` and `/faq-list/{id}`; (2) `/faq` and
+`/faqs` route to `Front\PageController@faq` at `routes/web.php:61`
+and `@faqs` at `:62`. The distinct `Admin\FaqController` (namespace at
+`app/Http/Controllers/Admin/FaqController.php:3`, class at `:12`,
+different spelling) is not covered by this entry. Backup ambiguity
+checked with direct evidence: no bare `FAQController@` handler exists
+in live routes or in `routes/web.php.backup` today, and the router
+else branch resolves bare names by prefixing
+`App\Http\Controllers\` at `routes/router.php:431` before no-arg
+instantiation at `routes/router.php:447`, which the root class (no
+declared constructor) would satisfy — so a future bare registration
+would land on the root class, which is exactly why the zero-counts
+above must be re-run before any archival. Verdict: the root class is
+zero-route and stays in place until steps 3–6 are executed as their
+own change; never archive or delete it outside a steps 3–6 change,
+and never archive either successor under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
