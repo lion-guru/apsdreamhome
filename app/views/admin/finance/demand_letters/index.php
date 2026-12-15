@@ -1,5 +1,4 @@
-<?php $page_title = 'Demand Letters'; ?>
-<?php include __DIR__ . '/../../layouts/admin.php'; ?>
+<?php $page_title = 'Demand Letters'; $base = defined('BASE_URL') ? BASE_URL : ''; ?>
 
 <div class="page-content">
     <div class="container-fluid">

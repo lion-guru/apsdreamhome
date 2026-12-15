@@ -1,5 +1,4 @@
 <?php $page_title = 'Generate Demand Letter'; ?>
-<?php include __DIR__ . '/../../layouts/admin.php'; ?>
 
 <div class="page-content">
     <div class="container-fluid">

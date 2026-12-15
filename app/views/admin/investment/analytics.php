@@ -6,8 +6,6 @@ $planPerformance = $planPerformance ?? [];
 $recentActivity = $recentActivity ?? [];
 $csrf_token = $_SESSION['csrf_token'] ?? '';
 ?>
-<?php include __DIR__ . '/../layouts/admin.php'; ?>
-<?php ob_start(); ?>
 
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -291,7 +289,7 @@ $csrf_token = $_SESSION['csrf_token'] ?? '';
 .bg-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/vendor/chart.umd.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Monthly Trends Chart
@@ -367,5 +365,3 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<?php $content = ob_get_clean(); ?>
-<?php include __DIR__ . '/../layouts/admin.php'; ?>

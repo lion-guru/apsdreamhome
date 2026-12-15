@@ -6,8 +6,6 @@ $start_date = $start_date ?? date('Y-m-01', strtotime('-1 month'));
 $end_date = $end_date ?? date('Y-m-t');
 $csrf_token = $_SESSION['csrf_token'] ?? '';
 ?>
-<?php include __DIR__ . '/../layouts/admin.php'; ?>
-<?php ob_start(); ?>
 
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -150,5 +148,3 @@ $csrf_token = $_SESSION['csrf_token'] ?? '';
     </div>
 </div>
 
-<?php $content = ob_get_clean(); ?>
-<?php include __DIR__ . '/../layouts/admin.php'; ?>
