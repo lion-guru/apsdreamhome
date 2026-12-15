@@ -2042,6 +2042,64 @@ of them outside a steps 3–6 change, and never archive
 `HybridCommissionEngine` or `MLMCommissionEngine` under this entry.
 Registration only — no money behaviour touched.
 
+## Registered zero-includer class — `App\Services\Communication\MediaLibraryService`, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: `Communication\MediaLibraryService` (namespace at
+`app/Services/Communication/MediaLibraryService.php:3`, class at
+`MediaLibraryService.php:13`, required-argument constructor at
+`MediaLibraryService.php:23`) has zero live includers. Bounded
+sample: Services total 561 php files per the A124 count recorded
+2026-12-16; depth-checked before today are `Archives` (28 files,
+0 classes, excluded), `Business` (A124), `Caching` (A126), `Utility`
+(A128), `Finance` (A129), `Property` (A130), `Admin` twins (A131),
+`Auth` (A132), `Performance` (A133), `Payroll` (A134), `Security`
+(A135), `Monitoring` (A136), `Payment` (A137), `Voice` (A138) and
+`Commission` remainder (A139), with spot-count exclusions live
+`Cache` (3 files), `Async` (1), `Loan` (3), `Loyalty` (1),
+`Experimentation` (1) and `Messenger` (1), coordinator depth-checks
+finding Bulk, File, Backoffice, Campaign, Document, Esign, Features,
+Media, ML, PDF, Pricing, Sales, Scheduler, User, AgenticAI, Booking,
+Gamification, KYC, HR, CRM, Gateway, Filing, Legal, Notification,
+sampled Land, Providers, Storage and Accounting live, the `Database`
+directory holding 1 file with 0 class declarations (excluded),
+`I18n` already registered (A106), `Localization` live and excluded,
+and the empty Alerts, Backup, Map, SEO, UI, Customer, Farmer, Queue,
+Training, Core, Operations and Analytics directories; `Communication`
+holds 23 files and 23 classes (the `Notification` subdir is empty,
+0 files), all checked here, of which 22 siblings are live and only
+this class is proved without an includer (live siblings re-verified
+by namespace grep today, e.g. `TemplateService` via
+`EmailService.php:297` `new \App\Services\Communication\TemplateService()`
+at `app/Services/Communication/EmailService.php:297`, Gateway
+`safeMake` dispatch at `CommunicationGateway.php:353`
+`app/Services/Gateway/CommunicationGateway.php`). Evidence: FQCN
+`Communication\MediaLibraryService` in single-escaped and
+double-escaped spellings returns 0 in every live tree including
+`cron/` (public text sources; raw-byte hits inside
+`public/downloads/*.apk` Flutter binaries are not includers); word
+`MediaLibraryService` over `app/` returns only its own definition at
+`MediaLibraryService.php:13` plus the distinct Media twin below —
+the only `new MediaLibraryService()` hit resolves by import at
+`MediaLibraryController.php:6` to `Media\MediaLibraryService`
+(instantiated at `MediaLibraryController.php:15`, typed property at
+`:10`); `MediaLibraryService::class` returns 0 in `app/`; the name
+returns 0 in `app/Services/DependencyContainer.php`,
+`scripts/run_all_crons.php` and `routes/router.php`; in `testing/`
+the only hit is the mismatch-report path string at
+`mismatch_files.txt:92` (`testing/mismatch_files.txt`), a report
+artifact outside the live trees. Distinct live twin excluded by
+full name, never archived under this entry: `Media\MediaLibraryService`
+(class at `MediaLibraryService.php:14` in
+`app/Services/Media/MediaLibraryService.php`, imported at
+`MediaLibraryController.php:6` and instantiated at
+`MediaLibraryController.php:15`). Verdict:
+`Communication\MediaLibraryService` stays in place until steps 3–6
+are executed as their own change; never archive or delete it outside
+a steps 3–6 change, and never archive the distinct
+`Media\MediaLibraryService` twin under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
