@@ -353,6 +353,27 @@ exists because this stub is never dispatched. Per protocol step 7 it
 stays in place until steps 3–6 are executed as their own change; do not
 delete outright, and do not confuse it with `LiveChatController`.
 
+## Registered zero-caller service — `Monitoring\RequestService`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: `app/Services/Monitoring/RequestService.php` — namespace
+at `:3`, `class RequestService` at `RequestService.php:10`, constructor at
+`RequestService.php:47-52` wiring `\App\Core\Database::getInstance()`,
+`\App\Core\Logger`, `\App\Core\Config\Config::getInstance()` and
+`\App\Core\Session`, with `processRequest()` at `:136` — has 0 includers:
+exact-name grep over `app/` returns only its own definition at `:10` once
+the distinct live `DepartmentRequestService` hits are excluded (definition
+`app/Services/DepartmentRequestService.php:18`, includer
+`DepartmentRequestController.php:10`/`:29`), `new RequestService` /
+`RequestService::class` return 0 in `app/ routes/ scripts/ config/`, and
+the word returns 0 in `scripts/ routes/ config/ public/ tests/` (cron
+scripts covered via `scripts/`). Prior checklist evidence only:
+`AUTONOMOUS_LOG.md:91` (EXPLORE-SUPP) lists `Monitoring\RequestService`
+among zero-caller additions — cited as prior evidence, never sole proof.
+Per protocol step 7 it stays in place until steps 3–6 are executed as
+their own change; do not delete outright, and never archive
+`DepartmentRequestService` with this entry — it is a distinct live class.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
