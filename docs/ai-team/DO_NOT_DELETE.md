@@ -873,6 +873,66 @@ steps 3–6 are executed as their own change; never archive the whole
 controller or the service under this entry, and never delete this
 method outside a steps 3–6 change.
 
+## Registered unrouted methods — root `AIController` propertyValuation() + apiValuation(), KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: two methods of the live root `AIController`
+(`app/Http/Controllers/AIController.php`, namespace at `:3`,
+`class AIController extends AdminController` at `:12`) are unrouted —
+`propertyValuation()` at `AIController.php:386` rendering
+`pages/ai-valuation` at `AIController.php:430`, and `apiValuation()` at
+`AIController.php:436` calling its own private
+`calculateValuation($input)` at `:445` (defined at `:496`). The exact
+root handlers `AIController@propertyValuation` and
+`AIController@apiValuation` return 0 in every live tree (0
+`propertyValuation` in `routes/web.php.backup`, 0 `AIController` in
+legacy `routes/router.php`); the only live `@propertyValuation` /
+`@apiValuation` registrations are the distinct successors below (plus
+`Api\MobilePropertyApiController@propertyValuation` at
+`routes/api.php:1518`, a different class); `->apiValuation(` returns 0
+in the live trees and `->propertyValuation(` returns only the
+`Front\PageController.php:429` delegation to the distinct
+`ToolsPageController` instance — zero root-controller-instance
+includers; `extends AIController`, `new AIController` and
+`AIController::class` each return 0 in the live trees (no subclasses
+of the root class, so no inherited-dispatch trap for these two
+methods). Live successors/distinctions: `Front\ToolController@propertyValuation()`
+at `ToolController.php:54` (`app/Http/Controllers/Front/ToolController.php`,
+rendering `pages/tools/property_valuation` at `:60`) routed at
+`routes/web.php:153`, with `/ai-valuation` a 301 closure at
+`routes/web.php:1263`; `AI\PropertyValuationController@index()` at
+`app/Http/Controllers/AI/PropertyValuationController.php:238`
+(rendering `ai/property-valuation` at `:242`) routed at
+`routes/web.php:1905`, and its `apiValuation()` at
+`PropertyValuationController.php:251` routed at
+`routes/web.php:1909`; `Front\PageController@propertyValuation()` at
+`PageController.php:427` delegating at `:429` to
+`ToolsPageController::propertyValuation()` at
+`app/Http/Controllers/Front/ToolsPageController.php:126`; the root
+method's own view fetch at `ai-valuation.php:220`
+(`app/views/pages/ai-valuation.php`) targets the successor URL
+`/api/ai/valuation` — so neither method is a wiring gap (the distinct
+`/api/ai-valuation/calculator` routes at `routes/api.php:811` are
+`AIValuationController`, also not includers). Distinct same-short-name
+class excluded by full name: `Front\AIController` at
+`app/Http/Controllers/Front/AIController.php:10` — a different class.
+Bounded sample: the root controller has 12 `public function` matches
+(`__construct` at `:16` plus 11 actions — `chat` :28, `chatEnhanced`
+:44, `apiChat` :61, `chatPopup` :96, `propertyChat` :111, `saveLead`
+:135, `leadStats` :180, `configuration` :196, `testAPI` :220,
+`propertyValuation` :386, `apiValuation` :436); the 9 routed actions
+are excluded (`chat` at `routes/web.php:2590`, `chatEnhanced` at
+`:2591`, `chatPopup` at `:2592`, `propertyChat` at `:2593-2594`,
+`apiChat` at `:2595`, `saveLead` at `:2596`, `leadStats` at `:2597`,
+`configuration` at `:2598`, `testAPI` at `:2599`), as are
+`__construct` and every inherited `AdminController` method — only the
+two named methods are registered here. Root `AIController` itself is
+LIVE via the 9 routed actions — only `propertyValuation()` and
+`apiValuation()` are unrouted. Per protocol step 7 both methods stay
+in place until steps 3–6 are executed as their own change; never
+archive the whole controller or any successor under this entry, and
+never delete these methods outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
