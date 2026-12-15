@@ -748,8 +748,61 @@ class PropertyPageController extends BaseController
         if ($ownerRole === 'associate') $target = '/associate/properties';
         elseif ($ownerRole === 'agent') $target = '/agent/properties';
 
-        // Notify user (only on new submissions, not duplicates)
+        // Notify user + seller tracking (only on new submissions, not
+        // duplicates): CRM lead for the least-loaded telecaller/associate
+        // plus admin notifications — same dispatch pattern as the wizard
+        // publish flow, so main-form submissions reach the desk queue.
         if (!$duplicate) {
+            try {
+                $listing = $this->db->fetchOne("SELECT name, phone, email, price, city_name, location, tenant_id FROM user_properties WHERE id = ? LIMIT 1", [$id]) ?: [];
+                $tenantId = (int)($listing['tenant_id'] ?? 0) ?: 1;
+                $assignee = null;
+                foreach ([['telecaller', 'telecalling_executive'], ['associate']] as $roles) {
+                    $placeholders = implode(',', array_fill(0, count($roles), '?'));
+                    $stmt = $this->db->prepare(
+                        "SELECT u.id, u.role, COUNT(l.id) AS open_load
+                         FROM users u
+                         LEFT JOIN leads l ON l.assigned_to = u.id AND l.tenant_id = ? AND l.deleted_at IS NULL AND l.status IN ('new', 'contacted', 'qualified', 'follow_up', 'pending')
+                         WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ({$placeholders})
+                         GROUP BY u.id, u.role ORDER BY open_load ASC, u.id ASC LIMIT 1"
+                    );
+                    $stmt->execute(array_merge([$tenantId, $tenantId], $roles));
+                    $picked = $stmt->fetch(\PDO::FETCH_ASSOC);
+                    if ($picked) { $assignee = [(int)$picked['id'], (string)$picked['role']]; break; }
+                }
+                $leadData = [
+                    'name' => (string)($listing['name'] ?? 'Property seller'),
+                    'phone' => (string)($listing['phone'] ?? ''),
+                    'email' => (string)($listing['email'] ?? ''),
+                    'source' => 'property_listing',
+                    'status' => 'new',
+                    'tenant_id' => $tenantId,
+                    'notes' => 'Owner listing #' . $id . ' at ' . (string)($listing['city_name'] ?? ($listing['location'] ?? '')) . ' — asking ₹' . number_format((float)($listing['price'] ?? 0)) . '. Pending verification at /admin/user-properties.',
+                    'created_at' => date('Y-m-d H:i:s'),
+                ];
+                if ($assignee !== null) { $leadData['assigned_to'] = $assignee[0]; }
+                $leadId = (int)$this->db->insert('leads', $leadData);
+
+                $stmt = $this->db->prepare(
+                    "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                     SELECT ?, u.id, 'property_listing_new', 'New owner property listing', ?, 'admin', 'high', ?, 'property_listing', '/admin/user-properties', NOW()
+                     FROM users u
+                     WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ('admin', 'super_admin')"
+                );
+                $stmt->execute([$tenantId, 'Listing #' . $id . ' submitted for verification (asking ₹' . number_format((float)($listing['price'] ?? 0)) . ').', $id, $tenantId]);
+
+                if ($assignee !== null) {
+                    $url = $assignee[1] === 'associate' ? '/associate/dashboard' : '/telecaller/dashboard';
+                    $stmt = $this->db->prepare(
+                        "INSERT INTO notifications (tenant_id, user_id, type, title, message, recipient_type, priority, related_id, related_type, action_url, created_at)
+                         VALUES (?, ?, 'property_listing_assigned', 'Seller lead assigned to you', ?, 'staff', 'high', ?, 'lead', ?, NOW())"
+                    );
+                    $stmt->execute([$tenantId, $assignee[0], 'Call ' . (string)($listing['name'] ?? 'the seller') . ' about listing #' . $id . '.', $leadId, $url]);
+                }
+            } catch (\Throwable $e) {
+                error_log('PropertyPageController: seller tracking dispatch failed: ' . $e->getMessage());
+            }
+
             try {
                 $this->sendPropertyNotification($id, 'submitted');
             } catch (\Throwable $e) {
