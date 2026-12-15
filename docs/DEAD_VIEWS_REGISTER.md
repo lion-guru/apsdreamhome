@@ -103,4 +103,8 @@ template code is invoked by EmailService but no such file exists
 A zero-reference view is not automatically dead. Before wiring or archiving:
 1. grep for `$map[]` / variable-based view names in landing controllers;
 2. check dynamic render paths (`ErrorHandler`, `ViewRenderer`);
-3. **HTTP-probe the live successor** — a 200 with `View not found` inside the chrome is a break, not a healthy page.
+3. **HTTP-probe the live successor** - a 200 with `View not found` inside the chrome is a break, not a healthy page.
+
+## Candidate registered 2026-12-15 — `team/dashboard.php` (keep in place)
+
+- `app/views/team/dashboard.php` — verified dead-candidate, registration only (no move/delete in this pass; archival needs DO_NOT_DELETE steps 3–6 as its own app-lane change). Blade-style view (`$this->layout(...)` at `:34`, `$this->start(...)` at `:36`/`:40`/`:51`) from a Blade port; the standard renderer includes views inside the controller (`HasViewRendering.php:88` include, `$layout` a string property at `:16`), so those calls have no matching methods there (`app/core/View/View.php:256` `layout($layout)` takes one argument, `:269` exposes `section()`, not `start()`). Reference scan 2026-12-15 over the live trees (`app/ routes/ scripts/ config/ public/ tests/`): only hit is the docs string at `app/Services/Archives/Reports/Phase1CompleteService.php:15`; `routes/router.php` has 0 `team` matches (no legacy dispatch). Live successor: `/admin/team` (`TeamController@index` → `admin/team/index`) — probed 2026-12-15: final URL `http://localhost/apsdreamhome/admin/team`, status 200, 453,651 bytes, needle title `Team Management`. Its script refs were vendored in passing (`:41` chart.umd.js, `:42` d3.min.js, both local) — behaviour if ever wired is unchanged.
