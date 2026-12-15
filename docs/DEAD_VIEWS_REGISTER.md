@@ -55,8 +55,8 @@ slash-only matching but are live via dot-notation renders.
 Remaining 86 are **candidates, not verdicts** — several classes are
 expected false positives needing per-file checks before any archive:
 
-- `emails/*` (21 files): **verified live-by-design 2026-12-07** — loaded via
-  dynamic `{$template}` paths (`EmailTemplateService`, `Communication\EmailService::sendTemplate('welcome'|'payment_confirmation'|...)`,
+- `emails/*` (22 files at 2026-12-15 re-count): **verified live-by-design 2026-12-07** - loaded via
+  dynamic `{$template}` paths (`EmailTemplateService`, `Communication\EmailService::sendTemplate('welcome'|...|'payment_success')` with CATALOG `payment_success` -> `payment_success.php` at `TemplateService.php:41-44`, invoked at `EmailService.php:376`),
   `EMIAutomationService`). Never archive on substring scans.
 - `layouts/chat_widget.php`: **verified live** — included as
   `__DIR__ . '/chat_widget.php'` from `layouts/base.php` (relative include
@@ -94,9 +94,7 @@ with named live successors. All 18 successor routes then HTTP-probed
 dead files (incl. nested `admin/journal_entries/journal_entries/*` set)
 — full list in the commit. **Held for owner decision** (intentional-looking
 partials): `auth/registration/progress.php`,
-`components/language_switcher.php`. Also noted: `emails/payment_confirmation`
-template code is invoked by EmailService but no such file exists
-(`payment_success.php` is the live one) — name-mismatch to fix separately.
+`components/language_switcher.php`. Correction 2026-12-15 (A101): no EmailService `payment_confirmation` invocation was found at re-read — the live code is `payment_success` (`EmailService.php:376` via `TemplateService.php:41-44`); the likely confusion source is the `send_payment_confirmation_email` function-name wrapper (`EmailManager.php:317-319` forwarding to `sendPaymentConfirmationEmail()` at `:175`, whose internal template code is `payment_success` at `:177`), and the remaining `payment_confirmation` string at `WhatsAppTemplateController.php:106` is a WhatsApp catalogue entry id, not an email template code.
 
 ## Rule for future runs
 
