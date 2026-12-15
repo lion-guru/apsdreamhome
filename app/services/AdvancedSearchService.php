@@ -185,6 +185,13 @@ $query = "SELECT p.*, u.name as user_name, u.phone as user_phone,
             } else {
                 $results = $this->db->query($query)->fetchAll(PDO::FETCH_ASSOC);
             }
+
+            // Public search results must never carry owner contact rows
+            // (p.* includes phone/email; u.phone was aliased user_phone).
+            foreach ($results as &$row) {
+                unset($row['phone'], $row['email'], $row['user_phone']);
+            }
+            unset($row);
             
             // Get total count for pagination
             // NOTE (S449): this used to be a str_replace() on a multi-line
