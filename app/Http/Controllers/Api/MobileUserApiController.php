@@ -564,13 +564,6 @@ class MobileUserApiController extends BaseController
         }
     }
 
-    private function createBooking($userId, $data)
-    {
-        $stmt = $this->db->prepare("INSERT INTO bookings (customer_id, property_id, booking_date, amount, status, created_at) VALUES (?, ?, ?, 0, 'pending', NOW())");
-        $stmt->execute([$userId, $data['property_id'], $data['booking_date'] ?? date('Y-m-d')]);
-        return $this->db->lastInsertId();
-    }
-
     private function getInquiriesData($userId)
     {
         $stmt = $this->db->prepare("SELECT id, property_id, subject, message, status, created_at FROM inquiries WHERE user_id = ? ORDER BY created_at DESC");
@@ -629,40 +622,6 @@ class MobileUserApiController extends BaseController
     {
         $stmt = $this->db->prepare("INSERT INTO referral_shares (user_id, medium, created_at) VALUES (?, ?, NOW())");
         $stmt->execute([$userId, $medium]);
-    }
-
-    public function createBookingRequest()
-    {
-        $this->setCorsHeaders();
-        $userId = (int)($GLOBALS['api_user_id'] ?? 0);
-        if (!$userId) {
-            http_response_code(401);
-            echo json_encode(['success' => false, 'error' => 'Authentication required']);
-            return;
-        }
-        try {
-            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
-            [$validated, $errors] = $this->validateInput($input, [
-                'property_id' => 'required|integer',
-                'booking_date' => 'nullable|string',
-            ]);
-            if (!empty($errors)) {
-                $this->validationError($errors);
-            }
-            // bookings.property_id is an FK to properties.id — reject unknown
-            // ids with a clear 422 instead of faulting 1452 into the error log.
-            $propStmt = $this->db->prepare("SELECT id FROM properties WHERE id = ? AND tenant_id = ? LIMIT 1");
-            $propStmt->execute([(int)$validated['property_id'], (int)\App\Core\Middleware\TenantContext::getId()]);
-            if (!$propStmt->fetch()) {
-                http_response_code(422);
-                echo json_encode(['success' => false, 'error' => 'property_id does not reference an existing property']);
-                return;
-            }
-            $bookingId = $this->createBooking($userId, $validated);
-            echo json_encode(['success' => true, 'booking_id' => $bookingId]);
-        } catch (\Throwable $e) {
-            $this->handleApiError($e, 'Create Booking API error');
-        }
     }
 
     public function listInquiries()

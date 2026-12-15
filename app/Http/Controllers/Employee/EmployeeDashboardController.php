@@ -33,7 +33,15 @@ class EmployeeDashboardController extends BaseController
             @session_start();
         }
 
-        $this->employeeId = $_SESSION['employee_id'] ?? $_SESSION['user_id'] ?? null;
+        $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
+        $isAdminRole = in_array($role, ['super_admin', 'admin'], true);
+
+        // Only real employee sessions (employee_id = employees.id) may use
+        // these desks. The user_id fallback is kept ONLY for admin roles so
+        // panel admins keep access; portal sessions carry user_id but never
+        // employee_id, and must not fall through into an employees.id
+        // collision (independent id spaces).
+        $this->employeeId = $_SESSION['employee_id'] ?? ($isAdminRole ? ($_SESSION['user_id'] ?? null) : null);
         $this->employeeRole = $_SESSION['employee_role'] ?? null;
 
         // Redirect if not logged in
@@ -104,9 +112,37 @@ class EmployeeDashboardController extends BaseController
     /**
      * Finance Dashboard
      */
+    /**
+     * Designation guard for department dashboards: super_admin/admin always
+     * pass; other employees need a matching department or designation
+     * (single-leg employees.id resolution, tenant-scoped — same pattern as
+     * HRManagerController / EmployeeController).
+     */
+    private function requireDashboardDesignation(array $departments, array $designations): void
+    {
+        $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
+        if (in_array($role, ['super_admin', 'admin'], true)) {
+            return;
+        }
+        $tid = \App\Core\Middleware\TenantContext::getId();
+        $emp = $this->db->fetchOne(
+            "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+            [(int)$this->employeeId, $tid]
+        );
+        $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
+        $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
+        if (!in_array($deptNorm, $departments, true) && !in_array($desigNorm, $designations, true)) {
+            $this->redirect('/employee/dashboard');
+        }
+    }
+
     public function financeDashboard()
     {
         if (!$this->employeeId) { $this->redirect('/employee/login'); return; }
+        $this->requireDashboardDesignation(
+            ['finance', 'accounts'],
+            ['chartered accountant', 'ca', 'tax consultant', 'finance manager', 'finance head', 'finance director', 'senior accountant', 'accountant', 'accounts executive', 'cfo']
+        );
         try {
             $totalIncome       = (float)($this->db->fetchOne("SELECT COALESCE(SUM(amount),0) as t FROM financial_transactions WHERE type = 'income' AND YEAR(transaction_date) = YEAR(CURDATE())")['t'] ?? 0);
             $totalExpenses     = (float)($this->db->fetchOne("SELECT COALESCE(SUM(amount),0) as t FROM financial_transactions WHERE type = 'expense' AND YEAR(transaction_date) = YEAR(CURDATE())")['t'] ?? 0);
@@ -124,6 +160,10 @@ class EmployeeDashboardController extends BaseController
     public function itDashboard()
     {
         if (!$this->employeeId) { $this->redirect('/employee/login'); return; }
+        $this->requireDashboardDesignation(
+            ['it', 'technology', 'information technology'],
+            ['it director', 'it manager', 'developer', 'senior developer', 'junior developer', 'system admin', 'cto']
+        );
         try {
             $systemUptime = '99.9%';
             $openTickets  = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM support_tickets WHERE status IN ('open','in_progress')")['c'] ?? 0);
@@ -147,6 +187,10 @@ class EmployeeDashboardController extends BaseController
     public function constructionDashboard()
     {
         if (!$this->employeeId) { $this->redirect('/employee/login'); return; }
+        $this->requireDashboardDesignation(
+            ['construction'],
+            ['project director', 'project manager', 'site engineer', 'senior site engineer', 'junior site engineer', 'safety officer', 'quality inspector', 'supervisor']
+        );
         try {
             $activeProjects  = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM projects WHERE status = 'active'")['c'] ?? 0);
             $totalProjects   = (int)($this->db->fetchOne("SELECT COUNT(*) as c FROM projects")['c'] ?? 0);
