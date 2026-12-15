@@ -313,6 +313,26 @@ exists because none of these files is ever served.
 Per protocol step 7 the tree stays in place until steps 3–6 are executed
 as their own change. Do not delete outright.
 
+## Registered unrouted pair — `AdminController::apiDocs()` + Swagger view, KEPT together pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 (executor re-scan): `AdminController::apiDocs()` at
+`app/Http/Controllers/Admin/AdminController.php:1256` is the sole renderer
+of `app/views/admin/api-docs.php` (`render('admin/api-docs')` at
+`AdminController.php:1265`), but it has 0 route registrations — `apiDocs`
+greps over `routes/` return only `routes/web.php:3110`
+(`AdminWorkflowController@apiDocs`, rendering `admin/api/docs` at
+`AdminWorkflowController.php:732`), and the exact handler strings
+`AdminController@apiDocs` / `AdminController::apiDocs` return 0 hits in
+the live trees (`app/ routes/ scripts/ config/ public/ tests/`; an
+unrelated `$apiDocs` variable at `app/Core/ApiDocumentation.php:450-453`
+is not a registration). Live successor: `admin/api/docs` — probed
+2026-12-15: final URL `http://localhost/apsdreamhome/admin/api-docs`,
+status 200, 450,531 bytes, needle h1 `API Documentation`.
+`AdminController` itself is LIVE (e.g. `omniSearch` routed at
+`routes/web.php:3112`) — only this one method is unrouted. Paired verdict:
+never delete or archive the method without the view, nor the view without
+the method, outside a steps 3–6 change; both stay in place until then.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
