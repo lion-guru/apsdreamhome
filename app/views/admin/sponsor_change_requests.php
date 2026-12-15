@@ -70,6 +70,10 @@ $filterTabs = [
         <?php endforeach; ?>
     </ul>
 
+    <div class="d-flex justify-content-end mb-2">
+        <a class="btn btn-outline-secondary btn-sm" href="<?= $base ?>/admin/sponsor-change-requests/export?status=<?= $esc($status) ?>"><i class="fas fa-file-csv me-1"></i>CSV Export (is filter ke max 200)</a>
+    </div>
+
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <?php if (!$requests): ?>
@@ -112,7 +116,12 @@ $filterTabs = [
                                 <td class="text-center">
                                     <span class="badge bg-light text-dark border"><?= (int)($r['subtree_size'] ?? 1) ?> member<?= ((int)($r['subtree_size'] ?? 1)) === 1 ? '' : 's' ?></span>
                                 </td>
-                                <td class="small text-nowrap"><?= $esc($r['created_at'] ?? '') ?></td>
+                                <?php $ageDays = !empty($r['created_at']) ? (int)((time() - strtotime((string)$r['created_at'])) / 86400) : 0; ?>
+                                <td class="small text-nowrap"><?= $esc($r['created_at'] ?? '') ?>
+                                <?php if (($r['status'] ?? '') === 'pending' && $ageDays >= 7): ?>
+                                    <span class="badge bg-<?= $ageDays >= 30 ? 'danger' : 'warning' ?> ms-1"><?= $ageDays ?> din pending</span>
+                                <?php endif; ?>
+                                </td>
                                 <td><span class="badge bg-<?= $statusBadge($r['status'] ?? '') ?>"><?= $esc(strtoupper($r['status'] ?? '')) ?></span></td>
                                 <?php if ($status === 'pending'): ?>
                                     <td>

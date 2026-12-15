@@ -134,6 +134,59 @@ class SponsorChangeController extends AdminController
         $this->redirectToDesk('pending');
     }
 
+    /**
+     * CSV export of the current desk filter (max 200 rows, service cap).
+     * GET /admin/sponsor-change-requests/export?status=pending|approved|...
+     */
+    public function export()
+    {
+        $this->requireAdmin();
+
+        $status = (string)($_GET['status'] ?? 'pending');
+        if (!in_array($status, ['pending', 'approved', 'rejected', 'cancelled', 'all'], true)) {
+            $status = 'pending';
+        }
+
+        $rows = [];
+        try {
+            $svc = new \App\Services\SponsorChangeService($this->db->getConnection());
+            $result = $svc->adminList($status, 200);
+            if (!empty($result['ok'])) {
+                $rows = $result['data'];
+            }
+        } catch (\Throwable $e) {
+            error_log('[SponsorChangeDesk] export failed: ' . $e->getMessage());
+        }
+
+        $filename = 'sponsor-change-requests-' . $status . '-' . date('Ymd-His') . '.csv';
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['ID', 'Member', 'Phone', 'Role', 'From Sponsor', 'From Code', 'To Sponsor', 'To Code', 'Category', 'Reason', 'Status', 'Review Note', 'Reviewed By', 'Reviewed At', 'Executed At', 'Created At']);
+        foreach ($rows as $r) {
+            fputcsv($out, [
+                $r['id'] ?? '',
+                $r['requester_name'] ?? '',
+                $r['requester_phone'] ?? '',
+                $r['requester_role'] ?? '',
+                $r['from_sponsor_name'] ?? '',
+                $r['from_sponsor_code'] ?? '',
+                $r['to_sponsor_name'] ?? '',
+                $r['to_sponsor_code'] ?? '',
+                $r['category'] ?? '',
+                $r['reason'] ?? '',
+                $r['status'] ?? '',
+                $r['review_note'] ?? '',
+                $r['reviewed_by'] ?? '',
+                $r['reviewed_at'] ?? '',
+                $r['executed_at'] ?? '',
+                $r['created_at'] ?? '',
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
+
     private function redirectToDesk(string $status): void
     {
         $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';

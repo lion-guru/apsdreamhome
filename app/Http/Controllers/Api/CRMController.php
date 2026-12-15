@@ -486,6 +486,16 @@ class CRMController extends BaseController
             $tenantParams
         );
 
+        $stats['pending_payout_requests'] = $count(
+            "SELECT COUNT(*) AS c FROM mlm_payout_requests WHERE status = 'pending'" . $tenantWhere,
+            $tenantParams
+        );
+
+        $stats['new_inquiries'] = $count(
+            "SELECT COUNT(*) AS c FROM inquiries WHERE status = 'new'" . $tenantWhere,
+            $tenantParams
+        );
+
         // Recent activity from CRM interactions
         try {
             $recent_activity = $db->fetchAll(

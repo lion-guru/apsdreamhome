@@ -228,14 +228,24 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
             $limit = min(100, max(1, (int)($_GET['limit'] ?? 20)));
             $offset = ($page - 1) * $limit;
 
-            $total = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM users WHERE role IS NOT NULL AND role != ''")['cnt'] ?? 0;
+            $search = trim((string)($_GET['search'] ?? ''));
+            $searchWhere = '';
+            $searchParams = [];
+            if ($search !== '') {
+                $searchWhere = " AND (name LIKE ? OR phone LIKE ? OR email LIKE ?)";
+                $like = '%' . $search . '%';
+                $searchParams = [$like, $like, $like];
+            }
+
+            $total = $this->db->fetchOne("SELECT COUNT(*) as cnt FROM users WHERE role IS NOT NULL AND role != ''{$searchWhere}", $searchParams)['cnt'] ?? 0;
 
             $users = $this->db->fetchAll(
                 "SELECT id, name, email, phone, role, status, created_at
                  FROM users
-                 WHERE role IS NOT NULL AND role != ''
+                 WHERE role IS NOT NULL AND role != ''{$searchWhere}
                  ORDER BY created_at DESC
-                 LIMIT {$limit} OFFSET {$offset}"
+                 LIMIT {$limit} OFFSET {$offset}",
+                $searchParams
             );
 
             return $this->jsonResponse([
@@ -853,6 +863,282 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
             return $this->jsonResponse(['success' => true, 'message' => $result['message'] ?? 'Transfer executed', 'data' => $result['data']]);
         } catch (\Throwable $e) {
             error_log('AdminMobileController::adminSponsorTransfer error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * Payout Requests desk (mlm_payout_requests) — members raise referral
+     * withdrawals from the app (MobileUserApiController writer); until now
+     * NO reader existed anywhere and finance worked the raw table. This
+     * gives admins the queue with guarded status transitions:
+     * pending -> approved -> processing -> completed, reject from
+     * pending/approved. Member gets a notification per action.
+     * GET /api/v2/mobile/admin/payout-requests?status=pending|...
+     */
+    public function payoutRequests()
+    {
+        try {
+            $status = (string)($_GET['status'] ?? 'pending');
+            if (!in_array($status, ['pending', 'approved', 'processing', 'completed', 'rejected', 'all'], true)) {
+                $status = 'pending';
+            }
+            $tid = (int)$this->tenantId();
+            $where = [];
+            $params = [];
+            if ($status !== 'all') { $where[] = 'r.status = ?'; $params[] = $status; }
+            if ($tid > 1) { $where[] = 'r.tenant_id = ?'; $params[] = $tid; }
+            $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+            $rows = $this->db->fetchAll(
+                "SELECT r.id, r.user_id, r.amount, r.status, r.remarks, r.processed_by, r.processed_at, r.created_at,
+                        u.name AS member_name, u.phone AS member_phone, u.role AS member_role,
+                        p.name AS processed_by_name
+                 FROM mlm_payout_requests r
+                 LEFT JOIN users u ON u.id = r.user_id
+                 LEFT JOIN users p ON p.id = r.processed_by
+                 {$whereSql}
+                 ORDER BY CASE r.status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 WHEN 'processing' THEN 2 ELSE 3 END, r.created_at DESC
+                 LIMIT 200",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $row) {
+                $out[] = [
+                    'id' => (int)$row['id'],
+                    'user_id' => (int)$row['user_id'],
+                    'member_name' => $row['member_name'] ?? '',
+                    'member_phone' => $row['member_phone'] ?? '',
+                    'member_role' => $row['member_role'] ?? '',
+                    'amount' => (float)$row['amount'],
+                    'status' => $row['status'],
+                    'remarks' => $row['remarks'] ?? '',
+                    'processed_by' => $row['processed_by'] !== null ? (int)$row['processed_by'] : null,
+                    'processed_by_name' => $row['processed_by_name'] ?? null,
+                    'processed_at' => $row['processed_at'],
+                    'created_at' => $row['created_at'],
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => $out]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::payoutRequests error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/payout-requests/{id}/action
+     * Body: {action: approve|processing|complete|reject, note?}
+     * Guarded transitions only; terminal states (completed/rejected) are
+     * immutable. Member notified per action (best-effort).
+     */
+    public function payoutRequestAction($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $action = (string)($input['action'] ?? '');
+            $note = trim((string)($input['note'] ?? ''));
+            $transitions = [
+                'approve'    => ['from' => ['pending'], 'to' => 'approved', 'title' => 'Payout Request Approved'],
+                'processing' => ['from' => ['approved'], 'to' => 'processing', 'title' => 'Payout In Process'],
+                'complete'   => ['from' => ['approved', 'processing'], 'to' => 'completed', 'title' => 'Payout Completed'],
+                'reject'     => ['from' => ['pending', 'approved'], 'to' => 'rejected', 'title' => 'Payout Request Rejected'],
+            ];
+            if (!isset($transitions[$action])) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+            }
+            $t = $transitions[$action];
+            $pdo = $this->db->getConnection();
+            $tid = (int)$this->tenantId();
+
+            $pdo->beginTransaction();
+            try {
+                $stmt = $pdo->prepare("SELECT * FROM mlm_payout_requests WHERE id = ? FOR UPDATE");
+                $stmt->execute([(int)$id]);
+                $req = $stmt->fetch(\PDO::FETCH_ASSOC);
+                if (!$req) {
+                    $pdo->rollBack();
+                    return $this->jsonResponse(['success' => false, 'error' => 'Request not found'], 404);
+                }
+                if ($tid > 1 && (int)$req['tenant_id'] !== $tid) {
+                    $pdo->rollBack();
+                    return $this->jsonResponse(['success' => false, 'error' => 'Request dusre tenant ki hai'], 403);
+                }
+                if (!in_array((string)$req['status'], $t['from'], true)) {
+                    $pdo->rollBack();
+                    return $this->jsonResponse(['success' => false, 'error' => 'Ye action is status (' . $req['status'] . ') par nahi lag sakta'], 409);
+                }
+
+                $remarks = (string)($req['remarks'] ?? '');
+                if ($note !== '') {
+                    $remarks .= ($remarks !== '' ? ' | ' : '') . 'Admin ' . $action . ': ' . $note;
+                }
+                $pdo->prepare(
+                    "UPDATE mlm_payout_requests SET status = ?, processed_by = ?, processed_at = NOW(), remarks = ? WHERE id = ?"
+                )->execute([$t['to'], $adminId, $remarks !== '' ? $remarks : null, (int)$id]);
+                $pdo->commit();
+            } catch (\Throwable $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                throw $e;
+            }
+
+            // Member notification (best-effort — decision already committed).
+            try {
+                $message = '₹' . number_format((float)$req['amount'], 2) . ' payout request '
+                    . ['approved' => 'approve ho gayi hai.', 'processing' => 'process ho rahi hai.', 'completed' => 'complete ho gayi hai — paisa bhej diya gaya hai.', 'rejected' => 'reject ho gayi hai.'][$t['to']]
+                    . ($note !== '' ? ' Note: ' . $note : '');
+                $pdo->prepare(
+                    "INSERT INTO notifications (user_id, type, title, message, related_id, related_type, action_url, tenant_id, created_at)
+                     VALUES (?, 'payout_request_update', ?, ?, ?, 'payout_request', '/referral-earnings', ?, NOW())"
+                )->execute([(int)$req['user_id'], $t['title'], $message, (int)$id, max(1, (int)$req['tenant_id'])]);
+            } catch (\Throwable $notifyError) {
+                error_log('AdminMobileController::payoutRequestAction notify failed: ' . $notifyError->getMessage());
+            }
+
+            error_log("[PayoutDesk] request #{$id} {$req['status']}->{$t['to']} by admin={$adminId}");
+            return $this->jsonResponse(['success' => true, 'message' => 'Request ' . $t['to'], 'data' => ['id' => (int)$id, 'status' => $t['to']]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::payoutRequestAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * Enquiries desk (inquiries table) — website/mobile inquiry forms land
+     * here; the web desk exists, this brings the same queue to the app.
+     * GET /api/v2/mobile/admin/inquiries?status=new|pending|...|all
+     */
+    public function inquiries()
+    {
+        try {
+            $status = (string)($_GET['status'] ?? 'new');
+            if (!in_array($status, ['new', 'pending', 'contacted', 'in_progress', 'completed', 'closed', 'all'], true)) {
+                $status = 'new';
+            }
+            $tid = (int)$this->tenantId();
+            $where = [];
+            $params = [];
+            if ($status !== 'all') { $where[] = 'i.status = ?'; $params[] = $status; }
+            if ($tid > 1) { $where[] = 'i.tenant_id = ?'; $params[] = $tid; }
+            $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+            $rows = $this->db->fetchAll(
+                "SELECT i.id, i.name, i.email, i.phone, i.subject, i.message, i.type, i.status, i.priority,
+                        i.assigned_to, i.followup_count, i.last_followup_at, i.created_at,
+                        u.name AS assigned_name, u.role AS assigned_role
+                 FROM inquiries i
+                 LEFT JOIN users u ON u.id = i.assigned_to
+                 {$whereSql}
+                 ORDER BY i.created_at DESC
+                 LIMIT 100",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $row) {
+                $out[] = [
+                    'id' => (int)$row['id'],
+                    'name' => $row['name'] ?? '',
+                    'email' => $row['email'] ?? '',
+                    'phone' => $row['phone'] ?? '',
+                    'subject' => $row['subject'] ?? '',
+                    'message' => $row['message'] ?? '',
+                    'type' => $row['type'] ?? '',
+                    'status' => $row['status'],
+                    'priority' => $row['priority'] ?? '',
+                    'assigned_to' => $row['assigned_to'] !== null ? (int)$row['assigned_to'] : null,
+                    'assigned_name' => $row['assigned_name'] ?? null,
+                    'assigned_role' => $row['assigned_role'] ?? null,
+                    'followup_count' => (int)($row['followup_count'] ?? 0),
+                    'last_followup_at' => $row['last_followup_at'],
+                    'created_at' => $row['created_at'],
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => $out]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::inquiries error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/inquiries/{id}/action
+     * Body: {action: status, status: contacted|in_progress|completed|closed|pending}
+     *       {action: assign, assigned_to: userId}
+     *       {action: followup}  (followups+1; new -> contacted)
+     * Assignee gets a best-effort notification.
+     */
+    public function inquiryAction($id)
+    {
+        try {
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $action = (string)($input['action'] ?? '');
+            $pdo = $this->db->getConnection();
+            $tid = (int)$this->tenantId();
+
+            $stmt = $pdo->prepare("SELECT * FROM inquiries WHERE id = ? LIMIT 1");
+            $stmt->execute([(int)$id]);
+            $inq = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$inq) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Inquiry not found'], 404);
+            }
+            if ($tid > 1 && (int)$inq['tenant_id'] !== $tid) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Inquiry dusre tenant ki hai'], 403);
+            }
+
+            if ($action === 'status') {
+                $newStatus = (string)($input['status'] ?? '');
+                if (!in_array($newStatus, ['new', 'pending', 'contacted', 'in_progress', 'completed', 'closed'], true)) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+                }
+                $pdo->prepare("UPDATE inquiries SET status = ? WHERE id = ?")->execute([$newStatus, (int)$id]);
+                return $this->jsonResponse(['success' => true, 'message' => 'Status updated', 'data' => ['id' => (int)$id, 'status' => $newStatus]]);
+            }
+
+            if ($action === 'assign') {
+                $assigneeId = (int)($input['assigned_to'] ?? 0);
+                if ($assigneeId <= 0) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'assigned_to de dein'], 422);
+                }
+                $stmt = $pdo->prepare("SELECT id, name, status FROM users WHERE id = ? LIMIT 1");
+                $stmt->execute([$assigneeId]);
+                $assignee = $stmt->fetch(\PDO::FETCH_ASSOC);
+                if (!$assignee) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Assignee user nahi mila'], 404);
+                }
+                if ((string)$assignee['status'] !== 'active') {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Assignee account active nahi hai'], 422);
+                }
+                $pdo->prepare("UPDATE inquiries SET assigned_to = ? WHERE id = ?")->execute([$assigneeId, (int)$id]);
+                try {
+                    $subject = (string)($inq['subject'] ?? 'Inquiry');
+                    $pdo->prepare(
+                        "INSERT INTO notifications (user_id, type, title, message, related_id, related_type, tenant_id, created_at)
+                         VALUES (?, 'inquiry_assigned', 'New Inquiry Assigned', ?, ?, 'inquiry', ?, NOW())"
+                    )->execute([$assigneeId, 'Aapko ek inquiry assign hui hai: ' . $subject . ' (from ' . ($inq['name'] ?? '') . ').', (int)$id, max(1, (int)$inq['tenant_id'])]);
+                } catch (\Throwable $notifyError) {
+                    error_log('AdminMobileController::inquiryAction notify failed: ' . $notifyError->getMessage());
+                }
+                return $this->jsonResponse(['success' => true, 'message' => 'Assigned to ' . ($assignee['name'] ?? ''), 'data' => ['id' => (int)$id, 'assigned_to' => $assigneeId]]);
+            }
+
+            if ($action === 'followup') {
+                $newStatus = ((string)$inq['status'] === 'new') ? 'contacted' : (string)$inq['status'];
+                $pdo->prepare(
+                    "UPDATE inquiries SET followup_count = followup_count + 1, last_followup_at = NOW(), status = ? WHERE id = ?"
+                )->execute([$newStatus, (int)$id]);
+                return $this->jsonResponse(['success' => true, 'message' => 'Follow-up recorded', 'data' => ['id' => (int)$id, 'status' => $newStatus, 'followup_count' => (int)$inq['followup_count'] + 1]]);
+            }
+
+            return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::inquiryAction error: ' . $e->getMessage());
             return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
         }
     }

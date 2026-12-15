@@ -702,7 +702,7 @@ class MobileFeatureEndpointsController extends BaseController
     {
         $userId = $this->requireUserId();
 
-        $stmt = $this->pdo->prepare("SELECT id, name, email, phone, role, referral_code, created_at FROM users WHERE id = ? LIMIT 1");
+        $stmt = $this->pdo->prepare("SELECT id, name, email, phone, role, referral_code, referred_by, created_at FROM users WHERE id = ? LIMIT 1");
         $stmt->execute([$userId]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -737,6 +737,23 @@ class MobileFeatureEndpointsController extends BaseController
         if ($profile && !empty($profile['current_level'])) {
             $rankName = (string)$profile['current_level'];
         }
+        // Sponsor chain line for the credential (real users row only;
+        // null when no sponsor assigned — never invented).
+        $sponsorName = null;
+        $sponsorCode = null;
+        if (!empty($user['referred_by'])) {
+            try {
+                $sStmt = $this->pdo->prepare("SELECT name, referral_code FROM users WHERE id = ? LIMIT 1");
+                $sStmt->execute([(int)$user['referred_by']]);
+                $sRow = $sStmt->fetch(PDO::FETCH_ASSOC);
+                if ($sRow) {
+                    $sponsorName = $sRow['name'] ?? null;
+                    $sponsorCode = $sRow['referral_code'] ?? null;
+                }
+            } catch (\Throwable $e) {
+                error_log('[IdCard] sponsor lookup failed: ' . $e->getMessage());
+            }
+        }
         $issued = !empty($refCode);
         $qrUrl = $issued
             ? 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' . urlencode("https://apsdreamhome.com/ref/{$refCode}")
@@ -750,6 +767,8 @@ class MobileFeatureEndpointsController extends BaseController
                 'code_issued' => $issued,
                 'designation' => $issued ? (($user['role'] ?? '') === 'agent' ? 'Authorized Sales Agent' : 'Authorized Channel Partner / Associate') : null,
                 'rank' => $rankName,
+                'sponsor_name' => $sponsorName,
+                'sponsor_code' => $sponsorCode,
                 'phone' => $user['phone'],
                 'email' => $user['email'],
                 'joined_date' => !empty($user['created_at']) ? date('d M Y', strtotime((string)$user['created_at'])) : null,

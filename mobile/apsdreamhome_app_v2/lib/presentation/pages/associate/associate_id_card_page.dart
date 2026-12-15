@@ -99,6 +99,8 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
     final designation = data['designation']?.toString() ?? '';
     final phone = data['phone']?.toString() ?? '';
     final validTill = data['valid_till']?.toString() ?? '';
+    final sponsorName = data['sponsor_name']?.toString() ?? '';
+    final sponsorCode = data['sponsor_code']?.toString() ?? '';
     final joined = data['joined_date']?.toString() ?? '';
     final qrUrl = data['qr_code_url']?.toString() ?? '';
 
@@ -112,7 +114,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
               duration: const Duration(milliseconds: 400),
               child: _showBack
                   ? _buildCardBack(data, qrUrl, code)
-                  : _buildCardFront(name, code, rank, designation, phone, validTill, joined),
+                  : _buildCardFront(name, code, rank, designation, phone, validTill, joined, sponsorName, sponsorCode),
             ),
           ),
         ),
@@ -196,7 +198,7 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
     );
   }
 
-  Widget _buildCardFront(String name, String code, String rank, String designation, String phone, String validTill, String joined) {
+  Widget _buildCardFront(String name, String code, String rank, String designation, String phone, String validTill, String joined, String sponsorName, String sponsorCode) {
     return Container(
       key: const ValueKey('front'),
       width: 340,
@@ -304,6 +306,23 @@ class _AssociateIdCardPageState extends ConsumerState<AssociateIdCardPage> {
                           Text(validTill.isNotEmpty ? validTill : '—', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11)),
                         ],
                       ),
+                      if (sponsorName.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text('Sponsor:', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                            Flexible(
+                              child: Text(
+                                sponsorCode.isNotEmpty ? '$sponsorName ($sponsorCode)' : sponsorName,
+                                textAlign: TextAlign.end,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 )

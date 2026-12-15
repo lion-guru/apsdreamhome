@@ -1443,6 +1443,8 @@ $router->post('/api/v2/mobile/admin/sponsor-change-requests/{id}/decide', 'Api\A
 $router->post('/api/v2/mobile/admin/sponsor-change/transfer', 'Api\AdminMobileController@adminSponsorTransfer')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/payout-requests', 'Api\AdminMobileController@payoutRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/payout-requests/{id}/action', 'Api\AdminMobileController@payoutRequestAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/inquiries', 'Api\AdminMobileController@inquiries')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/inquiries/{id}/action', 'Api\AdminMobileController@inquiryAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

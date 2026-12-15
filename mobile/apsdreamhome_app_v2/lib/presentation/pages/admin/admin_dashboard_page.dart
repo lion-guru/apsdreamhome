@@ -187,6 +187,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Users', 'subtitle': 'Manage users', 'icon': Icons.people, 'color': Colors.teal, 'route': '/admin/customers'},
       {'title': 'Marketing', 'subtitle': 'Campaigns', 'icon': Icons.campaign, 'color': Colors.indigo, 'route': '/admin/marketing'},
       {'title': 'Sponsor Changes', 'subtitle': 'Team transfers', 'icon': Icons.swap_horiz, 'color': Colors.deepOrange, 'route': '/admin/sponsor-change-requests'},
+      {'title': 'Payout Requests', 'subtitle': 'Withdrawals queue', 'icon': Icons.payments_outlined, 'color': const Color(0xFF15803D), 'route': '/admin/payout-requests'},
+      {'title': 'Enquiries', 'subtitle': 'Inbound leads desk', 'icon': Icons.mark_email_read_outlined, 'color': const Color(0xFF0369A1), 'route': '/admin/inquiries'},
     ];
 
     return Padding(
@@ -247,6 +249,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final int hotLeads = int.tryParse('${_stats['hot_leads'] ?? 0}') ?? 0;
     final int pendingCommissions = int.tryParse('${_stats['pending_commissions'] ?? 0}') ?? 0;
     final int pendingSponsorChanges = int.tryParse('${_stats['pending_sponsor_changes'] ?? 0}') ?? 0;
+    final int pendingPayoutRequests = int.tryParse('${_stats['pending_payout_requests'] ?? 0}') ?? 0;
+    final int newInquiries = int.tryParse('${_stats['new_inquiries'] ?? 0}') ?? 0;
 
     final items = <Map<String, dynamic>>[
       if (hotLeads > 0) {
@@ -269,6 +273,20 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         'subtitle': '$pendingSponsorChanges pending team transfer request(s)',
         'count': pendingSponsorChanges,
         'color': Colors.deepOrange,
+      },
+      if (pendingPayoutRequests > 0) {
+        'type': 'payout_request',
+        'title': 'Payout Requests',
+        'subtitle': '$pendingPayoutRequests pending withdrawal request(s)',
+        'count': pendingPayoutRequests,
+        'color': const Color(0xFF15803D),
+      },
+      if (newInquiries > 0) {
+        'type': 'inquiry',
+        'title': 'New Enquiries',
+        'subtitle': '$newInquiries nayi inquiry dekhein',
+        'count': newInquiries,
+        'color': const Color(0xFF0369A1),
       },
       {
         'type': 'colonies',
@@ -319,11 +337,17 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
             ],
           ),
         );
-        // Sponsor-change entry deep-links to its desk; sibling entries stay
-        // display-only (their legacy behavior, unchanged here).
-        if (item['type'] == 'sponsor_change') {
+        // Sponsor-change + payout entries deep-link to their desks;
+        // sibling entries stay display-only (legacy behavior, unchanged).
+        const typeRoutes = <String, String>{
+          'sponsor_change': '/admin/sponsor-change-requests',
+          'payout_request': '/admin/payout-requests',
+          'inquiry': '/admin/inquiries',
+        };
+        final route = typeRoutes[item['type']];
+        if (route != null) {
           return GestureDetector(
-            onTap: () => context.push('/admin/sponsor-change-requests'),
+            onTap: () => context.push(route),
             child: card,
           );
         }
