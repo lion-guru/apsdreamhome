@@ -1788,8 +1788,10 @@ class EmployeeController extends BaseController
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $where = "WHERE 1=1";
-        $params = [];
+        // Tenant-scope the list exactly like updatePropertyStatus() does:
+        // employees must never read other tenants' owner listings/PII.
+        $where = "WHERE up.tenant_id = ?";
+        $params = [(int)$this->tenantId()];
 
         if ($status) {
             $where .= " AND up.status = ?";
