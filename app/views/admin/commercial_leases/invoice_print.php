@@ -14,7 +14,7 @@ $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" . urle
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($page_title ?? 'Commercial Rent Invoice') ?></title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46Zmdt9E+9a7k/10/r8g==" crossorigin="anonymous">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css">
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; color: #212529; }
         .invoice-box { max-width: 800px; margin: 30px auto; background: #fff; padding: 40px; border: 1px solid #dee2e6; box-shadow: 0 4px 15px rgba(0,0,0,0.08); position: relative; }

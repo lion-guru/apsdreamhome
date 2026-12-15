@@ -8,7 +8,7 @@ $dem = $dem ?? [];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Demarcation Certificate — <?= htmlspecialchars($dem['certificate_token'] ?? 'APS-DEM') ?></title>
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css">
     <style>
         body { background: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #212529; }
         .page-container { max-width: 850px; margin: 30px auto; background: #fff; padding: 45px 50px; border-radius: 6px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); position: relative; }

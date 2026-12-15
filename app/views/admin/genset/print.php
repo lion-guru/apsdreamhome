@@ -10,7 +10,7 @@ $log = $log ?? [];
     <meta charset="UTF-8">
     <title>APS Dream Home — DG Run Certificate #<?= $log['id'] ?></title>
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css">
     <style>
         body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff; color: #222; }
         .genset-slip { max-width: 800px; margin: 20px auto; border: 2px solid #ffc107; padding: 28px; border-radius: 8px; }
