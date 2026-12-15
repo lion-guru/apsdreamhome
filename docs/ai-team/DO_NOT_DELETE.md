@@ -933,6 +933,61 @@ in place until steps 3–6 are executed as their own change; never
 archive the whole controller or any successor under this entry, and
 never delete these methods outside a steps 3–6 change.
 
+## Registered zero-route class — root `App\Http\Controllers\MarketingController`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name in both spellings:
+the root class `App\Http\Controllers\MarketingController`
+(`app/Http/Controllers/MarketingController.php`, namespace at `:3`,
+`class MarketingController extends BaseController` at
+`MarketingController.php:10`) has zero live route registrations —
+literal `App\Http\Controllers\MarketingController@` returns 0
+repo-wide and literal double-escaped
+`App\\Http\\Controllers\\MarketingController@` also returns 0
+repo-wide; word `MarketingController` over `app/` returns only the
+three class definitions (root `MarketingController.php:10`,
+`Marketing\MarketingController.php:11`,
+`Admin\MarketingController.php:7`); `new MarketingController`,
+`MarketingController::class` and `extends MarketingController` each
+return 0 in the live trees; the word returns 0 in `scripts/`,
+`config/`, `public/`, `tests/` and in `routes/api.php`. Bounded
+sample: the root class has 14 `public function` matches —
+`__construct` at `MarketingController.php:15`
+(`__construct(MarketingAutomationService $marketingService, Logger $logger)`,
+both arguments required) plus 13 actions (`dashboard` at
+`MarketingController.php:25`, `createCampaign` :43, `executeCampaign`
+:74, `addLead` :108, `getLead` :141, `updateLeadStatus` :169,
+`processWorkflows` :203, `getAnalytics` :235, `getLeads` :257,
+`getLeadScoring` :329, `exportLeads` :389, `getCampaignPerformance`
+:470, `settings` at `MarketingController.php:522`). Live successors,
+distinguished by full class name: (1) the stub
+`Marketing\MarketingController` (namespace at
+`app/Http/Controllers/Marketing/MarketingController.php:3`, class at
+`:11`, no-arg `__construct` at `Marketing\MarketingController.php:13`)
+is routed for all 13 same-named actions at `routes/web.php:3362`
+through `:3375` (`settings` registered twice, GET at `:3374` and POST
+at `:3375`); (2) the distinct `Admin\MarketingController` (class at
+`app/Http/Controllers/Admin/MarketingController.php:7`, extends
+AdminController) is routed at `routes/web.php:5395` through `:5406`
+with a disjoint 8-method set (`strategies` :10 through
+`storeMarketplace` :129 in its own file). Backup ambiguity resolved
+with direct evidence: `routes/web.php.backup:474-486` uses bare
+short-name `MarketingController@...` for the same 13 actions, and the
+router resolves bare names in its else branch at
+`routes/router.php:425-433` by prefixing `App\Http\Controllers\` at
+`routes/router.php:431` after a failed `class_exists` check, then
+instantiates with no arguments at `routes/router.php:447` — so the
+bare backup handlers resolve to the ROOT class by namespace rule, and
+its required-argument constructor at `MarketingController.php:15` is
+exactly what the no-arg instantiation at `routes/router.php:447`
+cannot satisfy (unlike the successor no-arg constructor at
+`Marketing\MarketingController.php:13`); the backup file itself has
+no live includer in `app/ routes/ scripts/ config/`. Verdict: the
+root class is zero-route and stays in place until steps 3–6 are
+executed as their own change; never archive or delete it outside a
+steps 3–6 change, and never archive either successor under this
+entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
