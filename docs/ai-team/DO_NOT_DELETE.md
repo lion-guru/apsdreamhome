@@ -290,6 +290,29 @@ Per protocol step 7 the 9 stay in place until steps 3–6 are executed as
 their own change. Do not delete outright, and never archive `favicon.png`
 with this tree.
 
+## Registered dead plugin tree — legacy tinymce skins/plugins, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` for `admin/assets/plugins`: 0 path-qualified includers in
+every live tree (executor re-run). The tree
+(`app/views/admin/assets/plugins/tinymce/`, 40 files by executor glob:
+`license.txt`, `plugins/{codesample,emoticons,help,visualblocks}`,
+`skins/lightgray/` CSS/fonts/img) contains **no core loader** — glob for
+`tinymce*.js` returns 0 files, so there is no `tinymce.min.js` to load even
+if a page tried. `tinymce.init` grep over `app/` returns 0, and `tinymce`
+matches inside `app/views` are only 5 internal references within the tree
+itself (skin CSS/font files). Unlike the dark-mode/select2/apslogonew
+cases there is **no public copy** either (glob `public/**/tinymce*`
+returns 0) — nothing live to confuse with this tree. No live replacement
+exists because none of these files is ever served.
+
+- `app/views/admin/assets/plugins/tinymce/` (40 files: license.txt, plugin
+  CSS/GIFs and lightgray skin CSS/fonts/img — no core JS loader) — zero
+  live includers.
+
+Per protocol step 7 the tree stays in place until steps 3–6 are executed
+as their own change. Do not delete outright.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
