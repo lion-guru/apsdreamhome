@@ -1315,6 +1315,59 @@ stays in place until steps 3–6 are executed as their own change;
 never archive or delete it outside a steps 3–6 change, and never
 archive any distinct WhatsApp class under this entry.
 
+## Registered zero-includer class — `App\Services\Finance\StampDutyCalculatorService`, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name:
+`Finance\StampDutyCalculatorService` (namespace at
+`app/Services/Finance/StampDutyCalculatorService.php:7`, class at
+`StampDutyCalculatorService.php:13`, constructor
+`__construct(?\PDO $pdo = null)` at `:22`) has zero live includers.
+Bounded sample: Services total 561 php files per the A124 count
+recorded 2026-12-16; namespaces checked in depth before today are
+`Archives` (28 files, 0 classes, excluded), `Business` (registered
+in A124), `Caching` (registered in A126) and `Utility` (registered
+in A128), with spot-count exclusions `Cache` (3 files), `Async` (1),
+`Loan` (3), `Loyalty` (1), `Experimentation` (1) and `Messenger`
+(1); `Finance` holds 4 files with 4 classes, all checked here, of
+which the 3 siblings below are live and only this class is proved
+without an includer. Evidence: word `StampDutyCalculatorService`
+over `app/` returns only its own definition at
+`StampDutyCalculatorService.php:13` plus one unused `use` import at
+`ToolsAdminController.php:7`
+(`app/Http/Controllers/Admin/ToolsAdminController.php`) — that file
+contains no other occurrence of the name, so no instantiation,
+static call or `::class` use exists there; an unused import is a
+dead reference, not an includer. The word returns 0 in each of
+`routes/ scripts/ config/ public/ tests/`; `new
+StampDutyCalculatorService`, `StampDutyCalculatorService::class`
+and static `StampDutyCalculatorService::method` forms return 0 in
+`app/` (the view helpers `getStampDutyCalculator()` at
+`app/views/pages/home.php:1785` and `:1890` are JS functions in a
+view, never includers); `StampDutyCalculator` returns 0 in
+`app/Services/DependencyContainer.php` and in
+`scripts/run_all_crons.php`. Live siblings, never archived under
+this entry: `Finance\EMICalculatorService` (namespace at
+`app/Services/Finance/EMICalculatorService.php:3`, class at
+`EMICalculatorService.php:12`, instantiated at
+`app/Http/Controllers/Api/NewFeaturesApiController.php:618`),
+`Finance\PropertyTaxCalculatorService` (namespace at
+`app/Services/Finance/PropertyTaxCalculatorService.php:3`, class at
+`PropertyTaxCalculatorService.php:9`, use at
+`app/Http/Controllers/Api/PropertyTaxController.php:5` and
+instantiation at `:14`), and the distinct `Finance\StampDutyService`
+(namespace at `app/Services/Finance/StampDutyService.php:3`, class
+at `:9`, use at `app/Http/Controllers/Api/StampDutyController.php:5`
+with instantiation at `:14`, FQCN instantiations at
+`app/Http/Controllers/Front/CustomerPassbookController.php:1301`,
+`app/Http/Controllers/Admin/BookingLifecycleController.php:254` and
+`app/Services/PDF/AgreementPDFService.php:1428`). Verdict:
+`Finance\StampDutyCalculatorService` stays in place until steps 3–6
+are executed as their own change; never archive or delete it outside
+a steps 3–6 change, and never archive any live Finance sibling under
+this entry. Registration only — no code edit, no move, and no money
+or stamp-duty behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
