@@ -4,6 +4,7 @@ $deviceSplit = $deviceSplit ?? [];
 $uaCoverage = $uaCoverage ?? ['total_sessions' => 0, 'ua_empty' => 0];
 $topPages = $topPages ?? [];
 $tokenStats = $tokenStats ?? ['total' => 0, 'with_device' => 0, 'active_30d' => 0];
+$pushPlatforms = $pushPlatforms ?? [];
 $feedbackCounts = $feedbackCounts ?? [];
 $recentFeedback = $recentFeedback ?? [];
 $suggestions = $suggestions ?? [];
@@ -84,6 +85,13 @@ $uaEmptyPct = (int)($uaCoverage['total_sessions'] ?? 0) > 0
                         <span class="text-warning">Device info capture is not wired in login yet, so per-device app splits will show once the app sends it.</span>
                         <?php endif; ?>
                     </div>
+                    <?php if (!empty($pushPlatforms)): ?>
+                    <div class="small mb-3">Push device platforms:
+                    <?php foreach ($pushPlatforms as $pp): ?>
+                        <span class="badge bg-light text-dark border"><?= htmlspecialchars((string)($pp['platform'] ?? '')) ?>: <?= (int)($pp['c'] ?? 0) ?> (<?= (int)($pp['active_30d'] ?? 0) ?> active 30d)</span>
+                    <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
                     <?php if ($feedbackCounts): ?>
                     <table class="table table-sm align-middle mb-0">
                         <thead><tr><th>Platform</th><th>Type</th><th>Status</th><th class="text-end">Count</th></tr></thead>

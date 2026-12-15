@@ -36,6 +36,11 @@ class UserInsightsController extends AdminController
                FROM api_tokens WHERE tenant_id = ?",
             [$tid]
         ), ['total' => 0, 'with_device' => 0, 'active_30d' => 0]);
+        $data['pushPlatforms'] = $this->safeFetch(fn() => $this->db->fetchAll(
+            "SELECT platform, COUNT(*) AS c, SUM(last_used_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)) AS active_30d
+               FROM push_tokens WHERE tenant_id = ? GROUP BY platform ORDER BY c DESC LIMIT 8",
+            [$tid]
+        ), []);
         $data['feedbackCounts'] = $this->safeFetch(fn() => $this->db->fetchAll(
             "SELECT platform, feedback_type, status, COUNT(*) AS c FROM app_feedback
               WHERE tenant_id = ? GROUP BY platform, feedback_type, status ORDER BY c DESC LIMIT 15",

@@ -107,7 +107,7 @@ class ApiAuthService
     /**
      * Authenticate a user and generate an API token
      */
-    public function login($email, $password)
+    public function login($email, $password, $deviceInfo = null)
     {
         try {
             $tid = $this->getTenantId();
@@ -145,12 +145,28 @@ class ApiAuthService
             $token = Security::generateRandomString(64);
             $expiresAt = date('Y-m-d H:i:s', strtotime('+30 days'));
 
-            $stmt = $this->db->prepare(
-                "INSERT INTO api_tokens (user_id, token, expires_at, created_at" . ($tid > 1 ? ", tenant_id" : "") . ")
-                 VALUES (?, ?, ?, NOW()" . ($tid > 1 ? ", ?" : "") . ")"
-            );
+            // Device capture for token analytics: app-supplied string
+            // wins; HTTP_USER_AGENT fallback mirrors JWTAuthService.
+            $deviceInfo = is_string($deviceInfo) ? trim($deviceInfo) : '';
+            if ($deviceInfo === '') {
+                $deviceInfo = trim((string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+            }
+            $deviceInfo = $deviceInfo !== '' ? substr($deviceInfo, 0, 255) : null;
+
+            $tokenCols = "user_id, token, expires_at, created_at";
+            $tokenVals = "?, ?, ?, NOW()";
             $apiParams = [$user['id'], hash('sha256', $token), $expiresAt];
-            if ($tid > 1) $apiParams[] = $tid;
+            if ($deviceInfo !== null) {
+                $tokenCols .= ", device_info";
+                $tokenVals .= ", ?";
+                $apiParams[] = $deviceInfo;
+            }
+            if ($tid > 1) {
+                $tokenCols .= ", tenant_id";
+                $tokenVals .= ", ?";
+                $apiParams[] = $tid;
+            }
+            $stmt = $this->db->prepare("INSERT INTO api_tokens ($tokenCols) VALUES ($tokenVals)");
             $stmt->execute($apiParams);
 
             // Stamp last_login_at on successful API login (mirrors
