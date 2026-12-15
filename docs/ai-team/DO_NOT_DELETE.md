@@ -530,6 +530,47 @@ executed as their own change; never archive the whole `ProjectController`
 under this entry, and never delete these methods outside a steps 3–6
 change.
 
+## Registered unrouted methods — `Admin\AdminController` cache() + enterpriseDashboard(), KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: exactly two methods of the live
+`Admin\AdminController` are unrouted — `cache()` at
+`AdminController.php:1165` rendering `admin/cache` at
+`AdminController.php:1168`, and `enterpriseDashboard()` at
+`AdminController.php:73` rendering `admin/dashboard` at
+`AdminController.php:136`. Exact handler strings
+`AdminController@cache` and `AdminController@enterpriseDashboard`
+return 0 hits in every live tree (including `scripts/run_all_crons.php`
+and the cron scripts); `->cache(` returns 0 in `app/` and
+`->enterpriseDashboard(` returns 0 in `app/`; the only
+`@enterpriseDashboard` registration in `routes/` is the distinct
+subclass one at `routes/web.php:1947` (`routes/web.php.backup:151`
+names that same subclass and is excluded by full class name), and the
+`@cache`-family hits in `routes/performance-cache.php:13-19` are the
+distinct `PerformanceCacheController@cacheSet`/`cacheGet`/
+`cacheForget`/`cacheFlush`/`cacheStats` handlers, not this method.
+Live successors: `cache()` is superseded by the distinct subclass
+`CacheAdminController` (class at `CacheAdminController.php:21`,
+extends AdminController, renders `admin/cache` at
+`CacheAdminController.php:57`) routed at `routes/web.php:3250`, and
+`enterpriseDashboard()` by the override
+`RoleBasedDashboardController@enterpriseDashboard` at
+`RoleBasedDashboardController.php:356` rendering
+`dashboard/enterprise_dashboard` at `RoleBasedDashboardController.php:365`,
+routed at `routes/web.php:1947`. Distinct non-includers: static
+`CacheService::cache()` at `app/Services/CacheService.php:144` and
+`MonitorService::cache()` at
+`app/Services/Performance/MonitorService.php:113` are different
+classes. `AdminController` itself is LIVE (class at
+`AdminController.php:19`, `erpOverview` routed at
+`routes/web.php:1946`) — only these two of its 27 public functions are
+registered here; no other method is covered (inherited dispatch via
+100+ subclasses was not per-subclass verified, and the A102 `apiDocs()`
+entry above is unchanged). Per protocol step 7 both methods stay in
+place until steps 3–6 are executed as their own change; never archive
+the whole `AdminController` under this entry, and never delete these
+two methods outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
