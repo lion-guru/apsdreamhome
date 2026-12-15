@@ -20,8 +20,8 @@
                         <!-- 360 Viewer Implementation -->
                         <div id="viewer" ></div>
                         
-                        <script src="https://cdn.jsdelivr.net/npm/photo-sphere-viewer@4/dist/photo-sphere-viewer.min.js"></script>
-                        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photo-sphere-viewer@4/dist/photo-sphere-viewer.min.css">
+                        <script src="<?= BASE_URL ?>/assets/plugins/photo-sphere/photo-sphere-viewer.min.js"></script>
+                        <link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/photo-sphere/photo-sphere-viewer.min.css">
                         
                         <script>
                             document.addEventListener('DOMContentLoaded', function() {

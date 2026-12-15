@@ -2196,7 +2196,7 @@ document.addEventListener('DOMContentLoaded', function(){
 </main>
 
 <!-- Particles.js for Hero Section -->
-<script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>" src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>" src="<?= BASE_URL ?>/assets/plugins/particles/particles.min.js"></script>
 <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
 // Claim the hero canvas synchronously (this runs during parsing, before
 // deferred/global effect scripts) so only this page-specific config drives it.
