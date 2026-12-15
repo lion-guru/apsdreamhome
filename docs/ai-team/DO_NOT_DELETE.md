@@ -1583,6 +1583,62 @@ executed as their own change; never archive or delete any of them
 outside a steps 3–6 change, and never archive the live
 `Performance\PerformanceService` sibling under this entry.
 
+## Registered zero-includer class — `App\Services\Payroll\SalaryService`, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name:
+`Payroll\SalaryService` (namespace at
+`app/Services/Payroll/SalaryService.php:3`, class at
+`SalaryService.php:13`, required-argument constructor
+`__construct(Database $db, LoggerInterface $logger)` at
+`SalaryService.php:28`) has zero live includers. Bounded sample:
+Services total 561 php files per the A124 count recorded 2026-12-16;
+depth-checked before today are `Archives` (28 files, 0 classes,
+excluded), `Business` (A124), `Caching` (A126), `Utility` (A128),
+`Finance` (A129), `Property` (A130), `Admin` twins (A131), `Auth`
+(A132) and `Performance` (A133), with spot-count exclusions live
+`Cache` (3 files), `Async` (1), `Loan` (3), `Loyalty` (1),
+`Experimentation` (1) and `Messenger` (1), coordinator depth-checks
+finding Bulk, File, Backoffice, Campaign, Document, Esign, Features,
+Media, ML, PDF, Pricing, Sales, Scheduler, User, AgenticAI, Booking,
+Gamification, KYC, HR, CRM, Gateway, Filing, Legal, Notification and
+sampled Land live, the `Database` directory holding 1 file with 0
+class declarations (excluded like Archives), `I18n` already
+registered (A106), the empty Alerts, Backup, Map, SEO, UI, Customer,
+Farmer, Queue, Training, Core and Operations directories (0 files
+each, excluded), and Reports/Marketing/Lead checked live today;
+`Payroll` holds 1 file with 1 class, all checked here. Evidence:
+FQCN `Payroll\SalaryService` in single-escaped and double-escaped
+spellings returns 0 in every live tree (public text sources);
+`new SalaryService(` and `SalaryService::class` forms return 0 in
+`app/`; `SalaryService` returns 0 in
+`app/Services/DependencyContainer.php` and in `routes/router.php`,
+and `scripts/run_all_crons.php` contains only the distinct
+`LeadershipSalaryService` instantiation at `:1204`; remaining word
+hits are documentation/archive text (e.g. `docs/CEO_GAP_ANALYSIS.md`
+historical `SalaryService::deductFromSalary` mention), never a live
+includer. Distinct live classes excluded by full name, never
+archived under this entry: root `App\Services\PayrollService`
+(namespace at `app/Services/PayrollService.php:3`, class at
+`PayrollService.php:11`, use at
+`app/Http/Controllers/Admin/PayrollController.php:6` and
+instantiation at `PayrollController.php:15`) and
+`MLM\LeadershipSalaryService` (namespace at
+`app/Services/MLM/LeadershipSalaryService.php:2`, class at
+`LeadershipSalaryService.php:7`, use at
+`app/Http/Controllers/Associate/SalaryController.php:7`,
+instantiation at `:23`, plus instantiation at
+`scripts/run_all_crons.php:1204`). Archived-file distinction: the
+distinct file `_archive/dead_services/SalaryService.php` cited at
+`SalaryAndRoyaltyTest.php:32` (`tests/Unit/Services/SalaryAndRoyaltyTest.php:32-33`,
+"SalaryService was archived (unused) - test removed") is not this
+live Payroll-namespaced file and is outside the live trees.
+Verdict: `Payroll\SalaryService` stays in place until steps 3–6 are
+executed as their own change; never archive or delete it outside a
+steps 3–6 change, and never archive either distinct live class under
+this entry. Registration only — no money or payroll behaviour
+touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
