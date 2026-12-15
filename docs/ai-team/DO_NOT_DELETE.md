@@ -1083,6 +1083,68 @@ zero-route and stays in place until steps 3–6 are executed as their
 own change; never archive or delete it outside a steps 3–6 change,
 and never archive either successor under this entry.
 
+## Registered zero-route class — root `App\Http\Controllers\PaymentController`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name in both spellings:
+the root class `App\Http\Controllers\PaymentController`
+(`app/Http/Controllers/PaymentController.php`, namespace at `:3`,
+`class PaymentController extends BaseController` at
+`PaymentController.php:8`) has zero live route registrations —
+literal `App\Http\Controllers\PaymentController@` returns 0 in
+`routes/` and literal double-escaped
+`App\\Http\\Controllers\\PaymentController@` also returns 0 in
+`routes/` (both spellings also 0 in `app/ scripts/ config/ public/
+tests/`); bare quoted `'PaymentController@` returns 0 in `routes/`
+including `routes/web.php.backup` (0 `PaymentController@` there at
+all); `new PaymentController`, `extends PaymentController` and
+`PaymentController::class` each return 0 in the live trees; the word
+returns 0 in `scripts/`, `config/`, `public/`, `tests/`. Word
+`PaymentController` over `app/` returns only distinct-class material
+excluded by full name: the root definition at `PaymentController.php:8`,
+`Admin\PaymentController.php:14`,
+`Payment\AdvancedPaymentController.php:17`,
+`Front\PlotPaymentController.php:10` (plus its own docblock/log
+strings) and `Api\ListingPaymentController.php:7` definitions, and
+two `app/Services/Archives/Reports/AdvancedOptimizationReportService.php`
+path strings at `:494` and `:598` naming the Admin and
+`Payment\AdvancedPayment` files — no root includer anywhere. Bounded
+sample: 13 `public function` matches — no-arg `__construct` at
+`PaymentController.php:12` (wiring `new RazorpayService()` at `:15`,
+import at `:6`) plus 12 actions (`initPayment` at
+`PaymentController.php:18`, `success` :113, `emiCalculator` :139,
+`history` :165, `index` :194, `initiate` :229, `process` :256,
+`failure` :262, `webhook` :275, `plans` :287, `refund` :295,
+`settings` at `PaymentController.php:312`). Live successors,
+distinguished by full class name: (1) the distinct
+`Admin\PaymentController` (namespace at
+`app/Http/Controllers/Admin/PaymentController.php:3`, class at
+`Admin\PaymentController.php:14` extends AdminController, renders
+`admin/payments/index` at `Admin\PaymentController.php:99`) is routed
+at `routes/web.php:2852` and `:2857-2861` and `:2863`; (2) the
+distinct `Payment\AdvancedPaymentController` is routed at
+`routes/web.php:3063` through `:3070` and renders `payment/history`
+at `AdvancedPaymentController.php:500`; (3) the distinct
+`Payment\PaymentGatewayController` (namespace at
+`app/Http/Controllers/Payment/PaymentGatewayController.php:8`, class
+at `:20`) renders `payment/history` at
+`PaymentGatewayController.php:504`; (4) the distinct
+`Front\PlotPaymentController` booking-pay flow is routed at
+`routes/web.php:383` and `:384`; `Api\ListingPaymentController` is
+likewise a distinct class, not an includer. Backup ambiguity checked
+with direct evidence: no bare `PaymentController@` handler exists in
+live routes or in `routes/web.php.backup` today, and the router else
+branch resolves bare names by prefixing `App\Http\Controllers\` at
+`routes/router.php:431` before no-arg instantiation at
+`routes/router.php:447`, which the root no-arg constructor at
+`PaymentController.php:12` would satisfy (contrast the unsatisfiable
+required-argument case in A120) — so the zero-counts above must be
+re-run before any archival. Verdict: the root class is zero-route and
+stays in place until steps 3–6 are executed as their own change;
+never archive or delete it outside a steps 3–6 change, and never
+archive any successor under this entry. This registration only —
+it touches no payment behaviour and queues no money change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
