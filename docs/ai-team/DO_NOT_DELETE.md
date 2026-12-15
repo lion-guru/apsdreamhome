@@ -1739,6 +1739,81 @@ when its sole dead includer FinancialService is dealt with in the
 same change), and never archive any distinct live class named above
 under this entry.
 
+## Registered zero-includer classes — `Monitoring\MonitoringService` + `Monitoring\LoggingService`, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name:
+`Monitoring\MonitoringService` (namespace at
+`app/Services/Monitoring/MonitoringService.php:3`, class at
+`MonitoringService.php:11`, constructor at `:19` instantiating
+LoggingService at `MonitoringService.php:22`) and
+`Monitoring\LoggingService` (namespace at
+`app/Services/Monitoring/LoggingService.php:3`, class at
+`LoggingService.php:12`, instantiated only at
+`MonitoringService.php:22` inside the same namespace, so
+dead-by-transitivity if MonitoringService has no live includer) have
+zero live includers. Bounded sample: Services total 561 php files
+per the A124 count recorded 2026-12-16; depth-checked before today
+are `Archives` (28 files, 0 classes, excluded), `Business` (A124),
+`Caching` (A126), `Utility` (A128), `Finance` (A129), `Property`
+(A130), `Admin` twins (A131), `Auth` (A132), `Performance` (A133),
+`Payroll` (A134) and `Security` (A135), with spot-count exclusions
+live `Cache` (3 files), `Async` (1), `Loan` (3), `Loyalty` (1),
+`Experimentation` (1) and `Messenger` (1), coordinator depth-checks
+finding Bulk, File, Backoffice, Campaign, Document, Esign, Features,
+Media, ML, PDF, Pricing, Sales, Scheduler, User, AgenticAI, Booking,
+Gamification, KYC, HR, CRM, Gateway, Filing, Legal, Notification,
+sampled Land, Providers and Storage live, the `Database` directory
+holding 1 file with 0 class declarations (excluded), `I18n` already
+registered (A106), and the empty Alerts, Backup, Map, SEO, UI,
+Customer, Farmer, Queue, Training, Core and Operations directories;
+`Monitoring` holds 6 files, all checked here, of which
+RequestService is already registered in A104, 3 siblings below are
+live, and the 2 in-scope classes are proved without a live includer.
+Evidence: FQCN fragments `Monitoring\MonitoringService` and
+`Monitoring\LoggingService` in single-escaped and double-escaped
+spellings return 0 in every live tree (public text sources);
+`new MonitoringService` returns 0 in `app/` and the only
+`MonitoringService.php` path mention in `scripts/` is the text-scan
+list at `analyze_services.php:48` whose loop at `:56-61` only calls
+`file_exists` and `file_get_contents` and never includes the file;
+word `MonitoringService` returns 0 in `routes/ config/ tests/` and
+in `public/`, and in `app/Services/DependencyContainer.php` and
+`scripts/run_all_crons.php`; every `new LoggingService` hit in
+`app/` resolves by use import to the distinct root class below (for
+example `TaskController.php:7` import `use App\Services\LoggingService`
+with instantiation at `TaskController.php:23`) except
+`MonitoringService.php:22` itself, and `new LoggingService` returns
+0 in `scripts/ routes/ tests/`; `Monitoring\LoggingService` returns
+0 in `scripts/ routes/ tests/`. Distinct live classes excluded by
+full name, never archived under this entry: root
+`App\Services\LoggingService` (namespace at
+`app/Services/LoggingService.php:3`, class at
+`LoggingService.php:14` — the class every other `new LoggingService`
+in `app/` actually instantiates) and
+`Core\Performance\PerformanceMonitoringService` (already
+distinguished at lines 1556-1557). Live siblings, likewise never
+archived under this entry: `Monitoring\SystemHealthService`
+(namespace at `app/Services/Monitoring/SystemHealthService.php:2`,
+class at `SystemHealthService.php:9`, use at
+`app/Http/Controllers/Admin/SystemHealthController.php:5` and
+instantiation at `:14`), `Monitoring\HealthAlertService` (namespace
+at `app/Services/Monitoring/HealthAlertService.php:3`, class at
+`HealthAlertService.php:22`, FQCN instantiation at
+`app/Http/Controllers/MonitoringController.php:80`),
+`Monitoring\ErrorTrackerService` (namespace at
+`app/Services/Monitoring/ErrorTrackerService.php:3`, class at
+`ErrorTrackerService.php:22`, FQCN static calls at
+`MonitoringController.php:73` and use at
+`app/Http/Controllers/BaseController.php:8`), and
+`Monitoring\RequestService` already registered in A104 and not
+re-registered here. Verdict per class: `Monitoring\MonitoringService`
+and `Monitoring\LoggingService` each stay in place until steps 3–6
+are executed as their own change (LoggingService only ever moves
+with MonitoringService's own archival change); never archive or
+delete either outside a steps 3–6 change, and never archive any
+distinct live class named above under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
