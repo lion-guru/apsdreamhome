@@ -70,7 +70,7 @@ Verify: `curl -f https://apsdreamhome.com/health` → 200, then byte-probe `/`.
 | 6 | Production deploy | Deploy credentials / repo secrets |
 | 7 | MySQL repair window | Defender exclusion + service registration (admin elevation) |
 | 8 | Task Scheduler verification | Confirm DAILY tasks 15/16/17/18 actually fire |
-| 9 | 34 dead orphan views | Wire-vs-archive decision |
+| 9 | Dead orphan views (resolved 2026-12-05) | No owner decision remains — 7 zero-reference views verified: 6 archived to `_archive/dead_views/`, 1 wired (`gamification_widget`). See `docs/DEAD_VIEWS_REGISTER.md` |
 | 10 | Analytics v2 widget-grid renderer | Owner spec |
 
 Also open: colony GPS coordinates (`/admin/hrm/work-zones` → Use Current Location, site visit per colony), `bohisawagar-banner.jpg` asset drop, RAG embedding degradation decision (3/952 chunks), `.history` tree disposition, `testimonials_s694_pre_verify` table drop, `api_tokens` 30-day TTL prune schedule, C: drive space monitoring.
