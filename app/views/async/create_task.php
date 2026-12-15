@@ -29,7 +29,7 @@ $errors = $errors ?? [];
 
     <div class="card shadow">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Task Configuration</h6>
+            <h6 class="m-0 fw-bold text-primary">Task Configuration</h6>
         </div>
         <div class="card-body">
             <form method="POST" action="<?= BASE_URL ?>/admin/async/create" id="taskForm">

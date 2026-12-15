@@ -16,7 +16,7 @@ $action_text = $action_text ?? __('component_view', 'View');
 <div class="dashboard-card <?php echo htmlspecialchars($card_class ?? ''); ?>">
     <div class="card shadow h-100">
         <div class="card-header py-3 d-flex justify-content-between align-items-center">
-            <h6 class="m-0 font-weight-bold text-primary">
+            <h6 class="m-0 fw-bold text-primary">
                 <?php if($icon): ?>
                     <i class="bi bi-<?php echo htmlspecialchars($icon ?? ''); ?> me-1"></i>
                 <?php endif; ?>

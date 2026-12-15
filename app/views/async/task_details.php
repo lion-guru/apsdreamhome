@@ -22,9 +22,9 @@ $task = $task ?? [];
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Task ID</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">#<?= $task['id'] ?? 'N/A' ?></div>
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Task ID</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800">#<?= $task['id'] ?? 'N/A' ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-hashtag fa-2x text-gray-300"></i></div>
                     </div>
@@ -35,9 +35,9 @@ $task = $task ?? [];
             <div class="card border-left-success shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Status</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">Status</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?php
                                 $status = $task['status'] ?? 'pending';
                                 $badgeClass = match($status) {
@@ -60,9 +60,9 @@ $task = $task ?? [];
             <div class="card border-left-info shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Type</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= ucfirst(str_replace('_', ' ', $task['task_type'] ?? 'N/A')) ?></div>
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-info text-uppercase mb-1">Type</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= ucfirst(str_replace('_', ' ', $task['task_type'] ?? 'N/A')) ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-cog fa-2x text-gray-300"></i></div>
                     </div>
@@ -73,9 +73,9 @@ $task = $task ?? [];
             <div class="card border-left-warning shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Priority</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">Priority</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?php
                                 $priorityLabels = [1 => 'Low', 2 => 'Normal', 3 => 'High', 4 => 'Critical'];
                                 $priorityColors = [1 => 'text-info', 2 => 'text-secondary', 3 => 'text-warning', 4 => 'text-danger'];
@@ -95,7 +95,7 @@ $task = $task ?? [];
         <div class="col-lg-8">
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">Progress</h6>
+                    <h6 class="m-0 fw-bold text-primary">Progress</h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
@@ -128,7 +128,7 @@ $task = $task ?? [];
 
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">Parameters</h6>
+                    <h6 class="m-0 fw-bold text-primary">Parameters</h6>
                 </div>
                 <div class="card-body">
                     <pre class="mb-0"><?= json_encode($task['parameters'] ?? [], JSON_PRETTY_PRINT) ?></pre>
@@ -139,7 +139,7 @@ $task = $task ?? [];
         <div class="col-lg-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Task Info</h6>
+                    <h6 class="m-0 fw-bold text-primary">Task Info</h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-borderless">
@@ -159,7 +159,7 @@ $task = $task ?? [];
 
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Actions</h6>
+                    <h6 class="m-0 fw-bold text-primary">Actions</h6>
                 </div>
                 <div class="card-body">
                     <div class="d-grid gap-2">

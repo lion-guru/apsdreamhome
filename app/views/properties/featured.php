@@ -62,11 +62,11 @@ $page_description = 'Discover exceptional featured properties handpicked for you
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <h1 class="h3 mb-0 text-gray-800">
-                    <i class="fas fa-home mr-2"></i>
+                    <i class="fas fa-home me-2"></i>
                     Featured Properties
                 </h1>
                 <a href="<?= BASE_URL ?>/properties" class="btn btn-outline-primary">
-                    <i class="fas fa-th-list mr-2"></i>View All Properties
+                    <i class="fas fa-th-list me-2"></i>View All Properties
                 </a>
             </div>
         </div>
@@ -82,7 +82,7 @@ $page_description = 'Discover exceptional featured properties handpicked for you
                         <h4 class="text-muted">No featured properties found</h4>
                         <p class="text-muted mb-4">No properties have been featured yet.</p>
                         <a href="<?= BASE_URL ?>/properties" class="btn btn-primary">
-                            <i class="fas fa-search mr-2"></i>View Properties
+                            <i class="fas fa-search me-2"></i>View Properties
                         </a>
                     </div>
                 </div>
@@ -103,15 +103,15 @@ $page_description = 'Discover exceptional featured properties handpicked for you
 
                             <!-- Property Status Badge -->
                             <div class="property-status-badge">
-                                <span class="badge badge-<?= getStatusBadgeClass($property['status'] ?? 'available') ?>">
+                                <span class="badge bg-<?= getStatusBadgeClass($property['status'] ?? 'available') ?>">
                                     <?= getStatusText($property['status'] ?? 'available') ?>
                                 </span>
                             </div>
 
                             <!-- Featured Badge -->
                             <div class="property-featured-badge">
-                                <span class="badge badge-warning">
-                                    <i class="fas fa-star mr-1"></i>Featured
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fas fa-star me-1"></i>Featured
                                 </span>
                             </div>
                         </div>
@@ -126,17 +126,17 @@ $page_description = 'Discover exceptional featured properties handpicked for you
 
                             <!-- Property Location -->
                             <p class="card-text property-location">
-                                <i class="fas fa-map-marker-alt mr-2 text-primary"></i>
+                                <i class="fas fa-map-marker-alt me-2 text-primary"></i>
                                 <?= htmlspecialchars($property['location'] ?? '') ?>
                             </p>
 
                             <!-- Property Price -->
                             <div class="property-price mb-3">
-                                <span class="h5 text-success font-weight-bold">
+                                <span class="h5 text-success fw-bold">
                                     ₹<?= number_format($property['price']) ?>
                                 </span>
                                 <?php if ($property['type']): ?>
-                                    <span class="badge badge-info ml-2">
+                                    <span class="badge bg-info text-dark ms-2">
                                         <?= htmlspecialchars($property['type'] ?? '') ?>
                                     </span>
                                 <?php endif; ?>
@@ -178,7 +178,7 @@ $page_description = 'Discover exceptional featured properties handpicked for you
                             <?php if ($property['owner_name']): ?>
                                 <div class="property-owner mb-3">
                                     <small class="text-muted">
-                                        <i class="fas fa-user mr-1"></i>
+                                        <i class="fas fa-user me-1"></i>
                                         Listed By: <?= htmlspecialchars($property['owner_name'] ?? '') ?>
                                     </small>
                                 </div>
@@ -188,12 +188,12 @@ $page_description = 'Discover exceptional featured properties handpicked for you
                             <div class="property-actions">
                                 <a href="<?= BASE_URL ?>/properties/<?= $property['id'] ?>"
                                     class="btn btn-primary btn-block">
-                                    <i class="fas fa-eye mr-2"></i>View Details
+                                    <i class="fas fa-eye me-2"></i>View Details
                                 </a>
                                 <button type="button"
                                     class="btn btn-outline-secondary btn-block mt-2"
                                     onclick="contactOwner(<?= $property['id'] ?>)">
-                                    <i class="fas fa-phone mr-2"></i>Contact
+                                    <i class="fas fa-phone me-2"></i>Contact
                                 </button>
                             </div>
                         </div>
@@ -210,14 +210,14 @@ $page_description = 'Discover exceptional featured properties handpicked for you
                 <div class="card bg-primary text-white">
                     <div class="card-body aps-cp-card-body">
                         <h4 class="card-title">
-                            <i class="fas fa-search mr-2"></i>
+                            <i class="fas fa-search me-2"></i>
                             View More Properties
                         </h4>
                         <p class="card-text">
                             Find your favorite property from thousands of listings
                         </p>
                         <a href="<?= BASE_URL ?>/properties" class="btn btn-light btn-lg">
-                            <i class="fas fa-th-list mr-2"></i>View All Properties
+                            <i class="fas fa-th-list me-2"></i>View All Properties
                         </a>
                     </div>
                 </div>

@@ -8,12 +8,12 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <h1 class="h3 mb-0 text-gray-800">
-                    <i class="fas fa-users mr-2"></i>
+                    <i class="fas fa-users me-2"></i>
                     All Farmers
                 </h1>
                 <div class="d-flex">
                     <!-- Search Form -->
-                    <form class="form-inline mr-3" method="GET" action="<?php echo BASE_URL; ?>/farmers/search">
+                    <form class="form-inline me-3" method="GET" action="<?php echo BASE_URL; ?>/farmers/search">
     <?php echo CSRFProtection::csrfField(); ?>
                         <div class="input-group">
                             <input aria-label="Q" type="text"
@@ -27,7 +27,7 @@
                         </div>
                     </form>
                     <a href="<?php echo BASE_URL; ?>/farmers/create" class="btn btn-primary">
-                        <i class="fas fa-plus mr-2"></i>Add New Farmer
+                        <i class="fas fa-plus me-2"></i>Add New Farmer
                     </a>
                 </div>
             </div>
@@ -40,11 +40,11 @@
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">
                                 Total Farmers
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= $statistics['total_farmers'] ?? 0 ?>
                             </div>
                         </div>
@@ -60,11 +60,11 @@
             <div class="card border-left-success shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">
                                 States Covered
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= $statistics['unique_states'] ?? 0 ?>
                             </div>
                         </div>
@@ -80,11 +80,11 @@
             <div class="card border-left-info shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-info text-uppercase mb-1">
                                 Districts Covered
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= $statistics['unique_districts'] ?? 0 ?>
                             </div>
                         </div>
@@ -100,11 +100,11 @@
             <div class="card border-left-warning shadow h-100 py-2">
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">
                                 Complete Profiles
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= $statistics['farmers_with_state'] ?? 0 ?>
                             </div>
                         </div>
@@ -122,12 +122,12 @@
         <div class="col-12">
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">
-                        <i class="fas fa-table mr-2"></i>Farmer List
+                    <h6 class="m-0 fw-bold text-primary">
+                        <i class="fas fa-table me-2"></i>Farmer List
                     </h6>
                     <div class="btn-group">
                         <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-filter mr-1"></i>Filter
+                            <i class="fas fa-filter me-1"></i>Filter
                         </button>
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="?filter=all">All Farmers</a></li>
@@ -143,7 +143,7 @@
                             <h4 class="text-muted">No farmers found</h4>
                             <p class="text-muted mb-4">No farmers registered yet.</p>
                             <a href="<?php echo BASE_URL; ?>/farmers/create" class="btn btn-primary btn-lg">
-                                <i class="fas fa-plus mr-2"></i>Add First Farmer
+                                <i class="fas fa-plus me-2"></i>Add First Farmer
                             </a>
                         </div>
                     <?php else: ?>
@@ -165,7 +165,7 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    <div class="farmer-avatar mr-3">
+                                                    <div class="farmer-avatar me-3">
                                                         <?= strtoupper(substr($farmer['name'], 0, 1)) ?>
                                                     </div>
                                                     <div>
@@ -180,14 +180,14 @@
                                             </td>
                                             <td>
                                                 <div>
-                                                    <i class="fas fa-phone mr-1 text-success"></i>
+                                                    <i class="fas fa-phone me-1 text-success"></i>
                                                     <a href="tel:<?= htmlspecialchars($farmer['phone'] ?? '') ?>">
                                                         <?= htmlspecialchars($farmer['phone'] ?? '') ?>
                                                     </a>
                                                 </div>
                                                 <?php if ($farmer['email']): ?>
                                                     <div class="mt-1">
-                                                        <i class="fas fa-envelope mr-1 text-primary"></i>
+                                                        <i class="fas fa-envelope me-1 text-primary"></i>
                                                         <a href="mailto:<?= htmlspecialchars($farmer['email'] ?? '') ?>">
                                                             <?= htmlspecialchars($farmer['email'] ?? '') ?>
                                                         </a>
@@ -196,22 +196,22 @@
                                             </td>
                                             <td>
                                                 <div>
-                                                    <span class="badge badge-info">
-                                                        <i class="fas fa-map-marker-alt mr-1"></i>
+                                                    <span class="badge bg-info">
+                                                        <i class="fas fa-map-marker-alt me-1"></i>
                                                         <?= htmlspecialchars($farmer['state_name'] ?? 'N/A') ?>
                                                     </span>
                                                 </div>
                                                 <div class="mt-1">
                                                     <small class="text-muted">
-                                                        <i class="fas fa-city mr-1"></i>
+                                                        <i class="fas fa-city me-1"></i>
                                                         <?= htmlspecialchars($farmer['district_name'] ?? 'N/A') ?>
                                                     </small>
                                                 </div>
                                             </td>
                                             <td>
                                                 <div class="text-center">
-                                                    <span class="badge badge-success badge-lg">
-                                                        <i class="fas fa-map mr-1"></i>
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-map me-1"></i>
                                                         <?= $farmer['total_holdings'] ?? 0 ?>
                                                     </span>
                                                     <?php if ($farmer['total_area']): ?>
@@ -223,7 +223,7 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                <span class="badge badge-<?= $farmer['status'] === 'active' ? 'success' : 'secondary' ?>">
+                                                <span class="badge bg-<?= $farmer['status'] === 'active' ? 'success' : 'secondary' ?>">
                                                     <?= $farmer['status'] === 'active' ? 'Active' : 'Inactive' ?>
                                                 </span>
                                             </td>

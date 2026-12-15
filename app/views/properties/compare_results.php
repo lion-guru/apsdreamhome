@@ -315,7 +315,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="form-group">
+                <div class="mb-3">
                     <label for="session-name">Comparison Name</label>
                     <input aria-label="Session name" type="text" class="form-control" id="session-name" 
                            value="Comparison <?= date('Y-m-d H:i') ?>" placeholder="Enter a name for this comparison">

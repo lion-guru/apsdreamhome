@@ -8,12 +8,12 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <h1 class="h3 mb-0 text-gray-800">
-                    <i class="fas fa-search mr-2"></i>
+                    <i class="fas fa-search me-2"></i>
                     Farmer Search Results
                 </h1>
                 <div class="d-flex">
                     <!-- Search Form -->
-                    <form class="form-inline mr-3" method="GET" action="<?php echo BASE_URL; ?>/farmers/search">
+                    <form class="form-inline me-3" method="GET" action="<?php echo BASE_URL; ?>/farmers/search">
     <?php echo CSRFProtection::csrfField(); ?>
                         <div class="input-group">
                             <input aria-label="Q" type="text"
@@ -27,7 +27,7 @@
                         </div>
                     </form>
                     <a href="<?php echo BASE_URL; ?>/farmers" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left mr-2"></i>View All Farmers
+                        <i class="fas fa-arrow-left me-2"></i>View All Farmers
                     </a>
                 </div>
             </div>
@@ -36,7 +36,7 @@
                 <div class="mt-3">
                     <p class="text-muted">
                         "<strong><?= htmlspecialchars($search_term ?? '') ?></strong>" results for
-                        <span class="badge badge-primary ml-2">
+                        <span class="badge bg-primary ms-2">
                             <?= count($farmers) ?> farmers found
                         </span>
                     </p>
@@ -57,11 +57,11 @@
                             "<strong><?= htmlspecialchars($search_term ?? '') ?></strong>" results for No farmers found.
                         </p>
                         <div class="d-flex justify-content-center">
-                            <a href="<?php echo BASE_URL; ?>/farmers/create" class="btn btn-primary mr-3">
-                                <i class="fas fa-plus mr-2"></i>Add New Farmer
+                            <a href="<?php echo BASE_URL; ?>/farmers/create" class="btn btn-primary me-3">
+                                <i class="fas fa-plus me-2"></i>Add New Farmer
                             </a>
                             <button type="button" class="btn btn-secondary" onclick="clearSearch()">
-                                <i class="fas fa-times mr-2"></i>Clear Search
+                                <i class="fas fa-times me-2"></i>Clear Search
                             </button>
                         </div>
                     </div>
@@ -69,8 +69,8 @@
             <?php else: ?>
                 <div class="card shadow mb-4">
                     <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">
-                            <i class="fas fa-users mr-2"></i>Search Results
+                        <h6 class="m-0 fw-bold text-primary">
+                            <i class="fas fa-users me-2"></i>Search Results
                         </h6>
                     </div>
                     <div class="card-body aps-cp-card-body">
@@ -80,11 +80,11 @@
                                     <div class="card border-left-primary h-100">
                                         <div class="card-body aps-cp-card-body">
                                             <div class="d-flex align-items-center mb-3">
-                                                <div class="farmer-avatar mr-3">
+                                                <div class="farmer-avatar me-3">
                                                     <?= strtoupper(substr($farmer['name'], 0, 1)) ?>
                                                 </div>
                                                 <div>
-                                                    <h6 class="mb-1 font-weight-bold">
+                                                    <h6 class="mb-1 fw-bold">
                                                         <?= htmlspecialchars($farmer['name'] ?? '') ?>
                                                     </h6>
                                                     <small class="text-muted">
@@ -95,7 +95,7 @@
 
                                             <div class="farmer-info">
                                                 <div class="info-item mb-2">
-                                                    <i class="fas fa-phone mr-2 text-success"></i>
+                                                    <i class="fas fa-phone me-2 text-success"></i>
                                                     <a href="tel:<?= htmlspecialchars($farmer['phone'] ?? '') ?>" class="text-decoration-none">
                                                         <?= htmlspecialchars($farmer['phone'] ?? '') ?>
                                                     </a>
@@ -103,7 +103,7 @@
 
                                                 <?php if ($farmer['email']): ?>
                                                     <div class="info-item mb-2">
-                                                        <i class="fas fa-envelope mr-2 text-primary"></i>
+                                                        <i class="fas fa-envelope me-2 text-primary"></i>
                                                         <a href="mailto:<?= htmlspecialchars($farmer['email'] ?? '') ?>" class="text-decoration-none">
                                                             <?= htmlspecialchars($farmer['email'] ?? '') ?>
                                                         </a>
@@ -111,7 +111,7 @@
                                                 <?php endif; ?>
 
                                                 <div class="info-item mb-2">
-                                                    <i class="fas fa-map-marker-alt mr-2 text-info"></i>
+                                                    <i class="fas fa-map-marker-alt me-2 text-info"></i>
                                                     <span>
                                                         <?= htmlspecialchars($farmer['state_name'] ?? 'N/A') ?>,
                                                         <?= htmlspecialchars($farmer['district_name'] ?? 'N/A') ?>
@@ -119,12 +119,12 @@
                                                 </div>
 
                                                 <div class="info-item mb-3">
-                                                    <i class="fas fa-map mr-2 text-warning"></i>
-                                                    <span class="badge badge-success">
+                                                    <i class="fas fa-map me-2 text-warning"></i>
+                                                    <span class="badge bg-success">
                                                         <?= $farmer['total_holdings'] ?? 0 ?> Holdings
                                                     </span>
                                                     <?php if (!empty($farmer['total_area'])): ?>
-                                                        <small class="text-muted ml-2">
+                                                        <small class="text-muted ms-2">
                                                             <?= number_format($farmer['total_area'], 2) ?> Acres
                                                         </small>
                                                     <?php endif; ?>
@@ -134,11 +134,11 @@
                                             <div class="btn-group-vertical btn-group-sm w-100">
                                                 <a href="<?php echo BASE_URL; ?>/farmers/<?= $farmer['id'] ?>"
                                                    class="btn btn-outline-info btn-sm">
-                                                    <i class="fas fa-eye mr-1"></i>View Details
+                                                    <i class="fas fa-eye me-1"></i>View Details
                                                 </a>
                                                 <a href="<?php echo BASE_URL; ?>/farmers/<?= $farmer['id'] ?>/edit"
                                                    class="btn btn-outline-warning btn-sm">
-                                                    <i class="fas fa-edit mr-1"></i>Edit
+                                                    <i class="fas fa-edit me-1"></i>Edit
                                                 </a>
                                             </div>
                                         </div>
@@ -158,8 +158,8 @@
             <div class="col-12">
                 <div class="card shadow">
                     <div class="card-header aps-cp-card-header">
-                        <h6 class="m-0 font-weight-bold text-primary">
-                            <i class="fas fa-lightbulb mr-2"></i>Search Suggestions
+                        <h6 class="m-0 fw-bold text-primary">
+                            <i class="fas fa-lightbulb me-2"></i>Search Suggestions
                         </h6>
                     </div>
                     <div class="card-body aps-cp-card-body">

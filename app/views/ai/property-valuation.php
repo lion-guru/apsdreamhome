@@ -27,7 +27,7 @@ include __DIR__ . '/../layouts/base.php';
                             <button type="button" class="btn btn-primary" onclick="generateValuation()">
                                 <i class="fas fa-calculator"></i> Generate Valuation
                             </button>
-                            <button type="button" class="btn btn-info ml-2" onclick="getValuationHistory()">
+                            <button type="button" class="btn btn-info ms-2" onclick="getValuationHistory()">
                                 <i class="fas fa-history"></i> View History
                             </button>
                         </div>

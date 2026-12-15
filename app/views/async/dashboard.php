@@ -14,9 +14,9 @@ $stats = $stats ?? [];
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Tasks</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= number_format($stats['total_tasks'] ?? 0) ?></div>
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Total Tasks</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= number_format($stats['total_tasks'] ?? 0) ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-tasks fa-2x text-gray-300"></i></div>
                     </div>
@@ -27,9 +27,9 @@ $stats = $stats ?? [];
             <div class="card border-left-success shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Completed</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= number_format($stats['completed_tasks'] ?? 0) ?></div>
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">Completed</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= number_format($stats['completed_tasks'] ?? 0) ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-check-circle fa-2x text-gray-300"></i></div>
                     </div>
@@ -40,9 +40,9 @@ $stats = $stats ?? [];
             <div class="card border-left-danger shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Failed</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= number_format($stats['failed_tasks'] ?? 0) ?></div>
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-danger text-uppercase mb-1">Failed</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= number_format($stats['failed_tasks'] ?? 0) ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-times-circle fa-2x text-gray-300"></i></div>
                     </div>
@@ -53,9 +53,9 @@ $stats = $stats ?? [];
             <div class="card border-left-info shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Avg Time (s)</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= number_format($stats['avg_completion_time'] ?? 0, 1) ?></div>
+                        <div class="col me-2">
+                            <div class="text-xs fw-bold text-info text-uppercase mb-1">Avg Time (s)</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= number_format($stats['avg_completion_time'] ?? 0, 1) ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-clock fa-2x text-gray-300"></i></div>
                     </div>
@@ -68,7 +68,7 @@ $stats = $stats ?? [];
         <div class="col-lg-8">
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">Recent Tasks</h6>
+                    <h6 class="m-0 fw-bold text-primary">Recent Tasks</h6>
                     <a href="<?= BASE_URL ?>/admin/async/tasks" class="btn btn-sm btn-outline-primary">View All</a>
                 </div>
                 <div class="card-body">
@@ -131,7 +131,7 @@ $stats = $stats ?? [];
         <div class="col-lg-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Tasks by Status</h6>
+                    <h6 class="m-0 fw-bold text-primary">Tasks by Status</h6>
                 </div>
                 <div class="card-body">
                     <div class="chart-area">
@@ -141,7 +141,7 @@ $stats = $stats ?? [];
             </div>
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Tasks by Type</h6>
+                    <h6 class="m-0 fw-bold text-primary">Tasks by Type</h6>
                 </div>
                 <div class="card-body">
                     <div class="chart-area">
