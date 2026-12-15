@@ -816,6 +816,63 @@ five stay in place until steps 3–6 are executed as their own change;
 never archive the whole controller or the service under this entry,
 and never delete these methods outside a steps 3–6 change.
 
+## Registered unrouted method — `CustomFeaturesController::compareProperties()`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: one method of the live `CustomFeaturesController`
+(`app/Http/Controllers/CustomFeaturesController.php`, namespace at
+`:3`, `class CustomFeaturesController extends BaseController` at
+`:12`) is unrouted — `compareProperties()` at
+`CustomFeaturesController.php:252`, delegating to
+`$this->customFeaturesService->compareProperties($propertyIds)` at
+`CustomFeaturesController.php:258` on the distinct service
+`App\Services\Features\CustomFeaturesService` (namespace at
+`app/Services/Features/CustomFeaturesService.php:3`, class at `:12`,
+own `compareProperties(array $propertyIds)` at
+`CustomFeaturesService.php:142`). The exact root handler
+`CustomFeaturesController@compareProperties` returns 0 in every live
+tree (its only `routes/` hit is `routes/web.php.backup:569` naming
+the distinct archived namespace
+`CustomFeatures\CustomFeaturesController@compareProperties`, excluded
+by full class name; the archived copy at
+`_archive/controllers/CustomFeatures/CustomFeaturesController.php`
+— namespace at `:3`, class at `:11`, own method at `:33` — is outside
+the live trees and is not covered), and `compareProperties` returns 0
+in legacy `routes/router.php`; `->compareProperties(` returns only
+the own service delegation at `CustomFeaturesController.php:258` in
+the live trees — zero controller-instance includers;
+`extends CustomFeaturesController`, `new CustomFeaturesController`
+and `CustomFeaturesController::class` each return 0 in the live trees
+(no subclasses, no inherited-dispatch trap); `compareProperties`
+returns 0 in `public/`, and in `app/views` only the dead JS name at
+`properties/compare.php:18` (`app/views/properties/compare.php:18`,
+`onclick="compareProperties()"` with no function definition and no
+`fetch(` in that view), with 0 `custom-features/compare` or
+`features/compare` fetch URLs in `app/` and `public/` — no JS fetch
+caller, so this is not a wiring gap. Distinct live same-name class
+excluded by full name: `AssociateController::compareProperties()` at
+`AssociateController.php:861` (`app/Http/Controllers/AssociateController.php`),
+routed at `routes/web.php:1586` (`GET /associate/compare`) — a
+different class, not an includer. Bounded sample: the controller has
+24 `public function` matches (`__construct` at `:16` plus 14 actions
+— `dashboard` :29, `index` :51, `store` :72, `show` :104, `update`
+:132, `destroy` :160, `categories` :180, `search` :207, `statistics`
+:231, `compareProperties` :252, `neighborhoodPage` :276,
+`investmentPage` :295, `neighborhoodAnalytics` :314,
+`calculateInvestment` :335 — plus 9 PSR-3 logger methods
+`emergency` :356 through `log` :396); the 6 routed actions are
+excluded (`dashboard` at `routes/web.php:3331`, `statistics` at
+`:3332`, `neighborhoodPage` at `:3333`, `neighborhoodAnalytics` at
+`:3334`, `investmentPage` at `:3335`, `calculateInvestment` at
+`:3336`), as are the other 7 unrouted actions, the logger methods,
+`__construct` and every inherited `BaseController` method — only
+`compareProperties()` is registered here. `CustomFeaturesController`
+itself is LIVE via the 6 routed actions — only `compareProperties()`
+is unrouted. Per protocol step 7 the method stays in place until
+steps 3–6 are executed as their own change; never archive the whole
+controller or the service under this entry, and never delete this
+method outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
