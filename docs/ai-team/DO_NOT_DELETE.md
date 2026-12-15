@@ -2178,6 +2178,81 @@ spellings); never archive or delete any of them outside such a
 change, and never archive the parent/interface/top-level agents
 named above under this entry.
 
+## Registered zero-includer classes — two `AI\modules` classes, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: `AI\modules\DataAnalyst` (namespace at
+`app/Services/AI/modules/DataAnalyst.php:2`, class at
+`DataAnalyst.php:10`) and `AI\modules\RecommendationEngine`
+(namespace at `app/Services/AI/modules/RecommendationEngine.php:2`,
+class at `RecommendationEngine.php:10`, constructor at `:13`
+proxying the distinct root `RecommendationService` at `:14`) have no
+live production includer. Bounded sample: Services total 561 php
+files per the A124 count recorded 2026-12-16; depth-checked before
+today are `Archives` (28 files, 0 classes, excluded), `Business`
+(A124), `Caching` (A126), `Utility` (A128), `Finance` (A129),
+`Property` (A130), `Admin` twins (A131), `Auth` (A132), `Performance`
+(A133), `Payroll` (A134), `Security` (A135), `Monitoring` (A136),
+`Payment` (A137), `Voice` (A138), `Commission` remainder (A139),
+`Communication` (A140) and `AI\Agents\specialized` classes (A141),
+with spot-count exclusions live `Cache` (3 files), `Async` (1),
+`Loan` (3), `Loyalty` (1), `Experimentation` (1) and `Messenger`
+(1), coordinator depth-checks finding Bulk, File, Backoffice,
+Campaign, Document, Esign, Features, Media, ML, PDF, Pricing, Sales,
+Scheduler, User, AgenticAI, Booking, Gamification, KYC, HR, CRM,
+Gateway, Filing, Legal, Notification, sampled Land, Reports,
+Marketing, Lead, Providers, Storage and Accounting live, the
+`Database` directory holding 1 file with 0 class declarations
+(excluded), `I18n` already registered (A106), `Localization` live
+and excluded, and the empty Alerts, Backup, Map, SEO, UI, Customer,
+Farmer, Queue, Training, Core, Operations and Analytics directories;
+`AI` holds 55 files (39 top-level + 3 modules + 7 Agents + 6
+specialized) with only the 3-file `modules` sub-namespace
+depth-checked here and the other 46 AI files excluded as not
+depth-checked; `modules` holds 3 files with 3 classes, all checked
+here, of which 1 sibling below is live and the 2 in-scope classes
+are proved without a live production includer. Evidence:
+`AI\modules\DataAnalyst` FQCN fragment returns exactly 1 hit in
+`app/` (the unused import at `AIDashboardController.php:8` — sole
+occurrence in that file, no instantiation, static call or `::class`
+— an unused import is a dead reference, not an includer) and 0 in
+`routes/ scripts/ config/ public/ tests/ cron/`; word `DataAnalyst`
+over `app/` returns only that import plus its own definition,
+docblock and log strings inside its own file;
+`AI\modules\RecommendationEngine` FQCN fragment (single-escaped)
+returns exactly 1 hit in `app/` (the use at
+`RecommendationAgent.php:6` in the A141-registered specialized
+file, instantiated only there at `RecommendationAgent.php:24`) and
+0 in `routes/ scripts/ config/ public/ tests/ cron/`,
+double-escaped spelling 0 everywhere — so RecommendationEngine is
+dead-by-transitivity through the already-registered zero-instantiation
+RecommendationAgent; both names return 0 in
+`app/Services/DependencyContainer.php`, `scripts/run_all_crons.php`,
+`routes/router.php` and the Autoloader classmap (unlike the A141
+specialized classes, these two have no classmap registrations to
+remove). Distinct live classes excluded by full name, never archived
+under this entry: top-level `AI\RecommendationEngine` (namespace at
+`app/Services/AI/RecommendationEngine.php:8`, class at `:12`, use at
+`app/Http/Controllers/Front/AIBotController.php:7` with instantiation
+at `:242`, use at `app/Http/Controllers/Api/AIAgentApiController.php:9`
+with instantiation at `:903`, and FQCN instantiation at
+`ExecutiveAIService.php:27`) and root `App\Services\RecommendationService`
+(class at `RecommendationService.php:12` in
+`app/Services/RecommendationService.php`, the class the modules
+RecommendationEngine proxies at its `:14`). Live sibling, likewise
+never archived under this entry: `AI\modules\NLPProcessor`
+(namespace at `app/Services/AI/modules/NLPProcessor.php:2`, class at
+`NLPProcessor.php:10`, use at
+`app/Services/AI/AIHealthMonitor.php:5` with direct include at `:64`
+and instantiation at `AIHealthMonitor.php:65`). Verdict per class:
+`AI\modules\DataAnalyst` and `AI\modules\RecommendationEngine` each
+stay in place until steps 3–6 are executed as their own change (the
+RecommendationEngine only ever moves together with
+RecommendationAgent's own archival change); never archive or delete
+either outside a steps 3–6 change, and never archive any distinct
+live class named above under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
