@@ -73,29 +73,35 @@
 </div>
 
 <link href="<?= BASE_URL ?>/assets/js/vendor/summernote/summernote-bs5.min.css" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="<?= BASE_URL ?>/assets/js/vendor/summernote/summernote-bs5.min.js"></script>
 <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
-    // Capture the jQuery this script ran on (the view's 3.6.0, which summernote
-    // registers on). layouts/admin.php loads jQuery 3.7.1 AFTER view content,
-    // replacing window.jQuery - the 3.7.1 object has no summernote plugin.
-    var apsNewsJQ = window.jQuery;
-    window.addEventListener('load', function() {
-        var jq = apsNewsJQ;
-        if (jq && jq.fn && jq.fn.summernote) {
-            jq('.summernote').summernote({
-                tooltip: false,
-                height: 300,
-                toolbar: [
-                    ['style', ['style']],
-                    ['font', ['bold', 'italic', 'underline', 'clear']],
-                    ['para', ['ul', 'ol', 'paragraph']],
-                    ['insert', ['link', 'picture']],
-                    ['view', ['fullscreen', 'codeview']]
-                ]
-            });
-        }
-    });
+    // Summernote is lazy-loaded on the layout's jQuery (3.7.1, loaded after
+    // view content). The native textarea stays fully usable if the vendored
+    // file ever fails to load.
+    var apsInitNewsSummernote = function () {
+        if (!window.$ || !$.fn.summernote) return;
+        $('.summernote').summernote({
+            tooltip: false,
+            height: 300,
+            toolbar: [
+                ['style', ['style']],
+                ['font', ['bold', 'italic', 'underline', 'clear']],
+                ['para', ['ul', 'ol', 'paragraph']],
+                ['insert', ['link', 'picture']],
+                ['view', ['fullscreen', 'codeview']]
+            ]
+        });
+    };
+    var apsRunNewsSummernoteLoader = function () {
+        if (window.$ && $.fn.summernote) { apsInitNewsSummernote(); return; }
+        if (document.getElementById('apsSummernoteJs')) return;
+        var snScript = document.createElement('script');
+        snScript.id = 'apsSummernoteJs';
+        snScript.src = <?= json_encode(BASE_URL . '/assets/js/vendor/summernote/summernote-bs5.min.js') ?>;
+        snScript.onload = apsInitNewsSummernote;
+        snScript.onerror = function () { snScript.remove(); console.warn('Summernote failed to load; plain textarea kept.'); };
+        document.head.appendChild(snScript);
+    };
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', apsRunNewsSummernoteLoader); } else { apsRunNewsSummernoteLoader(); }
 
     document.getElementById('newsForm').addEventListener('submit', function(e) {
         e.preventDefault();

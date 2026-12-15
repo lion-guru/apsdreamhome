@@ -181,12 +181,13 @@
 </div>
 
 <link href="<?= BASE_URL ?>/assets/js/vendor/summernote/summernote-bs5.min.css" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="<?= BASE_URL ?>/assets/js/vendor/summernote/summernote-bs5.min.js"></script>
 <script>
-var pageJquery = jQuery;
-pageJquery(function() {
-    pageJquery('#pageContent').summernote({
+// Summernote is lazy-loaded on the layout's jQuery (3.7.1, loaded after view
+// content). The native textarea stays fully usable if the vendored file ever
+// fails to load.
+var apsInitPageSummernote = function () {
+    if (!window.$ || !$.fn.summernote) return;
+    $('#pageContent').summernote({
         tooltip: false,
         height: 500,
         toolbar: [
@@ -197,5 +198,16 @@ pageJquery(function() {
             ['view', ['fullscreen', 'codeview']]
         ]
     });
-});
+};
+var apsRunPageSummernoteLoader = function () {
+    if (window.$ && $.fn.summernote) { apsInitPageSummernote(); return; }
+    if (document.getElementById('apsSummernoteJs')) return;
+    var snScript = document.createElement('script');
+    snScript.id = 'apsSummernoteJs';
+    snScript.src = <?= json_encode(BASE_URL . '/assets/js/vendor/summernote/summernote-bs5.min.js') ?>;
+    snScript.onload = apsInitPageSummernote;
+    snScript.onerror = function () { snScript.remove(); console.warn('Summernote failed to load; plain textarea kept.'); };
+    document.head.appendChild(snScript);
+};
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', apsRunPageSummernoteLoader); } else { apsRunPageSummernoteLoader(); }
 </script>
