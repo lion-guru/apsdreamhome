@@ -1256,6 +1256,65 @@ place until steps 3–6 are executed as their own change; never archive
 or delete any of them outside a steps 3–6 change. Registration only —
 no code edit and no move.
 
+Non-live spelling-level hits re-scanned 2026-12-16 (not includers): the
+`.../Services/Caching/CacheManager.php` path string in the Archives JSON
+artifact at
+`app/Services/Archives/Reports/AdvancedOptimizationReportService.php:944`
+(A124-excluded); the three layer class names in
+`storage/reports/deep_project_analysis.json` strings
+(protocol-excluded tree); the archived `App\Core\Cache\CacheManager`
+spelling at `_archive/dead_services/Search_AdvancedSearchService.php:6`
+(no `app/Core/Cache/` directory exists today); and legacy
+`routes/router.php` plus string- and DB-built dispatch return 0 for all
+four class names.
+
+## Registered zero-includer class — `App\Services\Utility\WhatsApp`, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name: the class
+`Utility\WhatsApp` (namespace at `app/Services/Utility/WhatsApp.php:3`,
+class at `WhatsApp.php:9`, no-arg constructor at `:14`,
+`getWhatsAppUrl($phone = null, $message = null)` at `WhatsApp.php:23`,
+`getFloatingButton($message = null)` at `WhatsApp.php:246`) has zero
+live includers. Bounded sample: Services total 561 php files per the
+A124 count recorded 2026-12-16; namespaces checked in depth before
+today are `Archives` (28 files, 0 classes, excluded), `Business`
+(registered in A124) and `Caching` (registered in A126), with
+spot-count exclusions `Cache` (3 files), `Async` (1), `Loan` (3),
+`Loyalty` (1), `Experimentation` (1) and `Messenger` (1); additional
+coordinator depth-checks today found Bulk, File, Backoffice,
+Campaign, Document, Esign, Features, Media, ML, PDF, Pricing, Sales,
+Scheduler, User, AgenticAI, Booking, Gamification and KYC live with
+named includers; `Utility` holds 1 file with 1 class, all checked
+here. Evidence: fragment `Services\Utility` over `app/` returns only
+the own namespace line at `WhatsApp.php:3`; the same fragment and
+`Utility\WhatsApp` in single- and double-escaped spellings return 0
+in each of `routes/ scripts/ config/ public/ tests/` (public text
+sources; raw-byte substring hits in `public/downloads/*.apk` Flutter
+binaries are not includers); `new WhatsApp(` and `WhatsApp::class`
+return 0 in `app/` (substring `new WhatsApp` hits are the distinct
+`WhatsAppWebService`, `WhatsAppSenderService` and `WhatsAppFlowService`
+classes, excluded by full name); a `use App\Services\Utility` import
+grep over `app/` returns 0; method names `getWhatsAppUrl` and
+`getFloatingButton` return only own definitions and internal
+self-calls (`:177`, `:192`, `:203`, `:213`, `:226`, `:248`);
+`Utility`/`WhatsApp` greps in `app/Services/DependencyContainer.php`
+return 0 and in `scripts/run_all_crons.php` return only a task-label
+string (`'Site Visit Drip (WhatsApp)'` at `:906`, a cron script name,
+not this class). Distinct live classes excluded by full name, never
+archived under this entry: `Communication\WhatsAppService`
+(namespace at `app/Services/Communication/WhatsAppService.php:3`,
+class at `:13`), `Communication\WhatsAppWebService` (class at
+`app/Services/Communication/WhatsAppWebService.php:6`),
+`Communication\WhatsAppSenderService`,
+`Communication\WhatsAppFlowService`,
+`Communication\WhatsAppManagerService` and root
+`App\Services\WhatsAppAIBot` (class at
+`app/Services/WhatsAppAIBot.php:13`). Verdict: `Utility\WhatsApp`
+stays in place until steps 3–6 are executed as their own change;
+never archive or delete it outside a steps 3–6 change, and never
+archive any distinct WhatsApp class under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
