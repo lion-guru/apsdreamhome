@@ -1413,6 +1413,49 @@ imported at `PropertyComparisonController.php:6` and instantiated at
 outside a steps 3–6 change, and never archive the distinct root
 `PropertyComparisonService` under this entry.
 
+## Registered duplicate dead twins — two `AdminDashboardService` declaration files, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: two files declare the same FQCN
+`App\Services\Admin\AdminDashboardService` and neither has any live
+includer — `app/Services/Admin/AdminDashboardService.php` (namespace
+at `:3`, `class AdminDashboardService` at
+`AdminDashboardService.php:15`) and
+`app/Services/Admin/AdminDashboardServiceEnhanced.php` (namespace at
+`:3`, a second `class AdminDashboardService` at `:15` in a filename
+that does not match the class name). Bounded sample: Services total
+561 php files per the A124 count recorded 2026-12-16; depth-checked
+before today are `Archives` (28 files, 0 classes, excluded),
+`Business` (A124), `Caching` (A126), `Utility` (A128), `Finance`
+(A129) and `Property` (A130), with spot-count exclusions live `Cache`
+(3 files), `Async` (1), `Loan` (3), `Loyalty` (1), `Experimentation`
+(1) and `Messenger` (1); the `Admin` namespace holds 3 files —
+`DashboardService.php` already registered in A105 and excluded here
+as already registered, plus the two in-scope twin files above.
+Evidence: word `AdminDashboardService` over `app/` returns exactly
+2 hits, the two definitions at `:15` in each file and nothing else;
+the FQCN in double-escaped spelling over `app/` returns 0; the word
+returns 0 in each of `routes/ scripts/ config/ public/` (text
+sources) and `tests/`; filename `AdminDashboardServiceEnhanced`
+repo-wide returns only the BACKLOG row for this task, the
+`phpstan-baseline.neon` path string and `testing/` mismatch-report
+path strings (prior evidence only, never sole proof); no direct
+include of either filename exists in the live trees. Distinct live
+classes excluded by full name, never archived under this entry:
+`Admin\DashboardService` (class at `DashboardService.php:14`,
+already registered in A105 — that entry at lines 388-392 names
+`AdminDashboardService.php:15` only as a distinct name without
+registering either twin) and `Accounting\AccountingDashboardService`
+(namespace at `app/Services/Accounting/AccountingDashboardService.php:3`,
+class at `AccountingDashboardService.php:13`, typed property at
+`app/Services/Accounting/MoneyWorkflowService.php:67` and
+instantiated at `MoneyWorkflowService.php:88`). Verdict: both twin
+files stay in place until steps 3–6 are executed as their own
+change; never archive or delete either twin alone outside a steps
+3–6 change (resolving the duplicate FQCN is itself part of that
+change), and never archive `Admin\DashboardService` or
+`Accounting\AccountingDashboardService` under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
