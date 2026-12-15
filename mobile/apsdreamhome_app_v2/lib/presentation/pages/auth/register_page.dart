@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/logger.dart';
@@ -31,8 +34,143 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   bool _obscureConfirmPassword = true;
   String _selectedRole = AppConstants.roleCustomer;
 
+  // Live sponsor-name lookup (cross-check before signup): the typed code is
+  // resolved via the existing /api/user/resolve-sponsor endpoint and the
+  // sponsor's name/role/masked-phone is shown so a wrong code is caught
+  // before submitting. Display-only — the server re-validates at register.
+  Timer? _sponsorLookupTimer;
+  String? _sponsorName;
+  String? _sponsorMeta;
+  bool _sponsorInvalid = false;
+  bool _sponsorLooking = false;
+
+  void _onSponsorCodeChanged(String value) {
+    final code = value.trim().toUpperCase();
+    _sponsorLookupTimer?.cancel();
+    if (code.length < 4) {
+      if (_sponsorName != null || _sponsorInvalid || _sponsorLooking) {
+        setState(() {
+          _sponsorName = null;
+          _sponsorMeta = null;
+          _sponsorInvalid = false;
+          _sponsorLooking = false;
+        });
+      }
+      return;
+    }
+    setState(() => _sponsorLooking = true);
+    _sponsorLookupTimer =
+        Timer(const Duration(milliseconds: 500), () => _resolveSponsor(code));
+  }
+
+  Future<void> _resolveSponsor(String code) async {
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final res = await api
+          .get('/api/user/resolve-sponsor?ref=${Uri.encodeComponent(code)}');
+      if (!mounted) return;
+      // Ignore stale responses if the user kept typing.
+      if (_referralCodeController.text.trim().toUpperCase() != code) return;
+      final name = res['name']?.toString() ?? '';
+      if (res['success'] == true && name.isNotEmpty) {
+        final meta = [res['role']?.toString(), res['masked_phone']?.toString()]
+            .where((e) => e != null && e.isNotEmpty)
+            .join(' • ');
+        setState(() {
+          _sponsorName = name;
+          _sponsorMeta = meta.isEmpty ? null : meta;
+          _sponsorInvalid = false;
+          _sponsorLooking = false;
+        });
+      } else {
+        setState(() {
+          _sponsorName = null;
+          _sponsorMeta = null;
+          _sponsorInvalid = true;
+          _sponsorLooking = false;
+        });
+      }
+    } catch (_) {
+      // Lookup is advisory only; registration itself re-validates server-side.
+      if (mounted) {
+        setState(() {
+          _sponsorName = null;
+          _sponsorInvalid = false;
+          _sponsorLooking = false;
+        });
+      }
+    }
+  }
+
+  Widget? _sponsorLookupLine() {
+    final code = _referralCodeController.text.trim();
+    if (code.length < 4) return null;
+    if (_sponsorLooking) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 8),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 8),
+            Text('Sponsor code check ho raha hai...',
+                style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+          ],
+        ),
+      );
+    }
+    if (_sponsorName != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.verified, color: Color(0xFF15803D), size: 16),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Sponsor: $_sponsorName${_sponsorMeta != null ? ' ($_sponsorMeta)' : ''} — naam sahi hai to hi aage badhein.',
+                style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF15803D),
+                    fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_sponsorInvalid) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline, color: Color(0xFFB91C1C), size: 16),
+            SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Ye code kisi active sponsor ka nahi mila. Galat code se registration ruk jayega — code check karein, ya khaali chhod dein (company sponsor APS0001).',
+                style: TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFB91C1C),
+                    fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return null;
+  }
+
   @override
   void dispose() {
+    _sponsorLookupTimer?.cancel();
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
@@ -470,7 +608,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               icon: Icons.card_giftcard_outlined,
               textCapitalization: TextCapitalization.characters,
               validator: (v) => null,
+              onChanged: _onSponsorCodeChanged,
             ),
+            if (_sponsorLookupLine() != null) _sponsorLookupLine()!,
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(12),
@@ -581,9 +721,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     TextInputType? keyboardType,
     TextCapitalization textCapitalization = TextCapitalization.none,
     String? Function(String?)? validator,
+    ValueChanged<String>? onChanged,
   }) {
     return TextFormField(
       controller: controller,
+      onChanged: onChanged,
       obscureText: obscureText,
       keyboardType: keyboardType,
       textCapitalization: textCapitalization,

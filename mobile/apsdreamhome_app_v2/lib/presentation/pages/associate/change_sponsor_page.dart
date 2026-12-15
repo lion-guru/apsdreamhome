@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,8 +65,139 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
   bool _submitting = false;
   bool _cancelling = false;
 
+  // Live sponsor-name lookup (same existing endpoint as registration):
+  // shows who the typed code belongs to before the request is submitted,
+  // so a typo'd code is caught here instead of at admin review.
+  Timer? _sponsorLookupTimer;
+  String? _sponsorName;
+  String? _sponsorMeta;
+  bool _sponsorInvalid = false;
+  bool _sponsorLooking = false;
+
+  void _onSponsorCodeChanged(String value) {
+    final code = value.trim().toUpperCase();
+    _sponsorLookupTimer?.cancel();
+    if (code.length < 4) {
+      if (_sponsorName != null || _sponsorInvalid || _sponsorLooking) {
+        setState(() {
+          _sponsorName = null;
+          _sponsorMeta = null;
+          _sponsorInvalid = false;
+          _sponsorLooking = false;
+        });
+      }
+      return;
+    }
+    setState(() => _sponsorLooking = true);
+    _sponsorLookupTimer =
+        Timer(const Duration(milliseconds: 500), () => _resolveSponsor(code));
+  }
+
+  Future<void> _resolveSponsor(String code) async {
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final res = await api
+          .get('/api/user/resolve-sponsor?ref=${Uri.encodeComponent(code)}');
+      if (!mounted) return;
+      if (_codeController.text.trim().toUpperCase() != code) return;
+      final name = res['name']?.toString() ?? '';
+      if (res['success'] == true && name.isNotEmpty) {
+        final meta = [res['role']?.toString(), res['masked_phone']?.toString()]
+            .where((e) => e != null && e.isNotEmpty)
+            .join(' • ');
+        setState(() {
+          _sponsorName = name;
+          _sponsorMeta = meta.isEmpty ? null : meta;
+          _sponsorInvalid = false;
+          _sponsorLooking = false;
+        });
+      } else {
+        setState(() {
+          _sponsorName = null;
+          _sponsorMeta = null;
+          _sponsorInvalid = true;
+          _sponsorLooking = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _sponsorName = null;
+          _sponsorInvalid = false;
+          _sponsorLooking = false;
+        });
+      }
+    }
+  }
+
+  Widget? _sponsorLookupLine() {
+    if (_codeController.text.trim().length < 4) return null;
+    if (_sponsorLooking) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 8),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 8),
+            Text('Sponsor code check ho raha hai...',
+                style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+          ],
+        ),
+      );
+    }
+    if (_sponsorName != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.verified, color: Color(0xFF15803D), size: 16),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Ye code inka hai: $_sponsorName${_sponsorMeta != null ? ' ($_sponsorMeta)' : ''}',
+                style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF15803D),
+                    fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_sponsorInvalid) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline, color: Color(0xFFB91C1C), size: 16),
+            SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Ye code kisi active sponsor ka nahi mila — code check karke sahi code daalein.',
+                style: TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFB91C1C),
+                    fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return null;
+  }
+
   @override
   void dispose() {
+    _sponsorLookupTimer?.cancel();
     _codeController.dispose();
     _reasonController.dispose();
     super.dispose();
@@ -339,6 +472,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
           TextField(
             controller: _codeController,
             textCapitalization: TextCapitalization.characters,
+            onChanged: _onSponsorCodeChanged,
             decoration: const InputDecoration(
               labelText: 'Naya Sponsor Code *',
               hintText: 'Jis sponsor ke under jana hai uska code',
@@ -346,6 +480,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
               border: OutlineInputBorder(),
             ),
           ),
+          if (_sponsorLookupLine() != null) _sponsorLookupLine()!,
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _category,
