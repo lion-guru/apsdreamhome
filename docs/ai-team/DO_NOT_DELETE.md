@@ -1,6 +1,6 @@
 # Do Not Delete — dynamic-use & paired-change registry
 
-Last updated: 2026-12-07. Purpose: stop accidental deletions of code that
+Last updated: 2026-12-15. Purpose: stop accidental deletions of code that
 looks unused but is reached dynamically or by string. Permanent guards:
 `testing/scan_schema_mismatches.php` (route-target + RBAC↔ENUM checks) and
 `scripts/audit_roles.php` (permission/dead-class reports).
@@ -121,6 +121,29 @@ an owner decision), `firebase_sync_cron.php` (external RTDB dependency),
 `cron_agent_orchestrator.php` / `cron_agentic_ai.php` (agent tasks already
 processed via CronController daily + the AI employee worker; wiring both
 would double-run).
+
+## Registered dead scripts — zero live includers, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by two independent scans (explore survey + main-agent
+`rg` over the live trees `app/ routes/ scripts/ config/ public/ tests/`,
+excluding `_archive/`, `.history/`, `storage/reports/`, `vendor/`): zero
+references to either path or basename (`accounting/payments.js`,
+`admin/assets/js/script.js`, bare `payments.js`). The only live references
+into `app/views/admin/assets/` at all are favicon PNGs
+(`app/views/wallet/store.php:11`, `app/views/auth/admin_login.php:23`,
+`app/views/agent/layouts/agent.php:21`). No live replacement exists because
+neither file is ever served — legacy template demo code whose guarded
+plugin inits target ids that exist in no live view.
+
+- `app/views/admin/assets/js/accounting/payments.js` (6,099 bytes) — legacy
+  accounting template script (daterangepicker/select2/DataTable inits);
+  zero includers.
+- `app/views/admin/assets/js/script.js` (9,212 bytes) — Ventura template
+  script (select2/datetimepicker/DataTable/summernote inits); zero includers.
+
+Per protocol step 7 both stay in place until steps 3–6 (replacement check,
+independent second-pass verification, reversible `git mv` to `_archive/`,
+post-move gates) are executed as their own change. Do not delete outright.
 
 ## Automation-critical accounts
 
