@@ -108,6 +108,31 @@ class LocationService
             }
         } catch (\Throwable $e) { error_log('LocationService::pincodeLookup fallback failed: ' . $e->getMessage()); }
 
+        // 3. External India Post directory (cached). Our pincodes table is
+        // only a 79-row seed, so any other real pincode lands here. First
+        // post office wins for District/State autofill. Graceful null when
+        // the API is unreachable — callers keep manual entry available.
+        $cacheKey = 'pincode_ext:' . $clean;
+        $cached = $this->cacheGet($cacheKey);
+        if ($cached) return $cached;
+        try {
+            $res = $this->httpJson('https://api.postalpincode.in/pincode/' . $clean);
+            $office = $res[0]['PostOffice'][0] ?? null;
+            if (is_array($office) && !empty($office['District']) && !empty($office['State'])) {
+                $out = [
+                    'pincode' => $clean,
+                    'city' => $office['District'],
+                    'district' => $office['District'],
+                    'state' => $office['State'],
+                    'latitude' => null,
+                    'longitude' => null,
+                    'source' => 'postal_api',
+                ];
+                $this->cacheSet($cacheKey, $out, '+30 days');
+                return $out;
+            }
+        } catch (\Throwable $e) { error_log('LocationService::pincodeLookup external failed: ' . $e->getMessage()); }
+
         return null;
     }
 

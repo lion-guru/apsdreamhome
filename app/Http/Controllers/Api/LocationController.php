@@ -181,6 +181,21 @@ class LocationController extends BaseApiController
     }
     
     /**
+     * Learned/external fallback for pincodes absent from the seed table:
+     * LocationService chain (user addresses, then postal API, cached).
+     */
+    private function learnedPincodeLookup(string $pincode): ?array
+    {
+        try {
+            $pdo = method_exists($this->db, 'getConnection') ? $this->db->getConnection() : null;
+            return (new \App\Services\LocationService($pdo))->pincodeLookup($pincode);
+        } catch (\Throwable $e) {
+            error_log('LocationController learnedPincodeLookup: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
      * Lookup by Pincode
      * GET /api/locations/pincode/{pincode}
      */
@@ -214,6 +229,20 @@ class LocationController extends BaseApiController
                 'latitude' => $result['latitude'],
                 'longitude' => $result['longitude'],
                 'message' => 'Pincode found'
+            ]);
+        } elseif ($learned = $this->learnedPincodeLookup($pincode)) {
+            $this->jsonResponse([
+                'found' => true,
+                'pincode' => $pincode,
+                'area' => $learned['city'] ?? null,
+                'city' => $learned['district'] ?? $learned['city'] ?? null,
+                'district' => $learned['district'] ?? $learned['city'] ?? null,
+                'state' => $learned['state'] ?? null,
+                'state_code' => null,
+                'latitude' => $learned['latitude'] ?? null,
+                'longitude' => $learned['longitude'] ?? null,
+                'message' => 'Pincode found',
+                'source' => $learned['source'] ?? null,
             ]);
         } else {
             $this->jsonResponse([
