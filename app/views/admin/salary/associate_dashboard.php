@@ -99,23 +99,23 @@
                                     <td><?= (int)($assoc['required_registrations'] ?? 0) ?></td>
                                     <td>
                                         <?php if (!empty($assoc['registration_complete'])): ?>
-                                            <span class="badge badge-success">Complete</span>
+                                            <span class="badge bg-success">Complete</span>
                                         <?php else: ?>
-                                            <span class="badge badge-warning">Pending (<?= (int)($assoc['pending_registrations'] ?? 0) ?>)</span>
+                                            <span class="badge bg-warning text-dark">Pending (<?= (int)($assoc['pending_registrations'] ?? 0) ?>)</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
                                         <?php if (!empty($assoc['salary_eligible'])): ?>
-                                            <span class="badge badge-success">&#8377;<?= number_format((float)($assoc['salary_amount'] ?? 0), 2) ?></span>
+                                            <span class="badge bg-success">&#8377;<?= number_format((float)($assoc['salary_amount'] ?? 0), 2) ?></span>
                                         <?php else: ?>
-                                            <span class="badge badge-secondary">Not Eligible</span>
+                                            <span class="badge bg-secondary">Not Eligible</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
                                         <?php if (!empty($assoc['target_bonus_eligible'])): ?>
-                                            <span class="badge badge-warning">&#8377;<?= number_format((float)($assoc['target_bonus_amount'] ?? 0), 2) ?></span>
+                                            <span class="badge bg-warning text-dark">&#8377;<?= number_format((float)($assoc['target_bonus_amount'] ?? 0), 2) ?></span>
                                         <?php else: ?>
-                                            <span class="badge badge-secondary">Not Eligible</span>
+                                            <span class="badge bg-secondary">Not Eligible</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
@@ -154,22 +154,22 @@
                 <form id="editSalaryForm">
     <?php echo CSRFProtection::csrfField(); ?>
                     <input type="hidden" id="editAssociateId" name="associate_id">
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label for="editSalaryAmount">Salary Amount (&#8377;)</label>
                         <input aria-label="Edit salary amount" type="number" class="form-control" id="editSalaryAmount" name="salary_amount" step="0.01">
                     </div>
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label for="editSalaryEligible">Salary Eligible</label>
                         <select aria-label="Salary eligible" class="form-control" id="editSalaryEligible" name="salary_eligible">
                             <option value="0">No</option>
                             <option value="1">Yes</option>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label for="editTargetBonus">Target Bonus Amount (&#8377;)</label>
                         <input aria-label="Edit target bonus" type="number" class="form-control" id="editTargetBonus" name="target_bonus_amount" step="0.01">
                     </div>
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label for="editTargetEligible">Target Bonus Eligible</label>
                         <select aria-label="Target bonus eligible" class="form-control" id="editTargetEligible" name="target_bonus_eligible">
                             <option value="0">No</option>
@@ -198,7 +198,7 @@
                 <form id="processSalaryForm">
     <?php echo CSRFProtection::csrfField(); ?>
                     <input type="hidden" id="processAssociateId" name="associate_id">
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label for="paymentMonth">Payment Month</label>
                         <select aria-label="Payment month" class="form-control" id="paymentMonth" name="payment_month">
                             <option value="1">January</option>
@@ -215,7 +215,7 @@
                             <option value="12">December</option>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label for="paymentYear">Payment Year</label>
                         <input aria-label="Payment year" type="number" class="form-control" id="paymentYear" name="payment_year" value="<?= date('Y') ?>">
                     </div>

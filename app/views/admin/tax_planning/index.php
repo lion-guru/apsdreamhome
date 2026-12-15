@@ -38,13 +38,11 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                                     <option value="<?php echo $val; ?>" <?php if ($val === $fy) echo 'selected'; ?>><?php echo $val; ?></option>
                                 <?php endfor; ?>
                             </select>
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="submit">Load</button>
-                            </div>
+                            <button class="btn btn-primary" type="submit">Load</button>
                         </div>
                     </form>
                 </div>
-                <div class="col-md-9 text-right">
+                <div class="col-md-9 text-end">
                     <form id="generateForm" class="d-inline">
                         <input type="hidden" name="financial_year" value="<?php echo htmlspecialchars($fy); ?>">
                         <button type="submit" class="btn btn-success"><i class="fas fa-cogs"></i> Generate Schedule</button>
@@ -57,7 +55,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Projected Tax</div>
-                            <div class="h5 mb-0 font-weight-bold"><?php echo number_format((float)($stats['projected_tax'] ?? 0), 2); ?></div>
+                            <div class="h5 mb-0 fw-bold"><?php echo number_format((float)($stats['projected_tax'] ?? 0), 2); ?></div>
                         </div>
                     </div>
                 </div>
@@ -65,7 +63,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Paid</div>
-                            <div class="h5 mb-0 font-weight-bold text-success"><?php echo number_format((float)($stats['paid'] ?? 0), 2); ?></div>
+                            <div class="h5 mb-0 fw-bold text-success"><?php echo number_format((float)($stats['paid'] ?? 0), 2); ?></div>
                         </div>
                     </div>
                 </div>
@@ -73,7 +71,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Balance</div>
-                            <div class="h5 mb-0 font-weight-bold text-warning"><?php echo number_format((float)($stats['balance'] ?? 0), 2); ?></div>
+                            <div class="h5 mb-0 fw-bold text-warning"><?php echo number_format((float)($stats['balance'] ?? 0), 2); ?></div>
                         </div>
                     </div>
                 </div>
@@ -81,7 +79,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Outstanding</div>
-                            <div class="h5 mb-0 font-weight-bold text-danger"><?php echo number_format((float)($stats['outstanding'] ?? 0), 2); ?></div>
+                            <div class="h5 mb-0 fw-bold text-danger"><?php echo number_format((float)($stats['outstanding'] ?? 0), 2); ?></div>
                         </div>
                     </div>
                 </div>
@@ -89,7 +87,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Overdue</div>
-                            <div class="h5 mb-0 font-weight-bold"><?php echo (int)($stats['overdue_count'] ?? 0); ?></div>
+                            <div class="h5 mb-0 fw-bold"><?php echo (int)($stats['overdue_count'] ?? 0); ?></div>
                         </div>
                     </div>
                 </div>
@@ -97,7 +95,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">TDS Collected</div>
-                            <div class="h5 mb-0 font-weight-bold text-info"><?php echo number_format((float)($stats['tds_collected'] ?? 0), 2); ?></div>
+                            <div class="h5 mb-0 fw-bold text-info"><?php echo number_format((float)($stats['tds_collected'] ?? 0), 2); ?></div>
                         </div>
                     </div>
                 </div>
@@ -109,13 +107,13 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                         <div class="card-header"><h3 class="card-title">Profit Summary (<?php echo htmlspecialchars($fy); ?>)</h3></div>
                         <div class="card-body p-0">
                             <table class="table mb-0">
-                                <tr><th scope="col">Income</th><td class="text-right"><?php echo number_format((float)($summary['income'] ?? 0), 2); ?></td></tr>
-                                <tr><th scope="col">Expense</th><td class="text-right"><?php echo number_format((float)($summary['expense'] ?? 0), 2); ?></td></tr>
-                                <tr><th scope="col">Profit</th><td class="text-right font-weight-bold"><?php echo number_format((float)($summary['profit'] ?? 0), 2); ?></td></tr>
-                                <tr><th scope="col">Tax @ <?php echo round(((float)($summary['rate'] ?? 0)) * 100, 2); ?>%</th><td class="text-right font-weight-bold"><?php echo number_format((float)($summary['tax'] ?? 0), 2); ?></td></tr>
-                                <tr><th scope="col">TDS Collected</th><td class="text-right"><?php echo number_format((float)($summary['tds_collected'] ?? 0), 2); ?></td></tr>
-                                <tr><th scope="col">Income Records</th><td class="text-right"><?php echo (int)($summary['income_count'] ?? 0); ?></td></tr>
-                                <tr><th scope="col">Expense Records</th><td class="text-right"><?php echo (int)($summary['expense_count'] ?? 0); ?></td></tr>
+                                <tr><th scope="col">Income</th><td class="text-end"><?php echo number_format((float)($summary['income'] ?? 0), 2); ?></td></tr>
+                                <tr><th scope="col">Expense</th><td class="text-end"><?php echo number_format((float)($summary['expense'] ?? 0), 2); ?></td></tr>
+                                <tr><th scope="col">Profit</th><td class="text-end fw-bold"><?php echo number_format((float)($summary['profit'] ?? 0), 2); ?></td></tr>
+                                <tr><th scope="col">Tax @ <?php echo round(((float)($summary['rate'] ?? 0)) * 100, 2); ?>%</th><td class="text-end fw-bold"><?php echo number_format((float)($summary['tax'] ?? 0), 2); ?></td></tr>
+                                <tr><th scope="col">TDS Collected</th><td class="text-end"><?php echo number_format((float)($summary['tds_collected'] ?? 0), 2); ?></td></tr>
+                                <tr><th scope="col">Income Records</th><td class="text-end"><?php echo (int)($summary['income_count'] ?? 0); ?></td></tr>
+                                <tr><th scope="col">Expense Records</th><td class="text-end"><?php echo (int)($summary['expense_count'] ?? 0); ?></td></tr>
                             </table>
                         </div>
                     </div>
@@ -159,7 +157,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                                 <th scope="col">Paid</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Challan Ref</th>
-                                <th scope="col" class="text-right">Action</th>
+                                <th scope="col" class="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -180,7 +178,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                                     <?php endif; ?>
                                 </td>
                                 <td data-label="Challan Ref"><?php echo htmlspecialchars($q['challan_ref'] ?? ''); ?></td>
-                                <td data-label="Action" class="text-right">
+                                <td data-label="Action" class="text-end">
                                     <?php if (!empty($q['db_id'])) : ?>
                                         <button type="button" class="btn btn-sm btn-outline-primary" onclick="openPay(<?php echo (int)$q['db_id']; ?>, <?php echo (float)$q['due_amount']; ?>)">Record Payment</button>
                                     <?php endif; ?>
@@ -209,15 +207,15 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
             <div class="modal-body">
                 <form id="payForm">
                     <input type="hidden" name="id" id="payId">
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label>Amount</label>
                         <input aria-label="Amount" type="number" step="0.01" class="form-control" name="amount" id="payAmount" required>
                     </div>
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label>Challan Ref</label>
                         <input aria-label="Challan ref" type="text" class="form-control" name="challan_ref">
                     </div>
-                    <div class="form-group">
+                    <div class="mb-3">
                         <label>Notes</label>
                         <textarea aria-label="Notes" class="form-control" name="notes" rows="2"></textarea>
                     </div>
