@@ -221,6 +221,43 @@ Per protocol step 7 all 20 stay in place until steps 3–6 are executed as
 their own change. Do not delete outright. (`jquery.slimscroll.min.js` in
 the same directory is a JS sibling outside this CSS entry's scope.)
 
+## Registered dead fonts — legacy fonts tree, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` for `admin/assets/fonts`: 0 path-qualified includers in
+every live tree (executor re-run). The only references to these files are
+internal to the already-registered dead legacy CSS tree:
+`feathericon.min.css:1` (`../fonts/feathericon.eot` plus woff/ttf/svg and
+`feathericond41d.eot`), `font-awesome.min.css:4`
+(`../fonts/fontawesome-webfont3e6e.*` plus `fontawesome-webfontd41d.eot`),
+`style.css:48` (`../fonts/MaterialIcons-Regular.eot`, woff at `:51`, ttf
+at `:52`; the `:50` woff2 `.html` reference has no file on disk), and
+`lightgallery.min.css:1` (`../fonts/lgd641.*`/`lgd41d.eot` references with
+no `lg*` file present in the directory) — internal references of
+already-dead stylesheets, never live includers. Live layouts load the
+public copies instead (e.g. vendored FontAwesome at
+`public/assets/fonts/fontawesome/css/all.min.css`, loaded at
+`app/views/layouts/admin.php:62`); the legacy-tree font files themselves
+are never loaded by a live page. No live replacement exists because none
+of these files is ever served.
+
+- `app/views/admin/assets/fonts/feathericon.eot` — zero live includers.
+- `app/views/admin/assets/fonts/feathericon.svg` — zero live includers.
+- `app/views/admin/assets/fonts/feathericon.ttf` — zero live includers.
+- `app/views/admin/assets/fonts/feathericon.woff` — zero live includers.
+- `app/views/admin/assets/fonts/feathericond41d.eot` — zero live includers.
+- `app/views/admin/assets/fonts/fontawesome-webfont3e6e.eot` — zero live includers.
+- `app/views/admin/assets/fonts/fontawesome-webfont3e6e.svg` — zero live includers.
+- `app/views/admin/assets/fonts/fontawesome-webfont3e6e.ttf` — zero live includers.
+- `app/views/admin/assets/fonts/fontawesome-webfont3e6e.woff` — zero live includers.
+- `app/views/admin/assets/fonts/fontawesome-webfontd41d.eot` — zero live includers.
+- `app/views/admin/assets/fonts/MaterialIcons-Regular.eot` — zero live includers.
+- `app/views/admin/assets/fonts/MaterialIcons-Regular.ttf` — zero live includers.
+- `app/views/admin/assets/fonts/MaterialIcons-Regular.woff` — zero live includers.
+
+Per protocol step 7 all 13 stay in place until steps 3–6 are executed as
+their own change. Do not delete outright.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
