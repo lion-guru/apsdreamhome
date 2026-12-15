@@ -65,6 +65,8 @@
  *        excluded inside the service)
  *    58. Stale Visit Expiry (scheduled visits >30d past visit_date ->
  *        cancelled; operational only, no money, no customer contact)
+ *    59. Stale Voice Session Expiry (ai_call_sessions in_progress >7d
+ *        without end -> failed; operational only)
  *    59. AI Insight Digest (churn risk + colony runway + unassigned leads;
  *        one advisory in-app admin notification per day, signal-gated;
  *        dry-run unless --live)
@@ -1023,6 +1025,33 @@ try {
         } catch (\Throwable $e) {
             echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
             $errors[] = 'stale_visit_expiry: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
+
+        // 59. STALE VOICE SESSION EXPIRY (operational only). Voice-chat
+        //     sessions that never booked stayed 'in_progress' forever
+        //     (24 dev-era rows, Jul-Nov 2026, no call_sid/end), distorting
+        //     session/outcome stats. Rule mirrors the one-off cleanup
+        //     migration: in_progress + no ended_at + started >7d ago ->
+        //     failed. Transcripts untouched; no customer contact.
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  Stale Voice Session Expiry (>7d in-progress)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $stmt = $pdo->prepare(
+                "UPDATE ai_call_sessions
+                    SET status = 'failed', ended_at = NOW(), updated_at = NOW()
+                  WHERE status = 'in_progress' AND ended_at IS NULL
+                    AND COALESCE(started_at, created_at) < DATE_SUB(NOW(), INTERVAL 7 DAY) {$tenantSql}"
+            );
+            $stmt->execute();
+            $expiredSessions = $stmt->rowCount();
+            $log['stale_voice_sessions'] = ['status' => 'completed', 'expired' => $expiredSessions];
+            echo "  [OK] stale voice session expiry done: {$expiredSessions} session(s) expired" . PHP_EOL;
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'stale_voice_sessions: ' . $e->getMessage();
         }
         echo PHP_EOL;
     }
