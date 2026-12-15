@@ -760,6 +760,62 @@ three stay in place until steps 3–6 are executed as their own change;
 never archive the whole `AIDashboardController` under this entry, and
 never delete these methods outside a steps 3–6 change.
 
+## Registered unrouted methods — `RequestMiddlewareController` five middleware-rule methods, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: five methods of the live `RequestMiddlewareController`
+(`app/Http/Controllers/RequestMiddlewareController.php`, namespace at
+`:3`, `class RequestMiddlewareController extends BaseController` at
+`:11`) are unrouted — `addMiddlewareRule()` at
+`RequestMiddlewareController.php:46` (delegates
+`$this->middlewareService->addMiddlewareRule($rule)` at `:62`),
+`getMiddlewareRules()` at `:81` (delegate at `:84`),
+`updateMiddlewareRule($ruleId)` at `:102` (delegate at `:116`),
+`deleteMiddlewareRule($ruleId)` at `:135` (delegate at `:138`) and
+`testMiddlewareRule()` at `:157` (delegate at `:171`). The five exact
+handler strings `RequestMiddlewareController@addMiddlewareRule`,
+`@getMiddlewareRules`, `@updateMiddlewareRule`, `@deleteMiddlewareRule`
+and `@testMiddlewareRule` return 0 in every live tree (0 for the five
+`@method` forms in `routes/web.php.backup`, and 0
+`RequestMiddlewareController` in legacy `routes/router.php`);
+`->addMiddlewareRule(`, `->getMiddlewareRules(`, `->updateMiddlewareRule(`,
+`->deleteMiddlewareRule(` and `->testMiddlewareRule(` return only each
+method's own `$this->middlewareService->…` delegation inside the
+controller (lines `:62` / `:84` / `:116` / `:138` / `:171` above) —
+zero controller-instance includers; `extends RequestMiddlewareController`,
+`RequestMiddlewareController::class` and `new RequestMiddlewareController`
+each return 0 in the live trees (no subclasses, no inherited-dispatch
+trap); `request-middleware` returns 0 in `app/views` and `public/`, and
+no JS fetch caller targets any in-scope method (not a wiring gap).
+Distinct delegation target excluded by full name:
+`App\Services\RequestMiddlewareService` (namespace at
+`app/Services/RequestMiddlewareService.php:9`, class at `:16`; own
+`addMiddlewareRule` at `RequestMiddlewareService.php:67`,
+`getMiddlewareRules` at `:107`, `updateMiddlewareRule` at `:136`,
+`deleteMiddlewareRule` at `:169`, `testMiddlewareRule` at `:195`) —
+the service is a delegation target and is never archived under this
+entry; the archived copy at
+`_archive/dead_controllers/RequestMiddlewareController.php` is outside
+the live trees and is not covered. Bounded sample: the controller has
+16 `public function` matches (`__construct` at `:15` plus 15 actions —
+`getRequestMetadata` :24, the five in-scope methods,
+`getClientInfo` :215, `detectSuspiciousActivity` :225,
+`validateJsonRequest` :230, `sanitizeInput` :238, `getMiddlewareStats`
+:249, `getAvailableMiddleware` :257, `registerMiddleware` :264,
+`applyMiddleware` :270, `testMiddleware` :276); the 10 routed actions
+are excluded (`getRequestMetadata` at
+`routes/request-middleware.php:13`, `getClientInfo` at `:14`,
+`detectSuspiciousActivity`/`validateJsonRequest`/`sanitizeInput` at
+`:17-19`, `getMiddlewareStats`/`getAvailableMiddleware`/
+`registerMiddleware`/`applyMiddleware` at `:22-25`, `testMiddleware`
+at `:28`; file included live via `routes/api.php:1774`), as are
+`__construct` and every inherited `BaseController` method.
+`RequestMiddlewareController` itself is LIVE via the 10 routed actions
+— only the five named methods are registered. Per protocol step 7 all
+five stay in place until steps 3–6 are executed as their own change;
+never archive the whole controller or the service under this entry,
+and never delete these methods outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
