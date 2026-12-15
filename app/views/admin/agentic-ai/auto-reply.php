@@ -116,17 +116,17 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="fas fa-comment-dots text-teal"></i>
                                     <span>Website Chatbot</span>
-                                    <span class="badge badge-success ml-auto">Active</span>
+                                    <span class="badge bg-success ms-auto">Active</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="fab fa-whatsapp text-success"></i>
                                     <span>WhatsApp</span>
-                                    <span class="badge badge-success ml-auto">Active</span>
+                                    <span class="badge bg-success ms-auto">Active</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="fas fa-phone-volume text-info"></i>
                                     <span>SIM Calling</span>
-                                    <span class="badge badge-warning ml-auto">Configure</span>
+                                    <span class="badge bg-warning text-dark ms-auto">Configure</span>
                                 </div>
                             </div>
                         </div>

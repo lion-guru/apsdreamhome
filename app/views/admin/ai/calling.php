@@ -87,9 +87,7 @@ $ai_agents = $ai_agents ?? [];
                             <div class="row">
                                 <div class="col-md-5">
                                     <div class="input-group mb-2">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
-                                        </div>
+                                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
                                         <input aria-label="Quick call phone" type="tel" id="quickCallPhone" class="form-control" placeholder="919277121112" maxlength="15">
                                     </div>
                                 </div>
@@ -130,17 +128,17 @@ $ai_agents = $ai_agents ?? [];
                                 <div class="col-4">
                                     <i class="fas fa-microphone fa-2x text-info mb-1"></i>
                                     <br><small class="text-muted">STT</small>
-                                    <br><span class="badge badge-success">Whisper</span>
+                                    <br><span class="badge bg-success">Whisper</span>
                                 </div>
                                 <div class="col-4">
                                     <i class="fas fa-brain fa-2x text-primary mb-1"></i>
                                     <br><small class="text-muted">LLM</small>
-                                    <br><span class="badge badge-success">Ollama</span>
+                                    <br><span class="badge bg-success">Ollama</span>
                                 </div>
                                 <div class="col-4">
                                     <i class="fas fa-volume-up fa-2x text-success mb-1"></i>
                                     <br><small class="text-muted">TTS</small>
-                                    <br><span class="badge badge-info">Google</span>
+                                    <br><span class="badge bg-info">Google</span>
                                 </div>
                             </div>
                         </div>
@@ -202,7 +200,7 @@ $ai_agents = $ai_agents ?? [];
                                     <?php foreach ($channels as $ch): ?>
                                     <tr>
                                         <td><code><?= $ch['Channel'] ?? '' ?></code></td>
-                                        <td><span class="badge badge-info"><?= $ch['ChannelState'] ?? '' ?></span></td>
+                                        <td><span class="badge bg-info"><?= $ch['ChannelState'] ?? '' ?></span></td>
                                         <td><?= $ch['CallerIDNum'] ?? '' ?></td>
                                         <td>
                                             <button class="btn btn-xs btn-danger" onclick="hangupCall('<?= $ch['Channel'] ?? '' ?>')">
@@ -246,7 +244,7 @@ $ai_agents = $ai_agents ?? [];
                                             $colors = ['initiated'=>'info','ringing'=>'warning','answered'=>'success','completed'=>'success','no-answer'=>'danger','busy'=>'warning','failed'=>'danger'];
                                             $color = $colors[$call['status']] ?? 'secondary';
                                             ?>
-                                            <span class="badge badge-<?= $color ?>"><?= ucfirst($call['status'] ?? 'unknown') ?></span>
+                                            <span class="badge bg-<?= $color ?> <?= $color === 'warning' ? 'text-dark' : '' ?>"><?= ucfirst($call['status'] ?? 'unknown') ?></span>
                                         </td>
                                         <td><?= isset($call['duration']) ? $call['duration'].'s' : '-' ?></td>
                                     </tr>
@@ -274,7 +272,7 @@ $ai_agents = $ai_agents ?? [];
                                         <strong><?= $agent['agent_name'] ?></strong>
                                         <br><small class="text-muted"><?= $agent['current_calls'] ?? 0 ?>/<?= $agent['max_concurrent_calls'] ?? 3 ?> concurrent</small>
                                     </div>
-                                    <span class="badge badge-<?= ($agent['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>">
+                                    <span class="badge bg-<?= ($agent['status'] ?? '') === 'active' ? 'success' : 'secondary' ?>">
                                         <?= ucfirst($agent['status'] ?? 'unknown') ?>
                                     </span>
                                 </li>

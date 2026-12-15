@@ -180,9 +180,9 @@
     </div>
 </div>
 
-<link href="<?= BASE_URL ?>/assets/js/vendor/summernote/summernote-bs4.min.css" rel="stylesheet">
+<link href="<?= BASE_URL ?>/assets/js/vendor/summernote/summernote-bs5.min.css" rel="stylesheet">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="<?= BASE_URL ?>/assets/js/vendor/summernote/summernote-bs4.min.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/vendor/summernote/summernote-bs5.min.js"></script>
 <script>
 var pageJquery = jQuery;
 pageJquery(function() {

@@ -114,7 +114,7 @@
                                 <?php foreach ($entries as $e): ?>
                                     <tr>
                                         <td><strong><?= htmlspecialchars($e['employee_name'] ?? '') ?></strong></td>
-                                        <td><span class="badge badge-info"><?= htmlspecialchars($e['department'] ?? '') ?></span></td>
+                                        <td><span class="badge bg-info"><?= htmlspecialchars($e['department'] ?? '') ?></span></td>
                                         <td>₹<?= number_format($e['basic_salary']) ?></td>
                                         <td>₹<?= number_format($e['hra']) ?></td>
                                         <td><strong>₹<?= number_format($e['gross_salary']) ?></strong></td>

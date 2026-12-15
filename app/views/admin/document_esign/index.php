@@ -34,16 +34,16 @@
                             <tr>
                                 <td>#<?= (int)$doc['id'] ?></td>
                                 <td data-label="Document Type">
-                                    <span class="badge badge-info"><?= htmlspecialchars($doc['document_type'] ?? '') ?></span>
+                                    <span class="badge bg-info"><?= htmlspecialchars($doc['document_type'] ?? '') ?></span>
                                 </td>
                                 <td data-label="Title" class="font-medium"><?= htmlspecialchars($doc['title'] ?? '') ?></td>
                                 <td data-label="Status">
                                     <?php if ($docStatus === 'pending'): ?>
-                                    <span class="badge badge-warning">Pending</span>
+                                    <span class="badge bg-warning text-dark">Pending</span>
                                     <?php elseif ($docStatus === 'signed'): ?>
-                                    <span class="badge badge-success">Signed</span>
+                                    <span class="badge bg-success">Signed</span>
                                     <?php elseif ($docStatus === 'cancelled'): ?>
-                                    <span class="badge badge-error">Cancelled</span>
+                                    <span class="badge bg-danger">Cancelled</span>
                                     <?php endif; ?>
                                 </td>
                                 <td data-label="Created By"><?= htmlspecialchars($doc['created_by_name'] ?? 'N/A') ?></td>

@@ -14,7 +14,7 @@
 
                     <div class="flex items-center justify-between py-2 border-b">
                         <span class="text-sm font-medium text-gray-600">Document Type:</span>
-                        <span class="badge badge-info"><?= htmlspecialchars($document['document_type'] ?? '') ?></span>
+                        <span class="badge bg-info"><?= htmlspecialchars($document['document_type'] ?? '') ?></span>
                     </div>
 
                     <div class="flex items-center justify-between py-2 border-b">
@@ -26,11 +26,11 @@
                         <span class="text-sm font-medium text-gray-600">Status:</span>
                         <?php $docStatus = $document['status'] ?? 'pending'; ?>
                         <?php if ($docStatus === 'pending'): ?>
-                        <span class="badge badge-warning">Pending</span>
+                        <span class="badge bg-warning text-dark">Pending</span>
                         <?php elseif ($docStatus === 'signed'): ?>
-                        <span class="badge badge-success">Signed</span>
+                        <span class="badge bg-success">Signed</span>
                         <?php elseif ($docStatus === 'cancelled'): ?>
-                        <span class="badge badge-error">Cancelled</span>
+                        <span class="badge bg-danger">Cancelled</span>
                         <?php endif; ?>
                     </div>
 

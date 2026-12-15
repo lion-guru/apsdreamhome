@@ -112,14 +112,14 @@
                                 <?php foreach ($designations as $desig): ?>
                                     <tr>
                                         <td data-label="Designation"><strong><?= htmlspecialchars($desig['name'] ?? '') ?></strong></td>
-                                        <td data-label="Department"><span class="badge badge-info"><?= htmlspecialchars($desig['department_code'] ?? '') ?></span> <?= htmlspecialchars($desig['department_name'] ?? '') ?></td>
+                                        <td data-label="Department"><span class="badge bg-info"><?= htmlspecialchars($desig['department_code'] ?? '') ?></span> <?= htmlspecialchars($desig['department_name'] ?? '') ?></td>
                                         <td data-label="Level">
                                             <?php
                                             $levelLabels = [1 => 'Junior', 2 => 'Executive', 3 => 'Senior', 4 => 'Manager', 5 => 'Director'];
                                             $levelColors = [1 => 'secondary', 2 => 'info', 3 => 'primary', 4 => 'warning', 5 => 'danger'];
                                             $lvl = $desig['level'] ?? 1;
                                             ?>
-                                            <span class="badge badge-<?= $levelColors[$lvl] ?? 'secondary' ?>">
+                                            <span class="badge bg-<?= $levelColors[$lvl] ?? 'secondary' ?> <?= ($levelColors[$lvl] ?? '') === 'warning' ? 'text-dark' : '' ?>">
                                                 L<?= $lvl ?> · <?= $levelLabels[$lvl] ?? 'Unknown' ?>
                                             </span>
                                         </td>
@@ -128,9 +128,9 @@
                                         <td data-label="Dashboard"><?= htmlspecialchars($desig['dashboard_view'] ?? '—') ?></td>
                                         <td data-label="Status">
                                             <?php if (($desig['status'] ?? '') === 'active'): ?>
-                                                <span class="badge badge-success">Active</span>
+                                                <span class="badge bg-success">Active</span>
                                             <?php else: ?>
-                                                <span class="badge badge-secondary">Inactive</span>
+                                                <span class="badge bg-secondary">Inactive</span>
                                             <?php endif; ?>
                                         </td>
                                         <td data-label="Actions">

@@ -50,7 +50,7 @@
                             <i class="fas fa-calendar-day fa-3x mb-2 text-warning"></i>
                             <h4><?= (int)($_st['today_calls'] ?? 0) ?></h4>
                             <p class="text-muted">Calls Today</p>
-                            <span class="badge badge-success"><?= (int)($_st['answered'] ?? 0) ?> answered</span>
+                            <span class="badge bg-success"><?= (int)($_st['answered'] ?? 0) ?> answered</span>
                         </div>
                     </div>
                 </div>
@@ -65,15 +65,11 @@
                         </div>
                         <div class="card-body">
                             <div class="input-group mb-3">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
-                                </div>
+                                <span class="input-group-text"><i class="fas fa-phone"></i></span>
                                 <input aria-label="Call phone" type="tel" id="callPhone" class="form-control" placeholder="919277121112" maxlength="15">
-                                <div class="input-group-append">
-                                    <button class="btn btn-teal" onclick="makeCall()" id="callBtn">
-                                        <i class="fas fa-phone-alt"></i> Call Now
-                                    </button>
-                                </div>
+                                <button class="btn btn-teal" onclick="makeCall()" id="callBtn">
+                                    <i class="fas fa-phone-alt"></i> Call Now
+                                </button>
                             </div>
                             <div class="row">
                                 <div class="col-md-6">
@@ -180,7 +176,7 @@
                                     ];
                                     $color = $statusColors[$call['status']] ?? 'secondary';
                                     ?>
-                                    <span class="badge badge-<?= $color ?>"><?= ucfirst($call['status']) ?></span>
+                                    <span class="badge bg-<?= $color ?> <?= $color === 'warning' ? 'text-dark' : '' ?>"><?= ucfirst($call['status']) ?></span>
                                 </td>
                                 <td><?= isset($call['duration']) ? $call['duration'] . 's' : '-' ?></td>
                                 <td>
@@ -209,7 +205,7 @@
                             <?php foreach ($_ch as $ch): ?>
                             <tr>
                                 <td><code><?= htmlspecialchars($ch['Channel'] ?? '') ?></code></td>
-                                <td><span class="badge badge-info"><?= htmlspecialchars($ch['ChannelState'] ?? '') ?></span></td>
+                                <td><span class="badge bg-info"><?= htmlspecialchars($ch['ChannelState'] ?? '') ?></span></td>
                                 <td><?= htmlspecialchars($ch['CallerIDNum'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($ch['Exten'] ?? '') ?></td>
                                 <td>

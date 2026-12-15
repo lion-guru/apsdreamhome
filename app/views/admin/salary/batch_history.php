@@ -44,7 +44,7 @@
                                 <?php foreach ($history as $h): ?>
                                     <tr>
                                         <td><strong><?= $h['payment_month'] ?>/<?= $h['payment_year'] ?></strong></td>
-                                        <td><span class="badge badge-primary"><?= $h['entries'] ?></span></td>
+                                        <td><span class="badge bg-primary"><?= $h['entries'] ?></span></td>
                                         <td>₹<?= number_format($h['total_gross']) ?></td>
                                         <td>₹<?= number_format($h['total_net']) ?></td>
                                         <td>
@@ -52,7 +52,7 @@
                                             $statusColors = ['pending' => 'warning', 'paid' => 'success', 'processed' => 'info', 'failed' => 'danger', 'cancelled' => 'secondary'];
                                             $color = $statusColors[$h['payment_status']] ?? 'secondary';
                                             ?>
-                                            <span class="badge badge-<?= $color ?>"><?= ucfirst($h['payment_status']) ?></span>
+                                            <span class="badge bg-<?= $color ?> <?= $color === 'warning' ? 'text-dark' : '' ?>"><?= ucfirst($h['payment_status']) ?></span>
                                         </td>
                                         <td><?= date('d M Y H:i', strtotime($h['generated_at'])) ?></td>
                                     </tr>
