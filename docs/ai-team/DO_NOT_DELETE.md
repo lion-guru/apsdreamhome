@@ -445,6 +445,28 @@ evidence, never sole proof. Per protocol step 7 it stays in place until
 steps 3–6 are executed as their own change. Do not delete outright; and
 never archive the live `Localization\` class with this entry.
 
+## Registered zero-route controller — `Admin\SalesController`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: `app/Http/Controllers/Admin/SalesController.php` —
+namespace at `:3`, `class SalesController extends AdminController` at
+`SalesController.php:16`, rendering `admin/sales/index` at
+`SalesController.php:61` in its empty-table branch — has 0 routes and 0
+includers: exact `Admin\SalesController@` handler strings,
+`SalesController::class` and `new SalesController` return 0 in every live
+tree, and word-boundary `SalesController` over `app/` returns only its own
+definition at `:16`. Live successors/distinctions: `GET /admin/sales`
+routes to `BookingLifecycleController@index` at `routes/web.php:3557`
+(dashboard twin at `:3558`), and the Khatabook sales pages at
+`routes/web.php:3097` (`KhatabookSalesController`, a different live
+controller) — neither is an includer of this class. Prior checklist
+evidence only: `AUTONOMOUS_LOG.md:91` (EXPLORE-SUPP) lists
+`Admin\SalesController` first among zero-caller additions — cited as
+prior evidence, never sole proof. Per protocol step 7 it stays in place
+until steps 3–6 are executed as their own change; do not delete outright,
+and do not confuse it with `KhatabookSalesController` or
+`BookingLifecycleController`.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
