@@ -48,7 +48,7 @@ class MobileAuthApiController extends BaseController
 
         \App\Middleware\RateLimiter::check('mobile_login', 5, 60);
 
-        $result = $this->apiAuthService->login($email, $password);
+        $result = $this->apiAuthService->login($email, $password, is_string($data['device_info'] ?? null) ? $data['device_info'] : null);
 
         if ($result['success']) {
             $payload = $result['data'] ?? $result;
@@ -171,12 +171,29 @@ class MobileAuthApiController extends BaseController
                 $sponsorId = (int) ($sponsorStmt->fetchColumn() ?: 0) ?: null;
             }
 
+            $pendingApproval = false;
             if (in_array($role, ['associate', 'agent'], true)) {
-                if ($referralParam === '') {
-                    return $this->jsonError('Referral / Sponsor code is required for ' . $role . ' registration', 422);
+                if ($referralParam !== '' && $sponsorId === null) {
+                    // A deliberately-entered but wrong code must never be
+                    // silently re-attached to the company root — reject so
+                    // the typo is fixed at signup, not discovered later.
+                    return $this->jsonError('Invalid referral / sponsor code', 422);
                 }
                 if ($sponsorId === null) {
-                    return $this->jsonError('Invalid referral / sponsor code', 422);
+                    // Sponsor policy (owner directive): MLM signup WITHOUT
+                    // a sponsor = direct/walk-in joiner. Attach to the
+                    // company root sponsor (APS0001) and activate
+                    // immediately; a later mentor change goes through the
+                    // reasoned SponsorChangeService request flow. Only if
+                    // the root account itself is missing do we fall back
+                    // to the old pending/inactive state.
+                    $rootStmt = $pdo->prepare("SELECT id FROM users WHERE referral_code = 'APS0001' OR email = 'company@apsdreamhome.com' ORDER BY id ASC LIMIT 1");
+                    $rootStmt->execute();
+                    $sponsorId = (int) ($rootStmt->fetchColumn() ?: 0) ?: null;
+                    if ($sponsorId === null) {
+                        $pendingApproval = true;
+                        error_log('MobileAuth register: company root sponsor (APS0001) missing; MLM signup parked as pending');
+                    }
                 }
             } elseif ($sponsorId === null) {
                 $rootStmt = $pdo->prepare("SELECT id FROM users WHERE referral_code = 'APS0001' OR email = 'company@apsdreamhome.com' ORDER BY id ASC LIMIT 1");
@@ -185,9 +202,9 @@ class MobileAuthApiController extends BaseController
             }
 
             $hash = Security::hashPassword($password);
-            $cols = "name, email, phone, password, role, status, created_at, updated_at";
-            $vals = "?, ?, ?, ?, ?, 'active', NOW(), NOW()";
-            $uParams = [$name, $email, $phone, $hash, $role];
+            $cols = "name, email, phone, password, role, status, registration_status, approved_at, created_at, updated_at";
+            $vals = "?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()";
+            $uParams = [$name, $email, $phone, $hash, $role, $pendingApproval ? 'inactive' : 'active', $pendingApproval ? 'pending' : 'approved', $pendingApproval ? null : date('Y-m-d H:i:s')];
             $insertExtra = $this->tenantInsertData();
             if (!empty($insertExtra)) { $cols .= ", tenant_id"; $vals .= ", ?"; $uParams[] = $insertExtra['tenant_id']; }
             $stmt = $pdo->prepare("INSERT INTO users ($cols) VALUES ($vals)");
@@ -318,6 +335,17 @@ class MobileAuthApiController extends BaseController
                 (new \App\Services\WalletService())->ensureWallet($userId);
             } catch (\Throwable $e) {
                 error_log('MobileAuth register: wallet ensure failed: ' . $e->getMessage());
+            }
+
+            if ($pendingApproval) {
+                // Defensive fallback only (company root sponsor missing):
+                // inactive pending accounts cannot log in (status gate);
+                // return an explicit pending payload instead of a token.
+                return $this->jsonSuccess([
+                    'pending' => true,
+                    'user_id' => $userId,
+                    'message' => 'Account created! Admin approval pending hai — approve hone par login hoga.',
+                ], 'Registration successful! Admin approval pending hai — approve hone par login hoga.');
             }
 
             $result = $this->apiAuthService->login($email, $password);
@@ -1030,6 +1058,12 @@ class MobileAuthApiController extends BaseController
 
             $role = $user['role'] ?? 'customer';
             $tokens = $this->jwtService->generateToken((int) $user['id'], $role);
+
+            // Stamp last_login_at (mirrors AuthService::updateLastLogin).
+            try {
+                $pdo->prepare("UPDATE users SET last_login_at = NOW() WHERE id = ?" . $tidSql)
+                    ->execute(array_merge([(int)$user['id']], $tidParams));
+            } catch (\Throwable $e) { /* login stamp is best-effort */ }
 
             echo json_encode([
                 'success' => true,

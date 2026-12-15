@@ -587,6 +587,12 @@ $router->get('/api/v2/mobile/associate/bonanza-races', 'Api\MobileFeatureEndpoin
 $router->get('/api/v2/mobile/agent/collections', 'Api\MobileFeatureEndpointsController@getAgentCollections');
 $router->post('/api/v2/mobile/agent/collections/create', 'Api\MobileFeatureEndpointsController@createAgentCollection');
 
+// Sponsor change requests (reasoned, admin-approved; never self-service)
+$router->get('/api/v2/mobile/sponsor-change/current', 'Api\MobileFeatureEndpointsController@getSponsorChangeCurrent');
+$router->post('/api/v2/mobile/sponsor-change/request', 'Api\MobileFeatureEndpointsController@submitSponsorChange');
+$router->get('/api/v2/mobile/sponsor-change/requests', 'Api\MobileFeatureEndpointsController@getMySponsorChangeRequests');
+$router->post('/api/v2/mobile/sponsor-change/requests/{id}/cancel', 'Api\MobileFeatureEndpointsController@cancelSponsorChange');
+
 // Registry Desk & Sub-Registrar Appointments
 $router->get('/api/v2/mobile/registry/desk', 'Api\MobileFeatureEndpointsController@getRegistryDesk');
 $router->post('/api/v2/mobile/registry/book', 'Api\MobileFeatureEndpointsController@bookRegistrySlot');
@@ -1427,6 +1433,8 @@ $router->get('/api/v2/mobile/admin/colony-performance', 'Api\AdminMobileControll
 $router->get('/api/v2/mobile/admin/emi-collection', 'Api\AdminMobileController@emiCollection')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/admin/lead-conversion', 'Api\AdminMobileController@leadConversion')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/daily-sales', 'Api\AdminMobileController@dailySales')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/sponsor-change-requests', 'Api\AdminMobileController@sponsorChangeRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/sponsor-change-requests/{id}/decide', 'Api\AdminMobileController@decideSponsorChange')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

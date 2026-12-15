@@ -726,4 +726,82 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
             return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
         }
     }
+
+    /**
+     * Resolve the calling admin id + verify admin role (defense in depth on
+     * top of ApiAdminRoleMiddleware). Returns 0 when not an admin.
+     */
+    private function sponsorChangeAdminId(): int
+    {
+        $userId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+        if ($userId <= 0) {
+            return 0;
+        }
+        try {
+            $row = $this->db->fetchOne("SELECT role FROM users WHERE id = ? LIMIT 1", [$userId]);
+        } catch (\Throwable $e) {
+            return 0;
+        }
+        $adminRoles = \App\Http\Controllers\BaseController::ADMIN_ROLES;
+        return in_array((string)($row['role'] ?? ''), $adminRoles, true) ? $userId : 0;
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/sponsor-change-requests?status=pending|all|approved|rejected|cancelled
+     * Desk list of sponsor transfer requests (with subtree sizes).
+     */
+    public function sponsorChangeRequests()
+    {
+        $adminId = $this->sponsorChangeAdminId();
+        if ($adminId <= 0) {
+            return $this->jsonResponse(['success' => false, 'error' => 'Admin access required'], 403);
+        }
+        try {
+            $status = (string)($_GET['status'] ?? 'pending');
+            if (!in_array($status, ['pending', 'approved', 'rejected', 'cancelled', 'all'], true)) {
+                $status = 'pending';
+            }
+            $svc = new \App\Services\SponsorChangeService($this->db->getConnection());
+            $result = $svc->adminList($status);
+            if (empty($result['ok'])) {
+                return $this->jsonResponse(['success' => false, 'error' => $result['error'] ?? 'Failed'], (int)($result['code'] ?? 400));
+            }
+            return $this->jsonResponse(['success' => true, 'data' => $result['data']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::sponsorChangeRequests error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/sponsor-change-requests/{id}/decide
+     * Body: {action: "approve"|"reject", note?: string}
+     * Approve executes the subtree transfer atomically (see service).
+     */
+    public function decideSponsorChange($id)
+    {
+        $adminId = $this->sponsorChangeAdminId();
+        if ($adminId <= 0) {
+            return $this->jsonResponse(['success' => false, 'error' => 'Admin access required'], 403);
+        }
+        try {
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $action = (string)($input['action'] ?? '');
+            if (!in_array($action, ['approve', 'reject'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'action must be approve or reject'], 422);
+            }
+            $svc = new \App\Services\SponsorChangeService($this->db->getConnection());
+            $result = $svc->decide($adminId, (int)$id, $action === 'approve', (string)($input['note'] ?? ''));
+            if (empty($result['ok'])) {
+                return $this->jsonResponse(['success' => false, 'error' => $result['error'] ?? 'Failed'], (int)($result['code'] ?? 400));
+            }
+            return $this->jsonResponse(['success' => true, 'message' => $result['message'] ?? 'Done', 'data' => $result['data']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::decideSponsorChange error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
 }

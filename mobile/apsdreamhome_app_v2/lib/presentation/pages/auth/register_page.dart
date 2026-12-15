@@ -85,6 +85,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             },
           );
         }
+      } else if (credential == null && mounted) {
+        AppWidgets.showSuccessSnackBar(
+          context,
+          'Registration successful! Admin approval pending hai — approve hone par login hoga.',
+        );
+        context.go('/login');
       }
     } on Exception catch (e) {
       AppLogger.error('Registration error', e);
@@ -459,17 +465,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ? 'Sponsor / Referral Code *'
                   : 'Referral Code (Optional)',
               hint: _selectedRole == AppConstants.roleAssociate
-                  ? 'Enter sponsor referral code (Required)'
+                  ? 'Apna sponsor code daalein — nahi hai to company sponsor ke under activate hoga'
                   : 'Enter referral code (defaults to APS0001 if empty)',
               icon: Icons.card_giftcard_outlined,
               textCapitalization: TextCapitalization.characters,
-              validator: (v) {
-                if (_selectedRole == AppConstants.roleAssociate &&
-                    (v == null || v.trim().isEmpty)) {
-                  return 'Sponsor referral code is required for Associate registration';
-                }
-                return null;
-              },
+              validator: (v) => null,
             ),
             const SizedBox(height: 10),
             Container(
@@ -492,7 +492,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   Expanded(
                     child: Text(
                       _selectedRole == AppConstants.roleAssociate
-                          ? 'Sponsor referral code is required to register as an Associate (e.g. your upline code or APS0001).'
+                          ? 'Sponsor code MLM ke liye jaruri hai. Agar aapke paas code nahi hai (direct/walk-in), account company sponsor (APS0001) ke under turant activate hoga. Baad me reason ke saath sponsor change request kar sakte hain.'
                           : 'Have a referral code? Enter it to join under an associate (or leave blank to default to APS Dream Home).',
                       style: const TextStyle(
                         fontSize: 11,

@@ -111,8 +111,10 @@ class AuthService {
         role: role,
         parentReferralCode: parentReferralCode,
       );
-      _isLoggedIn = true;
-      AppLogger.info('REGISTRATION SUCCESS: ${user.email}');
+      _isLoggedIn = user != null;
+      if (user != null) {
+        AppLogger.info('REGISTRATION SUCCESS: ${user.email}');
+      }
       return user;
     } catch (e) {
       AppLogger.error('REGISTRATION FAILED: $e');

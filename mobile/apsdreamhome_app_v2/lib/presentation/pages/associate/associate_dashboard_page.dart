@@ -739,6 +739,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'route': '/associate-documents',
         'color': const Color(0xFF0369A1),
       },
+      {
+        'icon': Icons.swap_horiz,
+        'label': 'Change Sponsor',
+        'route': '/change-sponsor',
+        'color': const Color(0xFFB45309),
+      },
     ];
 
     return Padding(

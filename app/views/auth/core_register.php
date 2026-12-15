@@ -334,7 +334,7 @@ $selectedRole = $selectedRole ?? 'customer';
                 </div>
 
 <div class="form-group" id="referralGroup" style="display:block">
-                     <label for="referralCodeInput"><i class="fas fa-gift"></i> Referral Code <span id="referralRequired" class="text-muted">(Optional)</span></label>
+                     <label for="referralCodeInput"><i class="fas fa-gift"></i> Sponsor / Referral Code <span id="referralRequired" class="text-muted">(Optional)</span></label>
                      <div class="input-wrap">
                          <input aria-label="Referral code" type="text" name="referral_code" id="referralCodeInput" value="<?= htmlspecialchars($ref ?? '') ?>" placeholder="Enter sponsor's referral code">
                          <i class="fas fa-gift field-icon"></i>
@@ -415,7 +415,7 @@ document.getElementById('selectedRole').value = role;
                 if (refNote) refNote.textContent = 'Enter referral code for 5% discount on first booking';
             } else if (role === 'associate' || role === 'agent') {
                 if (refRequired) { refRequired.textContent = '*'; refRequired.className = 'text-danger'; }
-                if (refNote) refNote.textContent = 'Referral code is required to join as Associate/Agent';
+                if (refNote) refNote.textContent = 'Sponsor code is required for MLM roles. If you do not have one (direct/walk-in), your account activates under the company sponsor (APS0001) — you can request a sponsor change later with a reason.';
             }
             var agentGroup = document.getElementById('agentTypeGroup');
             if (agentGroup) agentGroup.style.display = (role === 'agent') ? 'block' : 'none';

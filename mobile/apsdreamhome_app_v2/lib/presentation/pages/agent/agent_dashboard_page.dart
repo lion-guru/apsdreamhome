@@ -490,6 +490,12 @@ class AgentDashboardPage extends ConsumerWidget {
         'route': '/associate/complaints',
         'color': const Color(0xFFB45309),
       },
+      {
+        'icon': Icons.swap_horiz,
+        'label': 'Change Sponsor',
+        'route': '/change-sponsor',
+        'color': const Color(0xFFB45309),
+      },
     ];
 
     final fifthActions = [

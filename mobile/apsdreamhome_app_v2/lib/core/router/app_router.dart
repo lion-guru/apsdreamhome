@@ -268,6 +268,7 @@ import '../../presentation/pages/customer/loan_foreclosure_page.dart';
 import '../../presentation/pages/customer/nri_desk_page.dart';
 import '../../presentation/pages/customer/customer_journey_page.dart';
 import '../../presentation/pages/associate/associate_id_card_page.dart';
+import '../../presentation/pages/associate/change_sponsor_page.dart';
 import '../../presentation/pages/associate/associate_posters_page.dart';
 import '../../presentation/pages/associate/associate_tds_page.dart';
 import '../../presentation/pages/associate/associate_bonanza_page.dart';
@@ -1972,6 +1973,10 @@ isDisclaimer ||
       ),
 
       // ─── Associate & Agent Web Parity Desks ───
+      GoRoute(
+        path: '/change-sponsor',
+        builder: (context, state) => const ChangeSponsorPage(),
+      ),
       GoRoute(
         path: '/associate-id-card',
         builder: (context, state) => const AssociateIdCardPage(),

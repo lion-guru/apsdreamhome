@@ -168,8 +168,20 @@ class UserRegistrationService
             }
         }
 
-        // Fall back to company root user (APS0001) for non-MLM roles when no referral was supplied
-        if (!$resolvedSponsorId && !$isMlmRole) {
+        // MLM signup with a deliberately-entered but invalid sponsor code:
+        // reject here (before any fallback) so a typo is fixed at signup
+        // instead of silently attaching the user to the company root.
+        if ($isMlmRole && !empty($referralCode) && !$resolvedSponsorId) {
+            return ['success' => false, 'message' => 'Invalid referral / sponsor code. Please check the code, or leave it blank to join under the company sponsor.'];
+        }
+
+        // Sponsor policy (owner directive): no sponsor supplied (direct /
+        // walk-in joiner) => attach to the company root sponsor (APS0001)
+        // and activate immediately, for MLM and non-MLM roles alike. A
+        // later mentor change goes through SponsorChangeService (reasoned
+        // admin-approved request). If the root account itself is missing,
+        // MLM signups stay pending/inactive below (existing fallback).
+        if (!$resolvedSponsorId) {
             try {
                 $rootUser = $this->db->fetchOne(
                     "SELECT id FROM users WHERE referral_code = 'APS0001' OR email = 'company@apsdreamhome.com' ORDER BY id ASC LIMIT 1"

@@ -143,8 +143,9 @@ class AuthRepository {
     return token;
   }
 
-  /// Register new user
-  Future<UserModel> register({
+  /// Register new user. Null return = pending-approval account created
+  /// (MLM role without a sponsor): no session/token exists yet.
+  Future<UserModel?> register({
     required String name,
     required String email,
     required String phone,
@@ -168,6 +169,11 @@ class AuthRepository {
 
       if (response['success'] != true) {
         throw Exception(response['message'] ?? 'Registration failed');
+      }
+
+      final respData = response['data'];
+      if (respData is Map && respData['pending'] == true) {
+        return null;
       }
 
       // Auto login after registration

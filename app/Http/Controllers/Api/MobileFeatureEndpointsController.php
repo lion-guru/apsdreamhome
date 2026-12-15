@@ -2536,6 +2536,95 @@ class MobileFeatureEndpointsController extends BaseController
             ]
         ]);
     }
+
+    // =========================================================================
+    // 11. SPONSOR CHANGE REQUESTS (reasoned, admin-approved transfers)
+    // =========================================================================
+    // Sponsor is never self-changed: the member submits category + reason,
+    // an admin decides (AdminMobileController / web desk), and only then
+    // does SponsorChangeService move the subtree. See the service docblock
+    // for the anti-poaching safeguards.
+
+    public function getSponsorChangeCurrent(): void
+    {
+        $userId = $this->requireUserId();
+        try {
+            $svc = new \App\Services\SponsorChangeService($this->pdo);
+            $result = $svc->currentSponsor($userId);
+        } catch (\Throwable $e) {
+            error_log('[SponsorChange] current failed: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Could not load sponsor details'], 500);
+            return;
+        }
+        $this->respondSponsorChange($result);
+    }
+
+    public function submitSponsorChange(): void
+    {
+        $userId = $this->requireUserId();
+        $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+        if (!is_array($input)) {
+            $input = $_POST;
+        }
+        try {
+            $svc = new \App\Services\SponsorChangeService($this->pdo);
+            $result = $svc->submit(
+                $userId,
+                (string)($input['sponsor_code'] ?? $input['to_sponsor_code'] ?? ''),
+                (string)($input['category'] ?? ''),
+                (string)($input['reason'] ?? '')
+            );
+        } catch (\Throwable $e) {
+            error_log('[SponsorChange] submit failed: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Request submit nahi hui — please retry'], 500);
+            return;
+        }
+        $this->respondSponsorChange($result, 201);
+    }
+
+    public function getMySponsorChangeRequests(): void
+    {
+        $userId = $this->requireUserId();
+        try {
+            $svc = new \App\Services\SponsorChangeService($this->pdo);
+            $result = $svc->myRequests($userId);
+        } catch (\Throwable $e) {
+            error_log('[SponsorChange] my-requests failed: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Could not load your requests'], 500);
+            return;
+        }
+        $this->respondSponsorChange($result);
+    }
+
+    public function cancelSponsorChange($id): void
+    {
+        $userId = $this->requireUserId();
+        try {
+            $svc = new \App\Services\SponsorChangeService($this->pdo);
+            $result = $svc->cancel($userId, (int)$id);
+        } catch (\Throwable $e) {
+            error_log('[SponsorChange] cancel failed: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Cancel nahi hua — please retry'], 500);
+            return;
+        }
+        $this->respondSponsorChange($result);
+    }
+
+    private function respondSponsorChange(array $result, int $successStatus = 200): void
+    {
+        if (!empty($result['ok'])) {
+            $this->jsonResponse([
+                'success' => true,
+                'message' => $result['message'] ?? 'Success',
+                'data'    => $result['data'] ?? null,
+            ], $successStatus);
+            return;
+        }
+        $this->jsonResponse([
+            'success' => false,
+            'error'   => $result['error'] ?? 'Request failed',
+        ], (int)($result['code'] ?? 400));
+    }
 }
 
 
