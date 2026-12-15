@@ -68,7 +68,7 @@ class TownshipRwhController extends AdminController
 
         if (!$log) {
             $_SESSION['error'] = 'RWH log not found';
-            header('Location: /admin/township-rwh');
+            header('Location: ' . BASE_URL . '/admin/township-rwh');
             exit;
         }
 

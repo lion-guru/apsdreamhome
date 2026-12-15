@@ -68,7 +68,7 @@ class TownshipFireSafetyController extends AdminController
 
         if (!$log) {
             $_SESSION['error'] = 'Fire safety inspection record not found';
-            header('Location: /admin/township-fire-safety');
+            header('Location: ' . BASE_URL . '/admin/township-fire-safety');
             exit;
         }
 

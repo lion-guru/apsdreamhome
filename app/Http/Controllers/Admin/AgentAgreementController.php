@@ -86,7 +86,7 @@ class AgentAgreementController extends AdminController {
         );
 
         $_SESSION['flash_success'] = 'Agreement created successfully';
-        header('Location: /admin/agent-agreements');
+        header('Location: ' . BASE_URL . '/admin/agent-agreements');
         exit;
     }
 
@@ -108,7 +108,7 @@ class AgentAgreementController extends AdminController {
         )->fetch();
 
         if (!$agreement) {
-            header('Location: /admin/agent-agreements');
+            header('Location: ' . BASE_URL . '/admin/agent-agreements');
             exit;
         }
 
@@ -126,7 +126,7 @@ class AgentAgreementController extends AdminController {
         );
 
         $_SESSION['flash_success'] = 'Agreement sent for signature';
-        header('Location: /admin/agent-agreements');
+        header('Location: ' . BASE_URL . '/admin/agent-agreements');
         exit;
     }
 
@@ -142,7 +142,7 @@ class AgentAgreementController extends AdminController {
         );
 
         $_SESSION['flash_success'] = 'Agreement signed successfully';
-        header('Location: /admin/agent-agreements/detail/' . $id);
+        header('Location: ' . BASE_URL . '/admin/agent-agreements/detail/' . $id);
         exit;
     }
 
@@ -157,7 +157,7 @@ class AgentAgreementController extends AdminController {
         );
 
         $_SESSION['flash_success'] = 'Agreement cancelled';
-        header('Location: /admin/agent-agreements');
+        header('Location: ' . BASE_URL . '/admin/agent-agreements');
         exit;
     }
 

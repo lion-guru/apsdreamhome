@@ -297,8 +297,8 @@ class EmailNotification {
 
                     <div class='highlight' style='text-align: center;'>
                         <h3>&#x1F680; Quick Actions</h3>
-                        <p><a href='" . BASE_URL . "admin/inquiries/view?id={$inquiry['id']}' class='button'>View in Admin Panel</a></p>
-                        <p><a href='" . BASE_URL . "properties/{$inquiry['property_id']}' class='button' style='background: #28a745;'>View Property</a></p>
+                        <p><a href='" . BASE_URL . "/admin/inquiries/view?id={$inquiry['id']}' class='button'>View in Admin Panel</a></p>
+                        <p><a href='" . BASE_URL . "/properties/{$inquiry['property_id']}' class='button' style='background: #28a745;'>View Property</a></p>
                     </div>
                 </div>
 
@@ -371,8 +371,8 @@ class EmailNotification {
 
                     <div class='highlight' style='text-align: center;'>
                         <h3>&#x1F517; Quick Links</h3>
-                        <p><a href='" . BASE_URL . "properties/{$inquiry['property_id']}' class='button'>View Property Again</a></p>
-                        <p><a href='" . BASE_URL . "contact' class='button' style='background: #6c757d;'>Contact Us Directly</a></p>
+                        <p><a href='" . BASE_URL . "/properties/{$inquiry['property_id']}' class='button'>View Property Again</a></p>
+                        <p><a href='" . BASE_URL . "/contact' class='button' style='background: #6c757d;'>Contact Us Directly</a></p>
                     </div>
                 </div>
 
@@ -441,7 +441,7 @@ class EmailNotification {
                         <h3>&#x1F4F1; Contact Information</h3>
                         <p><strong>Email:</strong> {$this->settings['contact_email']}</p>
                         <p><strong>Phone:</strong> " . env('CONTACT_PHONE', '+91-9876543210') . "</p>
-                        <p><a href='" . BASE_URL . "contact' class='button'>Contact Us Online</a></p>
+                        <p><a href='" . BASE_URL . "/contact' class='button'>Contact Us Online</a></p>
                     </div>
                 </div>
 
@@ -514,8 +514,8 @@ class EmailNotification {
                     <div class='highlight' style='text-align: center;'>
                         <h3>&#x1F3C1; Get Started</h3>
                         <p>Start exploring our properties and find your dream home today!</p>
-                        <p><a href='" . BASE_URL . "properties' class='button'>Browse Properties</a></p>
-                        <p><a href='" . BASE_URL . "contact' class='button' style='background: #6c757d;'>Contact Support</a></p>
+                        <p><a href='" . BASE_URL . "/properties' class='button'>Browse Properties</a></p>
+                        <p><a href='" . BASE_URL . "/contact' class='button' style='background: #6c757d;'>Contact Support</a></p>
                     </div>
                 </div>
 
@@ -580,8 +580,8 @@ class EmailNotification {
 
                 <div class='highlight' style='text-align: center;'>
                     <h3>&#x1F680; Quick Actions</h3>
-                    <p><a href='" . BASE_URL . "admin/users' class='button'>View All Users</a></p>
-                    <p><a href='" . BASE_URL . "admin/users/edit?id=" . ($user_data['id'] ?? '') . "' class='button' style='background: #6c757d;'>Edit User</a></p>
+                    <p><a href='" . BASE_URL . "/admin/users' class='button'>View All Users</a></p>
+                    <p><a href='" . BASE_URL . "/admin/users/edit?id=" . ($user_data['id'] ?? '') . "' class='button' style='background: #6c757d;'>Edit User</a></p>
                 </div>
 
                 <div class='footer'>

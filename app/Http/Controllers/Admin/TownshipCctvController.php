@@ -54,7 +54,7 @@ class TownshipCctvController extends AdminController
             $_SESSION['success'] = "CCTV audit saved! (Uptime: {$result['uptime_percentage']}%, Offline: {$result['offline_count']} cameras)";
         }
 
-        header('Location: /admin/township-cctv');
+        header('Location: ' . BASE_URL . '/admin/township-cctv');
         exit;
     }
 
@@ -66,7 +66,7 @@ class TownshipCctvController extends AdminController
 
         if (!$log) {
             $_SESSION['error'] = 'CCTV log record not found';
-            header('Location: /admin/township-cctv');
+            header('Location: ' . BASE_URL . '/admin/township-cctv');
             exit;
         }
 

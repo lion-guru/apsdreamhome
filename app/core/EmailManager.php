@@ -139,7 +139,7 @@ class EmailManager
     {
         return $this->sendEmail($user_email, 'welcome', [
             'user_name' => $user_name,
-            'login_url' => BASE_URL . 'login'
+            'login_url' => BASE_URL . '/login'
         ]);
     }
 
@@ -188,7 +188,7 @@ class EmailManager
     {
         return $this->sendEmail($user_email, 'password_reset', [
             'user_name' => $user_name,
-            'reset_url' => BASE_URL . 'reset-password/' . $reset_token
+            'reset_url' => BASE_URL . '/reset-password/' . $reset_token
         ]);
     }
 

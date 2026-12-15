@@ -804,11 +804,11 @@ public function becomeAssociate()
             $stmt = $this->db->prepare("SELECT * FROM blog_posts WHERE id = ? AND status = 'published' LIMIT 1");
             $stmt->execute([$id]);
             $post = $stmt->fetch(\PDO::FETCH_ASSOC);
-            if (!$post) { header('Location: /apsdreamhome/news'); exit; }
+            if (!$post) { header('Location: ' . BASE_URL . '/news'); exit; }
             $this->render('pages/news_detail', ['post' => $post]);
         } catch (\Throwable $e) {
             error_log('PageController newsView: ' . $e->getMessage());
-            header('Location: /apsdreamhome/news'); exit;
+            header('Location: ' . BASE_URL . '/news'); exit;
         }
     }
 
@@ -881,7 +881,7 @@ private function getPlans()
         if (file_exists($viewPath)) {
             include $viewPath;
         } else {
-            header('Location: /apsdreamhome/pricing'); exit;
+            header('Location: ' . BASE_URL . '/pricing'); exit;
         }
     }
 

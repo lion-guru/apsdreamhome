@@ -25,7 +25,7 @@ class AIWebController extends BaseController
         $this->data['page_title'] = 'AI Property Assistant - ' . APP_NAME;
         $this->data['breadcrumbs'] = [
             ['title' => 'Home', 'url' => BASE_URL],
-            ['title' => 'AI Assistant', 'url' => BASE_URL . 'ai/chatbot']
+            ['title' => 'AI Assistant', 'url' => BASE_URL . '/ai/chatbot']
         ];
 
         $this->render('pages/ai/chatbot');
@@ -40,7 +40,7 @@ class AIWebController extends BaseController
         $this->data['breadcrumbs'] = [
             ['title' => 'Home', 'url' => BASE_URL],
             ['title' => 'AI Tools', 'url' => '#'],
-            ['title' => 'Description Generator', 'url' => BASE_URL . 'ai/description-generator']
+            ['title' => 'Description Generator', 'url' => BASE_URL . '/ai/description-generator']
         ];
 
         // Get property types for the dropdown
@@ -58,7 +58,7 @@ class AIWebController extends BaseController
         $this->data['breadcrumbs'] = [
             ['title' => 'Home', 'url' => BASE_URL],
             ['title' => 'AI Tools', 'url' => '#'],
-            ['title' => 'Property Suggestions', 'url' => BASE_URL . 'ai/suggestions']
+            ['title' => 'Property Suggestions', 'url' => BASE_URL . '/ai/suggestions']
         ];
 
         // Get property types for the dropdown

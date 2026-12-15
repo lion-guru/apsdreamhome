@@ -68,7 +68,7 @@ class TownshipLightingController extends AdminController
 
         if (!$log) {
             $_SESSION['error'] = 'Lighting log not found';
-            header('Location: /admin/township-lighting');
+            header('Location: ' . BASE_URL . '/admin/township-lighting');
             exit;
         }
 

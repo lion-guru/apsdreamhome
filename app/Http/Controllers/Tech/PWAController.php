@@ -41,49 +41,49 @@ class PWAController extends BaseController
             'categories' => ['business', 'productivity', 'utilities'],
             'icons' => [
                 [
-                    'src' => BASE_URL . 'assets/images/icons/icon-72x72.png',
+                    'src' => BASE_URL . '/assets/images/icons/icon-72x72.png',
                     'sizes' => '72x72',
                     'type' => 'image/png',
                     'purpose' => 'any maskable'
                 ],
                 [
-                    'src' => BASE_URL . 'assets/images/icons/icon-96x96.png',
+                    'src' => BASE_URL . '/assets/images/icons/icon-96x96.png',
                     'sizes' => '96x96',
                     'type' => 'image/png',
                     'purpose' => 'any maskable'
                 ],
                 [
-                    'src' => BASE_URL . 'assets/images/icons/icon-128x128.png',
+                    'src' => BASE_URL . '/assets/images/icons/icon-128x128.png',
                     'sizes' => '128x128',
                     'type' => 'image/png',
                     'purpose' => 'any maskable'
                 ],
                 [
-                    'src' => BASE_URL . 'assets/images/icons/icon-144x144.png',
+                    'src' => BASE_URL . '/assets/images/icons/icon-144x144.png',
                     'sizes' => '144x144',
                     'type' => 'image/png',
                     'purpose' => 'any maskable'
                 ],
                 [
-                    'src' => BASE_URL . 'assets/images/icons/icon-152x152.png',
+                    'src' => BASE_URL . '/assets/images/icons/icon-152x152.png',
                     'sizes' => '152x152',
                     'type' => 'image/png',
                     'purpose' => 'any maskable'
                 ],
                 [
-                    'src' => BASE_URL . 'assets/images/icons/icon-192x192.png',
+                    'src' => BASE_URL . '/assets/images/icons/icon-192x192.png',
                     'sizes' => '192x192',
                     'type' => 'image/png',
                     'purpose' => 'any maskable'
                 ],
                 [
-                    'src' => BASE_URL . 'assets/images/icons/icon-384x384.png',
+                    'src' => BASE_URL . '/assets/images/icons/icon-384x384.png',
                     'sizes' => '384x384',
                     'type' => 'image/png',
                     'purpose' => 'any maskable'
                 ],
                 [
-                    'src' => BASE_URL . 'assets/images/icons/icon-512x512.png',
+                    'src' => BASE_URL . '/assets/images/icons/icon-512x512.png',
                     'sizes' => '512x512',
                     'type' => 'image/png',
                     'purpose' => 'any maskable'
@@ -91,13 +91,13 @@ class PWAController extends BaseController
             ],
             'screenshots' => [
                 [
-                    'src' => BASE_URL . 'assets/images/screenshots/mobile-1.png',
+                    'src' => BASE_URL . '/assets/images/screenshots/mobile-1.png',
                     'sizes' => '390x844',
                     'type' => 'image/png',
                     'form_factor' => 'narrow'
                 ],
                 [
-                    'src' => BASE_URL . 'assets/images/screenshots/desktop-1.png',
+                    'src' => BASE_URL . '/assets/images/screenshots/desktop-1.png',
                     'sizes' => '1280x720',
                     'type' => 'image/png',
                     'form_factor' => 'wide'
@@ -108,9 +108,9 @@ class PWAController extends BaseController
                     'name' => 'Browse Properties',
                     'short_name' => 'Properties',
                     'description' => 'Browse available properties',
-                    'url' => BASE_URL . 'properties',
+                    'url' => BASE_URL . '/properties',
                     'icons' => [
-                        'src' => BASE_URL . 'assets/images/icons/shortcut-properties.png',
+                        'src' => BASE_URL . '/assets/images/icons/shortcut-properties.png',
                         'sizes' => '96x96'
                     ]
                 ],
@@ -118,9 +118,9 @@ class PWAController extends BaseController
                     'name' => 'My MLM Network',
                     'short_name' => 'MLM',
                     'description' => 'Manage MLM network',
-                    'url' => BASE_URL . 'associate/mlm',
+                    'url' => BASE_URL . '/associate/mlm',
                     'icons' => [
-                        'src' => BASE_URL . 'assets/images/icons/shortcut-mlm.png',
+                        'src' => BASE_URL . '/assets/images/icons/shortcut-mlm.png',
                         'sizes' => '96x96'
                     ]
                 ],
@@ -128,9 +128,9 @@ class PWAController extends BaseController
                     'name' => 'AI Assistant',
                     'short_name' => 'AI Chat',
                     'description' => 'Chat with AI assistant',
-                    'url' => BASE_URL . 'chatbot',
+                    'url' => BASE_URL . '/chatbot',
                     'icons' => [
-                        'src' => BASE_URL . 'assets/images/icons/shortcut-chat.png',
+                        'src' => BASE_URL . '/assets/images/icons/shortcut-chat.png',
                         'sizes' => '96x96'
                     ]
                 ]

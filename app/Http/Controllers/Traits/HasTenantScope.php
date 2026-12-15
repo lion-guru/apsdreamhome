@@ -60,7 +60,7 @@ trait HasTenantScope
                         exit;
                     }
                     $_SESSION['error'] = $result['reason'];
-                    header('Location: /admin/dashboard');
+                    header('Location: ' . BASE_URL . '/admin/dashboard');
                     exit;
                 }
             }

@@ -77,7 +77,7 @@ class BillingController extends AdminController
         $tenant = $this->tenants->getById($tenantId);
         if (!$tenant) {
             $_SESSION['flash_error'] = 'Tenant not found.';
-            header('Location: /admin/billing');
+            header('Location: ' . BASE_URL . '/admin/billing');
             exit;
         }
 
@@ -104,7 +104,7 @@ class BillingController extends AdminController
 
         if (!$planId) {
             $_SESSION['flash_error'] = 'Please select a plan.';
-            header("Location: /admin/billing/subscribe/{$tenantId}");
+            header("Location: " . BASE_URL . "/admin/billing/subscribe/{$tenantId}");
             exit;
         }
 
@@ -116,7 +116,7 @@ class BillingController extends AdminController
             $_SESSION['flash_error'] = 'Subscription failed. Please check the application logs.';
         }
 
-        header("Location: /admin/billing/subscribe/{$tenantId}");
+        header("Location: " . BASE_URL . "/admin/billing/subscribe/{$tenantId}");
         exit;
     }
 
@@ -135,7 +135,7 @@ class BillingController extends AdminController
             $_SESSION['flash_error'] = 'Cancel failed. Please check the application logs.';
         }
 
-        header("Location: /admin/billing/subscribe/{$tenantId}");
+        header("Location: " . BASE_URL . "/admin/billing/subscribe/{$tenantId}");
         exit;
     }
 
@@ -152,7 +152,7 @@ class BillingController extends AdminController
 
         if (!$planId) {
             $_SESSION['flash_error'] = 'Please select a plan.';
-            header("Location: /admin/billing/subscribe/{$tenantId}");
+            header("Location: " . BASE_URL . "/admin/billing/subscribe/{$tenantId}");
             exit;
         }
 
@@ -164,7 +164,7 @@ class BillingController extends AdminController
             $_SESSION['flash_error'] = 'Plan change failed. Please check the application logs.';
         }
 
-        header("Location: /admin/billing/subscribe/{$tenantId}");
+        header("Location: " . BASE_URL . "/admin/billing/subscribe/{$tenantId}");
         exit;
     }
 
@@ -178,7 +178,7 @@ class BillingController extends AdminController
         $tenant = $this->tenants->getById($tenantId);
         if (!$tenant) {
             $_SESSION['flash_error'] = 'Tenant not found.';
-            header('Location: /admin/billing');
+            header('Location: ' . BASE_URL . '/admin/billing');
             exit;
         }
 

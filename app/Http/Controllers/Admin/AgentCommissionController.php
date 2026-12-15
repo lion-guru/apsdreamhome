@@ -78,7 +78,7 @@ class AgentCommissionController extends AdminController {
 
         $agent = $this->db->query("SELECT * FROM users WHERE id=? AND tenant_id=?", [$id, $tid])->fetch();
         if (!$agent) {
-            header('Location: /admin/agent-commission');
+            header('Location: ' . BASE_URL . '/admin/agent-commission');
             exit;
         }
 
@@ -118,7 +118,7 @@ class AgentCommissionController extends AdminController {
             $_SESSION['flash_error'] = 'Please select both an agent and a property.';
         }
 
-        header('Location: /admin/agent-commission');
+        header('Location: ' . BASE_URL . '/admin/agent-commission');
         exit;
     }
 }

@@ -208,7 +208,7 @@ class LanguageController extends AdminController
     public function adminTranslations()
     {
         if (!$this->isAdmin()) {
-            $this->redirect(BASE_URL . 'login');
+            $this->redirect(BASE_URL . '/login');
             return;
         }
 

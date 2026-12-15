@@ -123,7 +123,7 @@ class AgenticAIController extends AdminController
     {
         $this->requireAdmin();
         if (!isset($this->agents[$agentType])) {
-            header('Location: /admin/agentic-ai');
+            header('Location: ' . BASE_URL . '/admin/agentic-ai');
             exit;
         }
 
@@ -191,7 +191,7 @@ class AgenticAIController extends AdminController
             } catch (\Throwable $e) {
                 $_SESSION['error'] = 'Error: ' . $e->getMessage();
             }
-            header('Location: /admin/agentic-ai/auto-reply');
+            header('Location: ' . BASE_URL . '/admin/agentic-ai/auto-reply');
             exit;
         }
 

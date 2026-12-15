@@ -62,10 +62,10 @@ class LeadRoutingController extends AdminController
         $result = $this->routing->createRule($_POST);
 
         if ($result['success']) {
-            header('Location: /admin/crm/routing?success=1');
+            header('Location: ' . BASE_URL . '/admin/crm/routing?success=1');
             exit;
         }
-        header('Location: /admin/crm/routing/create?error=' . urlencode($result['error']));
+        header('Location: ' . BASE_URL . '/admin/crm/routing/create?error=' . urlencode($result['error']));
         exit;
     }
 
@@ -77,7 +77,7 @@ class LeadRoutingController extends AdminController
         $this->requireAdmin();
         $rule = $this->routing->getRuleById($id);
         if (!$rule) {
-            header('Location: /admin/crm/routing');
+            header('Location: ' . BASE_URL . '/admin/crm/routing');
             exit;
         }
 
@@ -103,10 +103,10 @@ class LeadRoutingController extends AdminController
         $result = $this->routing->updateRule($id, $_POST);
 
         if ($result['success']) {
-            header('Location: /admin/crm/routing?updated=1');
+            header('Location: ' . BASE_URL . '/admin/crm/routing?updated=1');
             exit;
         }
-        header('Location: /admin/crm/routing/{$id}/edit?error=' . urlencode($result['error']));
+        header('Location: ' . BASE_URL . '/admin/crm/routing/{$id}/edit?error=' . urlencode($result['error']));
         exit;
     }
 
@@ -117,7 +117,7 @@ class LeadRoutingController extends AdminController
     {
         $this->requireAdmin();
         $this->routing->deleteRule($id);
-        header('Location: /admin/crm/routing?deleted=1');
+        header('Location: ' . BASE_URL . '/admin/crm/routing?deleted=1');
         exit;
     }
 
@@ -131,7 +131,7 @@ class LeadRoutingController extends AdminController
         if ($rule) {
             $this->routing->updateRule($id, ['is_active' => $rule['is_active'] ? 0 : 1]);
         }
-        header('Location: /admin/crm/routing');
+        header('Location: ' . BASE_URL . '/admin/crm/routing');
         exit;
     }
 }

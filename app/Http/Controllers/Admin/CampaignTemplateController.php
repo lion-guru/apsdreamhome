@@ -92,13 +92,13 @@ class CampaignTemplateController extends AdminController {
 
         if ($name === '' || $body === '') {
             $_SESSION['flash_error'] = 'Name and Body are required.';
-            header('Location: /admin/campaign-templates/create');
+            header('Location: ' . BASE_URL . '/admin/campaign-templates/create');
             exit;
         }
 
         if (!in_array($type, ['email', 'sms', 'whatsapp', 'push'])) {
             $_SESSION['flash_error'] = 'Invalid template type.';
-            header('Location: /admin/campaign-templates/create');
+            header('Location: ' . BASE_URL . '/admin/campaign-templates/create');
             exit;
         }
 
@@ -113,12 +113,12 @@ class CampaignTemplateController extends AdminController {
             $stmt->execute([$name, $type, $subject ?: null, $body, $isActive, $userId ?: null, $tid]);
 
             $_SESSION['flash_success'] = 'Template created successfully.';
-            header('Location: /admin/campaign-templates');
+            header('Location: ' . BASE_URL . '/admin/campaign-templates');
             exit;
         } catch (\Throwable $e) {
             error_log('CampaignTemplateController::store error: ' . $e->getMessage());
             $_SESSION['flash_error'] = 'Failed to create template: ' . $e->getMessage();
-            header('Location: /admin/campaign-templates/create');
+            header('Location: ' . BASE_URL . '/admin/campaign-templates/create');
             exit;
         }
     }
@@ -141,7 +141,7 @@ class CampaignTemplateController extends AdminController {
 
             if (!$template) {
                 $_SESSION['flash_error'] = 'Template not found.';
-                header('Location: /admin/campaign-templates');
+                header('Location: ' . BASE_URL . '/admin/campaign-templates');
                 exit;
             }
 
@@ -149,7 +149,7 @@ class CampaignTemplateController extends AdminController {
         } catch (\Throwable $e) {
             error_log('CampaignTemplateController::edit error: ' . $e->getMessage());
             $_SESSION['flash_error'] = 'Failed to load template.';
-            header('Location: /admin/campaign-templates');
+            header('Location: ' . BASE_URL . '/admin/campaign-templates');
             exit;
         }
     }
@@ -167,13 +167,13 @@ class CampaignTemplateController extends AdminController {
 
         if ($name === '' || $body === '') {
             $_SESSION['flash_error'] = 'Name and Body are required.';
-            header('Location: /admin/campaign-templates/edit/' . $id);
+            header('Location: ' . BASE_URL . '/admin/campaign-templates/edit/' . $id);
             exit;
         }
 
         if (!in_array($type, ['email', 'sms', 'whatsapp', 'push'])) {
             $_SESSION['flash_error'] = 'Invalid template type.';
-            header('Location: /admin/campaign-templates/edit/' . $id);
+            header('Location: ' . BASE_URL . '/admin/campaign-templates/edit/' . $id);
             exit;
         }
 
@@ -192,12 +192,12 @@ class CampaignTemplateController extends AdminController {
             $stmt->execute($params);
 
             $_SESSION['flash_success'] = 'Template updated successfully.';
-            header('Location: /admin/campaign-templates');
+            header('Location: ' . BASE_URL . '/admin/campaign-templates');
             exit;
         } catch (\Throwable $e) {
             error_log('CampaignTemplateController::update error: ' . $e->getMessage());
             $_SESSION['flash_error'] = 'Failed to update template: ' . $e->getMessage();
-            header('Location: /admin/campaign-templates/edit/' . $id);
+            header('Location: ' . BASE_URL . '/admin/campaign-templates/edit/' . $id);
             exit;
         }
     }
@@ -218,12 +218,12 @@ class CampaignTemplateController extends AdminController {
             $stmt->execute($params);
 
             $_SESSION['flash_success'] = 'Template deleted.';
-            header('Location: /admin/campaign-templates');
+            header('Location: ' . BASE_URL . '/admin/campaign-templates');
             exit;
         } catch (\Throwable $e) {
             error_log('CampaignTemplateController::destroy error: ' . $e->getMessage());
             $_SESSION['flash_error'] = 'Failed to delete template.';
-            header('Location: /admin/campaign-templates');
+            header('Location: ' . BASE_URL . '/admin/campaign-templates');
             exit;
         }
     }

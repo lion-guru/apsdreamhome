@@ -56,7 +56,7 @@ class TownshipSecurityController extends AdminController
             $_SESSION['success'] = 'Security guard shift recorded successfully!';
         }
 
-        header('Location: /admin/township-security');
+        header('Location: ' . BASE_URL . '/admin/township-security');
         exit;
     }
 
@@ -73,7 +73,7 @@ class TownshipSecurityController extends AdminController
             $_SESSION['success'] = "Incident logged successfully! Token: {$result['incident_token']}";
         }
 
-        header('Location: /admin/township-security');
+        header('Location: ' . BASE_URL . '/admin/township-security');
         exit;
     }
 
@@ -93,7 +93,7 @@ class TownshipSecurityController extends AdminController
             $_SESSION['error'] = 'Resolution notes are required';
         }
 
-        header('Location: /admin/township-security');
+        header('Location: ' . BASE_URL . '/admin/township-security');
         exit;
     }
 }

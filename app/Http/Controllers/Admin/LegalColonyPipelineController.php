@@ -253,7 +253,7 @@ class LegalColonyPipelineController extends AdminController
 
         if ($result['success']) {
             $_SESSION['flash_success'] = "Land acquisition started. Colony ID: {$result['colony_id']}";
-            header("Location: /admin/legal-colony-pipeline/detail/{$result['colony_id']}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/detail/{$result['colony_id']}");
         } else {
             $_SESSION['flash_error'] = $result['error'] ?? 'Failed to start acquisition';
             header('Location: ' . BASE_URL . '/admin/legal-colony-pipeline/start-acquisition');
@@ -327,10 +327,10 @@ class LegalColonyPipelineController extends AdminController
 
         if ($result['success']) {
             $_SESSION['flash_success'] = "Master plan created. Layout ID: {$result['layout_id']}";
-            header("Location: /admin/legal-colony-pipeline/detail/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/detail/{$colonyId}");
         } else {
             $_SESSION['flash_error'] = $result['error'] ?? 'Failed to create master plan';
-            header("Location: /admin/legal-colony-pipeline/master-plan/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/master-plan/{$colonyId}");
         }
         exit;
     }
@@ -376,13 +376,13 @@ class LegalColonyPipelineController extends AdminController
 
         if ($result['success']) {
             $_SESSION['flash_success'] = "Plots generated legally. Count: {$result['count']}";
-            header("Location: /admin/legal-colony-pipeline/detail/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/detail/{$colonyId}");
         } else {
             $_SESSION['flash_error'] = $result['error'] ?? 'Failed to generate plots';
             if (!empty($result['compliance'])) {
                 $_SESSION['flash_compliance'] = $result['compliance'];
             }
-            header("Location: /admin/legal-colony-pipeline/plot-cutting/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/plot-cutting/{$colonyId}");
         }
         exit;
     }
@@ -425,10 +425,10 @@ class LegalColonyPipelineController extends AdminController
 
         if ($result['success']) {
             $_SESSION['flash_success'] = "RERA registered: {$result['rera_number']}";
-            header("Location: /admin/legal-colony-pipeline/detail/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/detail/{$colonyId}");
         } else {
             $_SESSION['flash_error'] = $result['error'] ?? 'Failed to register RERA';
-            header("Location: /admin/legal-colony-pipeline/rera/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/rera/{$colonyId}");
         }
         exit;
     }
@@ -480,10 +480,10 @@ class LegalColonyPipelineController extends AdminController
 
         if ($result['success']) {
             $_SESSION['flash_success'] = "Development cost recorded. Total with GST: ₹" . number_format($result['total_with_gst']);
-            header("Location: /admin/legal-colony-pipeline/development/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/development/{$colonyId}");
         } else {
             $_SESSION['flash_error'] = $result['error'] ?? 'Failed to record cost';
-            header("Location: /admin/legal-colony-pipeline/development/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/development/{$colonyId}");
         }
         exit;
     }
@@ -523,10 +523,10 @@ class LegalColonyPipelineController extends AdminController
 
         if ($result['success']) {
             $_SESSION['flash_success'] = "Pricing applied. Base: ₹{$result['base_price']}/sqft";
-            header("Location: /admin/legal-colony-pipeline/detail/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/detail/{$colonyId}");
         } else {
             $_SESSION['flash_error'] = $result['error'] ?? 'Failed to apply pricing';
-            header("Location: /admin/legal-colony-pipeline/pricing/{$colonyId}");
+            header("Location: " . BASE_URL . "/admin/legal-colony-pipeline/pricing/{$colonyId}");
         }
         exit;
     }

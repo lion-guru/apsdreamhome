@@ -62,9 +62,9 @@ class MediaLibraryController extends AdminController
         }
 
         if ($result['success']) {
-            header('Location: /admin/media-library?success=uploaded');
+            header('Location: ' . BASE_URL . '/admin/media-library?success=uploaded');
         } else {
-            header('Location: /admin/media-library?error=' . urlencode($result['message']));
+            header('Location: ' . BASE_URL . '/admin/media-library?error=' . urlencode($result['message']));
         }
         exit;
     }
@@ -73,13 +73,13 @@ class MediaLibraryController extends AdminController
     {
         $id = (int)($id ?? $_GET['id'] ?? 0);
         if ($id <= 0) {
-            header('Location: /admin/media-library');
+            header('Location: ' . BASE_URL . '/admin/media-library');
             exit;
         }
 
         $result = $this->mediaService->getMediaFile($id);
         if (!$result['success']) {
-            header('Location: /admin/media-library?error=not_found');
+            header('Location: ' . BASE_URL . '/admin/media-library?error=not_found');
             exit;
         }
 
@@ -109,7 +109,7 @@ class MediaLibraryController extends AdminController
             return;
         }
 
-        header('Location: /admin/media-library/details/' . $id . ($result['success'] ? '?success=updated' : '?error=' . urlencode($result['message'])));
+        header('Location: ' . BASE_URL . '/admin/media-library/details/' . $id . ($result['success'] ? '?success=updated' : '?error=' . urlencode($result['message'])));
         exit;
     }
 
@@ -128,7 +128,7 @@ class MediaLibraryController extends AdminController
             return;
         }
 
-        header('Location: /admin/media-library' . ($result['success'] ? '?success=deleted' : '?error=' . urlencode($result['message'])));
+        header('Location: ' . BASE_URL . '/admin/media-library' . ($result['success'] ? '?success=deleted' : '?error=' . urlencode($result['message'])));
         exit;
     }
 
@@ -209,13 +209,13 @@ class MediaLibraryController extends AdminController
     {
         $id = (int)($id ?? $_GET['id'] ?? 0);
         if ($id <= 0) {
-            header('Location: /admin/media-library');
+            header('Location: ' . BASE_URL . '/admin/media-library');
             exit;
         }
 
         $result = $this->mediaService->getMediaFile($id);
         if (!$result['success']) {
-            header('Location: /admin/media-library?error=not_found');
+            header('Location: ' . BASE_URL . '/admin/media-library?error=not_found');
             exit;
         }
 
@@ -223,7 +223,7 @@ class MediaLibraryController extends AdminController
         $filepath = $this->mediaService->getFilePath($file['filename']);
 
         if (!file_exists($filepath)) {
-            header('Location: /admin/media-library?error=file_missing');
+            header('Location: ' . BASE_URL . '/admin/media-library?error=file_missing');
             exit;
         }
 
@@ -238,13 +238,13 @@ class MediaLibraryController extends AdminController
     {
         $id = (int)($id ?? $_GET['id'] ?? 0);
         if ($id <= 0) {
-            header('Location: /admin/media-library');
+            header('Location: ' . BASE_URL . '/admin/media-library');
             exit;
         }
 
         $result = $this->mediaService->getMediaFile($id);
         if (!$result['success']) {
-            header('Location: /admin/media-library?error=not_found');
+            header('Location: ' . BASE_URL . '/admin/media-library?error=not_found');
             exit;
         }
 
@@ -252,7 +252,7 @@ class MediaLibraryController extends AdminController
         $filepath = $this->mediaService->getFilePath($file['filename']);
 
         if (!file_exists($filepath)) {
-            header('Location: /admin/media-library?error=file_missing');
+            header('Location: ' . BASE_URL . '/admin/media-library?error=file_missing');
             exit;
         }
 

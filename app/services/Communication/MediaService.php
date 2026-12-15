@@ -361,7 +361,7 @@ class MediaService
             if ($filename) {
                 $safeFilename = $this->validateFilename($filename);
                 if ($safeFilename) {
-                    return BASE_URL . 'uploads/media/' . $safeFilename;
+                    return BASE_URL . '/uploads/media/' . $safeFilename;
                 }
             }
 
@@ -395,7 +395,7 @@ class MediaService
             'filename' => $filename,
             'original_name' => $row['original_name'],
             'title' => $row['alt_text'] ?: $row['original_name'],
-            'url' => BASE_URL . 'uploads/media/' . $filename,
+            'url' => BASE_URL . '/uploads/media/' . $filename,
             'description' => $row['caption'],
             'category' => $row['tags'] ?? $row['media_type'],
             'mime_type' => $row['mime_type'],

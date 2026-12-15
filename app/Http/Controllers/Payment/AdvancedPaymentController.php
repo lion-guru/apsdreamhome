@@ -68,13 +68,13 @@ class AdvancedPaymentController extends AdminController
 
             if (!$this->isValidGateway($gateway)) {
                 $this->setFlash('error', 'Invalid payment gateway selected');
-                $this->redirect(BASE_URL . 'payment/gateway-selection');
+                $this->redirect(BASE_URL . '/payment/gateway-selection');
                 return;
             }
 
             if (!$this->isValidPaymentMethod($gateway, $payment_method)) {
                 $this->setFlash('error', 'Invalid payment method for selected gateway');
-                $this->redirect(BASE_URL . 'payment/gateway-selection');
+                $this->redirect(BASE_URL . '/payment/gateway-selection');
                 return;
             }
 
@@ -99,7 +99,7 @@ class AdvancedPaymentController extends AdminController
         } catch (\Throwable $e) {
             error_log('Payment processing error: ' . $e->getMessage());
             $this->setFlash('error', 'Payment processing failed: ' . $e->getMessage());
-            $this->redirect(BASE_URL . 'payment/gateway-selection');
+            $this->redirect(BASE_URL . '/payment/gateway-selection');
         }
     }
 
@@ -132,7 +132,7 @@ class AdvancedPaymentController extends AdminController
             $this->render('payment/razorpay_checkout');
         } catch (\Throwable $e) {
             $this->setFlash('error', 'Razorpay payment initialization failed: ' . $e->getMessage());
-            $this->redirect(BASE_URL . 'payment/gateway-selection');
+            $this->redirect(BASE_URL . '/payment/gateway-selection');
         }
     }
 
@@ -165,7 +165,7 @@ class AdvancedPaymentController extends AdminController
             }
         } catch (\Throwable $e) {
             $this->setFlash('error', 'PayPal payment initialization failed: ' . $e->getMessage());
-            $this->redirect(BASE_URL . 'payment/gateway-selection');
+            $this->redirect(BASE_URL . '/payment/gateway-selection');
         }
     }
 
@@ -197,7 +197,7 @@ class AdvancedPaymentController extends AdminController
             $this->render('payment/stripe_checkout');
         } catch (\Throwable $e) {
             $this->setFlash('error', 'Stripe payment initialization failed: ' . $e->getMessage());
-            $this->redirect(BASE_URL . 'payment/gateway-selection');
+            $this->redirect(BASE_URL . '/payment/gateway-selection');
         }
     }
 
@@ -232,7 +232,7 @@ class AdvancedPaymentController extends AdminController
             }
         } catch (\Throwable $e) {
             $this->setFlash('error', 'PayU payment initialization failed: ' . $e->getMessage());
-            $this->redirect(BASE_URL . 'payment/gateway-selection');
+            $this->redirect(BASE_URL . '/payment/gateway-selection');
         }
     }
 
@@ -473,7 +473,7 @@ class AdvancedPaymentController extends AdminController
     public function paymentHistory()
     {
         if (!$this->isLoggedIn()) {
-            $this->redirect(BASE_URL . 'login');
+            $this->redirect(BASE_URL . '/login');
             return;
         }
 
@@ -501,7 +501,7 @@ class AdvancedPaymentController extends AdminController
         } catch (\Throwable $e) {
             error_log('Payment history error: ' . $e->getMessage());
             $this->setFlash('error', 'Failed to load payment history');
-            $this->redirect(BASE_URL . 'dashboard');
+            $this->redirect(BASE_URL . '/dashboard');
         }
     }
 
@@ -511,7 +511,7 @@ class AdvancedPaymentController extends AdminController
     public function downloadReceipt($order_id)
     {
         if (!$this->isLoggedIn()) {
-            $this->redirect(BASE_URL . 'login');
+            $this->redirect(BASE_URL . '/login');
             return;
         }
 
@@ -535,7 +535,7 @@ class AdvancedPaymentController extends AdminController
 
             if (!$payment) {
                 $this->setFlash('error', 'Payment receipt not found');
-                $this->redirect(BASE_URL . 'payment/history');
+                $this->redirect(BASE_URL . '/payment/history');
                 return;
             }
 
@@ -557,7 +557,7 @@ class AdvancedPaymentController extends AdminController
         } catch (\Throwable $e) {
             error_log('Receipt download error: ' . $e->getMessage());
             $this->setFlash('error', 'Failed to generate receipt');
-            $this->redirect(BASE_URL . 'payment/history');
+            $this->redirect(BASE_URL . '/payment/history');
         }
     }
 
@@ -567,7 +567,7 @@ class AdvancedPaymentController extends AdminController
     public function adminPaymentAnalytics()
     {
         if (!$this->isAdmin()) {
-            $this->redirect(BASE_URL . 'login');
+            $this->redirect(BASE_URL . '/login');
             return;
         }
 
@@ -619,7 +619,7 @@ $sql = "SELECT payment_method as gateway, COUNT(*) as transactions, SUM(amount) 
         } catch (\Throwable $e) {
             error_log('Payment analytics error: ' . $e->getMessage());
             $this->setFlash('error', 'Failed to load payment analytics');
-            $this->redirect(BASE_URL . 'admin');
+            $this->redirect(BASE_URL . '/admin');
         }
     }
 }

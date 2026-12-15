@@ -54,7 +54,7 @@ class TownshipHorticultureController extends AdminController
             $_SESSION['success'] = "Park horticulture census logged! ({$result['trees_count']} trees audited)";
         }
 
-        header('Location: /admin/township-horticulture');
+        header('Location: ' . BASE_URL . '/admin/township-horticulture');
         exit;
     }
 }

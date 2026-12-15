@@ -191,7 +191,7 @@ class PropertyValuationController extends BaseController
 
         if (!$report) {
             $_SESSION['error'] = 'Report not found';
-            header('Location: /admin/property-valuations');
+            header('Location: ' . BASE_URL . '/admin/property-valuations');
             exit;
         }
 

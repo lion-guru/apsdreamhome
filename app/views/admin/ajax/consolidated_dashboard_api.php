@@ -374,7 +374,7 @@ function globalSearch($db, $currentRole)
             $results[] = [
                 'title' => h($row['name']) . ' (' . h($row['role']) . ')',
                 'description' => h($row['email']) . ' - ' . h(ucfirst($row['status'])),
-                'url' => BASE_URL . 'admin/consolidated_dashboard.php#users',
+                'url' => BASE_URL . '/admin/consolidated_dashboard.php#users',
                 'type' => 'User',
                 'icon' => 'fas fa-user'
             ];
@@ -388,7 +388,7 @@ function globalSearch($db, $currentRole)
         $results[] = [
             'title' => h($row['title']),
             'description' => h($row['location']) . ' - ₹' . number_format(floatval($row['price'] ?? 0)) . ' - ' . h(ucfirst($row['status'])),
-            'url' => BASE_URL . 'admin/consolidated_dashboard.php#properties',
+            'url' => BASE_URL . '/admin/consolidated_dashboard.php#properties',
             'type' => 'Property',
             'icon' => 'fas fa-building'
         ];
@@ -401,7 +401,7 @@ function globalSearch($db, $currentRole)
         $results[] = [
             'title' => 'Booking #' . intval($row['id']),
             'description' => h($row['customer_name'] ?? '') . ' - ' . h($row['property_title'] ?? '') . ' - ₹' . number_format(floatval($row['total_amount'] ?? 0)),
-            'url' => BASE_URL . 'admin/consolidated_dashboard.php#bookings',
+            'url' => BASE_URL . '/admin/consolidated_dashboard.php#bookings',
             'type' => 'Booking',
             'icon' => 'fas fa-calendar-check'
         ];

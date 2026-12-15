@@ -54,7 +54,7 @@ class TownshipWasteController extends AdminController
             $_SESSION['success'] = "Sanitation & waste log recorded! ({$result['total_waste_kg']} kg collected)";
         }
 
-        header('Location: /admin/township-waste');
+        header('Location: ' . BASE_URL . '/admin/township-waste');
         exit;
     }
 }

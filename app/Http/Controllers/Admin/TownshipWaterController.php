@@ -54,7 +54,7 @@ class TownshipWaterController extends AdminController
             $_SESSION['success'] = "Pumping run logged successfully! ({$result['water_pumped_kl']} kL pumped)";
         }
 
-        header('Location: /admin/township-water-supply');
+        header('Location: ' . BASE_URL . '/admin/township-water-supply');
         exit;
     }
 
@@ -66,7 +66,7 @@ class TownshipWaterController extends AdminController
 
         if (!$log) {
             $_SESSION['error'] = 'Water log record not found';
-            header('Location: /admin/township-water-supply');
+            header('Location: ' . BASE_URL . '/admin/township-water-supply');
             exit;
         }
 

@@ -68,7 +68,7 @@ class TownshipStpController extends AdminController
 
         if (!$log) {
             $_SESSION['error'] = 'STP effluent log record not found';
-            header('Location: /admin/township-stp');
+            header('Location: ' . BASE_URL . '/admin/township-stp');
             exit;
         }
 

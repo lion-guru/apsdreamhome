@@ -64,7 +64,7 @@ class GoogleAuthController extends BaseController
                 'email' => $result['email'],
                 'picture' => $result['picture'] ?? ''
             ];
-            header('Location: /auth/google/role-selection');
+            header('Location: ' . BASE_URL . '/auth/google/role-selection');
             exit;
         }
 

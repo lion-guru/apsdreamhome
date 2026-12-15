@@ -204,7 +204,7 @@ class PaymentGatewayController extends BaseController
                 } catch (\Throwable $e) { error_log('PaymentGatewayController: department request error: ' . $e->getMessage()); }
 
                 $this->setFlash('success', 'Payment processed successfully! Transaction ID: ' . $transaction_id);
-                $this->redirect(BASE_URL . 'payment/success');
+                $this->redirect(BASE_URL . '/payment/success');
             } else {
                 // Update payment status as failed
                 $update_sql = "UPDATE payment_transactions SET payment_status = 'failed', refund_reason = :reason WHERE transaction_id = :transaction_id";
@@ -215,12 +215,12 @@ class PaymentGatewayController extends BaseController
                 ]);
 
                 $this->setFlash('error', $payment_result['error']);
-                $this->redirect(BASE_URL . 'payment/failed');
+                $this->redirect(BASE_URL . '/payment/failed');
             }
         } catch (\Throwable $e) {
             error_log('Payment processing error: ' . $e->getMessage());
             $this->setFlash('error', 'Payment processing failed: ' . $e->getMessage());
-            $this->redirect(BASE_URL . 'payment/failed');
+            $this->redirect(BASE_URL . '/payment/failed');
         }
     }
 
@@ -480,7 +480,7 @@ class PaymentGatewayController extends BaseController
 
         $associate_id = $_SESSION['associate_id'] ?? null;
         if (!$associate_id) {
-            $this->redirect(BASE_URL . 'login');
+            $this->redirect(BASE_URL . '/login');
             return;
         }
 

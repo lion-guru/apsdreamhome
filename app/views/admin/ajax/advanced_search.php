@@ -125,7 +125,7 @@ try {
                     $allResults[] = [
                         'title' => h($row['name']) . ' (' . h($row['role']) . ')',
                         'description' => h($row['email']) . ' - ' . h(ucfirst($mlSupport->translate($row['status']))),
-                        'url' => BASE_URL . 'admin/manage_users.php?user_id=' . intval($row['id']),
+                        'url' => BASE_URL . '/admin/manage_users.php?user_id=' . intval($row['id']),
                         'type' => h($mlSupport->translate('User'))
                     ];
                 }
@@ -139,7 +139,7 @@ try {
                 $allResults[] = [
                     'title' => h($row['title']),
                     'description' => h($row['location']) . ' - ₹' . h(number_format(floatval($row['price'] ?? 0))) . ' - ' . h(ucfirst($mlSupport->translate($row['status']))),
-                    'url' => BASE_URL . 'admin/properties.php?property_id=' . intval($row['id']),
+                    'url' => BASE_URL . '/admin/properties.php?property_id=' . intval($row['id']),
                     'type' => h($mlSupport->translate('Property'))
                 ];
             }
@@ -166,7 +166,7 @@ try {
                 $results[] = [
                     'title' => h($row['name']) . ' (' . h($row['role']) . ')',
                     'description' => h($row['email']) . ' - ' . h(ucfirst($mlSupport->translate($row['status']))),
-                    'url' => BASE_URL . 'admin/manage_users.php?user_id=' . intval($row['id']),
+                    'url' => BASE_URL . '/admin/manage_users.php?user_id=' . intval($row['id']),
                     'type' => h($mlSupport->translate('User'))
                 ];
                 break;
@@ -174,7 +174,7 @@ try {
                 $results[] = [
                     'title' => h($row['title']),
                     'description' => h($row['location']) . ' - ₹' . h(number_format(floatval($row['price'] ?? 0))) . ' - ' . h(ucfirst($mlSupport->translate($row['status']))),
-                    'url' => BASE_URL . 'admin/properties.php?property_id=' . intval($row['id']),
+                    'url' => BASE_URL . '/admin/properties.php?property_id=' . intval($row['id']),
                     'type' => h($mlSupport->translate('Property'))
                 ];
                 break;
@@ -182,7 +182,7 @@ try {
                 $results[] = [
                     'title' => h($row['project_name']),
                     'description' => h($row['location']) . ' - ' . h(ucfirst($mlSupport->translate($row['status']))),
-                    'url' => BASE_URL . 'admin/projects.php?project_id=' . intval($row['id']),
+                    'url' => BASE_URL . '/admin/projects.php?project_id=' . intval($row['id']),
                     'type' => h($mlSupport->translate('Project'))
                 ];
                 break;
@@ -190,7 +190,7 @@ try {
                 $results[] = [
                     'title' => h($row['customer_name']) . ' - ' . h($row['property_title']),
                     'description' => '₹' . h(number_format(floatval($row['total_amount'] ?? 0))) . ' - ' . h(ucfirst($mlSupport->translate($row['status']))),
-                    'url' => BASE_URL . 'admin/bookings.php?booking_id=' . intval($row['id']),
+                    'url' => BASE_URL . '/admin/bookings.php?booking_id=' . intval($row['id']),
                     'type' => h($mlSupport->translate('Booking'))
                 ];
                 break;

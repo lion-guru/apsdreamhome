@@ -90,7 +90,7 @@ class SIMCallingController extends AdminController
 
             $this->asterisk->saveConfig($config);
             $_SESSION['success'] = 'Asterisk settings saved!';
-            header('Location: /admin/sim-calling/settings');
+            header('Location: ' . BASE_URL . '/admin/sim-calling/settings');
             exit;
         }
 

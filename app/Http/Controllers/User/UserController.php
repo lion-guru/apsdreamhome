@@ -109,7 +109,7 @@ class UserController extends BaseController
                 $userId = $this->userService->createUser($data);
                 
                 if ($userId) {
-                    header('Location: /users');
+                    header('Location: ' . BASE_URL . '/users');
                     exit;
                 } else {
                     throw new Exception('Failed to create user');
@@ -169,7 +169,7 @@ class UserController extends BaseController
                 $result = $this->userService->updateUser($id, $data);
                 
                 if ($result) {
-                    header('Location: /users');
+                    header('Location: ' . BASE_URL . '/users');
                     exit;
                 } else {
                     throw new Exception('Failed to update user');
@@ -189,7 +189,7 @@ class UserController extends BaseController
             $result = $this->userService->deleteUser($id);
             
             if ($result) {
-                header('Location: /users');
+                header('Location: ' . BASE_URL . '/users');
                 exit;
             } else {
                 throw new Exception('Failed to delete user');
@@ -271,7 +271,7 @@ class UserController extends BaseController
                 $result = $this->userService->updateUserProfile($id, $data);
                 
                 if ($result) {
-                    header('Location: /users/profile/' . $id);
+                    header('Location: ' . BASE_URL . '/users/profile/' . $id);
                     exit;
                 } else {
                     throw new Exception('Failed to update user profile');
@@ -329,7 +329,7 @@ class UserController extends BaseController
                 $result = $this->userService->updateUserPassword($id, $password);
                 
                 if ($result) {
-                    header('Location: /users/profile/' . $id);
+                    header('Location: ' . BASE_URL . '/users/profile/' . $id);
                     exit;
                 } else {
                     throw new Exception('Failed to update password');
@@ -352,7 +352,7 @@ class UserController extends BaseController
                 $result = $this->userService->updateUserStatus($id, $status);
                 
                 if ($result) {
-                    header('Location: /users');
+                    header('Location: ' . BASE_URL . '/users');
                     exit;
                 } else {
                     throw new Exception('Failed to update user status');

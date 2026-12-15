@@ -270,7 +270,7 @@ class MLMDashboardController extends BaseController
             $associate = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$associate) {
-                header('Location: /mlm-dashboard');
+                header('Location: ' . BASE_URL . '/mlm-dashboard');
                 exit;
             }
 
@@ -304,7 +304,7 @@ class MLMDashboardController extends BaseController
             $associate = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$associate) {
-                header('Location: /mlm-dashboard');
+                header('Location: ' . BASE_URL . '/mlm-dashboard');
                 exit;
             }
 
@@ -356,7 +356,7 @@ class MLMDashboardController extends BaseController
             $associate = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$associate) {
-                header('Location: /mlm-dashboard');
+                header('Location: ' . BASE_URL . '/mlm-dashboard');
                 exit;
             }
 
@@ -412,7 +412,7 @@ class MLMDashboardController extends BaseController
     public function requestPayout()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header('Location: /mlm/payouts');
+            header('Location: ' . BASE_URL . '/mlm/payouts');
             exit;
         }
 
@@ -428,7 +428,7 @@ class MLMDashboardController extends BaseController
 
             if (!$associate) {
                 $_SESSION['error'] = 'Associate not found';
-                header('Location: /mlm/payouts');
+                header('Location: ' . BASE_URL . '/mlm/payouts');
                 exit;
             }
 
@@ -445,7 +445,7 @@ class MLMDashboardController extends BaseController
             // Minimum payout check (e.g., ₹1000)
             if ($amount < 1000) {
                 $_SESSION['error'] = 'Minimum payout amount is ₹1,000';
-                header('Location: /mlm/payouts');
+                header('Location: ' . BASE_URL . '/mlm/payouts');
                 exit;
             }
 
@@ -456,7 +456,7 @@ class MLMDashboardController extends BaseController
 
             if (!$bank) {
                 $_SESSION['error'] = 'Please add bank details first';
-                header('Location: /mlm/payouts');
+                header('Location: ' . BASE_URL . '/mlm/payouts');
                 exit;
             }
 
@@ -477,12 +477,12 @@ class MLMDashboardController extends BaseController
             $stmt->execute([$payoutId, $associate['id']]);
 
             $_SESSION['success'] = 'Payout request submitted successfully';
-            header('Location: /mlm/payouts');
+            header('Location: ' . BASE_URL . '/mlm/payouts');
             exit;
         } catch (\Throwable $e) {
             $this->logger->error("Payout request error: " . $e->getMessage());
             $_SESSION['error'] = 'Failed to submit payout request';
-            header('Location: /mlm/payouts');
+            header('Location: ' . BASE_URL . '/mlm/payouts');
             exit;
         }
     }
@@ -531,7 +531,7 @@ class MLMDashboardController extends BaseController
             $stmt->execute([$userId]);
             if ($stmt->fetch()) {
                 $_SESSION['error'] = 'You are already registered as an associate';
-                header('Location: /mlm-dashboard');
+                header('Location: ' . BASE_URL . '/mlm-dashboard');
                 exit;
             }
 
@@ -542,7 +542,7 @@ class MLMDashboardController extends BaseController
 
             if (empty($phone) || empty($address)) {
                 $_SESSION['error'] = 'Phone and address are required';
-                header('Location: /mlm/register');
+                header('Location: ' . BASE_URL . '/mlm/register');
                 exit;
             }
 
@@ -590,12 +590,12 @@ class MLMDashboardController extends BaseController
             }
 
             $_SESSION['success'] = 'Registration successful! Welcome to the network.';
-            header('Location: /mlm-dashboard');
+            header('Location: ' . BASE_URL . '/mlm-dashboard');
             exit;
         } catch (\Throwable $e) {
             $this->logger->error("Associate registration error: " . $e->getMessage());
             $_SESSION['error'] = 'Registration failed. Please try again.';
-            header('Location: /mlm/register');
+            header('Location: ' . BASE_URL . '/mlm/register');
             exit;
         }
     }

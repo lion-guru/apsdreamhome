@@ -47,7 +47,7 @@ class ListingSettingsController extends AdminController {
         }
 
         $_SESSION['flash_success'] = 'Settings updated successfully';
-        header('Location: /admin/listing-settings');
+        header('Location: ' . BASE_URL . '/admin/listing-settings');
         exit;
     }
 
@@ -78,7 +78,7 @@ class ListingSettingsController extends AdminController {
         }
 
         $_SESSION['flash_success'] = 'Package updated successfully';
-        header('Location: /admin/listing-settings');
+        header('Location: ' . BASE_URL . '/admin/listing-settings');
         exit;
     }
 

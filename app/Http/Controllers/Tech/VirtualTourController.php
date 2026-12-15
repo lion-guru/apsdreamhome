@@ -449,7 +449,7 @@ class VirtualTourController extends BaseController
     public function adminManageTours()
     {
         if (!$this->isAdmin()) {
-            $this->redirect(BASE_URL . 'login');
+            $this->redirect(BASE_URL . '/login');
             return;
         }
 

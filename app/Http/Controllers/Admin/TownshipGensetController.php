@@ -54,7 +54,7 @@ class TownshipGensetController extends AdminController
             $_SESSION['success'] = "DG Genset run logged! ({$result['run_hours']} hrs, {$result['diesel_consumed']} L diesel consumed, ₹" . number_format($result['diesel_expense_inr'], 2) . ")";
         }
 
-        header('Location: /admin/township-genset');
+        header('Location: ' . BASE_URL . '/admin/township-genset');
         exit;
     }
 
@@ -66,7 +66,7 @@ class TownshipGensetController extends AdminController
 
         if (!$log) {
             $_SESSION['error'] = 'DG Genset log record not found';
-            header('Location: /admin/township-genset');
+            header('Location: ' . BASE_URL . '/admin/township-genset');
             exit;
         }
 
