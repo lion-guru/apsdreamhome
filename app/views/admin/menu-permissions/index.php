@@ -2,6 +2,9 @@
 $page_title = 'Menu Permissions Management';
 $active_page = 'menu-permissions';
 ?>
+<!-- Select2 CSS (vendored; JS lazy-loaded in the init block below) -->
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2.min.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/select2/select2-bootstrap-5-theme.min.css">
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2"><i class="fas fa-shield-alt me-2"></i>Menu Permissions Matrix</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
@@ -424,9 +427,13 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Initialize Select2 for user dropdown
-    if (typeof $.fn.select2 !== 'undefined') {
+    // Initialize Select2 for user dropdown (vendored, lazy-loaded; the
+    // select2:select handler must bind at plugin-init time because Select2
+    // signals selection via jQuery only, never to native listeners)
+    var initUserSelect2 = function () {
+        if ($('#userSelect').data('select2')) return;
         $('#userSelect').select2({
+            theme: 'bootstrap-5',
             placeholder: 'Search for a user...',
             allowClear: true,
             ajax: {
@@ -445,12 +452,24 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }).on('select2:select', function(e) {
             document.getElementById('btnLoadUserPerms').disabled = false;
+        }).on('select2:unselect', function(e) {
+            document.getElementById('btnLoadUserPerms').disabled = true;
         });
-    } else {
-        // Fallback without Select2
+    };
+    if (window.$ && $.fn.select2) { initUserSelect2(); }
+    else {
+        // Fallback without Select2 (native dropdown kept if the vendored file ever fails)
         document.getElementById('userSelect').addEventListener('change', function() {
             document.getElementById('btnLoadUserPerms').disabled = !this.value;
         });
+        if (!document.getElementById('apsSelect2Js')) {
+            var userSelect2Script = document.createElement('script');
+            userSelect2Script.id = 'apsSelect2Js';
+            userSelect2Script.src = <?= json_encode(BASE_URL . '/assets/plugins/select2/select2.min.js') ?>;
+            userSelect2Script.onload = initUserSelect2;
+            userSelect2Script.onerror = function () { userSelect2Script.remove(); console.warn('Select2 failed to load; native dropdown kept.'); };
+            document.head.appendChild(userSelect2Script);
+        }
     }
 
     // Load user permissions
@@ -593,5 +612,4 @@ document.getElementById('btnSaveAll')?.addEventListener('click', function() {
 });
 </script>
 
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-<script defer src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<!-- Select2 JS: vendored + lazy-loaded in the init block above (no CDN) -->
