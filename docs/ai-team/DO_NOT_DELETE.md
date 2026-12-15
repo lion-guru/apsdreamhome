@@ -2253,6 +2253,51 @@ RecommendationAgent's own archival change); never archive or delete
 either outside a steps 3–6 change, and never archive any distinct
 live class named above under this entry.
 
+## Registered LIVE Agents branch — five top-level agents + structural BaseAgent/AgentInterface, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: the five top-level concrete agents in
+`app/Services/AI/Agents/` are LIVE, not zero-includer, and this entry
+exists so a future zero-scan cannot misread them as dead —
+`SmartLeadQualifierAgent` (class at `SmartLeadQualifierAgent.php:23`),
+`PropertyMatchmakerAgent` (class at
+`PropertyMatchmakerAgent.php:22`), `HindiConversationalBot` (class at
+`HindiConversationalBot.php:25`), `SmartSchedulerAgent` (class at
+`SmartSchedulerAgent.php:17`) and `MarketIntelligenceAgent` (class at
+`MarketIntelligenceAgent.php:23`), with structural
+`BaseAgent` (abstract class at `BaseAgent.php:16`, implements
+AgentInterface) and `AgentInterface` (interface at
+`AgentInterface.php:7`). Bounded sample: Services total 561 php
+files per the A124 count recorded 2026-12-16; `AI` holds 55 files
+(39 top-level + 3 modules + 7 Agents + 6 specialized) with the full
+7-file `Agents` branch accounted here (`specialized` six already
+registered in A141, `modules` in A142, the remaining depth-checked
+namespaces as recorded in A124-A142). Evidence of liveness: imports
+at `AISystemController.php:18` through `:22`
+(`app/Http/Controllers/Admin/AISystemController.php`), the `::class`
+map at `:45-49`, instantiations at `AISystemController.php:105`
+(SmartLeadQualifier), `:110` (PropertyMatchmaker), `:115`
+(HindiConversationalBot), `:120` (SmartScheduler), `:131`
+(MarketIntelligence) plus `:240` (HindiConversationalBot) and `:257`
+(MarketIntelligenceAgent), and `PropertyMatchmakerAgent` use at
+`PropertyMatchmakerController.php:6`
+(`app/Http/Controllers/Api/PropertyMatchmakerController.php`) with
+instantiation at `PropertyMatchmakerController.php:14`; the
+controller is routed at `routes/ai.php:8` through `:14` and
+`routes/web.php:4445` through `:4451`. Structural anchors:
+`extends BaseAgent` over `app/Services/AI/` returns exactly the six
+A141 specialized classes and nothing else, so BaseAgent and
+AgentInterface are load-bearing structure for both the live five and
+the registered specialized six. Verdict per class:
+`SmartLeadQualifierAgent`, `PropertyMatchmakerAgent`,
+`HindiConversationalBot`, `SmartSchedulerAgent`,
+`MarketIntelligenceAgent`, `BaseAgent` and `AgentInterface` are LIVE
+keep-in-place; never archive or delete any of them outside a steps
+3–6 change that also rewires `AISystemController` and
+`PropertyMatchmakerController`, and no zero-includer claim is made
+for the five concrete agents under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
