@@ -104,6 +104,11 @@ class NewFeaturesApiController extends BaseController
         $allowed = ['status', 'city', 'property_type', 'min_price', 'max_price', 'bedrooms', 'sort', 'order'];
         $filters = array_intersect_key($_GET, array_flip($allowed));
         $result = $this->resell()->listProperties($filters, min(100, max(1, (int)($_GET['limit'] ?? 50))));
+        // Public endpoint: never return owner phone/email in bulk listings.
+        $result = array_map(function ($row) {
+            unset($row['phone'], $row['email'], $row['owner_phone'], $row['owner_email']);
+            return $row;
+        }, $result);
         return $this->jsonResponse(['ok' => true, 'data' => $result]);
     }
 
@@ -479,6 +484,11 @@ class NewFeaturesApiController extends BaseController
         $allowed = ['status', 'city', 'property_type', 'min_price', 'max_price', 'bedrooms', 'sort', 'order'];
         $filters = array_intersect_key($_GET, array_flip($allowed));
         $properties = $this->resell()->listProperties($filters, min(50, max(1, (int)($_GET['limit'] ?? 20))));
+        // Public endpoint: never return owner phone/email in bulk listings.
+        $properties = array_map(function ($row) {
+            unset($row['phone'], $row['email'], $row['owner_phone'], $row['owner_email']);
+            return $row;
+        }, $properties);
         return $this->jsonResponse(['ok' => true, 'data' => $properties]);
     }
 

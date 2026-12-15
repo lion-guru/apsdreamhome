@@ -825,7 +825,7 @@ class MobilePropertyApiController extends BaseController
                        up.area_sqft, up.bedrooms, up.bathrooms, up.status,
                        up.is_featured, up.is_urgent, up.is_premium, up.expires_at,
                        up.created_at, up.updated_at,
-                       u.name as owner_name, u.phone as owner_phone,
+                       u.name as owner_name,
                        COALESCE(up.image, (
                            SELECT pi.image_path FROM property_images pi 
                            WHERE pi.property_id = up.id AND pi.is_primary = 1 
