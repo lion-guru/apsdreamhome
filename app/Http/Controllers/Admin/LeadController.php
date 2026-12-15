@@ -982,6 +982,12 @@ class LeadController extends AdminController
             return;
         }
 
+        $dueTimeRaw = trim((string)($_POST['due_time'] ?? ''));
+        if ($dueTimeRaw !== '' && !preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $dueTimeRaw)) {
+            echo json_encode(['success' => false, 'error' => 'Invalid due_time format (use HH:MM)']);
+            return;
+        }
+
         $result = $this->crm->createTask([
             'lead_id' => (int)$id,
             'assigned_to' => (int)($_POST['assigned_to'] ?? $adminId),
@@ -991,14 +997,15 @@ class LeadController extends AdminController
             'description' => trim($_POST['description'] ?? ''),
             'priority' => trim($_POST['priority'] ?? 'medium'),
             'due_date' => trim($_POST['due_date'] ?? date('Y-m-d')),
-            'due_time' => !empty($_POST['due_time']) ? trim((string)$_POST['due_time']) : null,
+            'due_time' => $dueTimeRaw !== '' ? $dueTimeRaw : null,
         ]);
 
         if ($result['success']) {
             $this->crm->logActivity((int)$id, $adminId, 'task', 'Task created', $title);
             echo json_encode(['success' => true, 'task_id' => $result['task_id'] ?? 0]);
         } else {
-            echo json_encode(['success' => false, 'error' => $result['error'] ?? 'Failed']);
+            error_log('LeadController::createTask failed: ' . ($result['error'] ?? 'unknown'));
+            echo json_encode(['success' => false, 'error' => 'Failed to create task']);
         }
     }
 

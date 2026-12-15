@@ -223,7 +223,7 @@ class EmployeeController extends BaseController
         $userPoints = 0;
         $userLevel = 1;
         try {
-            $uStmt = $this->db->fetchOne("SELECT total_points, current_level FROM users WHERE id = ?", [(int)($_SESSION['employee_user_id'] ?? $_SESSION['user_id'] ?? $employeeId)]);
+            $uStmt = $this->db->fetchOne("SELECT total_points, current_level FROM users WHERE id = ?", [(int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? $employeeId)]);
             if ($uStmt) {
                 $userPoints = (int)($uStmt['total_points'] ?? 0);
                 $userLevel = (int)($uStmt['current_level'] ?? 1);
@@ -335,11 +335,26 @@ class EmployeeController extends BaseController
             // employee_id is door-dependent (employee_profiles.id via the
             // admin door vs employees.id via the employee door), which made
             // the greeting and counts follow the wrong person.
-            $sessionUserId = (int)($_SESSION['employee_user_id'] ?? $_SESSION['user_id'] ?? 0);
+            // user_id wins over employee_user_id: impersonate() rewrites
+            // user_id/employee_id to the target and never clears the
+            // impersonator's employee_user_id, so preferring the latter
+            // would resolve to the wrong person.
+            $sessionUserId = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
             $empRow = $sessionUserId > 0
-                ? $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? LIMIT 1", [$sessionUserId])
+                ? $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessionUserId, $this->tenantId()])
                 : null;
-            $employeesId = $empRow ? (int)$empRow['id'] : (int)$employeeId;
+            if ($empRow) {
+                $employeesId = (int)$empRow['id'];
+            } elseif ($sessionUserId > 0) {
+                // No employees row: resolve via profile legacy_id (the
+                // employees.id the AuthSessionTrait minted), else 0 —
+                // never reinterpret the raw session employee_id (door-
+                // dependent id space) as employees.id.
+                $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? LIMIT 1", [$sessionUserId]);
+                $employeesId = !empty($prof['legacy_id']) ? (int)$prof['legacy_id'] : 0;
+            } else {
+                $employeesId = (int)$employeeId;
+            }
             $usersId = $sessionUserId > 0 ? $sessionUserId : (int)$employeeId;
 
             // Get employee info

@@ -1511,6 +1511,78 @@ executed as their own change; never archive or delete it outside a
 steps 3–6 change, and never archive any live Auth sibling under this
 entry.
 
+## Registered zero-includer classes — three `App\Services\Performance`-directory classes, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name: three classes
+declared in the `App\Services\Performance` directory have zero live
+includers — `Performance\PerformanceMonitor` (namespace
+`App\Services\Performance` at `app/Services/Performance/MonitorService.php:3`,
+class at `MonitorService.php:9` — the filename names MonitorService,
+not the class — with own global helpers
+`start_performance_monitoring` at `:336`, `end_performance_monitoring`
+at `:342`, `track_database_query` at `:348` and `performance` at
+`:354`, delegating at `:337`, `:343`, `:349` and `:355`),
+`Legacy\QueryCache` (namespace `App\Services\Legacy` at
+`app/Services/Performance/QueryCacheService.php:3`, class at
+`QueryCacheService.php:9` — both namespace and filename mismatch the
+directory — with own top-level `QueryCache::init()` call at
+`QueryCacheService.php:77`), and `Legacy\ImageOptimizer` (namespace
+`App\Services\Legacy` at `app/Services/Performance/ImageOptimizer.php:3`,
+class at `ImageOptimizer.php:9`, own helpers `optimized_image` at
+`:224`, `responsive_image` at `:228` and `picture_element` at `:232`
+delegating at `:225`, `:229` and `:233`). Bounded sample: Services
+total 561 php files per the A124 count recorded 2026-12-16;
+depth-checked before today are `Archives` (28 files, 0 classes,
+excluded), `Business` (A124), `Caching` (A126), `Utility` (A128),
+`Finance` (A129), `Property` (A130), `Admin` twins (A131) and `Auth`
+(A132), with spot-count exclusions live `Cache` (3 files), `Async`
+(1), `Loan` (3), `Loyalty` (1), `Experimentation` (1) and `Messenger`
+(1), coordinator depth-checks finding Bulk, File, Backoffice,
+Campaign, Document, Esign, Features, Media, ML, PDF, Pricing, Sales,
+Scheduler, User, AgenticAI, Booking, Gamification, KYC, HR, CRM,
+Gateway, Filing, Legal, Notification and sampled Land live, and the
+`Database` directory holding 1 file with 0 class declarations (a
+top-level script, excluded like Archives); `Performance` holds 4
+files, all checked here, of which 1 sibling below is live and the 3
+classes above are proved without an includer. Evidence: FQCN
+fragments for all three names in single-escaped and double-escaped
+spellings return 0 in every live tree (public text sources); a
+`use App\Services\Performance\` / `use App\Services\Legacy\` import
+grep over `app/` returns 0 for these classes; word
+`PerformanceMonitor` outside its own file returns only the Archives
+report path string at
+`app/Services/Archives/Reports/AdvancedOptimizationReportService.php:1096`,
+the distinct `Core\Performance\PerformanceMonitoringService`
+references (class at `app/Core/Performance/PerformanceMonitoringService.php:16`,
+string at `app/Http/Controllers/Api/MonitorController.php:66`) and
+distinct trait method names (`HasModelLoading.php:116`) — never an
+includer of the in-scope class; `QueryCache::` outside its own file
+returns 0 and the only `QueryCache::init()` hit is the own top-level
+call at `QueryCacheService.php:77`; the six global helper names
+return only their own definitions in the two files above;
+`ImageOptimizer::` hits resolve to the distinct live
+`Core\ImageOptimizer` (namespace at `app/Core/ImageOptimizer.php:21`,
+class at `:23`, static call at
+`app/Http/Controllers/Property/PropertyWorkflowController.php:643`)
+or the distinct global `Helpers\ImageOptimizer` (class at
+`app/Helpers/ImageOptimizer.php:5`, required at
+`app/Tools/optimize_images.php:7` and called at `:10`), both excluded
+by full class name; `new PerformanceMonitor`, `new QueryCache` and
+`::class` forms return 0 in `app/`; `PerformanceMonitor` and
+`QueryCache` return 0 in `app/Services/DependencyContainer.php` and
+in `scripts/run_all_crons.php`. Live sibling, never archived under
+this entry: `Performance\PerformanceService` (namespace at
+`app/Services/Performance/PerformanceService.php:3`, class at
+`PerformanceService.php:12`, imported at
+`app/Http/Controllers/PerformanceController.php:5` and instantiated
+at `PerformanceController.php:29`). Verdict per class:
+`Performance\PerformanceMonitor`, `Legacy\QueryCache` and
+`Legacy\ImageOptimizer` each stay in place until steps 3–6 are
+executed as their own change; never archive or delete any of them
+outside a steps 3–6 change, and never archive the live
+`Performance\PerformanceService` sibling under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`

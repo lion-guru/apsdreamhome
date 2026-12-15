@@ -668,8 +668,8 @@ try {
                 $data['description'] ?? null,
                 $data['priority'] ?? 'medium',
                 $data['due_date'],
-                !empty($data['due_time']) ? $data['due_time'] : null,
-                !empty($data['reminder_at']) ? $data['reminder_at'] : null,
+                (isset($data['due_time']) && is_string($data['due_time']) && preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', trim($data['due_time']))) ? trim($data['due_time']) : null,
+                (isset($data['reminder_at']) && is_string($data['reminder_at']) && preg_match('/^\d{4}-\d{2}-\d{2}([ T]\d{1,2}:\d{2}(:\d{2})?)?$/', trim($data['reminder_at']))) ? trim($data['reminder_at']) : null,
             ];
             if ($tid = $this->tid()) { $cols .= ", tenant_id"; $vals .= ", ?"; $params[] = $tid; }
             $stmt = $this->db->query(
@@ -734,18 +734,30 @@ try {
 
     public function completeTask($taskId, $userId, $notes = null) {
         try {
-            // Assignee or creator may complete; verify a row actually changed
-            // instead of always reporting success (previously an admin
-            // completing someone else's task silently updated nothing).
+            // Assignee or creator may complete. SELECT-first so re-completing
+            // an already-completed task is idempotent success (never an
+            // overwrite of completed_at/notes, never a rowCount false alarm),
+            // and a stranger's task is an honest error instead of the old
+            // unconditional success that silently changed nothing.
             $where = "id = ? AND (assigned_to = ? OR created_by = ?)";
             $params = [$taskId, $userId, $userId];
             if ($tid = $this->tid()) { $where .= " AND tenant_id = ?"; $params[] = $tid; }
+            $existing = $this->db->fetchOne("SELECT status FROM crm_tasks WHERE $where", $params);
+            if (!$existing) {
+                return ['success' => false, 'error' => 'Task not found or not yours to complete'];
+            }
+            if (($existing['status'] ?? '') === 'completed') {
+                return ['success' => true];
+            }
             $stmt = $this->db->query(
-                "UPDATE crm_tasks SET status = 'completed', completed_at = NOW(), completed_notes = ? WHERE $where",
+                "UPDATE crm_tasks SET status = 'completed', completed_at = NOW(), completed_notes = ? WHERE $where AND status IN ('pending', 'in_progress')",
                 array_merge([$notes], $params)
             );
             if ($stmt->rowCount() < 1) {
-                return ['success' => false, 'error' => 'Task not found or not yours to complete'];
+                $now = $this->db->fetchOne("SELECT status FROM crm_tasks WHERE $where", $params);
+                return (($now['status'] ?? '') === 'completed')
+                    ? ['success' => true]
+                    : ['success' => false, 'error' => 'Could not complete task'];
             }
             return ['success' => true];
         } catch (\Throwable $e) {
