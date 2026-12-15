@@ -116,7 +116,12 @@ class ProjectController extends PageController
             $stmt2 = $db->prepare("SELECT * FROM plots WHERE colony_id = ? AND status = 'available' AND tenant_id = ? ORDER BY plot_number LIMIT 50");
             $stmt2->execute([$colony['id'], $tid]);
             $availablePlots = $stmt2->fetchAll(\PDO::FETCH_ASSOC);
-            $mapData = ['type' => 'FeatureCollection', 'features' => []];
+            try {
+                $mapData = (new \App\Http\Controllers\MapController())->colonyGeoJsonData((int)$colony['id']);
+            } catch (\Throwable $e) {
+                error_log("ProjectController::colonyDetail mapData: " . $e->getMessage());
+                $mapData = ['type' => 'FeatureCollection', 'features' => []];
+            }
             $this->render('pages/colony_detail', ['page_title' => $colony['name'] . ' - APS Dream Home', 'colony' => $colony, 'availablePlots' => $availablePlots, 'mapData' => $mapData]);
         } catch (\Throwable $e) {
             error_log("ProjectController::colonyDetail: " . $e->getMessage());

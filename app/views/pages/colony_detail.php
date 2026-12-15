@@ -217,13 +217,13 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
             <button class="btn btn-sm btn-outline-secondary" data-filter="hold">On Hold</button>
         </div>
         <div >
-            <div id="customerPlotMap" ></div>
+            <div id="customerPlotMap" style="height: 65vh; min-height: 340px; width: 100%; border-radius: 12px; border: 1px solid #e2e8f0;"></div>
         </div>
         <div class="d-flex flex-wrap gap-3 justify-content-center mt-3 small text-muted">
-            <span><span ></span> Available</span>
-            <span><span ></span> Booked</span>
-            <span><span ></span> Sold</span>
-            <span><span ></span> On Hold</span>
+            <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#22c55e;vertical-align:-1px;"></span> Available</span>
+            <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#eab308;vertical-align:-1px;"></span> Booked</span>
+            <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ef4444;vertical-align:-1px;"></span> Sold</span>
+            <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#6b7280;vertical-align:-1px;"></span> On Hold</span>
         </div>
     </div>
 </section>

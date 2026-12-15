@@ -192,11 +192,24 @@ class MapController extends BaseController
     {
         header('Content-Type: application/json');
         try {
-            $colony = $this->db->fetchOne("SELECT * FROM colonies WHERE id = ?", [$id]);
-            if (!$colony) {
-                echo json_encode(['type' => 'FeatureCollection', 'features' => []]);
-                return;
-            }
+            echo json_encode($this->colonyGeoJsonData((int)$id));
+        } catch (\Throwable $e) {
+            echo json_encode(['type' => 'FeatureCollection', 'features' => []]);
+        }
+    }
+
+    /**
+     * GeoJSON features for one colony's plots — real polygon_coordinates
+     * when present, otherwise synthesized rectangles around the colony
+     * centre grouped by block. Shared by the JSON endpoint above and the
+     * public colony detail page map.
+     */
+    public function colonyGeoJsonData(int $id): array
+    {
+        $colony = $this->db->fetchOne("SELECT * FROM colonies WHERE id = ?", [$id]);
+        if (!$colony) {
+            return ['type' => 'FeatureCollection', 'features' => []];
+        }
             $plots = $this->db->fetchAll(
                 "SELECT id, plot_number, block, area_sqft, width_ft, length_ft, status, price_per_sqft, total_price, corner_plot, park_facing, road_width_ft, gata_number, facing, polygon_coordinates
                  FROM plots WHERE colony_id = ? ORDER BY block, plot_number",
@@ -266,10 +279,7 @@ class MapController extends BaseController
                     $x++;
                 }
             }
-            echo json_encode(['type' => 'FeatureCollection', 'features' => $features]);
-        } catch (\Throwable $e) {
-            echo json_encode(['type' => 'FeatureCollection', 'features' => []]);
-        }
+        return ['type' => 'FeatureCollection', 'features' => $features];
     }
 
     /**
