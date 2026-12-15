@@ -2661,6 +2661,60 @@ rewires every includer named above, and no zero-includer claim is
 made for any of the three under this entry. Registration only — no
 chat or scoring behaviour touched.
 
+## Registered LIVE trio — `AI\PropertyValuationEngine` + `AI\PricePredictor` + `AI\PredictiveAnalyticsService`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: three top-level AI services are LIVE in routed
+production paths and registered nowhere in this file today (grep for
+each name returns 0 here) — `PropertyValuationEngine` (namespace at
+`app/Services/AI/PropertyValuationEngine.php:7`, class at
+`PropertyValuationEngine.php:11`), `PricePredictor` (namespace at
+`app/Services/AI/PricePredictor.php:8`, class at
+`PricePredictor.php:12`) and `PredictiveAnalyticsService`
+(namespace at `app/Services/AI/PredictiveAnalyticsService.php:6`,
+class at `PredictiveAnalyticsService.php:12`). Bounded sample:
+Services total 561 php files per the A124 count recorded 2026-12-16;
+`AI` holds 55 files with only these 3 top-level files depth-checked
+here and A141-A151 accounted, specialized registered in A141,
+modules in A142, Agents branch LIVE-registered in A143, legacy
+wrappers in A144, RAGEmbedding/Ollama in A145, ExecutiveAIService
+twins LIVE in A146, predictive trio LIVE in A147, VoiceProviderManager
+LIVE in A148, structural parents LIVE in A149, AiCoachPacks LIVE in
+A150 and IntentDetector/LeadScorer/SelfLearningAI LIVE in A151, the
+remaining depth-checked namespaces as recorded in A124-A151.
+Evidence of liveness per class: PropertyValuationEngine is
+instantiated at `MobilePropertyApiController.php:1997` and `:2046`
+(FQCN), imported at `AIAgentApiController.php:8` and instantiated at
+`AIAgentApiController.php:849`, imported at
+`AIValuationController.php:6` and instantiated at
+`AIValuationController.php:19` (routed at `routes/api.php:811`), and
+imported at `AI/PropertyValuationController.php:6`
+(`app/Http/Controllers/AI/PropertyValuationController.php`) with
+instantiation at `:20` (routed at `routes/web.php:1905`);
+PricePredictor is imported at `MarketIntelligenceAgent.php:19`
+(`app/Services/AI/Agents/MarketIntelligenceAgent.php`) and
+instantiated at `MarketIntelligenceAgent.php:33` — live by
+transitivity through that A143 LIVE agent; PredictiveAnalyticsService
+is imported at `PredictiveAnalyticsController.php:6`
+(`app/Http/Controllers/Admin/PredictiveAnalyticsController.php`)
+and instantiated at `PredictiveAnalyticsController.php:15`, routed
+at `routes/web.php:4488`. Accounted non-includer mentions: the
+`TriggerSystem.php:282` path string
+(`app/Core/Autonomous/TriggerSystem.php`, a `file_exists`
+missing-feature check, never an include) and the backup-only route
+at `routes/web.php.backup:602`. Distinct from the A147 predictive
+trio — no name here overlaps `SmartLeadAssignmentService`,
+`LeadChurnPredictionService` or `DemandForecastService`, and this
+entry registers none of those again. Verdict per class:
+`PropertyValuationEngine`, `PricePredictor` and
+`PredictiveAnalyticsService` are LIVE keep-in-place services in the
+mobile valuation, agent-api, valuation-calculator and predictive
+analytics paths; never archive or delete any of them outside a steps
+3–6 change that also rewires every includer named above, and no
+zero-includer claim is made for any of the three under this entry.
+Registration only — no valuation or pricing behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
