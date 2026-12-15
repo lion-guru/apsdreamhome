@@ -204,7 +204,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Record Advance Tax Payment</h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form id="payForm">
@@ -224,7 +224,7 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary" onclick="submitPay()">Save</button>
             </div>
         </div>
@@ -235,7 +235,8 @@ $tds = $tds ?? ['challans' => [], 'total_paid' => 0, 'count' => 0];
 function openPay(id, due) {
     document.getElementById('payId').value = id;
     document.getElementById('payAmount').value = due;
-    $('#payModal').modal('show');
+    var payModalEl = document.getElementById('payModal');
+    if (payModalEl && window.bootstrap) { bootstrap.Modal.getOrCreateInstance(payModalEl).show(); }
 }
 function submitPay() {
     var id = document.getElementById('payId').value;
