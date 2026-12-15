@@ -148,6 +148,20 @@ verification = the two independent scans above; reversible pure renames
 archive commit). Recoverable from `_archive/dead_js/` even though git
 history also holds them. Do not delete outright.
 
+**Extension 2026-12-15 (main lane, same steps 1–2 evidence):** the remaining
+legacy JS siblings in the same tree are likewise zero-includer and stay
+in place pending steps 3–6 — re-scan (live trees, PHP includers):
+`app/views/admin/assets/js/bootstrap.min.js` (7,648 bytes),
+`chart.min.js` (194,890 bytes), `daterangepicker.min.js` (32,914 bytes),
+`jquery.min.js` (89,503 bytes, v3.6.0 — the downgrade trap recorded in
+D-065/D-066: live layouts load vendored 3.7.1 instead),
+`moment.min.js` (51,465 bytes), `popper.min.js` (21,501 bytes), and
+`app/views/admin/assets/css/jquery.slimscroll.min.js` (4,739 bytes, a JS
+sibling filed in the CSS directory). Basename grep over
+`app/ routes/ scripts/ config/ public/ tests/` PHP includers returns 0
+for each. Do not delete outright; archive as pure renames only under a
+steps 3–6 change.
+
 ## Registered dead stylesheets — zero live includers, KEPT pending archive steps 3–6 (2026-12-15)
 
 Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
