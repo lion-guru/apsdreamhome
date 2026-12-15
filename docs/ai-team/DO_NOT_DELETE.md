@@ -1208,6 +1208,54 @@ archive the live `Business\AssociateService` sibling under this
 entry. Registration only — no code edit, no move, and no money
 behaviour touched.
 
+## Registered zero-includer classes — four `App\Services\Caching` classes, KEPT pending archive steps 3–6 (2026-12-16, A126)
+
+Verified 2026-12-16 by executor re-scan (Archive Safety Protocol steps
+1–2) over `app/ routes/ scripts/ config/ public/ tests/`, distinguished
+by FULL class name: `Caching\CacheManager` (namespace at
+`app/Services/Caching/CacheManager.php:3`, class at
+`CacheManager.php:59`) plus its three layer classes
+`RedisCacheLayer` (class at `CacheManager.php:216`, in the same file),
+`ApcuCacheLayer` (class at `app/Services/Caching/CacheLayers.php:54`)
+and `FileCacheLayer` (class at `CacheLayers.php:102`) have zero live
+includers outside their own two files. The conditional global `Redis`
+stub at `CacheManager.php:11` in the same file is not a namespaced
+class and is not covered by this entry. Bounded sample: Services
+total 561 php files (A124 count, 2026-12-16); `Caching` checked in
+depth (2 files, 4 classes, all checked); spot-checks outside scope
+recorded live and excluded here: `Cache` (3 files, all live),
+`Async` (1 file, live), `Loan` (3 files, all live), `Loyalty`
+(1 file, live), `Experimentation` (1 file, live) and `Messenger`
+(1 file, live); `Archives` was already excluded and `Business`
+already registered in A124, neither re-queued here. Executor evidence
+2026-12-16: exact-spelling FQCNs `App\Services\Caching\CacheManager`,
+`App\Services\Caching\RedisCacheLayer`,
+`App\Services\Caching\ApcuCacheLayer` and
+`App\Services\Caching\FileCacheLayer` return 0 hits in every live tree
+(the two own `namespace App\Services\Caching;` lines at `:3` never
+spell the FQCN); fragment `Caching\CacheManager` returns 0 across all
+live trees; `new CacheManager`, `CacheManager::class` and
+`CacheManager::` return 0 across all live trees; each layer class
+name returns exactly 2 hits in `app/` — its own definition plus its
+single instantiation inside `CacheManager.php`
+(`ApcuCacheLayer` at `CacheManager.php:146`, `FileCacheLayer` at
+`CacheManager.php:150`, `RedisCacheLayer` at `CacheManager.php:176`) —
+so the three layers are dead-by-transitivity: dead iff `CacheManager`
+itself is dead, with no includer outside `CacheManager.php`;
+`DependencyContainer.php` + `scripts/run_all_crons.php` return 0 for
+`Caching` (the container `cache` singleton at
+`DependencyContainer.php:388` is an anonymous class, not this
+namespace). Distinct live classes excluded by full name:
+`Cache\CacheService` (use at
+`app/Http/Controllers/MLM/MLMDashboardController.php:8`), 
+`Cache\HotPathCacheService`, `Cache\RedisRateLimiter` and root
+`App\Services\CacheService` — none is registered here and none may be
+archived under this entry. Verdict per class: `Caching\CacheManager`,
+`RedisCacheLayer`, `ApcuCacheLayer` and `FileCacheLayer` each stay in
+place until steps 3–6 are executed as their own change; never archive
+or delete any of them outside a steps 3–6 change. Registration only —
+no code edit and no move.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
