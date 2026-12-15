@@ -417,6 +417,34 @@ Per protocol step 7 all five stay in place until steps 3–6 are executed as
 their own change. Do not delete outright, and never archive the distinct
 live similarly-named classes with this entry.
 
+## Registered test-only service — `I18n\LocalizationService`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` (plus `testing/` extra check):
+`app/Services/I18n/LocalizationService.php` — namespace
+`App\Services\I18n` at `:3`, `class LocalizationService` at
+`LocalizationService.php:12`, constructor `string $defaultLocale = 'en'`
+at `:21` — is referenced ONLY from tests: exact FQCN string
+`App\Services\I18n\LocalizationService` at
+`tests/deep_system_validator.php:24` (services list, instantiation loop
+at `:44`) and `tests/comprehensive_test_runner.php:200` (`class_exists`
+loop at `:214`); 0 production includers in `app/ routes/ scripts/
+config/ public/`. The tests/ string includers are real references, so it
+is test-only-referenced, not dead: never delete or archive outside a
+steps 3–6 change that also repoints them. Distinct live classes never to
+archive with this entry: `App\Services\Localization\LocalizationService`
+(`app/Services/Localization/LocalizationService.php:13`, used at
+`LocalizationController.php:6` (`use`) and `LocalizationController.php:35`
+(self-resolved `new`), and at `BaseController.php:9` (`use`) with
+`LocalizationService::class`/`::getInstance()` at `BaseController.php:191`)
+and the root `App\Services\LocalizationService`
+(`app/Services/LocalizationService.php:15`), a third distinct class this
+entry does not cover. Prior checklist evidence only: `AUTONOMOUS_LOG.md:91`
+(EXPLORE-SUPP) lists `I18n LocalizationService test-only` — cited as prior
+evidence, never sole proof. Per protocol step 7 it stays in place until
+steps 3–6 are executed as their own change. Do not delete outright; and
+never archive the live `Localization\` class with this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
