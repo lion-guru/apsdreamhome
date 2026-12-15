@@ -148,6 +148,23 @@ verification = the two independent scans above; reversible pure renames
 archive commit). Recoverable from `_archive/dead_js/` even though git
 history also holds them. Do not delete outright.
 
+## Registered dead stylesheets — zero live includers, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` for `admin/assets/css`: zero references to either path. All
+live layouts load the public copies instead (`/assets/css/bootstrap.min.css`,
+`/assets/css/style.css` — see `app/views/layouts/*.php`). No live replacement
+exists because neither legacy file is ever served.
+
+- `app/views/admin/assets/css/bootstrap.min.css` (155,758 bytes, header
+  `Bootstrap v4.3.1`) — legacy BS4 stylesheet; zero includers.
+- `app/views/admin/assets/css/style.css` (89,298 bytes) — legacy admin theme
+  stylesheet; zero includers (public `style.css` is the live one).
+
+Per protocol step 7 both stay in place until steps 3–6 (replacement check,
+independent second-pass verification, reversible `git mv` to `_archive/`,
+post-move gates) are executed as their own change. Do not delete outright.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
