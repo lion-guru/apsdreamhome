@@ -205,7 +205,7 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
 
 <!-- Interactive Plot Map -->
 <?php if (!empty($mapData['features'])): ?>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.min.css" />
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.css" />
 <section class="py-5 bg-white">
     <div class="container">
         <h2 class="text-center mb-4"><i class="fas fa-map-marked-alt text-primary me-2"></i><?= __('colony_plot_map_heading') ?? 'Plot Map' ?></h2>
@@ -227,7 +227,7 @@ $bannerImage = !empty($bannerRaw) && (str_starts_with($bannerRaw, 'http://') || 
         </div>
     </div>
 </section>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.js"></script>
 <script>
 (function() {
     var mapData = <?php echo json_encode($mapData ?? []); ?>;

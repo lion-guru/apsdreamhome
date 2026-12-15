@@ -26,7 +26,7 @@ $lpRenderInputs = $lpRenderInputs ?? false;
         <input type="hidden" name="<?= htmlspecialchars($lpLngName, ENT_QUOTES, 'UTF-8') ?>" value="<?= htmlspecialchars((string)$lpInitLng, ENT_QUOTES, 'UTF-8') ?>">
     <?php endif; ?>
 </div>
-<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+<link href="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.css" rel="stylesheet">
 <script defer src="<?= BASE_URL ?>/assets/js/aps-location-autofill.js"></script>
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.js"></script>
 <script defer src="<?= BASE_URL ?>/assets/js/aps-map-picker.js"></script>

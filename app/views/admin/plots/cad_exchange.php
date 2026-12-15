@@ -151,8 +151,8 @@ $e = function ($v) { return htmlspecialchars((string)($v ?? '')); };
     </div>
 </div>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.css" />
+<script src="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.js"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

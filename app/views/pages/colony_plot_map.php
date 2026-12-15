@@ -1,5 +1,5 @@
 <?php $colony = $colony ?? []; $plots = $plots ?? []; $refCode = $ref_code ?? ''; $isLive = !empty($is_live_layout); $price_revision = $price_revision ?? null; $sajra_url = $sajra_url ?? ''; ?>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.min.css" />
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.css" />
 <style>
 #plotMap { height: 65vh; width: 100%; border-radius: 12px; border: 1px solid #e2e8f0; z-index: 0; }
 .plot-popup { min-width: 200px; font-family: 'Poppins', sans-serif; }
@@ -87,7 +87,7 @@
         </a>
     </div>
 </div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.js"></script>
 <script>
 (function() {
     var colonyId = <?= (int)($colony['id'] ?? 0) ?>;

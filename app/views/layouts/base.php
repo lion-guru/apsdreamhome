@@ -168,7 +168,7 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
 
     <!-- Preconnect to CDN origins for faster resource loading -->
     <!-- Leaflet CSS for map picker -->
-    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.css" rel="stylesheet">
     <!-- AOS Animation CSS -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     
@@ -335,7 +335,7 @@ $bodyClass = $isHomePage ? 'page-home' : '';
     <script defer src="<?php echo BASE_URL; ?>/assets/js/aps-location-autofill.js"></script>
     <script defer src="<?php echo BASE_URL; ?>/assets/js/aps-map-picker.js"></script>
     <!-- Leaflet JS for map picker -->
-    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script defer src="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.js"></script>
     <!-- premium-header.js removed - functionality merged into header.php inline -->
 
     <!-- Utility JS -->
