@@ -642,6 +642,39 @@ the method stays in place until steps 3–6 are executed as their own
 change; never archive the whole `PerformanceCacheController` under
 this entry, and never delete this method outside a steps 3–6 change.
 
+## Registered unrouted method — `MLMTreeController::getMemberDetails()`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: one method of the live `MLMTreeController`
+(`app/Http/Controllers/MLMTreeController.php`, namespace at `:8`,
+`class MLMTreeController extends Admin\AdminController` at
+`MLMTreeController.php:14`) is unrouted — `getMemberDetails()` at
+`MLMTreeController.php:329` (JSON member-details API, `$_GET['id']`
+read at `:337`). Exact handler `MLMTreeController@getMemberDetails`
+returns 0 in every live tree; `->getMemberDetails(` returns 0
+repo-wide; `extends MLMTreeController`, `MLMTreeController::class`
+and `new MLMTreeController` return 0 (no subclasses, so no
+inherited-dispatch trap; extending `AdminController` does not route
+this method), and plain `MLMTreeController` returns 0 in `config/`
+and `public/`. Live successor/distinction: `GET /api/mlm/member-details`
+routes to the distinct `MLMController@getMemberDetails` at
+`routes/api.php:808` (own method at `MLMController.php:491`,
+`app/Http/Controllers/MLMController.php`), and the only JS caller,
+`genealogy.php:948` in `app/views/mlm/genealogy.php`, fetches that
+successor URL — it is not an includer of the MLMTree method. Bounded
+sample: the controller has 6 `public function` matches (`__construct`
+at `:16` plus 5 actions — `tree` :43, `genealogy` :144, `getTreeData`
+:248, `search` :290, `getMemberDetails` :329); the other 4 actions
+are routed (`tree` at `routes/web.php:1549` and `:2844`, `genealogy`
+at `:1452` and `:1551`, `getTreeData` at `routes/web.php:1898`,
+`search` at `:1899`), so the controller itself is LIVE routed — only
+`getMemberDetails()` is registered here, and no other method
+(including inherited `AdminController` methods) is covered. Per
+protocol step 7 the method stays in place until steps 3–6 are
+executed as their own change; never archive the whole
+`MLMTreeController` under this entry, and never delete this method
+outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
