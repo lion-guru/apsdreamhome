@@ -2760,6 +2760,62 @@ controller paths; never archive or delete either outside a steps
 zero-includer claim is made for either under this entry.
 Registration only — no RAG or recommendation behaviour touched.
 
+## Registered LIVE pair — `AI\AIManager` + `AI\AIGateway`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: `AIManager` (namespace at
+`app/Services/AI/AIManager.php:3`, `use` alias for its parent at
+`:5`, class at `AIManager.php:13` extending UnifiedAIService,
+constructor at `:18`) and `AIGateway` (namespace at
+`app/Services/AI/AIGateway.php:16`, class at `AIGateway.php:21`,
+private constructor at `:30`, singleton `getInstance()` at
+`AIGateway.php:37`) are LIVE and registered nowhere in this file
+today as own-FQCN registrations (grep for each name returns only
+in-entry mentions). Bounded sample: Services total 561 php files per
+the A124 count recorded 2026-12-16; `AI` holds 55 files with only
+these 2 top-level files depth-checked here, A141-A153 accounted,
+specialized registered in A141, modules in A142, Agents branch
+LIVE-registered in A143, legacy wrappers in A144, RAGEmbedding/Ollama
+in A145, ExecutiveAIService twins LIVE in A146, predictive trio LIVE
+in A147, VoiceProviderManager LIVE in A148, structural parents LIVE
+in A149, AiCoachPacks LIVE in A150, IntentDetector trio LIVE in
+A151, valuation trio LIVE in A152 and RAGKnowledgeManager/top
+RecommendationEngine LIVE in A153, the remaining depth-checked
+namespaces as recorded in A124-A153. Evidence of liveness per
+class: AIManager is live via use at `CronController.php:5`
+(`app/Http/Controllers/System/CronController.php`) with
+instantiation at `CronController.php:14`, use at
+`AIBotController.php:6` (`app/Http/Controllers/Front/AIBotController.php`)
+with `new AIManager($this->db)` at `AIBotController.php:23`, use at
+`AIDashboardController.php:7` with instantiation at `:30`, and direct
+`require_once` + FQCN instantiation at `AgentOrchestrator.php:92`
+(`app/Services/AgentOrchestrator.php:91-92`, repeat at `:100-101`);
+AIGateway is live via use at `AIAgentApiController.php:6` with
+`AIGateway::getInstance()` at `AIAgentApiController.php:56` (plus
+`:192`, `:853`, `:922`, `:986`), use at
+`AIAssistantController.php:6` with `AIGateway::getInstance()` at
+`AIAssistantController.php:34`, use at `AISystemController.php:16`
+with `AIGateway::getInstance()` at `AISystemController.php:34`,
+use at `ExecutiveAIService.php:16`
+(`app/Services/ExecutiveAIService.php` root twin) with
+`AIGateway::getInstance()` at `ExecutiveAIService.php:244`, and
+guarded FQCN `getInstance()` at `AIController.php:77`
+(`app/Http/Controllers/AIController.php:76-77`). Accounted
+non-live-includer mentions: `WorkflowEngine.php:218`
+(`app/Services/AI/WorkflowEngine.php`) instantiates AIGateway but
+WorkflowEngine is itself the A105-registered zero-includer class, so
+that path is dead-by-transitivity and not a live includer; the
+`LegalDocumentController.php:931-932` placeholder comment/flash
+(`app/Http/Controllers/Admin/LegalDocumentController.php`,
+"actual AI generation requires AIGateway integration") is a comment
+mention, never an instantiation. Verdict per class: `AIManager`
+and `AIGateway` are LIVE keep-in-place top-level AI services on
+routed controller paths; never archive or delete either outside a
+steps 3–6 change that also rewires every includer named above, and
+no zero-includer claim is made for either under this entry.
+Registration only — no chat or routing behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
