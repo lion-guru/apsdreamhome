@@ -30,15 +30,78 @@ class PropertyPageController extends BaseController
     public function properties()
     {
         $featured_properties = [];
+        $total = 0;
+        $totalPages = 1;
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 12;
+        $locations = [];
+
+        // Filter form (pages/properties.php) — every control is honored here.
+        // No listing_type/furnished columns exist on `properties` (features is
+        // free text), so rent/furnished selections match no company rows;
+        // rentals live on /resell (user_properties.listing_type).
+        $q = trim((string)($_GET['q'] ?? ''));
+        $type = strtolower(trim((string)($_GET['type'] ?? '')));
+        $listing = strtolower(trim((string)($_GET['listing'] ?? '')));
+        $location = trim((string)($_GET['location'] ?? ''));
+        $sort = strtolower(trim((string)($_GET['sort'] ?? 'newest')));
+        $bedrooms = (int)($_GET['bedrooms'] ?? 0);
+        $bathrooms = (int)($_GET['bathrooms'] ?? 0);
+        $furnished = strtolower(trim((string)($_GET['furnished'] ?? '')));
+        $minPrice = trim((string)($_GET['min_price'] ?? ''));
+        $maxPrice = trim((string)($_GET['max_price'] ?? ''));
+        $areaMin = trim((string)($_GET['area_min'] ?? ''));
+        $areaMax = trim((string)($_GET['area_max'] ?? ''));
+
+        $where = ["p.status = 'active'", "p.deleted_at IS NULL"];
+        $params = [];
         try {
+            $tid = (int)TenantContext::getId();
+            if ($tid > 1) { $where[] = "p.tenant_id = ?"; $params[] = $tid; }
+        } catch (\Throwable $e) { /* tenant context optional on public pages */ }
+        if ($q !== '') {
+            $where[] = "(p.title LIKE ? OR p.location LIKE ? OR p.city LIKE ?)";
+            $params[] = "%{$q}%"; $params[] = "%{$q}%"; $params[] = "%{$q}%";
+        }
+        if (in_array($type, ['plot', 'house', 'flat', 'shop', 'farmhouse', 'villa', 'land'], true)) {
+            $where[] = "LOWER(p.type) = ?"; $params[] = $type;
+        }
+        if ($listing === 'rent') { $where[] = "1 = 0"; }
+        if ($location !== '') { $where[] = "p.city = ?"; $params[] = $location; }
+        if ($bedrooms > 0) { $where[] = "p.bedrooms >= ?"; $params[] = $bedrooms; }
+        if ($bathrooms > 0) { $where[] = "p.bathrooms >= ?"; $params[] = $bathrooms; }
+        if ($furnished !== '') { $where[] = "1 = 0"; }
+        if (is_numeric($minPrice)) { $where[] = "p.price >= ?"; $params[] = (float)$minPrice; }
+        if (is_numeric($maxPrice)) { $where[] = "p.price <= ?"; $params[] = (float)$maxPrice; }
+        if (is_numeric($areaMin)) { $where[] = "p.area_sqft >= ?"; $params[] = (float)$areaMin; }
+        if (is_numeric($areaMax)) { $where[] = "p.area_sqft <= ?"; $params[] = (float)$areaMax; }
+
+        $sortMap = [
+            'newest' => 'p.created_at DESC',
+            'oldest' => 'p.created_at ASC',
+            'price_low' => 'p.price ASC',
+            'price_high' => 'p.price DESC',
+            'area_large' => 'p.area_sqft DESC',
+        ];
+        $orderBy = $sortMap[$sort] ?? $sortMap['newest'];
+        $whereSql = implode(' AND ', $where);
+
+        try {
+            $countStmt = $this->db->prepare("SELECT COUNT(*) FROM properties p WHERE {$whereSql}");
+            $countStmt->execute($params);
+            $total = (int)$countStmt->fetchColumn();
+            $totalPages = max(1, (int)ceil($total / $perPage));
+            $page = min($page, $totalPages);
+            $offset = ($page - 1) * $perPage;
+
             $stmt = $this->db->prepare("
                 SELECT p.*, pi.image_path as primary_image
                 FROM properties p
                 LEFT JOIN property_images pi ON pi.property_id = p.id AND pi.is_primary = 1
-                WHERE p.status = 'active' AND p.deleted_at IS NULL
-                ORDER BY p.created_at DESC LIMIT 12
+                WHERE {$whereSql}
+                ORDER BY {$orderBy} LIMIT {$perPage} OFFSET {$offset}
             ");
-            $stmt->execute();
+            $stmt->execute($params);
             $allProperties = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
             foreach ($allProperties as $prop) {
@@ -60,6 +123,11 @@ class PropertyPageController extends BaseController
             error_log("Properties page error: " . $e->getMessage());
         }
 
+        try {
+            $locRows = $this->db->fetchAll("SELECT DISTINCT city AS loc FROM properties WHERE status = 'active' AND city IS NOT NULL AND city <> '' ORDER BY city");
+            $locations = array_column($locRows ?: [], 'loc');
+        } catch (\Throwable $e) { $locations = []; }
+
         // Verified owner/associate/agent listings live on the unified /resell page
         // (user_properties; resell merged in 2026-12-05) — surface their count here.
         $verifiedUserCount = 0;
@@ -73,7 +141,10 @@ class PropertyPageController extends BaseController
             'page_title' => 'Properties - APS Dream Home',
             'page_description' => 'Browse our premium properties for sale.',
             'properties' => $featured_properties,
-            'total' => count($featured_properties),
+            'total' => $total,
+            'totalPages' => $totalPages,
+            'page' => $page,
+            'locations' => $locations,
             'verified_user_count' => $verifiedUserCount,
         ]);
     }
@@ -397,6 +468,14 @@ class PropertyPageController extends BaseController
             $this->redirect('/list-property');
         };
 
+        // This controller skips the global CSRF check (see toggleWishlist),
+        // so verify the form token explicitly before touching owner identity.
+        $token = (string)($_POST['csrf_token'] ?? '');
+        if ($token === '' || !hash_equals((string)($_SESSION['csrf_token'] ?? ''), $token)) {
+            $fail('Your session expired. Please refresh the page and try again.', 403);
+            return;
+        }
+
         // ---- Owner identity: customer(user_id) > associate/agent (resolve users.id) ----
         $ownerId = 0;
         $ownerRole = 'customer';
@@ -416,45 +495,11 @@ class PropertyPageController extends BaseController
             }
         }
         if ($ownerId <= 0) {
-            $rawPhone = preg_replace('/\D/', '', (string)($_POST['phone'] ?? ''));
-            if (strlen($rawPhone) === 12 && substr($rawPhone, 0, 2) === '91') $rawPhone = substr($rawPhone, 2);
-            if (strlen($rawPhone) === 11 && $rawPhone[0] === '0') $rawPhone = substr($rawPhone, 1);
-            if (preg_match('/^[6-9]\d{9}$/', $rawPhone)) {
-                $existingUser = $this->db->fetchOne("SELECT id, role, name FROM users WHERE phone = ? LIMIT 1", [$rawPhone]);
-                if ($existingUser) {
-                    $ownerId = (int)$existingUser['id'];
-                    $ownerRole = $existingUser['role'] ?? 'customer';
-                    $_SESSION['user_id'] = $ownerId;
-                    $_SESSION['user_name'] = $existingUser['name'];
-                    $_SESSION['user_phone'] = $rawPhone;
-                    $_SESSION['role'] = $ownerRole;
-                } else {
-                    $custName = trim($_POST['name'] ?? 'Property Owner');
-                    $custEmail = trim($_POST['email'] ?? ($rawPhone . '@apsdreamhome.com'));
-                    $randomPw = password_hash('Aps@' . substr($rawPhone, -4), PASSWORD_DEFAULT);
-                    $newUserId = $this->db->insert('users', [
-                        'name' => $custName,
-                        'phone' => $rawPhone,
-                        'email' => $custEmail,
-                        'password' => $randomPw,
-                        'role' => 'customer',
-                        'status' => 'active',
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
-                    ]);
-                    if ($newUserId) {
-                        $ownerId = (int)$newUserId;
-                        $ownerRole = 'customer';
-                        $_SESSION['user_id'] = $ownerId;
-                        $_SESSION['user_name'] = $custName;
-                        $_SESSION['user_phone'] = $rawPhone;
-                        $_SESSION['role'] = 'customer';
-                    }
-                }
-            }
-        }
-        if ($ownerId <= 0) {
-            $fail('Please enter a valid 10-digit mobile number to list your property.');
+            // Never authenticate by phone number alone: knowing a phone must
+            // not log you in as that user, and never auto-create accounts with
+            // predictable passwords. Guests register/login through the quick
+            // register modal, which establishes a real session before submit.
+            $fail('Please register or login to list your property.');
             return;
         }
 
