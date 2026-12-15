@@ -305,7 +305,7 @@ class ResellPropertyService
     public function getCommissionStructure(): array
     {
         try {
-            $st = $this->pdo->query("SELECT * FROM resell_commission_structure WHERE active = 1 ORDER BY min_price ASC");
+            $st = $this->pdo->query("SELECT * FROM resell_commission_structure WHERE is_active = 1 ORDER BY min_price ASC");
             return $st->fetchAll(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) { error_log('Silent catch: ' . $e->getMessage()); return []; }
     }

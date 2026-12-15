@@ -99,7 +99,7 @@ class GstService
     public function getGstSummary(string $fy): array
     {
         $tid = TenantContext::getId();
-        $where = "WHERE financial_year = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
+        $where = " AND financial_year = ?" . ($tid > 1 ? " AND tenant_id = ?" : "");
         $params = [$fy];
         if ($tid > 1) $params[] = $tid;
 

@@ -266,7 +266,12 @@ class AdvancedAnalyticsController extends AdminController
         try {
             $associateMLM = new \App\Models\AssociateMLM();
             $chatbot = new \App\Models\AIChatbot();
-            $mlmAnalytics = new \App\Models\MLMAdvancedAnalytics();
+            // MLMAdvancedAnalytics model does not exist on disk; instantiating
+            // it faulted the whole method into []. Guard so the rest of the
+            // analytics still render, with advanced_analytics honestly empty.
+            $mlmAnalytics = class_exists(\App\Models\MLMAdvancedAnalytics::class)
+                ? new \App\Models\MLMAdvancedAnalytics()
+                : null;
 
             $data = [];
 
@@ -283,7 +288,7 @@ class AdvancedAnalyticsController extends AdminController
             // Pass null for system-wide analytics, or get logged in user's ID if this is for a specific user.
             // Assuming this controller method is for Admin dashboard overview (based on method name mlmAnalytics and isAdmin check in public method),
             // so we want system-wide analytics or top-level analytics.
-            $data['advanced_analytics'] = $mlmAnalytics->generateMLMAnalytics(null, 'monthly');
+            $data['advanced_analytics'] = $mlmAnalytics ? $mlmAnalytics->generateMLMAnalytics(null, 'monthly') : [];
 
             // Top performers
             $data['top_performers'] = $associateMLM->getTopPerformers(20);

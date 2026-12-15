@@ -554,6 +554,21 @@ class EmployeeController extends BaseController
                 throw new Exception('Already checked in today');
             }
 
+            // employee_attendance.employee_id is an FK to employees.id; some
+            // sessions (synthetic/legacy) carry an id with no employees row.
+            // Answer honestly instead of faulting 1452 on the insert.
+            $empRow = $this->db->fetchOne(
+                "SELECT id FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
+                [$employeeId, $employeeId]
+            );
+            if (!$empRow) {
+                $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'Employee record not found for this account. Please contact HR.'
+                ]);
+                return;
+            }
+
             // Insert attendance record
             $query = "INSERT INTO employee_attendance (employee_id, attendance_date, check_in_time, status) VALUES (?, CURDATE(), ?, 'present')";
             $this->db->execute($query, [$employeeId, $checkInTime]);

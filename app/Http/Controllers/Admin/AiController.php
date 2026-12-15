@@ -326,7 +326,7 @@ class AiController extends AdminController
             }
 
             if ($this->tableExists('ai_lead_scores')) {
-                $stmt = $this->db->query("SELECT COUNT(*) as total FROM ai_lead_scores WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
+                $stmt = $this->db->query("SELECT COUNT(*) as total FROM ai_lead_scores WHERE scored_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
                 // ai_lead_scores has no outcome column; conversions are counted on leads.is_converted
                 $convertedStmt = $this->db->query("SELECT COUNT(*) as converted FROM leads WHERE is_converted = 1 AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
                 $convertedRow = $convertedStmt->fetch(\PDO::FETCH_ASSOC);
@@ -353,7 +353,7 @@ class AiController extends AdminController
         if (!$this->tableExists('ai_predictions')) return [];
         try {
             $sql = "SELECT * FROM ai_predictions 
-                    WHERE prediction_date >= CURDATE() 
+                    WHERE created_at >= CURDATE() 
                     ORDER BY confidence_score DESC 
                     LIMIT 20";
             $stmt = $this->db->query($sql);

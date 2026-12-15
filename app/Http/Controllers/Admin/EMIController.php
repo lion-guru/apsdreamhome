@@ -382,8 +382,8 @@ class EMIController extends AdminController
 
             // This month's EMI payments
             $sql = "SELECT COALESCE(SUM(amount), 0) as total FROM emi_payments 
-                    WHERE MONTH(payment_date) = MONTH(CURRENT_DATE) 
-                    AND YEAR(payment_date) = YEAR(CURRENT_DATE)";
+                    WHERE MONTH(paid_at) = MONTH(CURRENT_DATE) 
+                    AND YEAR(paid_at) = YEAR(CURRENT_DATE)";
             $result = $this->db->fetchOne($sql);
             $stats['monthly_payments'] = (float)($result['total'] ?? 0);
 

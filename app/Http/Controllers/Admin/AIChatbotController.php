@@ -89,7 +89,7 @@ class AIChatbotController extends AdminController
         $this->requireAdmin();
         $this->data['page_title'] = 'Train Chatbot';
         try {
-            $this->data['training_data'] = $this->db->fetchAll("SELECT * FROM chatbot_training_data ORDER BY category, intent");
+            $this->data['training_data'] = $this->db->fetchAll("SELECT * FROM chatbot_training_data ORDER BY intent_name, id");
         } catch (\Throwable $e) {
             $this->data['training_data'] = [];
         }
@@ -104,7 +104,7 @@ class AIChatbotController extends AdminController
         $question = $_POST['question'] ?? '';
         $answer = $_POST['answer'] ?? '';
         try {
-            $this->db->insert('chatbot_training_data', ['intent' => $intent, 'category' => $category, 'question' => $question, 'answer' => $answer, 'is_active' => 1, 'frequency' => 0]);
+            $this->db->insert('chatbot_training_data', ['intent_name' => $intent !== '' ? $intent : $category, 'training_phrase' => $question, 'response_text' => $answer, 'is_active' => 1]);
             $this->setFlash('success', 'Training data added');
         } catch (\Throwable $e) {
             $this->setFlash('error', 'Failed to add training data');

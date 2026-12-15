@@ -649,6 +649,15 @@ class MobileUserApiController extends BaseController
             if (!empty($errors)) {
                 $this->validationError($errors);
             }
+            // bookings.property_id is an FK to properties.id — reject unknown
+            // ids with a clear 422 instead of faulting 1452 into the error log.
+            $propStmt = $this->db->prepare("SELECT id FROM properties WHERE id = ? LIMIT 1");
+            $propStmt->execute([(int)$validated['property_id']]);
+            if (!$propStmt->fetch()) {
+                http_response_code(422);
+                echo json_encode(['success' => false, 'error' => 'property_id does not reference an existing property']);
+                return;
+            }
             $bookingId = $this->createBooking($userId, $validated);
             echo json_encode(['success' => true, 'booking_id' => $bookingId]);
         } catch (\Throwable $e) {
