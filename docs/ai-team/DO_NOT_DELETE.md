@@ -2298,6 +2298,51 @@ keep-in-place; never archive or delete any of them outside a steps
 `PropertyMatchmakerController`, and no zero-includer claim is made
 for the five concrete agents under this entry.
 
+## Registered zero-production-includer classes — four `App\Services\AI` legacy wrappers, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: four top-level legacy wrapper classes in
+`app/Services/AI/` have no live production includer —
+`ConversationalAIService` (namespace `App\Services\AI`, class at
+`ConversationalAIService.php:13`, extends UnifiedAIService),
+`AIAdvancedAgent` (class at `AIAdvancedAgent.php:13`, extends
+UnifiedAIService), `RAGAgent` (class at `RAGAgent.php:19`, extends
+RAGService) and `DocumentGeneratorService` (class at
+`DocumentGeneratorService.php:13`, extends UnifiedDocumentService).
+Bounded sample: Services total 561 php files per the A124 count
+recorded 2026-12-16; `AI` holds 55 files with only these 4 top-level
+wrapper files depth-checked here and the other top-level AI files
+excluded as not depth-checked, specialized already registered in
+A141 and modules in A142, the remaining depth-checked namespaces as
+recorded in A124-A143. Evidence: the four names over `app/` return
+only their own definitions and docblocks plus the `AIService.php:17`
+through `:22` consolidation doc (`app/Services/AI/AIService.php`),
+the `RAGService.php:8` consolidation docblock, the
+`DocumentService.php:21` docblock mention and the
+`SmartAIController.php:358` log string
+(`app/Http/Controllers/SmartAIController.php`) — never a production
+includer; the four names return 0 in each of `routes/ config/ tests/
+cron/`, in `app/Services/DependencyContainer.php`, in
+`scripts/run_all_crons.php`, in `routes/router.php` and in the
+Autoloader classmap. Accounted non-production sites (not includers):
+the test harness at `scripts/test_conversational_ai.php:3` (use) and
+`test_conversational_ai.php:5` (instantiation), the `analyze_services.php:52`
+path string (`scripts/analyze_services.php`), and the migration
+comment at `scripts/migrate_conversation_tables.php:3` — test-script
+and text-scan references that keep the files keep-in-place without
+making them production-live. Live wrapper excluded by full name,
+never archived under this entry: `AI\AIGeminiChatbotService` (use at
+`GeminiChatbotController.php:5` in
+`app/Http/Controllers/Api/GeminiChatbotController.php`, instantiation
+at `GeminiChatbotController.php:18`). Verdict per class:
+`ConversationalAIService`, `AIAdvancedAgent`, `RAGAgent` and
+`DocumentGeneratorService` each stay in place until steps 3–6 are
+executed as their own change; never archive or delete any of them
+outside a steps 3–6 change, and never archive the live
+`AIGeminiChatbotService` under this entry. Registration only — no
+behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
