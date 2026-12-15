@@ -2615,6 +2615,52 @@ rewires `app/views/_shared/ai_coach.php`, and no zero-includer claim
 is made for it under this entry. Registration only — no coach
 prompt content touched.
 
+## Registered LIVE trio — `AI\IntentDetector` + `AI\LeadScorer` + `AI\SelfLearningAI`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: three top-level AI services are LIVE in routed
+production paths and registered nowhere in this file today (grep for
+each name returns 0 here) — `IntentDetector` (namespace at
+`app/Services/AI/IntentDetector.php:8`, class at
+`IntentDetector.php:13`), `LeadScorer` (namespace at
+`app/Services/AI/LeadScorer.php:8`, class at `LeadScorer.php:13`,
+constructor at `:20`) and `SelfLearningAI` (namespace at
+`app/Services/AI/SelfLearningAI.php:19`, class at
+`SelfLearningAI.php:24`). Bounded sample: Services total 561 php
+files per the A124 count recorded 2026-12-16; `AI` holds 55 files
+with only these 3 top-level files depth-checked here and A141-A150
+accounted, specialized registered in A141, modules in A142, Agents
+branch LIVE-registered in A143, legacy wrappers in A144,
+RAGEmbedding/Ollama in A145, ExecutiveAIService twins LIVE in A146,
+predictive trio LIVE in A147, VoiceProviderManager LIVE in A148,
+structural parents LIVE in A149 and AiCoachPacks LIVE in A150, the
+remaining depth-checked namespaces as recorded in A124-A150.
+Evidence of liveness per class: IntentDetector is imported at
+`AIAgentApiController.php:10` and instantiated at
+`AIAgentApiController.php:770`, imported at
+`HindiConversationalBot.php:23` and instantiated at
+`HindiConversationalBot.php:62`, and instantiated at
+`AIGateway.php:156`; LeadScorer is imported at
+`AIAgentApiController.php:7` and instantiated at
+`AIAgentApiController.php:763`, instantiated at
+`AIGateway.php:162`, and instantiated at `ExecutiveAIService.php:26`
+(root twin constructor); SelfLearningAI is imported at
+`AIAgentApiController.php:11` and instantiated at `:208`, imported
+at `SmartAIController.php:12` and instantiated at
+`SmartAIController.php:309` (plus `:1367`, `:1392`), imported at
+`HindiConversationalBot.php:22` and instantiated at
+`HindiConversationalBot.php:66`, and instantiated at
+`AIGateway.php:185`; the controllers are routed at
+`routes/api.php:879` (`AIAgentApiController@chat`) and
+`routes/web.php:2614` (`SmartAIController@chat`). Verdict per class:
+`IntentDetector`, `LeadScorer` and `SelfLearningAI` are LIVE
+keep-in-place services in the chat/agentapi/gateway paths; never
+archive or delete any of them outside a steps 3–6 change that also
+rewires every includer named above, and no zero-includer claim is
+made for any of the three under this entry. Registration only — no
+chat or scoring behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
