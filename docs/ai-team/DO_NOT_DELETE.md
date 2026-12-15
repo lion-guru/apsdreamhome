@@ -2576,6 +2576,45 @@ keep-in-place; never archive or delete any of them outside a steps
 zero-includer claim is made for any of the three under this entry.
 Registration only — no chat, voice-dialing or RAG behaviour touched.
 
+## Registered LIVE class — `App\Services\Ai\AiCoachPacks`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: `Ai\AiCoachPacks` (namespace `App\Services\Ai` at
+`app/Services/AI/AiCoachPacks.php:5` — note the `Ai` capitalisation,
+distinct from the `AI` namespace used by every other AI service —
+class at `AiCoachPacks.php:7`, static `pack()` at
+`AiCoachPacks.php:22`) is LIVE through a single view includer and is
+registered nowhere in this file today (grep `AiCoachPacks` returns
+0 here). Bounded sample: Services total 561 php files per the A124
+count recorded 2026-12-16; `AI` holds 55 files with only this 1
+top-level file depth-checked here and A141-A149 accounted,
+specialized registered in A141, modules in A142, Agents branch
+LIVE-registered in A143, legacy wrappers in A144, RAGEmbedding/Ollama
+in A145, ExecutiveAIService twins LIVE in A146, predictive trio LIVE
+in A147, VoiceProviderManager LIVE in A148 and structural parents
+LIVE in A149, the remaining depth-checked namespaces as recorded in
+A124-A149. Evidence: word `AiCoachPacks` over `app/` returns only
+its own definition and the sole includer view
+`app/views/_shared/ai_coach.php` (docblock at `:3`, `use` import at
+`ai_coach.php:6`, `AiCoachPacks::pack($role)` at `:9` and
+`AiCoachPacks::roleLabel[$role]` at `:11`); that view is live via
+renders at `AiAssistantController.php:18`
+(`app/Http/Controllers/Front/AiAssistantController.php`),
+`AiCoachController.php:21`
+(`app/Http/Controllers/Employee/AiCoachController.php`),
+`Associate/AiCoachController.php:18`
+(`app/Http/Controllers/Associate/AiCoachController.php`) and
+`Agent/AiCoachController.php:18`
+(`app/Http/Controllers/Agent/AiCoachController.php`); no other
+`app/` includer exists, so the view is the single production path
+to this class and deleting either breaks the AI coach surfaces on
+all four portals. Verdict: `Ai\AiCoachPacks` is LIVE keep-in-place;
+never archive or delete it outside a steps 3–6 change that also
+rewires `app/views/_shared/ai_coach.php`, and no zero-includer claim
+is made for it under this entry. Registration only — no coach
+prompt content touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
