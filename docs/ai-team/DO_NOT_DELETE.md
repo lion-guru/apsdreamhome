@@ -2485,6 +2485,51 @@ rewires every includer named above, and no zero-includer claim is
 made for any of the three under this entry. Registration only — no
 routing, churn-cache or pricing behaviour touched.
 
+## Registered LIVE class — `App\Services\AI\VoiceProviderManager`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: `AI\VoiceProviderManager` (namespace at
+`app/Services/AI/VoiceProviderManager.php:3`, `use` alias for the
+parent at `VoiceProviderManager.php:5`, class at
+`VoiceProviderManager.php:13` extending UnifiedAIService,
+constructor at `:18`) is LIVE through exactly one production
+includer, and this entry exists so a future zero-scan cannot misread
+that single-instantiation shape as dead. Bounded sample: Services
+total 561 php files per the A124 count recorded 2026-12-16; `AI`
+holds 55 files with only this 1 top-level file depth-checked here
+plus its root twin, specialized registered in A141, modules in
+A142, Agents branch LIVE-registered in A143, legacy wrappers in
+A144, RAGEmbedding/Ollama in A145, ExecutiveAIService twins LIVE in
+A146 and the predictive trio LIVE in A147, the remaining
+depth-checked namespaces as recorded in A124-A147. Evidence: the
+sole production instantiation is at `VoiceService.php:79`
+(`$this->voiceProviderManager = new \App\Services\AI\VoiceProviderManager()`
+in `app/Services/AI/VoiceService.php`, class at `VoiceService.php:41`),
+and VoiceService itself is live via use at
+`AIBotController.php:8` with instantiation at
+`AIBotController.php:49` and use at
+`app/Http/Controllers/Api/AutoDialerController.php:6` with
+instantiation at `:38` — deleting AI\VoiceProviderManager would
+fatal the live VoiceService constructor; remaining word hits in
+`app/` are its own definition/docblock, the `VoiceService.php:23`
+consolidation docblock mention and the `AIService.php:21`
+consolidation doc, never another includer; the test harness at
+`test_ai_full.php:78` (`scripts/test_ai_full.php`, use at `:10`,
+`VoiceProviderManager::getInstance()` at `:78`) is accounted as a
+test-only reference, not production inclusion. Distinct root twin
+excluded by full name, never archived under this entry:
+`App\Services\VoiceProviderManager` (namespace at
+`app/Services/VoiceProviderManager.php:7`, class at
+`app/Services/VoiceProviderManager.php:12`), live via use at
+`cron_agentic_ai.php:13` (`scripts/cron_agentic_ai.php`) and
+instantiation at `cron_agentic_ai.php:77` — every hit resolves to
+exactly one twin by its import. Verdict: `AI\VoiceProviderManager`
+is LIVE keep-in-place; never archive or delete it outside a steps
+3–6 change that also rewires `VoiceService.php:79`, and no
+zero-includer claim is made for it under this entry. Registration
+only — no live-dialing behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
