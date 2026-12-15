@@ -127,33 +127,83 @@ class ResellPropertiesAdminController extends AdminController
 
         $db = Database::getInstance();
 
+        // The create form posts seller/owner-resale fields (seller_name,
+        // seller_phone, expected_price, colony/district/state names...).
+        // Map them onto user_properties properly — the previous mapping
+        // omitted NOT-NULL phone and failed every insert with a 500.
+        $phone = preg_replace('/\D/', '', (string)($_POST['seller_phone'] ?? ''));
+        if (strlen($phone) === 12 && substr($phone, 0, 2) === '91') $phone = substr($phone, 2);
+        if (strlen($phone) === 11 && $phone[0] === '0') $phone = substr($phone, 1);
+        $sellerName = trim((string)($_POST['seller_name'] ?? ''));
+        $propertyType = trim((string)($_POST['property_type'] ?? 'plot'));
+        if (!in_array($propertyType, ['plot', 'house', 'flat', 'shop', 'farmhouse', 'land', 'apartment', 'villa'], true)) {
+            $propertyType = 'plot';
+        }
+        if ($sellerName === '' || !preg_match('/^[6-9]\d{9}$/', $phone)) {
+            $_SESSION['error'] = 'Seller name and a valid 10-digit seller phone are required.';
+            header('Location: ' . BASE_URL . '/admin/resell-properties/create');
+            exit;
+        }
+
+        $images = [];
+        if (!empty($_FILES['images']['tmp_name']) && is_array($_FILES['images']['tmp_name'])) {
+            $uploadDir = __DIR__ . '/../../../public/uploads/user_properties/';
+            if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+            foreach ($_FILES['images']['tmp_name'] as $key => $tmpName) {
+                if (!$tmpName || ($_FILES['images']['error'][$key] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
+                if (($_FILES['images']['size'][$key] ?? 0) > 5 * 1024 * 1024) continue;
+                $ext = strtolower(pathinfo((string)($_FILES['images']['name'][$key] ?? ''), PATHINFO_EXTENSION));
+                $mime = getimagesize($tmpName)['mime'] ?? '';
+                if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) || !str_starts_with((string)$mime, 'image/')) continue;
+                $fileName = 'lp_' . uniqid() . '.' . $ext;
+                if (move_uploaded_file($tmpName, $uploadDir . $fileName)) {
+                    $images[] = '/uploads/user_properties/' . $fileName;
+                }
+            }
+        }
+
         $data = [
-            'name' => trim($_POST['property_title'] ?? ''),
-            'location' => trim($_POST['location'] ?? ''),
-            'address' => trim($_POST['address'] ?? ''),
-            'price' => ($_POST['price'] ?? '') === '' ? null : (float)($_POST['price'] ?? 0),
+            'name' => $sellerName,
+            'phone' => $phone,
+            'email' => trim((string)($_POST['seller_email'] ?? '')) ?: null,
+            'property_type' => $propertyType,
+            'listing_type' => in_array(($_POST['listing_type'] ?? 'sell'), ['sell', 'rent'], true) ? $_POST['listing_type'] : 'sell',
+            'location' => trim((string)($_POST['colony_name'] ?? ($_POST['location'] ?? ''))),
+            'city_name' => trim((string)($_POST['district_name'] ?? '')),
+            'address' => trim((string)($_POST['state_name'] ?? '')),
+            'description' => trim((string)($_POST['description'] ?? '')),
+            'price' => ($_POST['expected_price'] ?? $_POST['price'] ?? '') === '' ? null : (float)($_POST['expected_price'] ?? $_POST['price'] ?? 0),
             'area_sqft' => ($_POST['area_sqft'] ?? '') === '' ? null : (float)($_POST['area_sqft'] ?? 0),
             'bedrooms' => (int)($_POST['bedrooms'] ?? 0),
             'bathrooms' => (int)($_POST['bathrooms'] ?? 0),
-            'listing_type' => 'sell',
+            'is_featured' => isset($_POST['featured']) ? 1 : 0,
+            'image' => $images[0] ?? null,
+            'metadata' => json_encode(['title' => trim((string)($_POST['property_title'] ?? '')), 'images' => $images, 'original_price' => ($_POST['original_price'] ?? '') === '' ? null : (float)$_POST['original_price'], 'commission_type' => trim((string)($_POST['commission_type'] ?? '')), 'commission_rate' => ($_POST['commission_rate'] ?? '') === '' ? null : (float)$_POST['commission_rate']]),
             'status' => 'pending',
             'posted_by' => (int)($_SESSION['admin_id'] ?? 0),
             'created_at' => date('Y-m-d H:i:s'),
         ];
 
         $insertExtra = $this->tenantInsertData();
-        $cols = 'name, location, address, price, area_sqft, bedrooms, bathrooms, listing_type, status, posted_by, created_at';
-        $vals = '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?';
+        $cols = 'name, phone, email, property_type, listing_type, location, city_name, address, description, price, area_sqft, bedrooms, bathrooms, is_featured, image, metadata, status, posted_by, created_at';
+        $vals = '?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?';
         $insertParams = array_values($data);
         if (!empty($insertExtra['tenant_id'])) {
             $cols .= ', tenant_id';
             $vals .= ', ?';
             $insertParams[] = $insertExtra['tenant_id'];
         }
-        $db->query(
-            "INSERT INTO user_properties ({$cols}) VALUES ({$vals})",
-            $insertParams
-        );
+        try {
+            $db->query(
+                "INSERT INTO user_properties ({$cols}) VALUES ({$vals})",
+                $insertParams
+            );
+        } catch (\Throwable $e) {
+            error_log('ResellPropertiesAdminController::store failed: ' . $e->getMessage());
+            $_SESSION['error'] = 'Failed to create resell property: ' . $e->getMessage();
+            header('Location: ' . BASE_URL . '/admin/resell-properties/create');
+            exit;
+        }
 
         $this->tenantTrackUsage('properties');
         $_SESSION['success'] = 'Resell property created successfully';
