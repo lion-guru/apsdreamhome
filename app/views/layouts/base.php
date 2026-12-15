@@ -34,7 +34,6 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
     <!-- Performance: preconnect to external origins used on most pages -->
     <link rel="preconnect" href="https://www.google.com">
     <link rel="preconnect" href="https://www.googletagmanager.com">
-    <link rel="dns-prefetch" href="https://unpkg.com">
     
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/manifest.json">
@@ -170,7 +169,7 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
     <!-- Leaflet CSS for map picker -->
     <link href="<?= BASE_URL ?>/assets/plugins/leaflet/leaflet.css" rel="stylesheet">
     <!-- AOS Animation CSS -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/plugins/aos/aos.css" rel="stylesheet">
     
     <?php
     $isAdminPage = isset($admin_layout) && $admin_layout === true;
@@ -391,7 +390,7 @@ $bodyClass = $isHomePage ? 'page-home' : '';
     </script>
     
     <!-- AOS Animation JS -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="<?= BASE_URL ?>/assets/plugins/aos/aos.js"></script>
     <script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
       document.addEventListener('DOMContentLoaded', function() {
         if (typeof AOS !== 'undefined') {

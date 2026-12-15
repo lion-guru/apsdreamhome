@@ -225,8 +225,8 @@ $groupCount = count($groups);
 </div>
 
 <!-- Swagger UI from CDN -->
-<link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.min.css">
-<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/plugins/swagger-ui/swagger-ui.css">
+<script src="<?= BASE_URL ?>/assets/plugins/swagger-ui/swagger-ui-bundle.js"></script>
 
 <script>
     const BASE_URL = <?= json_encode(defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/')) ?>;
