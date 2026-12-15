@@ -1145,6 +1145,69 @@ never archive or delete it outside a steps 3–6 change, and never
 archive any successor under this entry. This registration only —
 it touches no payment behaviour and queues no money change.
 
+## Registered zero-includer classes — three `App\Services\Business` services, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name: three classes in
+the `App\Services\Business` namespace have zero live includers —
+`Business\ReportService` (namespace at
+`app/Services/Business/ReportService.php:8`, class at
+`ReportService.php:16`), `Business\PropertyService` (namespace at
+`app/Services/Business/PropertyService.php:8`, class at
+`PropertyService.php:17`) and `Business\FinancialService` (namespace
+at `app/Services/Business/FinancialService.php:8`, class at
+`FinancialService.php:26`). Bounded sample: the Services tree holds
+561 php files by count today; the namespaces actually checked in depth
+are `Archives` (28 files under `app/Services/Archives/` — 18 Reports
+plus 10 Performance — with 0 class declarations because those files
+are JSON and text report artifacts, excluded from this task) and
+`Business` (4 files, 4 classes, all checked; 3 registered here).
+Evidence per class: single-spelling fragments `Business\ReportService`
+and `Business\PropertyService` return 0 in every live tree, and
+`Business\FinancialService` returns 0 in `routes/ scripts/ config/
+public/ tests/` with its sole `app/` hit being a doc comment at
+`app/Core/Security/InputValidation.php:9` (not an includer);
+double-escaped spellings of all three return 0 in the live trees; a
+`use App\Services\Business\` import grep over `app/` returns only the
+live sibling import below; the fragment `Services\Business` returns
+0 in `routes/ scripts/ config/ public/ tests/` (in `app/` its 6 hits
+are the four own namespace lines, the live sibling import and the
+`InputValidation.php:9` doc comment); the only `new ReportService`
+in `app/` and `scripts/` resolve by import to the distinct live
+`Reports\ReportService` (`ReportController.php:5` import, `:21`
+instantiation; `scripts/cron_scheduled_reports.php:8` and `:23`
+likewise); `new PropertyService` returns 0 and `PropertyService::`
+hits in `app/` are only the Business class own log strings
+(`PropertyService.php:119` to `:473`) plus a distinct
+`ResellPropertyService` log string; word `FinancialService` returns
+0 in `routes/ scripts/ config/ public/ tests/` and in `app/` only
+its own definition, its own log strings (`:158` to `:518`) and two
+doc comments (`app/Traits/ServiceTenantTrait.php:157`,
+`InputValidation.php:9`); `new FinancialService` and
+`FinancialService::class` return 0; the three names return 0 in
+`app/Services/DependencyContainer.php` and in
+`scripts/run_all_crons.php`. Live sibling excluded by full name:
+`Business\AssociateService` (namespace at
+`app/Services/Business/AssociateService.php:3`, class at `:14`) IS
+live — imported at `AssociateController.php:6`
+(`app/Http/Controllers/Business/AssociateController.php`) and
+instantiated at `:15` — and must never be registered under this
+entry. Distinct live similar-name classes excluded by full name:
+root `App\Services\ReportService` (`app/Services/ReportService.php:3`
+namespace, `:5` class), `App\Services\Reports\ReportService`
+(`app/Services/Reports/ReportService.php:3` namespace, `:14` class),
+root `App\Services\PropertyService`
+(`app/Services/PropertyService.php:2` namespace, `:4` class), and the
+differently spelled root `App\Services\FinanceService`
+(`app/Services/FinanceService.php:2` namespace, `:10` class).
+Verdict per class: `Business\ReportService`,
+`Business\PropertyService` and `Business\FinancialService` each stay
+in place until steps 3–6 are executed as their own change; never
+archive or delete any of them outside a steps 3–6 change, and never
+archive the live `Business\AssociateService` sibling under this
+entry. Registration only — no code edit, no move, and no money
+behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
