@@ -2437,6 +2437,54 @@ steps 3–6 change that also rewires its own includers and route
 family, and no zero-includer claim is made for either class under
 this entry.
 
+## Registered LIVE predictive trio — `AI\SmartLeadAssignmentService` + `AI\LeadChurnPredictionService` + `AI\DemandForecastService`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: three predictive AI services are LIVE in production paths
+and registered nowhere in this file today (grep for each name returns
+0 here) — `SmartLeadAssignmentService` (namespace at
+`app/Services/AI/SmartLeadAssignmentService.php:24`, class at
+`SmartLeadAssignmentService.php:29`), `LeadChurnPredictionService`
+(namespace at `app/Services/AI/LeadChurnPredictionService.php:24`,
+class at `LeadChurnPredictionService.php:30`, constructor at `:36`)
+and `DemandForecastService` (namespace at
+`app/Services/AI/DemandForecastService.php:25`, class at
+`DemandForecastService.php:31`, constructor at `:37`). Bounded
+sample: Services total 561 php files per the A124 count recorded
+2026-12-16; `AI` holds 55 files with only these 3 top-level files
+depth-checked here and the other top-level AI files excluded as not
+depth-checked, specialized registered in A141, modules in A142,
+Agents branch LIVE-registered in A143, legacy wrappers in A144,
+RAGEmbedding/Ollama in A145 and ExecutiveAIService twins LIVE in
+A146, the remaining depth-checked namespaces as recorded in
+A124-A146. Evidence of liveness per class: SmartLeadAssignmentService
+is imported at `AiMorningBriefController.php:15` and instantiated at
+`AiMorningBriefController.php:258` (plus `:313`), at
+`LeadController.php:195` (lead intake smart routing, plus `:201`,
+`:240`, `:258`, `:330`), imported at `LeadFairnessController.php:5`
+with `SmartLeadAssignmentService::class` reflection at `:28`, and
+instantiated by the manual CLI at `reassign_stale_leads.php:57`
+(`scripts/reassign_stale_leads.php`); LeadChurnPredictionService is
+imported at `AiMorningBriefController.php:14` and instantiated at
+`:226` (plus `:339`), instantiated at `LeadController.php:387`,
+instantiated by the nightly runner at `run_all_crons.php:740`, and
+imported/instantiated by the insight-digest cron at
+`cron_ai_insight_digest.php:34` and `:60`; DemandForecastService is
+imported at `AiMorningBriefController.php:13` and instantiated at
+`AiMorningBriefController.php:220`, imported at
+`PricingPreviewController.php:5` and instantiated at
+`PricingPreviewController.php:39`, and imported/instantiated by the
+insight-digest cron at `cron_ai_insight_digest.php:33` and
+`cron_ai_insight_digest.php:88`. Verdict per class:
+`SmartLeadAssignmentService`, `LeadChurnPredictionService` and
+`DemandForecastService` are LIVE keep-in-place services running in
+lead intake, the morning brief and the nightly cron lane; never
+archive or delete any of them outside a steps 3–6 change that also
+rewires every includer named above, and no zero-includer claim is
+made for any of the three under this entry. Registration only — no
+routing, churn-cache or pricing behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
