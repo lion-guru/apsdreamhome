@@ -2343,6 +2343,60 @@ outside a steps 3–6 change, and never archive the live
 `AIGeminiChatbotService` under this entry. Registration only — no
 behaviour touched.
 
+## Registered script-only / zero-includer classes — `AI\RAGEmbeddingService` + `Legacy\OllamaClient`, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: `AI\RAGEmbeddingService` (namespace at
+`app/Services/AI/RAGEmbeddingService.php:32`, class at
+`RAGEmbeddingService.php:34` extending RAGService, deprecated
+docblock at `RAGEmbeddingService.php:6` stating to use
+`AI\RAGService` instead) has no app/ production includer — its sole
+includer is the manual CLI `scripts/reembed_rag_chunks.php:26`
+(`RAGEmbeddingService::getInstance()`, with `getHealth` at `:29`),
+absent from `scripts/run_all_crons.php` — and `Legacy\OllamaClient`
+(namespace `App\Services\Legacy` at
+`app/Services/AI/OllamaClient.php:3` — namespace/directory mismatch:
+the file lives in the AI directory but declares the Legacy namespace
+— class at `OllamaClient.php:9`) has no includer at all, its only
+instantiation being its own helper `getOllamaClient` at
+`OllamaClient.php:124` (definition at `:123`). Bounded sample:
+Services total 561 php files per the A124 count recorded 2026-12-16;
+`AI` holds 55 files with only these 2 top-level files depth-checked
+here and the other top-level AI files excluded as not depth-checked,
+specialized already registered in A141, modules in A142, Agents
+branch LIVE-registered in A143 and the four legacy wrappers in
+A144, the remaining depth-checked namespaces as recorded in
+A124-A144. Evidence: word `RAGEmbeddingService` over `app/` returns
+only its own definition/docblock plus the parent
+`AI\RAGService` consolidation doc at
+`app/Services/AI/RAGService.php:8` and log strings inside `RAGService`
+(e.g. `:121`, `:132`, `:1077`, `:1126`) and the `AIService.php:24`
+consolidation doc — never an instantiation; word `OllamaClient`
+over `app/` returns only its own definition, docblock and helper
+lines in `OllamaClient.php`; both names return 0 in each of
+`routes/ config/ public/ tests/` and `cron/`, in
+`app/Services/DependencyContainer.php`, in `scripts/run_all_crons.php`,
+in `routes/router.php` and in the Autoloader classmap (and the
+reembed script is not scheduled there); the Archives report path
+string at `AdvancedOptimizationReportService.php:1072` naming
+`Services/Legacy/OllamaClient.php` is a report artifact outside the
+live includer set. Distinct live classes excluded by full name,
+never archived under this entry: parent `AI\RAGService` (namespace
+at `app/Services/AI/RAGService.php:3`, class at
+`RAGService.php:17`) and sibling `AI\RAGKnowledgeManager` (class at
+`RAGKnowledgeManager.php:11`, live via use at
+`AIAnalyticsController.php:11` and `::getInstance()` at
+`AIAnalyticsController.php:22` in
+`app/Http/Controllers/Api/AIAnalyticsController.php`). Verdict per
+class: `AI\RAGEmbeddingService` stays in place as a script-only
+legacy class until steps 3–6 are executed as their own change that
+first rewires `scripts/reembed_rag_chunks.php:26`, and
+`Legacy\OllamaClient` stays in place until steps 3–6; never archive
+or delete either outside a steps 3–6 change, and never archive the
+parent `AI\RAGService` or sibling `AI\RAGKnowledgeManager` under
+this entry. Registration only — no behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
