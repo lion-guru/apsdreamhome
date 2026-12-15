@@ -1473,12 +1473,17 @@ document.addEventListener('DOMContentLoaded', function(){
                                 class="btn btn-outline-dark btn-lg btn-glow">
                                 <i class="fab fa-whatsapp me-2"></i><?= __('home_whatsapp') ?>
                             </a>
+                            <button type="button" class="btn btn-outline-warning btn-lg btn-glow" id="homeVoiceBookingBtn">
+                                <i class="fas fa-microphone me-2"></i><?= __('home_voice_booking') ?>
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
+<script nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">document.getElementById('homeVoiceBookingBtn')?.addEventListener('click',function(){if(typeof window.openVoiceBookingWidget==='function'){window.openVoiceBookingWidget();}});</script>
 
     <!-- Why Invest in Real Estate -->
     <section class="py-5">

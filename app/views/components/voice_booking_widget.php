@@ -230,6 +230,10 @@ if (!defined('BASE_URL')) { define('BASE_URL', ''); }
         if (SR && 'speechSynthesis' in window) {
             window.speechSynthesis.getVoices();
         }
+        // Auto-start listening so Voice Booking is one tap to speaking.
+        if (SR && recognition && !listening) {
+            try { recognition.start(); } catch (e) { /* already started */ }
+        }
     };
     if (toggle) {
         toggle.addEventListener('click', function () {

@@ -272,6 +272,7 @@ return array(
   'buying_guide_desc' => 'Complete guides for first-time buyers',
   'call_now' => 'Call Now',
   'call_now_cta' => 'Call Now',
+  'home_voice_booking' => 'Book by Voice (Bolkar Book Karein)',
   'call_to_action' => 'Call to Action',
   'cancel' => 'Cancel',
   'cancelled' => 'Cancelled',

@@ -270,6 +270,7 @@ return array(
   'buying_guide_desc' => 'पहली बार खरीदने वालों के लिए संपूर्ण गाइड',
   'call_now' => 'अभी कॉल करें',
   'call_now_cta' => 'अभी कॉल करें',
+  'home_voice_booking' => 'आवाज़ से विज़िट बुक करें',
   'call_to_action' => 'कॉल टू एक्शन',
   'cancel' => 'रद्द करें',
   'cancelled' => 'रद्द',
