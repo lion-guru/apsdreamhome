@@ -2100,6 +2100,84 @@ are executed as their own change; never archive or delete it outside
 a steps 3–6 change, and never archive the distinct
 `Media\MediaLibraryService` twin under this entry.
 
+## Registered zero-includer classes — six `AI\Agents\specialized` agents, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: six classes in `Agents\specialized` exist only as
+Autoloader registrations with no live includer —
+`ContentCreationAgent` (namespace `App\Services\AI\Agents\specialized`
+at `app/Services/AI/Agents/specialized/ContentCreationAgent.php:3`,
+class at `ContentCreationAgent.php:11`, extends BaseAgent),
+`ResearchAgent` (namespace at
+`app/Services/AI/Agents/specialized/ResearchAgent.php:3`, class at
+`ResearchAgent.php:11`), `LeadGenerationAgent` (namespace at
+`app/Services/AI/Agents/specialized/LeadGenerationAgent.php:3`, class
+at `LeadGenerationAgent.php:13`), `DataAnalysisAgent` (namespace at
+`app/Services/AI/Agents/specialized/DataAnalysisAgent.php:3`, class
+at `DataAnalysisAgent.php:11`), `RecommendationAgent` (namespace at
+`app/Services/AI/Agents/specialized/RecommendationAgent.php:3`, class
+at `RecommendationAgent.php:13`) and `EMICollectionAgent` (namespace
+at `app/Services/AI/Agents/specialized/EMICollectionAgent.php:3`,
+class at `EMICollectionAgent.php:14`), each `extends BaseAgent`
+(abstract parent at `app/Services/AI/Agents/BaseAgent.php:16`).
+Bounded sample: Services total 561 php files per the A124 count
+recorded 2026-12-16; depth-checked before today are `Archives` (28
+files, 0 classes, excluded), `Business` (A124), `Caching` (A126),
+`Utility` (A128), `Finance` (A129), `Property` (A130), `Admin` twins
+(A131), `Auth` (A132), `Performance` (A133), `Payroll` (A134),
+`Security` (A135), `Monitoring` (A136), `Payment` (A137), `Voice`
+(A138), `Commission` remainder (A139) and `Communication` (A140),
+with spot-count exclusions live `Cache` (3 files), `Async` (1),
+`Loan` (3), `Loyalty` (1), `Experimentation` (1) and `Messenger`
+(1), coordinator depth-checks finding Bulk, File, Backoffice,
+Campaign, Document, Esign, Features, Media, ML, PDF, Pricing, Sales,
+Scheduler, User, AgenticAI, Booking, Gamification, KYC, HR, CRM,
+Gateway, Filing, Legal, Notification, sampled Land, Reports,
+Marketing, Lead, Providers, Storage and Accounting live, the
+`Database` directory holding 1 file with 0 class declarations
+(excluded), `I18n` already registered (A106), `Localization` live
+and excluded, and the empty Alerts, Backup, Map, SEO, UI, Customer,
+Farmer, Queue, Training, Core, Operations and Analytics directories;
+`AI` holds 55 files, all checked here at branch level, with the
+`specialized` sub-branch (6 files, 6 classes, all checked) in
+scope and the other AI files excluded as not depth-checked here.
+Evidence: the six names over `app/` return only their own
+definitions plus the Autoloader classmap registrations at
+`Autoloader.php:266-280` (`app/Core/Autoloader.php`) — both the
+correct `Agents\specialized` spellings at `Autoloader.php:267`,
+`:272`, `:274`, `:276`, `:278` and `:280` and the typo
+`users\specialized` spellings at `:266`, `:268`, `:273`, `:275`,
+`:277` and `:279` (registration is not instantiation; any archival
+change must remove these classmap lines in the same change, for both
+spellings); the six names return 0 in each of `routes/ scripts/
+config/ public/ tests/` and `cron/`; `new`/`::class` forms return 0
+in `app/`; the names return 0 in
+`app/Services/DependencyContainer.php`, `scripts/run_all_crons.php`
+and `routes/router.php`; the AgenticAI orchestrator
+(`AgentOrchestrator.php:45`, `runAgent` at
+`app/Services/AgenticAI/AgentOrchestrator.php:45-52`) dispatches only
+to its own `execute*` methods internally and never instantiates any
+specialized class, and `ai_agents` appears only as a table-existence
+check-list entry at `AIHealthMonitor.php:128`
+(`app/Services/AI/AIHealthMonitor.php:127-128`), never as a class
+includer. Distinct live classes excluded by full name, never
+archived under this entry: the parent `BaseAgent`
+(`BaseAgent.php:16`, abstract, implements AgentInterface), the
+`AgentInterface`, and the top-level agents imported at
+`AISystemController.php:18` through `:22`
+(`SmartLeadQualifierAgent`, `PropertyMatchmakerAgent`,
+`HindiConversationalBot`, `SmartSchedulerAgent`,
+`MarketIntelligenceAgent` — the five `app/Services/AI/Agents/*`
+siblings wired in the AI system controller). Verdict per class:
+`ContentCreationAgent`, `ResearchAgent`, `LeadGenerationAgent`,
+`DataAnalysisAgent`, `RecommendationAgent` and `EMICollectionAgent`
+each stay in place until steps 3–6 are executed as their own change
+that also removes their Autoloader classmap registrations (both
+spellings); never archive or delete any of them outside such a
+change, and never archive the parent/interface/top-level agents
+named above under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
