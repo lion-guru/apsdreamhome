@@ -1,10 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/repositories/mlm_repository.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
+
+/// Apna current sponsor (naam/code/status) — supplementary card only.
+/// Failures hide the card silently; the team list must never break
+/// because this lookup failed. Same endpoint as the Change Sponsor page.
+final _mySponsorProvider =
+    FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
+  try {
+    final api = ApiService();
+    AppConstants.initBaseUrl();
+    final res = await api.get('/api/v2/mobile/sponsor-change/current');
+    if (res['success'] == true && res['data'] is Map) {
+      final data = Map<String, dynamic>.from(res['data'] as Map);
+      final sponsor = data['current_sponsor'];
+      if (sponsor is Map) {
+        return Map<String, dynamic>.from(sponsor);
+      }
+    }
+  } catch (_) {}
+  return null;
+});
 
 class MyTeamPage extends ConsumerStatefulWidget {
   const MyTeamPage({super.key});
@@ -77,6 +100,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
+          SliverToBoxAdapter(child: _buildSponsorCard()),
           SliverToBoxAdapter(child: _buildStatsHeader(stats)),
           SliverToBoxAdapter(child: _buildSearchBar()),
           if (filtered.isEmpty)
@@ -94,6 +118,87 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
       ),
+    );
+  }
+
+  Widget _buildSponsorCard() {
+    final async = ref.watch(_mySponsorProvider);
+    return async.when(
+      data: (sponsor) {
+        if (sponsor == null) return const SizedBox.shrink();
+        final name = sponsor['name']?.toString() ?? '';
+        final code = sponsor['code']?.toString() ?? '';
+        final isRoot = sponsor['is_company_root'] == true;
+        final status = sponsor['status']?.toString() ?? '';
+        final inactive = status.isNotEmpty && status != 'active';
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE5E7EB)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.person_outline, color: Color(0xFF0B194C)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('TUMHARA SPONSOR',
+                        style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 1.1,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w700)),
+                    Text('$name ($code)',
+                        style: const TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+              if (isRoot)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B194C),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text('COMPANY',
+                      style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700)),
+                ),
+              if (inactive)
+                Container(
+                  margin: const EdgeInsets.only(left: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEE2E2),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text('INACTIVE',
+                      style: TextStyle(
+                          fontSize: 10,
+                          color: Color(0xFF991B1B),
+                          fontWeight: FontWeight.w700)),
+                ),
+              IconButton(
+                icon: const Icon(Icons.swap_horiz, color: Color(0xFFB45309)),
+                tooltip: 'Change Sponsor',
+                onPressed: () => context.push('/change-sponsor'),
+              ),
+            ],
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
     );
   }
 

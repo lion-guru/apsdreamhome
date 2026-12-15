@@ -357,6 +357,13 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
           ),
         ),
         const SizedBox(height: 16),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: Text(
+            'Kamayi ka rule: transfer approve hone ke baad tumhari team ke future commissions naye sponsor ke under calculate honge. Pehle ke earned commissions aur calculations waise hi rahenge — history kabhi nahi badalta.',
+            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+          ),
+        ),
         if (pending != null) _pendingCard(pending) else _requestForm(categories, minChars),
         const SizedBox(height: 20),
         const Text('Request History',

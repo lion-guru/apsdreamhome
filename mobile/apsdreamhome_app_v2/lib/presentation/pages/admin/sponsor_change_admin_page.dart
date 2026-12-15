@@ -360,6 +360,37 @@ class _SponsorChangeAdminPageState
               const SizedBox(width: 8),
               Text(_shortDate(r['created_at']),
                   style: const TextStyle(fontSize: 12, color: Colors.black54)),
+              if (status == 'pending') ...[
+                const SizedBox(width: 8),
+                Builder(builder: (context) {
+                  final created =
+                      DateTime.tryParse(r['created_at']?.toString() ?? '');
+                  final days = created == null
+                      ? 0
+                      : DateTime.now().difference(created).inDays;
+                  if (days < 7) return const SizedBox.shrink();
+                  final critical = days >= 30;
+                  return Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color:
+                          critical ? const Color(0xFFFEE2E2) : const Color(0xFFFEF3C7),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '$days din pending',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: critical
+                            ? const Color(0xFF991B1B)
+                            : const Color(0xFF92400E),
+                      ),
+                    ),
+                  );
+                }),
+              ],
             ],
           ),
           if (note.isNotEmpty)
