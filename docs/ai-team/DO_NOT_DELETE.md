@@ -2530,6 +2530,52 @@ is LIVE keep-in-place; never archive or delete it outside a steps
 zero-includer claim is made for it under this entry. Registration
 only — no live-dialing behaviour touched.
 
+## Registered LIVE structural parents — `AI\AIService` + `AI\VoiceService` + `AI\RAGService`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: three structural parent services are LIVE and registered
+nowhere in this file today (grep shows only in-entry mentions of the
+distinct classes they parent) — `AI\AIService` (namespace at
+`app/Services/AI/AIService.php:3`, class at `AIService.php:30`),
+`AI\VoiceService` (namespace at
+`app/Services/AI/VoiceService.php:3`, class at `VoiceService.php:41`)
+and `AI\RAGService` (namespace at
+`app/Services/AI/RAGService.php:3`, class at `RAGService.php:17`).
+Bounded sample: Services total 561 php files per the A124 count
+recorded 2026-12-16; `AI` holds 55 files with only these 3 top-level
+parent files depth-checked here, A141-A148 accounted, specialized
+already registered in A141, modules in A142, Agents branch
+LIVE-registered in A143 and the remaining depth-checked namespaces
+as recorded in A124-A148. Evidence of liveness per parent:
+AIService is live through the `UnifiedAIService` alias extends at
+`WhatsAppAIBot.php:5` (`use App\Services\AI\AIService as
+UnifiedAIService` in `app/Services/WhatsAppAIBot.php`),
+`AIManager.php:5` (`app/Services/AI/AIManager.php`) and
+`AIGeminiChatbotService.php:5`
+(`app/Services/AI/AIGeminiChatbotService.php`) — every alias hit
+resolves to this class by full name; VoiceService is live via use
+at `AIBotController.php:8` (`app/Http/Controllers/Front/AIBotController.php`)
+with instantiation at `AIBotController.php:49`, and as the aliased
+parent of `Voice\AIVoicePipeline` (use at `AIVoicePipeline.php:5`,
+class extends UnifiedAIService at `AIVoicePipeline.php:13`); RAGService
+is live via use at `RAGAdminController.php:5`
+(`app/Http/Controllers/Admin/RAGAdminController.php`) with
+`RAGService::getInstance()` at `RAGAdminController.php:22`, use at
+`AiHubController.php:13` (`app/Http/Controllers/Admin/AiHubController.php`)
+with `RAGService::getInstance()->getHealth()` at
+`AiHubController.php:59`, and use at `SmartSearchService.php:10`
+(`app/Services/SmartSearchService.php`) with
+`RAGService::getInstance()` at `SmartSearchService.php:22`. These
+three parents are exactly what a future short-name zero-scan would
+misread as dead while their registered wrapper children (A144/A145)
+still extend or reference them. Verdict per class: `AI\AIService`,
+`AI\VoiceService` and `AI\RAGService` are LIVE structural parents,
+keep-in-place; never archive or delete any of them outside a steps
+3–6 change that also rewires every includer named above, and no
+zero-includer claim is made for any of the three under this entry.
+Registration only — no chat, voice-dialing or RAG behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
