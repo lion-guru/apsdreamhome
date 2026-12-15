@@ -2816,6 +2816,49 @@ steps 3–6 change that also rewires every includer named above, and
 no zero-includer claim is made for either under this entry.
 Registration only — no chat or routing behaviour touched.
 
+## Registered LIVE trio — `AI\LivePlotFacts` + `AI\FreeAIEngines` + `AI\MarketingContentGenerator`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: three top-level AI services are LIVE in routed
+production paths and registered nowhere in this file today (grep for
+each name returns 0 here) — `LivePlotFacts` (namespace at
+`app/Services/AI/LivePlotFacts.php:3`, class at `LivePlotFacts.php:15`,
+constructor at `:19`), `FreeAIEngines` (namespace at
+`app/Services/AI/FreeAIEngines.php:13`, class at
+`FreeAIEngines.php:15`) and `MarketingContentGenerator` (namespace at
+`app/Services/AI/MarketingContentGenerator.php:3`, class at
+`MarketingContentGenerator.php:18`). Bounded sample: Services total
+561 php files per the A124 count recorded 2026-12-16; `AI` holds 55
+files with only these 3 top-level files depth-checked here and
+A141-A154 accounted, specialized registered in A141, modules in
+A142, Agents branch LIVE-registered in A143, legacy wrappers in
+A144, RAGEmbedding/Ollama in A145, ExecutiveAIService twins LIVE in
+A146, predictive trio LIVE in A147, VoiceProviderManager LIVE in
+A148, structural parents LIVE in A149, AiCoachPacks LIVE in A150,
+IntentDetector trio LIVE in A151, valuation trio LIVE in A152,
+RAGKnowledgeManager/top RecommendationEngine LIVE in A153 and
+AIManager/AIGateway LIVE in A154, the remaining depth-checked
+namespaces as recorded in A124-A154. Evidence of liveness per
+class: LivePlotFacts is instantiated at `SmartAIController.php:100`
+(FQCN, plus `:184` reraAnswer call) and at
+`AIAgentApiController.php:168` (FQCN); FreeAIEngines is the
+highest fan-in of the remaining AI files — `::getInstance()` at
+`AISystemController.php:40` (plus `:167`, `:303`; import at `:17`),
+at `AIAssistantController.php:38`, at `AIGateway.php:33`
+(same-namespace constructor wiring) and at
+`SmartAIController.php:369` (FQCN); MarketingContentGenerator is
+imported at `AIContentController.php:6` and instantiated at
+`AIContentController.php:25`
+(`app/Http/Controllers/AI/AIContentController.php`), routed at
+`routes/ai.php:25` and `routes/web.php:4457`. Verdict per class:
+`LivePlotFacts`, `FreeAIEngines` and `MarketingContentGenerator`
+are LIVE keep-in-place services on routed controller paths; never
+archive or delete any of them outside a steps 3–6 change that also
+rewires every includer named above, and no zero-includer claim is
+made for any of the three under this entry. Registration only — no
+plot-facts, routing or content behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
