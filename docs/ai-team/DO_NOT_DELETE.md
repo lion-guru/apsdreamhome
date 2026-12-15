@@ -1368,6 +1368,51 @@ a steps 3–6 change, and never archive any live Finance sibling under
 this entry. Registration only — no code edit, no move, and no money
 or stamp-duty behaviour touched.
 
+## Registered zero-includer classes — two `App\Services\Property` services, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name:
+`Property\VirtualTourService` (namespace at
+`app/Services/Property/VirtualTourService.php:2`, class at
+`VirtualTourService.php:11`, constructor at `:17`) and
+`Property\PropertyComparisonService` (namespace at
+`app/Services/Property/PropertyComparisonService.php:3`, class at
+`PropertyComparisonService.php:14`) have zero live includers. Bounded
+sample: Services total 561 php files per the A124 count recorded
+2026-12-16; namespaces checked in depth before today are `Archives`
+(28 files, 0 classes, excluded), `Business` (A124), `Caching` (A126),
+`Utility` (A128) and `Finance` (A129), with spot-count exclusions
+live `Cache` (3 files), `Async` (1), `Loan` (3), `Loyalty` (1),
+`Experimentation` (1) and `Messenger` (1); `Property` holds 2 files
+with 2 classes, all checked here. Evidence: FQCN fragments for both
+names in single-escaped and double-escaped spellings return 0 in
+every live tree (public text sources; raw-byte hits inside
+`public/downloads/*.apk` Flutter binaries are not includers); a
+`use App\Services\Property\` import grep over `app/` returns 0; word
+`VirtualTourService` over `app/` returns only its own definition at
+`VirtualTourService.php:11` plus the path string at
+`TriggerSystem.php:283` (`app/Core/Autonomous/TriggerSystem.php`,
+inside a `file_exists` missing-feature check at `:286-289`, which is
+not an includer); word `PropertyComparisonService` over `app/`
+returns only the `Property\` definition at
+`PropertyComparisonService.php:14`, the distinct root definition and
+the live root includer below; `new VirtualTourService`,
+`VirtualTourService::` and `PropertyComparisonService::` forms
+return 0 in `app/` (the only `new PropertyComparisonService` is at
+`PropertyComparisonController.php:21`, resolving by its import at
+`PropertyComparisonController.php:6` to the distinct root class);
+both words return 0 in `app/Services/DependencyContainer.php` and in
+`scripts/run_all_crons.php`. Distinct live class excluded by full
+name: root `App\Services\PropertyComparisonService` (namespace at
+`app/Services/PropertyComparisonService.php:3`, class at `:8`),
+imported at `PropertyComparisonController.php:6` and instantiated at
+`:21` — never archived under this entry. Verdict per class:
+`Property\VirtualTourService` and
+`Property\PropertyComparisonService` each stay in place until steps
+3–6 are executed as their own change; never archive or delete either
+outside a steps 3–6 change, and never archive the distinct root
+`PropertyComparisonService` under this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
