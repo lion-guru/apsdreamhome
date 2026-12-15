@@ -63,9 +63,12 @@ class CashCollectionService
             // If linked to a booking, record payment
             if (!empty($data['booking_id']) && !empty($data['installment_id'])) {
                 try {
+                    // Column is `amount` (booking_payment_schedules has no
+                    // emi_amount — the old name threw 1054 on every linked
+                    // collection and the catch below swallowed it silently).
                     $bpsSql = "UPDATE booking_payment_schedules
                         SET paid_amount = paid_amount + ?, paid_date = ?
-                        WHERE id = ? AND paid_amount < emi_amount" . $this->tenantSql();
+                        WHERE id = ? AND paid_amount < amount" . $this->tenantSql();
                     $bpsParams = [$amount, $data['collection_date'], $data['installment_id']];
                     if ($this->tenantId() > 1) $bpsParams[] = $this->tenantId();
                     $this->db->prepare($bpsSql)->execute($bpsParams);
