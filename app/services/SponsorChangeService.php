@@ -84,6 +84,7 @@ class SponsorChangeService
                     'name'           => (string)($row['name'] ?? ''),
                     'code'           => (string)($row['referral_code'] ?? ''),
                     'role'           => (string)($row['role'] ?? ''),
+                    'status'         => (string)($row['status'] ?? ''),
                     'is_company_root' => (($row['referral_code'] ?? '') === 'APS0001'
                         || (($row['email'] ?? '') === 'company@apsdreamhome.com')),
                 ];
@@ -475,8 +476,116 @@ class SponsorChangeService
                 . 'Aapki poori team saath move ho gayi hai. Details Change Sponsor page par dekhein.',
             $requestId
         );
+        // Outgoing sponsor bhi jaankari rakhe (bina reason leak kiye —
+        // member ke shabd purane sponsor tak nahi jaate).
+        if ($fromId !== null && $fromId !== $toId) {
+            $this->notifyMember(
+                $fromId,
+                $tenantId,
+                'Team Member Sponsor Change',
+                (($user['name'] ?? 'Ek member')) . ' ka sponsor badal gaya hai (code ' . ($fromCode ?? '') . ' se ' . $toCode . '). '
+                    . 'Ye company record ke liye suchna hai — koi action nahi chahiye. Details admin desk par hain.',
+                $requestId
+            );
+        }
+        // Post-commit consistency: legacy binary-tree counts for both
+        // ancestor chains + rank re-evaluation for the two sponsors.
+        $this->recomputeLegacyCounts($fromId, $toId, $userId);
+        try {
+            $rankSvc = new \App\Services\RankEvaluationService();
+            if ($fromId !== null) {
+                $rankSvc->evaluate($fromId);
+            }
+            $rankSvc->evaluate($toId);
+        } catch (Throwable $rankError) {
+            error_log('[SponsorChange] rank re-evaluate failed: ' . $rankError->getMessage());
+        }
         error_log("[SponsorChange] request #{$requestId} APPROVED+EXECUTED by admin={$adminId} user={$userId} from=" . ($fromId ?: 'null') . " to={$toId} subtree={$subtreeSize}");
         return $this->ok(['id' => $requestId, 'status' => 'approved', 'user_id' => $userId], 'Sponsor change approved and executed');
+    }
+
+    /**
+     * Admin-initiated transfer (company reassignment): an admin moves a
+     * member directly, without waiting for a member request — e.g. when a
+     * sponsor has left and the downline needs a new home. Creates the same
+     * audit request row (status pending, category company_reassignment)
+     * and immediately executes it through decide(), so validation,
+     * subtree movement, counters, notifications and audit are identical
+     * to the member-request path. The one-pending guard still applies:
+     * a member with an open request must be decided through the desk.
+     * Member-side cooldowns deliberately do NOT apply (admin decision).
+     */
+    public function adminTransfer(int $adminId, int $memberId, int $toSponsorId, string $note): array
+    {
+        $note = trim($note);
+
+        $member = $this->fetchUser($memberId);
+        if (!$member) {
+            return $this->err('Member not found', 404);
+        }
+        if (!in_array((string)($member['role'] ?? ''), self::MLM_ROLES, true)) {
+            return $this->err('Sirf associate/agent members ka sponsor badal sakta hai', 422);
+        }
+        if ((string)($member['status'] ?? '') !== 'active') {
+            return $this->err('Member account active nahi hai — pehle account status dekhein', 422);
+        }
+
+        $to = $this->fetchUser($toSponsorId);
+        if (!$to) {
+            return $this->err('Target sponsor not found', 404);
+        }
+        if ((string)($to['status'] ?? '') !== 'active') {
+            return $this->err('Target sponsor account active nahi hai', 422);
+        }
+        if ($toSponsorId === $memberId) {
+            return $this->err('Member khud apna sponsor nahi ban sakta', 422);
+        }
+        $toRole = (string)($to['role'] ?? '');
+        if (!in_array($toRole, self::MLM_ROLES, true) && !in_array($toRole, ['admin', 'super_admin'], true)) {
+            return $this->err('Ye user MLM sponsor nahi ban sakta', 422);
+        }
+
+        $fromId = (int)($member['referred_by'] ?: 0) ?: null;
+        if ($fromId !== null && $fromId === $toSponsorId) {
+            return $this->err('Member pehle se is sponsor ke under hai', 422);
+        }
+        if ($this->wouldCreateCycle($memberId, $toSponsorId)) {
+            return $this->err('Cycle banega — target sponsor member ki apni team me hai', 422);
+        }
+
+        $stmt = $this->pdo->prepare(
+            "SELECT id FROM sponsor_change_requests WHERE user_id = ? AND status = 'pending' LIMIT 1"
+        );
+        $stmt->execute([$memberId]);
+        if ($stmt->fetchColumn()) {
+            return $this->err('Member ki ek request pehle se pending hai — use desk se decide karein, phir transfer karein', 409);
+        }
+
+        $fromCode = null;
+        if ($fromId !== null) {
+            $fromCode = (string)($this->fetchUser($fromId)['referral_code'] ?? '') ?: null;
+        }
+        $tenantId = max(1, (int)($member['tenant_id'] ?? 1));
+        $reason = $note !== '' ? $note : 'Company/admin reassignment (admin desk se transfer)';
+
+        $stmt = $this->pdo->prepare(
+            "INSERT INTO sponsor_change_requests
+             (tenant_id, user_id, from_sponsor_id, from_sponsor_code, to_sponsor_id, to_sponsor_code, category, reason, status, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, 'company_reassignment', ?, 'pending', NOW())"
+        );
+        $stmt->execute([$tenantId, $memberId, $fromId, $fromCode, $toSponsorId, (string)($to['referral_code'] ?? ''), $reason]);
+        $requestId = (int)$this->pdo->lastInsertId();
+
+        error_log("[SponsorChange] admin-transfer request #{$requestId} created by admin={$adminId} member={$memberId} to={$toSponsorId}");
+
+        $result = $this->decide($adminId, $requestId, true, $note !== '' ? $note : 'Company/admin reassignment');
+        if (!empty($result['ok'])) {
+            $result['data']['request_id'] = $requestId;
+            $result['message'] = 'Admin transfer executed';
+        } else {
+            $result['request_id'] = $requestId;
+        }
+        return $result;
     }
 
     // ------------------------------------------------------------------
@@ -575,6 +684,71 @@ class SponsorChangeService
     private function descendantsLegacy(int $userId): array
     {
         return $this->descendants('network_tree', $userId);
+    }
+
+    /**
+     * Recompute legacy binary-tree left/right counts+BV for every ancestor
+     * of the outgoing and incoming sponsor chains after a move. The moved
+     * user's own subtree is unchanged, so it is excluded. Best-effort per
+     * node: counts are display/qualification data, never money movement.
+     */
+    private function recomputeLegacyCounts(?int $fromId, int $toId, int $userId): void
+    {
+        try {
+            $ancestors = [];
+            foreach ([$fromId, $toId] as $start) {
+                $cur = $start;
+                $guard = 0;
+                while ($cur !== null && $cur > 0 && $guard++ < 100 && !isset($ancestors[$cur])) {
+                    $ancestors[(int)$cur] = true;
+                    $stmt = $this->pdo->prepare("SELECT parent_id FROM network_tree WHERE associate_id = ? LIMIT 1");
+                    $stmt->execute([$cur]);
+                    $parent = $stmt->fetchColumn();
+                    $cur = $parent ? (int)$parent : null;
+                }
+            }
+            unset($ancestors[$userId]);
+            foreach (array_keys($ancestors) as $aid) {
+                try {
+                    $this->recomputeLegacyNodeCounts((int)$aid);
+                } catch (Throwable $nodeError) {
+                    error_log("[SponsorChange] legacy count recompute failed node={$aid}: " . $nodeError->getMessage());
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('[SponsorChange] legacy counts recompute failed: ' . $e->getMessage());
+        }
+    }
+
+    private function recomputeLegacyNodeCounts(int $aid): void
+    {
+        $stmt = $this->pdo->prepare("SELECT associate_id, position FROM network_tree WHERE parent_id = ?");
+        $stmt->execute([$aid]);
+        $children = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $leftCount = 0;
+        $rightCount = 0;
+        $leftBv = 0.0;
+        $rightBv = 0.0;
+        foreach ($children as $child) {
+            $childId = (int)$child['associate_id'];
+            $subtree = array_merge([$childId], $this->descendantsLegacy($childId));
+            $ph = implode(',', array_fill(0, count($subtree), '?'));
+            $bvStmt = $this->pdo->prepare("SELECT COALESCE(SUM(personal_bv), 0) FROM network_tree WHERE associate_id IN ({$ph})");
+            $bvStmt->execute($subtree);
+            $bv = (float)$bvStmt->fetchColumn();
+            if (($child['position'] ?? '') === 'right') {
+                $rightCount += count($subtree);
+                $rightBv += $bv;
+            } else {
+                $leftCount += count($subtree);
+                $leftBv += $bv;
+            }
+        }
+
+        $this->pdo->prepare(
+            "UPDATE network_tree SET total_left_count = ?, total_right_count = ?, total_left_bv = ?, total_right_bv = ? WHERE associate_id = ?"
+        )->execute([$leftCount, $rightCount, $leftBv, $rightBv, $aid]);
     }
 
     private function descendants(string $table, int $userId): array

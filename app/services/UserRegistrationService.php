@@ -279,6 +279,11 @@ class UserRegistrationService
                 } catch (\Throwable $e) {
                     error_log("UserRegistrationService: trackReferral failed: " . $e->getMessage());
                 }
+                // Sponsor ko naye member ki suchna — sirf jab code asal me
+                // supply hua ho (silent company-root fallback par nahi).
+                if (!empty($referralCode) || !empty($sponsorId)) {
+                    $this->referralService->notifySponsorJoined($resolvedSponsorId, $userId, $name, $role);
+                }
             }
 
             $this->db->commit();

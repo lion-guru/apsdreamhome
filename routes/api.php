@@ -1435,6 +1435,7 @@ $router->get('/api/v2/mobile/admin/lead-conversion', 'Api\AdminMobileController@
 $router->get('/api/v2/mobile/admin/daily-sales', 'Api\AdminMobileController@dailySales')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/sponsor-change-requests', 'Api\AdminMobileController@sponsorChangeRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/sponsor-change-requests/{id}/decide', 'Api\AdminMobileController@decideSponsorChange')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/sponsor-change/transfer', 'Api\AdminMobileController@adminSponsorTransfer')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

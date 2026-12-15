@@ -412,6 +412,35 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
             const SizedBox(height: 4),
             Text('Code: ${sponsor['code']?.toString() ?? '-'}',
                 style: const TextStyle(color: Colors.black54)),
+            if ((sponsor['status']?.toString() ?? '') != '' &&
+                sponsor['status']?.toString() != 'active') ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFFECACA)),
+                ),
+                child: const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.warning_amber,
+                        color: Color(0xFFB91C1C), size: 18),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Aapke sponsor ka account ab active nahi hai. Neeche naye sponsor ka code daal kar transfer request bhejein — admin approve karega to aap naye sponsor ke under aa jayenge.',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF991B1B),
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ],
       ),

@@ -32,6 +32,12 @@ class UserController extends BaseController
             exit;
         }
 
+        // Public endpoint + predictable code formats (APS0001, APS+id...)
+        // made this an enumeration oracle for names/masked phones.
+        // Legit app use is one debounced lookup per code typed, so
+        // 30/min/IP is generous. check() exits 429 itself on exceed.
+        \App\Middleware\RateLimiter::check('resolve_sponsor_' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 30, 60);
+
         $db = Database::getInstance()->getPdo();
         
         // Try exact match on referral_code, then customer_id, then id

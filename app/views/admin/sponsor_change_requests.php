@@ -35,6 +35,33 @@ $filterTabs = [
         </div>
     <?php endif; ?>
 
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header fw-bold bg-white">
+            <i class="fas fa-exchange-alt me-2 text-primary"></i>Admin Transfer (Company Reassignment)
+            <span class="small fw-normal text-muted">— member request ka wait kiye bina seedha transfer. Wahi audit trail, notifications aur team-move rules lagenge.</span>
+        </div>
+        <div class="card-body">
+            <form method="post" action="<?= $base ?>/admin/sponsor-change-requests/admin-transfer" class="row g-2 align-items-end" onsubmit="return confirm('Transfer turant execute hoga — member ka sponsor badal jayega aur poori team saath move hogi. Sure?')">
+                <input type="hidden" name="csrf_token" value="<?= $esc($_SESSION['csrf_token'] ?? '') ?>">
+                <div class="col-md-3">
+                    <label class="form-label small mb-1">Member Code (uska referral code)</label>
+                    <input type="text" name="member_code" class="form-control" placeholder="e.g. APS12345" required style="text-transform:uppercase">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small mb-1">Naya Sponsor Code</label>
+                    <input type="text" name="sponsor_code" class="form-control" placeholder="e.g. APS0001" required style="text-transform:uppercase">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small mb-1">Note (optional, audit me jayega)</label>
+                    <input type="text" name="note" class="form-control" placeholder="e.g. Purana sponsor inactive hai" maxlength="500">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-exchange-alt me-1"></i>Transfer Karein</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <ul class="nav nav-pills mb-3">
         <?php foreach ($filterTabs as $key => $label): ?>
             <li class="nav-item">

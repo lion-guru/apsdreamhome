@@ -360,6 +360,13 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
             : null;
         if (mapped != null) {
           context.push(mapped);
+        } else if (notification.actionUrl != null &&
+            notification.actionUrl!.startsWith('/')) {
+          // Server-generated bare app routes (e.g. /change-sponsor,
+          // /associate/my-team from sponsor notifications) — DeepLinkService
+          // only parses external apsdreamhome:// / https links, so in-app
+          // paths must be pushed directly or the tap silently does nothing.
+          context.push(notification.actionUrl!);
         }
         break;
     }

@@ -256,6 +256,30 @@ class ReferralService
     }
 
     /**
+     * Best-effort "new team member joined" notification to the sponsor.
+     * Registration paths call this only when a sponsor code was actually
+     * supplied (silent company-root fallback joins stay quiet — that
+     * account is the company itself). Failure is logged, never fatal.
+     */
+    public function notifySponsorJoined(int $sponsorId, int $memberId, string $memberName, string $memberRole): void
+    {
+        try {
+            if ($sponsorId <= 0 || $sponsorId === $memberId) {
+                return;
+            }
+            $stmt = $this->conn->prepare("SELECT role FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([$sponsorId]);
+            $sponsorRole = (string)($stmt->fetchColumn() ?: '');
+            $actionUrl = $sponsorRole === 'agent' ? '/agent/my-team' : '/associate/my-team';
+            $message = $memberName . ' (' . ($memberRole !== '' ? $memberRole : 'member') . ') aapke under sponsor ke roop me join ho gaya hai. Apni team me dekhein.';
+            $ins = $this->conn->prepare("INSERT INTO notifications (user_id, type, title, message, action_url, tenant_id, created_at) VALUES (?, 'team_join', 'New Team Member Joined', ?, ?, ?, NOW())");
+            $ins->execute([$sponsorId, $message, $actionUrl, max(1, $this->tenantId())]);
+        } catch (\Throwable $e) {
+            error_log('[ReferralService] notifySponsorJoined failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Get user's network tree
      */
     public function getNetworkTree($user_id, $max_depth = 5, array $options = [])

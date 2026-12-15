@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -167,6 +169,27 @@ class _SponsorChangeAdminPageState
             child: Text(
               'Member reason ke saath sponsor change maangta hai. Approve = poori team saath move. Bina approval sponsor kabhi nahi badalta.',
               style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final done = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => const _AdminTransferDialog(),
+                  );
+                  if (done == true && mounted) {
+                    ref.invalidate(sponsorChangeRequestsProvider(_status));
+                    ref.invalidate(sponsorChangeRequestsProvider('pending'));
+                    ref.invalidate(sponsorChangeRequestsProvider('approved'));
+                  }
+                },
+                icon: const Icon(Icons.swap_horiz, size: 18),
+                label: const Text('Admin Transfer (Bina Request Ke)'),
+              ),
             ),
           ),
           SizedBox(
@@ -386,6 +409,216 @@ class _SponsorChangeAdminPageState
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Admin-initiated transfer dialog (company reassignment): enter the
+/// member's own referral code + the new sponsor's code, confirm the names
+/// via the same live lookup used elsewhere, then execute. The server
+/// creates the audited request and runs the identical transfer path.
+class _AdminTransferDialog extends StatefulWidget {
+  const _AdminTransferDialog();
+
+  @override
+  State<_AdminTransferDialog> createState() => _AdminTransferDialogState();
+}
+
+class _AdminTransferDialogState extends State<_AdminTransferDialog> {
+  final _memberController = TextEditingController();
+  final _sponsorController = TextEditingController();
+  final _noteController = TextEditingController();
+  Timer? _timer;
+  bool _busy = false;
+
+  // key -> [displayName, isInvalid, isLooking]
+  final Map<String, List<dynamic>> _lookups = {};
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _memberController.dispose();
+    _sponsorController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  void _onCodeChanged(String key, String value) {
+    final code = value.trim().toUpperCase();
+    _timer?.cancel();
+    if (code.length < 4) {
+      if (_lookups.containsKey(key)) {
+        setState(() => _lookups.remove(key));
+      }
+      return;
+    }
+    setState(() => _lookups[key] = [null, false, true]);
+    _timer = Timer(
+        const Duration(milliseconds: 500), () => _resolve(key, code));
+  }
+
+  Future<void> _resolve(String key, String code) async {
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final res = await api
+          .get('/api/user/resolve-sponsor?ref=${Uri.encodeComponent(code)}');
+      if (!mounted) return;
+      final current = (key == 'member'
+              ? _memberController.text
+              : _sponsorController.text)
+          .trim()
+          .toUpperCase();
+      if (current != code) return;
+      final name = res['name']?.toString() ?? '';
+      if (res['success'] == true && name.isNotEmpty) {
+        final role = res['role']?.toString() ?? '';
+        setState(() => _lookups[key] = [
+              role.isNotEmpty ? '$name ($role)' : name,
+              false,
+              false
+            ]);
+      } else {
+        setState(() => _lookups[key] = [null, true, false]);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _lookups[key] = [null, false, false]);
+    }
+  }
+
+  Widget? _lookupLine(String key) {
+    final v = _lookups[key];
+    if (v == null) return null;
+    if (v[2] == true) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 6),
+        child: Text('Code check ho raha hai...',
+            style: TextStyle(fontSize: 12, color: Colors.black54)),
+      );
+    }
+    if (v[1] == true) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 6),
+        child: Text('Ye code nahi mila — code check karein.',
+            style: TextStyle(
+                fontSize: 12,
+                color: Colors.red,
+                fontWeight: FontWeight.w600)),
+      );
+    }
+    if (v[0] != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text('✓ ${v[0]}',
+            style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF15803D),
+                fontWeight: FontWeight.w600)),
+      );
+    }
+    return null;
+  }
+
+  Future<void> _submit() async {
+    final memberCode = _memberController.text.trim().toUpperCase();
+    final sponsorCode = _sponsorController.text.trim().toUpperCase();
+    if (memberCode.isEmpty || sponsorCode.isEmpty) {
+      _snack('Member code aur naya sponsor code dono daalein', red: true);
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final res = await api.post('/admin/sponsor-change/transfer', data: {
+        'member_code': memberCode,
+        'to_sponsor_code': sponsorCode,
+        'note': _noteController.text.trim(),
+      });
+      if (!mounted) return;
+      if (res['success'] == true) {
+        _snack(res['message']?.toString() ?? 'Transfer executed');
+        Navigator.of(context).pop(true);
+      } else {
+        _snack(res['error']?.toString() ?? 'Transfer nahi hua', red: true);
+      }
+    } catch (e) {
+      if (mounted) _snack('Transfer nahi hua: $e', red: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _snack(String msg, {bool red = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+          content: Text(msg),
+          backgroundColor: red ? Colors.red : const Color(0xFF15803D)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Admin Transfer'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Member request ka wait kiye bina seedha transfer hoga (company reassignment). Member aur purane sponsor dono ko notification jayegi.',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _memberController,
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (v) => _onCodeChanged('member', v),
+              decoration: const InputDecoration(
+                labelText: 'Member Code *',
+                hintText: 'Member ka apna referral code',
+                prefixIcon: Icon(Icons.person_outline),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            if (_lookupLine('member') != null) _lookupLine('member')!,
+            const SizedBox(height: 12),
+            TextField(
+              controller: _sponsorController,
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (v) => _onCodeChanged('sponsor', v),
+              decoration: const InputDecoration(
+                labelText: 'Naya Sponsor Code *',
+                prefixIcon: Icon(Icons.card_giftcard_outlined),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            if (_lookupLine('sponsor') != null) _lookupLine('sponsor')!,
+            const SizedBox(height: 12),
+            TextField(
+              controller: _noteController,
+              decoration: const InputDecoration(
+                labelText: 'Note (optional, audit me jayega)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _busy ? null : _submit,
+          style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0B194C)),
+          child: Text(_busy ? 'Ho raha hai...' : 'Transfer Karein',
+              style: const TextStyle(color: Colors.white)),
+        ),
+      ],
     );
   }
 }

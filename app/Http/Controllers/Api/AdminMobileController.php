@@ -804,4 +804,56 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
             return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
         }
     }
+
+    /**
+     * POST /api/v2/mobile/admin/sponsor-change/transfer
+     * Admin-initiated transfer (company reassignment): moves a member
+     * directly without a member request. Body: {user_id|member_code,
+     * to_sponsor_code, note?}. Executes through the same audited path.
+     */
+    public function adminSponsorTransfer()
+    {
+        $adminId = $this->sponsorChangeAdminId();
+        if ($adminId <= 0) {
+            return $this->jsonResponse(['success' => false, 'error' => 'Admin access required'], 403);
+        }
+        try {
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $pdo = $this->db->getConnection();
+
+            $memberId = (int)($input['user_id'] ?? 0);
+            if ($memberId <= 0 && !empty($input['member_code'])) {
+                $stmt = $pdo->prepare("SELECT id FROM users WHERE referral_code = ? LIMIT 1");
+                $stmt->execute([strtoupper(trim((string)$input['member_code']))]);
+                $memberId = (int)($stmt->fetchColumn() ?: 0);
+            }
+            if ($memberId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Member user_id ya member_code de dein'], 422);
+            }
+
+            $toCode = strtoupper(trim((string)($input['to_sponsor_code'] ?? $input['sponsor_code'] ?? '')));
+            if ($toCode === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Naya sponsor code de dein'], 422);
+            }
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE referral_code = ? LIMIT 1");
+            $stmt->execute([$toCode]);
+            $toId = (int)($stmt->fetchColumn() ?: 0);
+            if ($toId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Ye sponsor code kisi user ka nahi mila'], 422);
+            }
+
+            $svc = new \App\Services\SponsorChangeService($pdo);
+            $result = $svc->adminTransfer($adminId, $memberId, $toId, (string)($input['note'] ?? ''));
+            if (empty($result['ok'])) {
+                return $this->jsonResponse(['success' => false, 'error' => $result['error'] ?? 'Transfer failed'], (int)($result['code'] ?? 400));
+            }
+            return $this->jsonResponse(['success' => true, 'message' => $result['message'] ?? 'Transfer executed', 'data' => $result['data']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::adminSponsorTransfer error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
 }

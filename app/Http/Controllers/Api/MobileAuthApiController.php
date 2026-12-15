@@ -326,6 +326,15 @@ class MobileAuthApiController extends BaseController
                     }
                     $pdo->prepare("UPDATE mlm_profiles SET direct_referrals = direct_referrals + 1, total_team_size = total_team_size + 1, updated_at = NOW() WHERE user_id = ?")
                         ->execute([$sponsorId]);
+                    // Sponsor ko suchna — sirf jab code asal me daala gaya ho
+                    // (company-root fallback par company ko spam nahi).
+                    if ($referralParam !== '') {
+                        try {
+                            (new \App\Services\ReferralService())->notifySponsorJoined($sponsorId, $userId, $name, $role);
+                        } catch (\Throwable $notifyError) {
+                            error_log('MobileAuth register: sponsor join notification failed: ' . $notifyError->getMessage());
+                        }
+                    }
                 } catch (\Throwable $e) {
                     error_log('MobileAuth register: referral linkage failed: ' . $e->getMessage());
                 }
