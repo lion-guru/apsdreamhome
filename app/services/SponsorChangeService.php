@@ -311,6 +311,14 @@ class SponsorChangeService
 
         if (!$approve) {
             $stmt = $this->pdo->prepare(
+                "SELECT user_id, tenant_id, to_sponsor_code FROM sponsor_change_requests WHERE id = ? LIMIT 1"
+            );
+            $stmt->execute([$requestId]);
+            $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$existing) {
+                return $this->err('Request not found or already decided', 404);
+            }
+            $stmt = $this->pdo->prepare(
                 "UPDATE sponsor_change_requests SET status = 'rejected', reviewed_by = ?, review_note = ?, reviewed_at = NOW(), updated_at = NOW()
                  WHERE id = ? AND status = 'pending'"
             );
@@ -318,6 +326,15 @@ class SponsorChangeService
             if ($stmt->rowCount() < 1) {
                 return $this->err('Request not found or already decided', 404);
             }
+            $this->notifyMember(
+                (int)$existing['user_id'],
+                max(1, (int)($existing['tenant_id'] ?? 1)),
+                'Sponsor Change Rejected',
+                'Aapki sponsor change request (' . ($existing['to_sponsor_code'] ?? '') . ') reject ho gayi.'
+                    . ($note !== '' ? ' Review note: ' . $note . '.' : '')
+                    . ' 30 din baad nayi request daal sakte hain.',
+                $requestId
+            );
             error_log("[SponsorChange] request #{$requestId} REJECTED by admin={$adminId}");
             return $this->ok(['id' => $requestId, 'status' => 'rejected'], 'Request rejected');
         }
@@ -450,6 +467,14 @@ class SponsorChangeService
             return $this->err('Sponsor change execute nahi hua — ' . $e->getMessage(), 500);
         }
 
+        $this->notifyMember(
+            $userId,
+            $tenantId,
+            'Sponsor Change Approved',
+            'Aapka naya sponsor ' . (($to['name'] ?? '') !== '' ? $to['name'] . ' ' : '') . '(' . $toCode . ') hai. '
+                . 'Aapki poori team saath move ho gayi hai. Details Change Sponsor page par dekhein.',
+            $requestId
+        );
         error_log("[SponsorChange] request #{$requestId} APPROVED+EXECUTED by admin={$adminId} user={$userId} from=" . ($fromId ?: 'null') . " to={$toId} subtree={$subtreeSize}");
         return $this->ok(['id' => $requestId, 'status' => 'approved', 'user_id' => $userId], 'Sponsor change approved and executed');
     }
@@ -457,6 +482,24 @@ class SponsorChangeService
     // ------------------------------------------------------------------
     // Internals
     // ------------------------------------------------------------------
+
+    /**
+     * Best-effort decision notification to the member. The decision itself
+     * is authoritative (already committed) — a notification failure is
+     * logged, never rolled back over.
+     */
+    private function notifyMember(int $userId, int $tenantId, string $title, string $message, int $requestId): void
+    {
+        try {
+            $stmt = $this->pdo->prepare(
+                "INSERT INTO notifications (user_id, type, title, message, related_id, related_type, action_url, tenant_id, created_at)
+                 VALUES (?, 'sponsor_change', ?, ?, ?, 'sponsor_change_request', '/change-sponsor', ?, NOW())"
+            );
+            $stmt->execute([$userId, $title, $message, $requestId, max(1, $tenantId)]);
+        } catch (Throwable $e) {
+            error_log("[SponsorChange] notify failed for user={$userId} request=#{$requestId}: " . $e->getMessage());
+        }
+    }
 
     private function fetchUser(int $id): ?array
     {

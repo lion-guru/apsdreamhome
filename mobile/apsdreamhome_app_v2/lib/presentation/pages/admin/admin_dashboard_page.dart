@@ -246,6 +246,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
   Widget _buildPendingApprovals(BuildContext context) {
     final int hotLeads = int.tryParse('${_stats['hot_leads'] ?? 0}') ?? 0;
     final int pendingCommissions = int.tryParse('${_stats['pending_commissions'] ?? 0}') ?? 0;
+    final int pendingSponsorChanges = int.tryParse('${_stats['pending_sponsor_changes'] ?? 0}') ?? 0;
 
     final items = <Map<String, dynamic>>[
       if (hotLeads > 0) {
@@ -261,6 +262,13 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         'subtitle': '$pendingCommissions pending commission records',
         'count': pendingCommissions,
         'color': Colors.orange,
+      },
+      if (pendingSponsorChanges > 0) {
+        'type': 'sponsor_change',
+        'title': 'Sponsor Change Requests',
+        'subtitle': '$pendingSponsorChanges pending team transfer request(s)',
+        'count': pendingSponsorChanges,
+        'color': Colors.deepOrange,
       },
       {
         'type': 'colonies',
@@ -278,7 +286,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        return AppWidgets.customCard(
+        final card = AppWidgets.customCard(
           child: Row(
             children: [
               Container(
@@ -311,6 +319,15 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
             ],
           ),
         );
+        // Sponsor-change entry deep-links to its desk; sibling entries stay
+        // display-only (their legacy behavior, unchanged here).
+        if (item['type'] == 'sponsor_change') {
+          return GestureDetector(
+            onTap: () => context.push('/admin/sponsor-change-requests'),
+            child: card,
+          );
+        }
+        return card;
       },
     );
   }

@@ -72,6 +72,9 @@ if ($legalTemplate) {
 if ($projectsTemplate) {
     $newItems[] = ['Builder Onboarding', '/admin/builder-onboarding', 'projects', (string) $projectsTemplate['permission_key'], 'fas fa-hard-hat', 5, (int) $projectsTemplate['id']];
 }
+// Sponsor Change Requests (2026-12-15): MLM team-transfer approval desk,
+// template All Associates #41 (same mlm.view audience).
+$newItems[] = ['Sponsor Change Requests', '/admin/sponsor-change-requests', 'mlm', 'mlm.view', 'fas fa-exchange-alt', 21, 41];
 $hrTemplate = $db->fetchOne("SELECT id, permission_key, section FROM admin_menu_items WHERE url LIKE '%hrm%' ORDER BY id ASC LIMIT 1") ?: null;
 if ($hrTemplate) {
     $newItems[] = ['Asset Assignments', '/admin/asset-assignments', (string) $hrTemplate['section'], (string) $hrTemplate['permission_key'], 'fas fa-laptop', 18, (int) $hrTemplate['id']];

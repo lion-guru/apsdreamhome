@@ -481,6 +481,11 @@ class CRMController extends BaseController
             $tenantParams
         );
 
+        $stats['pending_sponsor_changes'] = $count(
+            "SELECT COUNT(*) AS c FROM sponsor_change_requests WHERE status = 'pending'" . $tenantWhere,
+            $tenantParams
+        );
+
         // Recent activity from CRM interactions
         try {
             $recent_activity = $db->fetchAll(
