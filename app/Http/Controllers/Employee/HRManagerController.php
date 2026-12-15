@@ -35,7 +35,15 @@ class HRManagerController extends BaseController
             @session_start();
         }
 
-        $this->employeeId = $_SESSION['employee_id'] ?? $_SESSION['user_id'] ?? null;
+        $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
+        $isAdminRole = in_array($role, ['super_admin', 'admin'], true);
+
+        // Only real employee sessions (employee_id = employees.id) may use
+        // this desk. The user_id fallback is kept ONLY for admin roles so
+        // panel admins keep access; portal sessions carry user_id but never
+        // employee_id, and must not fall through into an employees.id
+        // collision (independent id spaces).
+        $this->employeeId = $_SESSION['employee_id'] ?? ($isAdminRole ? ($_SESSION['user_id'] ?? null) : null);
 
         if (!$this->employeeId) {
             header('Location: ' . BASE_URL . '/employee/login');
@@ -45,14 +53,17 @@ class HRManagerController extends BaseController
         // HR-only surface: any employee can sign in, but HR dashboards and
         // payroll processing require an HR designation (admins keep access,
         // consistent with AdminController::requireAdmin always passing them).
-        $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
-        if (!in_array($role, ['super_admin', 'admin'], true)) {
+        // Single-leg resolution on employees.id (the session employee_id
+        // space), tenant-scoped — never the dual-space
+        // `user_id = ? OR id = ?` lookup, which can resolve to another person.
+        if (!$isAdminRole) {
+            $tid = \App\Core\Middleware\TenantContext::getId();
             $emp = $this->db->fetchOne(
-                "SELECT designation, department FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
-                [$this->employeeId, $this->employeeId]
+                "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+                [(int)$this->employeeId, $tid]
             );
-            $deptNorm = strtolower(trim((string)($emp['department'] ?? '')));
-            $desigNorm = strtolower(trim((string)($emp['designation'] ?? '')));
+            $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
+            $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
             $isHR = $emp && (
                 $deptNorm === 'hr' || $deptNorm === 'human resources'
                 || in_array($desigNorm, ['hr manager', 'hr director', 'hr head', 'hr executive', 'senior hr executive', 'hr assistant', 'recruiter', 'payroll executive'], true)

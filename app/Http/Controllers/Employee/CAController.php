@@ -40,12 +40,13 @@ class CAController extends BaseController
             // other employees bounce to their own dashboard.
             $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
             if (!in_array($role, ['super_admin', 'admin'], true)) {
+                $tid = \App\Core\Middleware\TenantContext::getId();
                 $emp = $this->db->fetchOne(
-                    "SELECT designation, department FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
-                    [$this->employeeId, $this->employeeId]
+                    "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+                    [$this->employeeId, $tid]
                 );
-                $deptNorm = strtolower(trim((string)($emp['department'] ?? '')));
-                $desigNorm = strtolower(trim((string)($emp['designation'] ?? '')));
+                $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
+                $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
                 $isFinance = $emp && (
                     in_array($deptNorm, ['finance', 'accounts'], true)
                     || in_array($desigNorm, ['chartered accountant', 'ca', 'tax consultant', 'finance manager', 'finance head', 'finance director', 'senior accountant', 'accountant', 'accounts executive', 'cfo'], true)

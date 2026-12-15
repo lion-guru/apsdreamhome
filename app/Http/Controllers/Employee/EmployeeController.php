@@ -558,8 +558,8 @@ class EmployeeController extends BaseController
             // sessions (synthetic/legacy) carry an id with no employees row.
             // Answer honestly instead of faulting 1452 on the insert.
             $empRow = $this->db->fetchOne(
-                "SELECT id FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
-                [$employeeId, $employeeId]
+                "SELECT id FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+                [$employeeId, $this->tenantId()]
             );
             if (!$empRow) {
                 $this->jsonResponse([
@@ -1963,11 +1963,11 @@ class EmployeeController extends BaseController
         }
         $employeeId = (int)($_SESSION['employee_id'] ?? 0);
         $emp = $this->db->fetchOne(
-            "SELECT designation, department FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
-            [$employeeId, $employeeId]
+            "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+            [$employeeId, $this->tenantId()]
         );
-        $deptNorm = strtolower(trim((string)($emp['department'] ?? '')));
-        $desigNorm = strtolower(trim((string)($emp['designation'] ?? '')));
+        $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
+        $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
         if (!in_array($deptNorm, $departments, true) && !in_array($desigNorm, $designations, true)) {
             $this->redirect(BASE_URL . '/employee/dashboard');
         }

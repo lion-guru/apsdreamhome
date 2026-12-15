@@ -651,8 +651,8 @@ class MobileUserApiController extends BaseController
             }
             // bookings.property_id is an FK to properties.id — reject unknown
             // ids with a clear 422 instead of faulting 1452 into the error log.
-            $propStmt = $this->db->prepare("SELECT id FROM properties WHERE id = ? LIMIT 1");
-            $propStmt->execute([(int)$validated['property_id']]);
+            $propStmt = $this->db->prepare("SELECT id FROM properties WHERE id = ? AND tenant_id = ? LIMIT 1");
+            $propStmt->execute([(int)$validated['property_id'], (int)\App\Core\Middleware\TenantContext::getId()]);
             if (!$propStmt->fetch()) {
                 http_response_code(422);
                 echo json_encode(['success' => false, 'error' => 'property_id does not reference an existing property']);
