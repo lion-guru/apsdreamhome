@@ -609,6 +609,39 @@ re-registered. Verdict: all seven classes stay in place as LIVE;
 never delete or archive any of them outside a steps 3–6 change that
 also rewires every includer named above.
 
+## Registered unrouted method — `PerformanceCacheController::cacheRemember()`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: one method of the live `PerformanceCacheController`
+(`app/Http/Controllers/PerformanceCacheController.php`, namespace at
+`:3`, class at `:8`) is unrouted — `cacheRemember()` at
+`PerformanceCacheController.php:42`, delegating to the distinct
+service method `$this->cacheService->remember(...)` at
+`PerformanceCacheController.php:50` (`PerformanceCacheService::remember()`
+at `app/Services/PerformanceCacheService.php:41`). Exact handler
+`PerformanceCacheController@cacheRemember` returns 0 in every live
+tree; `->cacheRemember(` returns 0 in `routes/ scripts/ config/
+public/ tests/` and in `app/` only the 4 self-calls at
+`FarmerService.php:67`/:139/:549/:603 to that class's own private
+`cacheRemember(string $key, int $ttl, callable $callback)` at
+`FarmerService.php:28` — a distinct class, excluded by full name;
+`extends PerformanceCacheController` returns 0 repo-wide (no
+subclasses, no inherited-dispatch trap);
+`PerformanceCacheController::class` / `new PerformanceCacheController`
+return 0 in `app/` and `routes/`; no `performance-cache/remember` URL
+or `cacheRemember` string in `app/views` or `public/` (no JS caller).
+Bounded sample: the controller has 9 `public function` matches
+(`__construct` at `:12` plus 8 actions — `cacheSet` :18, `cacheGet`
+:31, `cacheRemember` :42, `cacheForget` :57, `cacheFlush` :68,
+`cacheStats` :78, `dashboardStats` :87, `invalidateDashboard` :96);
+the other 7 actions are routed at `routes/performance-cache.php:13`
+through `:21` (file included via `routes/api.php:1773`), so the
+controller itself is LIVE routed — only `cacheRemember()` is
+registered here, and no other method is covered. Per protocol step 7
+the method stays in place until steps 3–6 are executed as their own
+change; never archive the whole `PerformanceCacheController` under
+this entry, and never delete this method outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
