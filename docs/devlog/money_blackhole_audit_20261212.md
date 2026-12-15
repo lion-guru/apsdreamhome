@@ -434,3 +434,23 @@ nahi, kyunki failures credential/configuration-driven nikle:
   this server' — dono structured, error log saaf. App abhi Firebase
   bhejta hi nahi, isliye ye latent-correctness hai; project
   configure hote hi bina code-change chalega.
+
+## Notifications / expense / helpdesk verdicts (2026-12-15 probes)
+
+- **Unread notifications card reject kiya (evidence ke saath):**
+  unread 112 me se >7d purane 41 — lekin concentration test/admin
+  accounts me hai: user 1 (admin) 32 (27-Nov se), phir chaar
+  admin/super_admin accounts par 16-16 (08-Dec 01:00 cron batches),
+  jabki asal staff roles me sirf associate 3 + telecalling 2 hain.
+  Card lagane se Morning Brief hamesha test-inbox ka pile dikhata —
+  dormant-card wala hi jhootha-signal trap. Reject sahi tha.
+- **Expense approval pending single:** id 3 (expense 3, table
+  `expenses`), requested_by user 3, current approver user 2 (admin),
+  2026-06-11 se pending (~6 mahine). Approve/reject paisa faisla
+  hai — approver admin ka kaam; yahan sirf sthiti record hai.
+- **Helpdesk ticket band kiya:** queue ka eklauta open ticket
+  `TEST_S666 probe ticket` (17-Nov) hamari apni session-666 walk ka
+  probe tha, koi asal employee issue nahi. 2026-12-15 ko `closed` +
+  resolution note ke saath band kiya (guarded update: sirf
+  TEST-subject + open status par), open queue ab 0. Asal issue kuch
+  chhua nahi gaya kyunki asal issue exist hi nahi karta tha.
