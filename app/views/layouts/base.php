@@ -32,8 +32,6 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
     <meta name="robots" content="index, follow">
 
     <!-- Performance: preconnect to external origins used on most pages -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://www.google.com">
     <link rel="preconnect" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://unpkg.com">
@@ -169,9 +167,6 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
     <link rel="apple-touch-icon" href="<?php echo defined('BASE_URL') ? BASE_URL : ''; ?>/assets/images/icons/icon-192x192.png">
 
     <!-- Preconnect to CDN origins for faster resource loading -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <!-- Leaflet CSS for map picker -->
     <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
     <!-- AOS Animation CSS -->
@@ -184,8 +179,8 @@ $sc = function($key, $default = '') { return $GLOBALS['_site_settings_cache'][$k
     <?php if (!$isAdminPage): ?>
     <!-- CSS Load Order: Framework -> Icons -> Fonts -> Design Tokens -> Components -> Theme -> Page Extras -> Responsive -> Fixes -->
     <!-- Google Fonts (preloaded) -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="<?= BASE_URL ?>/assets/fonts/google/inter.css">
+    <link href="<?= BASE_URL ?>/assets/fonts/google/inter.css" rel="stylesheet">
     <link href="<?php echo BASE_URL; ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?php echo BASE_URL; ?>/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
     <!-- Design Tokens (Single Source of Truth) -->

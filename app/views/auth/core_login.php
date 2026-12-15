@@ -23,7 +23,7 @@ $supportedRoles = [
     <meta name="description" content="Sign in to APS Dream Home to browse verified plots and properties, book plots, track your applications, and manage your account. Trusted by 80+ families across Uttar Pradesh.">
     <meta name="csrf-token" content="<?= htmlspecialchars($csrf_token ?? '') ?>">
     <title>Login - APS Dream Home</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/fonts/google/inter.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
     <style nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">

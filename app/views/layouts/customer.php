@@ -26,7 +26,7 @@ use App\Services\PortalMenuService;
     <a href="#aps-main-content" class="aps-skip-link">Skip to main content</a>
 
     <!-- Fonts & Bootstrap -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/fonts/google/inter.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
     <!-- Design Tokens & Components -->

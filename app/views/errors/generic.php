@@ -6,7 +6,7 @@
     <title><?php echo htmlspecialchars($error_code ?? 500); ?> - <?php echo htmlspecialchars($error_title ?? 'Error'); ?> | APS Dream Home</title>
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/fonts/google/inter.css" rel="stylesheet">
     <style>
         body { background: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Inter', sans-serif; margin: 0; }
         .error-card { text-align: center; padding: 60px 40px; max-width: 500px; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }

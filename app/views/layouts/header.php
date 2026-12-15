@@ -40,8 +40,9 @@ if (!isset($GLOBALS['_html_doc_started'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($page_title ?? '') ?></title>
 
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Fonts (vendored Inter + Plus Jakarta Sans) -->
+    <link href="<?= BASE_URL ?>/assets/fonts/google/inter.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/fonts/google/plus-jakarta-sans.css" rel="stylesheet">
     <!-- Bootstrap CSS -->
     <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
