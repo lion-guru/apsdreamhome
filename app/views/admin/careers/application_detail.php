@@ -23,7 +23,7 @@ $badgeClass = match($status) {
         <div class="col-lg-8">
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">Applicant Information</h6>
+                    <h6 class="m-0 fw-bold text-primary">Applicant Information</h6>
                     <span class="badge <?= $badgeClass ?>"><?= ucfirst($status) ?></span>
                 </div>
                 <div class="card-body">
@@ -81,7 +81,7 @@ $badgeClass = match($status) {
             <?php if (!empty($history)): ?>
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Status History</h6>
+                    <h6 class="m-0 fw-bold text-primary">Status History</h6>
                 </div>
                 <div class="card-body">
                     <ul class="list-group list-group-flush">
@@ -94,7 +94,7 @@ $badgeClass = match($status) {
             <?php else: ?>
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Status History</h6>
+                    <h6 class="m-0 fw-bold text-primary">Status History</h6>
                 </div>
                 <div class="card-body"><p class="small text-muted mb-0">No status changes recorded yet.</p></div>
             </div>
@@ -104,7 +104,7 @@ $badgeClass = match($status) {
         <div class="col-lg-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Change Status</h6>
+                    <h6 class="m-0 fw-bold text-primary">Change Status</h6>
                 </div>
                 <div class="card-body">
                     <form method="post" action="<?= BASE_URL ?>/admin/careers/manage/applications/<?= (int)$application['id'] ?>/status">
@@ -128,7 +128,7 @@ $badgeClass = match($status) {
 
             <div class="card shadow mb-4 border-danger">
                 <div class="card-header py-3 bg-danger text-white">
-                    <h6 class="m-0 font-weight-bold">Delete Application</h6>
+                    <h6 class="m-0 fw-bold">Delete Application</h6>
                 </div>
                 <div class="card-body">
                     <p class="small text-muted">Permanently removes this application and its resume. This cannot be undone.</p>

@@ -53,7 +53,7 @@ $buckets = $data['buckets'] ?? [];
                         <div class="card text-center">
                             <div class="card-body py-2">
                                 <div class="text-muted small"><?php echo htmlspecialchars($bucket['label']); ?> Days</div>
-                                <div class="h5 mb-0 font-weight-bold"><?php echo (int)$bucket['count']; ?></div>
+                                <div class="h5 mb-0 fw-bold"><?php echo (int)$bucket['count']; ?></div>
                                 <div class="small text-muted"><?php echo number_format((float)$bucket['amount'], 2); ?></div>
                             </div>
                         </div>

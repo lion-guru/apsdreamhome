@@ -17,7 +17,7 @@
     <!-- Filters -->
     <div class="card shadow mb-4">
         <div class="card-header py-3 bg-white">
-            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-filter me-2"></i>Filter Requests</h6>
+            <h6 class="m-0 fw-bold text-primary"><i class="fas fa-filter me-2"></i>Filter Requests</h6>
         </div>
         <div class="card-body">
             <form method="GET" class="row g-3 align-items-end">

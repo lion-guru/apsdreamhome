@@ -28,7 +28,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Total Pairs</div>
-                            <div class="h5 mb-0 font-weight-bold"><?php echo (int)($stats['total_pairs'] ?? 0); ?></div>
+                            <div class="h5 mb-0 fw-bold"><?php echo (int)($stats['total_pairs'] ?? 0); ?></div>
                         </div>
                     </div>
                 </div>
@@ -36,7 +36,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Active</div>
-                            <div class="h5 mb-0 font-weight-bold text-success"><?php echo (int)($stats['active'] ?? 0); ?></div>
+                            <div class="h5 mb-0 fw-bold text-success"><?php echo (int)($stats['active'] ?? 0); ?></div>
                         </div>
                     </div>
                 </div>
@@ -44,7 +44,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Inactive</div>
-                            <div class="h5 mb-0 font-weight-bold text-secondary"><?php echo (int)($stats['inactive'] ?? 0); ?></div>
+                            <div class="h5 mb-0 fw-bold text-secondary"><?php echo (int)($stats['inactive'] ?? 0); ?></div>
                         </div>
                     </div>
                 </div>
@@ -52,7 +52,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">API Sourced</div>
-                            <div class="h5 mb-0 font-weight-bold text-info"><?php echo (int)($stats['api_sourced'] ?? 0); ?></div>
+                            <div class="h5 mb-0 fw-bold text-info"><?php echo (int)($stats['api_sourced'] ?? 0); ?></div>
                         </div>
                     </div>
                 </div>
@@ -60,7 +60,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                     <div class="card text-center">
                         <div class="card-body py-2">
                             <div class="text-muted small">Manual</div>
-                            <div class="h5 mb-0 font-weight-bold text-warning"><?php echo (int)($stats['manual_sourced'] ?? 0); ?></div>
+                            <div class="h5 mb-0 fw-bold text-warning"><?php echo (int)($stats['manual_sourced'] ?? 0); ?></div>
                         </div>
                     </div>
                 </div>
@@ -88,7 +88,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                         <th scope="col">Source</th>
                                         <th scope="col">Fetched</th>
                                         <th scope="col">Status</th>
-                                        <th scope="col" class="text-right">Actions</th>
+                                        <th scope="col" class="text-end">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -113,7 +113,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                                                 <span class="badge bg-danger">Inactive</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="text-right" data-label="Actions">
+                                        <td class="text-end" data-label="Actions">
                                             <a href="<?= BASE_URL ?>/admin/multi-currency/edit/<?php echo (int)$r['id']; ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
                                             <button class="btn btn-sm btn-outline-danger" onclick="deleteRate(<?php echo (int)$r['id']; ?>)"><i class="fas fa-trash"></i></button>
                                         </td>
@@ -157,7 +157,7 @@ $base = defined('BASE_URL') ? BASE_URL : '';
                             <button type="button" class="btn btn-primary btn-block" onclick="convertCurrency()"><i class="fas fa-exchange-alt"></i> Convert</button>
                             <div id="convResult" class="mt-3" style="display:none;">
                                 <div class="alert alert-success mb-0">
-                                    <div class="font-weight-bold" id="convValue"></div>
+                                    <div class="fw-bold" id="convValue"></div>
                                     <small class="text-muted" id="convMeta"></small>
                                 </div>
                             </div>

@@ -21,7 +21,7 @@ $job = $job ?? null;
 
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Applicants List</h6>
+            <h6 class="m-0 fw-bold text-primary">Applicants List</h6>
         </div>
         <form method="get" action="<?= BASE_URL ?>/admin/careers/manage/applications" class="d-flex gap-2 align-items-center flex-wrap px-3 pt-2 pb-2 border-bottom">
             <input type="text" name="search" aria-label="Search applications" class="form-control form-control-sm" style="max-width:260px" placeholder="Search name, email, phone..." value="<?= htmlspecialchars($filters['search'] ?? '') ?>">

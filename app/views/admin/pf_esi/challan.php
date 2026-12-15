@@ -71,10 +71,10 @@ $month_years = $month_years ?? [];
                         <td class="text-end"><?= number_format((float)$d['pf_employer'], 2) ?></td>
                         <td class="text-end"><?= number_format((float)$d['esi_employee'], 2) ?></td>
                         <td class="text-end"><?= number_format((float)$d['esi_employer'], 2) ?></td>
-                        <td class="text-end font-weight-bold"><?= number_format((float)$d['total_deduction'] + (float)$d['total_employer'], 2) ?></td>
+                        <td class="text-end fw-bold"><?= number_format((float)$d['total_deduction'] + (float)$d['total_employer'], 2) ?></td>
                     </tr>
                 <?php endforeach; ?>
-                <tr class="table-light font-weight-bold">
+                <tr class="table-light fw-bold">
                     <td colspan="4" class="text-end">Total</td>
                     <td class="text-end"><?= number_format(array_sum(array_map(fn($d) => (float)$d['basic_salary'], $data['deductions'])), 2) ?></td>
                     <td class="text-end"><?= number_format(array_sum(array_map(fn($d) => (float)$d['gross_salary'], $data['deductions'])), 2) ?></td>

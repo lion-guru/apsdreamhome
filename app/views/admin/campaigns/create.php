@@ -28,7 +28,7 @@ $error = $error ?? null;
     <!-- Campaign Form -->
     <div class="card shadow">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Campaign Details</h6>
+            <h6 class="m-0 fw-bold text-primary">Campaign Details</h6>
         </div>
         <div class="card-body aps-cp-card-body">
             <form method="POST" action="<?= BASE_URL ?>/admin/campaigns/store">
@@ -119,7 +119,7 @@ $error = $error ?? null;
                 <!-- Campaign Settings -->
                 <div class="row mb-4">
                     <div class="col-12">
-                        <h6 class="font-weight-bold text-primary mb-3">
+                        <h6 class="fw-bold text-primary mb-3">
                             <i class="fas fa-cog"></i> Campaign Settings
                         </h6>
                     </div>

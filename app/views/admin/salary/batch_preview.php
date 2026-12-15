@@ -123,7 +123,7 @@
                                         <td>₹<?= number_format($e['tds']) ?></td>
                                         <td>₹<?= number_format($e['professional_tax']) ?></td>
                                         <td class="text-danger">₹<?= number_format($e['total_deductions']) ?></td>
-                                        <td class="text-success font-weight-bold">₹<?= number_format($e['net_salary']) ?></td>
+                                        <td class="text-success fw-bold">₹<?= number_format($e['net_salary']) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>

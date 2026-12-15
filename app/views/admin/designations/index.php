@@ -65,7 +65,7 @@
                         <i class="fas fa-building mr-1"></i> Departments
                     </a>
                 </div>
-                <div class="col-md-4 text-right">
+                <div class="col-md-4 text-end">
                     <form method="GET" action="<?= BASE_URL ?>/admin/designations" class="form-inline justify-content-end">
     <?php echo CSRFProtection::csrfField(); ?>
                         <label class="mr-2">Filter by Dept:</label>

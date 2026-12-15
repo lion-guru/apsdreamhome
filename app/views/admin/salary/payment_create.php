@@ -13,7 +13,7 @@
         <div class="col-xl-8 col-lg-10 mx-auto">
             <div class="card shadow mb-4 border-top-primary">
                 <div class="card-header py-3 bg-white d-flex align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-file-invoice-dollar me-2"></i>Payment Details</h6>
+                    <h6 class="m-0 fw-bold text-primary"><i class="fas fa-file-invoice-dollar me-2"></i>Payment Details</h6>
                 </div>
                 <div class="card-body p-4">
                     <form method="post" action="<?= BASE_URL ?>/admin/salary/payments/store">

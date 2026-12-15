@@ -9,7 +9,7 @@ $_ag = $agents ?? [];
                 <div class="col-sm-6">
                     <h1 class="m-0"><i class="fas fa-comments"></i> All Conversations</h1>
                 </div>
-                <div class="col-sm-6 text-right">
+                <div class="col-sm-6 text-end">
                     <a href="<?= BASE_URL ?>/admin/agentic-ai" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
                 </div>
             </div>

@@ -32,8 +32,8 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Records</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= count($records ?? []) ?></div>
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Total Records</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= count($records ?? []) ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-users fa-2x text-gray-300"></i></div>
                     </div>
@@ -45,8 +45,8 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Present Today</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $present ?></div>
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">Present Today</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $present ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-check-circle fa-2x text-gray-300"></i></div>
                     </div>
@@ -58,8 +58,8 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Absent Today</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $absent ?></div>
+                            <div class="text-xs fw-bold text-danger text-uppercase mb-1">Absent Today</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $absent ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-times-circle fa-2x text-gray-300"></i></div>
                     </div>
@@ -71,8 +71,8 @@
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Half Day</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $halfday ?></div>
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">Half Day</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $halfday ?></div>
                         </div>
                         <div class="col-auto"><i class="fas fa-adjust fa-2x text-gray-300"></i></div>
                     </div>
@@ -84,7 +84,7 @@
     <!-- Data Table -->
     <div class="card shadow mb-4">
         <div class="card-header py-3 bg-white d-flex align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list me-2"></i>Attendance Roster</h6>
+            <h6 class="m-0 fw-bold text-primary"><i class="fas fa-list me-2"></i>Attendance Roster</h6>
             <form method="GET" class="d-flex align-items-center">
                 <div class="input-group input-group-sm me-2">
                     <span class="input-group-text bg-light"><i class="fas fa-calendar"></i></span>

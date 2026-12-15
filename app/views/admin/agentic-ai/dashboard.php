@@ -13,7 +13,7 @@ $_ag = $agents ?? [];
                     <h1 class="m-0"><i class="fas fa-brain"></i> Agentic AI System</h1>
                     <small class="text-muted">Autonomous AI Agents running your company 24/7</small>
                 </div>
-                <div class="col-sm-6 text-right">
+                <div class="col-sm-6 text-end">
                     <button onclick="runAllAgents(this)" class="btn btn-sm"><i class="fas fa-play me-1"></i> Run All Agents</button>
                     <a href="<?= BASE_URL ?>/admin/agentic-ai/conversations" class="btn btn-sm btn-outline-primary"><i class="fas fa-comments"></i> Conversations</a>
                     <a href="<?= BASE_URL ?>/admin/agentic-ai/logs" class="btn btn-sm btn-outline-secondary"><i class="fas fa-list"></i> Logs</a>

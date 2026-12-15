@@ -58,7 +58,7 @@
     <div class="card shadow mb-4">
         <div class="card-header py-3 bg-white">
             <div class="d-flex justify-content-between align-items-center">
-                <h6 class="m-0 font-weight-bold text-primary">All Allocations</h6>
+                <h6 class="m-0 fw-bold text-primary">All Allocations</h6>
                 <div class="btn-group">
                     <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
                         Filter by Status

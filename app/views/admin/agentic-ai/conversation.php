@@ -13,7 +13,7 @@ $_ag = $agents ?? [];
                         Lead: <?= htmlspecialchars($_conv['lead_name'] ?? 'Unknown') ?> | Channel: <?= htmlspecialchars($_conv['channel'] ?? '', ENT_QUOTES, 'UTF-8') ?>
                     </small>
                 </div>
-                <div class="col-sm-6 text-right">
+                <div class="col-sm-6 text-end">
                     <button onclick="claimConv()" class="btn btn-sm btn-outline-warning"><i class="fas fa-hand-paper"></i> Claim</button>
                     <button onclick="resolveConv()" class="btn btn-sm btn-outline-success"><i class="fas fa-check"></i> Resolve</button>
                     <a href="<?= BASE_URL ?>/admin/agentic-ai/conversations" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left"></i> Back</a>

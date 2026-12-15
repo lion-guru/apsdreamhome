@@ -13,7 +13,7 @@ $_escalations = $escalations ?? [];
                     <h1 class="m-0"><i class="fas <?= $_agent['icon'] ?>"></i> <?= htmlspecialchars($_agent['name'] ?? '') ?></h1>
                     <small class="text-muted"><?= htmlspecialchars($_agent['description'] ?? '') ?></small>
                 </div>
-                <div class="col-sm-6 text-right">
+                <div class="col-sm-6 text-end">
                     <a href="<?= BASE_URL ?>/admin/agentic-ai" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
                 </div>
             </div>

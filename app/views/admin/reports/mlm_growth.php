@@ -34,10 +34,10 @@ $report = $report ?? [
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">
                                 Total users
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= count($report['network_growth']) > 0 ? array_sum(array_column($report['network_growth'], 'new_associates')) : 0 ?>
                             </div>
                         </div>
@@ -54,10 +54,10 @@ $report = $report ?? [
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">
                                 Total Commissions
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 ₹<?= number_format(array_sum(array_column($report['commission_trends'], 'total_commissions')) ?? 0, 2) ?>
                             </div>
                         </div>
@@ -74,10 +74,10 @@ $report = $report ?? [
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-info text-uppercase mb-1">
                                 Active Earners
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= count($report['top_performers']) ?>
                             </div>
                         </div>
@@ -94,10 +94,10 @@ $report = $report ?? [
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">
                                 Avg Commission
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 ₹<?= number_format(array_sum(array_column($report['commission_trends'], 'avg_commission')) / (count($report['commission_trends']) ?: 1), 2) ?>
                             </div>
                         </div>
@@ -116,7 +116,7 @@ $report = $report ?? [
         <div class="col-lg-6">
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">Network Growth (Last 12 Months)</h6>
+                    <h6 class="m-0 fw-bold text-primary">Network Growth (Last 12 Months)</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <canvas id="networkGrowthChart" height="300"></canvas>
@@ -128,7 +128,7 @@ $report = $report ?? [
         <div class="col-lg-6">
             <div class="card shadow mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-success">Level Distribution</h6>
+                    <h6 class="m-0 fw-bold text-success">Level Distribution</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <canvas id="levelDistributionChart" height="300"></canvas>
@@ -140,7 +140,7 @@ $report = $report ?? [
     <!-- Commission Trends -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-info">Commission Trends (Last 12 Months)</h6>
+            <h6 class="m-0 fw-bold text-info">Commission Trends (Last 12 Months)</h6>
         </div>
         <div class="card-body aps-cp-card-body">
             <canvas id="commissionTrendsChart" height="100"></canvas>
@@ -150,7 +150,7 @@ $report = $report ?? [
     <!-- Top Performers Table -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-warning">Top 20 Performers (Last 30 Days)</h6>
+            <h6 class="m-0 fw-bold text-warning">Top 20 Performers (Last 30 Days)</h6>
         </div>
         <div class="card-body aps-cp-card-body">
             <div class="table-responsive">
@@ -197,7 +197,7 @@ $report = $report ?? [
     <!-- Monthly Comparison -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-danger">Month-over-Month Comparison</h6>
+            <h6 class="m-0 fw-bold text-danger">Month-over-Month Comparison</h6>
         </div>
         <div class="card-body aps-cp-card-body">
             <div class="table-responsive">

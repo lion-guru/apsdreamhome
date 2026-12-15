@@ -21,10 +21,10 @@
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">
                                 Total Files
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= number_format($stats['total_files'] ?? 0) ?>
                             </div>
                         </div>
@@ -41,10 +41,10 @@
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">
                                 Storage Used
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= $stats['total_size_human'] ?? '0 B' ?>
                             </div>
                         </div>
@@ -61,10 +61,10 @@
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-info text-uppercase mb-1">
                                 Disk Usage
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= $stats['disk_used_percent'] ?? 0 ?>%
                             </div>
                         </div>
@@ -81,10 +81,10 @@
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">
                                 Free Space
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= $stats['disk_free'] ? round($stats['disk_free'] / 1024 / 1024 / 1024, 2) . ' GB' : 'N/A' ?>
                             </div>
                         </div>
@@ -100,7 +100,7 @@
     <!-- Filters -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Filters</h6>
+            <h6 class="m-0 fw-bold text-primary">Filters</h6>
         </div>
         <div class="card-body aps-cp-card-body">
             <form method="GET" class="row">
@@ -131,7 +131,7 @@
     <!-- Files Table -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">
+            <h6 class="m-0 fw-bold text-primary">
                 Files (<?= $files['total'] ?? 0 ?> total)
             </h6>
         </div>

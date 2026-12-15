@@ -11,7 +11,7 @@ $properties = $properties ?? [];
         <div class="col-lg-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Investment Details</h6>
+                    <h6 class="m-0 fw-bold text-primary">Investment Details</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <form method="POST" action="<?= BASE_URL ?>/admin/roi-calculator">
@@ -76,7 +76,7 @@ $properties = $properties ?? [];
             <!-- Quick Property Select -->
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-success">Quick Select Property</h6>
+                    <h6 class="m-0 fw-bold text-success">Quick Select Property</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <select aria-label="Quick property" id="quickProperty" class="form-select" onchange="fillPropertyDetails()">
@@ -104,24 +104,24 @@ $properties = $properties ?? [];
                 <div class="col-md-4">
                     <div class="card border-left-primary shadow h-100 py-2">
                         <div class="card-body aps-cp-card-body">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Monthly EMI</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">?<?= number_format($calculations['emi'], 2) ?></div>
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Monthly EMI</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800">?<?= number_format($calculations['emi'], 2) ?></div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="card border-left-success shadow h-100 py-2">
                         <div class="card-body aps-cp-card-body">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Net Rental Yield</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $calculations['net_rental_yield'] ?>%</div>
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">Net Rental Yield</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $calculations['net_rental_yield'] ?>%</div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="card border-left-info shadow h-100 py-2">
                         <div class="card-body aps-cp-card-body">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Annualized ROI</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $calculations['roi_annualized'] ?>%</div>
+                            <div class="text-xs fw-bold text-info text-uppercase mb-1">Annualized ROI</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $calculations['roi_annualized'] ?>%</div>
                         </div>
                     </div>
                 </div>
@@ -131,24 +131,24 @@ $properties = $properties ?? [];
                 <div class="col-md-4">
                     <div class="card border-left-warning shadow h-100 py-2">
                         <div class="card-body aps-cp-card-body">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Break-Even (Years)</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $calculations['break_even_years'] ?></div>
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">Break-Even (Years)</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $calculations['break_even_years'] ?></div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="card border-left-danger shadow h-100 py-2">
                         <div class="card-body aps-cp-card-body">
-                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Future Value</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">?<?= number_format($calculations['future_property_value'], 0) ?></div>
+                            <div class="text-xs fw-bold text-danger text-uppercase mb-1">Future Value</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800">?<?= number_format($calculations['future_property_value'], 0) ?></div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="card border-left-secondary shadow h-100 py-2">
                         <div class="card-body aps-cp-card-body">
-                            <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Total ROI</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800"><?= $calculations['roi'] ?>%</div>
+                            <div class="text-xs fw-bold text-secondary text-uppercase mb-1">Total ROI</div>
+                            <div class="h5 mb-0 fw-bold text-gray-800"><?= $calculations['roi'] ?>%</div>
                         </div>
                     </div>
                 </div>
@@ -157,7 +157,7 @@ $properties = $properties ?? [];
             <!-- Detailed Metrics -->
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Detailed Investment Metrics</h6>
+                    <h6 class="m-0 fw-bold text-primary">Detailed Investment Metrics</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <div class="table-responsive">
@@ -192,7 +192,7 @@ $properties = $properties ?? [];
             <!-- Cash Flow Projection -->
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-info">10-Year Cash Flow Projection</h6>
+                    <h6 class="m-0 fw-bold text-info">10-Year Cash Flow Projection</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <div class="table-responsive">

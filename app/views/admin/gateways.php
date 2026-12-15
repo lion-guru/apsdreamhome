@@ -55,7 +55,7 @@ $page_heading = $page_heading ?? 'Gateway Manager';
         <!-- ============== LOGS SUB-PAGE ============== -->
         <div class="card shadow">
             <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                <h6 class="m-0 font-weight-bold text-primary">
+                <h6 class="m-0 fw-bold text-primary">
                     <i class="fas fa-list me-1"></i>
                     <?= htmlspecialchars(ucfirst($gateway ?? '')) ?> à¢€—� last 100 calls
                 </h6>
@@ -113,7 +113,7 @@ $page_heading = $page_heading ?? 'Gateway Manager';
                 <div class="col-lg-6 col-xl-4">
                     <div class="card shadow h-100">
                         <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                            <h6 class="m-0 font-weight-bold text-primary">
+                            <h6 class="m-0 fw-bold text-primary">
                                 <i class="fas <?= htmlspecialchars($card['icon'] ?? '') ?> me-1"></i>
                                 <?= htmlspecialchars($card['name'] ?? '') ?>
                             </h6>
@@ -209,7 +209,7 @@ $page_heading = $page_heading ?? 'Gateway Manager';
             <div class="col-12">
                 <div class="card shadow">
                     <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">
+                        <h6 class="m-0 fw-bold text-primary">
                             <i class="fas fa-info-circle me-1"></i>How to configure
                         </h6>
                     </div>
@@ -248,7 +248,7 @@ TWILIO_TEST_MODE=true  # skip real API during local dev</pre>
             <div class="col-12">
                 <div class="card shadow border-left-warning">
                     <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                        <h6 class="m-0 font-weight-bold text-warning">
+                        <h6 class="m-0 fw-bold text-warning">
                             <i class="fas fa-link me-1"></i>Razorpay Webhook URL
                         </h6>
                         <?php if ($webhookConfigured): ?>

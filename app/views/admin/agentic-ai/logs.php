@@ -11,7 +11,7 @@ $_date = $date ?? date('Y-m-d');
                 <div class="col-sm-6">
                     <h1 class="m-0"><i class="fas fa-list"></i> Agent Logs</h1>
                 </div>
-                <div class="col-sm-6 text-right">
+                <div class="col-sm-6 text-end">
                     <a href="<?= BASE_URL ?>/admin/agentic-ai" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
                 </div>
             </div>

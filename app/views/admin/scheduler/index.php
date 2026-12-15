@@ -75,7 +75,7 @@ $tasks = $tasks ?? [];
     <!-- Tasks Table -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Scheduled Tasks</h6>
+            <h6 class="m-0 fw-bold text-primary">Scheduled Tasks</h6>
         </div>
         <div class="card-body aps-cp-card-body">
             <?php if (!empty($tasks)): ?>
@@ -181,7 +181,7 @@ $tasks = $tasks ?? [];
     <!-- Cron Setup Guide -->
     <div class="card shadow">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Cron Setup</h6>
+            <h6 class="m-0 fw-bold text-primary">Cron Setup</h6>
         </div>
         <div class="card-body aps-cp-card-body">
             <p>Add this to your crontab to run the scheduler:</p>

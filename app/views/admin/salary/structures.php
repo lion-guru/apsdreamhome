@@ -14,7 +14,7 @@
     <?php if (isset($edit_structure)): ?>
     <div class="card shadow mb-4 border-left-warning">
         <div class="card-header py-3 bg-warning text-white d-flex align-items-center">
-            <h6 class="m-0 font-weight-bold"><i class="fas fa-edit me-2"></i>Edit Structure #<?= $edit_structure['id'] ?> - <?= htmlspecialchars($edit_structure['employee_name'] ?? '') ?></h6>
+            <h6 class="m-0 fw-bold"><i class="fas fa-edit me-2"></i>Edit Structure #<?= $edit_structure['id'] ?> - <?= htmlspecialchars($edit_structure['employee_name'] ?? '') ?></h6>
         </div>
         <div class="card-body">
             <form method="post" action="<?= BASE_URL ?>/admin/salary/structures/update/<?= $edit_structure['id'] ?>" class="salary-calc-form">
@@ -23,42 +23,42 @@
                 <h5 class="text-success mb-3 border-bottom pb-2">Earnings</h5>
                 <div class="row">
                     <div class="col-md-3 mb-3">
-                        <label class="form-label font-weight-bold">Basic Salary <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold">Basic Salary <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
                             <input aria-label="Basic salary" type="number" step="0.01" name="basic_salary" class="form-control calc-earning" value="<?= $edit_structure['basic_salary'] ?? 0 ?>" required>
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <label class="form-label font-weight-bold">HRA</label>
+                        <label class="form-label fw-bold">HRA</label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
                             <input aria-label="Hra" type="number" step="0.01" name="hra" class="form-control calc-earning" value="<?= $edit_structure['hra'] ?? 0 ?>">
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <label class="form-label font-weight-bold">Conveyance</label>
+                        <label class="form-label fw-bold">Conveyance</label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
                             <input aria-label="Conveyance" type="number" step="0.01" name="conveyance" class="form-control calc-earning" value="<?= $edit_structure['conveyance'] ?? 0 ?>">
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <label class="form-label font-weight-bold">Medical Allowance</label>
+                        <label class="form-label fw-bold">Medical Allowance</label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
                             <input aria-label="Medical allowance" type="number" step="0.01" name="medical_allowance" class="form-control calc-earning" value="<?= $edit_structure['medical_allowance'] ?? 0 ?>">
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <label class="form-label font-weight-bold">Special Allowance</label>
+                        <label class="form-label fw-bold">Special Allowance</label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
                             <input aria-label="Special allowance" type="number" step="0.01" name="special_allowance" class="form-control calc-earning" value="<?= $edit_structure['special_allowance'] ?? 0 ?>">
                         </div>
                     </div>
                     <div class="col-md-3 mb-3">
-                        <label class="form-label font-weight-bold">Other Allowances</label>
+                        <label class="form-label fw-bold">Other Allowances</label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
                             <input aria-label="Other allowances" type="number" step="0.01" name="other_allowances" class="form-control calc-earning" value="<?= $edit_structure['other_allowances'] ?? 0 ?>">
@@ -69,14 +69,14 @@
                 <h5 class="text-danger mt-4 mb-3 border-bottom pb-2">Deductions</h5>
                 <div class="row">
                     <div class="col-md-4 mb-3">
-                        <label class="form-label font-weight-bold">Employee PF</label>
+                        <label class="form-label fw-bold">Employee PF</label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
                             <input aria-label="Pf employee" type="number" step="0.01" name="pf_employee" class="form-control calc-deduction" value="<?= $edit_structure['pf_employee'] ?? 0 ?>">
                         </div>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label font-weight-bold">TDS (Tax)</label>
+                        <label class="form-label fw-bold">TDS (Tax)</label>
                         <div class="input-group">
                             <span class="input-group-text">₹</span>
                             <input aria-label="Tds" type="number" step="0.01" name="tds" class="form-control calc-deduction" value="<?= $edit_structure['tds'] ?? 0 ?>">
@@ -101,11 +101,11 @@
 
                 <div class="row">
                     <div class="col-md-4 mb-3">
-                        <label class="form-label font-weight-bold">Effective Date</label>
+                        <label class="form-label fw-bold">Effective Date</label>
                         <input aria-label="Effective date" type="date" name="effective_date" class="form-control" value="<?= $edit_structure['effective_date'] ?? date('Y-m-d') ?>">
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label font-weight-bold">Status</label>
+                        <label class="form-label fw-bold">Status</label>
                         <select aria-label="Status" name="status" class="form-select">
                             <option value="active" <?= ($edit_structure['status'] ?? '') === 'active' ? 'selected' : '' ?>>Active</option>
                             <option value="inactive" <?= ($edit_structure['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>Inactive</option>
@@ -125,7 +125,7 @@
 
     <div class="card shadow mb-4">
         <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary">Active Employee Structures</h6>
+            <h6 class="m-0 fw-bold text-primary">Active Employee Structures</h6>
         </div>
         <div class="card-body">
             <?php if (!empty($structures)): ?>
@@ -231,7 +231,7 @@
                 <div class="modal-body p-4 bg-light">
                     <div class="card shadow-sm border-0 mb-4">
                         <div class="card-body">
-                            <label class="form-label font-weight-bold text-primary">Select Employee <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold text-primary">Select Employee <span class="text-danger">*</span></label>
                             <select aria-label="Employee id" name="employee_id" class="form-select select2-modal" required >
                                 <option value="">Search and select an employee...</option>
                                 <?php foreach ($users ?? [] as $e): ?>
@@ -245,7 +245,7 @@
                         <div class="col-md-6">
                             <div class="card shadow-sm border-0 h-100">
                                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-                                    <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-arrow-up me-2"></i>Earnings</h6>
+                                    <h6 class="m-0 fw-bold text-success"><i class="fas fa-arrow-up me-2"></i>Earnings</h6>
                                 </div>
                                 <div class="card-body">
                                     <div class="mb-3">
@@ -301,7 +301,7 @@
                         <div class="col-md-6">
                             <div class="card shadow-sm border-0 h-100">
                                 <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-                                    <h6 class="m-0 font-weight-bold text-danger"><i class="fas fa-arrow-down me-2"></i>Deductions</h6>
+                                    <h6 class="m-0 fw-bold text-danger"><i class="fas fa-arrow-down me-2"></i>Deductions</h6>
                                 </div>
                                 <div class="card-body">
                                     <div class="mb-3">

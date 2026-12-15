@@ -38,10 +38,10 @@ $stats = $stats ?? [
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">
                                 Total Members
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= number_format(array_sum(array_column($stats['members_by_tier'] ?? [], 'count'))) ?>
                             </div>
                         </div>
@@ -58,10 +58,10 @@ $stats = $stats ?? [
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">
                                 Points in Circulation
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= number_format($stats['total_active_points'] ?? 0) ?> pts
                             </div>
                         </div>
@@ -78,10 +78,10 @@ $stats = $stats ?? [
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-info text-uppercase mb-1">
                                 Redemptions (30d)
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= $stats['redemptions_30d'] ?? 0 ?>
                             </div>
                         </div>
@@ -98,10 +98,10 @@ $stats = $stats ?? [
                 <div class="card-body aps-cp-card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">
                                 Points Redeemed (30d)
                             </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <div class="h5 mb-0 fw-bold text-gray-800">
                                 <?= number_format($stats['points_redeemed_30d'] ?? 0) ?>
                             </div>
                         </div>
@@ -119,7 +119,7 @@ $stats = $stats ?? [
         <div class="col-lg-8">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Tier Overview</h6>
+                    <h6 class="m-0 fw-bold text-primary">Tier Overview</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <div class="row">
@@ -152,7 +152,7 @@ $stats = $stats ?? [
         <div class="col-lg-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                    <h6 class="m-0 fw-bold text-primary">Quick Actions</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <a href="<?= BASE_URL ?>/admin/loyalty/members" class="btn btn-outline-primary btn-block mb-3">
@@ -172,7 +172,7 @@ $stats = $stats ?? [
 
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Recent Activity</h6>
+                    <h6 class="m-0 fw-bold text-primary">Recent Activity</h6>
                 </div>
                 <div class="card-body aps-cp-card-body">
                     <p class="text-muted text-center">No recent activity to display</p>

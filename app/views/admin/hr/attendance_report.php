@@ -11,7 +11,7 @@
     <!-- Filters -->
     <div class="card shadow mb-4">
         <div class="card-header py-3 bg-white">
-            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-calendar-alt me-2"></i>Select Period</h6>
+            <h6 class="m-0 fw-bold text-primary"><i class="fas fa-calendar-alt me-2"></i>Select Period</h6>
         </div>
         <div class="card-body">
             <form method="GET" class="row g-3 align-items-end">
@@ -44,7 +44,7 @@
     <!-- Report Table -->
     <div class="card shadow mb-4 border-bottom-primary">
         <div class="card-header py-3 bg-white d-flex align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary">
+            <h6 class="m-0 fw-bold text-primary">
                 <i class="fas fa-table me-2"></i> Report for <?= date('F Y', mktime(0, 0, 0, $month ?? 1, 1, $year ?? date('Y'))) ?>
             </h6>
             <button class="btn btn-sm btn-outline-primary" onclick="window.print()">
@@ -107,7 +107,7 @@
                                     <td data-label="Total Days" class="text-center fw-bold text-gray-700 fs-5"><?= (int)($r['total_days'] ?? 0) ?></td>
                                     <td data-label="Attendance Rate" data-order="<?= (float)$rate ?>" class="pe-4">
                                         <div class="d-flex align-items-center justify-content-between mb-1">
-                                            <span class="small font-weight-bold text-<?= $rateClass ?>"><?= $rate ?>%</span>
+                                            <span class="small fw-bold text-<?= $rateClass ?>"><?= $rate ?>%</span>
                                         </div>
                                         <div class="progress">
                                             <div class="progress-bar bg-<?= $rateClass ?>" role="progressbar" aria-valuenow="<?= $rate ?>" aria-valuemin="0" aria-valuemax="100"></div>

@@ -21,32 +21,32 @@
         <div class="col-xl-3 col-md-6">
             <div class="card shadow border-left-primary h-100 py-2">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Active Employees</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800"><?= (int)($counts['total'] ?? 0) ?></div>
+                    <div class="text-xs fw-bold text-primary text-uppercase mb-1">Active Employees</div>
+                    <div class="h5 mb-0 fw-bold text-gray-800"><?= (int)($counts['total'] ?? 0) ?></div>
                 </div>
             </div>
         </div>
         <div class="col-xl-3 col-md-6">
             <div class="card shadow border-left-success h-100 py-2">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Checked In Today</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800"><?= (int)($counts['present'] ?? 0) ?></div>
+                    <div class="text-xs fw-bold text-success text-uppercase mb-1">Checked In Today</div>
+                    <div class="h5 mb-0 fw-bold text-gray-800"><?= (int)($counts['present'] ?? 0) ?></div>
                 </div>
             </div>
         </div>
         <div class="col-xl-3 col-md-6">
             <div class="card shadow border-left-warning h-100 py-2">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Flagged For Review</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800"><?= (int)($counts['flagged'] ?? 0) ?></div>
+                    <div class="text-xs fw-bold text-warning text-uppercase mb-1">Flagged For Review</div>
+                    <div class="h5 mb-0 fw-bold text-gray-800"><?= (int)($counts['flagged'] ?? 0) ?></div>
                 </div>
             </div>
         </div>
         <div class="col-xl-3 col-md-6">
             <div class="card shadow border-left-danger h-100 py-2">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Not Checked In</div>
-                    <div class="h5 mb-0 font-weight-bold text-gray-800"><?= (int)($counts['absent'] ?? 0) ?></div>
+                    <div class="text-xs fw-bold text-danger text-uppercase mb-1">Not Checked In</div>
+                    <div class="h5 mb-0 fw-bold text-gray-800"><?= (int)($counts['absent'] ?? 0) ?></div>
                 </div>
             </div>
         </div>
@@ -54,7 +54,7 @@
 
     <div class="card shadow">
         <div class="card-header py-3 d-flex justify-content-between align-items-center">
-            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-table me-2"></i>Today's Board (<?= htmlspecialchars($date) ?>)</h6>
+            <h6 class="m-0 fw-bold text-primary"><i class="fas fa-table me-2"></i>Today's Board (<?= htmlspecialchars($date) ?>)</h6>
             <span class="small text-muted">Flags are advisory — HR decides.</span>
         </div>
         <div class="card-body p-0">

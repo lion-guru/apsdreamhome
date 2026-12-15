@@ -94,7 +94,7 @@
                                     <textarea name="content" rows="8" class="w-full border rounded p-2" required aria-label="Content"></textarea>
                                 </div>
                             </div>
-                            <div class="card-footer text-right">
+                            <div class="card-footer text-end">
                                 <button type="submit" class="btn btn-primary">Create</button>
                             </div>
                         </form>

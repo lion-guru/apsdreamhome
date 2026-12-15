@@ -33,7 +33,7 @@
     table.items th:last-child { border-radius: 0 4px 0 0; }
     table.items td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; }
     table.items tr:nth-child(even) { background: #f8fafc; }
-    table.items .text-right { text-align: right; }
+    table.items .text-end { text-align: right; }
     table.items .text-center { text-align: center; }
 
     .totals { display: flex; justify-content: flex-end; margin-bottom: 25px; }
@@ -130,10 +130,10 @@
                 <th scope="col" >#</th>
                 <th scope="col" >Description</th>
                 <th scope="col" class=" text-center">Qty</th>
-                <th scope="col" class=" text-right">Unit Price</th>
-                <th scope="col" class=" text-right">Disc %</th>
-                <th scope="col" class=" text-right">Tax %</th>
-                <th scope="col" class=" text-right">Amount</th>
+                <th scope="col" class=" text-end">Unit Price</th>
+                <th scope="col" class=" text-end">Disc %</th>
+                <th scope="col" class=" text-end">Tax %</th>
+                <th scope="col" class=" text-end">Amount</th>
             </tr>
         </thead>
         <tbody>
@@ -147,10 +147,10 @@
                         <?php endif; ?>
                     </td>
                     <td class="text-center"><?= (int)($item['quantity'] ?? 1) ?></td>
-                    <td class="text-right">₹<?= number_format($item['unit_price'] ?? 0, 2) ?></td>
-                    <td class="text-right"><?= ($item['discount_percent'] ?? 0) > 0 ? $item['discount_percent'] . '%' : '-' ?></td>
-                    <td class="text-right"><?= ($item['tax_percent'] ?? 0) > 0 ? $item['tax_percent'] . '%' : '-' ?></td>
-                    <td class="text-right"><strong>₹<?= number_format($item['line_total'] ?? 0, 2) ?></strong></td>
+                    <td class="text-end">₹<?= number_format($item['unit_price'] ?? 0, 2) ?></td>
+                    <td class="text-end"><?= ($item['discount_percent'] ?? 0) > 0 ? $item['discount_percent'] . '%' : '-' ?></td>
+                    <td class="text-end"><?= ($item['tax_percent'] ?? 0) > 0 ? $item['tax_percent'] . '%' : '-' ?></td>
+                    <td class="text-end"><strong>₹<?= number_format($item['line_total'] ?? 0, 2) ?></strong></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
@@ -159,14 +159,14 @@
     <div class="totals">
         <div class="totals-table">
             <div class="table-responsive"><table>
-                <tr><td>Subtotal</td><td class="text-right">₹<?= number_format($invoice['subtotal'] ?? 0, 2) ?></td></tr>
+                <tr><td>Subtotal</td><td class="text-end">₹<?= number_format($invoice['subtotal'] ?? 0, 2) ?></td></tr>
                 <?php if (($invoice['discount_amount'] ?? 0) > 0): ?>
-                    <tr><td >Discount</td><td class="text-right">-₹<?= number_format($invoice['discount_amount'], 2) ?></td></tr>
+                    <tr><td >Discount</td><td class="text-end">-₹<?= number_format($invoice['discount_amount'], 2) ?></td></tr>
                 <?php endif; ?>
                 <?php if (($invoice['tax_amount'] ?? 0) > 0): ?>
-                    <tr><td>Tax (GST)</td><td class="text-right">₹<?= number_format($invoice['tax_amount'], 2) ?></td></tr>
+                    <tr><td>Tax (GST)</td><td class="text-end">₹<?= number_format($invoice['tax_amount'], 2) ?></td></tr>
                 <?php endif; ?>
-                <tr class="total-row"><td>TOTAL</td><td class="text-right">₹<?= number_format($invoice['total_amount'] ?? 0, 2) ?></td></tr>
+                <tr class="total-row"><td>TOTAL</td><td class="text-end">₹<?= number_format($invoice['total_amount'] ?? 0, 2) ?></td></tr>
             </table></div>
         </div>
     </div>

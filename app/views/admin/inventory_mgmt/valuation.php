@@ -56,7 +56,7 @@ $method = $method ?? 'weighted_average';
                             <td class="text-end"><?= number_format((float)$m['quantity'], 2) ?></td>
                             <td class="text-end"><?= number_format((float)$m['unit_cost'], 4) ?></td>
                             <td class="text-end"><?= number_format((float)$m['total_value'], 2) ?></td>
-                            <td class="text-end font-weight-bold"><?= number_format((float)$m['book_value'], 2) ?></td>
+                            <td class="text-end fw-bold"><?= number_format((float)$m['book_value'], 2) ?></td>
                             <td><span class="badge bg-<?= $m['status'] === 'in_stock' ? 'success' : ($m['status'] === 'low_stock' ? 'warning' : 'danger') ?>"><?= ucfirst(str_replace('_', ' ', $m['status'])) ?></span></td>
                             <td><?= htmlspecialchars($m['location'] ?? '-') ?></td>
                             <td class="text-end"><span class="badge bg-light text-dark"><?= htmlspecialchars($m['method']) ?></span></td>
@@ -66,7 +66,7 @@ $method = $method ?? 'weighted_average';
                 </tbody>
                 <?php if (!empty($data['materials'])): ?>
                 <tfoot>
-                    <tr class="table-light font-weight-bold">
+                    <tr class="table-light fw-bold">
                         <td colspan="4" class="text-end">Total</td>
                         <td class="text-end"><?= number_format((float)$data['total_quantity'], 2) ?></td>
                         <td class="text-end">-</td>
