@@ -10,9 +10,9 @@
         <div class="col-md-3">
             <div class="card border-start border-success border-4 shadow-sm">
                 <div class="card-body aps-cp-card-body">
-                    <h6 class="text-muted text-uppercase small">Total Revenue</h6>
+                    <h6 class="text-muted text-uppercase small">Revenue (booking payments · 30d)</h6>
                     <h3>₹<?php echo number_format(floatval($financial_overview['total_revenue'] ?? 0) ?? 0); ?></h3>
-                    <p class="text-success mb-0"><i class="fas fa-arrow-up me-1"></i>+₹<?php echo number_format(floatval($financial_overview['pending_revenue'] ?? 0) ?? 0); ?> Pending</p>
+                    <p class="text-muted mb-0">Booking-payments ledger, last 30 days — CEO dashboard shows schedule collections instead</p>
                 </div>
             </div>
         </div>
