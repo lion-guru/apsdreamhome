@@ -36,7 +36,24 @@ const PAGES = [
 ];
 
 async function run() {
-  const browser = await chromium.launch({ headless: true });
+  const launchOptions = {
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+  };
+  let browser;
+  try {
+    browser = await chromium.launch(launchOptions);
+  } catch (err) {
+    try {
+      browser = await chromium.launch({ ...launchOptions, channel: 'chromium' });
+    } catch (err2) {
+      try {
+        browser = await chromium.launch({ ...launchOptions, channel: 'chrome' });
+      } catch (err3) {
+        throw err;
+      }
+    }
+  }
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
 
