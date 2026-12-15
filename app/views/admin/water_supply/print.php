@@ -10,7 +10,7 @@ $quality = $quality ?? [];
 <head>
     <meta charset="UTF-8">
     <title>APS Dream Home — Water Pumping Slip #<?= $log['id'] ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff; color: #222; }

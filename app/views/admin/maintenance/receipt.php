@@ -10,7 +10,7 @@ $e = function ($v) { return htmlspecialchars((string)($v ?? '')); };
 <head>
     <meta charset="UTF-8">
     <title><?= $e($page_title ?? 'Maintenance Receipt') ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?= BASE_URL ?>/assets/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .receipt-card { max-width: 650px; margin: 40px auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 35px; border-top: 6px solid #0d6efd; }
