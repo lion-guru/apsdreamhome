@@ -712,6 +712,54 @@ covered. Per protocol step 7 the method stays in place until steps
 `AchievementController` under this entry, and never delete this
 method outside a steps 3–6 change.
 
+## Registered unrouted methods — `AIDashboardController` getModelMetrics() + getTrainingStatus() + runDiagnostics(), KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: three methods of the live `AIDashboardController`
+(`app/Http/Controllers/AIDashboardController.php`, namespace at `:3`,
+`class AIDashboardController extends BaseController` at `:16`) are
+unrouted — `getModelMetrics()` at `AIDashboardController.php:238`
+(JSON header at `:240`, `json_encode` echo at `:284`, `exit` at
+`:291`), `getTrainingStatus()` at `AIDashboardController.php:294`
+(JSON header `:296`, echo `:325`, `exit` `:332`) and
+`runDiagnostics()` at `AIDashboardController.php:335` (JSON header
+`:337`, echo `:368`, `exit` `:375`). The three exact handler strings
+`AIDashboardController@getModelMetrics`, `@getTrainingStatus` and
+`@runDiagnostics` return 0 in every live tree (0 for `@getModelMetrics`
+in `routes/web.php.backup` too, and 0 `AIDashboardController` in
+legacy `routes/router.php`); `->getModelMetrics(`, `->getTrainingStatus(`
+and `->runDiagnostics(` return 0 in the live trees; plain
+`getModelMetrics` / `getTrainingStatus` / `runDiagnostics` return
+only their own definitions at `:238` / `:294` / `:335` (the two
+`runDiagnostics` strings in `storage/reports/deep_project_analysis.json`
+are a report artifact outside the live trees);
+`extends AIDashboardController`, `AIDashboardController::class` and
+`new AIDashboardController` each return 0 (no subclasses, no
+inherited-dispatch trap); no `model-metrics` / `modelMetrics` /
+`getModelMetrics` string in `app/views` and no ai-dashboard fetch
+pattern in `public/` — the sole `ai-dashboard` hit in views is the
+index link URL at `app/views/pages/ai-dashboard.php:12`, targeting the
+routed `index`, so there is no JS caller and no wiring gap. Distinct
+same-name class excluded by full name: `Associate\AIDashboardController`
+(`app/Http/Controllers/Associate/AIDashboardController.php:16`),
+routed for `index` only at `routes/web.php:1923` — a different class
+with none of the three in-scope methods. Bounded sample: the
+controller has 10 `public function` matches (`__construct` at `:21`
+plus 9 actions — `index` :41, `getModelMetrics` :238,
+`getTrainingStatus` :294, `runDiagnostics` :335, `assistant` :378,
+`startTraining` :385, `resetMemory` :392, `exportData` :399,
+`getTrainingLog` :406); the 5 routed actions are excluded (`index` at
+`routes/web.php:279` and `:5035` and `routes/ai.php:104`;
+`startTraining`/`resetMemory`/`exportData`/`getTrainingLog` at
+`routes/api.php:757` through `:760`), as are `__construct`, every
+inherited `BaseController` method and `assistant()` at `:378` (generic
+name, renders `pages/ai_assistant` at `:380` — not registered here).
+`AIDashboardController` itself is LIVE via the 5 routed actions —
+only the three named methods are registered. Per protocol step 7 all
+three stay in place until steps 3–6 are executed as their own change;
+never archive the whole `AIDashboardController` under this entry, and
+never delete these methods outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
