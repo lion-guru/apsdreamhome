@@ -34,6 +34,27 @@ class CAController extends BaseController
 
         if (!empty($_SESSION['employee_id'])) {
             $this->employeeId = (int)$_SESSION['employee_id'];
+
+            // Designation guard (mirrors HRManagerController): revenue and
+            // transaction counters require a Finance/Accounts designation;
+            // other employees bounce to their own dashboard.
+            $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
+            if (!in_array($role, ['super_admin', 'admin'], true)) {
+                $emp = $this->db->fetchOne(
+                    "SELECT designation, department FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
+                    [$this->employeeId, $this->employeeId]
+                );
+                $deptNorm = strtolower(trim((string)($emp['department'] ?? '')));
+                $desigNorm = strtolower(trim((string)($emp['designation'] ?? '')));
+                $isFinance = $emp && (
+                    in_array($deptNorm, ['finance', 'accounts'], true)
+                    || in_array($desigNorm, ['chartered accountant', 'ca', 'tax consultant', 'finance manager', 'finance head', 'finance director', 'senior accountant', 'accountant', 'accounts executive', 'cfo'], true)
+                );
+                if (!$isFinance) {
+                    header('Location: ' . BASE_URL . '/employee/dashboard');
+                    exit;
+                }
+            }
             return;
         }
 

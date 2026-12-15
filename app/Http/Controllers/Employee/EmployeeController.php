@@ -1935,12 +1935,39 @@ class EmployeeController extends BaseController
      * Operations dashboard (ops / infrastructure / vendors).
      * GET /employee/ops-dashboard, /employee/infrastructure, /employee/vendors
      */
+    /**
+     * Designation guard for department dashboards (mirrors HRManagerController):
+     * super_admin/admin always pass; other employees need a matching
+     * department or designation, otherwise they bounce to their own dashboard.
+     */
+    private function requireDashboardDesignation(array $departments, array $designations): void
+    {
+        $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
+        if (in_array($role, ['super_admin', 'admin'], true)) {
+            return;
+        }
+        $employeeId = (int)($_SESSION['employee_id'] ?? 0);
+        $emp = $this->db->fetchOne(
+            "SELECT designation, department FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
+            [$employeeId, $employeeId]
+        );
+        $deptNorm = strtolower(trim((string)($emp['department'] ?? '')));
+        $desigNorm = strtolower(trim((string)($emp['designation'] ?? '')));
+        if (!in_array($deptNorm, $departments, true) && !in_array($desigNorm, $designations, true)) {
+            $this->redirect(BASE_URL . '/employee/dashboard');
+        }
+    }
+
     public function opsDashboard()
     {
         if (!$this->isEmployeeLoggedIn()) {
             $this->redirect(BASE_URL . '/employee/login');
             return;
         }
+        $this->requireDashboardDesignation(
+            ['operations'],
+            ['operations director', 'operations manager', 'operations head']
+        );
         $tid = $this->tenantId();
 
         $activeProjects = $this->safeFetchAll(
@@ -1999,6 +2026,10 @@ class EmployeeController extends BaseController
             $this->redirect(BASE_URL . '/employee/login');
             return;
         }
+        $this->requireDashboardDesignation(
+            ['sales'],
+            ['sales director', 'sales manager', 'sales executive', 'senior sales executive', 'junior sales executive', 'sales team lead']
+        );
         $employeeId = (int)$_SESSION['employee_id'];
         $tid = $this->tenantId();
 
@@ -2057,6 +2088,10 @@ class EmployeeController extends BaseController
             $this->redirect(BASE_URL . '/employee/login');
             return;
         }
+        $this->requireDashboardDesignation(
+            ['marketing'],
+            ['marketing director', 'marketing manager', 'brand manager', 'content writer', 'digital marketer', 'graphic designer', 'performance marketer', 'seo specialist', 'social media executive']
+        );
         $tid = $this->tenantId();
 
         // NOTE: campaigns PK is `campaign_id`, not `id`

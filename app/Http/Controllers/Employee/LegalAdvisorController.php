@@ -38,6 +38,27 @@ class LegalAdvisorController extends BaseController
             header('Location: ' . BASE_URL . '/employee/login');
             exit;
         }
+
+        // Designation guard (mirrors HRManagerController): the legal desk is
+        // restricted to Legal-department staff; other employees bounce to
+        // their own dashboard instead of seeing legal counters and cases.
+        $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
+        if (!in_array($role, ['super_admin', 'admin'], true)) {
+            $emp = $this->db->fetchOne(
+                "SELECT designation, department FROM employees WHERE user_id = ? OR id = ? LIMIT 1",
+                [$this->employeeId, $this->employeeId]
+            );
+            $deptNorm = strtolower(trim((string)($emp['department'] ?? '')));
+            $desigNorm = strtolower(trim((string)($emp['designation'] ?? '')));
+            $isLegal = $emp && (
+                $deptNorm === 'legal'
+                || in_array($desigNorm, ['legal advisor', 'legal head', 'legal manager', 'legal executive', 'senior legal executive', 'compliance officer'], true)
+            );
+            if (!$isLegal) {
+                header('Location: ' . BASE_URL . '/employee/dashboard');
+                exit;
+            }
+        }
     }
 
     /**
