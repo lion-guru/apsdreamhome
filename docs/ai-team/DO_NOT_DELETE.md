@@ -501,6 +501,35 @@ executed as their own change; never archive the whole `HRController`
 under this entry, and never delete these methods outside a steps 3–6
 change.
 
+## Registered unrouted wrappers — `Front\ProjectController` five colony aliases, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: the five wrapper methods of the live
+`Front\ProjectController` (`app/Http/Controllers/Front/ProjectController.php:133`
+`suyodayColony()` through `awadhpuri()` at `ProjectController.php:153`:
+`suyodayColony`, `raghunatNagri`, `brajRadhaNagri`, `budhBiharColony`,
+`awadhpuri`) have 0 exact `ProjectController@<method>` handler
+registrations in every live tree (cron scripts checked via `scripts/`;
+successor-controller hits excluded by full class name). Each wrapper
+delegates verbatim: `colonyDetail('suryoday-colony')` at `:135`,
+`colonyDetail('raghunath-nagri-motiram')` at `:140`,
+`colonyDetail('braj-radha-nagri')` at `:145`,
+`colonyDetail('budh-bihar-colony')` at `:150`,
+`colonyDetail('motiram-jhangha-road')` at `:155` — slug arguments recorded
+verbatim with no slug liveness or validity claim beyond them. Live
+successor: dynamic `GET /colony/{slug}` routes to `colonyDetail` at
+`routes/web.php:326`. `ProjectController` itself is LIVE (`projects` at
+`routes/web.php:305`, `budhaCity` at `:307`, `projectDetails` at `:308`,
+and the distinct routed `suyodayColonyPage` at `routes/web.php:4055`) —
+only these five wrapper methods are unrouted. Prior checklist evidence
+only: `AUTONOMOUS_LOG.md:94` (STUB-FIX+COLONY-ALIAS) records legacy
+colony aliases that must not be wired — cited as prior evidence, never
+sole proof, and its slug-mismatch wording is not copied here. Per
+protocol step 7 the five wrappers stay in place until steps 3–6 are
+executed as their own change; never archive the whole `ProjectController`
+under this entry, and never delete these methods outside a steps 3–6
+change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
