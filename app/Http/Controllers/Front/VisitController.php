@@ -26,7 +26,7 @@ class VisitController extends BaseController
         $property = null;
         if ($propertyId && $this->db) {
             try {
-                $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ?");
+                $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ? AND status IN ('verified','approved') AND (expires_at IS NULL OR expires_at > NOW())");
                 $stmt->execute([$propertyId]);
                 $property = $stmt->fetch();
             } catch (\Throwable $e) {
@@ -68,6 +68,17 @@ class VisitController extends BaseController
 
         if ($errors) {
             $_SESSION['visit_errors'] = $errors;
+            $_SESSION['visit_form'] = $_POST;
+            return $this->redirect(BASE_URL . '/visit/book?property_id=' . $propertyId);
+        }
+        // Only publicly verified listings can be booked for a visit.
+        try {
+            $gateStmt = $this->db->prepare("SELECT id FROM user_properties WHERE id = ? AND status IN ('verified','approved') AND (expires_at IS NULL OR expires_at > NOW()) LIMIT 1");
+            $gateStmt->execute([$propertyId]);
+            $gateOk = (bool)$gateStmt->fetch();
+        } catch (\Throwable $e) { $gateOk = false; }
+        if (!$gateOk) {
+            $_SESSION['visit_errors'] = ['This property is not available for visits.'];
             $_SESSION['visit_form'] = $_POST;
             return $this->redirect(BASE_URL . '/visit/book?property_id=' . $propertyId);
         }

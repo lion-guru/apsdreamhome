@@ -308,10 +308,31 @@ class PropertyListingWizardController extends BaseController
                 }
             }
 
+            // Link the listing to its owner account when identifiable
+            // (session user, else phone match — attribution only, this never
+            // establishes a login) so "My Properties" can find it reliably.
+            $wizardUserId = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0;
+            $postedByType = 'customer';
+            if (!$wizardUserId && !empty($d['phone'])) {
+                try {
+                    $phoneDigits = preg_replace('/\D/', '', (string)$d['phone']);
+                    if (strlen($phoneDigits) === 12 && substr($phoneDigits, 0, 2) === '91') $phoneDigits = substr($phoneDigits, 2);
+                    if (strlen($phoneDigits) === 11 && $phoneDigits[0] === '0') $phoneDigits = substr($phoneDigits, 1);
+                    $phoneRow = $this->db->fetchOne("SELECT id, role FROM users WHERE phone = ? LIMIT 1", [$phoneDigits]);
+                    if ($phoneRow) {
+                        $wizardUserId = (int)($phoneRow['id'] ?? 0);
+                        $postedByType = in_array((string)($phoneRow['role'] ?? ''), ['associate', 'agent'], true) ? (string)$phoneRow['role'] : 'customer';
+                    }
+                } catch (\Throwable $e) { /* linkage is best-effort */ }
+            }
+            if (!empty($_SESSION['role']) && in_array((string)$_SESSION['role'], ['associate', 'agent'], true)) {
+                $postedByType = (string)$_SESSION['role'];
+            }
+
             $this->db->execute(
                 "INSERT INTO user_properties
-                    (name, phone, email, property_type, listing_type, address, location, area_sqft, price, price_type, description, status, tenant_id, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, NOW())",
+                    (name, phone, email, property_type, listing_type, address, location, area_sqft, price, price_type, description, status, tenant_id, user_id, posted_by, posted_by_type, image, metadata, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, NOW())",
                 [
                     $d['name'] ?? 'Anonymous',
                     $d['phone'] ?? '',
@@ -325,6 +346,11 @@ class PropertyListingWizardController extends BaseController
                     $d['priceType'] ?? 'lakh',
                     $this->buildDescription($d),
                     $tenantId,
+                    $wizardUserId > 0 ? $wizardUserId : null,
+                    $wizardUserId > 0 ? $wizardUserId : null,
+                    $postedByType,
+                    $imagePaths[0] ?? null,
+                    json_encode(['images' => $imagePaths]),
                 ]
             );
             $newId = (int)$this->db->lastInsertId();

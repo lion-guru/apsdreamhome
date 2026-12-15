@@ -1313,8 +1313,17 @@ class PropertyPageController extends BaseController
         $subject = $subjectMap[$event] ?? 'Property Status Update';
         $message = $msgMap[$event] ?? "Your property listing status has been updated.\n\nListing ID: {$propertyId}\n\nContact: +91 92771 21112 | info@apsdreamhome.com";
 
-        // Email (use session user email if available)
-        $email = $_SESSION['user_email'] ?? '';
+        // Email (listing row first — guests who just registered may not have
+        // user_email in session yet; never silently skip the notification),
+        // then fall back to session values.
+        $email = '';
+        $phone = '';
+        try {
+            $row = $this->db->fetchOne("SELECT email, phone FROM user_properties WHERE id = ? LIMIT 1", [$propertyId]);
+            if ($row) { $email = (string)($row['email'] ?? ''); $phone = (string)($row['phone'] ?? ''); }
+        } catch (\Throwable $e) { /* fall through to session values */ }
+        if ($email === '') $email = (string)($_SESSION['user_email'] ?? '');
+        if ($phone === '') $phone = (string)($_SESSION['user_phone'] ?? '');
         if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $subject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
             $headers = "From: info@apsdreamhome.com\r\nReply-To: info@apsdreamhome.com\r\nContent-Type: text/plain; charset=UTF-8\r\n";
