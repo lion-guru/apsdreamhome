@@ -988,6 +988,56 @@ executed as their own change; never archive or delete it outside a
 steps 3–6 change, and never archive either successor under this
 entry.
 
+## Registered unrouted method — `RoleBasedDashboardController::getRecentActivitiesForRole()`, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: one method of the live `RoleBasedDashboardController`
+(`app/Http/Controllers/RoleBasedDashboardController.php`, namespace at
+`:3`, parent imported at `:8`, `class RoleBasedDashboardController
+extends AdminController` at `:15`) is unrouted —
+`getRecentActivitiesForRole($role)` at
+`RoleBasedDashboardController.php:1115`, whose body at
+`RoleBasedDashboardController.php:1118` selects from
+`user_activity_logs_unified` with `LIMIT 10` (the quoted SQL contains
+no role predicate as read) and returns `[]` on catch at `:1120-1122`.
+Plain `getRecentActivitiesForRole` returns exactly 1 hit in the live
+trees, its own definition at `:1115`; `@getRecentActivitiesForRole`
+returns 0 in the live trees (and 0 in `routes/web.php.backup` and
+legacy `routes/router.php`), `recent-activities` returns 0 in
+`routes/`, and `->getRecentActivitiesForRole(` returns 0 — zero
+includers in any tree, so no JS fetch or view caller exists either;
+`extends RoleBasedDashboardController`,
+`RoleBasedDashboardController::class` and
+`new RoleBasedDashboardController` each return 0 (no subclasses, so
+no inherited-dispatch trap — this class extending `AdminController`
+does not route this method, the same distinction proven for
+`MLMTreeController` in A113). Bounded sample: the controller has 31
+`public function` matches (`__construct` at `:20` plus 30 actions, of
+which 27 actions are routed and explicitly excluded — `index` at
+`routes/web.php:1945`, `enterpriseDashboard` at `:1947`, the 15
+distinct role dashboards at `:1961-1977` including `cm` aliased at
+`:1967` and `hr` aliased at `:1968`, the 9 API dashboard actions
+`getPerformanceData`/`getAnalytics`/`getNetworkTree`/
+`getRevenueAnalytics`/`getTeamPerformance`/`getFinancialAnalytics`/
+`getExpenseBreakdown`/`getConstructionAnalytics`/`getMaterialStatus`
+at `:2023-2032`, and `roles` at `routes/web.php:2983`), as are
+`__construct` and every inherited `AdminController` method. The other
+two unrouted actions are explicitly excluded and are NOT registered
+here: `getDashboardByRole($userRole)` at `:32` is live internal code
+self-called at `:361` (inside routed `enterpriseDashboard`) and
+`:373`, and `getRoleDashboard($role)` at `:371` has only the
+backup-only registration at `routes/web.php.backup:154`. Distinct
+different-name methods excluded by full name:
+`Admin\GodModeController::getRoleDashboardUrl()` at
+`app/Http/Controllers/Admin/GodModeController.php:459` (called at
+`:180`) and `CRMService::getRoleDashboardData()` at
+`app/Services/CRMService.php:2295`. `RoleBasedDashboardController`
+itself is LIVE via the 27 routed actions — only
+`getRecentActivitiesForRole()` is registered here. Per protocol step 7
+the method stays in place until steps 3–6 are executed as their own
+change; never archive the whole controller under this entry, and
+never delete this method outside a steps 3–6 change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
