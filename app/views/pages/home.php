@@ -434,7 +434,20 @@ document.addEventListener('DOMContentLoaded', function(){
             <div class="ps-grid">
                 <?php
                 $featured_properties = $featured_properties ?? [];
-                $hasProjects = !empty($featured_properties);
+                // Only render project cards whose /colony/{slug} resolves to an active colony.
+                // Sites table holds demo/legacy rows (APS Valley/Heights/Awadhpuri/Ganga Nagri) with
+                // no matching colony — they must never produce a dead View-Details link. If none
+                // of the featured rows resolve (e.g. stale hot-path cache payloads), fall back below.
+                $validColonySlugs = ['suryoday-colony', 'braj-radha-nagri', 'budh-bihar-colony', 'lakeview-residency', 'raghunath-nagri-motiram', 'green-city-phase-1-20261115064021'];
+                $colonySlugMap = ['raghunath-nagri' => 'raghunath-nagri-motiram'];
+                $displayProjects = [];
+                foreach ($featured_properties as $project) {
+                    $projectTitle0 = $project['title'] ?? $project['name'] ?? '';
+                    $slug0 = $project['slug'] ?? strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $projectTitle0));
+                    $slug0 = $colonySlugMap[strtolower(trim($slug0))] ?? $slug0;
+                    if (in_array($slug0, $validColonySlugs, true)) { $project['_validSlug'] = $slug0; $displayProjects[] = $project; }
+                }
+                $hasProjects = !empty($displayProjects);
                 if (!$hasProjects):
                     $fallbackProjects = [
                         ['title' => 'Suryoday Colony', 'city' => 'Gorakhpur', 'price' => '₹999+/sqft', 'slug' => 'suryoday-colony', 'status' => 'Available', 'img' => 'gorakhpur/suryoday.jpg', 'plots' => '266', 'type' => 'Residential', 'area' => '2,93,400 sq.ft.', 'sold' => 'Prempur · Sadar'],
@@ -475,16 +488,9 @@ document.addEventListener('DOMContentLoaded', function(){
                 <?php endforeach; ?>
                 <?php else: ?>
                 <?php
-                // Only render project cards whose /colony/{slug} resolves to an active colony.
-                // Sites table holds demo/legacy rows (APS Valley/Heights/Awadhpuri/Ganga Nagri) with
-                // no matching colony — they must never produce a dead View-Details link.
-                $validColonySlugs = ['suryoday-colony', 'braj-radha-nagri', 'budh-bihar-colony', 'lakeview-residency', 'raghunath-nagri-motiram', 'green-city-phase-1-20261115064021'];
-                $colonySlugMap = ['raghunath nagri' => 'raghunath-nagri-motiram'];
-                foreach (array_slice($featured_properties, 0, 6) as $project):
+                foreach (array_slice($displayProjects, 0, 6) as $project):
                         $projectTitle = $project['title'] ?? $project['name'] ?? '';
-                        $slug = $project['slug'] ?? strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $projectTitle));
-                        $slug = $colonySlugMap[strtolower(trim($slug))] ?? $slug;
-                        if (!in_array($slug, $validColonySlugs, true)) { continue; }
+                        $slug = $project['_validSlug'] ?? '';
                         $imgPath = '/assets/images/projects/';
                         if ($projectTitle && stripos($projectTitle, 'Suryoday') !== false) {
                             $imgPath .= 'gorakhpur/suryoday.jpg';

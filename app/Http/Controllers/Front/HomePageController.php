@@ -93,17 +93,21 @@ class HomePageController extends BaseController
 
             // Map to featured format
             foreach ($all_projects as $project) {
-                if (!is_object($project)) {
+                // Hot-path cache payloads may unserialize as arrays or objects
+                // (and broken payloads as incomplete objects with no fields) —
+                // normalize both shapes, and never let empty rows through.
+                $row = is_object($project) ? (array)$project : (is_array($project) ? $project : []);
+                $siteName = trim((string)($row['site_name'] ?? ''));
+                if ($siteName === '') {
                     continue;
                 }
-                $siteName = $project->site_name ?? '';
                 $slug = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $siteName));
 
                 // Get starting price from plots table
                 $priceText = 'Price on Request';
                 try {
                     $priceStmt = $this->db->prepare("SELECT MIN(price_per_sqft) as min_price FROM plots WHERE colony_id = ? AND status != 'sold'");
-                    $priceStmt->execute([(int)$project->id]);
+                    $priceStmt->execute([(int)($row['id'] ?? 0)]);
                     $priceRow = $priceStmt->fetch(\PDO::FETCH_ASSOC);
                     if ($priceRow && !empty($priceRow['min_price'])) {
                         $minPrice = (float)$priceRow['min_price'];
@@ -115,16 +119,16 @@ class HomePageController extends BaseController
                 }
 
                 $featured_properties[] = [
-                    'id' => $project->id ?? null,
+                    'id' => $row['id'] ?? null,
                     'title' => $siteName,
-                    'location' => ($project->district ?? '') . ', ' . ($project->state ?? ''),
-                    'city' => $project->district ?? '',
+                    'location' => ($row['district'] ?? '') . ', ' . ($row['state'] ?? ''),
+                    'city' => $row['district'] ?? '',
                     'price' => $priceText,
                     'slug' => $slug,
-                    'type' => ucfirst($project->site_type ?? 'Residential'),
-                    'status' => ($project->status === 'active') ? 'Available' : 'Completed',
-                    'total_area' => $project->total_area ?? null,
-                    'description' => $project->description ?? null
+                    'type' => ucfirst((string)($row['site_type'] ?? 'Residential')),
+                    'status' => (($row['status'] ?? '') === 'active') ? 'Available' : 'Completed',
+                    'total_area' => $row['total_area'] ?? null,
+                    'description' => $row['description'] ?? null
                 ];
             }
         } catch (\Throwable $e) {
