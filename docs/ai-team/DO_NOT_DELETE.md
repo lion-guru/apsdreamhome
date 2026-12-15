@@ -165,6 +165,48 @@ Per protocol step 7 both stay in place until steps 3–6 (replacement check,
 independent second-pass verification, reversible `git mv` to `_archive/`,
 post-move gates) are executed as their own change. Do not delete outright.
 
+## Registered dead stylesheets (extended) — remaining legacy CSS tree, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` for `admin/assets/css`: 0 path-qualified includers in every
+live tree (executor re-run). Distinctive-basename hits exist only inside
+the legacy tree itself (e.g. `feathericon`, `morris`) or are the live
+PUBLIC copies, never the legacy-tree files: `dark-mode.css` loads publicly
+at `app/views/layouts/admin.php:114` (`/assets/css/dark-mode.css`, public
+copy exists) and `select2.min.css` loads at 7 views from
+`/assets/plugins/select2/select2.min.css` (public copy exists) — the
+legacy-tree copies below are never loaded. External `@import` lines inside
+the tree (`demo.css:1` Google Fonts Roboto, `demo.css:2` FontAwesome 4.7
+bootstrapcdn, `style.css:42` Google Fonts Mada) are located and
+unverdicted pending this tree's keep-or-archive decision, not live CDN
+references. No live replacement exists because none of these files is ever
+served.
+
+- `app/views/admin/assets/css/admin-enhancements.css` — zero includers.
+- `app/views/admin/assets/css/bootstrap-datetimepicker.min.css` — zero includers.
+- `app/views/admin/assets/css/buttons.bootstrap4.min.css` — zero includers.
+- `app/views/admin/assets/css/dataTables.bootstrap4.min.css` — zero includers.
+- `app/views/admin/assets/css/datatables.min.css` — zero includers.
+- `app/views/admin/assets/css/daterangepicker.css` — zero includers.
+- `app/views/admin/assets/css/dark-mode.css` — zero includers (public copy at `public/assets/css/dark-mode.css` is the live one).
+- `app/views/admin/assets/css/demo.css` — zero includers.
+- `app/views/admin/assets/css/feathericon.min.css` — zero includers.
+- `app/views/admin/assets/css/font-awesome.min.css` — zero includers.
+- `app/views/admin/assets/css/lightgallery.min.css` — zero includers.
+- `app/views/admin/assets/css/login.css` — zero includers.
+- `app/views/admin/assets/css/modern-ui.css` — zero includers.
+- `app/views/admin/assets/css/morris.css` — zero includers.
+- `app/views/admin/assets/css/responsive.bootstrap4.min.css` — zero includers.
+- `app/views/admin/assets/css/select.bootstrap4.min.css` — zero includers.
+- `app/views/admin/assets/css/select2.min.css` — zero includers (public copy at `public/assets/plugins/select2/select2.min.css` is the live one).
+- `app/views/admin/assets/css/style-guide.css` — zero includers.
+- `app/views/admin/assets/css/template-builder.css` — zero includers.
+- `app/views/admin/assets/css/universal-dashboard.css` — zero includers.
+
+Per protocol step 7 all 20 stay in place until steps 3–6 are executed as
+their own change. Do not delete outright. (`jquery.slimscroll.min.js` in
+the same directory is a JS sibling outside this CSS entry's scope.)
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
