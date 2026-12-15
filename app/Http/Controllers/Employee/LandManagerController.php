@@ -32,11 +32,41 @@ class LandManagerController extends BaseController
             @session_start();
         }
 
-        $this->employeeId = $_SESSION['employee_id'] ?? $_SESSION['user_id'] ?? null;
+        $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
+        $isAdminRole = in_array($role, ['super_admin', 'admin'], true);
+
+        // Only real employee sessions (employee_id = employees.id) may use
+        // this desk. The user_id fallback is kept ONLY for admin roles so
+        // panel admins keep access; portal sessions carry user_id but never
+        // employee_id, and must not fall through into an employees.id
+        // collision (independent id spaces).
+        $this->employeeId = $_SESSION['employee_id'] ?? ($isAdminRole ? ($_SESSION['user_id'] ?? null) : null);
 
         if (!$this->employeeId) {
             header('Location: ' . BASE_URL . '/employee/login');
             exit;
+        }
+
+        // Designation guard: the land desk (acquisition updates, site-visit
+        // scheduling) is restricted to Land-department staff; other
+        // employees bounce to their own dashboard. Single-leg resolution
+        // on employees.id (the session employee_id space), tenant-scoped.
+        if (!$isAdminRole) {
+            $tid = \App\Core\Middleware\TenantContext::getId();
+            $emp = $this->db->fetchOne(
+                "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+                [(int)$this->employeeId, $tid]
+            );
+            $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
+            $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
+            $isLand = $emp && (
+                $deptNorm === 'land'
+                || in_array($desigNorm, ['land manager', 'land director', 'land executive', 'liaison officer', 'surveyor', 'senior surveyor'], true)
+            );
+            if (!$isLand) {
+                header('Location: ' . BASE_URL . '/employee/dashboard');
+                exit;
+            }
         }
     }
 

@@ -48,7 +48,12 @@ class TelecallingController extends AdminController
         // Lead ownership (leads.assigned_to) and call_logs.agent_id live in
         // USERS.id space (assign UI lists users.id). Prefer the user id —
         // employees.id is HR-internal and matches nothing in those tables.
-        $this->employeeId = $_SESSION['employee_user_id'] ?? $_SESSION['user_id'] ?? $_SESSION['employee_id'] ?? null;
+        // Canonical users.id for employee sessions is employee_user_id
+        // (AuthSessionTrait). Never fall back to bare user_id: portal
+        // sessions (customer/associate/agent) carry user_id too and would
+        // otherwise pass this constructor gate into the telecalling desk.
+        // Admin sessions without employee_user_id fall back to admin_id below.
+        $this->employeeId = $_SESSION['employee_user_id'] ?? null;
 
         // Detect admin/super-admin/manager session
         $hasAdminSession = isset($_SESSION['admin_id']) && !empty($_SESSION['admin_id']);
@@ -924,6 +929,7 @@ class TelecallingController extends AdminController
      */
     public function assign()
     {
+        $this->requireAdmin();
         $leads = [];
         $telecallers = [];
         try {
@@ -961,6 +967,7 @@ class TelecallingController extends AdminController
      */
     public function approvals()
     {
+        $this->requireAdmin();
         $pendingApprovals = [];
         try {
             $pendingApprovals = $this->db->fetchAll("SELECT l.id, l.name, l.phone, l.status, l.created_at, 
