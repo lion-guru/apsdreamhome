@@ -75,7 +75,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                 </div>
                 <div class="col-4">
                     <label class="form-label"><?= __('assoc_ap_area', [], 'Area (sq.ft.)') ?></label>
-                    <input aria-label="Area" type="text" name="area" class="form-control" placeholder="<?= __('assoc_ap_area_placeholder', [], 'e.g. 1000') ?>" inputmode="numeric">
+                    <input aria-label="Area" type="text" name="area_sqft" class="form-control" placeholder="<?= __('assoc_ap_area_placeholder', [], 'e.g. 1000') ?>" inputmode="numeric" required>
                 </div>
             </div>
             <div class="quick-price">
@@ -102,12 +102,21 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                 </div>
                 <div class="col-6">
                     <label class="form-label"><?= __('assoc_ap_city', [], 'City/Location') ?> *</label>
-                    <input aria-label="Location" type="text" name="location" class="form-control" placeholder="<?= __('assoc_ap_city_placeholder', [], 'e.g. Mathura') ?>" required>
+                    <input aria-label="Location" type="text" name="city" class="form-control" placeholder="<?= __('assoc_ap_city_placeholder', [], 'e.g. Mathura') ?>" required>
                 </div>
             </div>
             <div class="mt-3">
                 <label class="form-label"><?= __('assoc_ap_address', [], 'Full Address') ?></label>
                 <textarea aria-label="Address" name="address" class="form-control" rows="2" placeholder="<?= __('assoc_ap_address_placeholder', [], 'Plot no, street, landmark...') ?>"></textarea>
+            </div>
+            <div class="mt-3">
+                <label class="form-label">Colony *</label>
+                <select aria-label="Colony" name="colony_id" class="form-select" required>
+                    <option value="">Select colony</option>
+                    <?php foreach (($colonies ?? []) as $c): ?>
+                        <option value="<?= (int)($c['id'] ?? 0) ?>"><?= htmlspecialchars($c['name'] ?? '') ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
         </div>
 
@@ -117,9 +126,28 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
         </div>
 
         <div class="prop-section">
+            <h6><i class="fas fa-user"></i>Property Owner Details</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Owner Name *</label>
+                    <input aria-label="Owner name" type="text" name="owner_name" class="form-control" placeholder="e.g. Ramesh Gupta" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Owner Phone *</label>
+                    <input aria-label="Owner phone" type="tel" name="owner_phone" class="form-control" placeholder="10-digit mobile" inputmode="numeric" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Owner Email</label>
+                    <input aria-label="Owner email" type="email" name="owner_email" class="form-control" placeholder="owner@example.com">
+                </div>
+            </div>
+            <div class="text-muted small mt-2">You are posting this property on the owner's behalf. The owner will be contacted at these details during verification.</div>
+        </div>
+
+        <div class="prop-section">
             <h6><i class="fas fa-camera"></i><?= __('assoc_ap_photo', [], 'Photo') ?></h6>
             <div class="photo-upload-zone">
-                <input aria-label="Property image" type="file" name="property_image" accept="image/*">
+                <input aria-label="Property image" type="file" name="property_images[]" accept="image/*" multiple>
                 <i class="fas fa-cloud-upload-alt d-block"></i>
                 <div class="fw-bold text-primary"><?= __('assoc_ap_tap_photo', [], 'Tap to Add Photo') ?></div>
                 <div class="text-muted small"><?= __('assoc_ap_tap_desc', [], 'Take photo or choose from gallery') ?></div>

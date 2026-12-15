@@ -74,9 +74,16 @@ class PropertyController extends BaseController
             $colonyId = (int)($_POST['colony_id'] ?? 0);
             $facing = $_POST['facing'] ?? '';
             $amenities = isset($_POST['amenities']) ? $_POST['amenities'] : [];
+            $ownerName = trim((string)($_POST['owner_name'] ?? ''));
+            $ownerPhoneRaw = preg_replace('/\D/', '', (string)($_POST['owner_phone'] ?? ''));
+            if (strlen($ownerPhoneRaw) === 12 && substr($ownerPhoneRaw, 0, 2) === '91') $ownerPhoneRaw = substr($ownerPhoneRaw, 2);
+            if (strlen($ownerPhoneRaw) === 11 && $ownerPhoneRaw[0] === '0') $ownerPhoneRaw = substr($ownerPhoneRaw, 1);
             $data = [
                 'property_type' => $_POST['property_type'] ?? 'plot',
-                'name' => trim($_POST['title'] ?? ''),
+                'listing_type' => in_array(($_POST['listing_type'] ?? 'sell'), ['sell', 'rent'], true) ? $_POST['listing_type'] : 'sell',
+                'name' => $ownerName !== '' ? $ownerName : trim($_POST['title'] ?? ''),
+                'phone' => $ownerPhoneRaw,
+                'email' => trim((string)($_POST['owner_email'] ?? '')) ?: null,
                 'description' => trim($_POST['description'] ?? ''),
                 'price' => (float)($_POST['price'] ?? 0),
                 'area_sqft' => (float)($_POST['area_sqft'] ?? 0),
@@ -103,10 +110,11 @@ class PropertyController extends BaseController
                 if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
                 foreach ($_FILES['property_images']['tmp_name'] as $key => $tmpName) {
-                    if ($tmpName && $_FILES['property_images']['error'][$key] === UPLOAD_ERR_OK) {
+                    if ($tmpName && $_FILES['property_images']['error'][$key] === UPLOAD_ERR_OK && ($_FILES['property_images']['size'][$key] ?? 0) <= 5 * 1024 * 1024) {
                         $ext = strtolower(pathinfo($_FILES['property_images']['name'][$key], PATHINFO_EXTENSION));
                         $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-                        if (in_array($ext, $allowed)) {
+                        $mime = getimagesize($tmpName)['mime'] ?? '';
+                        if (in_array($ext, $allowed, true) && str_starts_with((string)$mime, 'image/')) {
                             $fileName = 'prop_' . uniqid() . '.' . $ext;
                             $dest = $uploadDir . $fileName;
                             if (move_uploaded_file($tmpName, $dest)) {
@@ -116,6 +124,7 @@ class PropertyController extends BaseController
                     }
                 }
             }
+            if (!preg_match('/^[6-9]\d{9}$/', (string)$data['phone'])) throw new Exception('Valid 10-digit owner phone is required');
             $data['image'] = $images[0] ?? null;
             $data['metadata'] = json_encode(['images' => $images, 'facing' => $facing, 'amenities' => $amenities, 'colony_id' => $colonyId]);
 
@@ -235,19 +244,35 @@ class PropertyController extends BaseController
             $colonyId = (int)($_POST['colony_id'] ?? 0);
             $facingUp = $_POST['facing'] ?? '';
             $amenitiesUp = isset($_POST['amenities']) ? $_POST['amenities'] : [];
+            // Existing row first: absent form fields must never wipe stored
+            // values (bedrooms/address/pincode/...), and owner identity is
+            // preserved unless the form submits new owner details.
+            $exStmt0 = $db->prepare("SELECT * FROM user_properties WHERE id = ? AND user_id = ? LIMIT 1");
+            $exStmt0->execute([$id, $userId]);
+            $existingRow = $exStmt0->fetch(\PDO::FETCH_ASSOC) ?: [];
+            $ownerNameUp = trim((string)($_POST['owner_name'] ?? ''));
+            $ownerPhoneUp = preg_replace('/\D/', '', (string)($_POST['owner_phone'] ?? ''));
+            if (strlen($ownerPhoneUp) === 12 && substr($ownerPhoneUp, 0, 2) === '91') $ownerPhoneUp = substr($ownerPhoneUp, 2);
+            if (strlen($ownerPhoneUp) === 11 && $ownerPhoneUp[0] === '0') $ownerPhoneUp = substr($ownerPhoneUp, 1);
+            $cityUp = trim((string)($_POST['city'] ?? ''));
             $data = [
                 'property_type' => $_POST['property_type'] ?? 'plot',
-                'name' => trim($_POST['title'] ?? ''),
+                'listing_type' => in_array(($_POST['listing_type'] ?? 'sell'), ['sell', 'rent'], true) ? $_POST['listing_type'] : 'sell',
+                'name' => $ownerNameUp !== '' ? $ownerNameUp : trim((string)($_POST['title'] ?? ($existingRow['name'] ?? ''))),
+                'phone' => $ownerPhoneUp !== '' ? $ownerPhoneUp : (string)($existingRow['phone'] ?? ''),
+                'email' => trim((string)($_POST['owner_email'] ?? '')) ?: ($existingRow['email'] ?? null),
                 'description' => trim($_POST['description'] ?? ''),
                 'price' => (float)($_POST['price'] ?? 0),
-                'area_sqft' => (float)($_POST['area_sqft'] ?? 0),
-                'bedrooms' => (int)($_POST['bedrooms'] ?? 0),
-                'bathrooms' => (int)($_POST['bathrooms'] ?? 0),
-                'address' => trim($_POST['address'] ?? ''),
-                'location' => trim($_POST['city'] ?? ''),
-                'city_name' => $_POST['city'] ?? '',
-                'pincode' => $_POST['pincode'] ?? '',
-                'status' => $_POST['status'] ?? 'pending',
+                'area_sqft' => (float)($_POST['area_sqft'] ?? ($existingRow['area_sqft'] ?? 0)),
+                'bedrooms' => isset($_POST['bedrooms']) ? (int)$_POST['bedrooms'] : (int)($existingRow['bedrooms'] ?? 0),
+                'bathrooms' => isset($_POST['bathrooms']) ? (int)$_POST['bathrooms'] : (int)($existingRow['bathrooms'] ?? 0),
+                'address' => trim((string)($_POST['address'] ?? ($existingRow['address'] ?? ''))),
+                'location' => $cityUp !== '' ? $cityUp : trim((string)($existingRow['location'] ?? '')),
+                'city_name' => $cityUp !== '' ? $cityUp : (string)($existingRow['city_name'] ?? ''),
+                'pincode' => trim((string)($_POST['pincode'] ?? ($existingRow['pincode'] ?? ''))),
+                // Associates can never self-approve: every edit goes back to
+                // pending for desk verification, whatever the client sends.
+                'status' => 'pending',
             ];
 
             // Handle new image uploads
@@ -257,10 +282,11 @@ class PropertyController extends BaseController
                 if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
                 foreach ($_FILES['property_images']['tmp_name'] as $key => $tmpName) {
-                    if ($tmpName && $_FILES['property_images']['error'][$key] === UPLOAD_ERR_OK) {
+                    if ($tmpName && $_FILES['property_images']['error'][$key] === UPLOAD_ERR_OK && ($_FILES['property_images']['size'][$key] ?? 0) <= 5 * 1024 * 1024) {
                         $ext = strtolower(pathinfo($_FILES['property_images']['name'][$key], PATHINFO_EXTENSION));
                         $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-                        if (in_array($ext, $allowed)) {
+                        $mime = getimagesize($tmpName)['mime'] ?? '';
+                        if (in_array($ext, $allowed, true) && str_starts_with((string)$mime, 'image/')) {
                             $fileName = 'prop_' . uniqid() . '.' . $ext;
                             $dest = $uploadDir . $fileName;
                             if (move_uploaded_file($tmpName, $dest)) {
@@ -276,6 +302,7 @@ class PropertyController extends BaseController
             // Validate
             if (empty($colonyId)) throw new Exception('Colony is required');
             if (empty($data['name'])) throw new Exception('Title is required');
+            if (!preg_match('/^[6-9]\d{9}$/', (string)$data['phone'])) throw new Exception('Valid 10-digit owner phone is required');
             if ($data['price'] <= 0) throw new Exception('Price must be greater than 0');
             if ($data['area_sqft'] <= 0) throw new Exception('Area must be greater than 0');
 

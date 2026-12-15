@@ -2,6 +2,9 @@
 $page_title = __('assoc_ep_title', [], 'Edit Property');
 $property = $property ?? [];
 $states = $states ?? [];
+$__meta = json_decode((string)($property['metadata'] ?? ''), true);
+$__colonyId = (int)($property['colony_id'] ?? (is_array($__meta) ? ($__meta['colony_id'] ?? 0) : 0));
+$colonies = $colonies ?? [];
 ?>
 <div class="container-fluid px-4 py-3">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -65,11 +68,36 @@ $states = $states ?? [];
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold"><?= __('assoc_ep_area', [], 'Area (sq ft)') ?></label>
-                        <input aria-label="Area" type="number" name="area" class="form-control" value="<?= (int)($property['area_sqft'] ?? 0) ?>" min="0">
+                        <input aria-label="Area" type="number" name="area_sqft" class="form-control" value="<?= (int)($property['area_sqft'] ?? 0) ?>" min="0" required>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold"><?= __('assoc_ep_address', [], 'Full Address') ?></label>
+                        <input aria-label="Address" type="text" name="address" class="form-control" value="<?= htmlspecialchars($property['address'] ?? '') ?>">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold"><?= __('assoc_ep_city', [], 'City') ?> *</label>
+                        <input aria-label="City" type="text" name="city" class="form-control" value="<?= htmlspecialchars($property['city_name'] ?? $property['location'] ?? '') ?>" required>
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold"><?= __('assoc_ep_address', [], 'Location / Address') ?></label>
-                        <input aria-label="Location" type="text" name="location" class="form-control" value="<?= htmlspecialchars($property['address'] ?? '') ?>">
+                        <label class="form-label fw-bold">Colony *</label>
+                        <select aria-label="Colony" name="colony_id" class="form-select" required>
+                            <option value="">Select colony</option>
+                            <?php foreach ($colonies as $c): ?>
+                                <option value="<?= (int)($c['id'] ?? 0) ?>" <?= $__colonyId === (int)($c['id'] ?? 0) ? 'selected' : '' ?>><?= htmlspecialchars($c['name'] ?? '') ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Owner Name *</label>
+                        <input aria-label="Owner name" type="text" name="owner_name" class="form-control" value="<?= htmlspecialchars($property['name'] ?? '') ?>" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Owner Phone *</label>
+                        <input aria-label="Owner phone" type="tel" name="owner_phone" class="form-control" value="<?= htmlspecialchars($property['phone'] ?? '') ?>" inputmode="numeric" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Owner Email</label>
+                        <input aria-label="Owner email" type="email" name="owner_email" class="form-control" value="<?= htmlspecialchars($property['email'] ?? '') ?>">
                     </div>
                     <div class="col-12">
                         <label class="form-label fw-bold"><?= __('assoc_ep_description', [], 'Description') ?></label>
@@ -77,7 +105,7 @@ $states = $states ?? [];
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold"><?= __('assoc_ep_replace_image', [], 'Replace Image (optional)') ?></label>
-                        <input aria-label="Property image" type="file" name="property_image" class="form-control" accept="image/*">
+                        <input aria-label="Property image" type="file" name="property_images[]" class="form-control" accept="image/*" multiple>
                         <?php if (!empty($property['image'])): ?>
                             <div class="mt-2">
                                 <small class="text-muted"><?= __('assoc_ep_current', [], 'Current') ?>:</small><br>
