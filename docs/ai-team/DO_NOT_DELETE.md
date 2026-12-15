@@ -1814,6 +1814,81 @@ with MonitoringService's own archival change); never archive or
 delete either outside a steps 3–6 change, and never archive any
 distinct live class named above under this entry.
 
+## Registered zero-includer classes — two `App\Services\Payment` classes, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name:
+`Payment\RazorpayService` (namespace at
+`app/Services/Payment/RazorpayService.php:7`, class at
+`RazorpayService.php:12`, constructor at `:28`) and
+`Payment\PaymentGatewayService` (namespace at
+`app/Services/Payment/PaymentGatewayService.php:3`, class at
+`PaymentGatewayService.php:17`, constructor at `:25`) have no live
+production includer. Bounded sample: Services total 561 php files
+per the A124 count recorded 2026-12-16; depth-checked before today
+are `Archives` (28 files, 0 classes, excluded), `Business` (A124),
+`Caching` (A126), `Utility` (A128), `Finance` (A129), `Property`
+(A130), `Admin` twins (A131), `Auth` (A132), `Performance` (A133),
+`Payroll` (A134), `Security` (A135) and `Monitoring` (A136), with
+spot-count exclusions live `Cache` (3 files), `Async` (1), `Loan`
+(3), `Loyalty` (1), `Experimentation` (1) and `Messenger` (1),
+coordinator depth-checks finding Bulk, File, Backoffice, Campaign,
+Document, Esign, Features, Media, ML, PDF, Pricing, Sales, Scheduler,
+User, AgenticAI, Booking, Gamification, KYC, HR, CRM, Gateway,
+Filing, Legal, Notification, sampled Land, Providers and Storage
+live, the `Database` directory holding 1 file with 0 class
+declarations (excluded), `I18n` already registered (A106), and the
+empty Alerts, Backup, Map, SEO, UI, Customer, Farmer, Queue,
+Training, Core and Operations directories; `Payment` holds 7 files,
+all checked here, of which 5 siblings below are live and the 2
+in-scope classes hang only off already-registered zero classes.
+Evidence: the sole app instantiation of `Payment\RazorpayService`
+is the root `PaymentController.php:15` (`new RazorpayService()` via
+import at `PaymentController.php:6`), and that controller is itself
+the A123-registered zero-route class — RazorpayService is
+dead-by-transitivity through it; `ForeclosureService.php:6`
+(`app/Services/ForeclosureService.php`) also imports this class but
+that import is unused (sole RazorpayService occurrence in that
+file, no instantiation) and is not an includer; FQCN fragments
+`Payment\RazorpayService` in single-escaped spelling return only
+those two import lines in `app/` and 0 in `routes/ scripts/ config/
+public/ tests/`, double-escaped returns 0 in the live trees. The
+sole app instantiation of `Payment\PaymentGatewayService` is
+`AI\WorkflowEngine.php:596` (inside its payment-node method at
+`:588`), and WorkflowEngine is itself the A105-registered
+zero-includer class — PaymentGatewayService is likewise
+dead-by-transitivity; its remaining hits are tests-only references
+at `deep_system_validator.php:20`
+(`tests/deep_system_validator.php`) and
+`comprehensive_test_runner.php:528`
+(`tests/comprehensive_test_runner.php:196` string list, `:528`
+instantiation), accounted here as test-only references that keep
+the class keep-in-place without making it production-live; FQCN
+fragment `Payment\PaymentGatewayService` returns that one app hit
+plus the three tests/ hits and 0 in `routes/ scripts/ config/
+public/`. Both names return 0 in
+`app/Services/DependencyContainer.php` and in
+`scripts/run_all_crons.php`. Distinct live classes excluded by full
+name, never archived under this entry: `Gateway\RazorpayService`
+(namespace at `app/Services/Gateway/RazorpayService.php:17`, class
+at `:24`, used at `EMIAutoPaymentService.php:32` and
+`scripts/payment_reconciliation_cron.php:188`),
+`Payment\RazorpayGateway` (class at `RazorpayGateway.php:8`),
+`Payment\PhonePeGateway` (class at `PhonePeGateway.php:9`),
+`Payment\GPayGateway` (class at `GPayGateway.php:10`),
+`Payment\PaymentGatewayInterface` (interface at
+`PaymentGatewayInterface.php:11`) and
+`Payment\EMIAutoPaymentService` (class at
+`EMIAutoPaymentService.php:21`, live via
+`EMIAutomationService.php:72`). Verdict per class:
+`Payment\RazorpayService` and `Payment\PaymentGatewayService` each
+stay in place until steps 3–6 are executed as their own change (each
+only ever moves together with its dead sole includer's own archival
+change); never archive or delete either outside a steps 3–6 change,
+and never archive any distinct live Payment/Gateway class named
+above under this entry. Registration only — no money behaviour
+touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
