@@ -951,8 +951,13 @@ $router->post('/api/v2/mobile/calls/log', 'App\Http\Controllers\Api\AutoDialerCo
 $router->get('/api/v2/mobile/calls/stats', 'App\Http\Controllers\Api\AutoDialerController@callStats')
     ->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
-$router->post('/api/v2/mobile/voice-chat', 'App\Http\Controllers\Api\AutoDialerController@voiceChat')
-    ->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/voice-chat', 'App\Http\Controllers\Api\AutoDialerController@voiceChat');
+// Public by design: the website voice-booking widget calls this as a
+// guest (no bearer token exists pre-login, so ApiAuthMiddleware 401'd
+// every public conversation). Abuse is bounded by the per-IP rate
+// limit at the top of voiceChat() plus ConversationEngine slot
+// validation; logged-in app users still get their identity from the
+// session when present.
 
 
 // Voice Agent API (Mobile App) - aliases for existing /api/voice-agent/* routes
@@ -1436,6 +1441,8 @@ $router->get('/api/v2/mobile/admin/daily-sales', 'Api\AdminMobileController@dail
 $router->get('/api/v2/mobile/admin/sponsor-change-requests', 'Api\AdminMobileController@sponsorChangeRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/sponsor-change-requests/{id}/decide', 'Api\AdminMobileController@decideSponsorChange')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/sponsor-change/transfer', 'Api\AdminMobileController@adminSponsorTransfer')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/payout-requests', 'Api\AdminMobileController@payoutRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/payout-requests/{id}/action', 'Api\AdminMobileController@payoutRequestAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

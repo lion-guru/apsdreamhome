@@ -898,6 +898,10 @@ class AutoDialerController extends BaseController
     public function voiceChat()
     {
         try {
+            // Public endpoint (website voice-booking widget, guests):
+            // per-IP throttle before any session/LLM work.
+            \App\Middleware\RateLimiter::check('voice_chat_' . ($_SERVER['REMOTE_ADDR'] ?? 'nouser'), 30, 60);
+
             $input = $this->getJsonInput();
             $message = trim($input['message'] ?? '');
             $sessionId = intval($input['session_id'] ?? 0);

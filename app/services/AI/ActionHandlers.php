@@ -203,23 +203,41 @@ class ActionHandlers
             }
         }
 
-        // Fallback: insert directly
+        // Fallback: insert directly, linked to a resolved colony + lead
+        // when they can be identified (previously: free-text notes only
+        // plus a junk lead_activities row with lead_id=0 on every booking).
         try {
+            $colonyId = null;
+            try {
+                $crow = $this->db->fetch("SELECT id FROM colonies WHERE name LIKE ? LIMIT 1", ['%' . trim((string)$data['property']) . '%']);
+                $colonyId = $crow ? (int)$crow['id'] : null;
+            } catch (\Throwable $e) {
+                $colonyId = null;
+            }
+
+            $leadIdForVisit = null;
+            try {
+                $lrow = $this->db->fetch("SELECT id FROM leads WHERE phone = ? ORDER BY id DESC LIMIT 1", [$data['phone']]);
+                $leadIdForVisit = $lrow ? (int)$lrow['id'] : null;
+            } catch (\Throwable $e) {
+                $leadIdForVisit = null;
+            }
+
             $this->db->query(
-                "INSERT INTO site_visits (user_id, visitor_name, visitor_phone, notes, visit_date, status, tenant_id, created_at) VALUES (?, ?, ?, ?, ?, 'scheduled', ?, NOW())",
-                [$userId, $data['name'], $data['phone'], $data['property'], $visitDate, $tid]
+                "INSERT INTO site_visits (user_id, lead_id, colony_id, visitor_name, visitor_phone, notes, visit_date, status, tenant_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, NOW())",
+                [$userId, $leadIdForVisit, $colonyId, $data['name'], $data['phone'], $data['property'], $visitDate, $tid]
             );
 
-            // Auto-response: log activity
-            try {
-                $visitId = $this->db->lastInsertId();
-                $this->db->query(
-                    "INSERT INTO lead_activities (lead_id, activity_type, description, created_by, tenant_id, created_at) VALUES (0, 'site_visit_booked', 'Site visit booked via AI chatbot: {$data['property']} on {$visitDate}', ?, ?, NOW())",
-                    [$userId, $tid]
-                );
-            } catch (\Throwable $e) {
-            // Graceful
-            error_log($e->getMessage());
+            // Log activity only against a real lead (never lead_id=0 junk).
+            if ($leadIdForVisit) {
+                try {
+                    $this->db->query(
+                        "INSERT INTO lead_activities (lead_id, activity_type, description, created_by, tenant_id, created_at) VALUES (?, 'site_visit_booked', ?, ?, ?, NOW())",
+                        [$leadIdForVisit, 'Site visit booked via AI chatbot: ' . $data['property'] . ' on ' . $visitDate, $userId, $tid]
+                    );
+                } catch (\Throwable $e) {
+                    error_log($e->getMessage());
+                }
             }
 
             return [
