@@ -467,6 +467,15 @@ until steps 3–6 are executed as their own change; do not delete outright,
 and do not confuse it with `KhatabookSalesController` or
 `BookingLifecycleController`.
 
+**Archived 2026-12-15 (steps 3–6 executed as their own app-lane change):**
+the legacy assets tree moves recorded above — JS siblings, all 22 CSS
+files plus `jquery.slimscroll.min.js`, all 13 fonts, the tinymce plugin
+tree, and the 9 non-favicon images — were pure-rename `git mv`'d to
+`_archive/dead_assets/` (91 files); `img/favicon.png` stays in place as
+the sole live file. Post-move gates and successor probes are recorded in
+the archive commit. The registrations above remain as the evidence
+trail; do not resurrect these paths.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
