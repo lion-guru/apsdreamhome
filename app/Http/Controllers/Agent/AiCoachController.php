@@ -15,6 +15,14 @@ class AiCoachController extends BaseController
 
     public function index()
     {
+        // Portal guard: page previously rendered 200 unauthenticated.
+        @session_start();
+        $role = (string)($_SESSION['role'] ?? '');
+        if (empty($_SESSION['user_id'])
+            || !in_array($role, ['agent', 'senior_agent', 'associate', 'senior_associate', 'associate_team_lead'], true)) {
+            header('Location: ' . BASE_URL . '/agent/login');
+            exit;
+        }
         $this->render('_shared/ai_coach', [
             'page_title' => 'AI Coach — APS Agent Portal',
             'page_description' => 'Your personal AI coach for pipelines, calls and commission',

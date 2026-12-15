@@ -50,6 +50,14 @@ class MLMTreeController extends \App\Http\Controllers\Admin\AdminController
             exit;
         }
 
+        // Role gate (mirrors genealogy()): tree is an MLM portal feature;
+        // the constructor's any-user_id leg let customer sessions render
+        // associate portal pages. Customers have /user/network for this.
+        if (!in_array($role, ['associate', 'agent', 'admin', 'super_admin'], true)) {
+            header('Location: ' . BASE_URL . '/user/dashboard');
+            exit;
+        }
+
         // Fetch network tree data for this user
         $treeData = ['nodes' => [], 'stats' => []];
         try {

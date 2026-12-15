@@ -33,6 +33,25 @@ class ExportController extends BaseController
     }
 
     /**
+     * Export guard: CSV endpoints previously served 200 + headers to
+     * fully unauthenticated requests (associate_id=0). Require an
+     * associate-portal session (user_id + portal role). associate_id
+     * itself is NOT required: dev-bypass sessions legitimately lack the
+     * minted key (real logins mint it via AuthSessionTrait) and their
+     * queries scope to id=0 = empty CSV, so the data path stays safe.
+     */
+    protected function requireExportAuth(): void
+    {
+        @session_start();
+        $role = (string)($_SESSION['role'] ?? '');
+        if (empty($_SESSION['user_id'])
+            || !in_array($role, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true)) {
+            header('Location: ' . BASE_URL . '/associate/login');
+            exit;
+        }
+    }
+
+    /**
      * Send CSV headers for download
      * @param string $filename
      */
@@ -49,6 +68,7 @@ class ExportController extends BaseController
      */
     public function myEarnings()
     {
+        $this->requireExportAuth();
         $associate_id = $this->getCurrentAssociateId();
         $filename = "my_earnings_" . date('Ymd') . ".csv";
         $this->sendCsvHeaders($filename);
@@ -84,6 +104,7 @@ class ExportController extends BaseController
      */
     public function activeTeam()
     {
+        $this->requireExportAuth();
         $associate_id = $this->getCurrentAssociateId();
         $filename = "active_team_" . date('Ymd') . ".csv";
         $this->sendCsvHeaders($filename);
@@ -111,6 +132,7 @@ class ExportController extends BaseController
      */
     public function myPayouts()
     {
+        $this->requireExportAuth();
         $associate_id = $this->getCurrentAssociateId();
         $filename = "my_payouts_" . date('Ymd') . ".csv";
         $this->sendCsvHeaders($filename);
@@ -146,6 +168,7 @@ class ExportController extends BaseController
      */
     public function downline()
     {
+        $this->requireExportAuth();
         $associate_id = $this->getCurrentAssociateId();
         $filename = "downline_" . date('Ymd') . ".csv";
         $this->sendCsvHeaders($filename);
@@ -198,6 +221,7 @@ class ExportController extends BaseController
      */
     public function newDirects()
     {
+        $this->requireExportAuth();
         $associate_id = $this->getCurrentAssociateId();
         $filename = "new_directs_" . date('Ymd') . ".csv";
         $this->sendCsvHeaders($filename);
@@ -229,6 +253,7 @@ class ExportController extends BaseController
      */
     public function plotSales()
     {
+        $this->requireExportAuth();
         $associate_id = $this->getCurrentAssociateId();
         $filename = "plot_sales_" . date('Ymd') . ".csv";
         $this->sendCsvHeaders($filename);
@@ -259,6 +284,7 @@ class ExportController extends BaseController
      */
     public function registry()
     {
+        $this->requireExportAuth();
         $associate_id = $this->getCurrentAssociateId();
         $filename = "registry_" . date('Ymd') . ".csv";
         $this->sendCsvHeaders($filename);
