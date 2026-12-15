@@ -1889,6 +1889,88 @@ and never archive any distinct live Payment/Gateway class named
 above under this entry. Registration only — no money behaviour
 touched.
 
+## Registered cron-and-script-only legacy wrapper — `App\Services\Voice\VoiceCallService`, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree (the protocol live-tree
+list at lines 13-14 does not include `cron/`, which is exactly why
+this lane must be registered): `Voice\VoiceCallService` (namespace at
+`app/Services/Voice/VoiceCallService.php:3`, `use` alias for the
+distinct parent at `:5`, class at `VoiceCallService.php:13` extending
+`UnifiedVoiceService`, deprecated docblock at `:8-11` stating to use
+`AI\VoiceService` instead, no-arg constructor at `:18`) has **no
+includer in `app/` or `routes/`**, but is live through scripts/cron
+sites that must be rewired before any archival. Bounded sample:
+Services total 561 php files per the A124 count recorded 2026-12-16;
+depth-checked before today are `Archives` (28 files, 0 classes,
+excluded), `Business` (A124), `Caching` (A126), `Utility` (A128),
+`Finance` (A129), `Property` (A130), `Admin` twins (A131), `Auth`
+(A132), `Performance` (A133), `Payroll` (A134), `Security` (A135),
+`Monitoring` (A136) and `Payment` (A137), with spot-count exclusions
+live `Cache` (3 files), `Async` (1), `Loan` (3), `Loyalty` (1),
+`Experimentation` (1) and `Messenger` (1), coordinator depth-checks
+finding Bulk, File, Backoffice, Campaign, Document, Esign, Features,
+Media, ML, PDF, Pricing, Sales, Scheduler, User, AgenticAI, Booking,
+Gamification, KYC, HR, CRM, Gateway, Filing, Legal, Notification,
+sampled Land, Reports, Marketing, Lead, Providers and Storage live,
+the `Database` directory holding 1 file with 0 class declarations
+(excluded), `I18n` already registered (A106), `Localization` live
+and excluded, and the empty Alerts, Backup, Map, SEO, UI, Customer,
+Farmer, Queue, Training, Core, Operations and Analytics directories;
+`Voice` holds 5 files, all checked here, of which 4 siblings below
+are live in `app/` and this class is proved cron-and-script-only.
+Evidence: word `VoiceCallService` over `app/` returns only its own
+docblock at `:8`, its own definition at `VoiceCallService.php:13`,
+and the distinct parent file mentions at
+`app/Services/AI/VoiceService.php:18` (consolidation docblock) and
+`:849` (migrated-methods comment) — never an includer;
+`new VoiceCallService` and `VoiceCallService::class` forms return 0
+in `app/`; word `VoiceCallService` returns 0 in each of `routes/
+config/ public/ tests/`; in `scripts/` it returns only the test
+harness at `scripts/test_voice.php:3` (use) and `test_voice.php:5`
+(instantiation), and no reference to `test_voice.php` exists in
+`scripts/run_all_crons.php`; in `cron/` it returns the use at
+`cron/auto_dialer.php:11`, the instantiation at `auto_dialer.php:43`
+and the `initiateCall` call at `auto_dialer.php:129`; the name
+returns 0 in `app/Services/DependencyContainer.php` and in
+`scripts/run_all_crons.php`; the Linux crontab documented at
+`TELEPHONY_DEPLOYMENT.md:107` (`docs/TELEPHONY_DEPLOYMENT.md`)
+schedules `cron/auto_dialer.php` every five minutes. Distinct
+parent excluded by full name, never archived under this entry:
+`AI\VoiceService` (namespace at `app/Services/AI/VoiceService.php:3`,
+class at `VoiceService.php:41`, consolidation docblock at `:17-25`
+listing this class at `:18` only as a migrated source). Live
+siblings, likewise never archived under this entry:
+`Voice\TwiMLBuilder` (namespace at
+`app/Services/Voice/TwiMLBuilder.php:3`, class at
+`TwiMLBuilder.php:33`, use at
+`app/Http/Controllers/Api/TwilioVoiceWebhookController.php:8` and
+instantiation at `:400`), `Voice\TwilioVoiceService` (namespace at
+`app/Services/Voice/TwilioVoiceService.php:3`, class at
+`TwilioVoiceService.php:13` extending the same aliased parent, use at
+`TwilioVoiceWebhookController.php:7` and instantiation at `:32`),
+`Voice\AsteriskService` (namespace at
+`app/Services/Voice/AsteriskService.php:3`, class at
+`AsteriskService.php:22`, FQCN instantiation at
+`app/Http/Controllers/Admin/AICallingController.php:519` and
+`app/Http/Controllers/Admin/SIMCallingController.php:29`), and
+`Voice\AIVoicePipeline` (namespace at
+`app/Services/Voice/AIVoicePipeline.php:3`, class at
+`AIVoicePipeline.php:13`, FQCN instantiation at
+`app/Http/Controllers/Api/AutoDialerController.php:934` with the
+`processTurn` call at `:935`; the short-name `new AIVoicePipeline()`
+at `AIBotController.php:137` does NOT resolve to this class — that
+file is in the Front namespace at `:3` with no such import among its
+imports at `:5-9` and the call sitting in a try caught at `:139-141`
+— so it must not be counted as an includer and must not be fixed
+under this task). Verdict: `Voice\VoiceCallService` stays in place
+as a cron-and-script-only legacy wrapper until steps 3–6 are
+executed as their own change that first rewires `auto_dialer.php:43`
+and `test_voice.php:5`; never archive or delete it outside such a
+change, and never archive any live sibling under this entry.
+Registration only — no live-dialing behaviour touched (live AI
+dialing remains owner-gated).
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
