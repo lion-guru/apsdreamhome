@@ -991,7 +991,7 @@ class LeadController extends AdminController
             'description' => trim($_POST['description'] ?? ''),
             'priority' => trim($_POST['priority'] ?? 'medium'),
             'due_date' => trim($_POST['due_date'] ?? date('Y-m-d')),
-            'due_time' => trim($_POST['due_time'] ?? null),
+            'due_time' => !empty($_POST['due_time']) ? trim((string)$_POST['due_time']) : null,
         ]);
 
         if ($result['success']) {

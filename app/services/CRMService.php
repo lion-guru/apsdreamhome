@@ -668,8 +668,8 @@ try {
                 $data['description'] ?? null,
                 $data['priority'] ?? 'medium',
                 $data['due_date'],
-                $data['due_time'] ?? null,
-                $data['reminder_at'] ?? null,
+                !empty($data['due_time']) ? $data['due_time'] : null,
+                !empty($data['reminder_at']) ? $data['reminder_at'] : null,
             ];
             if ($tid = $this->tid()) { $cols .= ", tenant_id"; $vals .= ", ?"; $params[] = $tid; }
             $stmt = $this->db->query(
@@ -734,13 +734,19 @@ try {
 
     public function completeTask($taskId, $userId, $notes = null) {
         try {
-            $where = "id = ? AND assigned_to = ?";
-            $params = [$taskId, $userId];
+            // Assignee or creator may complete; verify a row actually changed
+            // instead of always reporting success (previously an admin
+            // completing someone else's task silently updated nothing).
+            $where = "id = ? AND (assigned_to = ? OR created_by = ?)";
+            $params = [$taskId, $userId, $userId];
             if ($tid = $this->tid()) { $where .= " AND tenant_id = ?"; $params[] = $tid; }
-            $this->db->query(
+            $stmt = $this->db->query(
                 "UPDATE crm_tasks SET status = 'completed', completed_at = NOW(), completed_notes = ? WHERE $where",
                 array_merge([$notes], $params)
             );
+            if ($stmt->rowCount() < 1) {
+                return ['success' => false, 'error' => 'Task not found or not yours to complete'];
+            }
             return ['success' => true];
         } catch (\Throwable $e) {
             return ['success' => false, 'error' => $e->getMessage()];
