@@ -2397,6 +2397,46 @@ or delete either outside a steps 3–6 change, and never archive the
 parent `AI\RAGService` or sibling `AI\RAGKnowledgeManager` under
 this entry. Registration only — no behaviour touched.
 
+## Registered LIVE twins — two `ExecutiveAIService` classes, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name and includer: two live classes share the short name
+`ExecutiveAIService` with disjoint route families, and this entry
+exists so a future short-name scan cannot wrongly archive either as
+a duplicate — `AI\ExecutiveAIService` (namespace at
+`app/Services/AI/ExecutiveAIService.php:3`, class at
+`app/Services/AI/ExecutiveAIService.php:10`, singleton
+`getInstance()` at `ExecutiveAIService.php:32`) and root
+`App\Services\ExecutiveAIService` (namespace at
+`app/Services/ExecutiveAIService.php:13`, class at
+`ExecutiveAIService.php:20`). Bounded sample: Services total 561
+php files per the A124 count recorded 2026-12-16; `AI` holds 55
+files with only the AI-namespaced ExecutiveAIService file
+depth-checked here among top-level AI files plus its root twin;
+specialized registered in A141, modules in A142, Agents branch
+LIVE-registered in A143, legacy wrappers in A144 and the remaining
+depth-checked namespaces as recorded in A124-A145. Evidence of
+liveness per twin: the AI-namespaced twin is live via use at
+`Api\ExecutiveAIController.php:6`
+(`app/Http/Controllers/Api/ExecutiveAIController.php`) and
+`ExecutiveAIService::getInstance()` at
+`Api\ExecutiveAIController.php:15`, routed at `routes/api.php:182`
+through `:226` (12 handlers under `ApiAuthMiddleware`); the root
+twin is live via use at `Admin\ExecutiveAIController.php:14`
+(`app/Http/Controllers/Admin/ExecutiveAIController.php`) and
+instantiation at `Admin\ExecutiveAIController.php:23`, routed at
+`routes/ai.php:17` through `:19` and `routes/web.php:4453` through
+`:4455`, plus use at `AiHubController.php:14`
+(`app/Http/Controllers/Admin/AiHubController.php`) and instantiation
+at `AiHubController.php:123` — every hit resolves to exactly one
+twin by its import, and no hit is shared. Verdict per twin:
+`AI\ExecutiveAIService` and `App\Services\ExecutiveAIService` are
+both LIVE keep-in-place; never archive or delete either outside a
+steps 3–6 change that also rewires its own includers and route
+family, and no zero-includer claim is made for either class under
+this entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
