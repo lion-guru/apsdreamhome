@@ -1456,6 +1456,61 @@ change; never archive or delete either twin alone outside a steps
 change), and never archive `Admin\DashboardService` or
 `Accounting\AccountingDashboardService` under this entry.
 
+## Registered zero-includer class — `App\Services\Auth\AuthService`, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name: the class
+`Auth\AuthService` (namespace at `app/Services/Auth/AuthService.php:3`,
+class at `AuthService.php:14`, required-argument constructor
+`__construct(Database $db, LoggerInterface $logger, array $config = [])`
+at `AuthService.php:34`) has zero live includers. Bounded sample:
+Services total 561 php files per the A124 count recorded 2026-12-16;
+depth-checked before today are `Archives` (28 files, 0 classes,
+excluded), `Business` (A124), `Caching` (A126), `Utility` (A128),
+`Finance` (A129), `Property` (A130) and `Admin` twins (A131), with
+spot-count exclusions live `Cache` (3 files), `Async` (1), `Loan`
+(3), `Loyalty` (1), `Experimentation` (1) and `Messenger` (1), plus
+coordinator depth-checks finding Bulk, File, Backoffice, Campaign,
+Document, Esign, Features, Media, ML, PDF, Pricing, Sales, Scheduler,
+User, AgenticAI, Booking, Gamification and KYC live; `Auth` holds 6
+files with 6 classes, all checked here, of which the 5 siblings
+below are live and only this class is proved without an includer.
+Evidence: fragment `Auth\AuthService` in single-spelling and
+double-escaped spelling returns 0 in every live tree (public text
+sources); a `use App\Services\Auth\AuthService` import grep over
+`app/` returns 0; `new AuthService(` and `AuthService::class` forms
+return 0 in `app/`; `AuthService` returns 0 in
+`app/Services/DependencyContainer.php` and in
+`scripts/run_all_crons.php`; remaining word hits are the distinct
+`ApiAuthService`/`JWTAuthService` definitions and call sites plus
+comments mirroring `AuthService::updateLastLogin` (e.g.
+`app/Http/Controllers/Api/MobileAuthApiController.php:507`), which
+are not includers of this class. Live siblings, never archived under
+this entry: `Auth\AuthenticationService` (namespace at
+`app/Services/Auth/AuthenticationService.php:3`, class at
+`AuthenticationService.php:14`, use at
+`app/Http/Controllers/Auth/AuthController.php:24` and instantiation
+at `:50`, FQCN instantiation at
+`app/Http/Controllers/LoggingController.php:36`),
+`Auth\ApiAuthService` (namespace at
+`app/Services/Auth/ApiAuthService.php:3`, class at
+`ApiAuthService.php:11`, FQCN instantiation at
+`app/Http/Controllers/Api/MobileAuthApiController.php:23`),
+`Auth\JWTAuthService` (namespace at
+`app/Services/Auth/JWTAuthService.php:3`, class at
+`JWTAuthService.php:14`, FQCN instantiation at
+`MobileAuthApiController.php:24`), `Auth\PasswordOtpService`
+(namespace at `app/Services/Auth/PasswordOtpService.php:2`, class at
+`PasswordOtpService.php:16`, use at `AuthController.php:25` and
+instantiation at `:51`), and `Auth\RememberMeService` (namespace at
+`app/Services/Auth/RememberMeService.php:2`, class at
+`RememberMeService.php:11`, FQCN instantiation at
+`app/Http/Controllers/Employee/EmployeeController.php:104`).
+Verdict: `Auth\AuthService` stays in place until steps 3–6 are
+executed as their own change; never archive or delete it outside a
+steps 3–6 change, and never archive any live Auth sibling under this
+entry.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
