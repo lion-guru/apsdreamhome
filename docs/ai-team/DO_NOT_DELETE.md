@@ -1971,6 +1971,77 @@ change, and never archive any live sibling under this entry.
 Registration only — no live-dialing behaviour touched (live AI
 dialing remains owner-gated).
 
+## Registered dead-by-transitivity remainder — six `App\Services\Commission` types, KEPT pending archive steps 3–6 (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`, distinguished by FULL class name: six remainder
+types in the `App\Services\Commission` namespace have no live
+includer outside their own dead cluster —
+`Commission\CommissionStrategy` interface (namespace at
+`app/Services/Commission/CommissionStrategy.php:3`, interface at
+`CommissionStrategy.php:12`, `calculate` signature returning
+CommissionResult at `:21`), `Commission\CommissionResult` (namespace
+at `app/Services/Commission/CommissionResult.php:3`, class at
+`CommissionResult.php:12`), and the four strategies
+`Commission\Strategies\DirectSaleStrategy` (namespace at
+`app/Services/Commission/Strategies/DirectSaleStrategy.php:3`, class
+at `DirectSaleStrategy.php:15`), `InvestmentStrategy` (namespace at
+`:3`, class at `InvestmentStrategy.php:15`), `SalaryStrategy`
+(namespace at `:3`, class at `SalaryStrategy.php:15`) and
+`PayoutStrategy` (namespace at `:3`, class at
+`PayoutStrategy.php:15`), each in its own file under
+`app/Services/Commission/Strategies/`. Bounded sample: Services
+total 561 php files per the A124 count recorded 2026-12-16;
+depth-checked before today are `Archives` (28 files, 0 classes,
+excluded), `Business` (A124), `Caching` (A126), `Utility` (A128),
+`Finance` (A129), `Property` (A130), `Admin` twins (A131), `Auth`
+(A132), `Performance` (A133), `Payroll` (A134), `Security` (A135),
+`Monitoring` (A136), `Payment` (A137) and `Voice` (A138), with
+spot-count exclusions live `Cache` (3 files), `Async` (1), `Loan`
+(3), `Loyalty` (1), `Experimentation` (1) and `Messenger` (1),
+coordinator depth-checks finding Bulk, File, Backoffice, Campaign,
+Document, Esign, Features, Media, ML, PDF, Pricing, Sales, Scheduler,
+User, AgenticAI, Booking, Gamification, KYC, HR, CRM, Gateway,
+Filing, Legal, Notification, sampled Land, Reports, Marketing, Lead,
+Providers, Storage and Accounting (20 files, live through
+MoneyWorkflowService typed properties at lines 51-67 with
+instantiations at lines 72-88), the `Database` directory holding 1
+file with 0 class declarations (excluded), `I18n` already registered
+(A106), `Localization` live and excluded, and the empty Alerts,
+Backup, Map, SEO, UI, Customer, Farmer, Queue, Training, Core,
+Operations and Analytics directories; `Commission` holds 7 files
+with 7 types, all checked here, of which CommissionEngine is
+already registered in A105 and excluded as already registered, and
+the 6 remainder types below are proved dead-by-transitivity through
+it. Evidence: the six remainder names over `app/` return only
+Commission-namespace files (53 hits inside `app/Services/Commission/`,
+0 outside it) — their own definitions, the four strategies' imports
+and `implements` declarations and internal `CommissionResult`
+returns, plus the sole includer `CommissionEngine` (namespace at
+`app/Services/Commission/CommissionEngine.php:3`, class at `:15`)
+auto-registering the four strategies by FQCN instantiation at
+`CommissionEngine.php:33` through `:36` with `CommissionResult`
+instantiated at `:115`, and CommissionEngine itself registered as
+zero-includer in A105 at lines 400-406 (prior evidence only, never
+sole proof — the recount here is independent); the six names return
+0 in each of `routes/ scripts/ config/ public/ tests/`; word
+`Commission` returns 0 in `app/Services/DependencyContainer.php`,
+and `scripts/run_all_crons.php` references only the distinct live
+`MLMCommissionEngine`/`HybridCommissionEngine` classes. Distinct
+live classes excluded by full name, never archived under this
+entry: `HybridCommissionEngine` at
+`app/Services/HybridCommissionEngine.php:29` and
+`MLMCommissionEngine` at `app/Services/MLM/MLMCommissionEngine.php:34`,
+both already distinguished at lines 401-403. Verdict per type:
+`Commission\CommissionStrategy`, `Commission\CommissionResult`,
+`DirectSaleStrategy`, `InvestmentStrategy`, `SalaryStrategy` and
+`PayoutStrategy` each stay in place until steps 3–6 are executed as
+their own change (each only ever moves together with
+CommissionEngine's own archival change); never archive or delete any
+of them outside a steps 3–6 change, and never archive
+`HybridCommissionEngine` or `MLMCommissionEngine` under this entry.
+Registration only — no money behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
