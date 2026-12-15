@@ -476,6 +476,31 @@ the sole live file. Post-move gates and successor probes are recorded in
 the archive commit. The registrations above remain as the evidence
 trail; do not resurrect these paths.
 
+## Registered unrouted segment — `Admin\HRController` 20 methods, KEPT pending archive steps 3–6 (2026-12-15)
+
+Verified 2026-12-15 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/`: the 20-method segment of
+`app/Http/Controllers/Admin/HRController.php` from `onboarding()` at
+`HRController.php:1019` through `grievanceAddComment()` at `:1371`
+(onboarding/offboarding/holiday-calendar/grievance duplicates, bounded by
+routed `settings()` at `:1002` before and `trainingCourses()` at
+`HRController.php:1389` after) has 0 exact `HRController@<method>`
+handler registrations in every live tree (cron scripts checked via
+`scripts/`; successor-controller hits excluded by full class name). Live
+successors verified: `OnboardingController` routes at
+`routes/web.php:6838`, `OffboardingController` at `routes/web.php:7198`,
+`HolidayCalendarController` at `routes/web.php:7214`,
+`EmployeeGrievanceController` at `routes/web.php:7223`. `HRController`
+itself is LIVE (index through settings routed, trainingCourses onward
+routed) — only this 20-method segment is unrouted. Prior checklist
+evidence only: `AUTONOMOUS_LOG.md:111` (STUB-VERIFY+SLA-WIRE) records the
+verdict that these 20 methods are dead duplicates superseded by dedicated
+controllers and must not be wired — cited as prior evidence, never sole
+proof. Per protocol step 7 the segment stays in place until steps 3–6 are
+executed as their own change; never archive the whole `HRController`
+under this entry, and never delete these methods outside a steps 3–6
+change.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
