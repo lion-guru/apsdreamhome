@@ -538,7 +538,7 @@ class Response implements \JsonSerializable
         'script-src' => ["'self'"],
         'style-src' => ["'self'"],
         'img-src' => ["'self'"],
-        'font-src' => ["'self'"],
+        'font-src' => ["'self'", 'data:'],
         'connect-src' => ["'self'"],
         'media-src' => ["'self'"],
         'object-src' => ["'none'"],

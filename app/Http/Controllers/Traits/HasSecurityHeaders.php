@@ -59,7 +59,7 @@ trait HasSecurityHeaders
             . "script-src 'self' 'unsafe-inline' 'unsafe-eval' " . ($cspNonce ? "nonce-{$cspNonce} " : "") . "https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com https://unpkg.com https://www.googletagmanager.com https://code.jquery.com https://checkout.razorpay.com; "
             . "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://unpkg.com; "
             . "img-src 'self' data: blob: https:; "
-            . "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; "
+            . "font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; "
             . "frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://www.openstreetmap.org; "
             . "connect-src 'self' https: ws: wss:; "
             . "report-uri {$base}/csp-report; "

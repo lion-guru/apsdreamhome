@@ -228,10 +228,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<!-- FullCalendar CSS/JS -->
-<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/main.min.css" rel="stylesheet" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
-<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.10/main.min.css" rel="stylesheet" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
-<link href="https://cdn.jsdelivr.net/npm/@fullcalendar/list@6.1.10/main.min.css" rel="stylesheet" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>">
-<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/main.min.js" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>"></script>
-<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.10/main.min.js" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>"></script>
-<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/list@6.1.10/main.min.js" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>"></script>
+<!-- FullCalendar v6 global build (vendored; v6 injects its own CSS from JS — the old main.min.* CDN paths 404) -->
+<script src="<?= BASE_URL ?>/assets/plugins/fullcalendar/core/index.global.min.js" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/fullcalendar/daygrid/index.global.min.js" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>"></script>
+<script src="<?= BASE_URL ?>/assets/plugins/fullcalendar/list/index.global.min.js" nonce="<?= $GLOBALS['csp_nonce'] ?? '' ?>"></script>

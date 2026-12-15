@@ -512,7 +512,7 @@ try {
     </main>
 
     <!-- jQuery (for DataTables, modals, and admin plugins) -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="<?= BASE_URL ?>/assets/js/jquery-3.7.1.min.js"></script>
     <!-- Bootstrap JS -->
     <script src="<?= BASE_URL ?>/assets/js/bootstrap.bundle.min.js"></script>
 <script defer src="<?= BASE_URL ?>/assets/js/aps-a11y.js?v=1"></script>
