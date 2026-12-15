@@ -2859,6 +2859,55 @@ rewires every includer named above, and no zero-includer claim is
 made for any of the three under this entry. Registration only — no
 plot-facts, routing or content behaviour touched.
 
+## Registered LIVE trio — `AI\ConversationEngine` + `AI\ChatAnalytics` + `AI\DocumentAIService`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: three top-level AI services are LIVE in routed
+production paths and registered nowhere in this file today (grep for
+each name returns 0 here) — `ConversationEngine` (namespace at
+`app/Services/AI/ConversationEngine.php:9`, class at
+`ConversationEngine.php:13`), `ChatAnalytics` (namespace at
+`app/Services/AI/ChatAnalytics.php:7`, class at `ChatAnalytics.php:12`,
+constructor at `:18`) and `DocumentAIService` (namespace at
+`app/Services/AI/DocumentAIService.php:3`, `use` alias for its
+parent at `:5`, class at `DocumentAIService.php:13` extending
+UnifiedDocumentService). Bounded sample: Services total 561 php
+files per the A124 count recorded 2026-12-16; `AI` holds 55 files
+with only these 3 top-level files depth-checked here and A141-A155
+accounted, specialized registered in A141, modules in A142, Agents
+branch LIVE-registered in A143, legacy wrappers in A144,
+RAGEmbedding/Ollama in A145, ExecutiveAIService twins LIVE in A146,
+predictive trio LIVE in A147, VoiceProviderManager LIVE in A148,
+structural parents LIVE in A149, AiCoachPacks LIVE in A150,
+IntentDetector trio LIVE in A151, valuation trio LIVE in A152,
+RAGKnowledgeManager/top RecommendationEngine LIVE in A153,
+AIManager/AIGateway LIVE in A154 and LivePlotFacts trio LIVE in
+A155, the remaining depth-checked namespaces as recorded in
+A124-A155. Evidence of liveness per class: ConversationEngine is
+imported at `SmartAIController.php:14` and instantiated at
+`SmartAIController.php:212`, instantiated (FQCN) at
+`AIVoicePipeline.php:60`
+(`app/Services/Voice/AIVoicePipeline.php`), and instantiated at
+`ExecutiveAIService.php:28` (root twin constructor); ChatAnalytics
+is instantiated (FQCN) at `SmartAIController.php:1500` and directly
+by ConversationEngine itself at `ConversationEngine.php:145`
+(transitive chat-path chain controller→engine→analytics);
+DocumentAIService is imported at `DocumentAIController.php:5`
+(`app/Http/Controllers/Api/DocumentAIController.php`) and
+instantiated at `DocumentAIController.php:14`, routed at
+`routes/api.php:1572`, and imported/instantiated at
+`ToolsAdminController.php:25`
+(`app/Http/Controllers/Admin/ToolsAdminController.php:5` use) —
+distinct from the A144-registered `DocumentGeneratorService`
+wrapper by full class name. Verdict per class:
+`ConversationEngine`, `ChatAnalytics` and `DocumentAIService` are
+LIVE keep-in-place services on routed controller paths; never
+archive or delete any of them outside a steps 3–6 change that also
+rewires every includer named above, and no zero-includer claim is
+made for any of the three under this entry. Registration only — no
+conversation or document behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
