@@ -594,6 +594,18 @@ class EmployeeController extends BaseController
 
         try {
             $employeeId = $_SESSION['employee_id'];
+            // Canonical employees.id: raw session employee_id is
+            // door-dependent (profiles.id via admin test door), which made
+            // the existence gate below check in the WRONG employee on id
+            // collision. Resolve via session users.id first (tenant-scoped);
+            // the gate/insert below then run in the correct id space.
+            $sessUid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+            if ($sessUid > 0) {
+                $canon = $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessUid, $this->tenantId()]);
+                if ($canon) {
+                    $employeeId = (int)$canon['id'];
+                }
+            }
             $checkInTime = date('Y-m-d H:i:s');
 
             // Check if already checked in today
@@ -1748,19 +1760,33 @@ class EmployeeController extends BaseController
     // ── Employee Reporting Structure ──
     public function reporting()
     {
-        $employeeId = $_SESSION['employee_id'] ?? 0;
+        // Canonical employees.id resolution (users.id leg first,
+        // tenant-scoped): raw session employee_id is door-dependent and
+        // previously drove this hierarchy disclosure for the wrong person
+        // (and cross-tenant: no tenant predicate at all).
+        $tid = $this->tenantId();
+        $uid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+        $resolvedId = 0;
+        if ($uid > 0) {
+            $row = $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$uid, $tid]);
+            $resolvedId = (int)($row['id'] ?? 0);
+        } elseif ((int)($_SESSION['employee_id'] ?? 0) > 0) {
+            $row = $this->db->fetchOne("SELECT id FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1", [(int)$_SESSION['employee_id'], $tid]);
+            $resolvedId = (int)($row['id'] ?? 0);
+        }
+        $employeeId = $resolvedId;
         $employee = null;
         $manager = null;
         $subordinates = [];
         $departmentMembers = [];
         if ($employeeId > 0) {
             try {
-                $employee = $this->db->fetch("SELECT * FROM employees WHERE id = ?", [$employeeId]);
+                $employee = $this->db->fetch("SELECT * FROM employees WHERE id = ? AND tenant_id = ?", [$employeeId, $tid]);
                 if ($employee) {
                     $dept = $employee['department'] ?? '';
                     $departmentMembers = $this->db->fetchAll(
-                        "SELECT id, name, designation, role, email, phone, status FROM employees WHERE department = ? AND id != ? ORDER BY designation ASC",
-                        [$dept, $employeeId]
+                        "SELECT id, name, designation, role, email, phone, status FROM employees WHERE department = ? AND id != ? AND tenant_id = ? ORDER BY designation ASC",
+                        [$dept, $employeeId, $tid]
                     );
                     $myDesig = $employee['designation'] ?? '';
                     $desigRow = $this->db->fetch("SELECT level FROM designations WHERE name = ? LIMIT 1", [$myDesig]);
@@ -1768,18 +1794,18 @@ class EmployeeController extends BaseController
                     if ($myLevel > 1) {
                         $managerDesig = $this->db->fetch("SELECT name FROM designations WHERE department_id = (SELECT id FROM departments WHERE name = ? LIMIT 1) AND level = ? LIMIT 1", [$dept, $myLevel - 1]);
                         if ($managerDesig) {
-                            $manager = $this->db->fetch("SELECT id, name, designation, role, email, phone FROM employees WHERE department = ? AND designation = ? LIMIT 1", [$dept, $managerDesig['name']]);
+                            $manager = $this->db->fetch("SELECT id, name, designation, role, email, phone FROM employees WHERE department = ? AND designation = ? AND tenant_id = ? LIMIT 1", [$dept, $managerDesig['name'], $tid]);
                         }
                         if (!$manager) {
-                            $manager = $this->db->fetch("SELECT id, name, designation, role, email, phone FROM employees WHERE department = ? AND id != ? ORDER BY id ASC LIMIT 1", [$dept, $employeeId]);
+                            $manager = $this->db->fetch("SELECT id, name, designation, role, email, phone FROM employees WHERE department = ? AND id != ? AND tenant_id = ? ORDER BY id ASC LIMIT 1", [$dept, $employeeId, $tid]);
                         }
                     }
                     $subordinates = $this->db->fetchAll(
                         "SELECT e.id, e.name, e.designation, e.role, e.email, e.phone, e.status,
                          (SELECT COUNT(*) FROM tasks t WHERE t.assigned_to = e.id AND t.status = 'completed') AS tasks_completed,
                          (SELECT COUNT(*) FROM tasks t WHERE t.assigned_to = e.id) AS total_tasks
-                         FROM employees e WHERE e.department = ? AND e.id != ? ORDER BY e.designation ASC",
-                        [$dept, $employeeId]
+                         FROM employees e WHERE e.department = ? AND e.id != ? AND e.tenant_id = ? ORDER BY e.designation ASC",
+                        [$dept, $employeeId, $tid]
                     );
                     foreach ($subordinates as &$sub) {
                         $sub['performance_score'] = $sub['total_tasks'] > 0 ? round(($sub['tasks_completed'] / $sub['total_tasks']) * 100) : 0;

@@ -53,15 +53,26 @@ class HRManagerController extends BaseController
         // HR-only surface: any employee can sign in, but HR dashboards and
         // payroll processing require an HR designation (admins keep access,
         // consistent with AdminController::requireAdmin always passing them).
-        // Single-leg resolution on employees.id (the session employee_id
-        // space), tenant-scoped — never the dual-space
-        // `user_id = ? OR id = ?` lookup, which can resolve to another person.
+        // Canonical resolution by users.id first (tenant-scoped): the raw
+        // session employee_id is door-dependent (employee_profiles.id via
+        // the admin test door) and can collide with a different employee's
+        // employees.id — fail-open into HR/payroll. Legacy employees.id
+        // leg only when no session user id exists. Never dual-space OR.
         if (!$isAdminRole) {
             $tid = \App\Core\Middleware\TenantContext::getId();
-            $emp = $this->db->fetchOne(
-                "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
-                [(int)$this->employeeId, $tid]
-            );
+            $uid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+            $emp = null;
+            if ($uid > 0) {
+                $emp = $this->db->fetchOne(
+                    "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1",
+                    [$uid, $tid]
+                );
+            } else {
+                $emp = $this->db->fetchOne(
+                    "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+                    [(int)$this->employeeId, $tid]
+                );
+            }
             $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
             $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
             $isHR = $emp && (

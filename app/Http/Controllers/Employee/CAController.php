@@ -41,10 +41,22 @@ class CAController extends BaseController
             $role = strtolower(trim((string)($_SESSION['role'] ?? $_SESSION['admin_role'] ?? '')));
             if (!in_array($role, ['super_admin', 'admin'], true)) {
                 $tid = \App\Core\Middleware\TenantContext::getId();
-                $emp = $this->db->fetchOne(
-                    "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
-                    [$this->employeeId, $tid]
-                );
+                // Canonical users.id resolution first (tenant-scoped): raw
+                // session employee_id is door-dependent (profiles.id via
+                // admin test door) and can collide with another employee.
+                $uid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+                $emp = null;
+                if ($uid > 0) {
+                    $emp = $this->db->fetchOne(
+                        "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1",
+                        [$uid, $tid]
+                    );
+                } else {
+                    $emp = $this->db->fetchOne(
+                        "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
+                        [$this->employeeId, $tid]
+                    );
+                }
                 $deptNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['department'] ?? ''))));
                 $desigNorm = strtolower(trim((string)preg_replace('/\s+/', ' ', (string)($emp['designation'] ?? ''))));
                 $isFinance = $emp && (

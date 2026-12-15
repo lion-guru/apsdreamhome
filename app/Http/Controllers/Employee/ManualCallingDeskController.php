@@ -107,8 +107,17 @@ class ManualCallingDeskController extends \App\Http\Controllers\BaseController
             // employees.id space — resolve employees.user_id -> agents.id,
             // else NULL (raw employee id caused FK 1452s, see log 2026-12-08).
             $agentId = null;
-            if ($employeeId > 0) {
-                $empRow = $this->db->fetchOne("SELECT user_id FROM employees WHERE id = ? LIMIT 1", [$employeeId]);
+            // Canonical users.id resolution first (tenant-scoped): raw
+            // session employee_id is door-dependent (profiles.id via admin
+            // test door) and resolved to the wrong employee's user/agent.
+            $sessUid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+            $empRow = null;
+            if ($sessUid > 0) {
+                $empRow = $this->db->fetchOne("SELECT user_id FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessUid, $this->tenantId()]);
+            } elseif ($employeeId > 0) {
+                $empRow = $this->db->fetchOne("SELECT user_id FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1", [$employeeId, $this->tenantId()]);
+            }
+            if ($empRow) {
                 $uid = !empty($empRow['user_id']) ? (int) $empRow['user_id'] : 0;
                 if ($uid > 0) {
                     $agentRow = $this->db->fetchOne("SELECT id FROM agents WHERE user_id = ? LIMIT 1", [$uid]);

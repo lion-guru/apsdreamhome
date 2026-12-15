@@ -53,17 +53,25 @@ class LandManagerController extends BaseController
 
         // Designation guard: the land desk (acquisition updates, site-visit
         // scheduling) is restricted to Land-department staff; other
-        // employees bounce to their own dashboard. Single-leg resolution
-        // on employees.id (the session employee_id space), tenant-scoped.
+        // employees bounce to their own dashboard. Canonical resolution
+        // by users.id first (tenant-scoped, unconditional): the previous
+        // id-first leg treated the door-dependent session employee_id
+        // (profiles.id via admin test door, or users.id for land_manager
+        // portal logins) as employees.id and could pass on a DIFFERENT
+        // Land employee before the user_id leg ever ran. Legacy
+        // employees.id leg only when no session user id exists.
         if (!$isAdminRole) {
             $tid = \App\Core\Middleware\TenantContext::getId();
-            $emp = $this->db->fetchOne(
-                "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
-                [(int)$this->employeeId, $tid]
-            );
-            if (!$emp && $hasLandManagerRole) {
+            $uid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+            $emp = null;
+            if ($uid > 0) {
                 $emp = $this->db->fetchOne(
-                    "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? LIMIT 1",
+                    "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1",
+                    [$uid, $tid]
+                );
+            } else {
+                $emp = $this->db->fetchOne(
+                    "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",
                     [(int)$this->employeeId, $tid]
                 );
             }
