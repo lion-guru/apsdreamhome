@@ -186,6 +186,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'CRM', 'subtitle': 'Manage leads', 'icon': Icons.leaderboard, 'color': Colors.red, 'route': '/admin/crm'},
       {'title': 'Users', 'subtitle': 'Manage users', 'icon': Icons.people, 'color': Colors.teal, 'route': '/admin/customers'},
       {'title': 'Marketing', 'subtitle': 'Campaigns', 'icon': Icons.campaign, 'color': Colors.indigo, 'route': '/admin/marketing'},
+      {'title': 'Sponsor Changes', 'subtitle': 'Team transfers', 'icon': Icons.swap_horiz, 'color': Colors.deepOrange, 'route': '/admin/sponsor-change-requests'},
     ];
 
     return Padding(

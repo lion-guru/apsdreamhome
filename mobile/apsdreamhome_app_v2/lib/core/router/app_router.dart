@@ -210,6 +210,7 @@ import '../../presentation/pages/admin/admin_shell.dart';
 import '../../presentation/pages/admin/admin_dashboard_page.dart';
 import '../../presentation/pages/admin/crm_page.dart';
 import '../../presentation/pages/admin/booking_approvals_page.dart';
+import '../../presentation/pages/admin/sponsor_change_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
 import '../../presentation/pages/admin/reports_page.dart';
@@ -2112,6 +2113,11 @@ isDisclaimer ||
             path: '/admin/bookings',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: BookingApprovalsPage()),
+          ),
+          GoRoute(
+            path: '/admin/sponsor-change-requests',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SponsorChangeAdminPage()),
           ),
           GoRoute(
             path: '/admin/customers',

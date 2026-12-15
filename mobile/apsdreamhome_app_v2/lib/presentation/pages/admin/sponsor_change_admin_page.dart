@@ -1,0 +1,391 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/constants/app_constants.dart';
+import '../../../core/services/api_service.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/logger.dart';
+
+/// Mobile admin desk for sponsor (upline) transfer requests — same data and
+/// decisions as the web desk (/admin/sponsor-change-requests). Members
+/// submit a reasoned request from the app; nothing changes until an admin
+/// approves here (approval moves the member's whole subtree atomically
+/// server-side). Rejecting is safe: the member is notified via history and
+/// gets a fresh request after the 30-day cooldown.
+final sponsorChangeRequestsProvider =
+    FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>(
+        (ref, status) async {
+  final api = ApiService();
+  AppConstants.initBaseUrl();
+  final res = await api.get('/admin/sponsor-change-requests?status=$status');
+  if (res['success'] == true && res['data'] is List) {
+    return (res['data'] as List)
+        .cast<Map<String, dynamic>>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+  throw Exception(res['error']?.toString() ?? 'Requests load nahi hui');
+});
+
+const _statusTabs = <String, String>{
+  'pending': 'Pending',
+  'approved': 'Approved',
+  'rejected': 'Rejected',
+  'cancelled': 'Cancelled',
+  'all': 'All',
+};
+
+class SponsorChangeAdminPage extends ConsumerStatefulWidget {
+  const SponsorChangeAdminPage({super.key});
+
+  @override
+  ConsumerState<SponsorChangeAdminPage> createState() =>
+      _SponsorChangeAdminPageState();
+}
+
+class _SponsorChangeAdminPageState
+    extends ConsumerState<SponsorChangeAdminPage> {
+  String _status = 'pending';
+  int? _busyId;
+
+  String _shortDate(dynamic v) {
+    final s = v?.toString() ?? '';
+    return s.length >= 10 ? s.substring(0, 10) : s;
+  }
+
+  Future<void> _decide(Map<String, dynamic> item, bool approve) async {
+    final id = (item['id'] as num?)?.toInt() ?? 0;
+    final noteController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(approve ? 'Approve transfer?' : 'Reject request?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              approve
+                  ? '${item['requester_name'] ?? 'Member'} ka sponsor '
+                      '${item['to_sponsor_name'] ?? ''} (${item['to_sponsor_code'] ?? ''}) '
+                      'ho jayega aur poori team (${item['subtree_size'] ?? 1} members) saath move hogi.'
+                  : '${item['requester_name'] ?? 'Member'} ki request reject hogi. '
+                      'Nayi request 30 din baad hi aa sakegi.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: noteController,
+              maxLength: 500,
+              decoration: const InputDecoration(
+                labelText: 'Review note (optional)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: approve ? const Color(0xFF15803D) : Colors.red,
+            ),
+            child: Text(approve ? 'Approve' : 'Reject',
+                style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busyId = id);
+    try {
+      final api = ApiService();
+      AppConstants.initBaseUrl();
+      final res = await api.post(
+        '/admin/sponsor-change-requests/$id/decide',
+        data: {
+          'action': approve ? 'approve' : 'reject',
+          'note': noteController.text.trim(),
+        },
+      );
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['message']?.toString() ??
+                (approve ? 'Approved aur executed' : 'Rejected')),
+            backgroundColor: approve ? const Color(0xFF15803D) : Colors.red,
+          ),
+        );
+        ref.invalidate(sponsorChangeRequestsProvider(_status));
+        ref.invalidate(sponsorChangeRequestsProvider('pending'));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['error']?.toString() ?? 'Decision save nahi hua'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      AppLogger.error('Sponsor change decide failed', e);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Decision save nahi hua: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busyId = null);
+      noteController.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(sponsorChangeRequestsProvider(_status));
+    return RefreshIndicator(
+      onRefresh: () async =>
+          ref.invalidate(sponsorChangeRequestsProvider(_status)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: Text(
+              'Sponsor Change Requests',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: Text(
+              'Member reason ke saath sponsor change maangta hai. Approve = poori team saath move. Bina approval sponsor kabhi nahi badalta.',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+          ),
+          SizedBox(
+            height: 40,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: _statusTabs.entries
+                  .map(
+                    (e) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(e.value),
+                        selected: _status == e.key,
+                        selectedColor: AppTheme.primaryColor,
+                        labelStyle: TextStyle(
+                          color: _status == e.key ? Colors.white : Colors.black87,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        onSelected: (_) => setState(() => _status = e.key),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+          Expanded(
+            child: async.when(
+              data: (items) {
+                if (items.isEmpty) {
+                  return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      const SizedBox(height: 80),
+                      const Icon(Icons.inbox_outlined,
+                          size: 56, color: Colors.black38),
+                      const SizedBox(height: 12),
+                      Center(
+                        child: Text(
+                          _status == 'pending'
+                              ? 'Koi pending sponsor change request nahi hai.'
+                              : 'Is filter me koi request nahi hai.',
+                          style: const TextStyle(color: Colors.black54),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                  itemCount: items.length,
+                  itemBuilder: (context, i) => _card(items[i]),
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  const SizedBox(height: 80),
+                  Center(child: Text('Error: $e')),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: ElevatedButton(
+                      onPressed: () => ref
+                          .invalidate(sponsorChangeRequestsProvider(_status)),
+                      child: const Text('Retry'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(Map<String, dynamic> r) {
+    final id = (r['id'] as num?)?.toInt() ?? 0;
+    final status = r['status']?.toString() ?? '';
+    final busy = _busyId == id;
+    final (Color chipBg, Color chipFg) = switch (status) {
+      'approved' => (const Color(0xFFDCFCE7), const Color(0xFF166534)),
+      'rejected' => (const Color(0xFFFEE2E2), const Color(0xFF991B1B)),
+      'cancelled' => (const Color(0xFFE5E7EB), const Color(0xFF374151)),
+      _ => (const Color(0xFFFEF3C7), const Color(0xFF92400E)),
+    };
+    final note = r['review_note']?.toString() ?? '';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      r['requester_name']?.toString() ??
+                          'Member #${r['user_id']}',
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      '${r['requester_phone']?.toString() ?? ''} · ${r['requester_role']?.toString() ?? ''}',
+                      style:
+                          const TextStyle(fontSize: 12, color: Colors.black54),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                    color: chipBg, borderRadius: BorderRadius.circular(20)),
+                child: Text(status.toUpperCase(),
+                    style: TextStyle(
+                        fontSize: 10, color: chipFg, fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'From: ${r['from_sponsor_name']?.toString() ?? '—'} (${r['from_sponsor_code']?.toString() ?? '—'})',
+            style: const TextStyle(fontSize: 13),
+          ),
+          Text(
+            'To: ${r['to_sponsor_name']?.toString() ?? '—'} (${r['to_sponsor_code']?.toString() ?? ''})',
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            r['category_label']?.toString() ??
+                r['category']?.toString() ??
+                '',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+          Text(r['reason']?.toString() ?? '',
+              style: const TextStyle(fontSize: 13)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFBFDBFE)),
+                ),
+                child: Text(
+                  'Team size: ${r['subtree_size'] ?? 1} member(s) move honge',
+                  style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF1E40AF),
+                      fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(_shortDate(r['created_at']),
+                  style: const TextStyle(fontSize: 12, color: Colors.black54)),
+            ],
+          ),
+          if (note.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('Admin note: $note',
+                  style: const TextStyle(fontSize: 12, color: Colors.black54)),
+            ),
+          if (status == 'pending') ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: busy ? null : () => _decide(r, true),
+                    icon: busy
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.check, color: Colors.white, size: 18),
+                    label: const Text('Approve',
+                        style: TextStyle(color: Colors.white)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF15803D),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: busy ? null : () => _decide(r, false),
+                    icon: const Icon(Icons.close, color: Colors.red, size: 18),
+                    label: const Text('Reject',
+                        style: TextStyle(color: Colors.red)),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.red),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
