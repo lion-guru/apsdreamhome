@@ -191,6 +191,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Enquiries', 'subtitle': 'Inbound leads desk', 'icon': Icons.mark_email_read_outlined, 'color': const Color(0xFF0369A1), 'route': '/admin/inquiries'},
       {'title': 'KYC Requests', 'subtitle': 'Identity verification', 'icon': Icons.verified_user_outlined, 'color': const Color(0xFF6D28D9), 'route': '/admin/kyc'},
       {'title': 'Assignment Approvals', 'subtitle': 'Reassignment queue', 'icon': Icons.task_alt, 'color': const Color(0xFFB45309), 'route': '/admin/assignment-approvals'},
+      {'title': 'Legal Approval', 'subtitle': 'Legal draft workflow', 'icon': Icons.gavel, 'color': const Color(0xFF9A3412), 'route': '/admin/legal-approvals'},
     ];
 
     return Padding(
@@ -255,6 +256,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final int newInquiries = int.tryParse('${_stats['new_inquiries'] ?? 0}') ?? 0;
     final int pendingKyc = int.tryParse('${_stats['pending_kyc'] ?? 0}') ?? 0;
     final int pendingAssignmentRequests = int.tryParse('${_stats['pending_assignment_requests'] ?? 0}') ?? 0;
+    final int pendingLegalApprovals = int.tryParse('${_stats['pending_legal_approvals'] ?? 0}') ?? 0;
 
     final items = <Map<String, dynamic>>[
       if (hotLeads > 0) {
@@ -305,6 +307,13 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         'subtitle': '$pendingAssignmentRequests pending reassignment request(s)',
         'count': pendingAssignmentRequests,
         'color': const Color(0xFFB45309),
+      },
+      if (pendingLegalApprovals > 0) {
+        'type': 'legal_approval',
+        'title': 'Legal Approval',
+        'subtitle': '$pendingLegalApprovals item(s) pending legal review',
+        'count': pendingLegalApprovals,
+        'color': const Color(0xFF9A3412),
       },
       {
         'type': 'colonies',
@@ -363,6 +372,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'inquiry': '/admin/inquiries',
           'kyc': '/admin/kyc',
           'assignment_request': '/admin/assignment-approvals',
+          'legal_approval': '/admin/legal-approvals',
         };
         final route = typeRoutes[item['type']];
         if (route != null) {

@@ -519,6 +519,26 @@ class CRMController extends BaseController
             $tenantParams
         );
 
+        // Legal Approval queue lives as JSON in service_configs, not a table:
+        // count pending items from the tenant-namespaced workflow blob.
+        $stats['pending_legal_approvals'] = 0;
+        try {
+            $legalCfg = $db->fetchOne(
+                "SELECT config_value FROM service_configs WHERE tenant_id = ? AND group_name = 'legal_approval' AND service_name = 'legal_content' AND config_key = ? LIMIT 1",
+                [$tid, 'workflow_t' . $tid]
+            );
+            $legalDecoded = isset($legalCfg['config_value']) ? json_decode((string)$legalCfg['config_value'], true) : null;
+            if (is_array($legalDecoded) && is_array($legalDecoded['items'] ?? null)) {
+                foreach ($legalDecoded['items'] as $legalItem) {
+                    if (is_array($legalItem) && ($legalItem['status'] ?? '') === 'pending') {
+                        $stats['pending_legal_approvals']++;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('[CRMController::adminOverview] legal approvals count: ' . $e->getMessage());
+        }
+
         // Recent activity from CRM interactions
         try {
             $recent_activity = $db->fetchAll(

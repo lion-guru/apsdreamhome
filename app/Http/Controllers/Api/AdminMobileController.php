@@ -1399,6 +1399,230 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Legal Approval desk — mirrors web /admin/legal-approval: the JSON
+     * workflow queue in service_configs (draft -> pending -> published),
+     * live CMS page targets and the Grievance Officer admin draft.
+     * GET /api/v2/mobile/admin/legal-approvals
+     */
+    public function legalApprovals()
+    {
+        try {
+            $svc = new \App\Services\Legal\LegalApprovalService(\App\Core\Database\Database::getInstance());
+            $workflow = $svc->getWorkflow();
+            $itemsOut = [];
+            $counts = ['draft' => 0, 'pending' => 0, 'published' => 0];
+            foreach ($workflow['items'] as $item) {
+                $status = (string)($item['status'] ?? '');
+                if (array_key_exists($status, $counts)) {
+                    $counts[$status]++;
+                }
+                $placeholders = $item['placeholders'] ?? [];
+                $itemsOut[] = [
+                    'id' => (int)($item['id'] ?? 0),
+                    'page_id' => (int)($item['page_id'] ?? 0),
+                    'slug' => (string)($item['slug'] ?? ''),
+                    'title' => (string)($item['title'] ?? ''),
+                    'content' => (string)($item['content'] ?? ''),
+                    'note' => (string)($item['note'] ?? ''),
+                    'status' => $status,
+                    'placeholders' => is_array($placeholders) ? array_values(array_map('strval', $placeholders)) : [],
+                    'return_reason' => (string)($item['return_reason'] ?? ''),
+                    'created_by' => (int)($item['created_by'] ?? 0),
+                    'created_at' => $item['created_at'] ?? null,
+                    'submitted_by' => $item['submitted_by'] ?? null,
+                    'submitted_at' => $item['submitted_at'] ?? null,
+                    'approved_by' => $item['approved_by'] ?? null,
+                    'approved_at' => $item['approved_at'] ?? null,
+                ];
+            }
+            $pagesOut = [];
+            foreach ($svc->getPages() as $p) {
+                $pagesOut[] = [
+                    'id' => (int)($p['id'] ?? 0),
+                    'slug' => (string)($p['slug'] ?? ''),
+                    'title' => (string)($p['title'] ?? ''),
+                    'status' => (string)($p['status'] ?? ''),
+                ];
+            }
+            $officer = $svc->getOfficer();
+            $officerOut = [];
+            foreach (['name', 'phone', 'email', 'designation', 'address', 'hours', 'acknowledgement_sla', 'resolution_sla', 'updated_at'] as $f) {
+                $officerOut[$f] = (string)($officer[$f] ?? '');
+            }
+            $officerOut['updated_by'] = (int)($officer['updated_by'] ?? 0);
+            return $this->jsonResponse(['success' => true, 'data' => ['items' => $itemsOut, 'counts' => $counts, 'pages' => $pagesOut, 'officer' => $officerOut]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalApprovals error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * Mirror of web requireLegalAuthority(): publishing legal text and
+     * editing officer details are super_admin/admin only — the broader
+     * ApiAdminRoleMiddleware admission (staff roles) must never publish.
+     */
+    private function legalAuthorityDenied(): bool
+    {
+        $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+        if ($adminId <= 0) {
+            return true;
+        }
+        try {
+            $row = $this->db->fetchOne("SELECT role FROM users WHERE id = ?", [$adminId]);
+            $role = (string)($row['role'] ?? '');
+        } catch (\Throwable $e) {
+            $role = '';
+        }
+        return !in_array($role, ['super_admin', 'admin'], true);
+    }
+
+    private function legalService(): \App\Services\Legal\LegalApprovalService
+    {
+        return new \App\Services\Legal\LegalApprovalService(\App\Core\Database\Database::getInstance());
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/legal-approvals/draft
+     * Body: {page_id, title?, content, note?} — draft only, live page unchanged.
+     */
+    public function legalApprovalCreateDraft()
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $pageId = (int)($input['page_id'] ?? 0);
+            if ($pageId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Target page zaroori hai'], 422);
+            }
+            $content = (string)($input['content'] ?? '');
+            if (trim($content) === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Draft content zaroori hai'], 422);
+            }
+            $svc = $this->legalService();
+            $item = $svc->createDraft([
+                'page_id' => $pageId,
+                'title' => (string)($input['title'] ?? ''),
+                'content' => $content,
+                'note' => (string)($input['note'] ?? ''),
+            ], $adminId);
+            if ($item === null) {
+                $detail = $svc->lastError();
+                return $this->jsonResponse(['success' => false, 'error' => 'Draft was not saved - choose a valid target page.' . ($detail ? ' ' . $detail : '')], 422);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Draft #' . (int)$item['id'] . ' saved. Live page is unchanged.', 'data' => ['id' => (int)$item['id'], 'status' => 'draft']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalApprovalCreateDraft error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/legal-approvals/{id}/action
+     * Body: {action: submit|return|delete|publish, title?, content?, reason?}
+     * Mirrors web exactly: submit edits-then-pending (draft only), return to
+     * draft (pending only, reason optional as on web), delete (draft/pending
+     * only), publish (pending only, super_admin/admin only, refused while
+     * owner placeholders remain — service-enforced).
+     */
+    public function legalApprovalAction($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $action = (string)($input['action'] ?? '');
+            if (!in_array($action, ['submit', 'return', 'delete', 'publish'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+            }
+            if ($action === 'publish' && $this->legalAuthorityDenied()) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Only super_admin/admin may publish legal content'], 403);
+            }
+            $svc = $this->legalService();
+            $idInt = (int)$id;
+            if ($action === 'submit') {
+                $post = [];
+                if (array_key_exists('content', $input)) {
+                    $post['content'] = (string)$input['content'];
+                }
+                if (array_key_exists('title', $input)) {
+                    $post['title'] = (string)$input['title'];
+                }
+                if (!$svc->submit($idInt, $adminId, $post)) {
+                    $detail = $svc->lastError();
+                    return $this->jsonResponse(['success' => false, 'error' => 'Could not submit draft #' . $idInt . ' - only drafts can be submitted.' . ($detail ? ' ' . $detail : '')], 409);
+                }
+                return $this->jsonResponse(['success' => true, 'message' => 'Draft #' . $idInt . ' submitted for review. Nothing published yet.', 'data' => ['id' => $idInt, 'status' => 'pending']]);
+            }
+            if ($action === 'return') {
+                if (!$svc->returnToDraft($idInt, (string)($input['reason'] ?? ''))) {
+                    $detail = $svc->lastError();
+                    return $this->jsonResponse(['success' => false, 'error' => 'Could not return item #' . $idInt . ' - only pending items can be returned.' . ($detail ? ' ' . $detail : '')], 409);
+                }
+                return $this->jsonResponse(['success' => true, 'message' => 'Item #' . $idInt . ' returned to draft. Nothing published.', 'data' => ['id' => $idInt, 'status' => 'draft']]);
+            }
+            if ($action === 'delete') {
+                if (!$svc->deleteDraft($idInt)) {
+                    $detail = $svc->lastError();
+                    return $this->jsonResponse(['success' => false, 'error' => 'Could not remove item #' . $idInt . ' - published approvals cannot be deleted here.' . ($detail ? ' ' . $detail : '')], 409);
+                }
+                return $this->jsonResponse(['success' => true, 'message' => 'Draft #' . $idInt . ' removed. Published approvals are kept as history.', 'data' => ['id' => $idInt, 'status' => 'deleted']]);
+            }
+            $result = $svc->publish($idInt, $adminId);
+            if (!empty($result['success'])) {
+                return $this->jsonResponse(['success' => true, 'message' => (string)($result['message'] ?? 'Published'), 'data' => ['id' => $idInt, 'status' => 'published']]);
+            }
+            $msg = (string)($result['message'] ?? 'Publish failed');
+            $detail = $svc->lastError();
+            $code = (strpos($msg, 'Publish failed') === 0 || strpos($msg, 'Could not record') === 0) ? 500 : 409;
+            return $this->jsonResponse(['success' => false, 'error' => $msg . ($detail ? ' ' . $detail : '')], $code);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalApprovalAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/legal-approvals/officer
+     * Body: any of name/phone/email/designation/address/hours/
+     * acknowledgement_sla/resolution_sla. Saved as an ADMIN DRAFT only —
+     * never published to the website (mirrors web saveOfficer).
+     */
+    public function legalApprovalOfficer()
+    {
+        try {
+            if ($this->legalAuthorityDenied()) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Only super_admin/admin may edit officer details'], 403);
+            }
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $post = [];
+            foreach (['name', 'phone', 'email', 'designation', 'address', 'hours', 'acknowledgement_sla', 'resolution_sla'] as $f) {
+                if (array_key_exists($f, $input)) {
+                    $post[$f] = $input[$f];
+                }
+            }
+            $svc = $this->legalService();
+            if (!$svc->saveOfficer($post, $adminId)) {
+                $detail = $svc->lastError();
+                return $this->jsonResponse(['success' => false, 'error' => 'Could not save Grievance Officer details.' . ($detail ? ' ' . $detail : '')], 500);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Grievance Officer details saved as an admin draft. They are NOT published to the website.']);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalApprovalOfficer error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);
