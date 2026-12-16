@@ -198,6 +198,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Leave Management', 'subtitle': 'Approve leave requests', 'icon': Icons.event_available_outlined, 'color': const Color(0xFF7C3AED), 'route': '/admin/leave-requests'},
       {'title': 'Support Tickets', 'subtitle': 'Customer ticket desk', 'icon': Icons.support_agent_outlined, 'color': const Color(0xFFBE185D), 'route': '/admin/support-tickets'},
       {'title': 'Expense Claims', 'subtitle': 'Reimbursement approvals', 'icon': Icons.receipt_long_outlined, 'color': const Color(0xFFB91C1C), 'route': '/admin/expense-claims'},
+      {'title': 'Salary Advances', 'subtitle': 'Advance approvals', 'icon': Icons.savings_outlined, 'color': const Color(0xFF047857), 'route': '/admin/salary-advances'},
+      {'title': 'Overtime Requests', 'subtitle': 'Approve overtime', 'icon': Icons.more_time_outlined, 'color': const Color(0xFF4338CA), 'route': '/admin/overtime-requests'},
     ];
 
     return Padding(
@@ -407,6 +409,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'leave_request': '/admin/leave-requests',
           'support_tickets': '/admin/support-tickets',
           'expense_claim': '/admin/expense-claims',
+          'salary_advance': '/admin/salary-advances',
+          'overtime_request': '/admin/overtime-requests',
           'job_application': '/admin/job-applications',
           'disbursement': '/admin/disbursements',
         };

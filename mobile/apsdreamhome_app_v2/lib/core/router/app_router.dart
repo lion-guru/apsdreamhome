@@ -222,6 +222,8 @@ import '../../presentation/pages/admin/disbursements_admin_page.dart';
 import '../../presentation/pages/admin/leave_requests_admin_page.dart';
 import '../../presentation/pages/admin/support_tickets_admin_page.dart';
 import '../../presentation/pages/admin/expense_claims_admin_page.dart';
+import '../../presentation/pages/admin/salary_advances_admin_page.dart';
+import '../../presentation/pages/admin/overtime_requests_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
 import '../../presentation/pages/admin/reports_page.dart';
@@ -2184,6 +2186,16 @@ isDisclaimer ||
             path: '/admin/expense-claims',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: ExpenseClaimsAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/salary-advances',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SalaryAdvancesAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/overtime-requests',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: OvertimeRequestsAdminPage()),
           ),
           GoRoute(
             path: '/admin/customers',

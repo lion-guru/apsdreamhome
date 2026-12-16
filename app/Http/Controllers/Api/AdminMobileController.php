@@ -3157,6 +3157,214 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Salary Advances desk — mirrors web /admin/salary/advances over
+     * employee_advances + AdvanceRecoveryService (approve pending->active
+     * starts payroll recovery). Summary is tenant-scoped here (web's
+     * summary query has no tenant clause).
+     * GET /api/v2/mobile/admin/salary-advances?status=
+     */
+    public function salaryAdvances()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $status = trim((string)($_GET['status'] ?? ''));
+            $where = ["a.tenant_id = ?"];
+            $params = [$tid];
+            if ($status !== '') {
+                $where[] = 'a.status = ?';
+                $params[] = $status;
+            }
+            $rows = $this->db->fetchAll(
+                "SELECT a.*, u.name as employee_name, e.employee_code
+                 FROM employee_advances a
+                 LEFT JOIN employees e ON a.employee_id = e.id
+                 LEFT JOIN users u ON e.user_id = u.id
+                 WHERE " . implode(' AND ', $where) . "
+                 ORDER BY a.created_at DESC LIMIT 200",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $a) {
+                $out[] = [
+                    'id' => (int)($a['id'] ?? 0),
+                    'advance_no' => (string)($a['advance_no'] ?? ''),
+                    'employee_id' => (int)($a['employee_id'] ?? 0),
+                    'employee_name' => (string)($a['employee_name'] ?? ''),
+                    'employee_code' => (string)($a['employee_code'] ?? ''),
+                    'amount' => (float)($a['amount'] ?? 0),
+                    'emi_amount' => (float)($a['emi_amount'] ?? 0),
+                    'repay_months' => (int)($a['repay_months'] ?? 0),
+                    'interest_rate' => (float)($a['interest_rate'] ?? 0),
+                    'reason' => (string)($a['reason'] ?? ''),
+                    'status' => (string)($a['status'] ?? ''),
+                    'start_month' => isset($a['start_month']) ? (int)$a['start_month'] : null,
+                    'start_year' => isset($a['start_year']) ? (int)$a['start_year'] : null,
+                    'approved_at' => $a['approved_at'] ?? null,
+                    'requested_at' => $a['requested_at'] ?? null,
+                ];
+            }
+            $summary = $this->db->fetch(
+                "SELECT COUNT(*) as total,
+                        COALESCE(SUM(CASE WHEN status='pending' THEN amount ELSE 0 END),0) as pending_amount,
+                        COALESCE(SUM(CASE WHEN status='active' THEN amount ELSE 0 END),0) as active_amount
+                 FROM employee_advances WHERE tenant_id = ?",
+                [$tid]
+            ) ?: ['total' => 0, 'pending_amount' => 0, 'active_amount' => 0];
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'advances' => $out,
+                'summary' => [
+                    'total' => (int)($summary['total'] ?? 0),
+                    'pending_amount' => (float)($summary['pending_amount'] ?? 0),
+                    'active_amount' => (float)($summary['active_amount'] ?? 0),
+                ],
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::salaryAdvances error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/salary-advances/{id}/approve
+     * Mirrors web approveAdvance: pending -> active (recovery starts).
+     */
+    public function salaryAdvanceApprove($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $svc = new \App\Services\AdvanceRecoveryService();
+            try {
+                $ok = $svc->approveAdvance((int)$id, $adminId);
+            } catch (\Exception $e) {
+                if (stripos($e->getMessage(), 'not found') !== false) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Advance not found'], 404);
+                }
+                throw $e;
+            }
+            if (!$ok) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Advance not found or already processed'], 409);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Advance approved. Recovery starts from its start month.', 'data' => ['id' => (int)$id, 'status' => 'active']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::salaryAdvanceApprove error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/salary-advances/{id}/reject
+     * Mirrors web rejectAdvance: pending -> rejected, tenant-scoped.
+     */
+    public function salaryAdvanceReject($id)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $adv = $this->db->fetchOne("SELECT id, status FROM employee_advances WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$adv) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Advance not found'], 404);
+            }
+            if (($adv['status'] ?? '') !== 'pending') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Sirf pending advance reject hota hai (current: ' . (string)$adv['status'] . ')'], 409);
+            }
+            $this->db->execute("UPDATE employee_advances SET status='rejected' WHERE id=? AND status='pending' AND tenant_id=?", [(int)$id, $tid]);
+            return $this->jsonResponse(['success' => true, 'message' => 'Advance rejected', 'data' => ['id' => (int)$id, 'status' => 'rejected']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::salaryAdvanceReject error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * Overtime Requests desk — mirrors web /admin/shift-roster/overtime-requests
+     * over overtime_requests + ShiftRosterService. Query written with the
+     * correct `otr` alias: the web list uses the reserved word `or` as an
+     * alias, so its status-filtered lists silently render empty.
+     * GET /api/v2/mobile/admin/overtime-requests?status=pending
+     */
+    public function overtimeRequests()
+    {
+        try {
+            $status = trim((string)($_GET['status'] ?? 'pending'));
+            if (!in_array($status, ['pending', 'approved', 'rejected', 'all'], true)) {
+                $status = 'pending';
+            }
+            $where = "otr.tenant_id = ?";
+            $params = [(int)$this->tenantId()];
+            if ($status !== 'all') {
+                $where .= " AND otr.status = ?";
+                $params[] = $status;
+            }
+            $rows = $this->db->fetchAll(
+                "SELECT otr.*, u.name as employee_name, ep.employee_code, ep.designation, ep.department,
+                        a.name as approver_name
+                 FROM overtime_requests otr
+                 LEFT JOIN employee_profiles ep ON ep.legacy_id = otr.employee_id OR ep.user_id = otr.employee_id OR ep.id = otr.employee_id
+                 LEFT JOIN users u ON u.id = ep.user_id
+                 LEFT JOIN users a ON otr.approved_by = a.id
+                 WHERE $where
+                 ORDER BY otr.created_at DESC LIMIT 100",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $r) {
+                $out[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'employee_id' => (int)($r['employee_id'] ?? 0),
+                    'employee_name' => (string)($r['employee_name'] ?? ''),
+                    'employee_code' => (string)($r['employee_code'] ?? ''),
+                    'designation' => (string)($r['designation'] ?? ''),
+                    'department' => (string)($r['department'] ?? ''),
+                    'overtime_date' => $r['overtime_date'] ?? null,
+                    'start_time' => $r['start_time'] ?? null,
+                    'end_time' => $r['end_time'] ?? null,
+                    'hours' => (float)($r['hours'] ?? 0),
+                    'rate_multiplier' => (float)($r['rate_multiplier'] ?? 1),
+                    'hourly_rate' => (float)($r['hourly_rate'] ?? 0),
+                    'amount' => (float)($r['amount'] ?? 0),
+                    'reason' => (string)($r['reason'] ?? ''),
+                    'status' => (string)($r['status'] ?? ''),
+                    'approver_name' => (string)($r['approver_name'] ?? ''),
+                    'approved_at' => $r['approved_at'] ?? null,
+                    'remarks' => (string)($r['remarks'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['requests' => $out, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::overtimeRequests error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/overtime-requests/{id}/action
+     * Body: {action: approve|reject, remarks?} — rowCount-guarded
+     * pending-only update via ShiftRosterService (already-processed 409).
+     */
+    public function overtimeAction($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $action = (string)($input['action'] ?? '');
+            if (!in_array($action, ['approve', 'reject'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+            }
+            $svc = new \App\Services\ShiftRosterService();
+            $result = $svc->processOvertime((int)$id, $action, $adminId, trim((string)($input['remarks'] ?? '')));
+            if (empty($result['success'])) {
+                $msg = (string)($result['message'] ?? 'Action failed');
+                $code = stripos($msg, 'not found or already processed') !== false ? 409 : 400;
+                return $this->jsonResponse(['success' => false, 'error' => $msg], $code);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => (string)$result['message'], 'data' => ['id' => (int)$id, 'status' => $action === 'approve' ? 'approved' : 'rejected']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::overtimeAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);
