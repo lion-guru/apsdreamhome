@@ -19,11 +19,6 @@ class CustomerJourneyController extends PlotBaseController
         parent::__construct();
     }
 
-    protected function skipCsrfProtection(): bool
-    {
-        return true;
-    }
-
     private function pdo(): \PDO
     {
         return $this->db->getConnection();

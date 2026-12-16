@@ -14,11 +14,6 @@ class InvestmentController extends BaseController
         $this->investmentService = new InvestmentService();
     }
 
-    protected function skipCsrfProtection(): bool
-    {
-        return true;
-    }
-
     private function requireCustomer(): void
     {
         @session_start();

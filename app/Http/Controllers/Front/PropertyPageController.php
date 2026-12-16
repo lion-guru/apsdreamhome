@@ -22,11 +22,6 @@ class PropertyPageController extends BaseController
         parent::__construct();
     }
 
-    protected function skipCsrfProtection(): bool
-    {
-        return true;
-    }
-
     public function properties()
     {
         $featured_properties = [];

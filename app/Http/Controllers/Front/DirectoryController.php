@@ -8,10 +8,6 @@ use App\Traits\TenantAwareTrait;
 class DirectoryController extends BaseController
 {
     use TenantAwareTrait;
-    protected function skipCsrfProtection(): bool
-    {
-        return true;
-    }
 
     private $directoryService;
 

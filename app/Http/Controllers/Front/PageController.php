@@ -37,10 +37,9 @@ class PageController extends BaseController
         $this->mobileSystemPageController     = new \App\Http\Controllers\Front\MobileSystemPageController();
     }
 
-    protected function skipCsrfProtection(): bool
-    {
-        return true;
-    }
+    // CSRF: inherited BaseController gate. All POST forms served by this
+    // controller (inquiry, builder registration, reviews, tenant signup)
+    // send tokens; tenantSignup() initializes the session token below.
 
     /* ============================================================
        HOME & CORE PAGES (delegates to HomePageController)
@@ -877,6 +876,10 @@ private function getPlans()
     }
 
     public function tenantSignup() {
+        // Initialize session CSRF token for cold anonymous visits: the
+        // view echoes $_SESSION['csrf_token'] and the POST is now
+        // Base-gate validated (override removed).
+        $this->getCsrfToken();
         $viewPath = APP_PATH . '/views/pages/tenant_signup.php';
         if (file_exists($viewPath)) {
             include $viewPath;

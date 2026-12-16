@@ -14,11 +14,6 @@ class WalletActivationController extends BaseController
         $this->walletActivationService = new WalletActivationService();
     }
 
-    protected function skipCsrfProtection(): bool
-    {
-        return true;
-    }
-
     private function requireAgent(): void
     {
         @session_start();

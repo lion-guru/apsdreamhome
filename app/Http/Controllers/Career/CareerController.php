@@ -31,14 +31,8 @@ class CareerController extends BaseController
         $this->layout = 'layouts/base';
     }
 
-    /**
-     * This controller validates CSRF manually (via AuthenticationService)
-     * so skip the parent's automatic CSRF check on POST.
-     */
-    protected function skipCsrfProtection(): bool
-    {
-        return true;
-    }
+    // CSRF: inherited BaseController gate (forms send tokens; any manual
+    // AuthenticationService checks remain as belt-and-braces).
 
     /**
      * Show careers page
