@@ -108,7 +108,11 @@ class BlockRateService
             $clean['is_active'], $clean['notes'], $id,
         ], $tParams);
         $stmt->execute($params);
-        return ['success' => $stmt->rowCount() >= 0];
+        // rowCount() can legitimately be 0 when nothing changed - existence is
+        // the success criterion, a missing/cross-tenant id is the failure.
+        return $this->getById($id) !== null
+            ? ['success' => true]
+            : ['success' => false, 'error' => 'Rule not found.'];
     }
 
     public function delete(int $id): bool
@@ -146,6 +150,14 @@ class BlockRateService
         if ($from !== '' && $to !== '' && $to < $from) {
             return ['error' => 'Effective-to cannot be before effective-from.'];
         }
+        [$tSqlCol, $tParamsCol] = $this->tenantFilter();
+        $colony = $this->db->fetchOne(
+            "SELECT id FROM colonies WHERE id = ? AND deleted_at IS NULL" . $tSqlCol,
+            array_merge([$colonyId], $tParamsCol)
+        );
+        if (!$colony) {
+            return ['error' => 'Colony not found.'];
+        }
         return [
             'colony_id' => $colonyId,
             'block' => mb_substr(trim((string) ($data['block'] ?? '')), 0, 20),
@@ -172,13 +184,13 @@ class BlockRateService
             return null;
         }
         [$tSql, $tParams] = $this->tenantFilter();
+        $today = date('Y-m-d');
         $rules = $this->db->fetchAll(
             "SELECT * FROM colony_block_rates WHERE colony_id = ? AND is_active = 1"
-            . " AND (effective_from IS NULL OR effective_from <= CURDATE())"
-            . " AND (effective_to IS NULL OR effective_to >= CURDATE())" . $tSql . " ORDER BY id ASC",
-            array_merge([$colonyId], $tParams)
+            . " AND (effective_from IS NULL OR effective_from <= ?)"
+            . " AND (effective_to IS NULL OR effective_to >= ?)" . $tSql . " ORDER BY id ASC",
+            array_merge([$colonyId, $today, $today], $tParams)
         ) ?: [];
-        $today = date('Y-m-d');
         $pBlock = strtoupper(trim((string) ($plot['block'] ?? '')));
         $pSector = strtoupper(trim((string) ($plot['sector'] ?? '')));
         $pPhase = strtoupper(trim((string) ($plot['phase'] ?? '')));
@@ -227,7 +239,7 @@ class BlockRateService
      */
     public function previewApply(int $colonyId, string $status = 'available'): array
     {
-        $where = "colony_id = ? AND is_active = 1";
+        $where = "colony_id = ? AND is_active = 1 AND deleted_at IS NULL";
         $params = [$colonyId];
         if ($status !== '' && $status !== 'all') { $where .= " AND status = ?"; $params[] = $status; }
         [$tSql, $tParams] = $this->tenantFilter();
@@ -245,6 +257,9 @@ class BlockRateService
             $rule = $this->resolveForPlot($p);
             if (!$rule) { $noRule++; continue; }
             $newBase = (float) $rule['rate_per_sqft'];
+            if (!is_finite($newBase) || $newBase <= 0) { $noRule++; continue; }
+            // A zero-area plot would price to total 0 - never reprice it.
+            if ((float) ($p['area_sqft'] ?? 0) <= 0) { $noRule++; continue; }
             $oldBase = (float) ($p['base_price_per_sqft'] ?? 0) > 0 ? (float) $p['base_price_per_sqft'] : (float) ($p['price_per_sqft'] ?? 0);
             if (abs($newBase - $oldBase) < 0.005) { $unchanged++; continue; }
             $plc = PlcService::calculate(
@@ -283,25 +298,37 @@ class BlockRateService
             return ['applied' => 0, 'skipped_no_rule' => $preview['skipped_no_rule'], 'unchanged' => $preview['unchanged']];
         }
         $tid = $this->tenantId();
+        $applied = 0;
         $this->db->beginTransaction();
         try {
+            // CAS: only update when the base we previewed from is still the
+            // stored one - a concurrent price edit must never be overwritten,
+            // and no history row is written for a plot we did not update.
+            // change_type 'bulk_update' is the existing price_history ENUM
+            // member for bulk revisions (there is no 'block_rate_apply').
             $upd = $this->db->prepare(
                 "UPDATE plots SET base_price_per_sqft = ?, plc_amount = ?, final_price_per_sqft = ?, price_per_sqft = ?, total_price = ?
-                 WHERE id = ? AND tenant_id = ?"
+                 WHERE id = ? AND tenant_id = ?
+                   AND COALESCE(NULLIF(base_price_per_sqft, 0), price_per_sqft) = ?"
             );
             $hist = $this->db->prepare(
                 "INSERT INTO price_history (plot_id, old_price, new_price, old_price_per_sqft, new_price_per_sqft, change_type, reason, changed_by, created_at, tenant_id)
-                 VALUES (?, ?, ?, ?, ?, 'block_rate_apply', ?, ?, NOW(), ?)"
+                 VALUES (?, ?, ?, ?, ?, 'bulk_update', ?, ?, NOW(), ?)"
             );
+            $applied = 0;
             foreach ($rows as $r) {
-                $upd->execute([$r['new_base'], $r['new_plc'], $r['new_final_pps'], $r['new_final_pps'], $r['new_total'], $r['id'], $tid]);
+                $upd->execute([$r['new_base'], $r['new_plc'], $r['new_final_pps'], $r['new_final_pps'], $r['new_total'], $r['id'], $tid, $r['old_base']]);
+                if ($upd->rowCount() !== 1) {
+                    continue; // price changed under us - leave it alone, no history row
+                }
                 $hist->execute([$r['id'], $r['old_total'], $r['new_total'], $r['old_pps'], $r['new_final_pps'], 'Block rate apply (rule #' . $r['rule_id'] . ')', $userId, $tid]);
+                $applied++;
             }
             $this->db->commit();
         } catch (\Throwable $e) {
             try { $this->db->rollBack(); } catch (\Throwable $ignored) {}
             throw $e;
         }
-        return ['applied' => count($rows), 'skipped_no_rule' => $preview['skipped_no_rule'], 'unchanged' => $preview['unchanged']];
+        return ['applied' => $applied, 'skipped_no_rule' => $preview['skipped_no_rule'], 'unchanged' => $preview['unchanged']];
     }
 }

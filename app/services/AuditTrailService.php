@@ -31,6 +31,17 @@ class AuditTrailService
     private function ensureTablesExist(): void
     {
         try {
+            // Never run DDL when the table already exists: CREATE TABLE
+            // implicitly COMMITs an open transaction, which would silently
+            // end a caller's transaction (e.g. a money-path service that
+            // logs an audit row inside its own transaction).
+            $exists = (int) $this->database->getConnection()
+                ->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'audit_logs'")
+                ->fetchColumn();
+            if ($exists > 0) {
+                return;
+            }
+
             // Canonical rich audit log table
             $sql = "CREATE TABLE IF NOT EXISTS audit_logs (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
