@@ -1481,6 +1481,11 @@ $router->get('/api/v2/mobile/admin/support-tickets/{id}', 'Api\AdminMobileContro
 $router->post('/api/v2/mobile/admin/support-tickets/{id}/reply', 'Api\AdminMobileController@supportTicketReply')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/support-tickets/{id}/assign', 'Api\AdminMobileController@supportTicketAssign')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/support-tickets/{id}/status', 'Api\AdminMobileController@supportTicketStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/expense-claims', 'Api\AdminMobileController@expenseClaims')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/expense-claims/{id}', 'Api\AdminMobileController@expenseClaimDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/expense-claims/{id}/approve', 'Api\AdminMobileController@expenseClaimApprove')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/expense-claims/{id}/reject', 'Api\AdminMobileController@expenseClaimReject')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/expense-claims/{id}/pay', 'Api\AdminMobileController@expenseClaimPay')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

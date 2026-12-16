@@ -221,6 +221,7 @@ import '../../presentation/pages/admin/job_applications_admin_page.dart';
 import '../../presentation/pages/admin/disbursements_admin_page.dart';
 import '../../presentation/pages/admin/leave_requests_admin_page.dart';
 import '../../presentation/pages/admin/support_tickets_admin_page.dart';
+import '../../presentation/pages/admin/expense_claims_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
 import '../../presentation/pages/admin/reports_page.dart';
@@ -2178,6 +2179,11 @@ isDisclaimer ||
             path: '/admin/support-tickets',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: SupportTicketsAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/expense-claims',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: ExpenseClaimsAdminPage()),
           ),
           GoRoute(
             path: '/admin/customers',

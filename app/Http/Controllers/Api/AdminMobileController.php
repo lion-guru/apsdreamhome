@@ -2962,6 +2962,201 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Expense Reimbursement desk — mirrors web /admin/expense-reimbursement
+     * over ExpenseReimbursementService (multi-level approval workflow).
+     * GET /api/v2/mobile/admin/expense-claims?status=&search=
+     */
+    public function expenseClaims()
+    {
+        try {
+            $svc = new \App\Services\ExpenseReimbursementService();
+            $filters = [];
+            $status = trim((string)($_GET['status'] ?? ''));
+            $search = trim((string)($_GET['search'] ?? ''));
+            if ($status !== '') {
+                $filters['status'] = $status;
+            }
+            if ($search !== '') {
+                $filters['search'] = $search;
+            }
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $claims = $svc->getClaims($filters, 25, ($page - 1) * 25);
+            $claimsOut = [];
+            foreach ($claims as $c) {
+                $claimsOut[] = [
+                    'id' => (int)($c['id'] ?? 0),
+                    'claim_number' => (string)($c['claim_number'] ?? ''),
+                    'employee_id' => (int)($c['employee_id'] ?? 0),
+                    'employee_name' => (string)($c['employee_name'] ?? ''),
+                    'employee_email' => (string)($c['employee_email'] ?? ''),
+                    'category_name' => (string)($c['category_name'] ?? ''),
+                    'total_amount' => (float)($c['total_amount'] ?? 0),
+                    'gst_amount' => (float)($c['gst_amount'] ?? 0),
+                    'claim_date' => $c['claim_date'] ?? null,
+                    'description' => (string)($c['description'] ?? ''),
+                    'status' => (string)($c['status'] ?? ''),
+                    'payment_ref' => (string)($c['payment_ref'] ?? ''),
+                    'created_at' => $c['created_at'] ?? null,
+                ];
+            }
+            $stats = $svc->getStats();
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'claims' => $claimsOut,
+                'stats' => [
+                    'total' => (int)($stats['total'] ?? 0),
+                    'by_status' => is_array($stats['by_status'] ?? null) ? $stats['by_status'] : [],
+                    'total_approved_amount' => (float)($stats['total_approved_amount'] ?? 0),
+                ],
+                'page' => $page,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::expenseClaims error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/expense-claims/{id}
+     * Claim + line items + approval workflow levels.
+     */
+    public function expenseClaimDetail($id)
+    {
+        try {
+            $svc = new \App\Services\ExpenseReimbursementService();
+            $claim = $svc->getClaim((int)$id);
+            if ($claim === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Claim not found'], 404);
+            }
+            $itemsOut = [];
+            foreach (($claim['items'] ?? []) as $it) {
+                $itemsOut[] = [
+                    'id' => (int)($it['id'] ?? 0),
+                    'expense_date' => $it['expense_date'] ?? null,
+                    'description' => (string)($it['description'] ?? ''),
+                    'amount' => (float)($it['amount'] ?? 0),
+                    'gst_amount' => (float)($it['gst_amount'] ?? 0),
+                    'receipt_path' => (string)($it['receipt_path'] ?? ''),
+                ];
+            }
+            $workflowOut = [];
+            foreach (($claim['workflow'] ?? []) as $w) {
+                $workflowOut[] = [
+                    'id' => (int)($w['id'] ?? 0),
+                    'level' => (int)($w['level'] ?? 0),
+                    'approver_id' => (int)($w['approver_id'] ?? 0),
+                    'approver_name' => (string)($w['approver_name'] ?? ''),
+                    'approver_role' => (string)($w['approver_role'] ?? ''),
+                    'status' => (string)($w['status'] ?? ''),
+                    'comments' => (string)($w['comments'] ?? ''),
+                    'action_at' => $w['action_at'] ?? null,
+                ];
+            }
+            $claimOut = [
+                'id' => (int)$claim['id'],
+                'claim_number' => (string)($claim['claim_number'] ?? ''),
+                'employee_id' => (int)($claim['employee_id'] ?? 0),
+                'employee_name' => (string)($claim['employee_name'] ?? ''),
+                'employee_email' => (string)($claim['employee_email'] ?? ''),
+                'category_name' => (string)($claim['category_name'] ?? ''),
+                'total_amount' => (float)($claim['total_amount'] ?? 0),
+                'gst_amount' => (float)($claim['gst_amount'] ?? 0),
+                'claim_date' => $claim['claim_date'] ?? null,
+                'description' => (string)($claim['description'] ?? ''),
+                'status' => (string)($claim['status'] ?? ''),
+                'rejection_reason' => (string)($claim['rejection_reason'] ?? ''),
+                'payment_ref' => (string)($claim['payment_ref'] ?? ''),
+                'payment_mode' => (string)($claim['payment_mode'] ?? ''),
+                'approved_at' => $claim['approved_at'] ?? null,
+                'paid_at' => $claim['paid_at'] ?? null,
+                'created_at' => $claim['created_at'] ?? null,
+            ];
+            return $this->jsonResponse(['success' => true, 'data' => ['claim' => $claimOut, 'items' => $itemsOut, 'workflow' => $workflowOut]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::expenseClaimDetail error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/expense-claims/{id}/approve | /reject
+     * Body: {comments?} for approve, {comments} required for reject
+     * (web does not require it; stored as rejection_reason - KYC precedent).
+     * Runs the service's multi-level workflow as the token admin; the
+     * service refuses when no pending level belongs to this approver (409).
+     */
+    public function expenseClaimDecision($id, string $decision)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $svc = new \App\Services\ExpenseReimbursementService();
+            if ($svc->getClaim((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Claim not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $comments = trim((string)($input['comments'] ?? ''));
+            if ($decision === 'reject' && $comments === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Rejection reason zaroori hai'], 422);
+            }
+            $result = $svc->processApproval((int)$id, $adminId, $decision, $comments);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['message'] ?? 'Approval failed')], 409);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => (string)($result['message'] ?? ucfirst($decision) . 'd successfully'), 'data' => ['id' => (int)$id]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::expenseClaimDecision error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    public function expenseClaimApprove($id)
+    {
+        return $this->expenseClaimDecision($id, 'approve');
+    }
+
+    public function expenseClaimReject($id)
+    {
+        return $this->expenseClaimDecision($id, 'reject');
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/expense-claims/{id}/pay
+     * Body: {payment_ref, payment_mode?} — payment_ref required (web
+     * accepts blank on a money action). Status-guarded to 'approved'
+     * (web pays any claim); writes the same columns web writes.
+     */
+    public function expenseClaimPay($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $claim = $this->db->fetchOne("SELECT id, status FROM expense_claims WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$claim) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Claim not found'], 404);
+            }
+            if (($claim['status'] ?? '') !== 'approved') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Sirf approved claim pay hota hai (current: ' . (string)($claim['status'] ?? '?') . ')'], 409);
+            }
+            $input = $this->mobileInput();
+            $paymentRef = trim((string)($input['payment_ref'] ?? ''));
+            if ($paymentRef === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Payment reference zaroori hai'], 422);
+            }
+            $mode = (string)($input['payment_mode'] ?? 'bank_transfer');
+            if (!in_array($mode, ['bank_transfer', 'cash', 'upi', 'wallet', 'other'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid payment mode'], 422);
+            }
+            $this->db->execute(
+                "UPDATE expense_claims SET status = 'paid', paid_at = NOW(), paid_by = ?, payment_ref = ?, payment_mode = ? WHERE id = ? AND tenant_id = ?",
+                [$adminId, $paymentRef, $mode, (int)$id, $tid]
+            );
+            return $this->jsonResponse(['success' => true, 'message' => 'Claim marked as paid', 'data' => ['id' => (int)$id, 'status' => 'paid']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::expenseClaimPay error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

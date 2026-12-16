@@ -197,6 +197,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Disbursements', 'subtitle': 'Contractor payments', 'icon': Icons.payments_outlined, 'color': const Color(0xFF065F46), 'route': '/admin/disbursements'},
       {'title': 'Leave Management', 'subtitle': 'Approve leave requests', 'icon': Icons.event_available_outlined, 'color': const Color(0xFF7C3AED), 'route': '/admin/leave-requests'},
       {'title': 'Support Tickets', 'subtitle': 'Customer ticket desk', 'icon': Icons.support_agent_outlined, 'color': const Color(0xFFBE185D), 'route': '/admin/support-tickets'},
+      {'title': 'Expense Claims', 'subtitle': 'Reimbursement approvals', 'icon': Icons.receipt_long_outlined, 'color': const Color(0xFFB91C1C), 'route': '/admin/expense-claims'},
     ];
 
     return Padding(
@@ -405,6 +406,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'department_request': '/admin/department-requests',
           'leave_request': '/admin/leave-requests',
           'support_tickets': '/admin/support-tickets',
+          'expense_claim': '/admin/expense-claims',
           'job_application': '/admin/job-applications',
           'disbursement': '/admin/disbursements',
         };
