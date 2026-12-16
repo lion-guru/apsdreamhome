@@ -280,7 +280,7 @@ class PlotIndexController extends PlotBaseController
             JOIN colonies c ON p.colony_id = c.id
             LEFT JOIN districts d ON c.district_id = d.id
             LEFT JOIN states s ON d.state_id = s.id
-            WHERE p.id = ? AND p.is_active = 1" . $tidScope . "
+            WHERE p.id = ? AND p.is_active = 1 AND c.is_active = 1" . $tidScope . "
         ", $plotParams);
 
         if (!$plot) {
@@ -338,7 +338,7 @@ class PlotIndexController extends PlotBaseController
         }
         $block = trim(strip_tags((string)($_GET['block'] ?? '')));
 
-        $where = "colony_id = ? AND is_active = 1" . ($tid > 1 ? ' AND tenant_id = ?' : '');
+        $where = "colony_id = ? AND is_active = 1 AND EXISTS (SELECT 1 FROM colonies cx WHERE cx.id = plots.colony_id AND cx.is_active = 1)" . ($tid > 1 ? ' AND tenant_id = ?' : '');
         $params = [$colonyId];
         if ($tid > 1) {
             $params[] = $tid;
