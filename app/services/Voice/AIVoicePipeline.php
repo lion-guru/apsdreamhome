@@ -44,6 +44,7 @@ class AIVoicePipeline extends UnifiedAIService
         $intent = 'general';
         $engineName = 'fallback';
         $booked = false;
+        $cancelled = false;
 
         $userId = null;
         $role = 'guest';
@@ -63,6 +64,15 @@ class AIVoicePipeline extends UnifiedAIService
                 $reply = (string)($r['response'] ?? '');
                 $intent = (string)($r['action_data']['action'] ?? 'general');
                 $engineName = 'conversation';
+                // Cancel exit: engine cancelled the slot-flow (reply is the
+                // flow cancel_message or the no-active notice) - close the
+                // voice session instead of leaking it in_progress. The
+                // engine keeps the action name in action_data on cancel,
+                // so detect on the cancel-intent input + reply wording.
+                if (preg_match('/^(cancel|cancel\s*karo|ruk|stop|nahi\s*chahiye|bhool\s*jao|chhodo|exit)$/i', $message)
+                    && preg_match('/cancel/i', $reply)) {
+                    $cancelled = true;
+                }
             } else {
                 $active = null;
                 try {
@@ -110,9 +120,19 @@ class AIVoicePipeline extends UnifiedAIService
             $engineName = 'fallback';
         }
 
-        // Persist transcript; close the session on a successful booking.
+        // Persist transcript; close the session on booking or cancel.
         try {
-            if ($booked) {
+            if ($cancelled && !$booked) {
+                $db->execute(
+                    "UPDATE ai_call_sessions
+                        SET transcript = CONCAT(COALESCE(transcript, ''), '\n[User] ', ?, '\n[Assistant] ', ?),
+                            last_intent = 'cancelled', status = 'completed', ended_at = NOW(),
+                            outcome = 'cancelled', customer_response = 'no_answer',
+                            interest_level = 'none', updated_at = NOW()
+                      WHERE id = ?",
+                    [$message, $reply, $sessionId]
+                );
+            } elseif ($booked) {
                 $db->execute(
                     "UPDATE ai_call_sessions
                         SET transcript = CONCAT(COALESCE(transcript, ''), '\n[User] ', ?, '\n[Assistant] ', ?),
@@ -144,6 +164,7 @@ class AIVoicePipeline extends UnifiedAIService
             'sentiment' => 'neutral',
             'engine' => $engineName,
             'booked' => $booked,
+            'cancelled' => $cancelled,
         ];
     }
 }

@@ -943,6 +943,8 @@ class AutoDialerController extends BaseController
                 'intent' => $result['intent'] ?? 'general',
                 'sentiment' => $result['sentiment'] ?? 'neutral',
                 'engine' => $result['engine'] ?? 'fallback',
+                'booked' => !empty($result['booked']),
+                'cancelled' => !empty($result['cancelled']),
             ]);
         } catch (\Throwable $e) {
             return $this->jsonResponse([

@@ -99,3 +99,22 @@ layers, and two of them failed silently.
 - App-side: Flutter still sends no `device_info` (server seam + UA
   fallback landed 2026-12-15); voice-chat from the app uses the same
   endpoint and will benefit automatically.
+
+## Cancel-exit session close (2026-12-16, same day)
+
+- ConversationEngine cancel ("cancel" / "ruk jao" mid-flow) cancelled the
+  slot-flow conversation but the voice session row stayed `in_progress`
+  until the 7-day watchdog — the same leak class the watchdog exists for,
+  just slower.
+- `processTurn()` now detects the cancel exit (cancel-intent input +
+  cancel-worded reply) and closes the session: status `completed`,
+  outcome `cancelled`, ended_at set. `customer_response` must stay inside
+  its enum (`no_answer`), varchar `outcome` carries `cancelled`.
+  Controller response also exposes `booked`/`cancelled` booleans.
+- Live probe proof needs three attempts documented honestly: (1) cancel
+  detection on `action === null` never fired (engine keeps the action
+  name on cancel); (2) input+reply detection fired but the UPDATE died
+  on 1265 truncation (`customer_response='cancelled'` is not in the
+  enum) — caught+logged, session stayed open; (3) with `no_answer` the
+  session closed correctly (`completed`/`cancelled`/ended set).
+  Probe sessions 51-55 deleted after read-back.
