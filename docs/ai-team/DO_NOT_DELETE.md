@@ -2908,6 +2908,57 @@ rewires every includer named above, and no zero-includer claim is
 made for any of the three under this entry. Registration only — no
 conversation or document behaviour touched.
 
+## Registered LIVE remaining AI top-level seven — `AI\AIHealthMonitor` + `AI\AIGeminiChatbotService` + `AI\ActionHandlers` + `AI\WorkflowAutomationAgent` + `AI\DocumentGeneratorAgent` + `AI\CodeReviewAgent` + `AI\AIImageTagger`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: the seven remaining top-level AI services are LIVE in
+routed production paths and registered nowhere in this file today
+(grep for each name returns 0 own registrations here) —
+`AIHealthMonitor` (class at `AIHealthMonitor.php:12` in
+`app/Services/AI/AIHealthMonitor.php`), `AIGeminiChatbotService`
+(class at `AIGeminiChatbotService.php:13` extending UnifiedAIService),
+`ActionHandlers` (class at `ActionHandlers.php:13`),
+`WorkflowAutomationAgent` (class at `WorkflowAutomationAgent.php:19`),
+`DocumentGeneratorAgent` (class at `DocumentGeneratorAgent.php:13`
+extending UnifiedDocumentService), `CodeReviewAgent` (class at
+`CodeReviewAgent.php:20`) and `AIImageTagger` (class at
+`AIImageTagger.php:13`). Bounded sample: Services total 561 php
+files per the A124 count recorded 2026-12-16; `AI` holds 55 files
+with only these 7 remaining top-level files depth-checked here,
+completing the 39 top-level files accounted by A105 and A141-A156
+(A105 counted, specialized A141, modules A142, Agents branch LIVE
+A143, wrappers A144, RAGEmbedding/Ollama A145, ExecutiveAIService
+twins A146, predictive trio A147, VoiceProviderManager A148,
+structural parents A149, AiCoachPacks A150, IntentDetector trio
+A151, valuation trio A152, RAGKnowledgeManager/top
+RecommendationEngine A153, AIManager/AIGateway A154, LivePlotFacts
+trio A155 and ConversationEngine trio A156), the remaining
+depth-checked namespaces as recorded in A124-A156. Evidence of
+liveness per class: AIHealthMonitor is imported at
+`AIDashboardController.php:6` and instantiated at
+`AIDashboardController.php:25`; AIGeminiChatbotService is imported
+at `GeminiChatbotController.php:5` and instantiated at
+`GeminiChatbotController.php:18`, routed at `routes/api.php:1005`;
+ActionHandlers is instantiated at `ConversationEngine.php:460`;
+WorkflowAutomationAgent is instantiated (FQCN) at
+`SmartAIController.php:1483`; DocumentGeneratorAgent is
+instantiated (FQCN) at `SmartAIController.php:1448` and at
+`WorkflowAutomationAgent.php:244` (plus `:309`, `:361`);
+CodeReviewAgent is instantiated (FQCN) at
+`ExecutiveAIService.php:1256` (root twin, plus `:1276`);
+AIImageTagger is imported at `AIContentController.php:7` and
+instantiated at `AIContentController.php:135`, routed at
+`routes/ai.php:25`. Verdict per class: `AIHealthMonitor`,
+`AIGeminiChatbotService`, `ActionHandlers`,
+`WorkflowAutomationAgent`, `DocumentGeneratorAgent`,
+`CodeReviewAgent` and `AIImageTagger` are LIVE keep-in-place
+services on routed controller paths; never archive or delete any of
+them outside a steps 3–6 change that also rewires every includer
+named above, and no zero-includer claim is made for any of the
+seven under this entry. Registration only — no chat, document,
+health or workflow behaviour touched.
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
