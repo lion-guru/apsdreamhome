@@ -2747,6 +2747,221 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Support Tickets admin desk — mirrors web /admin/support-tickets over
+     * SupportTicketService (list with search/status/priority filters +
+     * detail with reply thread). Web desk's broken pieces are deliberately
+     * NOT mirrored (create overflows ticket_number, update writes missing
+     * columns, unassign TypeErrors) — see devlog #86.
+     * GET /api/v2/mobile/admin/support-tickets?search=&status=&priority=&page=
+     */
+    public function supportTickets()
+    {
+        try {
+            $svc = new \App\Services\SupportTicketService();
+            $status = trim((string)($_GET['status'] ?? ''));
+            $priority = trim((string)($_GET['priority'] ?? ''));
+            $search = trim((string)($_GET['search'] ?? ''));
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $result = $svc->getTickets(
+                null,
+                $status !== '' ? $status : null,
+                null,
+                $priority !== '' ? $priority : null,
+                $search !== '' ? $search : null,
+                $page,
+                20
+            );
+            $ticketsOut = [];
+            foreach (($result['tickets'] ?? []) as $t) {
+                $ticketsOut[] = [
+                    'id' => (int)($t['id'] ?? 0),
+                    'ticket_number' => (string)($t['ticket_number'] ?? ''),
+                    'subject' => (string)($t['subject'] ?? ''),
+                    'status' => (string)($t['status'] ?? ''),
+                    'priority' => (string)($t['priority'] ?? ''),
+                    'category' => (string)($t['category'] ?? ''),
+                    'customer_name' => (string)($t['customer_name'] ?? ''),
+                    'customer_email' => (string)($t['customer_email'] ?? ''),
+                    'assigned_name' => (string)($t['assigned_name'] ?? ''),
+                    'reply_count' => (int)($t['reply_count'] ?? 0),
+                    'sla_deadline' => $t['sla_deadline'] ?? null,
+                    'created_at' => $t['created_at'] ?? null,
+                    'last_reply_at' => $t['last_reply_at'] ?? null,
+                ];
+            }
+            $statsOut = ['total' => 0, 'open' => 0, 'in_progress' => 0, 'waiting_customer' => 0, 'resolved' => 0, 'closed' => 0];
+            foreach (($svc->getStats() ?: []) as $k => $v) {
+                $statsOut[(string)$k] = is_array($v) ? $v : (int)$v;
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'tickets' => $ticketsOut,
+                'stats' => $statsOut,
+                'total' => (int)($result['total'] ?? 0),
+                'page' => (int)($result['page'] ?? $page),
+                'total_pages' => (int)($result['total_pages'] ?? 1),
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::supportTickets error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/support-tickets/{id}
+     * Ticket + customer + assignee + reply thread + assignable staff.
+     */
+    public function supportTicketDetail($id)
+    {
+        try {
+            $svc = new \App\Services\SupportTicketService();
+            $ticket = $svc->getTicket((int)$id);
+            if ($ticket === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Ticket not found'], 404);
+            }
+            $repliesOut = [];
+            foreach (($ticket['replies'] ?? []) as $r) {
+                $repliesOut[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'user_id' => isset($r['user_id']) ? (int)$r['user_id'] : null,
+                    'user_name' => (string)($r['user_name'] ?? ''),
+                    'user_role' => (string)($r['user_role'] ?? ''),
+                    'message' => (string)($r['message'] ?? ''),
+                    'is_admin' => (bool)($r['is_admin'] ?? false),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            $tid = (int)$this->tenantId();
+            $staff = $this->db->fetchAll(
+                "SELECT id, name, role FROM users WHERE tenant_id = ? AND status = 'active' AND role IN ('super_admin','admin','employee','associate','agent') ORDER BY name",
+                [$tid]
+            ) ?: [];
+            $staffOut = [];
+            foreach ($staff as $s) {
+                $staffOut[] = ['id' => (int)$s['id'], 'name' => (string)($s['name'] ?? ''), 'role' => (string)($s['role'] ?? '')];
+            }
+            $ticketOut = [
+                'id' => (int)($ticket['id'] ?? 0),
+                'ticket_number' => (string)($ticket['ticket_number'] ?? ''),
+                'subject' => (string)($ticket['subject'] ?? ''),
+                'message' => (string)($ticket['message'] ?? ''),
+                'category' => (string)($ticket['category'] ?? ''),
+                'status' => (string)($ticket['status'] ?? ''),
+                'priority' => (string)($ticket['priority'] ?? ''),
+                'customer_name' => (string)($ticket['customer_name'] ?? ''),
+                'customer_email' => (string)($ticket['customer_email'] ?? ''),
+                'customer_phone' => (string)($ticket['customer_phone'] ?? ''),
+                'assigned_to' => isset($ticket['assigned_to']) ? (int)$ticket['assigned_to'] : null,
+                'assigned_name' => (string)($ticket['assigned_name'] ?? ''),
+                'reply_count' => (int)($ticket['reply_count'] ?? 0),
+                'sla_deadline' => $ticket['sla_deadline'] ?? null,
+                'satisfaction_rating' => isset($ticket['satisfaction_rating']) ? (int)$ticket['satisfaction_rating'] : null,
+                'created_at' => $ticket['created_at'] ?? null,
+                'resolved_at' => $ticket['resolved_at'] ?? null,
+                'last_reply_at' => $ticket['last_reply_at'] ?? null,
+            ];
+            return $this->jsonResponse(['success' => true, 'data' => ['ticket' => $ticketOut, 'replies' => $repliesOut, 'staff' => $staffOut]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::supportTicketDetail error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/support-tickets/{id}/reply
+     * Body: {message} — staff reply (is_admin=1); the service flips the
+     * ticket to waiting_customer unless resolved/closed.
+     */
+    public function supportTicketReply($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $message = trim((string)($input['message'] ?? ''));
+            if ($message === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Message zaroori hai'], 422);
+            }
+            $svc = new \App\Services\SupportTicketService();
+            if ($svc->getTicket((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Ticket not found'], 404);
+            }
+            $reply = $svc->addReply((int)$id, $adminId, $message, true);
+            if (empty($reply)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Reply save nahi hui'], 500);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Reply sent', 'data' => ['id' => (int)($reply['id'] ?? 0), 'ticket_id' => (int)$id]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::supportTicketReply error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/support-tickets/{id}/assign
+     * Body: {assigned_to} (null/empty = unassign). Web's unassign path
+     * TypeErrors into a generic failure; mobile unassigns with a direct
+     * tenant-scoped UPDATE (documented fix, devlog #86).
+     */
+    public function supportTicketAssign($id)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $ticket = $this->db->fetchOne("SELECT id FROM support_tickets WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$ticket) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Ticket not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $assignedTo = $input['assigned_to'] ?? null;
+            $assignedId = ($assignedTo === null || $assignedTo === '' || (int)$assignedTo === 0) ? null : (int)$assignedTo;
+            $svc = new \App\Services\SupportTicketService();
+            if ($assignedId === null) {
+                $this->db->execute("UPDATE support_tickets SET assigned_to = NULL WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+                return $this->jsonResponse(['success' => true, 'message' => 'Ticket unassigned', 'data' => ['id' => (int)$id, 'assigned_to' => null]]);
+            }
+            $staff = $this->db->fetchOne(
+                "SELECT id FROM users WHERE id = ? AND tenant_id = ? AND status = 'active' AND role IN ('super_admin','admin','employee','associate','agent')",
+                [$assignedId, $tid]
+            );
+            if (!$staff) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Assignee valid staff nahi hai'], 422);
+            }
+            if (!$svc->assignTicket((int)$id, $assignedId)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Assign nahi hua'], 500);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Ticket assigned', 'data' => ['id' => (int)$id, 'assigned_to' => $assignedId]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::supportTicketAssign error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/support-tickets/{id}/status
+     * Body: {status} ∈ open,in_progress,waiting_customer,resolved,closed
+     * (table enum; resolved stamps resolved_at via the service).
+     */
+    public function supportTicketStatus($id)
+    {
+        try {
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            if (!in_array($status, ['open', 'in_progress', 'waiting_customer', 'resolved', 'closed'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $svc = new \App\Services\SupportTicketService();
+            if ($svc->getTicket((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Ticket not found'], 404);
+            }
+            if (!$svc->updateStatus((int)$id, $status)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Status update nahi hua'], 500);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Status updated', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::supportTicketStatus error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

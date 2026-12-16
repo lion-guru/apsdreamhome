@@ -1476,6 +1476,11 @@ $router->post('/api/v2/mobile/admin/disbursements/{id}/release', 'Api\AdminMobil
 $router->get('/api/v2/mobile/admin/leave-requests', 'Api\AdminMobileController@leaveRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/leave-requests/{id}/approve', 'Api\AdminMobileController@leaveApprove')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/leave-requests/{id}/reject', 'Api\AdminMobileController@leaveReject')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/support-tickets', 'Api\AdminMobileController@supportTickets')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/support-tickets/{id}', 'Api\AdminMobileController@supportTicketDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/support-tickets/{id}/reply', 'Api\AdminMobileController@supportTicketReply')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/support-tickets/{id}/assign', 'Api\AdminMobileController@supportTicketAssign')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/support-tickets/{id}/status', 'Api\AdminMobileController@supportTicketStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');
