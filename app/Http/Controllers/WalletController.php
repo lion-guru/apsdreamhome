@@ -269,6 +269,27 @@ class WalletController extends BaseController
     }
 
     /**
+     * Associate-route role gate for methods shared with bare /wallet/*
+     * (customer) routes: when the request URI is under /associate/, only
+     * associate-family roles (or admin-panel roles) may proceed; bare
+     * /wallet/* keeps the plain logged-in check. Data stays scoped by
+     * session user_id either way — this closes portal-boundary drift
+     * (e.g. a customer session rendering associate wallet pages).
+     */
+    private function guardAssociateRoute(): void
+    {
+        if (strpos($_SERVER['REQUEST_URI'] ?? '', '/associate/') === false) {
+            return;
+        }
+        $role = (string)($_SESSION['role'] ?? '');
+        if (!in_array($role, BaseController::ADMIN_ROLES, true)
+            && !in_array($role, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true)) {
+            header('Location: ' . BASE_URL . '/associate/login');
+            exit;
+        }
+    }
+
+    /**
      * Transfer to EMI Page
      */
     public function transferToEmi()
@@ -281,6 +302,7 @@ class WalletController extends BaseController
             header('Location: ' . BASE_URL . '/login');
             exit;
         }
+        $this->guardAssociateRoute();
 
         $userId = (int)$_SESSION['user_id'];
 
@@ -510,6 +532,7 @@ class WalletController extends BaseController
             header('Location: ' . BASE_URL . '/login');
             exit;
         }
+        $this->guardAssociateRoute();
 
         $userId = $_SESSION['user_id'];
 
@@ -672,6 +695,7 @@ class WalletController extends BaseController
             header('Location: ' . BASE_URL . ($isAssociateRoute ? '/associate/login' : '/login'));
             exit;
         }
+        $this->guardAssociateRoute();
 
         $userId = $_SESSION['user_id'];
 
@@ -1122,6 +1146,7 @@ class WalletController extends BaseController
             header('Location: ' . BASE_URL . '/associate/login');
             exit;
         }
+        $this->guardAssociateRoute();
 
         // Get wallet information (using associate_id as user_id)
         $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1", [$associateId]);
