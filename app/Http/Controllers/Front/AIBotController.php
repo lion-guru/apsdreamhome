@@ -205,6 +205,13 @@ class AIBotController extends BaseController
     public function scoreLead()
     {
         header('Content-Type: application/json');
+        @session_start();
+        if (!in_array($_SESSION['role'] ?? '', BaseController::ADMIN_ROLES, true)) {
+            http_response_code(403);
+            echo json_encode(['error' => 'Admin access required']);
+            exit;
+        }
+        $this->validateCsrfOrFail();
         $leadId = (int)($_POST['lead_id'] ?? $_GET['lead_id'] ?? 0);
         if (!$leadId) { echo json_encode(['error' => 'lead_id required']); exit; }
 
@@ -258,6 +265,13 @@ class AIBotController extends BaseController
     public function retrain()
     {
         header('Content-Type: application/json');
+        @session_start();
+        if (!in_array($_SESSION['role'] ?? '', BaseController::ADMIN_ROLES, true)) {
+            http_response_code(403);
+            echo json_encode(['error' => 'Admin access required']);
+            exit;
+        }
+        $this->validateCsrfOrFail();
         $results = $this->ai()->retrain();
         echo json_encode(['success' => true, 'results' => $results]);
         exit;

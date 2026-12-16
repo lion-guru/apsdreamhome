@@ -92,6 +92,7 @@ class PropertyValuationController extends BaseController
     public function generateAndStore()
     {
         $this->requireLogin();
+        $this->validateCsrfOrFail();
 
         $propertyId = $_POST['property_id'] ?? $_GET['property_id'] ?? null;
         $propertyId = $this->security->sanitize($propertyId, 'int');

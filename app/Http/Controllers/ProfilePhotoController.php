@@ -49,6 +49,7 @@ class ProfilePhotoController extends BaseController
             parent::jsonResponse(['success' => false, 'message' => 'Not authenticated'], 401);
             exit;
         }
+        $this->validateCsrfOrFail();
 
         $userId = (int)$_SESSION['user_id'];
 
@@ -166,6 +167,7 @@ class ProfilePhotoController extends BaseController
             parent::jsonResponse(['success' => false, 'message' => 'Not authenticated'], 401);
             exit;
         }
+        $this->validateCsrfOrFail();
 
         $userId = (int)$_SESSION['user_id'];
 

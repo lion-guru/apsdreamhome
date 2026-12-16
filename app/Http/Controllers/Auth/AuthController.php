@@ -420,6 +420,9 @@ class AuthController extends BaseController
             header('Location: ' . BASE_URL . '/login');
             exit;
         }
+        // Password change is a prime CSRF target (account takeover via
+        // forced password reset of the victim's session); form sends token.
+        $this->validateCsrfOrFail();
 
         $user = $this->authService->getCurrentUser();
         $currentPassword = $_POST['current_password'] ?? '';

@@ -113,6 +113,9 @@ class PushNotificationController extends BaseController
         if (!$this->isLoggedIn()) {
             return $this->json(['success' => false, 'error' => 'login_required'], 401);
         }
+        // CSRF: caller-supplied title/body/url push must not be triggerable
+        // cross-site with the victim's cookie alone (view sends header).
+        $this->validateCsrfOrFail();
         if (!$this->sender->isConfigured()) {
             return $this->json(['success' => false, 'error' => 'VAPID not configured on server'], 503);
         }

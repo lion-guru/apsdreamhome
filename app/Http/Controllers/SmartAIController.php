@@ -1439,6 +1439,7 @@ EOT;
     {
         header('Content-Type: application/json');
         $this->requireAdminJson();
+        $this->validateCsrfOrFail();
         try {
             $input = json_decode(file_get_contents('php://input'), true) ?: [];
             $type = $_POST['type'] ?? $input['type'] ?? '';
@@ -1470,6 +1471,7 @@ EOT;
     {
         header('Content-Type: application/json');
         $this->requireAdminJson();
+        $this->validateCsrfOrFail();
         try {
             $input = json_decode(file_get_contents('php://input'), true) ?: [];
             $event = $_POST['event'] ?? $input['event'] ?? '';

@@ -30,7 +30,14 @@ class NewFeaturesApiController extends BaseController
     {
         if (!empty($_SESSION['admin_id'])) {
             $role = \App\Http\Middleware\RBACManager::getUserRole() ?? '';
-            if (in_array($role, ['admin', 'super_admin', 'manager', 'employee', 'telecaller'], true)) return;
+            if (in_array($role, ['admin', 'super_admin', 'manager', 'employee', 'telecaller'], true)) {
+                // Session branch on mutating methods requires a CSRF
+                // token; Bearer branch (requireAdmin below) is exempt.
+                $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+                if (in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) return;
+                $tok = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+                if (isset($_SESSION['csrf_token']) && is_string($tok) && hash_equals($_SESSION['csrf_token'], $tok)) return;
+            }
         }
         $this->requireAdmin();
     }

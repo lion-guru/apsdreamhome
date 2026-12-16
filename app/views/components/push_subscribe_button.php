@@ -119,7 +119,7 @@ define('PUSH_SUBSCRIBE_BTN_LOADED', true);
         return fetch(baseUrl + path, {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': ((document.querySelector('meta[name="csrf-token"]') || {}).content || '') },
             body: JSON.stringify(body || {})
         }).then(function (r) {
             var ct = r.headers.get('content-type') || '';

@@ -21,6 +21,10 @@ $photoUrl = $photoUrl ?? null;
 $userName = $userName ?? ($_SESSION['user_name'] ?? 'U');
 $initials = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $userName), 0, 2)) ?: 'U';
 $base = BASE_URL;
+// CSRF: upload/delete endpoints validate the token (controller-side);
+// initialize here for cold sessions (mirrors HasCsrfProtection::getCsrfToken).
+if (empty($_SESSION['csrf_token'])) { $_SESSION['csrf_token'] = bin2hex(random_bytes(32)); $_SESSION['csrf_token_expires'] = time() + 3600; }
+$photoCsrf = htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES);
 ?>
 <div class="profile-photo-upload" data-user-id="<?= (int)$userId ?>">
     <div class="photo-preview" id="profilePhotoPreview" >
@@ -117,6 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const xhr = new XMLHttpRequest();
         xhr.open('POST', '<?= $base ?>/profile/photo/upload', true);
         xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.setRequestHeader('X-CSRF-Token', '<?= $photoCsrf ?>');
 
         xhr.upload.onprogress = function(pe) {
             if (pe.lengthComputable) {
@@ -154,6 +159,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const xhr = new XMLHttpRequest();
             xhr.open('POST', '<?= $base ?>/profile/photo/delete', true);
             xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.setRequestHeader('X-CSRF-Token', '<?= $photoCsrf ?>');
             xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
 
             xhr.onload = function() {

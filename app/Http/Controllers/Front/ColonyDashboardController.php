@@ -96,12 +96,30 @@ class ColonyDashboardController extends BaseController
     /**
      * API write endpoints must be authenticated. The /api/colony/ prefix is
      * CSRF-exempt (skipCsrfProtection above), and Firebase is not configured
-     * in this install — so enforce an explicit session/Bearer identity here or
-     * any anonymous caller can create a user + booking and mark a plot booked.
+     * in this install — so enforce an explicit Bearer identity here or any
+     * anonymous caller can create a user + booking and mark a plot booked.
+     * Session login is deliberately NOT accepted: a cookie-only POST from a
+     * logged-in victim browser would otherwise pass (CSRF money-write).
+     * Bearer resolves via api_tokens (same check as Api\CRMController).
      */
     private function requireApiAuth(): void
     {
-        if (!$this->isLoggedIn() && empty($GLOBALS['api_user_id'])) {
+        if (empty($GLOBALS['api_user_id'])) {
+            $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+            if (preg_match('/^Bearer\s+(.+)$/i', $authHeader, $m)) {
+                try {
+                    $stmt = $this->db->prepare("SELECT user_id FROM api_tokens WHERE token = ? AND expires_at > NOW() LIMIT 1");
+                    $stmt->execute([hash('sha256', trim($m[1]))]);
+                    $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+                    if ($row) {
+                        $GLOBALS['api_user_id'] = (int)$row['user_id'];
+                    }
+                } catch (\Throwable $e) {
+                    error_log('ColonyDashboardController::requireApiAuth bearer lookup: ' . $e->getMessage());
+                }
+            }
+        }
+        if (empty($GLOBALS['api_user_id'])) {
             $this->jsonError('Authentication required', 401);
         }
     }

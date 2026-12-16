@@ -39,6 +39,19 @@ class CRMController extends BaseController
         $userId = $_SESSION['user_id'] ?? null;
         $role = $_SESSION['role'] ?? null;
 
+        // Session-authenticated MUTATING calls require a CSRF token —
+        // cookie alone must not authorize lead writes cross-site. Bearer
+        // (mobile) branch below is token-authenticated and exempt.
+        if ($userId) {
+            $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+            if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+                $tok = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+                if (!isset($_SESSION['csrf_token']) || !is_string($tok) || !hash_equals($_SESSION['csrf_token'], $tok)) {
+                    return ['id' => null, 'role' => null];
+                }
+            }
+        }
+
         // Fallback: check Bearer token (Flutter mobile app)
         if (!$userId) {
             $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
