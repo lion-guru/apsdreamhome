@@ -24,6 +24,24 @@ class ResaleController extends BaseController
         parent::__construct();
     }
 
+    private function isEmployeeLoggedIn(): bool
+    {
+        return isset($_SESSION['employee_id']) && !empty($_SESSION['employee_id']);
+    }
+
+    /**
+     * BaseController::middleware() only queues; EmployeeController overrides
+     * it to enforce employee.auth immediately. Mirror that here so guests
+     * and wrong-role sessions never reach the form or the insert.
+     */
+    protected function middleware(string $name, array $options = []): void
+    {
+        if ($name === 'employee.auth' && !$this->isEmployeeLoggedIn()) {
+            $this->redirect('/employee/login');
+        }
+        parent::middleware($name, $options);
+    }
+
     private function requireEmployee(): void
     {
         $this->middleware('employee.auth');
