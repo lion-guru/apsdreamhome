@@ -2382,6 +2382,13 @@ $router->post('/admin/plots/pricing-rules/{id}/update', 'App\\Http\\Controllers\
 $router->post('/admin/plots/pricing-rules/{id}/delete', 'App\\Http\\Controllers\\Admin\\PlotPricingController@deletePlcRule');
 $router->get('/admin/plots/pricing/preview', 'App\\Http\\Controllers\\Admin\\PlotPricingController@previewPlc');
 
+// Block Rate Card (level-2 rates: block/sector/phase/plot type) - CRUD + audited apply
+$router->get('/admin/plots/block-rates', 'App\\Http\\Controllers\\Admin\\BlockRateController@index');
+$router->post('/admin/plots/block-rates/store', 'App\\Http\\Controllers\\Admin\\BlockRateController@store');
+$router->post('/admin/plots/block-rates/apply', 'App\\Http\\Controllers\\Admin\\BlockRateController@apply');
+$router->post('/admin/plots/block-rates/{id}/update', 'App\\Http\\Controllers\\Admin\\BlockRateController@update');
+$router->post('/admin/plots/block-rates/{id}/delete', 'App\\Http\\Controllers\\Admin\\BlockRateController@delete');
+
 // AI Dynamic Pricing & Yield Optimizer
 $router->get('/admin/dynamic-pricing', 'App\\Http\\Controllers\\Admin\\DynamicPricingController@index');
 $router->post('/admin/dynamic-pricing/generate', 'App\\Http\\Controllers\\Admin\\DynamicPricingController@generate');

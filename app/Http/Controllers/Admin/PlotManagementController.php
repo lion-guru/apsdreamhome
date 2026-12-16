@@ -1746,9 +1746,13 @@ class PlotManagementController extends AdminController
             'status' => (string)($_GET['status'] ?? 'available'),
             'mode' => (string)($_GET['mode'] ?? 'flat'),
             'value' => (float)($_GET['value'] ?? 0),
+            'block' => (string)($_GET['block'] ?? ''),
+            'sector' => (string)($_GET['sector'] ?? ''),
+            'phase' => (string)($_GET['phase'] ?? ''),
+            'plot_type' => (string)($_GET['plot_type'] ?? ''),
         ];
         if ($params['colony_id'] > 0 && $params['value'] != 0) {
-            $preview = $this->computeBatchPreview($params['colony_id'], $params['status'], $params['mode'], $params['value']);
+            $preview = $this->computeBatchPreview($params['colony_id'], $params['status'], $params['mode'], $params['value'], $params);
         }
         $this->render('admin/plots/batch-pricing', [
             'page_title' => 'Batch Price Revision',
@@ -1774,12 +1778,18 @@ class PlotManagementController extends AdminController
         $status = (string)($_POST['status'] ?? 'available');
         $mode = (string)($_POST['mode'] ?? 'flat');
         $value = (float)($_POST['value'] ?? 0);
+        $extra = [
+            'block' => (string)($_POST['block'] ?? ''),
+            'sector' => (string)($_POST['sector'] ?? ''),
+            'phase' => (string)($_POST['phase'] ?? ''),
+            'plot_type' => (string)($_POST['plot_type'] ?? ''),
+        ];
         if ($colonyId <= 0 || $value == 0) {
             $this->setFlash('error', 'Colony and a non-zero adjustment are required.');
             return $this->redirect('/admin/plots/batch-pricing');
         }
         \App\Services\Pricing\PlcService::ensureColumns($this->db);
-        $rows = $this->computeBatchPreview($colonyId, $status, $mode, $value);
+        $rows = $this->computeBatchPreview($colonyId, $status, $mode, $value, $extra);
         if (empty($rows)) {
             $this->setFlash('error', 'No plots match the selected colony/status.');
             return $this->redirect('/admin/plots/batch-pricing');
@@ -1823,11 +1833,16 @@ class PlotManagementController extends AdminController
     /**
      * Shared preview math (used by both preview + apply so they always agree).
      */
-    private function computeBatchPreview(int $colonyId, string $status, string $mode, float $value): array
+    private function computeBatchPreview(int $colonyId, string $status, string $mode, float $value, array $extra = []): array
     {
         $where = "colony_id = ? AND is_active = 1";
         $params = [$colonyId];
         if ($status !== '' && $status !== 'all') { $where .= " AND status = ?"; $params[] = $status; }
+        // Targeted revision filters (block/sector/phase/plot type) - values bound, never interpolated.
+        if (trim((string)($extra['block'] ?? '')) !== '') { $where .= " AND block = ?"; $params[] = trim((string)$extra['block']); }
+        if (trim((string)($extra['sector'] ?? '')) !== '') { $where .= " AND sector = ?"; $params[] = trim((string)$extra['sector']); }
+        if (trim((string)($extra['phase'] ?? '')) !== '') { $where .= " AND phase = ?"; $params[] = trim((string)$extra['phase']); }
+        if (in_array((string)($extra['plot_type'] ?? ''), ['residential', 'commercial', 'industrial', 'mixed'], true)) { $where .= " AND plot_type = ?"; $params[] = (string)$extra['plot_type']; }
         list($tSql, $tParams) = $this->tenantWhere();
         $plots = $this->db->fetchAll(
             "SELECT id, plot_number, base_price_per_sqft, price_per_sqft, total_price, area_sqft, corner_plot, park_facing, road_width_ft, facing FROM plots WHERE $where" . $tSql . " ORDER BY plot_number",

@@ -46,11 +46,32 @@ $statuses = ['available' => 'Available', 'hold' => 'Hold', 'reserved' => 'Reserv
                     <label class="form-label">Value</label>
                     <input aria-label="Value" type="number" step="0.01" name="value" class="form-control" value="<?= htmlspecialchars((string)$params['value']) ?>" required>
                 </div>
+                <div class="col-md-2">
+                    <label class="form-label">Block</label>
+                    <input aria-label="Block" name="block" class="form-control" value="<?= htmlspecialchars((string)($params['block'] ?? '')) ?>" placeholder="A (blank = all)">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Sector</label>
+                    <input aria-label="Sector" name="sector" class="form-control" value="<?= htmlspecialchars((string)($params['sector'] ?? '')) ?>" placeholder="(blank = all)">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Phase</label>
+                    <input aria-label="Phase" name="phase" class="form-control" value="<?= htmlspecialchars((string)($params['phase'] ?? '')) ?>" placeholder="(blank = all)">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Plot type</label>
+                    <select aria-label="Plot type" name="plot_type" class="form-select">
+                        <option value="">All types</option>
+                        <?php foreach (['residential', 'commercial', 'industrial', 'mixed'] as $pt): ?>
+                            <option value="<?= $pt ?>" <?= (string)($params['plot_type'] ?? '') === $pt ? 'selected' : '' ?>><?= ucfirst($pt) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
                 <div class="col-md-3">
                     <button type="submit" class="btn btn-primary"><i class="fas fa-eye me-1"></i>Preview Changes</button>
                 </div>
             </form>
-            <small class="text-muted">Hike applies to the BASE rate; PLC (corner/park/road) is recomputed per plot so the breakdown stays consistent.</small>
+            <small class="text-muted">Hike applies to the BASE rate; PLC (corner/park/road) is recomputed per plot so the breakdown stays consistent. Block/Sector/Phase/Type narrow the target set (e.g. only Block A residential plots).</small>
         </div>
     </div>
 
@@ -65,6 +86,10 @@ $statuses = ['available' => 'Available', 'hold' => 'Hold', 'reserved' => 'Reserv
                 <input type="hidden" name="status" value="<?= htmlspecialchars((string)$params['status']) ?>">
                 <input type="hidden" name="mode" value="<?= htmlspecialchars((string)$params['mode']) ?>">
                 <input type="hidden" name="value" value="<?= htmlspecialchars((string)$params['value']) ?>">
+                <input type="hidden" name="block" value="<?= htmlspecialchars((string)($params['block'] ?? '')) ?>">
+                <input type="hidden" name="sector" value="<?= htmlspecialchars((string)($params['sector'] ?? '')) ?>">
+                <input type="hidden" name="phase" value="<?= htmlspecialchars((string)($params['phase'] ?? '')) ?>">
+                <input type="hidden" name="plot_type" value="<?= htmlspecialchars((string)($params['plot_type'] ?? '')) ?>">
                 <button type="submit" class="btn btn-success" data-aps-confirm="Apply price revision to <?= count($preview) ?> plots? This runs in one atomic transaction.">
                     <i class="fas fa-check me-1"></i>Apply to <?= count($preview) ?> Plots
                 </button>
