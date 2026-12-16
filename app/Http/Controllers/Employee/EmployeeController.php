@@ -216,7 +216,9 @@ class EmployeeController extends BaseController
 
         // Fallback to generic employee dashboard
         $dashboardData = $this->getEmployeeDashboardData($employeeId);
-        $gamify = $this->safeGamify('forEmployee', (int)$employeeId);
+        // GamificationService::forEmployee is keyed by users.id (same fix
+        // as badges/rank below) — never the door-dependent employee_id.
+        $gamify = $this->safeGamify('forEmployee', (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0));
 
         // Load gamification badges and level metrics
         $userBadges = [];
@@ -362,7 +364,11 @@ class EmployeeController extends BaseController
                 $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessionUserId, $this->tenantId()]);
                 $legacyId = !empty($prof['legacy_id']) ? (int)$prof['legacy_id'] : 0;
                 if ($legacyId > 0) {
-                    $verified = $this->db->fetchOne("SELECT id FROM employees WHERE id = ? AND user_id = ? AND tenant_id = ? LIMIT 1", [$legacyId, $sessionUserId, $this->tenantId()]);
+                    // Verify by id+tenant only: profile-only-linked employees
+                    // have employees.user_id NULL (a real creation path), so
+                    // requiring user_id here made this branch unreachable.
+                    // The profile row (user_id+tenant scoped) is the link.
+                    $verified = $this->db->fetchOne("SELECT id FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1", [$legacyId, $this->tenantId()]);
                     $employeesId = $verified ? $legacyId : 0;
                 } else {
                     $employeesId = 0;
@@ -660,6 +666,16 @@ class EmployeeController extends BaseController
 
         try {
             $employeeId = $_SESSION['employee_id'];
+            // Canonical employees.id resolution (mirrors checkIn): raw
+            // session employee_id is door-dependent and could check out
+            // another employee's attendance row on id collision.
+            $sessUid = (int)($_SESSION['user_id'] ?? $_SESSION['employee_user_id'] ?? 0);
+            if ($sessUid > 0) {
+                $canon = $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessUid, $this->tenantId()]);
+                if ($canon) {
+                    $employeeId = (int)$canon['id'];
+                }
+            }
             $checkOutTime = date('Y-m-d H:i:s');
 
             // Update today's attendance record
@@ -2049,6 +2065,14 @@ class EmployeeController extends BaseController
                 "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1",
                 [$uid, $this->tenantId()]
             );
+            if (!$emp) {
+                // Profile-only-linked fallback (employees.user_id NULL
+                // rows): bind via own profile legacy_id, tenant-scoped.
+                $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$uid, $this->tenantId()]);
+                if (!empty($prof['legacy_id'])) {
+                    $emp = $this->db->fetchOne("SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1", [(int)$prof['legacy_id'], $this->tenantId()]);
+                }
+            }
         } else {
             $emp = $this->db->fetchOne(
                 "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",

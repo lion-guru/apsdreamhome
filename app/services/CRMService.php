@@ -662,11 +662,11 @@ try {
             // and lost the task. Invalid times are nullified; an invalid
             // due_date (a required column) fails fast with a field error.
             $dueTime = null;
-            if (isset($data['due_time']) && is_string($data['due_time']) && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', trim($data['due_time']))) {
+            if (isset($data['due_time']) && is_string($data['due_time']) && preg_match('/^([01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', trim($data['due_time']))) {
                 $dueTime = trim($data['due_time']);
             }
             $reminderAt = null;
-            if (isset($data['reminder_at']) && is_string($data['reminder_at']) && preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[ T](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?)?$/', trim($data['reminder_at']), $rm) && checkdate((int)$rm[2], (int)$rm[3], (int)$rm[1])) {
+            if (isset($data['reminder_at']) && is_string($data['reminder_at']) && preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[ T](?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?)?$/', trim($data['reminder_at']), $rm) && checkdate((int)$rm[2], (int)$rm[3], (int)$rm[1])) {
                 $reminderAt = trim($data['reminder_at']);
             }
             $dueDateRaw = is_string($data['due_date'] ?? null) ? trim($data['due_date']) : '';

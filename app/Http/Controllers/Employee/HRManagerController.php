@@ -67,6 +67,15 @@ class HRManagerController extends BaseController
                     "SELECT designation, department FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1",
                     [$uid, $tid]
                 );
+                if (!$emp) {
+                    // Profile-only-linked fallback: employees.user_id may be
+                    // NULL (rows created without user linkage); bind via the
+                    // user's own profile legacy_id (user+tenant scoped).
+                    $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$uid, $tid]);
+                    if (!empty($prof['legacy_id'])) {
+                        $emp = $this->db->fetchOne("SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1", [(int)$prof['legacy_id'], $tid]);
+                    }
+                }
             } else {
                 $emp = $this->db->fetchOne(
                     "SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1",

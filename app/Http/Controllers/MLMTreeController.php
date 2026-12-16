@@ -53,7 +53,9 @@ class MLMTreeController extends \App\Http\Controllers\Admin\AdminController
         // Role gate (mirrors genealogy()): tree is an MLM portal feature;
         // the constructor's any-user_id leg let customer sessions render
         // associate portal pages. Customers have /user/network for this.
-        if (!in_array($role, ['associate', 'agent', 'admin', 'super_admin'], true)) {
+        // Allowlist = every role AuthSessionTrait mints into MLM portals
+        // (senior/team-lead variants included) + any admin-panel session.
+        if (empty($_SESSION['admin_id']) && !in_array($role, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent', 'admin', 'super_admin'], true)) {
             header('Location: ' . BASE_URL . '/user/dashboard');
             exit;
         }
@@ -170,7 +172,9 @@ class MLMTreeController extends \App\Http\Controllers\Admin\AdminController
 
         // Role gate: genealogy tree is an MLM portal feature. Customers and
         // other non-MLM roles must not open associate tree pages.
-        if (!in_array($userRole, ['associate', 'agent', 'admin', 'super_admin'], true)) {
+        // Allowlist = every role AuthSessionTrait mints into MLM portals
+        // (senior/team-lead variants included) + any admin-panel session.
+        if (empty($_SESSION['admin_id']) && !in_array($userRole, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent', 'admin', 'super_admin'], true)) {
             header('Location: ' . BASE_URL . '/user/dashboard');
             exit;
         }

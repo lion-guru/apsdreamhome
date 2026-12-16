@@ -19,8 +19,8 @@ class AiCoachController extends BaseController
         // unauthenticated requests (no session check at all).
         @session_start();
         $role = (string)($_SESSION['role'] ?? '');
-        if (empty($_SESSION['user_id'])
-            || !in_array($role, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true)) {
+        if (empty($_SESSION['admin_id']) && (empty($_SESSION['user_id'])
+            || !in_array($role, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true))) {
             header('Location: ' . BASE_URL . '/associate/login');
             exit;
         }

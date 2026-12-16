@@ -983,7 +983,7 @@ class LeadController extends AdminController
         }
 
         $dueTimeRaw = trim((string)($_POST['due_time'] ?? ''));
-        if ($dueTimeRaw !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $dueTimeRaw)) {
+        if ($dueTimeRaw !== '' && !preg_match('/^([01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $dueTimeRaw)) {
             echo json_encode(['success' => false, 'error' => 'Invalid due_time format (use HH:MM)']);
             return;
         }

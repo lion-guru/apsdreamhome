@@ -18,8 +18,8 @@ class AiCoachController extends BaseController
         // Portal guard: page previously rendered 200 unauthenticated.
         @session_start();
         $role = (string)($_SESSION['role'] ?? '');
-        if (empty($_SESSION['user_id'])
-            || !in_array($role, ['agent', 'senior_agent', 'associate', 'senior_associate', 'associate_team_lead'], true)) {
+        if (empty($_SESSION['admin_id']) && (empty($_SESSION['user_id'])
+            || !in_array($role, ['agent', 'senior_agent', 'associate', 'senior_associate', 'associate_team_lead'], true))) {
             header('Location: ' . BASE_URL . '/agent/login');
             exit;
         }

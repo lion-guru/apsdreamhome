@@ -18,8 +18,8 @@ class AiCoachController extends BaseController
         // Portal guard: page previously rendered 200 unauthenticated.
         @session_start();
         $guardRole = strtolower((string)($_SESSION['employee_role'] ?? $_SESSION['role'] ?? $_SESSION['admin_role'] ?? ''));
-        $allowedRoles = ['employee', 'telecaller', 'telecalling_executive', 'support_executive', 'team_lead', 'telecalling_lead', 'sales_team_lead', 'support_lead', 'senior_accountant', 'accountant', 'developer', 'content_writer', 'graphic_designer', 'data_entry_operator', 'backoffice_staff', 'admin', 'super_admin'];
-        if ((empty($_SESSION['user_id']) && empty($_SESSION['employee_id'])) || !in_array($guardRole, $allowedRoles, true)) {
+        $allowedRoles = ['employee', 'telecaller', 'telecalling_executive', 'support_executive', 'team_lead', 'telecalling_lead', 'sales_team_lead', 'support_lead', 'senior_accountant', 'accountant', 'developer', 'content_writer', 'graphic_designer', 'data_entry_operator', 'backoffice_staff', 'manager', 'admin', 'super_admin'];
+        if (empty($_SESSION['admin_id']) && ((empty($_SESSION['user_id']) && empty($_SESSION['employee_id'])) || !in_array($guardRole, $allowedRoles, true))) {
             header('Location: ' . BASE_URL . '/employee/login');
             exit;
         }
