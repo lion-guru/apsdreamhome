@@ -773,15 +773,23 @@ class S3Storage implements StorageInterface
             $tenantData = $this->tenantInsertData();
             $tenantCols  = array_keys($tenantData);
             $tenantVals  = array_values($tenantData);
-            $cols = array_merge(['gateway', 'level', 'action', 'endpoint', 'context_json'], $tenantCols);
+            // gateway_logs has NO `level`/`context_json` columns (live
+            // schema verified) — the old column list 1054'd on every call
+            // and the bare catch log was the recurring mystery
+            // "Unknown column 'level'" line. Map to the real schema
+            // (cf. StorageManager): level+context ride losslessly in
+            // request_payload JSON; method/status are NOT NULL columns.
+            $cols = array_merge(['gateway', 'action', 'method', 'endpoint', 'status', 'request_payload'], $tenantCols);
             $placeholders = implode(', ', array_fill(0, count($cols), '?'));
             $colStr = implode(', ', $cols);
             $stmt = $pdo->prepare("INSERT INTO gateway_logs ($colStr, created_at) VALUES ($placeholders, NOW())");
-            $params = array_merge(['s3', $level, $action, $key, json_encode($context)], $tenantVals);
+            $status = isset($context['status']) ? (string)$context['status'] : ($level === 'error' ? 'error' : 'success');
+            $payload = json_encode(array_merge(['level' => $level], $context));
+            $params = array_merge(['s3', $action, (string)($context['method'] ?? 'N/A'), $key, $status, $payload], $tenantVals);
             $stmt->execute($params);
         } catch (\Throwable $e) {
         // swallow - logging must never break the main path
-        error_log($e->getMessage());
+        error_log('[S3Storage] gateway log failed: ' . $e->getMessage());
         }
     }
 }
