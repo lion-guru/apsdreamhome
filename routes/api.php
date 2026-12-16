@@ -1473,6 +1473,9 @@ $router->post('/api/v2/mobile/admin/disbursements/{id}/verify', 'Api\AdminMobile
 $router->post('/api/v2/mobile/admin/disbursements/{id}/approve', 'Api\AdminMobileController@disbursementApprove')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/disbursements/{id}/decide', 'Api\AdminMobileController@disbursementDecide')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/disbursements/{id}/release', 'Api\AdminMobileController@disbursementRelease')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/leave-requests', 'Api\AdminMobileController@leaveRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/leave-requests/{id}/approve', 'Api\AdminMobileController@leaveApprove')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/leave-requests/{id}/reject', 'Api\AdminMobileController@leaveReject')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

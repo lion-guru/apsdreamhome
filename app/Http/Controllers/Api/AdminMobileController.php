@@ -2621,6 +2621,132 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Leave Management desk — mirrors web /admin/hr/leaves
+     * (HRController::leaves): employee leave applications with status
+     * filter + approve/reject. Note vs web: the list here is tenant-
+     * scoped (web's list query has no tenant clause; its UPDATEs do).
+     * GET /api/v2/mobile/admin/leave-requests?status=
+     */
+    public function leaveRequests()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $status = trim((string)($_GET['status'] ?? ''));
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $perPage = 25;
+            $offset = ($page - 1) * $perPage;
+            $where = "WHERE el.tenant_id = ?";
+            $params = [$tid];
+            if ($status !== '') {
+                $where .= " AND el.status = ?";
+                $params[] = $status;
+            }
+            $total = (int)($this->db->fetch("SELECT COUNT(*) as c FROM employee_leaves el $where", $params)['c'] ?? 0);
+            $leaves = $this->db->fetchAll(
+                "SELECT el.*, lt.name as leave_type_name, u.name as employee_name
+                 FROM employee_leaves el
+                 LEFT JOIN leave_types lt ON el.leave_type_id = lt.id
+                 JOIN employees e ON el.employee_id = e.id
+                 JOIN users u ON e.user_id = u.id
+                 $where ORDER BY el.created_at DESC LIMIT $perPage OFFSET $offset",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($leaves as $l) {
+                $out[] = [
+                    'id' => (int)($l['id'] ?? 0),
+                    'employee_id' => isset($l['employee_id']) ? (int)$l['employee_id'] : null,
+                    'employee_name' => (string)($l['employee_name'] ?? ''),
+                    'leave_type_name' => (string)($l['leave_type_name'] ?? ($l['leave_type'] ?? '')),
+                    'start_date' => $l['start_date'] ?? null,
+                    'end_date' => $l['end_date'] ?? null,
+                    'total_days' => (int)($l['total_days'] ?? 0),
+                    'reason' => (string)($l['reason'] ?? ''),
+                    'work_coverage' => (string)($l['work_coverage'] ?? ''),
+                    'attachment_path' => (string)($l['attachment_path'] ?? ($l['attachment'] ?? '')),
+                    'status' => (string)($l['status'] ?? 'pending'),
+                    'approved_by' => isset($l['approved_by']) ? (int)$l['approved_by'] : null,
+                    'approved_at' => $l['approved_at'] ?? null,
+                    'approved_notes' => (string)($l['approved_notes'] ?? ''),
+                    'rejection_reason' => (string)($l['rejection_reason'] ?? ''),
+                    'created_at' => $l['created_at'] ?? null,
+                ];
+            }
+            $byStatus = [];
+            foreach ($this->db->fetchAll(
+                "SELECT el.status, COUNT(*) c FROM employee_leaves el
+                 JOIN employees e ON el.employee_id = e.id
+                 JOIN users u ON e.user_id = u.id
+                 WHERE el.tenant_id = ? GROUP BY el.status", [$tid]) ?: [] as $s) {
+                $byStatus[(string)$s['status']] = (int)$s['c'];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['leaves' => $out, 'by_status' => $byStatus, 'total' => $total, 'page' => $page, 'pages' => max(1, (int)ceil($total / $perPage))]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::leaveRequests error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/leave-requests/{id}/approve
+     * Body: {notes?} — mirrors web approveLeave (status approved,
+     * approved_by/at; web has no state guard, mobile adds an existence
+     * check -> 404 because the web silently succeeds on a missing id).
+     */
+    public function leaveApprove($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $leave = $this->db->fetchOne("SELECT id FROM employee_leaves WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$leave) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Leave not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $notes = trim((string)($input['notes'] ?? ''));
+            $this->db->execute(
+                "UPDATE employee_leaves SET status='approved', approved_by=?, approved_at=NOW(), approved_notes=? WHERE id=? AND tenant_id=?",
+                [$adminId, $notes !== '' ? $notes : null, (int)$id, $tid]
+            );
+            return $this->jsonResponse(['success' => true, 'message' => 'Leave approved', 'data' => ['id' => (int)$id, 'status' => 'approved']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::leaveApprove error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/leave-requests/{id}/reject
+     * Body: {reason} — the web form sends rejection_reason but does not
+     * require it; mobile requires one (KYC-desk precedent), stored in
+     * the same column the web writes.
+     */
+    public function leaveReject($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $leave = $this->db->fetchOne("SELECT id FROM employee_leaves WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$leave) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Leave not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $reason = trim((string)($input['reason'] ?? ''));
+            if ($reason === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Rejection reason zaroori hai'], 422);
+            }
+            $this->db->execute(
+                "UPDATE employee_leaves SET status='rejected', rejection_reason=?, approved_by=?, approved_at=NOW() WHERE id=? AND tenant_id=?",
+                [$reason, $adminId, (int)$id, $tid]
+            );
+            return $this->jsonResponse(['success' => true, 'message' => 'Leave rejected', 'data' => ['id' => (int)$id, 'status' => 'rejected']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::leaveReject error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

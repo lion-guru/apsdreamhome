@@ -195,6 +195,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Department Requests', 'subtitle': 'Cross-dept queue', 'icon': Icons.hub_outlined, 'color': const Color(0xFF0F766E), 'route': '/admin/department-requests'},
       {'title': 'Job Applications', 'subtitle': 'ATS applications', 'icon': Icons.work_outline, 'color': const Color(0xFF155E75), 'route': '/admin/job-applications'},
       {'title': 'Disbursements', 'subtitle': 'Contractor payments', 'icon': Icons.payments_outlined, 'color': const Color(0xFF065F46), 'route': '/admin/disbursements'},
+      {'title': 'Leave Management', 'subtitle': 'Approve leave requests', 'icon': Icons.event_available_outlined, 'color': const Color(0xFF7C3AED), 'route': '/admin/leave-requests'},
     ];
 
     return Padding(
@@ -401,6 +402,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'assignment_request': '/admin/assignment-approvals',
           'legal_approval': '/admin/legal-approvals',
           'department_request': '/admin/department-requests',
+          'leave_request': '/admin/leave-requests',
           'job_application': '/admin/job-applications',
           'disbursement': '/admin/disbursements',
         };

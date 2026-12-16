@@ -219,6 +219,7 @@ import '../../presentation/pages/admin/legal_approvals_admin_page.dart';
 import '../../presentation/pages/admin/department_requests_admin_page.dart';
 import '../../presentation/pages/admin/job_applications_admin_page.dart';
 import '../../presentation/pages/admin/disbursements_admin_page.dart';
+import '../../presentation/pages/admin/leave_requests_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
 import '../../presentation/pages/admin/reports_page.dart';
@@ -2166,6 +2167,11 @@ isDisclaimer ||
             path: '/admin/disbursements',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: DisbursementsAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/leave-requests',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: LeaveRequestsAdminPage()),
           ),
           GoRoute(
             path: '/admin/customers',

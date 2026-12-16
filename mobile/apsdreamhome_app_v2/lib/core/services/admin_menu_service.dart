@@ -74,6 +74,16 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/admin/work-zones': AdminScreenAlias('/admin/work-zones', Icons.my_location_outlined),
   '/admin/dev-tools': AdminScreenAlias('/admin/dev-tools', Icons.developer_mode_outlined),
   '/admin/profile': AdminScreenAlias('/admin/profile', Icons.person_outline),
+  // Desks built in the mobile-admin parity program (web URL -> native screen).
+  '/admin/crm/assignments': AdminScreenAlias('/admin/assignment-approvals', Icons.task_alt),
+  '/admin/legal-approval': AdminScreenAlias('/admin/legal-approvals', Icons.gavel),
+  '/admin/department-requests': AdminScreenAlias('/admin/department-requests', Icons.hub_outlined),
+  '/admin/recruitment': AdminScreenAlias('/admin/job-applications', Icons.work_outline),
+  '/admin/disbursement/queue': AdminScreenAlias('/admin/disbursements', Icons.payments_outlined),
+  '/admin/kyc': AdminScreenAlias('/admin/kyc', Icons.verified_user_outlined),
+  '/admin/inquiries': AdminScreenAlias('/admin/inquiries', Icons.mark_email_read_outlined),
+  '/admin/mlm/withdrawals': AdminScreenAlias('/admin/payout-requests', Icons.payments_outlined),
+  '/admin/sponsor-change-requests': AdminScreenAlias('/admin/sponsor-change-requests', Icons.swap_horiz),
 };
 
 /// Web-URL prefix -> app route for sub-pages of an implemented desk
@@ -108,6 +118,8 @@ const List<(String, String, IconData)> adminPrefixRoutes = [
   ('/admin/hrm', '/admin/employees', Icons.group_outlined),
   ('/admin/hr', '/admin/employees', Icons.group_outlined),
   ('/admin/emi', '/admin/emi', Icons.request_page_outlined),
+  ('/admin/department-requests', '/admin/department-requests', Icons.hub_outlined),
+  ('/admin/recruitment', '/admin/job-applications', Icons.work_outline),
 ];
 
 /// Icon used for DB entries that match an alias; kept for readability.
