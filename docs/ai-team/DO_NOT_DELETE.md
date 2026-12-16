@@ -3080,6 +3080,56 @@ rewires every includer named above, and no zero-includer claim is
 made for any of the three under this entry. Registration only — no
 loan, EMI or document behaviour touched.
 
+## Registered LIVE singletons — `Loyalty\LoyaltyRewardsService` + `Experimentation\ExperimentService` + `Messenger\DeadLetterMonitorService`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: the three singleton-namespace services are LIVE in routed
+production paths and have no own-FQCN registration in this file today
+(grep for each name returns 0 own registrations here) —
+`LoyaltyRewardsService` (namespace at
+`app/Services/Loyalty/LoyaltyRewardsService.php:3`, class at
+`LoyaltyRewardsService.php:12`, constructor at `:19`),
+`ExperimentService` (namespace at
+`app/Services/Experimentation/ExperimentService.php:3`, class at
+`ExperimentService.php:30`, constructor at `:37`) and
+`DeadLetterMonitorService` (namespace at
+`app/Services/Messenger/DeadLetterMonitorService.php:3`, class at
+`DeadLetterMonitorService.php:13`, constructor at `:21`). Bounded
+sample: Services total 561 php files per the A124 count recorded
+2026-12-16; `Loyalty`, `Experimentation` and `Messenger`
+depth-checked here as the last spot-counted-only namespaces after
+`Loan` in A163 (1 file each), the remaining depth-checked namespaces
+as recorded in A124-A163. Evidence of liveness per class:
+LoyaltyRewardsService is imported at `AdminLoyaltyController.php:5`
+(`app/Http/Controllers/Admin/AdminLoyaltyController.php`) and
+instantiated at `AdminLoyaltyController.php:18`;
+ExperimentService is imported at `ExperimentController.php:5`
+(`app/Http/Controllers/Admin/ExperimentController.php`) and
+instantiated at `ExperimentController.php:31`, and imported at
+`ExperimentMiddleware.php:5`
+(`app/Http/Middleware/ExperimentMiddleware.php`) with instantiation
+at `ExperimentMiddleware.php:57`; DeadLetterMonitorService is
+imported at `DeadLetterController.php:5` and instantiated at
+`DeadLetterController.php:14`, imported at
+`MessengerDashboardController.php:6` and instantiated at
+`MessengerDashboardController.php:17`, and instantiated (FQCN,
+after a direct `require_once` of its file at `:1284`) by the nightly
+runner at `run_all_crons.php:1285`. Distinct class excluded by full
+name, never archived under this entry: `Pricing\PricingExperimentService`
+(class at `PricingExperimentService.php:20` in
+`app/Services/Pricing/PricingExperimentService.php`) — every hit
+above resolves to exactly one class by its import. Tests-only
+Loyalty references and any archived cron copies are accounted as
+non-production artifacts, never counted as includers. Verdict per
+class: `LoyaltyRewardsService`, `ExperimentService` and
+`DeadLetterMonitorService` are LIVE keep-in-place services on routed
+controller/middleware/cron paths; never archive or delete any of
+them outside a steps 3–6 change that also rewires every includer
+named above, and no zero-includer claim is made for any of the three
+under this entry. Registration only — no loyalty, experiment or
+messenger behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
