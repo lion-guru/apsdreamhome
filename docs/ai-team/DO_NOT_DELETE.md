@@ -3004,6 +3004,39 @@ also rewires every includer named above, and no zero-includer claim
 is made for any of the three under this entry. Registration only —
 no cache or rate-limit behaviour touched.
 
+## Registered LIVE class — `App\Services\Async\AsyncTaskService`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: `Async\AsyncTaskService` (namespace at
+`app/Services/Async/AsyncTaskService.php:3`, class at
+`AsyncTaskService.php:14`, constructor at `AsyncTaskService.php:36`)
+is LIVE and registered nowhere in this file today (grep
+`AsyncTaskService` in this file returns 0 own registrations; it was
+only spot-counted in A126). Bounded sample: Services total 561 php
+files per the A124 count recorded 2026-12-16; 70 `app/Services`
+subdirectories inventoried today with every one already named in
+the prior depth-checked / spot-counted / depth-found-live / empty
+accounting, and `Async` depth-checked here as the next
+spot-counted-only namespace after `Cache` in A161 (1 file checked),
+the remaining depth-checked namespaces as recorded in A124-A161.
+Evidence of liveness: the sole includer controller is
+`AsyncController` (`app/Http/Controllers/Async/AsyncController.php`,
+use at `AsyncController.php:6`, instantiation at
+`AsyncController.php:19`, plus `AsyncTaskService::PRIORITY_*`
+constant uses at `:93-96`, `:119`, `:401`), routed at
+`routes/web.php:5859` through `:5864` (`/admin/async*` dashboard,
+tasks cancel/retry, create) and `routes/api.php:1048` through
+`:1052` (`/api/async/process`, tasks, create, cancel, retry) —
+deleting this class would fatal every async-task surface; remaining
+repo hits are the archived proxy copy and `phpstan-baseline.neon`
+path strings at `:5599` and `:5605`, accounted as artifacts, never
+counted as includers. Verdict: `Async\AsyncTaskService` is LIVE
+keep-in-place; never archive or delete it outside a steps 3–6 change
+that also rewires `AsyncController` and its routes, and no
+zero-includer claim is made for it under this entry. Registration
+only — no async-task behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
