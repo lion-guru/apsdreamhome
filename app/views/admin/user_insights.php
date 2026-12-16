@@ -5,6 +5,7 @@ $uaCoverage = $uaCoverage ?? ['total_sessions' => 0, 'ua_empty' => 0];
 $topPages = $topPages ?? [];
 $tokenStats = $tokenStats ?? ['total' => 0, 'with_device' => 0, 'active_30d' => 0];
 $pushPlatforms = $pushPlatforms ?? [];
+$pushByRole = $pushByRole ?? [];
 $feedbackCounts = $feedbackCounts ?? [];
 $recentFeedback = $recentFeedback ?? [];
 $suggestions = $suggestions ?? [];
@@ -92,6 +93,13 @@ $uaEmptyPct = (int)($uaCoverage['total_sessions'] ?? 0) > 0
                     <?php endforeach; ?>
                     </div>
                     <?php endif; ?>
+                    <?php if (!empty($pushByRole)): ?>
+                    <div class="small mb-3">Push devices by role:
+                    <?php foreach ($pushByRole as $pr): ?>
+                        <span class="badge bg-light text-dark border"><?= htmlspecialchars((string)($pr['user_type'] ?? '')) ?>/<?= htmlspecialchars((string)($pr['platform'] ?? '')) ?>: <?= (int)($pr['c'] ?? 0) ?> (<?= (int)($pr['active_30d'] ?? 0) ?> active)</span>
+                    <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
                     <?php if ($feedbackCounts): ?>
                     <table class="table table-sm align-middle mb-0">
                         <thead><tr><th>Platform</th><th>Type</th><th>Status</th><th class="text-end">Count</th></tr></thead>
@@ -121,6 +129,7 @@ $uaEmptyPct = (int)($uaCoverage['total_sessions'] ?? 0) > 0
                             <span class="badge bg-secondary"><?= htmlspecialchars((string)($r['feedback_type'] ?? '')) ?></span>
                             <strong><?= htmlspecialchars((string)($r['title'] ?? '')) ?></strong>
                             <span class="small text-muted"><?= htmlspecialchars((string)($r['platform'] ?? '')) ?> <?= htmlspecialchars((string)($r['app_version'] ?? '')) ?> · rating <?= htmlspecialchars((string)($r['rating'] ?? '—')) ?> · <?= htmlspecialchars((string)($r['status'] ?? '')) ?> · <?= htmlspecialchars((string)($r['created_at'] ?? '')) ?></span>
+                            <?php if (!empty($r['description'])): ?><div class="small text-muted"><?= htmlspecialchars(mb_strimwidth((string)$r['description'], 0, 160, '…')) ?></div><?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                     </ul>
