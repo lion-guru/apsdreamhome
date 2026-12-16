@@ -105,10 +105,32 @@ class WorkOrderController extends AdminController
         return $this->redirect("/admin/work-orders/{$id}");
     }
 
+    /**
+     * The bill must belong to the work order in the URL (tenant-scoped) -
+     * otherwise /admin/work-orders/1/bills/999/approve acts on bill 999.
+     */
+    private function billBelongsToOrder(int $workOrderId, int $billId): bool
+    {
+        if ($workOrderId <= 0 || $billId <= 0) {
+            return false;
+        }
+        $tid = (int) $this->tenantId();
+        $row = $this->db->fetchOne(
+            "SELECT id FROM contractor_bills WHERE id = ? AND work_order_id = ?" . ($tid > 1 ? ' AND tenant_id = ?' : '') . " LIMIT 1",
+            array_merge([$billId, $workOrderId], $tid > 1 ? [$tid] : [])
+        );
+        return !empty($row);
+    }
+
     public function billApprove($id, $billId)
     {
         $this->requireAdmin();
         $this->validateCsrfOrFail();
+
+        if (!$this->billBelongsToOrder((int)$id, (int)$billId)) {
+            $this->setFlash('error', 'Bill not found on this work order.');
+            return $this->redirect("/admin/work-orders/{$id}");
+        }
 
         $res = $this->workOrderService->approveBill((int)$billId);
         $this->setFlash($res['success'] ? 'success' : 'error', $res['message']);
@@ -121,7 +143,17 @@ class WorkOrderController extends AdminController
         $this->requireAdmin();
         $this->validateCsrfOrFail();
 
-        $amount = (float)($_POST['paid_amount'] ?? 0);
+        if (!$this->billBelongsToOrder((int)$id, (int)$billId)) {
+            $this->setFlash('error', 'Bill not found on this work order.');
+            return $this->redirect("/admin/work-orders/{$id}");
+        }
+
+        $rawAmount = $_POST['paid_amount'] ?? '';
+        if (!is_numeric($rawAmount) || !is_finite((float)$rawAmount)) {
+            $this->setFlash('error', 'Valid payment amount required.');
+            return $this->redirect("/admin/work-orders/{$id}");
+        }
+        $amount = round((float)$rawAmount, 2);
         $ref = trim((string)($_POST['payment_ref'] ?? ''));
 
         $res = $this->workOrderService->disburseBillPayment((int)$billId, $amount, $ref);

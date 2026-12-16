@@ -107,7 +107,9 @@ class WorkOrderService
 
         $billNumber = trim((string)($data['bill_number'] ?? ''));
         if ($billNumber === '') {
-            $count = (int)$this->pdo->query("SELECT COUNT(*) FROM contractor_bills WHERE work_order_id = {$workOrderId}")->fetchColumn();
+            $countSt = $this->pdo->prepare("SELECT COUNT(*) FROM contractor_bills WHERE work_order_id = ?");
+            $countSt->execute([$workOrderId]);
+            $count = (int)$countSt->fetchColumn();
             $billNumber = 'RA-' . str_pad((string)($count + 1), 2, '0', STR_PAD_LEFT);
         }
 
@@ -149,10 +151,12 @@ class WorkOrderService
      */
     public function approveBill(int $billId): array
     {
+        $tid = $this->tenantId();
+        $tSql = $tid > 1 ? ' AND tenant_id = ?' : '';
         $st = $this->pdo->prepare(
-            "UPDATE contractor_bills SET status = 'approved', updated_at = NOW() WHERE id = ? AND status = 'submitted'"
+            "UPDATE contractor_bills SET status = 'approved', updated_at = NOW() WHERE id = ? AND status = 'submitted'" . $tSql
         );
-        $st->execute([$billId]);
+        $st->execute(array_merge([$billId], $tid > 1 ? [$tid] : []));
         if ($st->rowCount() === 0) {
             return ['success' => false, 'message' => 'Bill not found or not in submitted status.'];
         }
@@ -165,9 +169,10 @@ class WorkOrderService
      */
     public function disburseBillPayment(int $billId, float $paidAmount, string $paymentRef): array
     {
-        if ($paidAmount <= 0) {
+        if (!is_finite($paidAmount) || $paidAmount <= 0) {
             return ['success' => false, 'message' => 'Valid payment amount required.'];
         }
+        $paidAmount = round($paidAmount, 2);
         $paymentRef = trim($paymentRef);
         if ($paymentRef === '') {
             return ['success' => false, 'message' => 'Payment reference (UTR/cheque no.) is required for the audit trail.'];
@@ -194,23 +199,49 @@ class WorkOrderService
         $ceiling = (float) ($bill['net_payable_amount'] ?? 0) > 0
             ? (float) $bill['net_payable_amount']
             : (float) ($bill['gross_amount'] ?? 0);
-        if ($ceiling > 0 && $paidAmount > $ceiling) {
+        if ($ceiling <= 0) {
+            return ['success' => false, 'message' => 'This bill has no payable amount on record (net payable and gross are both zero) - correct the bill before disbursing.'];
+        }
+        if ($paidAmount > $ceiling) {
             return ['success' => false, 'message' => 'Amount exceeds net payable ₹' . number_format($ceiling, 2) . ' for this bill.'];
         }
 
         // Accumulate (never overwrite) the paid amount, and re-assert the
         // ceiling inside the guarded UPDATE so a concurrent change between
-        // the lookup above and this write can never overpay the bill.
+        // the lookup above and this write can never overpay the bill. The
+        // bill is marked 'paid' only when the ceiling is actually reached -
+        // a partial payment stays 'approved' instead of being recorded as
+        // fully paid (previously a partial flipped the status and the
+        // remainder became unreachable).
         $st = $this->pdo->prepare(
+            // SET is evaluated left-to-right and later assignments see earlier
+            // ones, so status MUST come first to compare against the OLD
+            // paid_amount (putting it after `paid_amount = paid_amount + ?`
+            // double-counted the payment and flipped partials to 'paid').
             "UPDATE contractor_bills
-             SET paid_amount = paid_amount + ?, payment_ref = ?, paid_at = NOW(), status = 'paid', updated_at = NOW()
+             SET status = IF(paid_amount + ? >= IF(net_payable_amount > 0, net_payable_amount, gross_amount), 'paid', 'approved'),
+                 paid_amount = paid_amount + ?, payment_ref = ?, paid_at = NOW(), updated_at = NOW()
              WHERE id = ? AND status = 'approved'
-               AND (IF(net_payable_amount > 0, net_payable_amount, gross_amount) = 0
-                    OR paid_amount + ? <= IF(net_payable_amount > 0, net_payable_amount, gross_amount))" . $tSql
+               AND paid_amount + ? <= IF(net_payable_amount > 0, net_payable_amount, gross_amount)" . $tSql
         );
-        $st->execute(array_merge([$paidAmount, $paymentRef, $billId, $paidAmount], $tParams));
+        $st->execute(array_merge([$paidAmount, $paidAmount, $paymentRef, $billId, $paidAmount], $tParams));
         if ($st->rowCount() === 0) {
             return ['success' => false, 'message' => 'Bill could not be disbursed (status or payable amount changed concurrently, or the amount exceeds the bill ceiling).'];
+        }
+
+        // Audit trail for the money write (best-effort: the bill row itself
+        // is already updated; an audit failure must not fake a failed payment).
+        try {
+            (new AuditTrailService())->log(
+                'bill_disbursed',
+                'contractor_bill',
+                $billId,
+                [],
+                ['paid_amount' => $paidAmount, 'payment_ref' => $paymentRef],
+                'Contractor bill payment recorded (UTR: ' . $paymentRef . ')'
+            );
+        } catch (\Throwable $e) {
+            error_log('WorkOrderService::disburseBillPayment audit: ' . $e->getMessage());
         }
 
         return ['success' => true, 'message' => "Payment of ₹" . number_format($paidAmount, 2) . " recorded."];
@@ -221,13 +252,14 @@ class WorkOrderService
      */
     public function getWorkOrderDetail(int $id): ?array
     {
+        $tid = $this->tenantId();
         $st = $this->pdo->prepare(
             "SELECT cwo.*, c.name AS colony_name, c.location AS colony_location
              FROM construction_work_orders cwo
              LEFT JOIN colonies c ON c.id = cwo.colony_id
-             WHERE cwo.id = ?"
+             WHERE cwo.id = ?" . ($tid > 1 ? ' AND cwo.tenant_id = ?' : '')
         );
-        $st->execute([$id]);
+        $st->execute($tid > 1 ? [$id, $tid] : [$id]);
         $wo = $st->fetch(\PDO::FETCH_ASSOC);
         if (!$wo) {
             return null;
@@ -286,6 +318,12 @@ class WorkOrderService
             $params[] = $status;
         }
 
+        $tid = $this->tenantId();
+        if ($tid > 1) {
+            $sql .= " AND cwo.tenant_id = ?";
+            $params[] = $tid;
+        }
+
         $sql .= " GROUP BY cwo.id ORDER BY cwo.created_at DESC";
 
         $st = $this->pdo->prepare($sql);
@@ -298,18 +336,25 @@ class WorkOrderService
      */
     public function getSummaryStats(): array
     {
-        $woSt = $this->pdo->query(
+        $tid = $this->tenantId();
+        $tSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+        $tParams = $tid > 1 ? [$tid] : [];
+        $st = $this->pdo->prepare(
             "SELECT COUNT(*) AS total_orders,
                     COALESCE(SUM(contract_amount), 0) AS total_contract_value
-             FROM construction_work_orders WHERE status = 'active'"
-        )->fetch(\PDO::FETCH_ASSOC);
+             FROM construction_work_orders WHERE status = 'active'" . $tSql
+        );
+        $st->execute($tParams);
+        $woSt = $st->fetch(\PDO::FETCH_ASSOC);
 
-        $billSt = $this->pdo->query(
+        $st2 = $this->pdo->prepare(
             "SELECT COALESCE(SUM(gross_amount), 0) AS total_billed,
                     COALESCE(SUM(paid_amount), 0) AS total_paid,
                     COALESCE(SUM(retention_amount), 0) AS total_retention
-             FROM contractor_bills"
-        )->fetch(\PDO::FETCH_ASSOC);
+             FROM contractor_bills WHERE 1=1" . $tSql
+        );
+        $st2->execute($tParams);
+        $billSt = $st2->fetch(\PDO::FETCH_ASSOC);
 
         return [
             'active_orders' => (int)($woSt['total_orders'] ?? 0),
@@ -322,8 +367,9 @@ class WorkOrderService
 
     private function getWorkOrderBasic(int $id): ?array
     {
-        $st = $this->pdo->prepare("SELECT * FROM construction_work_orders WHERE id = ?");
-        $st->execute([$id]);
+        $tid = $this->tenantId();
+        $st = $this->pdo->prepare("SELECT * FROM construction_work_orders WHERE id = ?" . ($tid > 1 ? ' AND tenant_id = ?' : ''));
+        $st->execute($tid > 1 ? [$id, $tid] : [$id]);
         return $st->fetch(\PDO::FETCH_ASSOC) ?: null;
     }
 }

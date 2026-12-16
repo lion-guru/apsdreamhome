@@ -1076,6 +1076,9 @@ class AdminController extends BaseController
         $role = RBACManager::getUserRole() ?? '';
         if (!$this->isLoggedIn() || !in_array($role, self::ADMIN_ROLES)) {
             $this->setFlash('error', 'Admin access required');
+            // BaseController::redirect() sends the Location header and exits -
+            // the deny always terminates the action (verified: it is the
+            // override of Core\Controller::redirect which only returns a Response).
             $this->redirect(self::portalHomeForRole($role));
             return;
         }
