@@ -24,6 +24,27 @@ void main() {
       );
     });
 
+    test('parity desks built for mobile resolve natively', () {
+      expect(routeForEntry(e('/admin/crm/assignments')),
+          '/admin/assignment-approvals');
+      expect(routeForEntry(e('/admin/legal-approval')), '/admin/legal-approvals');
+      expect(routeForEntry(e('/admin/department-requests')),
+          '/admin/department-requests');
+      expect(routeForEntry(e('/admin/department-requests/my-requests')),
+          '/admin/department-requests');
+      expect(routeForEntry(e('/admin/recruitment')), '/admin/job-applications');
+      expect(routeForEntry(e('/admin/recruitment/5/applications')),
+          '/admin/job-applications');
+      expect(routeForEntry(e('/admin/disbursement/queue')),
+          '/admin/disbursements');
+      expect(routeForEntry(e('/admin/kyc')), '/admin/kyc');
+      expect(routeForEntry(e('/admin/inquiries')), '/admin/inquiries');
+      expect(routeForEntry(e('/admin/mlm/withdrawals')),
+          '/admin/payout-requests');
+      expect(routeForEntry(e('/admin/sponsor-change-requests')),
+          '/admin/sponsor-change-requests');
+    });
+
     test('unimplemented entries have no silent dashboard fallback', () {
       // No app screen: route must be empty (shell opens the web page),
       // never the '/admin' dashboard dump.
