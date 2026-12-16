@@ -54,8 +54,10 @@ class MLMTreeController extends \App\Http\Controllers\Admin\AdminController
         // the constructor's any-user_id leg let customer sessions render
         // associate portal pages. Customers have /user/network for this.
         // Allowlist = every role AuthSessionTrait mints into MLM portals
-        // (senior/team-lead variants included) + any admin-panel session.
-        if (empty($_SESSION['admin_id']) && !in_array($role, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent', 'admin', 'super_admin'], true)) {
+        // (senior/team-lead variants included) + admin-panel roles. The
+        // bypass keys on the CURRENT role (not a stale admin_id key), so
+        // impersonated sessions lose it like the target's own guards.
+        if (!in_array($role, BaseController::ADMIN_ROLES, true) && !in_array($role, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true)) {
             header('Location: ' . BASE_URL . '/user/dashboard');
             exit;
         }
@@ -173,8 +175,9 @@ class MLMTreeController extends \App\Http\Controllers\Admin\AdminController
         // Role gate: genealogy tree is an MLM portal feature. Customers and
         // other non-MLM roles must not open associate tree pages.
         // Allowlist = every role AuthSessionTrait mints into MLM portals
-        // (senior/team-lead variants included) + any admin-panel session.
-        if (empty($_SESSION['admin_id']) && !in_array($userRole, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent', 'admin', 'super_admin'], true)) {
+        // (senior/team-lead variants included) + admin-panel roles (keyed
+        // on current role so impersonated sessions get target fidelity).
+        if (!in_array($userRole, BaseController::ADMIN_ROLES, true) && !in_array($userRole, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true)) {
             header('Location: ' . BASE_URL . '/user/dashboard');
             exit;
         }
@@ -280,7 +283,9 @@ class MLMTreeController extends \App\Http\Controllers\Admin\AdminController
         }
 
         // Role gate (API-appropriate 403): tree data is an MLM feature.
-        if (!in_array($userRole, ['associate', 'agent', 'admin', 'super_admin'], true)) {
+        // Same allowlist as tree()/genealogy() incl. senior/team-lead
+        // variants + admin-panel roles, keyed on current role.
+        if (!in_array($userRole, BaseController::ADMIN_ROLES, true) && !in_array($userRole, ['associate', 'senior_associate', 'associate_team_lead', 'agent', 'senior_agent'], true)) {
             http_response_code(403);
             echo json_encode(['error' => 'Forbidden']);
             exit;

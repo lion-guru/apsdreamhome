@@ -139,7 +139,7 @@ class EmployeeDashboardController extends BaseController
                 // rows): bind via own profile legacy_id, tenant-scoped.
                 $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$uid, $tid]);
                 if (!empty($prof['legacy_id'])) {
-                    $emp = $this->db->fetchOne("SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1", [(int)$prof['legacy_id'], $tid]);
+                    $emp = $this->db->fetchOne("SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? AND (user_id IS NULL OR user_id = ?) LIMIT 1", [(int)$prof['legacy_id'], $tid, $uid]);
                 }
             }
         } else {

@@ -358,7 +358,7 @@ class EmployeeController extends BaseController
             } elseif ($sessionUserId > 0) {
                 // No employees row: resolve via profile legacy_id (the
                 // employees.id the AuthSessionTrait minted), tenant-scoped
-                // and verified against employees(user_id, tenant_id) before
+                // and verified in-tenant with ownership predicate before
                 // use, else 0 — never reinterpret the raw session
                 // employee_id (door-dependent id space) as employees.id.
                 $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessionUserId, $this->tenantId()]);
@@ -368,7 +368,7 @@ class EmployeeController extends BaseController
                     // have employees.user_id NULL (a real creation path), so
                     // requiring user_id here made this branch unreachable.
                     // The profile row (user_id+tenant scoped) is the link.
-                    $verified = $this->db->fetchOne("SELECT id FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1", [$legacyId, $this->tenantId()]);
+                    $verified = $this->db->fetchOne("SELECT id FROM employees WHERE id = ? AND tenant_id = ? AND (user_id IS NULL OR user_id = ?) LIMIT 1", [$legacyId, $this->tenantId(), $sessionUserId]);
                     $employeesId = $verified ? $legacyId : 0;
                 } else {
                     $employeesId = 0;
@@ -610,6 +610,15 @@ class EmployeeController extends BaseController
                 $canon = $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessUid, $this->tenantId()]);
                 if ($canon) {
                     $employeeId = (int)$canon['id'];
+                } else {
+                    // Profile-only-linked fallback, verified in-tenant with
+                    // ownership predicate; unresolved fails closed to 0
+                    // (existence gate below answers honestly, no wrong-person
+                    // check-in on a colliding raw session id).
+                    $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessUid, $this->tenantId()]);
+                    $legacyId = !empty($prof['legacy_id']) ? (int)$prof['legacy_id'] : 0;
+                    $verified = $legacyId > 0 ? $this->db->fetchOne("SELECT id FROM employees WHERE id = ? AND tenant_id = ? AND (user_id IS NULL OR user_id = ?) LIMIT 1", [$legacyId, $this->tenantId(), $sessUid]) : null;
+                    $employeeId = $verified ? $legacyId : 0;
                 }
             }
             $checkInTime = date('Y-m-d H:i:s');
@@ -674,6 +683,15 @@ class EmployeeController extends BaseController
                 $canon = $this->db->fetchOne("SELECT id FROM employees WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessUid, $this->tenantId()]);
                 if ($canon) {
                     $employeeId = (int)$canon['id'];
+                } else {
+                    // Verified profile-legacy leg (mirrors checkIn);
+                    // unresolved fails closed to 0 so the attendance
+                    // lookup below finds nothing instead of closing a
+                    // colliding stranger's row.
+                    $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$sessUid, $this->tenantId()]);
+                    $legacyId = !empty($prof['legacy_id']) ? (int)$prof['legacy_id'] : 0;
+                    $verified = $legacyId > 0 ? $this->db->fetchOne("SELECT id FROM employees WHERE id = ? AND tenant_id = ? AND (user_id IS NULL OR user_id = ?) LIMIT 1", [$legacyId, $this->tenantId(), $sessUid]) : null;
+                    $employeeId = $verified ? $legacyId : 0;
                 }
             }
             $checkOutTime = date('Y-m-d H:i:s');
@@ -2070,7 +2088,7 @@ class EmployeeController extends BaseController
                 // rows): bind via own profile legacy_id, tenant-scoped.
                 $prof = $this->db->fetchOne("SELECT legacy_id FROM employee_profiles WHERE user_id = ? AND tenant_id = ? ORDER BY id LIMIT 1", [$uid, $this->tenantId()]);
                 if (!empty($prof['legacy_id'])) {
-                    $emp = $this->db->fetchOne("SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? LIMIT 1", [(int)$prof['legacy_id'], $this->tenantId()]);
+                    $emp = $this->db->fetchOne("SELECT designation, department FROM employees WHERE id = ? AND tenant_id = ? AND (user_id IS NULL OR user_id = ?) LIMIT 1", [(int)$prof['legacy_id'], $this->tenantId(), $uid]);
                 }
             }
         } else {
