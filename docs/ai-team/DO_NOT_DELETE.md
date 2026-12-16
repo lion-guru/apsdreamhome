@@ -3037,6 +3037,49 @@ that also rewires `AsyncController` and its routes, and no
 zero-includer claim is made for it under this entry. Registration
 only — no async-task behaviour touched.
 
+## Registered LIVE Loan trio — `Loan\CompanyLoanService` + `Loan\InterestFreeOfferService` + `Loan\LoanDocumentService`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: the three `Loan`-namespace services are LIVE in routed
+production paths and have no own-FQCN registration in this file today
+(grep for the namespace returns 0 own registrations here) —
+`CompanyLoanService` (namespace at
+`app/Services/Loan/CompanyLoanService.php:3`, class at
+`CompanyLoanService.php:10`, constructor at `:20`),
+`InterestFreeOfferService` (namespace at
+`app/Services/Loan/InterestFreeOfferService.php:3`, class at
+`InterestFreeOfferService.php:9`, constructor at `:15`,
+`calculateSavings` at `:24`) and `LoanDocumentService` (namespace at
+`app/Services/Loan/LoanDocumentService.php:3`, `use` alias for its
+parent at `:5`, class at `LoanDocumentService.php:13`). Bounded
+sample: Services total 561 php files per the A124 count recorded
+2026-12-16; `Loan` depth-checked here as the next spot-counted-only
+namespace after `Async` in A162 (3 files checked), the remaining
+depth-checked namespaces as recorded in A124-A162. Evidence of
+liveness per class: CompanyLoanService is imported at
+`CompanyLoanController.php:5`
+(`app/Http/Controllers/Admin/CompanyLoanController.php`) and
+instantiated at `CompanyLoanController.php:22`, and instantiated
+(FQCN) at `MobileUserApiController.php:2191` (plus `:2204`, `:2221`,
+`:2244`, `:2255`, `:2286`); InterestFreeOfferService is imported at
+`CompanyLoanController.php:7` and instantiated at
+`CompanyLoanController.php:24`, and instantiated (FQCN) at
+`MobileUserApiController.php:2273`; LoanDocumentService is imported
+at `CompanyLoanController.php:6` and instantiated at
+`CompanyLoanController.php:23`. Distinct root class excluded by
+full name, never archived under this entry: root
+`App\Services\CompanyLoanService` (live via use at
+`LoanController.php:6` in `app/Http/Controllers/Api/LoanController.php`
+with instantiation at `:21`) — every hit above resolves to exactly
+one twin by its import. Verdict per class: `Loan\CompanyLoanService`,
+`Loan\InterestFreeOfferService` and `Loan\LoanDocumentService` are
+LIVE keep-in-place services on routed controller paths; never
+archive or delete any of them outside a steps 3–6 change that also
+rewires every includer named above, and no zero-includer claim is
+made for any of the three under this entry. Registration only — no
+loan, EMI or document behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
