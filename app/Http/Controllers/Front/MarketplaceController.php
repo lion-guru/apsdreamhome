@@ -160,7 +160,7 @@ class MarketplaceController extends BaseController
 
         try {
             $tid = $this->tenantId();
-            $tenantWhere = $tid > 1 ? " AND tenant_id = ?" : "";
+            $tenantWhere = $tid > 1 ? " AND up.tenant_id = ?" : "";
             $tenantParams = $tid > 1 ? [$tid] : [];
 
             $stmt = $this->db->prepare("
