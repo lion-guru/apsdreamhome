@@ -17,7 +17,7 @@ unset($_SESSION['success'], $_SESSION['error'], $_SESSION['flash_success'], $_SE
         <div class="alert alert-success alert-dismissible fade show py-2"><?= htmlspecialchars((string)$success) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
     <?php endif; ?>
     <?php if (!empty($error)): ?>
-        <div class="alert alert-danger alert-dismissible fade show py-2"><?= htmlspecialchars(is_array($error) ? implode('<br>', array_map('htmlspecialchars', $error)) : (string)$error) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        <div class="alert alert-danger alert-dismissible fade show py-2"><?= is_array($error) ? implode('<br>', array_map('htmlspecialchars', $error)) : htmlspecialchars((string)$error) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
     <?php endif; ?>
 
     <form action="<?= $base ?>/employee/resale/store" method="POST" enctype="multipart/form-data">

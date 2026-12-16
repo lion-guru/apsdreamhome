@@ -134,7 +134,7 @@ $extraHead = '<style>
                                 <p class="mb-0 small"><?php echo nl2br(htmlspecialchars($p['admin_notes'] ?? '')); ?></p>
                             </div>
                             <?php endif; ?>
-                            <?php if (in_array($p['status'] ?? '', ['pending', 'rejected'], true)): ?>
+                            <?php if (in_array($p['status'] ?? '', ['pending', 'rejected', 'expired'], true)): ?>
                             <div class="mt-3 d-flex gap-2 flex-wrap">
                                 <a href="<?php echo BASE_URL; ?>/user/properties/<?php echo (int)$p['id']; ?>/edit" class="btn btn-outline-primary btn-sm"><i class="fas fa-pen me-1"></i>Edit &amp; Resubmit</a>
                                 <form method="POST" action="<?php echo BASE_URL; ?>/user/properties/<?php echo (int)$p['id']; ?>/resubmit" class="d-inline">

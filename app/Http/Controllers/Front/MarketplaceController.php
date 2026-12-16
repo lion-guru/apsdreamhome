@@ -99,7 +99,7 @@ class MarketplaceController extends BaseController
                         SELECT up.*, u.name as seller_name
                         FROM user_properties up
                         LEFT JOIN users u ON up.user_id = u.id
-                        WHERE up.status IN ('verified', 'approved') AND (up.is_premium = 1 OR up.is_featured = 1 OR up.is_urgent = 1){$tWhere}
+                        WHERE up.status IN ('verified', 'approved') AND (up.expires_at IS NULL OR up.expires_at > NOW()) AND (up.is_premium = 1 OR up.is_featured = 1 OR up.is_urgent = 1){$tWhere}
                         ORDER BY up.is_premium DESC, up.created_at DESC
                         LIMIT 10
                     ");
@@ -347,6 +347,10 @@ class MarketplaceController extends BaseController
      */
     public function closeDeal()
     {
+        // No UI caller exists; this mints transactions + wallet commissions,
+        // so it must never be reachable anonymously. Admin-only.
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonResponse(['success' => false, 'message' => 'Invalid method'], 400);
         }
@@ -374,6 +378,9 @@ class MarketplaceController extends BaseController
      */
     public function closeUserPropertyDeal()
     {
+        // Same as closeDeal: money-minting POST with no UI caller - admin only.
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonResponse(['success' => false, 'message' => 'Invalid method'], 400);
         }
@@ -503,6 +510,12 @@ class MarketplaceController extends BaseController
      */
     public function boostProperty()
     {
+        // Applies boosts and writes platform_revenue WITHOUT any payment
+        // check - that is a comp an admin may make, never a free-for-all for
+        // any logged-in user. The customer paid path is
+        // /user/boost-property (initiateBoostPayment + verifyBoostPayment).
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonResponse(['success' => false, 'message' => 'Invalid method'], 400);
         }

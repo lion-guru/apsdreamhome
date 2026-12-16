@@ -31,11 +31,22 @@ echo "[{$mode}] user_properties.status expired enum migration\n";
 $row = $pdo->query("SHOW COLUMNS FROM user_properties LIKE 'status'")->fetch(PDO::FETCH_ASSOC);
 echo "Current: {$row['Type']}\n";
 
-$target = "enum('pending','verified','approved','rejected','sold','expired')";
-if (strpos($row['Type'], "'expired'") !== false) {
+// Build the target from the CURRENT enum values + expired, so a value added
+// since this script was written is never silently discarded (enum narrowing
+// casts unknown values to '').
+preg_match_all("/'([^']+)'/", (string) $row['Type'], $mm);
+$current = $mm[1] ?? [];
+if ($current === []) {
+    echo "Cannot parse current enum values - aborting (no changes).\n";
+    exit(1);
+}
+if (in_array('expired', $current, true)) {
     echo "Already migrated — nothing to do.\n";
     exit(0);
 }
+$values = array_values(array_unique(array_merge($current, ['expired'])));
+$target = "enum('" . implode("','", $values) . "')";
+echo "Target: {$target}\n";
 
 $backfill = $pdo->prepare("SELECT COUNT(*) FROM user_properties WHERE status = 'rejected' AND admin_notes LIKE 'expired:%'");
 $backfill->execute();
@@ -47,7 +58,7 @@ if (!$execute) {
     exit(0);
 }
 
-$pdo->exec("ALTER TABLE user_properties MODIFY COLUMN status ENUM('pending','verified','approved','rejected','sold','expired') NOT NULL DEFAULT 'pending'");
+$pdo->exec("ALTER TABLE user_properties MODIFY COLUMN status {$target} NOT NULL DEFAULT 'pending'");
 echo "ALTER done.\n";
 
 if ($count > 0) {

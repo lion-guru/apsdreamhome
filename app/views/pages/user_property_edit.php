@@ -19,7 +19,7 @@ $val = static function ($k, $d = '') use ($listing) { return htmlspecialchars((s
     <p class="text-muted small mb-3">Saving sends this listing back to <strong>pending</strong> for review. Photos are kept unless you add new ones.</p>
 
     <?php if (!empty($error)): ?>
-        <div class="alert alert-danger alert-dismissible fade show py-2"><?= htmlspecialchars(is_array($error) ? implode('<br>', array_map('htmlspecialchars', $error)) : (string)$error) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        <div class="alert alert-danger alert-dismissible fade show py-2"><?= is_array($error) ? implode('<br>', array_map('htmlspecialchars', $error)) : htmlspecialchars((string)$error) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
     <?php endif; ?>
     <?php if (!empty($success)): ?>
         <div class="alert alert-success alert-dismissible fade show py-2"><?= htmlspecialchars((string)$success) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>

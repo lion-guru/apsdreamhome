@@ -22,6 +22,7 @@ class ResaleController extends BaseController
     public function __construct()
     {
         parent::__construct();
+        $this->layout = 'layouts/employee';
     }
 
     private function isEmployeeLoggedIn(): bool
@@ -69,7 +70,7 @@ class ResaleController extends BaseController
         $this->requireEmployee();
         $this->validateCsrfOrFail();
 
-        $userId = (int) ($_SESSION['user_id'] ?? 0);
+        $userId = (int) ($_SESSION['employee_user_id'] ?? $_SESSION['user_id'] ?? 0);
         if ($userId <= 0) {
             // Without a canonical user id the row would be attributed to
             // nobody and later claimable by whoever types its email.

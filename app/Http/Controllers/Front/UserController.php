@@ -326,7 +326,7 @@ class UserController extends BaseController
             $this->redirect('/user/properties');
             return;
         }
-        if (!in_array($listing['status'], ['pending', 'rejected'], true)) {
+        if (!in_array($listing['status'], ['pending', 'rejected', 'expired'], true)) {
             $_SESSION['error'] = 'Only pending or rejected listings can be edited.';
             $this->redirect('/user/properties');
             return;
@@ -356,7 +356,7 @@ class UserController extends BaseController
         $this->validateCsrfOrFail();
         $user = $this->getUser();
         $listing = $this->findOwnedListing((int)$id, $user);
-        if (!$listing || !in_array($listing['status'], ['pending', 'rejected'], true)) {
+        if (!$listing || !in_array($listing['status'], ['pending', 'rejected', 'expired'], true)) {
             $_SESSION['error'] = 'This listing can no longer be edited.';
             $this->redirect('/user/properties');
             return;
@@ -414,7 +414,7 @@ class UserController extends BaseController
                 "UPDATE user_properties SET property_type = ?, listing_type = ?, name = ?, phone = ?,
                     description = ?, price = ?, area_sqft = ?, bedrooms = ?, bathrooms = ?, address = ?,
                     location = ?, city_name = ?, pincode = ?, image = ?, metadata = ?, status = 'pending', updated_at = NOW()
-                  WHERE id = ? AND status IN ('pending','rejected')"
+                  WHERE id = ? AND status IN ('pending','rejected','expired')"
             );
             $stmt->execute([
                 in_array(($_POST['property_type'] ?? 'plot'), $allowedTypes, true) ? $_POST['property_type'] : 'plot',
@@ -456,12 +456,12 @@ class UserController extends BaseController
         $this->validateCsrfOrFail();
         $user = $this->getUser();
         $listing = $this->findOwnedListing((int)$id, $user);
-        if (!$listing || !in_array($listing['status'], ['pending', 'rejected'], true)) {
+        if (!$listing || !in_array($listing['status'], ['pending', 'rejected', 'expired'], true)) {
             $_SESSION['error'] = 'This listing can no longer be resubmitted.';
             $this->redirect('/user/properties');
             return;
         }
-        $stmt = $this->db->prepare("UPDATE user_properties SET status = 'pending', updated_at = NOW() WHERE id = ? AND status IN ('pending','rejected')");
+        $stmt = $this->db->prepare("UPDATE user_properties SET status = 'pending', updated_at = NOW() WHERE id = ? AND status IN ('pending','rejected','expired')");
         $stmt->execute([(int) $listing['id']]);
         if ($stmt->rowCount() === 0) {
             $_SESSION['error'] = 'This listing changed state meanwhile - reload the page.';

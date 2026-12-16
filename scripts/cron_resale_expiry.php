@@ -32,9 +32,12 @@ if (!$hasExpiredEnum) {
 }
 
 $stmt = $pdo->query(
-    "SELECT id, name, created_at FROM user_properties
+    "SELECT id, name, created_at, verified_at, expires_at FROM user_properties
       WHERE status IN ('verified','approved')
-        AND created_at < DATE_SUB(NOW(), INTERVAL 90 DAY)
+        AND (
+             (expires_at IS NOT NULL AND expires_at < NOW())
+          OR (expires_at IS NULL AND GREATEST(created_at, COALESCE(verified_at, created_at)) < DATE_SUB(NOW(), INTERVAL 90 DAY))
+        )
       ORDER BY created_at ASC"
 );
 $candidates = $stmt->fetchAll(PDO::FETCH_ASSOC);

@@ -73,8 +73,8 @@
  *    60. Document Expiry Alerts (legal docs + insurance policies expired
  *        or due in 7 days; one advisory in-app admin notification per
  *        day, signal-gated; dry-run unless --live)
- *    61. SMS Queue Processor (drains pending sms_queue via
- *        SmsService::processQueue; Twilio/MSG91/log fallback, bounded 50/run)
+ *    61. SMS Queue Processor (dry unless --live; drains pending sms_queue
+ *        via SmsService::processQueue; Twilio/MSG91/log fallback, bounded 50/run)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -227,7 +227,7 @@ if ($statusOnly || $dryRun) {
         echo "   56. Sentiment Alerts (dry-run unless --live)" . PHP_EOL;
         echo "   59. AI Insight Digest (dry-run unless --live)" . PHP_EOL;
         echo "   60. Document Expiry Alerts (dry-run unless --live)" . PHP_EOL;
-        echo "   61. SMS Queue Processor (drains pending sms_queue, bounded 50/run)" . PHP_EOL;
+        echo "   61. SMS Queue Processor (dry unless --live; drains sms_queue, bounded 50/run)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -1060,15 +1060,23 @@ try {
 
         // 60. SMS QUEUE PROCESSOR (drains pending sms_queue via
         //     SmsService::processQueue; Twilio/MSG91/log fallback, retry <3).
+        //     External effect => dry unless --live (SECURITY rule 8): without
+        //     --live we only report the pending count.
         $taskNum++;
         echo "===============================================================" . PHP_EOL;
-        echo "{$taskNum}  SMS Queue Processor (drain pending sms_queue)" . PHP_EOL;
+        echo "{$taskNum}  SMS Queue Processor (dry unless --live)" . PHP_EOL;
         echo "===============================================================" . PHP_EOL;
         try {
-            $smsService = new \App\Services\Communication\SmsService();
-            $smsResult = $smsService->processQueue(50);
-            $log['sms_queue_processor'] = ['status' => 'completed', 'processed' => $smsResult['processed'], 'sent' => $smsResult['sent'], 'failed' => $smsResult['failed']];
-            echo "  [OK] SMS queue processed: {$smsResult['processed']} items, {$smsResult['sent']} sent, {$smsResult['failed']} failed" . PHP_EOL;
+            if (!in_array('--live', $argv, true)) {
+                $pendingSms = (int) $pdo->query("SELECT COUNT(*) FROM sms_queue WHERE status = 'pending'")->fetchColumn();
+                $log['sms_queue_processor'] = ['status' => 'skipped-live-required', 'pending' => $pendingSms];
+                echo "  [INFO] SMS queue: {$pendingSms} pending (pass --live to drain)" . PHP_EOL;
+            } else {
+                $smsService = new \App\Services\Communication\SmsService();
+                $smsResult = $smsService->processQueue(50);
+                $log['sms_queue_processor'] = ['status' => 'completed', 'processed' => $smsResult['processed'], 'sent' => $smsResult['sent'], 'failed' => $smsResult['failed']];
+                echo "  [OK] SMS queue processed: {$smsResult['processed']} items, {$smsResult['sent']} sent, {$smsResult['failed']} failed" . PHP_EOL;
+            }
         } catch (\Throwable $e) {
             echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
             $errors[] = 'sms_queue_processor: ' . $e->getMessage();

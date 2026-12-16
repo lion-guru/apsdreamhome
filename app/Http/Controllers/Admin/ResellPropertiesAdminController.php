@@ -7,6 +7,15 @@ class ResellPropertiesAdminController extends AdminController
 {
     use \App\Traits\TenantAwareTrait;
 
+    /** Tenant-scoped single-property fetch (reads by id alone leaked other tenants' PII). */
+    private function findPropertyInTenant(int $id): ?array
+    {
+        $db = Database::getInstance();
+        [$tSql, $tParams] = $this->tenantWhere();
+        $row = $db->fetchOne("SELECT * FROM user_properties WHERE id = ?{$tSql}", array_merge([$id], $tParams));
+        return $row ?: null;
+    }
+
     public function index() 
     {
         $this->requireAdmin();
@@ -93,6 +102,7 @@ class ResellPropertiesAdminController extends AdminController
     public function moderateResell($id)
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
         $id = (int)$id;
         $newStatus = trim((string)($_POST['status'] ?? ''));
         if ($id <= 0 || !in_array($newStatus, ['approved', 'rejected', 'sold'], true)) {
@@ -118,6 +128,7 @@ class ResellPropertiesAdminController extends AdminController
     public function store()
     {
         $this->requireAdmin();
+        $this->validateCsrfOrFail();
 
         if (!$this->tenantEnforce('create_property')) {
             $_SESSION['error'] = $_SESSION['error'] ?? 'Tenant limit reached';
@@ -215,7 +226,7 @@ class ResellPropertiesAdminController extends AdminController
     {
         $this->requireAdmin();
         $db = Database::getInstance();
-        $property = $db->fetchOne("SELECT * FROM user_properties WHERE id = ?", [(int)$id]);
+        $property = $this->findPropertyInTenant((int)$id);
         if (!$property) {
             $_SESSION['error'] = 'Property not found';
             header('Location: ' . BASE_URL . '/admin/resell-properties');
@@ -261,7 +272,7 @@ class ResellPropertiesAdminController extends AdminController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $this->validateCsrfOrFail();
             try {
-                $property = $db->fetchOne("SELECT * FROM user_properties WHERE id = ?", [$id]);
+                $property = $this->findPropertyInTenant((int)$id);
                 if (!$property) {
                     return $this->redirect('/admin/resell-properties');
                 }
@@ -274,22 +285,31 @@ class ResellPropertiesAdminController extends AdminController
 
                 if (!empty($_FILES['property_image']['tmp_name'])) {
                     $file = $_FILES['property_image'];
-                    $allowed = ['image/jpeg', 'image/png', 'image/webp'];
-                    if (!in_array($file['type'], $allowed)) {
-                        $this->setFlash('error', 'Invalid file type. Use JPG, PNG, or WebP.');
+                    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                        $this->setFlash('error', 'Upload failed. Please retry.');
                         return $this->redirect("/admin/resell-properties/images/$id");
                     }
-                    if ($file['size'] > 5 * 1024 * 1024) {
+                    if (($file['size'] ?? 0) > 5 * 1024 * 1024) {
                         $this->setFlash('error', 'File too large. Max 5MB allowed.');
                         return $this->redirect("/admin/resell-properties/images/$id");
                     }
+                    // Never trust the client-supplied type/name: sniff the real
+                    // MIME and derive the extension from it (a spoofed
+                    // type=image/png with name x.php must never reach disk).
+                    $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '';
+                    $mimeMap = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                    if (!isset($mimeMap[$mime]) || @getimagesize($file['tmp_name']) === false) {
+                        $this->setFlash('error', 'Invalid file type. Use JPG, PNG, or WebP.');
+                        return $this->redirect("/admin/resell-properties/images/$id");
+                    }
 
-                    $uploadDir = __DIR__ . '/../../../public/uploads/properties/resell/';
+                    // Served docroot path (three levels up from here is app/, not root).
+                    $uploadDir = dirname(__DIR__, 4) . '/public/uploads/properties/resell/';
                     if (!is_dir($uploadDir)) {
                         mkdir($uploadDir, 0755, true);
                     }
 
-                    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+                    $ext = $mimeMap[$mime];
                     $filename = 'resell_' . $id . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                     $filepath = $uploadDir . $filename;
 
@@ -310,7 +330,7 @@ class ResellPropertiesAdminController extends AdminController
             return $this->redirect("/admin/resell-properties/images/$id");
         }
 
-        $property = $db->fetchOne("SELECT * FROM user_properties WHERE id = ?", [$id]);
+        $property = $this->findPropertyInTenant((int)$id);
         return $this->render('admin/resell_properties/images', [
             'page_title' => 'Property Images',
             'id' => $id,
@@ -327,7 +347,7 @@ class ResellPropertiesAdminController extends AdminController
         $index = (int)($_POST['image_index'] ?? -1);
 
         try {
-            $property = $db->fetchOne("SELECT * FROM user_properties WHERE id = ?", [$id]);
+            $property = $this->findPropertyInTenant((int)$id);
             if (!$property) {
                 return $this->redirect('/admin/resell-properties');
             }
@@ -357,7 +377,7 @@ class ResellPropertiesAdminController extends AdminController
     {
         $this->requireAdmin();
         $db = Database::getInstance();
-        $property = $db->fetchOne("SELECT * FROM user_properties WHERE id = ?", [(int)$id]);
+        $property = $this->findPropertyInTenant((int)$id);
         return $this->render('admin/resell_properties/status', [
             'page_title' => 'Update Status',
             'id' => $id,
@@ -369,7 +389,7 @@ class ResellPropertiesAdminController extends AdminController
     {
         $this->requireAdmin();
         $db = Database::getInstance();
-        $property = $db->fetchOne("SELECT * FROM user_properties WHERE id = ?", [(int)$id]);
+        $property = $this->findPropertyInTenant((int)$id);
         return $this->render('admin/resell_properties/commission', [
             'page_title' => 'Manage Commission',
             'id' => $id,
@@ -423,7 +443,7 @@ class ResellPropertiesAdminController extends AdminController
         $id = (int)$id;
         $newStatus = $_POST['status'] ?? '';
 
-        if (!in_array($newStatus, ['pending','verified','approved','rejected','sold'])) {
+        if (!in_array($newStatus, ['pending','verified','approved','rejected','sold','expired'])) {
             $_SESSION['error'] = 'Invalid status';
             header('Location: ' . BASE_URL . '/admin/resell-properties/status/' . $id);
             exit;
