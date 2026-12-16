@@ -94,6 +94,21 @@ layers, and two of them failed silently.
   inserted task id 37 (high, due +1d), second call dedupe-skipped,
   probe row deleted. A real Twilio-signed gather from production remains
   the end-to-end confirmation; the logic path itself is proven.
+
+## Retry time-window (2026-12-16, same day)
+
+- **Busy/no-answer were terminal.** The status callback mapped them to
+  `failed`, so attempt 1 of 3 ended the schedule forever — `max_attempts`
+  was decorative. Now busy/no-answer return the schedule to `pending`
+  with a slot ~6h ahead (next day 10:00 past the 20:00 business cap),
+  gated by `attempt_count < max_attempts` in both the status path and
+  the cron watchdog (timeout path mirrors it). True `failed` and
+  exhausted rows stay terminal.
+- **Cron due-check learned the window:** rows carrying `retry_scheduled`
+  in result_notes are due only once their pushed slot arrives, so no
+  immediate redial loop. Probe chain: schedule #17 busy → pending
+  2026-12-17 10:00 (affected=1); due-check excluded it (due_now=0);
+  attempts=3 → retry SQL touched 0 rows; probe rows deleted.
 - **Live outbound dialing** remains owner-gated (`--execute`); no call was
   placed by any probe in this round.
 - App-side: Flutter still sends no `device_info` (server seam + UA

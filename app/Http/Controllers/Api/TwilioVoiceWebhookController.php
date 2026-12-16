@@ -180,11 +180,16 @@ class TwilioVoiceWebhookController extends Controller
 
         // Close the outbound schedule row so the CRM dialer reports the real
         // outcome once Twilio finishes the call (previously left 'processing').
+        // Retry window (2026-12-16): busy / no-answer are NOT terminal —
+        // the schedule returns to 'pending' for the next attempt (cron
+        // time check + attempt_count < max_attempts gate the redial), so
+        // a busy customer is retried instead of dying at attempt 1 of 3.
+        // True failures and exhausted attempts stay terminal 'failed'.
         $terminal = [
             'completed' => 'completed',
-            'busy'      => 'failed',
+            'busy'      => 'pending',
             'failed'    => 'failed',
-            'no-answer' => 'failed',
+            'no-answer' => 'pending',
             'canceled'  => 'cancelled',
         ];
         $target = $terminal[strtolower($status)] ?? null;
@@ -193,15 +198,31 @@ class TwilioVoiceWebhookController extends Controller
                 $db = \App\Core\Database\Database::getInstance();
 $pdo = $db->getPdo();
                 if ($pdo) {
-                    $stmt = $pdo->prepare(
-                        "UPDATE ai_calling_schedule s
-                           JOIN ai_call_sessions ss ON ss.id = s.call_session_id
-                              SET s.status = ?,
-                                  s.result_notes = CONCAT('call_status=', ?, ' duration=', ?),
-                                  s.updated_at = NOW()
-                            WHERE ss.call_sid = ?"
-                    );
-                    $stmt->execute([$target, $status, $duration !== null ? (string)$duration : '', $callSid]);
+                    if ($target === 'pending') {
+                        // Reschedule: +6h within the same day; business
+                        // hours cap (cron window 9-20) keeps it sane.
+                        $stmt = $pdo->prepare(
+                            "UPDATE ai_calling_schedule s
+                               JOIN ai_call_sessions ss ON ss.id = s.call_session_id
+                                  SET s.status = 'pending',
+                                      s.scheduled_date = IF(DATE_ADD(NOW(), INTERVAL 6 HOUR) > CONCAT(CURDATE(), ' 20:00:00'), DATE_ADD(CURDATE(), INTERVAL 1 DAY), DATE_ADD(CURDATE(), INTERVAL 6 HOUR)),
+                                      s.scheduled_time = IF(DATE_ADD(NOW(), INTERVAL 6 HOUR) > CONCAT(CURDATE(), ' 20:00:00'), '10:00:00', DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 6 HOUR), '%H:%i:%s')),
+                                      s.result_notes = CONCAT('call_status=', ?, ' duration=', ?, ' retry_scheduled'),
+                                      s.updated_at = NOW()
+                                WHERE ss.call_sid = ? AND s.attempt_count < s.max_attempts"
+                        );
+                        $stmt->execute([$status, $duration !== null ? (string)$duration : '', $callSid]);
+                    } else {
+                        $stmt = $pdo->prepare(
+                            "UPDATE ai_calling_schedule s
+                               JOIN ai_call_sessions ss ON ss.id = s.call_session_id
+                                  SET s.status = ?,
+                                      s.result_notes = CONCAT('call_status=', ?, ' duration=', ?),
+                                      s.updated_at = NOW()
+                                WHERE ss.call_sid = ?"
+                        );
+                        $stmt->execute([$target, $status, $duration !== null ? (string)$duration : '', $callSid]);
+                    }
                 }
             } catch (\Throwable $e) {
                 error_log('TwilioVoiceWebhookController::status schedule close: ' . $e->getMessage());

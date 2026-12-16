@@ -75,6 +75,12 @@ $stmt = $db->prepare(
         AND s.scheduled_date <= CURDATE()
         AND (s.scheduled_time IS NULL OR s.scheduled_time <= CURTIME())
         AND s.attempt_count < s.max_attempts
+        /* Retry time-window gate (2026-12-16): a busy/no-answer/timeout
+           retry (result_notes carries retry_scheduled) is due only once
+           its scheduled_date+time has arrived - the status/watchdog
+           paths push that 6h ahead so the cron never redials at once. */
+        AND NOT (s.result_notes LIKE '%retry_scheduled%'
+                 AND TIMESTAMP(s.scheduled_date, s.scheduled_time) > NOW())
         /* TCCCPR: skip leads whose last AI call outcome was DND */
         AND NOT EXISTS (
             SELECT 1 FROM ai_call_sessions ss
@@ -95,10 +101,21 @@ $due = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // (exactly the state the watchdog exists for) the old placement after
 // the processing loop was unreachable and rows stayed 'processing'
 // forever (live rows 10/11 stuck since July, audit 2026-12-13).
+// Entries with attempts left return to 'pending' for a time-window
+// retry (2026-12-16, mirroring the status-callback busy/no-answer
+// path) instead of dying terminally on first timeout.
 $stmt = $db->prepare(
     "UPDATE ai_calling_schedule
-        SET status = 'failed',
-            result_notes = 'Timed out (no status callback within 15 min)',
+        SET status = IF(attempt_count < max_attempts, 'pending', 'failed'),
+            scheduled_date = IF(attempt_count < max_attempts,
+                IF(DATE_ADD(NOW(), INTERVAL 6 HOUR) > CONCAT(CURDATE(), ' 20:00:00'), DATE_ADD(CURDATE(), INTERVAL 1 DAY), DATE_ADD(CURDATE(), INTERVAL 6 HOUR)),
+                scheduled_date),
+            scheduled_time = IF(attempt_count < max_attempts AND DATE_ADD(NOW(), INTERVAL 6 HOUR) > CONCAT(CURDATE(), ' 20:00:00'),
+                '10:00:00',
+                IF(attempt_count < max_attempts, DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 6 HOUR), '%H:%i:%s'), scheduled_time)),
+            result_notes = IF(attempt_count < max_attempts,
+                'Timed out (no status callback within 15 min) - retry_scheduled',
+                'Timed out (no status callback within 15 min)'),
             updated_at = NOW()
       WHERE status = 'processing'
         AND updated_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)"
@@ -106,7 +123,7 @@ $stmt = $db->prepare(
 $stmt->execute();
 $timedOut = $stmt->rowCount();
 if ($timedOut > 0) {
-    echo "Marked $timedOut stale call(s) as failed.\n";
+    echo "Marked $timedOut stale call(s) as failed/pending-retry.\n";
 }
 
 if (empty($due)) {
