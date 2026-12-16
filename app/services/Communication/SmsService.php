@@ -197,21 +197,25 @@ class SmsService
 
         try {
             $result = $this->send($sms['recipient'], $sms['message']);
-            $status = ($result['success'] ?? false) ? 'sent' : 'failed';
-            $updParams2 = [$status, $result['error'] ?? null, $queueId];
-            if ($tid > 1) $updParams2[] = $tid;
-            $this->db->query(
-                "UPDATE sms_queue SET status = ?, sent_at = NOW() WHERE id = ?" . $tenantFilter,
-                [$updParams2[0], $updParams2[2]]
-            );
-            return $result['success'] ?? false;
+            $success = (bool) ($result['success'] ?? false);
+            // Pass every placeholder in SQL order (id, then tenant filter).
+            $params2 = [$queueId];
+            if ($tid > 1) $params2[] = $tid;
+            if ($success) {
+                $this->db->query("UPDATE sms_queue SET status = 'sent', sent_at = NOW() WHERE id = ?" . $tenantFilter, $params2);
+            } else {
+                $this->db->query("UPDATE sms_queue SET status = 'failed' WHERE id = ?" . $tenantFilter, $params2);
+            }
+            return $success;
         } catch (\Throwable $e) {
-            $updParams3 = [$e->getMessage(), $queueId];
-            if ($tid > 1) $updParams3[] = $tid;
-            $this->db->query(
-                "UPDATE sms_queue SET status = 'failed' WHERE id = ?" . $tenantFilter,
-                [$updParams3[1]]
-            );
+            $params3 = [$queueId];
+            if ($tid > 1) $params3[] = $tid;
+            try {
+                $this->db->query("UPDATE sms_queue SET status = 'failed' WHERE id = ?" . $tenantFilter, $params3);
+            } catch (\Throwable $e2) {
+                error_log('SmsService: failure-mark failed: ' . $e2->getMessage());
+            }
+            error_log('SmsService: sendFromQueue failed: ' . $e->getMessage());
             return false;
         }
     }
