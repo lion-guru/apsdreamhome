@@ -1296,6 +1296,109 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Assignment Approvals desk (lead_assignment_approvals) - mirrors the
+     * web /admin/crm/assignments queue: pending requests, decision
+     * history and stats. Approve executes the assignment (lead ->
+     * requested_to member) through AssignmentApprovalService; reject
+     * records the rejection. Already-processed requests fail (409).
+     * GET /api/v2/mobile/admin/assignment-approvals
+     */
+    public function assignmentApprovals()
+    {
+        try {
+            $svc = new \App\Services\AssignmentApprovalService();
+            $pending = $svc->getPendingRequests();
+            $history = $svc->getHistory(30);
+            $stats = $svc->getStats();
+            $pendingOut = [];
+            foreach ($pending as $r) {
+                $pendingOut[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'lead_id' => (int)($r['lead_id'] ?? 0),
+                    'lead_name' => (string)($r['lead_name'] ?? ''),
+                    'lead_phone' => (string)($r['lead_phone'] ?? ''),
+                    'from_name' => (string)($r['from_name'] ?? ''),
+                    'to_name' => (string)($r['to_name'] ?? ''),
+                    'requested_by_name' => (string)($r['requested_by_name'] ?? ''),
+                    'notes' => (string)($r['notes'] ?? ''),
+                    'status' => (string)($r['status'] ?? 'pending'),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            $historyOut = [];
+            foreach ($history as $r) {
+                $historyOut[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'lead_id' => (int)($r['lead_id'] ?? 0),
+                    'lead_name' => (string)($r['lead_name'] ?? ''),
+                    'from_name' => (string)($r['from_name'] ?? ''),
+                    'to_name' => (string)($r['to_name'] ?? ''),
+                    'requested_by_name' => (string)($r['requested_by_name'] ?? ''),
+                    'status' => (string)($r['status'] ?? ''),
+                    'notes' => (string)($r['notes'] ?? ''),
+                    'approved_by_name' => (string)($r['approved_by_name'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            $statsOut = [
+                'total' => (int)($stats['total'] ?? 0),
+                'pending' => (int)($stats['pending'] ?? 0),
+                'approved' => (int)($stats['approved'] ?? 0),
+                'rejected' => (int)($stats['rejected'] ?? 0),
+            ];
+            return $this->jsonResponse(['success' => true, 'data' => ['pending' => $pendingOut, 'history' => $historyOut, 'stats' => $statsOut]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::assignmentApprovals error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/assignment-approvals/{id}/action
+     * Body: {action: approve, notes?} | {action: reject, reason: "..."}
+     * Mirrors web /admin/crm/assignments: approve executes the assignment
+     * (lead -> requested_to member) via AssignmentApprovalService; reject
+     * records the rejection (reason required). Already-processed
+     * requests fail (409).
+     */
+    public function assignmentApprovalAction($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $action = (string)($input['action'] ?? '');
+            if (!in_array($action, ['approve', 'reject'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+            }
+            $reason = trim((string)($input['reason'] ?? ''));
+            if ($action === 'reject' && $reason === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Rejection reason zaroori hai'], 422);
+            }
+            $svc = new \App\Services\AssignmentApprovalService();
+            if ($action === 'approve') {
+                $notes = trim((string)($input['notes'] ?? ''));
+                $result = $svc->approveRequest((int)$id, 0, 0, $adminId, $notes);
+            } else {
+                $result = $svc->rejectRequest((int)$id, $adminId, $reason);
+            }
+            if (empty($result['success'])) {
+                $err = (string)($result['error'] ?? 'Unknown');
+                if ($err === 'Request not found or already processed') {
+                    return $this->jsonResponse(['success' => false, 'error' => $err], 409);
+                }
+                return $this->jsonResponse(['success' => false, 'error' => $err], 400);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => $action === 'approve' ? 'Assignment approved' : 'Assignment rejected', 'data' => ['id' => (int)$id, 'status' => $action === 'approve' ? 'approved' : 'rejected']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::assignmentApprovalAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

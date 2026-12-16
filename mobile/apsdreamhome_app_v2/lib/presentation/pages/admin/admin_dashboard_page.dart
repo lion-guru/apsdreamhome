@@ -190,6 +190,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Payout Requests', 'subtitle': 'Withdrawals queue', 'icon': Icons.payments_outlined, 'color': const Color(0xFF15803D), 'route': '/admin/payout-requests'},
       {'title': 'Enquiries', 'subtitle': 'Inbound leads desk', 'icon': Icons.mark_email_read_outlined, 'color': const Color(0xFF0369A1), 'route': '/admin/inquiries'},
       {'title': 'KYC Requests', 'subtitle': 'Identity verification', 'icon': Icons.verified_user_outlined, 'color': const Color(0xFF6D28D9), 'route': '/admin/kyc'},
+      {'title': 'Assignment Approvals', 'subtitle': 'Reassignment queue', 'icon': Icons.task_alt, 'color': const Color(0xFFB45309), 'route': '/admin/assignment-approvals'},
     ];
 
     return Padding(
@@ -253,6 +254,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final int pendingPayoutRequests = int.tryParse('${_stats['pending_payout_requests'] ?? 0}') ?? 0;
     final int newInquiries = int.tryParse('${_stats['new_inquiries'] ?? 0}') ?? 0;
     final int pendingKyc = int.tryParse('${_stats['pending_kyc'] ?? 0}') ?? 0;
+    final int pendingAssignmentRequests = int.tryParse('${_stats['pending_assignment_requests'] ?? 0}') ?? 0;
 
     final items = <Map<String, dynamic>>[
       if (hotLeads > 0) {
@@ -296,6 +298,13 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         'subtitle': '$pendingKyc pending identity verification(s)',
         'count': pendingKyc,
         'color': const Color(0xFF6D28D9),
+      },
+      if (pendingAssignmentRequests > 0) {
+        'type': 'assignment_request',
+        'title': 'Assignment Approvals',
+        'subtitle': '$pendingAssignmentRequests pending reassignment request(s)',
+        'count': pendingAssignmentRequests,
+        'color': const Color(0xFFB45309),
       },
       {
         'type': 'colonies',
@@ -353,6 +362,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'payout_request': '/admin/payout-requests',
           'inquiry': '/admin/inquiries',
           'kyc': '/admin/kyc',
+          'assignment_request': '/admin/assignment-approvals',
         };
         final route = typeRoutes[item['type']];
         if (route != null) {

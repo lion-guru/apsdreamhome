@@ -514,6 +514,11 @@ class CRMController extends BaseController
             $tenantParams
         );
 
+        $stats['pending_assignment_requests'] = $count(
+            "SELECT COUNT(*) AS c FROM lead_assignment_approvals WHERE status = 'pending'" . $tenantWhere,
+            $tenantParams
+        );
+
         // Recent activity from CRM interactions
         try {
             $recent_activity = $db->fetchAll(

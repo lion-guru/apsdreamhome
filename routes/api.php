@@ -1447,6 +1447,8 @@ $router->get('/api/v2/mobile/admin/inquiries', 'Api\AdminMobileController@inquir
 $router->post('/api/v2/mobile/admin/inquiries/{id}/action', 'Api\AdminMobileController@inquiryAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/kyc-requests', 'Api\AdminMobileController@kycRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/kyc-requests/{id}/action', 'Api\AdminMobileController@kycRequestAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/assignment-approvals', 'Api\AdminMobileController@assignmentApprovals')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/assignment-approvals/{id}/action', 'Api\AdminMobileController@assignmentApprovalAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');
