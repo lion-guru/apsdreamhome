@@ -18,25 +18,25 @@ class ResellPropertiesAdminController extends AdminController
         $page = max(1, (int)($_GET['page'] ?? 1));
         $perPage = 20;
 
-        $where = "WHERE listing_type = 'sell'";
+        $where = "WHERE up.listing_type = 'sell'";
         $params = [];
 
         [$tSql, $tParams] = $this->tenantWhere();
-        if ($tSql) { $where .= $tSql; $params = array_merge($params, $tParams); }
+        if ($tSql) { $where .= str_replace('tenant_id', 'up.tenant_id', $tSql); $params = array_merge($params, $tParams); }
 
         if ($search !== '') {
-            $where .= " AND (name LIKE ? OR location LIKE ? OR address LIKE ?)";
+            $where .= " AND (up.name LIKE ? OR up.location LIKE ? OR up.address LIKE ?)";
             $like = "%{$search}%";
             $params[] = $like;
             $params[] = $like;
             $params[] = $like;
         }
         if ($status !== '' && in_array($status, ['pending','verified','approved','rejected','sold','expired'])) {
-            $where .= " AND status = ?";
+            $where .= " AND up.status = ?";
             $params[] = $status;
         }
 
-        $total = $db->fetchOne("SELECT COUNT(*) as c FROM user_properties {$where}", $params)['c'] ?? 0;
+        $total = $db->fetchOne("SELECT COUNT(*) as c FROM user_properties up {$where}", $params)['c'] ?? 0;
         $totalPages = max(1, ceil($total / $perPage));
         $offset = ($page - 1) * $perPage;
 
