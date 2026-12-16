@@ -539,6 +539,11 @@ class CRMController extends BaseController
             error_log('[CRMController::adminOverview] legal approvals count: ' . $e->getMessage());
         }
 
+        $stats['pending_department_requests'] = $count(
+            "SELECT COUNT(*) AS c FROM department_requests WHERE status IN ('open', 'in_progress')" . $tenantWhere,
+            $tenantParams
+        );
+
         // Recent activity from CRM interactions
         try {
             $recent_activity = $db->fetchAll(

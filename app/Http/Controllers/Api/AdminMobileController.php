@@ -1623,6 +1623,249 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    private function mobileInput(): array
+    {
+        $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+        return is_array($input) ? $input : $_POST;
+    }
+
+    private function mapDepartmentRequest(array $r): array
+    {
+        return [
+            'id' => (int)($r['id'] ?? 0),
+            'department_id' => (int)($r['department_id'] ?? 0),
+            'department_name' => (string)($r['department_name'] ?? ''),
+            'title' => (string)($r['title'] ?? ''),
+            'description' => (string)($r['description'] ?? ''),
+            'request_type' => (string)($r['request_type'] ?? ''),
+            'priority' => (string)($r['priority'] ?? 'medium'),
+            'status' => (string)($r['status'] ?? ''),
+            'due_date' => $r['due_date'] ?? null,
+            'requested_by' => (int)($r['requested_by'] ?? 0),
+            'requester_name' => (string)($r['requester_name'] ?? ''),
+            'requester_role' => (string)($r['requester_role'] ?? ''),
+            'requester_email' => (string)($r['requester_email'] ?? ''),
+            'assigned_to' => isset($r['assigned_to']) ? (int)$r['assigned_to'] : null,
+            'assignee_name' => (string)($r['assignee_name'] ?? ''),
+            'created_at' => $r['created_at'] ?? null,
+            'updated_at' => $r['updated_at'] ?? null,
+            'resolved_at' => $r['resolved_at'] ?? null,
+        ];
+    }
+
+    /**
+     * Department Requests desk — mirrors web /admin/department-requests
+     * dashboard: departments with pending counts + the cross-department
+     * pending queue (open + in_progress, newest first).
+     * GET /api/v2/mobile/admin/department-requests
+     */
+    public function departmentRequests()
+    {
+        try {
+            $svc = new \App\Services\DepartmentRequestService();
+            $departmentsOut = [];
+            $pendingTotal = 0;
+            foreach ($svc->getAllDepartmentsWithCounts() as $d) {
+                $pendingTotal += (int)($d['pending_count'] ?? 0);
+                $departmentsOut[] = [
+                    'id' => (int)($d['id'] ?? 0),
+                    'code' => (string)($d['code'] ?? ''),
+                    'name' => (string)($d['name'] ?? ''),
+                    'head_user_id' => isset($d['head_user_id']) ? (int)$d['head_user_id'] : null,
+                    'pending_count' => (int)($d['pending_count'] ?? 0),
+                ];
+            }
+            $pendingOut = [];
+            foreach ($svc->getAllPending(50) as $r) {
+                $pendingOut[] = $this->mapDepartmentRequest($r);
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['departments' => $departmentsOut, 'pending' => $pendingOut, 'pending_total' => $pendingTotal]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::departmentRequests error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/department-requests/{id}
+     * Detail + comment thread (internal comments flagged, as on web show).
+     */
+    public function departmentRequestDetail($id)
+    {
+        try {
+            $svc = new \App\Services\DepartmentRequestService();
+            $request = $svc->getRequest((int)$id);
+            if ($request === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request not found'], 404);
+            }
+            $commentsOut = [];
+            foreach ($svc->getComments((int)$id) as $c) {
+                $commentsOut[] = [
+                    'id' => (int)($c['id'] ?? 0),
+                    'user_id' => isset($c['user_id']) ? (int)$c['user_id'] : null,
+                    'commenter_name' => (string)($c['commenter_name'] ?? ''),
+                    'comment' => (string)($c['comment'] ?? ''),
+                    'is_internal' => (bool)($c['is_internal'] ?? false),
+                    'created_at' => $c['created_at'] ?? null,
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['request' => $this->mapDepartmentRequest($request), 'comments' => $commentsOut]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::departmentRequestDetail error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/department-requests/{id}/status
+     * Body: {status, comment?} — status whitelist mirrors the web select
+     * and the table enum. Existence is checked first because the service
+     * reports success even when its UPDATE touches zero rows.
+     */
+    public function departmentRequestStatus($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            if (!in_array($status, ['open', 'in_progress', 'resolved', 'rejected', 'closed'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $svc = new \App\Services\DepartmentRequestService();
+            if ($svc->getRequest((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request not found'], 404);
+            }
+            $result = $svc->updateStatus((int)$id, $status, $adminId, (string)($input['comment'] ?? ''));
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['error'] ?? 'Failed to update status')], 400);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Status updated successfully', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::departmentRequestStatus error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/department-requests/{id}/assign
+     * Body: {user_id} — assignee must exist and be active (web accepts a
+     * raw ID blindly; the service then forces status in_progress).
+     */
+    public function departmentRequestAssign($id)
+    {
+        try {
+            $input = $this->mobileInput();
+            $userId = (int)($input['user_id'] ?? 0);
+            if ($userId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'user_id zaroori hai'], 422);
+            }
+            $svc = new \App\Services\DepartmentRequestService();
+            if ($svc->getRequest((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request not found'], 404);
+            }
+            $tid = (int)$this->tenantId();
+            $userWhere = $tid > 1 ? " AND tenant_id = ?" : "";
+            $user = $this->db->fetchOne("SELECT id, name, status FROM users WHERE id = ?" . $userWhere, $tid > 1 ? [$userId, $tid] : [$userId]);
+            if (!$user || (string)($user['status'] ?? '') !== 'active') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Assignee user nahi mila ya active nahi hai'], 422);
+            }
+            $result = $svc->assign((int)$id, $userId);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['error'] ?? 'Failed to assign request')], 400);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Request assigned successfully', 'data' => ['id' => (int)$id, 'assigned_to' => $userId, 'status' => 'in_progress']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::departmentRequestAssign error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/department-requests/{id}/comment
+     * Body: {comment, is_internal?} — empty comment rejected (web form
+     * requires it too).
+     */
+    public function departmentRequestComment($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $comment = trim((string)($input['comment'] ?? ''));
+            if ($comment === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Comment zaroori hai'], 422);
+            }
+            $svc = new \App\Services\DepartmentRequestService();
+            if ($svc->getRequest((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request not found'], 404);
+            }
+            $isInternal = !empty($input['is_internal']);
+            if (!$svc->addComment((int)$id, $adminId, $comment, $isInternal)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Comment save nahi hua'], 500);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Comment added', 'data' => ['id' => (int)$id]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::departmentRequestComment error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/department-requests
+     * Body: {department_id, title, description?, priority?} — requester is
+     * the token user (name/role read from users, never from the body).
+     * due_date is NOT accepted: DepartmentRequestService never persists it.
+     */
+    public function departmentRequestCreate()
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $departmentId = (int)($input['department_id'] ?? 0);
+            if ($departmentId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Department zaroori hai'], 422);
+            }
+            $title = trim((string)($input['title'] ?? ''));
+            if ($title === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Title zaroori hai'], 422);
+            }
+            $priority = (string)($input['priority'] ?? 'medium');
+            if (!in_array($priority, ['low', 'medium', 'high', 'urgent'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid priority'], 422);
+            }
+            $tid = (int)$this->tenantId();
+            $deptWhere = $tid > 1 ? " AND tenant_id = ?" : "";
+            $dept = $this->db->fetchOne("SELECT id FROM departments WHERE id = ? AND status = 'active'" . $deptWhere, $tid > 1 ? [$departmentId, $tid] : [$departmentId]);
+            if (!$dept) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Department nahi mila ya active nahi hai'], 422);
+            }
+            $requesterName = '';
+            $requesterRole = '';
+            if ($adminId > 0) {
+                $me = $this->db->fetchOne("SELECT name, role FROM users WHERE id = ?", [$adminId]);
+                $requesterName = (string)($me['name'] ?? '');
+                $requesterRole = (string)($me['role'] ?? '');
+            }
+            $svc = new \App\Services\DepartmentRequestService();
+            $result = $svc->submitRequest([
+                'department_id' => $departmentId,
+                'title' => $title,
+                'description' => (string)($input['description'] ?? ''),
+                'priority' => $priority,
+                'requester_id' => $adminId,
+                'requester_role' => $requesterRole,
+                'requester_name' => $requesterName,
+            ]);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['error'] ?? 'Failed to submit request')], 400);
+            }
+            $requestId = (int)($result['request_id'] ?? 0);
+            return $this->jsonResponse(['success' => true, 'message' => 'Request submitted successfully', 'data' => ['id' => $requestId, 'status' => 'open']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::departmentRequestCreate error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

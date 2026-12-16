@@ -1453,6 +1453,12 @@ $router->get('/api/v2/mobile/admin/legal-approvals', 'Api\AdminMobileController@
 $router->post('/api/v2/mobile/admin/legal-approvals/draft', 'Api\AdminMobileController@legalApprovalCreateDraft')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/legal-approvals/officer', 'Api\AdminMobileController@legalApprovalOfficer')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/legal-approvals/{id}/action', 'Api\AdminMobileController@legalApprovalAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/department-requests', 'Api\AdminMobileController@departmentRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/department-requests', 'Api\AdminMobileController@departmentRequestCreate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/department-requests/{id}', 'Api\AdminMobileController@departmentRequestDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/department-requests/{id}/status', 'Api\AdminMobileController@departmentRequestStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/department-requests/{id}/assign', 'Api\AdminMobileController@departmentRequestAssign')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/department-requests/{id}/comment', 'Api\AdminMobileController@departmentRequestComment')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');
