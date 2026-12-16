@@ -15,10 +15,12 @@ class WalletController extends BaseController
         parent::__construct();
     }
 
-    protected function skipCsrfProtection(): bool
-    {
-        return true;
-    }
+    // NOTE: no skipCsrfProtection() override — inherit the BaseController
+    // gate. The former blanket `return true` left five money/bank
+    // mutators (processEmiTransfer, addBankAccount, setPrimaryBank,
+    // deleteBankAccount, updateBankAccount) protected only by the
+    // router prefix list; all views already send tokens, and
+    // topUp/processWithdrawal keep their per-method checks.
 
     /**
      * Wallet Dashboard - Main wallet page
