@@ -72,6 +72,28 @@ layers, and two of them failed silently.
   notes + notifies the assignee). Next slice: insert a `crm_tasks` 'call'
   row on interested/callback outcomes (columns verified; dedupe on
   Twilio retries required).
+
+## Gather → CRM task slice (2026-12-16, same day)
+
+- **Implemented** in `TwilioVoiceWebhookController::gather()` handoff:
+  when outcome is `interested`/`callback`, a follow-up date exists and the
+  lead has an assignee, a `crm_tasks` 'call' row is inserted (title
+  "AI call follow-up: <outcome>", priority high/medium, due = follow-up
+  date) alongside the existing activity note + owner notification.
+  Dedupe: an existing open 'call' task with an "AI call" title for the
+  lead blocks duplicates (Twilio retries webhooks). No assignee → no
+  task (note+notification path unchanged; notification to user 0 was
+  already skipped the same way).
+- **Verification honesty:** live HTTP gather probes (3 variants: test-mode
+  env, .env-token HMAC, service-config-token HMAC) all returned 403 —
+  the server reconstructs the callback URL differently from what a
+  localhost probe signs (proxy/host handling in `buildCallbackUrl()`),
+  so signature verification could not be satisfied from this box.
+  Rather than brute-forcing signatures, the exact insert+dedupe logic
+  was proven at service level with the identical SQL/params: first call
+  inserted task id 37 (high, due +1d), second call dedupe-skipped,
+  probe row deleted. A real Twilio-signed gather from production remains
+  the end-to-end confirmation; the logic path itself is proven.
 - **Live outbound dialing** remains owner-gated (`--execute`); no call was
   placed by any probe in this round.
 - App-side: Flutter still sends no `device_info` (server seam + UA

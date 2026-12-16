@@ -392,6 +392,40 @@ $pdo = $db->getPdo();
                             'AI Call Outcome'
                         );
                     }
+
+                    // Book the follow-up into the CRM task queue (upgrade
+                    // 2026-12-16): outcome note + notification alone left
+                    // the callback to memory. Interested/callback outcomes
+                    // with a due date and an assignee get a real call task.
+                    // Dedupe: skip when an open AI-call task for this lead
+                    // already exists (Twilio retries this webhook).
+                    if ($assignedTo > 0 && $followUpDate !== null && in_array($outcome, ['interested', 'callback'], true)) {
+                        $existsStmt = $pdo->prepare(
+                            "SELECT id FROM crm_tasks
+                              WHERE lead_id = ? AND task_type = 'call' AND status IN ('pending','in_progress')
+                                AND title LIKE ?
+                              LIMIT 1"
+                        );
+                        $existsStmt->execute([$leadId, '%AI call%']);
+                        if (!$existsStmt->fetch(\PDO::FETCH_ASSOC)) {
+                            $tenantStmt = $pdo->query("SELECT tenant_id FROM leads WHERE id = " . (int)$leadId);
+                            $leadTenant = (int)($tenantStmt->fetchColumn() ?: 1);
+                            $pdo->prepare(
+                                "INSERT INTO crm_tasks
+                                    (tenant_id, lead_id, assigned_to, created_by, task_type, title, description, priority, status, due_date)
+                                 VALUES (?, ?, ?, ?, 'call', ?, ?, ?, 'pending', ?)"
+                            )->execute([
+                                $leadTenant,
+                                $leadId,
+                                $assignedTo,
+                                $assignedTo,
+                                'AI call follow-up: ' . $outcome,
+                                $note . ' (CallSid ' . $callSid . ')',
+                                $outcome === 'interested' ? 'high' : 'medium',
+                                $followUpDate,
+                            ]);
+                        }
+                    }
                 }
             } catch (\Throwable $e) {
                 error_log('TwilioVoiceWebhookController::gather handoff: ' . $e->getMessage());
