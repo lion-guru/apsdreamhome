@@ -1142,4 +1142,175 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
             return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
         }
     }
+
+    /**
+     * KYC Requests desk (kyc_requests) — mobile surface for the web
+     * /admin/kyc queue. PAN/Aadhaar numbers returned MASKED (last 4);
+     * document paths are returned as stored paths only (rendering the
+     * images stays in the admin-gated web desk).
+     * GET /api/v2/mobile/admin/kyc-requests?status=pending|approved|rejected|all
+     */
+    public function kycRequests()
+    {
+        try {
+            $status = (string)($_GET['status'] ?? 'pending');
+            if (!in_array($status, ['pending', 'approved', 'rejected', 'all'], true)) {
+                $status = 'pending';
+            }
+            $tid = (int)$this->tenantId();
+            $where = [];
+            $params = [];
+            if ($status !== 'all') { $where[] = 'k.status = ?'; $params[] = $status; }
+            if ($tid > 1) { $where[] = 'k.tenant_id = ?'; $params[] = $tid; }
+            $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+            $rows = $this->db->fetchAll(
+                "SELECT k.id, k.user_id, k.pan_number, k.aadhaar_number, k.legal_name, k.dob,
+                        k.pan_document, k.aadhaar_front_document, k.aadhaar_back_document,
+                        k.status, k.rejection_reason, k.verified_by, k.verified_at, k.created_at,
+                        u.name AS user_name, u.phone AS user_phone, u.email AS user_email, u.role AS user_role,
+                        v.name AS verified_by_name
+                 FROM kyc_requests k
+                 LEFT JOIN users u ON u.id = k.user_id
+                 LEFT JOIN users v ON v.id = k.verified_by
+                 {$whereSql}
+                 ORDER BY k.created_at DESC
+                 LIMIT 100",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $row) {
+                $out[] = [
+                    'id' => (int)$row['id'],
+                    'user_id' => (int)$row['user_id'],
+                    'user_name' => $row['user_name'] ?? '',
+                    'user_phone' => $row['user_phone'] ?? '',
+                    'user_email' => $row['user_email'] ?? '',
+                    'user_role' => $row['user_role'] ?? '',
+                    'legal_name' => $row['legal_name'] ?? '',
+                    'dob' => $row['dob'],
+                    'pan_masked' => $this->maskMiddle((string)($row['pan_number'] ?? ''), 4),
+                    'aadhaar_masked' => $this->maskAadhaar((string)($row['aadhaar_number'] ?? '')),
+                    'pan_document' => $row['pan_document'] ?? null,
+                    'aadhaar_front_document' => $row['aadhaar_front_document'] ?? null,
+                    'aadhaar_back_document' => $row['aadhaar_back_document'] ?? null,
+                    'status' => $row['status'],
+                    'rejection_reason' => $row['rejection_reason'],
+                    'verified_by' => $row['verified_by'] !== null ? (int)$row['verified_by'] : null,
+                    'verified_by_name' => $row['verified_by_name'] ?? null,
+                    'verified_at' => $row['verified_at'],
+                    'created_at' => $row['created_at'],
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => $out]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::kycRequests error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/kyc-requests/{id}/action
+     * Body: {action: approve} | {action: reject, reason: "..."} 
+     * Mirrors web KycController semantics: syncs users.kyc_status,
+     * notifies the member in-app. Web-only side effects (email service,
+     * LEGAL department escalation on reject) stay with the web desk and
+     * are noted in the response message. Already-decided requests 409.
+     */
+    public function kycRequestAction($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+            if (!is_array($input)) {
+                $input = $_POST;
+            }
+            $action = (string)($input['action'] ?? '');
+            if (!in_array($action, ['approve', 'reject'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+            }
+            $reason = trim((string)($input['reason'] ?? ''));
+            if ($action === 'reject' && $reason === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Rejection reason zaroori hai'], 422);
+            }
+
+            $pdo = $this->db->getConnection();
+            $tid = (int)$this->tenantId();
+            $pdo->beginTransaction();
+            try {
+                $stmt = $pdo->prepare("SELECT * FROM kyc_requests WHERE id = ? FOR UPDATE");
+                $stmt->execute([(int)$id]);
+                $req = $stmt->fetch(\PDO::FETCH_ASSOC);
+                if (!$req) {
+                    $pdo->rollBack();
+                    return $this->jsonResponse(['success' => false, 'error' => 'KYC request not found'], 404);
+                }
+                if ($tid > 1 && (int)$req['tenant_id'] !== $tid) {
+                    $pdo->rollBack();
+                    return $this->jsonResponse(['success' => false, 'error' => 'Request dusre tenant ki hai'], 403);
+                }
+                if ((string)$req['status'] !== 'pending') {
+                    $pdo->rollBack();
+                    return $this->jsonResponse(['success' => false, 'error' => 'Ye request pehle hi ' . $req['status'] . ' ho chuki hai'], 409);
+                }
+
+                if ($action === 'approve') {
+                    $pdo->prepare(
+                        "UPDATE kyc_requests SET status = 'approved', verified_by = ?, verified_at = NOW(), rejection_reason = NULL WHERE id = ?"
+                    )->execute([$adminId, (int)$id]);
+                    $pdo->prepare("UPDATE users SET kyc_status = 'verified' WHERE id = ?")->execute([(int)$req['user_id']]);
+                } else {
+                    $pdo->prepare(
+                        "UPDATE kyc_requests SET status = 'rejected', verified_by = ?, verified_at = NOW(), rejection_reason = ? WHERE id = ?"
+                    )->execute([$adminId, $reason, (int)$id]);
+                    $pdo->prepare("UPDATE users SET kyc_status = 'rejected' WHERE id = ?")->execute([(int)$req['user_id']]);
+                }
+                $pdo->commit();
+            } catch (\Throwable $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                throw $e;
+            }
+
+            try {
+                $title = $action === 'approve' ? 'KYC Approved' : 'KYC Rejected';
+                $message = $action === 'approve'
+                    ? 'Aapka KYC verify aur approve ho gaya hai.'
+                    : 'Aapka KYC approve nahi hua. Reason: ' . $reason . '. Sahi documents ke saath dobara submit karein.';
+                $pdo->prepare(
+                    "INSERT INTO notifications (user_id, type, title, message, related_id, related_type, action_url, tenant_id, created_at)
+                     VALUES (?, 'kyc_update', ?, ?, ?, 'kyc_request', '/user/kyc', ?, NOW())"
+                )->execute([(int)$req['user_id'], $title, $message, (int)$id, max(1, (int)$req['tenant_id'])]);
+            } catch (\Throwable $notifyError) {
+                error_log('AdminMobileController::kycRequestAction notify failed: ' . $notifyError->getMessage());
+            }
+
+            error_log("[KycDesk] request #{$id} -> {$action} by admin={$adminId}");
+            $message = $action === 'approve'
+                ? 'KYC approved (email web desk se jayega)'
+                : 'KYC rejected (email + LEGAL escalation web desk se jayegi)';
+            return $this->jsonResponse(['success' => true, 'message' => $message, 'data' => ['id' => (int)$id, 'status' => $action === 'approve' ? 'approved' : 'rejected']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::kycRequestAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    private function maskMiddle(string $value, int $keepLast): string
+    {
+        $len = strlen($value);
+        if ($len <= $keepLast) {
+            return $value === '' ? '' : str_repeat('*', $len);
+        }
+        return str_repeat('*', $len - $keepLast) . substr($value, -$keepLast);
+    }
+
+    private function maskAadhaar(string $value): string
+    {
+        $digits = preg_replace('/\D/', '', $value) ?? '';
+        if (strlen($digits) !== 12) {
+            return $this->maskMiddle($value, 4);
+        }
+        return 'XXXX XXXX ' . substr($digits, -4);
+    }
 }

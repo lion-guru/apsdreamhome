@@ -189,6 +189,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Sponsor Changes', 'subtitle': 'Team transfers', 'icon': Icons.swap_horiz, 'color': Colors.deepOrange, 'route': '/admin/sponsor-change-requests'},
       {'title': 'Payout Requests', 'subtitle': 'Withdrawals queue', 'icon': Icons.payments_outlined, 'color': const Color(0xFF15803D), 'route': '/admin/payout-requests'},
       {'title': 'Enquiries', 'subtitle': 'Inbound leads desk', 'icon': Icons.mark_email_read_outlined, 'color': const Color(0xFF0369A1), 'route': '/admin/inquiries'},
+      {'title': 'KYC Requests', 'subtitle': 'Identity verification', 'icon': Icons.verified_user_outlined, 'color': const Color(0xFF6D28D9), 'route': '/admin/kyc'},
     ];
 
     return Padding(
@@ -251,6 +252,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final int pendingSponsorChanges = int.tryParse('${_stats['pending_sponsor_changes'] ?? 0}') ?? 0;
     final int pendingPayoutRequests = int.tryParse('${_stats['pending_payout_requests'] ?? 0}') ?? 0;
     final int newInquiries = int.tryParse('${_stats['new_inquiries'] ?? 0}') ?? 0;
+    final int pendingKyc = int.tryParse('${_stats['pending_kyc'] ?? 0}') ?? 0;
 
     final items = <Map<String, dynamic>>[
       if (hotLeads > 0) {
@@ -287,6 +289,13 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         'subtitle': '$newInquiries nayi inquiry dekhein',
         'count': newInquiries,
         'color': const Color(0xFF0369A1),
+      },
+      if (pendingKyc > 0) {
+        'type': 'kyc',
+        'title': 'KYC Requests',
+        'subtitle': '$pendingKyc pending identity verification(s)',
+        'count': pendingKyc,
+        'color': const Color(0xFF6D28D9),
       },
       {
         'type': 'colonies',
@@ -343,6 +352,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'sponsor_change': '/admin/sponsor-change-requests',
           'payout_request': '/admin/payout-requests',
           'inquiry': '/admin/inquiries',
+          'kyc': '/admin/kyc',
         };
         final route = typeRoutes[item['type']];
         if (route != null) {

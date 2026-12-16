@@ -496,6 +496,11 @@ class CRMController extends BaseController
             $tenantParams
         );
 
+        $stats['pending_kyc'] = $count(
+            "SELECT COUNT(*) AS c FROM kyc_requests WHERE status = 'pending'" . $tenantWhere,
+            $tenantParams
+        );
+
         // Recent activity from CRM interactions
         try {
             $recent_activity = $db->fetchAll(

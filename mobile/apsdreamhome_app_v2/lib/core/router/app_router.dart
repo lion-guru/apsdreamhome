@@ -213,6 +213,7 @@ import '../../presentation/pages/admin/booking_approvals_page.dart';
 import '../../presentation/pages/admin/sponsor_change_admin_page.dart';
 import '../../presentation/pages/admin/payout_requests_admin_page.dart';
 import '../../presentation/pages/admin/inquiries_admin_page.dart';
+import '../../presentation/pages/admin/kyc_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
 import '../../presentation/pages/admin/reports_page.dart';
@@ -2130,6 +2131,11 @@ isDisclaimer ||
             path: '/admin/inquiries',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: InquiriesAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/kyc',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: KycAdminPage()),
           ),
           GoRoute(
             path: '/admin/customers',
