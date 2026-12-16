@@ -39,13 +39,19 @@ class BlockRateController extends AdminController
         return (int) ($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0);
     }
 
+    /** Whitelist the plot status passed to preview/apply (bound anyway, but keep it exact). */
+    private function safeStatus(string $status): string
+    {
+        return in_array($status, ['available', 'hold', 'reserved', 'booked', 'sold', 'all'], true) ? $status : 'available';
+    }
+
     /** List rules + optional apply preview. GET only, zero writes. */
     public function index()
     {
         $this->requireAdmin();
         $colonyId = (int) ($_GET['colony_id'] ?? 0);
         $applyColonyId = (int) ($_GET['apply_colony_id'] ?? 0);
-        $applyStatus = (string) ($_GET['apply_status'] ?? 'available');
+        $applyStatus = $this->safeStatus((string) ($_GET['apply_status'] ?? 'available'));
         $preview = null;
         if ($applyColonyId > 0) {
             try {
@@ -122,7 +128,7 @@ class BlockRateController extends AdminController
             return $this->redirect('/admin/plots/block-rates');
         }
         $colonyId = (int) ($_POST['apply_colony_id'] ?? 0);
-        $status = (string) ($_POST['apply_status'] ?? 'available');
+        $status = $this->safeStatus((string) ($_POST['apply_status'] ?? 'available'));
         if ($colonyId <= 0) {
             $this->setFlash('error', 'Select a colony to apply rates.');
             return $this->redirect('/admin/plots/block-rates');
