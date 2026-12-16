@@ -549,6 +549,11 @@ class CRMController extends BaseController
             $tenantParams
         );
 
+        $stats['pending_disbursements'] = $count(
+            "SELECT COUNT(*) AS c FROM disbursement_requests WHERE status IN ('submitted', 'pending_checker1', 'pending_checker2', 'approved_for_payment')" . $tenantWhere,
+            $tenantParams
+        );
+
         // Recent activity from CRM interactions
         try {
             $recent_activity = $db->fetchAll(

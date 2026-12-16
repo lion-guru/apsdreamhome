@@ -2284,6 +2284,343 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    private function disbursementActor(): array
+    {
+        $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+        $role = '';
+        if ($adminId > 0) {
+            try {
+                $row = $this->db->fetchOne("SELECT role FROM users WHERE id = ?", [$adminId]);
+                $role = (string)($row['role'] ?? '');
+            } catch (\Throwable $e) {
+                $role = '';
+            }
+        }
+        $tid = (int)$this->tenantId();
+        return [$adminId, $role, $tid > 0 ? $tid : 1];
+    }
+
+    private function disbursementFail(array $result, string $fallback)
+    {
+        $err = (string)($result['error'] ?? $fallback);
+        if (stripos($err, 'not found') !== false) {
+            $code = 404;
+        } elseif (stripos($err, 'Role not allowed') !== false) {
+            $code = 403;
+        } else {
+            $code = 409;
+        }
+        return $this->jsonResponse(['success' => false, 'error' => $err], $code);
+    }
+
+    /**
+     * Disbursement Queue desk — mirrors web /admin/disbursement/queue:
+     * dual-approval contractor disbursements. The bank payment itself
+     * happens outside this system; release only records the UTR and
+     * marks the linked bill paid (DisbursementService transaction).
+     * GET /api/v2/mobile/admin/disbursements
+     */
+    public function disbursements()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $tid = $tid > 0 ? $tid : 1;
+            $tidSql = $tid > 1 ? ' AND d.tenant_id = ?' : '';
+            $tidParams = $tid > 1 ? [$tid] : [];
+            $rows = $this->db->fetchAll(
+                "SELECT d.id, d.disbursement_ref, d.status, d.threshold_band, d.required_checker2, d.is_band_c,
+                        d.gross_amount, d.retention_amount, d.tds_amount, d.net_payable_amount,
+                        d.payee_name, d.stage, d.progress_pct_snapshot, d.colony_id, d.plot_id,
+                        d.work_order_id, d.contractor_bill_id, d.construction_progress_id,
+                        d.requested_by, d.requested_at, d.verified_by, d.verified_at,
+                        d.checker1_by, d.checker1_at, d.checker2_by, d.checker2_at,
+                        d.final_by, d.final_at, d.return_reason, d.rejection_reason,
+                        d.evidence_photo_path, d.geo_distance_m,
+                        c.name AS colony_name, cb.bill_number
+                 FROM disbursement_requests d
+                 LEFT JOIN colonies c ON c.id = d.colony_id
+                 LEFT JOIN contractor_bills cb ON cb.id = d.contractor_bill_id
+                 WHERE 1 = 1{$tidSql}
+                 ORDER BY d.created_at DESC, d.id DESC
+                 LIMIT 100",
+                $tidParams
+            ) ?: [];
+            $transitionsById = [];
+            if ($rows !== []) {
+                $ids = array_map(static fn ($r) => (int)$r['id'], $rows);
+                $placeholders = implode(',', array_fill(0, count($ids), '?'));
+                $tRows = $this->db->fetchAll(
+                    "SELECT id, disbursement_id, from_status, to_status, action, actor_id, actor_role, note, created_at
+                     FROM disbursement_transitions
+                     WHERE disbursement_id IN ({$placeholders})
+                     ORDER BY created_at ASC, id ASC",
+                    $ids
+                ) ?: [];
+                foreach ($tRows as $t) {
+                    $transitionsById[(string)(int)$t['disbursement_id']][] = [
+                        'id' => (int)($t['id'] ?? 0),
+                        'from_status' => $t['from_status'] ?? null,
+                        'to_status' => (string)($t['to_status'] ?? ''),
+                        'action' => (string)($t['action'] ?? ''),
+                        'actor_id' => (int)($t['actor_id'] ?? 0),
+                        'actor_role' => (string)($t['actor_role'] ?? ''),
+                        'note' => (string)($t['note'] ?? ''),
+                        'created_at' => $t['created_at'] ?? null,
+                    ];
+                }
+            }
+            $bTidSql = $tid > 1 ? ' AND cb.tenant_id = ?' : '';
+            $bRows = $this->db->fetchAll(
+                "SELECT cb.id, cb.bill_number, cb.gross_amount, cb.net_payable_amount, cb.status,
+                        cwo.order_number, cwo.contractor_name, cwo.colony_id,
+                        col.name AS colony_name
+                 FROM contractor_bills cb
+                 JOIN construction_work_orders cwo ON cwo.id = cb.work_order_id
+                 LEFT JOIN colonies col ON col.id = cwo.colony_id
+                 WHERE cb.status = 'approved'{$bTidSql}
+                 ORDER BY cb.bill_date DESC, cb.id DESC
+                 LIMIT 100",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+            $pTidSql = $tid > 1 ? ' AND cp.tenant_id = ?' : '';
+            $pRows = $this->db->fetchAll(
+                "SELECT cp.id, cp.colony_id, cp.plot_id, cp.stage, cp.progress_pct, cp.photo_path,
+                        col.name AS colony_name
+                 FROM construction_progress cp
+                 LEFT JOIN colonies col ON col.id = cp.colony_id
+                 WHERE cp.photo_path IS NOT NULL AND cp.photo_path <> ''{$pTidSql}
+                 ORDER BY cp.created_at DESC, cp.id DESC
+                 LIMIT 100",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+
+            $requestsOut = [];
+            foreach ($rows as $r) {
+                $requestsOut[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'disbursement_ref' => (string)($r['disbursement_ref'] ?? ''),
+                    'status' => (string)($r['status'] ?? ''),
+                    'threshold_band' => (string)($r['threshold_band'] ?? ''),
+                    'required_checker2' => (bool)($r['required_checker2'] ?? false),
+                    'is_band_c' => (bool)($r['is_band_c'] ?? false),
+                    'gross_amount' => (float)($r['gross_amount'] ?? 0),
+                    'retention_amount' => (float)($r['retention_amount'] ?? 0),
+                    'tds_amount' => (float)($r['tds_amount'] ?? 0),
+                    'net_payable_amount' => (float)($r['net_payable_amount'] ?? 0),
+                    'payee_name' => (string)($r['payee_name'] ?? ''),
+                    'stage' => (string)($r['stage'] ?? ''),
+                    'progress_pct_snapshot' => isset($r['progress_pct_snapshot']) ? (float)$r['progress_pct_snapshot'] : null,
+                    'colony_id' => (int)($r['colony_id'] ?? 0),
+                    'colony_name' => (string)($r['colony_name'] ?? ''),
+                    'plot_id' => isset($r['plot_id']) ? (int)$r['plot_id'] : null,
+                    'work_order_id' => isset($r['work_order_id']) ? (int)$r['work_order_id'] : null,
+                    'contractor_bill_id' => isset($r['contractor_bill_id']) ? (int)$r['contractor_bill_id'] : null,
+                    'bill_number' => (string)($r['bill_number'] ?? ''),
+                    'construction_progress_id' => isset($r['construction_progress_id']) ? (int)$r['construction_progress_id'] : null,
+                    'requested_by' => (int)($r['requested_by'] ?? 0),
+                    'requested_at' => $r['requested_at'] ?? null,
+                    'verified_by' => isset($r['verified_by']) ? (int)$r['verified_by'] : null,
+                    'verified_at' => $r['verified_at'] ?? null,
+                    'checker1_by' => isset($r['checker1_by']) ? (int)$r['checker1_by'] : null,
+                    'checker1_at' => $r['checker1_at'] ?? null,
+                    'checker2_by' => isset($r['checker2_by']) ? (int)$r['checker2_by'] : null,
+                    'checker2_at' => $r['checker2_at'] ?? null,
+                    'final_by' => isset($r['final_by']) ? (int)$r['final_by'] : null,
+                    'final_at' => $r['final_at'] ?? null,
+                    'return_reason' => (string)($r['return_reason'] ?? ''),
+                    'rejection_reason' => (string)($r['rejection_reason'] ?? ''),
+                    'evidence_photo_path' => (string)($r['evidence_photo_path'] ?? ''),
+                    'geo_distance_m' => isset($r['geo_distance_m']) ? (float)$r['geo_distance_m'] : null,
+                ];
+            }
+            $billsOut = [];
+            foreach ($bRows as $b) {
+                $billsOut[] = [
+                    'id' => (int)($b['id'] ?? 0),
+                    'bill_number' => (string)($b['bill_number'] ?? ''),
+                    'gross_amount' => (float)($b['gross_amount'] ?? 0),
+                    'net_payable_amount' => (float)($b['net_payable_amount'] ?? 0),
+                    'status' => (string)($b['status'] ?? ''),
+                    'order_number' => (string)($b['order_number'] ?? ''),
+                    'contractor_name' => (string)($b['contractor_name'] ?? ''),
+                    'colony_id' => (int)($b['colony_id'] ?? 0),
+                    'colony_name' => (string)($b['colony_name'] ?? ''),
+                ];
+            }
+            $progressOut = [];
+            foreach ($pRows as $p) {
+                $progressOut[] = [
+                    'id' => (int)($p['id'] ?? 0),
+                    'colony_id' => (int)($p['colony_id'] ?? 0),
+                    'colony_name' => (string)($p['colony_name'] ?? ''),
+                    'plot_id' => isset($p['plot_id']) ? (int)$p['plot_id'] : null,
+                    'stage' => (string)($p['stage'] ?? ''),
+                    'progress_pct' => isset($p['progress_pct']) ? (float)$p['progress_pct'] : null,
+                    'photo_path' => (string)($p['photo_path'] ?? ''),
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'requests' => $requestsOut,
+                'transitions_by_id' => $transitionsById,
+                'approved_bills' => $billsOut,
+                'photo_progress' => $progressOut,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::disbursements error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/disbursements/submit
+     * Body: {contractor_bill_id, construction_progress_id} — maker is the
+     * token user; role gates live in DisbursementService.
+     */
+    public function disbursementSubmit()
+    {
+        try {
+            [$actorId, $actorRole, $tid] = $this->disbursementActor();
+            if ($actorId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Could not determine the acting user.'], 401);
+            }
+            $input = $this->mobileInput();
+            $billId = (int)($input['contractor_bill_id'] ?? 0);
+            $progressId = (int)($input['construction_progress_id'] ?? 0);
+            if ($billId <= 0 || $progressId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'contractor_bill_id aur construction_progress_id zaroori hain'], 422);
+            }
+            $result = (new \App\Services\DisbursementService($this->db))->submit($billId, $progressId, $actorId, $actorRole, $tid);
+            if (empty($result['success'])) {
+                return $this->disbursementFail($result, 'Submission failed.');
+            }
+            $reused = !empty($result['reused']);
+            $message = $reused
+                ? 'Request #' . (int)($result['id'] ?? 0) . ' already exists (status: ' . (string)($result['status'] ?? '?') . ').'
+                : 'Disbursement request submitted for verification.';
+            return $this->jsonResponse(['success' => true, 'message' => $message, 'data' => ['id' => (int)($result['id'] ?? 0), 'status' => (string)($result['status'] ?? 'submitted'), 'reused' => $reused]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::disbursementSubmit error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/disbursements/{id}/verify
+     * Body: {geo_lat?, geo_lng?, geo_accuracy_m?, geo_note?} — Band A needs
+     * no geo; B/C rules are service-enforced.
+     */
+    public function disbursementVerify($id)
+    {
+        try {
+            [$actorId, $actorRole, $tid] = $this->disbursementActor();
+            if ($actorId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Could not determine the acting user.'], 401);
+            }
+            $input = $this->mobileInput();
+            $geoLat = isset($input['geo_lat']) && is_numeric($input['geo_lat']) ? (float)$input['geo_lat'] : null;
+            $geoLng = isset($input['geo_lng']) && is_numeric($input['geo_lng']) ? (float)$input['geo_lng'] : null;
+            $geoAcc = isset($input['geo_accuracy_m']) && is_numeric($input['geo_accuracy_m']) ? (float)$input['geo_accuracy_m'] : null;
+            $result = (new \App\Services\DisbursementService($this->db))->verify(
+                (int)$id, $actorId, $actorRole, $tid, $geoLat, $geoLng, $geoAcc,
+                trim((string)($input['geo_note'] ?? ''))
+            );
+            if (empty($result['success'])) {
+                return $this->disbursementFail($result, 'Verification failed.');
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Request verified and sent to checker-1.', 'data' => ['id' => (int)$id, 'status' => (string)($result['status'] ?? 'pending_checker1')]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::disbursementVerify error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/disbursements/{id}/approve
+     * Body: {note?} — checker stage is decided by current status + band
+     * inside the service (segregation included).
+     */
+    public function disbursementApprove($id)
+    {
+        try {
+            [$actorId, $actorRole, $tid] = $this->disbursementActor();
+            if ($actorId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Could not determine the acting user.'], 401);
+            }
+            $input = $this->mobileInput();
+            $result = (new \App\Services\DisbursementService($this->db))->approve(
+                (int)$id, $actorId, $actorRole, $tid, trim((string)($input['note'] ?? ''))
+            );
+            if (empty($result['success'])) {
+                return $this->disbursementFail($result, 'Approval failed.');
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Approval recorded.', 'data' => ['id' => (int)$id, 'status' => (string)($result['status'] ?? '')]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::disbursementApprove error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/disbursements/{id}/decide
+     * Body: {decision: return|reject, note} — note is required (service
+     * enforces too; pre-checked here for a clean 422).
+     */
+    public function disbursementDecide($id)
+    {
+        try {
+            [$actorId, $actorRole, $tid] = $this->disbursementActor();
+            if ($actorId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Could not determine the acting user.'], 401);
+            }
+            $input = $this->mobileInput();
+            $decision = (string)($input['decision'] ?? '');
+            if (!in_array($decision, ['return', 'reject'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid decision'], 422);
+            }
+            $note = trim((string)($input['note'] ?? ''));
+            if ($note === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Return/reject ke liye note zaroori hai'], 422);
+            }
+            $result = (new \App\Services\DisbursementService($this->db))->decide((int)$id, $actorId, $actorRole, $tid, $decision, $note);
+            if (empty($result['success'])) {
+                return $this->disbursementFail($result, 'Decision failed.');
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Decision recorded.', 'data' => ['id' => (int)$id, 'status' => (string)($result['status'] ?? '')]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::disbursementDecide error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/disbursements/{id}/release
+     * Body: {utr_ref | utr} — records the bank release (UTR) in one
+     * transaction and marks the linked bill paid. No money moves inside
+     * this system; the bank payment itself happens outside.
+     */
+    public function disbursementRelease($id)
+    {
+        try {
+            [$actorId, $actorRole, $tid] = $this->disbursementActor();
+            if ($actorId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Could not determine the acting user.'], 401);
+            }
+            $input = $this->mobileInput();
+            $utr = trim((string)($input['utr_ref'] ?? $input['utr'] ?? ''));
+            if ($utr === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Bank UTR/reference zaroori hai'], 422);
+            }
+            $result = (new \App\Services\DisbursementService($this->db))->release((int)$id, $actorId, $actorRole, $tid, $utr);
+            if (empty($result['success'])) {
+                return $this->disbursementFail($result, 'Release failed. Please retry; if it persists, contact the finance desk.');
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Bank release recorded (UTR). The linked bill is now marked paid.', 'data' => ['id' => (int)$id, 'status' => 'released']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::disbursementRelease error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

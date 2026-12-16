@@ -1467,6 +1467,12 @@ $router->post('/api/v2/mobile/admin/job-applications/{id}/status', 'Api\AdminMob
 $router->post('/api/v2/mobile/admin/job-applications/{id}/schedule', 'Api\AdminMobileController@jobApplicationSchedule')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/job-applications/offers/{id}/send', 'Api\AdminMobileController@jobOfferSend')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/job-applications/offers/{id}/accept', 'Api\AdminMobileController@jobOfferAccept')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/disbursements', 'Api\AdminMobileController@disbursements')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/disbursements/submit', 'Api\AdminMobileController@disbursementSubmit')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/disbursements/{id}/verify', 'Api\AdminMobileController@disbursementVerify')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/disbursements/{id}/approve', 'Api\AdminMobileController@disbursementApprove')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/disbursements/{id}/decide', 'Api\AdminMobileController@disbursementDecide')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/disbursements/{id}/release', 'Api\AdminMobileController@disbursementRelease')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

@@ -194,6 +194,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Legal Approval', 'subtitle': 'Legal draft workflow', 'icon': Icons.gavel, 'color': const Color(0xFF9A3412), 'route': '/admin/legal-approvals'},
       {'title': 'Department Requests', 'subtitle': 'Cross-dept queue', 'icon': Icons.hub_outlined, 'color': const Color(0xFF0F766E), 'route': '/admin/department-requests'},
       {'title': 'Job Applications', 'subtitle': 'ATS applications', 'icon': Icons.work_outline, 'color': const Color(0xFF155E75), 'route': '/admin/job-applications'},
+      {'title': 'Disbursements', 'subtitle': 'Contractor payments', 'icon': Icons.payments_outlined, 'color': const Color(0xFF065F46), 'route': '/admin/disbursements'},
     ];
 
     return Padding(
@@ -261,6 +262,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final int pendingLegalApprovals = int.tryParse('${_stats['pending_legal_approvals'] ?? 0}') ?? 0;
     final int pendingDepartmentRequests = int.tryParse('${_stats['pending_department_requests'] ?? 0}') ?? 0;
     final int newJobApplications = int.tryParse('${_stats['new_job_applications'] ?? 0}') ?? 0;
+    final int pendingDisbursements = int.tryParse('${_stats['pending_disbursements'] ?? 0}') ?? 0;
 
     final items = <Map<String, dynamic>>[
       if (hotLeads > 0) {
@@ -333,6 +335,13 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         'count': newJobApplications,
         'color': const Color(0xFF155E75),
       },
+      if (pendingDisbursements > 0) {
+        'type': 'disbursement',
+        'title': 'Disbursements',
+        'subtitle': '$pendingDisbursements disbursement(s) in approval queue',
+        'count': pendingDisbursements,
+        'color': const Color(0xFF065F46),
+      },
       {
         'type': 'colonies',
         'title': 'Colonies',
@@ -393,6 +402,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'legal_approval': '/admin/legal-approvals',
           'department_request': '/admin/department-requests',
           'job_application': '/admin/job-applications',
+          'disbursement': '/admin/disbursements',
         };
         final route = typeRoutes[item['type']];
         if (route != null) {
