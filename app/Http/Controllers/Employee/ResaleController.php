@@ -70,6 +70,12 @@ class ResaleController extends BaseController
         $this->validateCsrfOrFail();
 
         $userId = (int) ($_SESSION['user_id'] ?? 0);
+        if ($userId <= 0) {
+            // Without a canonical user id the row would be attributed to
+            // nobody and later claimable by whoever types its email.
+            $this->redirect('/employee/login');
+            return;
+        }
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/employee/resale/create');
             return;
@@ -118,9 +124,12 @@ class ResaleController extends BaseController
             // Image uploads (mirrors associate hardening: <=5MB, ext+MIME)
             $images = [];
             if (!empty($_FILES['property_images']['name'][0])) {
-                $uploadDir = __DIR__ . '/../../../public/uploads/employee_properties/';
+                // Project root public/ (served) - NOT app/public (three levels
+                // up from this controller lands in app/, where uploads 404).
+                $uploadDir = dirname(__DIR__, 4) . '/public/uploads/employee_properties/';
                 if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
                 foreach (($_FILES['property_images']['tmp_name'] ?? []) as $key => $tmpName) {
+                    if (count($images) >= 10) break;
                     if (!$tmpName || ($_FILES['property_images']['error'][$key] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
                     if (($_FILES['property_images']['size'][$key] ?? 0) > 5 * 1024 * 1024) continue;
                     $ext = strtolower(pathinfo((string) ($_FILES['property_images']['name'][$key] ?? ''), PATHINFO_EXTENSION));
@@ -157,7 +166,7 @@ class ResaleController extends BaseController
             $this->redirect('/employee/user-properties');
         } catch (\Throwable $e) {
             error_log('Employee\ResaleController::store error: ' . $e->getMessage());
-            $_SESSION['error'] = 'Failed to post property: ' . $e->getMessage();
+            $_SESSION['error'] = 'Failed to post property. Please check the fields and try again.';
             $this->redirect('/employee/resale/create');
         }
     }

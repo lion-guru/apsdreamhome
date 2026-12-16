@@ -66,11 +66,16 @@ class UserController extends BaseController
             return;
         }
 
-        // Owner match by account id OR contact email: listings saved under the
-        // logged-in account always surface here even if a different contact
-        // email was typed on the listing form.
-        $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE user_id = ? OR email = ? ORDER BY created_at DESC");
-        $stmt->execute([(int)$user['id'], $user['email']]);
+        // Owner match: account id, or a VERIFIED email match (unverified
+        // emails are claimable - matching them leaked other accounts'
+        // listings). Tenant-scoped: a customer never sees another tenant's rows.
+        $verifiedEmail = !empty($user['email_verified_at']) ? (string) $user['email'] : null;
+        $stmt = $this->db->prepare(
+            "SELECT * FROM user_properties
+              WHERE tenant_id = ? AND (user_id = ? OR (? IS NOT NULL AND LOWER(email) = LOWER(?)))
+              ORDER BY created_at DESC"
+        );
+        $stmt->execute([(int) $this->tenantId(), (int)$user['id'], $verifiedEmail, $verifiedEmail]);
         $properties = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         // Match the sidebar badge key (user_id) as well as email, like properties above:
@@ -265,11 +270,16 @@ class UserController extends BaseController
         $this->requireCustomerLogin();
         $user = $this->getUser();
 
-        // Owner match by account id OR contact email: listings saved under the
-        // logged-in account always surface here even if a different contact
-        // email was typed on the listing form.
-        $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE user_id = ? OR email = ? ORDER BY created_at DESC");
-        $stmt->execute([(int)$user['id'], $user['email']]);
+        // Owner match: account id, or a VERIFIED email match (unverified
+        // emails are claimable - matching them leaked other accounts'
+        // listings). Tenant-scoped: a customer never sees another tenant's rows.
+        $verifiedEmail = !empty($user['email_verified_at']) ? (string) $user['email'] : null;
+        $stmt = $this->db->prepare(
+            "SELECT * FROM user_properties
+              WHERE tenant_id = ? AND (user_id = ? OR (? IS NOT NULL AND LOWER(email) = LOWER(?)))
+              ORDER BY created_at DESC"
+        );
+        $stmt->execute([(int) $this->tenantId(), (int)$user['id'], $verifiedEmail, $verifiedEmail]);
         $properties = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         $data = [
@@ -283,11 +293,24 @@ class UserController extends BaseController
         $this->render('pages/user_properties', $data);
     }
 
-    /** Owned listing fetched by id (account id OR contact email — same ownership rule as myProperties). */
+    /**
+     * Owned listing fetched by id, tenant-scoped.
+     *
+     * Ownership = account id, or a VERIFIED email match. An unverified email
+     * is attacker-controllable (it can be typed on a listing or claimed by
+     * registering the address), so matching on it alone allowed listing
+     * takeover / cross-account disclosure.
+     */
     private function findOwnedListing(int $id, array $user): ?array
     {
-        $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ? AND (user_id = ? OR email = ?) LIMIT 1");
-        $stmt->execute([$id, (int)$user['id'], $user['email']]);
+        $verifiedEmail = !empty($user['email_verified_at']) ? (string) $user['email'] : null;
+        $stmt = $this->db->prepare(
+            "SELECT * FROM user_properties
+              WHERE id = ? AND tenant_id = ?
+                AND (user_id = ? OR (? IS NOT NULL AND LOWER(email) = LOWER(?)))
+              LIMIT 1"
+        );
+        $stmt->execute([$id, (int) $this->tenantId(), (int)$user['id'], $verifiedEmail, $verifiedEmail]);
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
         return $row ?: null;
     }
@@ -310,7 +333,7 @@ class UserController extends BaseController
         }
 
         $db = \App\Core\Database\Database::getInstance();
-        $tid = (int) ($listing['tenant_id'] ?? 1);
+        $tid = (int) $this->tenantId();
         $colonies = $db->fetchAll("SELECT id, name FROM colonies WHERE is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name", $tid > 1 ? [$tid] : []) ?: [];
         $meta = json_decode((string) ($listing['metadata'] ?? ''), true);
         $images = is_array($meta['images'] ?? null) ? $meta['images'] : (($listing['image'] ?? '') !== '' ? [$listing['image']] : []);
@@ -354,9 +377,12 @@ class UserController extends BaseController
             $images = is_array($meta['images'] ?? null) ? $meta['images'] : (($listing['image'] ?? '') !== '' ? [$listing['image']] : []);
             $newImages = [];
             if (!empty($_FILES['property_images']['tmp_name'])) {
-                $uploadDir = __DIR__ . '/../../../public/uploads/user_properties/';
+                // Project root public/ (served) - NOT app/public (three levels
+                // up from this controller lands in app/, where uploads 404).
+                $uploadDir = dirname(__DIR__, 4) . '/public/uploads/user_properties/';
                 if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
                 foreach (($_FILES['property_images']['tmp_name'] ?? []) as $key => $tmpName) {
+                    if (count($newImages) >= 10) break;
                     if (!$tmpName || ($_FILES['property_images']['error'][$key] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
                     if (($_FILES['property_images']['size'][$key] ?? 0) > 5 * 1024 * 1024) continue;
                     $ext = strtolower(pathinfo((string) ($_FILES['property_images']['name'][$key] ?? ''), PATHINFO_EXTENSION));
@@ -371,21 +397,30 @@ class UserController extends BaseController
             }
             if ($newImages !== []) $images = array_values(array_unique(array_merge($images, $newImages)));
             $meta['images'] = $images;
-            if (isset($_POST['colony_id']) && (int) $_POST['colony_id'] > 0) $meta['colony_id'] = (int) $_POST['colony_id'];
+            $colonyId = (int) ($_POST['colony_id'] ?? 0);
+            if ($colonyId > 0) {
+                // Same existence + tenant check as the employee path.
+                $tid = (int) $this->tenantId();
+                $colStmt = $this->db->prepare('SELECT id FROM colonies WHERE id = ?' . ($tid > 1 ? ' AND tenant_id = ?' : ''));
+                $colStmt->execute($tid > 1 ? [$colonyId, $tid] : [$colonyId]);
+                if (!$colStmt->fetch()) throw new \Exception('Selected colony not found');
+                $meta['colony_id'] = $colonyId;
+            }
 
             $allowedTypes = ['plot', 'house', 'flat', 'shop'];
+            // email is deliberately NOT updatable here: it is an ownership key,
+            // so letting the form rewrite it enabled listing takeover.
             $stmt = $this->db->prepare(
-                "UPDATE user_properties SET property_type = ?, listing_type = ?, name = ?, phone = ?, email = ?,
+                "UPDATE user_properties SET property_type = ?, listing_type = ?, name = ?, phone = ?,
                     description = ?, price = ?, area_sqft = ?, bedrooms = ?, bathrooms = ?, address = ?,
                     location = ?, city_name = ?, pincode = ?, image = ?, metadata = ?, status = 'pending', updated_at = NOW()
-                  WHERE id = ?"
+                  WHERE id = ? AND status IN ('pending','rejected')"
             );
             $stmt->execute([
                 in_array(($_POST['property_type'] ?? 'plot'), $allowedTypes, true) ? $_POST['property_type'] : 'plot',
                 in_array(($_POST['listing_type'] ?? 'sell'), ['sell', 'rent'], true) ? $_POST['listing_type'] : 'sell',
                 trim((string) ($_POST['title'] ?? '')) !== '' ? trim((string) $_POST['title']) : (string) $listing['name'],
                 $phoneRaw,
-                trim((string) ($_POST['email'] ?? '')) ?: null,
                 trim((string) ($_POST['description'] ?? '')),
                 $price,
                 $area,
@@ -399,12 +434,17 @@ class UserController extends BaseController
                 json_encode($meta),
                 (int) $listing['id'],
             ]);
+            if ($stmt->rowCount() === 0) {
+                $_SESSION['error'] = 'This listing changed state while you were editing - reload and retry.';
+                $this->redirect('/user/properties');
+                return;
+            }
 
             $_SESSION['success'] = 'Listing updated and resubmitted for review.';
             $this->redirect('/user/properties');
         } catch (\Throwable $e) {
             error_log('UserController::updateMyProperty error: ' . $e->getMessage());
-            $_SESSION['error'] = 'Failed to update listing: ' . $e->getMessage();
+            $_SESSION['error'] = 'Failed to update listing. Please check the fields and try again.';
             $this->redirect('/user/properties/' . (int) $id . '/edit');
         }
     }
@@ -421,8 +461,13 @@ class UserController extends BaseController
             $this->redirect('/user/properties');
             return;
         }
-        $stmt = $this->db->prepare("UPDATE user_properties SET status = 'pending', updated_at = NOW() WHERE id = ?");
+        $stmt = $this->db->prepare("UPDATE user_properties SET status = 'pending', updated_at = NOW() WHERE id = ? AND status IN ('pending','rejected')");
         $stmt->execute([(int) $listing['id']]);
+        if ($stmt->rowCount() === 0) {
+            $_SESSION['error'] = 'This listing changed state meanwhile - reload the page.';
+            $this->redirect('/user/properties');
+            return;
+        }
         $_SESSION['success'] = 'Listing resubmitted for review.';
         $this->redirect('/user/properties');
     }

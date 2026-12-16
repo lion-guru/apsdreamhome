@@ -33,7 +33,7 @@ $val = static function ($k, $d = '') use ($listing) { return htmlspecialchars((s
             <div class="row g-3">
                 <div class="col-md-4"><label class="form-label">Name</label><input type="text" name="title" class="form-control" value="<?= $val('name') ?>"></div>
                 <div class="col-md-4"><label class="form-label">Phone *</label><input type="tel" name="phone" class="form-control" required inputmode="tel" value="<?= $val('phone') ?>"></div>
-                <div class="col-md-4"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="<?= $val('email') ?>"></div>
+                <div class="col-md-4"><label class="form-label">Email (read-only)</label><input type="email" class="form-control" readonly value="<?= $val('email') ?>" title="Email is your account contact key and cannot be changed here"></div>
             </div>
         </div></div>
 
