@@ -177,10 +177,13 @@ class WorkOrderService
         // (previously 'submitted' also passed, bypassing approval), the
         // amount may not exceed the bill's net payable, and success is
         // reported only when the guarded UPDATE actually landed.
+        $tid = $this->tenantId();
+        $tSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+        $tParams = $tid > 1 ? [$tid] : [];
         $lookup = $this->pdo->prepare(
-            "SELECT id, status, gross_amount, net_payable_amount FROM contractor_bills WHERE id = ? LIMIT 1"
+            "SELECT id, status, gross_amount, net_payable_amount, paid_amount FROM contractor_bills WHERE id = ?" . $tSql . " LIMIT 1"
         );
-        $lookup->execute([$billId]);
+        $lookup->execute(array_merge([$billId], $tParams));
         $bill = $lookup->fetch(\PDO::FETCH_ASSOC);
         if (!$bill) {
             return ['success' => false, 'message' => 'Bill not found.'];
@@ -195,14 +198,19 @@ class WorkOrderService
             return ['success' => false, 'message' => 'Amount exceeds net payable ₹' . number_format($ceiling, 2) . ' for this bill.'];
         }
 
+        // Accumulate (never overwrite) the paid amount, and re-assert the
+        // ceiling inside the guarded UPDATE so a concurrent change between
+        // the lookup above and this write can never overpay the bill.
         $st = $this->pdo->prepare(
             "UPDATE contractor_bills
-             SET paid_amount = ?, payment_ref = ?, paid_at = NOW(), status = 'paid', updated_at = NOW()
-             WHERE id = ? AND status = 'approved'"
+             SET paid_amount = paid_amount + ?, payment_ref = ?, paid_at = NOW(), status = 'paid', updated_at = NOW()
+             WHERE id = ? AND status = 'approved'
+               AND (IF(net_payable_amount > 0, net_payable_amount, gross_amount) = 0
+                    OR paid_amount + ? <= IF(net_payable_amount > 0, net_payable_amount, gross_amount))" . $tSql
         );
-        $st->execute([$paidAmount, $paymentRef, $billId]);
+        $st->execute(array_merge([$paidAmount, $paymentRef, $billId, $paidAmount], $tParams));
         if ($st->rowCount() === 0) {
-            return ['success' => false, 'message' => 'Bill could not be disbursed (status changed concurrently).'];
+            return ['success' => false, 'message' => 'Bill could not be disbursed (status or payable amount changed concurrently, or the amount exceeds the bill ceiling).'];
         }
 
         return ['success' => true, 'message' => "Payment of ₹" . number_format($paidAmount, 2) . " recorded."];
