@@ -73,6 +73,8 @@
  *    60. Document Expiry Alerts (legal docs + insurance policies expired
  *        or due in 7 days; one advisory in-app admin notification per
  *        day, signal-gated; dry-run unless --live)
+ *    61. SMS Queue Processor (drains pending sms_queue via
+ *        SmsService::processQueue; Twilio/MSG91/log fallback, bounded 50/run)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -225,6 +227,7 @@ if ($statusOnly || $dryRun) {
         echo "   56. Sentiment Alerts (dry-run unless --live)" . PHP_EOL;
         echo "   59. AI Insight Digest (dry-run unless --live)" . PHP_EOL;
         echo "   60. Document Expiry Alerts (dry-run unless --live)" . PHP_EOL;
+        echo "   61. SMS Queue Processor (drains pending sms_queue, bounded 50/run)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -1052,6 +1055,23 @@ try {
         } catch (\Throwable $e) {
             echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
             $errors[] = 'stale_voice_sessions: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
+
+        // 60. SMS QUEUE PROCESSOR (drains pending sms_queue via
+        //     SmsService::processQueue; Twilio/MSG91/log fallback, retry <3).
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  SMS Queue Processor (drain pending sms_queue)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $smsService = new \App\Services\Communication\SmsService();
+            $smsResult = $smsService->processQueue(50);
+            $log['sms_queue_processor'] = ['status' => 'completed', 'processed' => $smsResult['processed'], 'sent' => $smsResult['sent'], 'failed' => $smsResult['failed']];
+            echo "  [OK] SMS queue processed: {$smsResult['processed']} items, {$smsResult['sent']} sent, {$smsResult['failed']} failed" . PHP_EOL;
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'sms_queue_processor: ' . $e->getMessage();
         }
         echo PHP_EOL;
     }

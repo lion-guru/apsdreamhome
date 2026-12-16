@@ -614,6 +614,9 @@ $router->get('/user/edit-profile', 'Front\\UserDashboardController@userEditProfi
 $router->get('/user/logout', 'Auth\\AuthController@logout');
 $router->get('/user/dashboard', 'Front\\UserController@dashboard');
 $router->get('/user/properties', 'Front\\UserController@myProperties');
+$router->get('/user/properties/{id}/edit', 'Front\\UserController@editMyProperty');
+$router->post('/user/properties/{id}/update', 'Front\\UserController@updateMyProperty');
+$router->post('/user/properties/{id}/resubmit', 'Front\\UserController@resubmitMyProperty');
 $router->get('/user/boost-property/{id}', 'Front\\UserPackageController@boost');
 $router->post('/user/boost-property/purchase', 'Front\\UserPackageController@purchase');
 // S454: GET /user/bookings canonical handler registered at line 863 (Front\UserController@myBookings)
@@ -1683,6 +1686,8 @@ $router->get('/employee/reporting', 'Employee\\EmployeeController@reporting');
 $router->get('/employee/settings', 'Employee\\EmployeeController@dashboard');
 $router->get('/employee/user-properties', 'Employee\\EmployeeController@userProperties');
 $router->post('/employee/user-properties/action', 'Employee\\EmployeeController@updatePropertyStatus');
+$router->get('/employee/resale/create', 'Employee\\ResaleController@create');
+$router->post('/employee/resale/store', 'Employee\\ResaleController@store');
 
 // Employee Password Change
 $router->get('/employee/change-password', 'Employee\\EmployeeController@changePasswordView');

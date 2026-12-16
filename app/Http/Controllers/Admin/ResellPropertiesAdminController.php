@@ -31,7 +31,7 @@ class ResellPropertiesAdminController extends AdminController
             $params[] = $like;
             $params[] = $like;
         }
-        if ($status !== '' && in_array($status, ['pending','verified','approved','rejected','sold'])) {
+        if ($status !== '' && in_array($status, ['pending','verified','approved','rejected','sold','expired'])) {
             $where .= " AND status = ?";
             $params[] = $status;
         }

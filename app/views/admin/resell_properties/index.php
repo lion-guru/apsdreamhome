@@ -73,6 +73,7 @@ $stats = $stats ?? [];
                 <option value="approved" <?= $status === 'approved' ? 'selected' : '' ?>>Approved</option>
                 <option value="rejected" <?= $status === 'rejected' ? 'selected' : '' ?>>Rejected</option>
                 <option value="sold" <?= $status === 'sold' ? 'selected' : '' ?>>Sold</option>
+                <option value="expired" <?= $status === 'expired' ? 'selected' : '' ?>>Expired</option>
             </select>
             <button type="submit" class="btn btn-sm btn-primary">Filter</button>
             <?php if ($search || $status): ?>

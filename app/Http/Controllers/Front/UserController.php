@@ -283,6 +283,150 @@ class UserController extends BaseController
         $this->render('pages/user_properties', $data);
     }
 
+    /** Owned listing fetched by id (account id OR contact email — same ownership rule as myProperties). */
+    private function findOwnedListing(int $id, array $user): ?array
+    {
+        $stmt = $this->db->prepare("SELECT * FROM user_properties WHERE id = ? AND (user_id = ? OR email = ?) LIMIT 1");
+        $stmt->execute([$id, (int)$user['id'], $user['email']]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    /** Edit form (GET) — only while pending/rejected; other statuses are read-only. */
+    public function editMyProperty($id)
+    {
+        $this->requireCustomerLogin();
+        $user = $this->getUser();
+        $listing = $this->findOwnedListing((int)$id, $user);
+        if (!$listing) {
+            $_SESSION['error'] = 'Listing not found.';
+            $this->redirect('/user/properties');
+            return;
+        }
+        if (!in_array($listing['status'], ['pending', 'rejected'], true)) {
+            $_SESSION['error'] = 'Only pending or rejected listings can be edited.';
+            $this->redirect('/user/properties');
+            return;
+        }
+
+        $db = \App\Core\Database\Database::getInstance();
+        $tid = (int) ($listing['tenant_id'] ?? 1);
+        $colonies = $db->fetchAll("SELECT id, name FROM colonies WHERE is_active = 1" . ($tid > 1 ? " AND tenant_id = ?" : "") . " ORDER BY name", $tid > 1 ? [$tid] : []) ?: [];
+        $meta = json_decode((string) ($listing['metadata'] ?? ''), true);
+        $images = is_array($meta['images'] ?? null) ? $meta['images'] : (($listing['image'] ?? '') !== '' ? [$listing['image']] : []);
+
+        $this->layout = 'layouts/customer';
+        $this->render('pages/user_property_edit', [
+            'page_title' => 'Edit Listing - APS Dream Home',
+            'page_description' => 'Update your listing and resubmit for review',
+            'user' => $user,
+            'listing' => $listing,
+            'colonies' => $colonies,
+            'images' => $images,
+        ]);
+    }
+
+    /** Update (POST) — validates like create, preserves images unless replaced, status back to pending. */
+    public function updateMyProperty($id)
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+        $user = $this->getUser();
+        $listing = $this->findOwnedListing((int)$id, $user);
+        if (!$listing || !in_array($listing['status'], ['pending', 'rejected'], true)) {
+            $_SESSION['error'] = 'This listing can no longer be edited.';
+            $this->redirect('/user/properties');
+            return;
+        }
+
+        try {
+            $phoneRaw = preg_replace('/\D/', '', (string) ($_POST['phone'] ?? ''));
+            if (strlen($phoneRaw) === 12 && substr($phoneRaw, 0, 2) === '91') $phoneRaw = substr($phoneRaw, 2);
+            if (strlen($phoneRaw) === 11 && $phoneRaw[0] === '0') $phoneRaw = substr($phoneRaw, 1);
+            $price = (float) preg_replace('/[^0-9.]/', '', (string) ($_POST['price'] ?? '0'));
+            $area = (float) preg_replace('/[^0-9.]/', '', (string) ($_POST['area_sqft'] ?? '0'));
+            if (!preg_match('/^[6-9]\d{9}$/', $phoneRaw)) throw new \Exception('Valid 10-digit phone is required');
+            if ($price <= 0) throw new \Exception('Price must be greater than 0');
+            if ($area <= 0) throw new \Exception('Area must be greater than 0');
+
+            $meta = json_decode((string) ($listing['metadata'] ?? ''), true);
+            if (!is_array($meta)) $meta = [];
+            $images = is_array($meta['images'] ?? null) ? $meta['images'] : (($listing['image'] ?? '') !== '' ? [$listing['image']] : []);
+            $newImages = [];
+            if (!empty($_FILES['property_images']['tmp_name'])) {
+                $uploadDir = __DIR__ . '/../../../public/uploads/user_properties/';
+                if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+                foreach (($_FILES['property_images']['tmp_name'] ?? []) as $key => $tmpName) {
+                    if (!$tmpName || ($_FILES['property_images']['error'][$key] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
+                    if (($_FILES['property_images']['size'][$key] ?? 0) > 5 * 1024 * 1024) continue;
+                    $ext = strtolower(pathinfo((string) ($_FILES['property_images']['name'][$key] ?? ''), PATHINFO_EXTENSION));
+                    $mime = (getimagesize($tmpName)['mime'] ?? '');
+                    if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) && str_starts_with((string) $mime, 'image/')) {
+                        $fileName = 'upd_' . uniqid() . '.' . $ext;
+                        if (move_uploaded_file($tmpName, $uploadDir . $fileName)) {
+                            $newImages[] = '/uploads/user_properties/' . $fileName;
+                        }
+                    }
+                }
+            }
+            if ($newImages !== []) $images = array_values(array_unique(array_merge($images, $newImages)));
+            $meta['images'] = $images;
+            if (isset($_POST['colony_id']) && (int) $_POST['colony_id'] > 0) $meta['colony_id'] = (int) $_POST['colony_id'];
+
+            $allowedTypes = ['plot', 'house', 'flat', 'shop'];
+            $stmt = $this->db->prepare(
+                "UPDATE user_properties SET property_type = ?, listing_type = ?, name = ?, phone = ?, email = ?,
+                    description = ?, price = ?, area_sqft = ?, bedrooms = ?, bathrooms = ?, address = ?,
+                    location = ?, city_name = ?, pincode = ?, image = ?, metadata = ?, status = 'pending', updated_at = NOW()
+                  WHERE id = ?"
+            );
+            $stmt->execute([
+                in_array(($_POST['property_type'] ?? 'plot'), $allowedTypes, true) ? $_POST['property_type'] : 'plot',
+                in_array(($_POST['listing_type'] ?? 'sell'), ['sell', 'rent'], true) ? $_POST['listing_type'] : 'sell',
+                trim((string) ($_POST['title'] ?? '')) !== '' ? trim((string) $_POST['title']) : (string) $listing['name'],
+                $phoneRaw,
+                trim((string) ($_POST['email'] ?? '')) ?: null,
+                trim((string) ($_POST['description'] ?? '')),
+                $price,
+                $area,
+                (int) ($_POST['bedrooms'] ?? 0),
+                (int) ($_POST['bathrooms'] ?? 0),
+                trim((string) ($_POST['address'] ?? '')),
+                trim((string) ($_POST['city'] ?? '')),
+                trim((string) ($_POST['city'] ?? '')),
+                preg_replace('/\D/', '', (string) ($_POST['pincode'] ?? '')),
+                $images[0] ?? null,
+                json_encode($meta),
+                (int) $listing['id'],
+            ]);
+
+            $_SESSION['success'] = 'Listing updated and resubmitted for review.';
+            $this->redirect('/user/properties');
+        } catch (\Throwable $e) {
+            error_log('UserController::updateMyProperty error: ' . $e->getMessage());
+            $_SESSION['error'] = 'Failed to update listing: ' . $e->getMessage();
+            $this->redirect('/user/properties/' . (int) $id . '/edit');
+        }
+    }
+
+    /** Resubmit without changes (POST) — status back to pending. */
+    public function resubmitMyProperty($id)
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+        $user = $this->getUser();
+        $listing = $this->findOwnedListing((int)$id, $user);
+        if (!$listing || !in_array($listing['status'], ['pending', 'rejected'], true)) {
+            $_SESSION['error'] = 'This listing can no longer be resubmitted.';
+            $this->redirect('/user/properties');
+            return;
+        }
+        $stmt = $this->db->prepare("UPDATE user_properties SET status = 'pending', updated_at = NOW() WHERE id = ?");
+        $stmt->execute([(int) $listing['id']]);
+        $_SESSION['success'] = 'Listing resubmitted for review.';
+        $this->redirect('/user/properties');
+    }
+
     public function userBookings()
     {
         $this->myBookings();
