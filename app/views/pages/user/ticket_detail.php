@@ -97,7 +97,12 @@ $isClosed = in_array($ticket['status'] ?? '', ['resolved', 'closed']);
                     <?php endforeach; ?>
                 <?php endif; ?>
 
-                <?php if ($isClosed): ?>
+                <?php if (!empty($ticket['satisfaction_rating'])): ?>
+                    <div class="alert alert-success mb-0">
+                        <i class="fas fa-star me-1"></i>
+                        <?= __('user_ticket_detail_rating_you', 'You rated this resolution') ?>: <strong><?= (int)$ticket['satisfaction_rating'] ?>/5</strong>
+                    </div>
+                <?php elseif ($isClosed): ?>
                     <div class="alert alert-info mb-0">
                         <i class="fas fa-info-circle me-1"></i>
                         <?= __('user_ticket_detail_closed_notice', 'This ticket is') ?> <?= $ticket['status'] ?>. <?= __('user_ticket_detail_closed_no_reply', 'No new replies can be added.') ?>
@@ -114,6 +119,26 @@ $isClosed = in_array($ticket['status'] ?? '', ['resolved', 'closed']);
                         <div class="d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-paper-plane me-1"></i><?= __('user_ticket_detail_send_reply', 'Send Reply') ?>
+                            </button>
+                        </div>
+                    </form>
+                    <hr>
+                    <form method="post" action="<?= BASE_URL ?>/user/support/<?= (int)$ticket['id'] ?>/close">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold"><?= __('user_ticket_detail_label_rate', 'Rate this resolution & close') ?></label>
+                            <select aria-label="Rating" name="rating" class="form-select" required>
+                                <option value="">Select…</option>
+                                <option value="5">★★★★★ — Excellent</option>
+                                <option value="4">★★★★☆ — Good</option>
+                                <option value="3">★★★☆☆ — Okay</option>
+                                <option value="2">★★☆☆☆ — Poor</option>
+                                <option value="1">★☆☆☆☆ — Very poor</option>
+                            </select>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-outline-success">
+                                <i class="fas fa-check-double me-1"></i><?= __('user_ticket_detail_close_ticket', 'Close Ticket') ?>
                             </button>
                         </div>
                     </form>

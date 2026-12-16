@@ -653,6 +653,7 @@ $router->get('/user/support/create', 'Front\\UserController@createSupportTicket'
 $router->post('/user/support/store', 'Front\\UserController@storeSupportTicket');
 $router->get('/user/support/{id}', 'Front\\UserController@ticketDetail');
 $router->post('/user/support/{id}/reply', 'Front\\UserController@ticketReply');
+$router->post('/user/support/{id}/close', 'Front\\UserController@closeTicket');
 
 // S454: GET /user/profile canonical handler registered at line 851 (DashboardController@profile)
 // S264: removed dead POST /user/profile â†’ Front\UserController@updateProfile

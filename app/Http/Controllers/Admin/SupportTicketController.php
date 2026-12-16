@@ -51,9 +51,17 @@ class SupportTicketController extends AdminController
                     WHERE 1=1";
             $params = [];
 
-            // Apply filters
+            // Tenant scope (tenant >1 bound; tenant 1 unscoped per convention)
+            $tid = (int) $this->tenantId();
+            if ($tid > 1) {
+                $sql .= " AND st.tenant_id = ?";
+                $params[] = $tid;
+            }
+
+            // Apply filters (support_tickets has `message`, not `description` — the old
+            // st.description silently 1054'd every search-filtered list render)
             if (!empty($search)) {
-                $sql .= " AND (st.subject LIKE ? OR st.description LIKE ? OR u.name LIKE ? OR u.email LIKE ?)";
+                $sql .= " AND (st.subject LIKE ? OR st.message LIKE ? OR u.name LIKE ? OR u.email LIKE ?)";
                 $searchParam = '%' . $search . '%';
                 $params[] = $searchParam;
                 $params[] = $searchParam;
@@ -73,8 +81,15 @@ class SupportTicketController extends AdminController
 
             $sql .= " ORDER BY st.created_at DESC";
 
-            // Count total
-            $countStmt = $this->db->query("SELECT COUNT(*) as total FROM support_tickets");
+            // Count total (same tenant scope as the list above)
+            $countSql = "SELECT COUNT(*) as total FROM support_tickets";
+            $countParams = [];
+            if ($tid > 1) {
+                $countSql .= " WHERE tenant_id = ?";
+                $countParams[] = $tid;
+            }
+            $countStmt = $this->db->prepare($countSql);
+            $countStmt->execute($countParams);
             $total = (int)($countStmt->fetch()['total'] ?? 0);
 
             // Apply pagination

@@ -96,6 +96,19 @@ $extraHead = '<style>
                             </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
+                    <?php if (!in_array($t['status'] ?? 'open', ['resolved', 'closed'])): ?>
+                    <form method="post" action="<?= BASE_URL ?>/user/support/<?= (int)$t['id'] ?>/reply" class="mt-3">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                        <div class="mb-2">
+                            <label class="form-label fw-bold" for="inlineReply<?= (int)$t['id'] ?>"><?= __('tickets_reply_label', [], 'Reply') ?></label>
+                            <textarea aria-label="Message" name="message" class="form-control" rows="3" required minlength="2"
+                                      placeholder="<?= __('tickets_reply_placeholder', [], 'Write your reply…') ?>"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i><?= __('tickets_send_reply', [], 'Send Reply') ?>
+                        </button>
+                    </form>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

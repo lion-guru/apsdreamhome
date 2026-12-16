@@ -69,7 +69,15 @@ $outcomes = [
                 <?php foreach ($queue as $lead): ?>
                     <tr>
                         <td class="fw-semibold" data-label="Name"><?= htmlspecialchars($lead['name'] ?? 'Unknown') ?></td>
-                        <td data-label="Phone"><?= htmlspecialchars($lead['phone'] ?? '-') ?></td>
+                        <td data-label="Phone">
+                            <?php $rawPhone = preg_replace('/\D+/', '', (string) ($lead['phone'] ?? '')); ?>
+                            <?php if ($rawPhone !== ''): ?>
+                                <a href="tel:+91<?= $rawPhone ?>" class="text-decoration-none"><?= htmlspecialchars($lead['phone']) ?></a>
+                                <a href="https://wa.me/91<?= $rawPhone ?>" target="_blank" rel="noopener" class="text-success ms-1" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                            <?php else: ?>
+                                <?= htmlspecialchars($lead['phone'] ?? '-') ?>
+                            <?php endif; ?>
+                        </td>
                         <td data-label="Status"><span class="badge bg-secondary"><?= htmlspecialchars($lead['status'] ?? 'new') ?></span></td>
                         <td data-label="Since"><small class="text-muted"><?= htmlspecialchars($lead['created_at'] ?? '') ?></small></td>
                         <?php if (!empty($is_lead)): ?>
@@ -87,13 +95,14 @@ $outcomes = [
                         </td>
                         <?php else: ?>
                         <td data-label="Log outcome">
-                            <form method="POST" action="<?= $base ?>/telecaller/leads/<?= (int)$lead['id'] ?>/outcome" class="d-flex gap-1">
+                            <form method="POST" action="<?= $base ?>/telecaller/leads/<?= (int)$lead['id'] ?>/outcome" class="d-flex gap-1 flex-wrap">
                                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                 <select aria-label="Call outcome" name="outcome" class="form-select form-select-sm" required>
                                 <?php foreach ($outcomes as $val => $label): ?>
                                     <option value="<?= htmlspecialchars($val) ?>"><?= htmlspecialchars($label) ?></option>
                                 <?php endforeach; ?>
                                 </select>
+                                <input type="text" aria-label="Call notes" name="notes" class="form-control form-control-sm" placeholder="Call notes (optional)" style="max-width:190px" maxlength="500">
                                 <button class="btn btn-sm btn-success" type="submit">Log</button>
                             </form>
                         </td>
@@ -123,7 +132,15 @@ $outcomes = [
                 <?php foreach ($pool as $lead): ?>
                     <tr>
                         <td class="fw-semibold" data-label="Name"><?= htmlspecialchars($lead['name'] ?? 'Unknown') ?></td>
-                        <td data-label="Phone"><?= htmlspecialchars($lead['phone'] ?? '-') ?></td>
+                        <td data-label="Phone">
+                            <?php $rawPhone = preg_replace('/\D+/', '', (string) ($lead['phone'] ?? '')); ?>
+                            <?php if ($rawPhone !== ''): ?>
+                                <a href="tel:+91<?= $rawPhone ?>" class="text-decoration-none"><?= htmlspecialchars($lead['phone']) ?></a>
+                                <a href="https://wa.me/91<?= $rawPhone ?>" target="_blank" rel="noopener" class="text-success ms-1" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                            <?php else: ?>
+                                <?= htmlspecialchars($lead['phone'] ?? '-') ?>
+                            <?php endif; ?>
+                        </td>
                         <td data-label="Source"><?= htmlspecialchars($lead['source'] ?? '-') ?></td>
                         <td data-label="Created"><small class="text-muted"><?= htmlspecialchars($lead['created_at'] ?? '') ?></small></td>
                         <td data-label="Action">

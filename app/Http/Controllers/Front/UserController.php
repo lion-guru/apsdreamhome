@@ -1231,6 +1231,63 @@ class UserController extends BaseController
         exit;
     }
 
+    /**
+     * Customer closes own ticket + rates resolution (1-5). POST only,
+     * CSRF validated by BaseController. Rating feeds satisfaction_rating
+     * (already averaged on the admin CRM desk); close is self-service on
+     * the caller's OWN ticket only — never another customer's (IDOR guard
+     * mirrors ticketDetail()/ticketReply() ownership checks above).
+     */
+    public function closeTicket($id = null)
+    {
+        $this->requireCustomerLogin();
+        $user = $this->getUser();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$id) {
+            header('Location: ' . BASE_URL . '/user/support');
+            exit;
+        }
+
+        $rating = (int) ($_POST['rating'] ?? 0);
+        if ($rating < 1 || $rating > 5) {
+            $_SESSION['error'] = 'Please pick a rating from 1 to 5.';
+            header('Location: ' . BASE_URL . '/user/support/' . $id);
+            exit;
+        }
+
+        $service = new \App\Services\SupportTicketService();
+        $ticket = $service->getTicket((int)$id);
+
+        if (!$ticket || (int)$ticket['user_id'] !== (int)$user['id']) {
+            $_SESSION['error'] = 'Ticket not found.';
+            header('Location: ' . BASE_URL . '/user/support');
+            exit;
+        }
+
+        if (in_array($ticket['status'], ['closed'], true)) {
+            $_SESSION['error'] = 'This ticket is already closed.';
+            header('Location: ' . BASE_URL . '/user/support/' . $id);
+            exit;
+        }
+
+        try {
+            $tid = (int) $this->tenantId();
+            $stmt = $this->db->prepare(
+                "UPDATE support_tickets SET status = 'closed', satisfaction_rating = ?, resolved_at = COALESCE(resolved_at, NOW()), updated_at = NOW() WHERE id = ? AND user_id = ?" . ($tid > 1 ? ' AND tenant_id = ?' : ''))
+            ;
+            $params = [$rating, (int)$id, (int)$user['id']];
+            if ($tid > 1) { $params[] = $tid; }
+            $stmt->execute($params);
+            $_SESSION['success'] = 'Ticket closed. Thank you for your rating!';
+        } catch (\Throwable $e) {
+            error_log('UserController::closeTicket: ' . $e->getMessage());
+            $_SESSION['error'] = 'Could not close the ticket. Please try again.';
+        }
+
+        header('Location: ' . BASE_URL . '/user/support');
+        exit;
+    }
+
     public function profile()
     {
         $this->requireCustomerLogin();
