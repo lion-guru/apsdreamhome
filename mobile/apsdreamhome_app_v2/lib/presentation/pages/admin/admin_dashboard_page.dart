@@ -193,6 +193,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Assignment Approvals', 'subtitle': 'Reassignment queue', 'icon': Icons.task_alt, 'color': const Color(0xFFB45309), 'route': '/admin/assignment-approvals'},
       {'title': 'Legal Approval', 'subtitle': 'Legal draft workflow', 'icon': Icons.gavel, 'color': const Color(0xFF9A3412), 'route': '/admin/legal-approvals'},
       {'title': 'Department Requests', 'subtitle': 'Cross-dept queue', 'icon': Icons.hub_outlined, 'color': const Color(0xFF0F766E), 'route': '/admin/department-requests'},
+      {'title': 'Job Applications', 'subtitle': 'ATS applications', 'icon': Icons.work_outline, 'color': const Color(0xFF155E75), 'route': '/admin/job-applications'},
     ];
 
     return Padding(
@@ -259,6 +260,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
     final int pendingAssignmentRequests = int.tryParse('${_stats['pending_assignment_requests'] ?? 0}') ?? 0;
     final int pendingLegalApprovals = int.tryParse('${_stats['pending_legal_approvals'] ?? 0}') ?? 0;
     final int pendingDepartmentRequests = int.tryParse('${_stats['pending_department_requests'] ?? 0}') ?? 0;
+    final int newJobApplications = int.tryParse('${_stats['new_job_applications'] ?? 0}') ?? 0;
 
     final items = <Map<String, dynamic>>[
       if (hotLeads > 0) {
@@ -324,6 +326,13 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
         'count': pendingDepartmentRequests,
         'color': const Color(0xFF0F766E),
       },
+      if (newJobApplications > 0) {
+        'type': 'job_application',
+        'title': 'Job Applications',
+        'subtitle': '$newJobApplications new application(s) to review',
+        'count': newJobApplications,
+        'color': const Color(0xFF155E75),
+      },
       {
         'type': 'colonies',
         'title': 'Colonies',
@@ -383,6 +392,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'assignment_request': '/admin/assignment-approvals',
           'legal_approval': '/admin/legal-approvals',
           'department_request': '/admin/department-requests',
+          'job_application': '/admin/job-applications',
         };
         final route = typeRoutes[item['type']];
         if (route != null) {

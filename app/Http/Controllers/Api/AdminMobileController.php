@@ -1866,6 +1866,424 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    private function mapJobApplication(array $r): array
+    {
+        $status = !empty($r['status']) ? (string)$r['status'] : 'applied';
+        return [
+            'id' => (int)($r['id'] ?? 0),
+            'application_number' => (string)($r['application_number'] ?? ''),
+            'job_id' => isset($r['job_id']) ? (int)$r['job_id'] : null,
+            'job_title' => (string)($r['job_title'] ?? ''),
+            'candidate_name' => (string)($r['candidate_name'] ?? ''),
+            'name' => (string)($r['name'] ?? ''),
+            'email' => (string)($r['email'] ?? ''),
+            'phone' => (string)($r['phone'] ?? ''),
+            'alternate_phone' => (string)($r['alternate_phone'] ?? ''),
+            'status' => $status,
+            'current_stage' => (string)($r['current_stage'] ?? ''),
+            'current_location' => (string)($r['current_location'] ?? ''),
+            'preferred_location' => (string)($r['preferred_location'] ?? ''),
+            'current_ctc' => isset($r['current_ctc']) ? (float)$r['current_ctc'] : null,
+            'expected_ctc' => isset($r['expected_ctc']) ? (float)$r['expected_ctc'] : null,
+            'notice_period_days' => isset($r['notice_period_days']) ? (int)$r['notice_period_days'] : null,
+            'current_employer' => (string)($r['current_employer'] ?? ''),
+            'current_designation' => (string)($r['current_designation'] ?? ''),
+            'total_experience_years' => isset($r['total_experience_years']) ? (float)$r['total_experience_years'] : null,
+            'relevant_experience_years' => isset($r['relevant_experience_years']) ? (float)$r['relevant_experience_years'] : null,
+            'highest_qualification' => (string)($r['highest_qualification'] ?? ''),
+            'skills' => (string)($r['skills'] ?? ''),
+            'source' => (string)($r['source'] ?? ''),
+            'message' => (string)($r['message'] ?? ''),
+            'cover_letter' => (string)($r['cover_letter'] ?? ''),
+            'screened_by_name' => (string)($r['screened_by_name'] ?? ''),
+            'applied_at' => $r['applied_at'] ?? null,
+            'created_at' => $r['created_at'] ?? null,
+        ];
+    }
+
+    /**
+     * Job Applications desk — mirrors web Recruitment ATS application
+     * surfaces over job_applications via RecruitmentService (the legacy
+     * JobsAdminController applications desk reads the same table but its
+     * per-job filter is hardcoded empty and its status POST is a no-op;
+     * the service here is the real path).
+     * GET /api/v2/mobile/admin/job-applications?status=&search=
+     */
+    public function jobApplications()
+    {
+        try {
+            $status = trim((string)($_GET['status'] ?? ''));
+            $search = trim((string)($_GET['search'] ?? ''));
+            $svc = new \App\Services\RecruitmentService();
+            $filters = [];
+            if ($status !== '' && $status !== 'all') {
+                $filters['status'] = $status;
+            }
+            if ($search !== '') {
+                $filters['search'] = $search;
+            }
+            $applicationsOut = [];
+            foreach ($svc->getApplications($filters) as $r) {
+                $applicationsOut[] = $this->mapJobApplication($r);
+            }
+            $jobsOut = [];
+            foreach ($svc->getJobPostings([]) as $j) {
+                $jobsOut[] = [
+                    'id' => (int)($j['id'] ?? 0),
+                    'title' => (string)($j['title'] ?? ''),
+                    'status' => (string)($j['status'] ?? ''),
+                    'department' => (string)($j['department'] ?? ''),
+                    'applications_count' => (int)($j['applications_count'] ?? 0),
+                ];
+            }
+            $stats = $svc->getStats();
+            $statsOut = [
+                'total_applications' => (int)($stats['total_applications'] ?? 0),
+                'active_interviews' => (int)($stats['active_interviews'] ?? 0),
+                'apps_by_status' => is_array($stats['apps_by_status'] ?? null) ? $stats['apps_by_status'] : [],
+            ];
+            return $this->jsonResponse(['success' => true, 'data' => ['applications' => $applicationsOut, 'jobs' => $jobsOut, 'stats' => $statsOut]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::jobApplications error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/job-applications/{id}
+     * Application + job + interviews + latest offer + interviewer roster
+     * (same active-manager query as web applicationShow).
+     */
+    public function jobApplicationDetail($id)
+    {
+        try {
+            $svc = new \App\Services\RecruitmentService();
+            $application = $svc->getApplication((int)$id);
+            if ($application === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Application not found'], 404);
+            }
+            $job = !empty($application['job_id']) ? $svc->getJobPosting((int)$application['job_id']) : null;
+            $jobOut = null;
+            if (is_array($job)) {
+                $jobOut = [
+                    'id' => (int)($job['id'] ?? 0),
+                    'title' => (string)($job['title'] ?? ''),
+                    'department' => (string)($job['department'] ?? ''),
+                    'status' => (string)($job['status'] ?? ''),
+                    'job_code' => (string)($job['job_code'] ?? ''),
+                ];
+            }
+            $interviewsOut = [];
+            foreach ($svc->getInterviewsForApplication((int)$id) as $iv) {
+                $interviewsOut[] = [
+                    'id' => (int)($iv['id'] ?? 0),
+                    'round_number' => isset($iv['round_number']) ? (int)$iv['round_number'] : null,
+                    'round_type' => (string)($iv['round_type'] ?? ''),
+                    'interviewer_id' => isset($iv['interviewer_id']) ? (int)$iv['interviewer_id'] : null,
+                    'interviewer_name' => (string)($iv['interviewer_name'] ?? ''),
+                    'interview_type' => (string)($iv['interview_type'] ?? ''),
+                    'scheduled_at' => $iv['scheduled_at'] ?? null,
+                    'duration_minutes' => isset($iv['duration_minutes']) ? (int)$iv['duration_minutes'] : null,
+                    'meeting_link' => (string)($iv['meeting_link'] ?? ''),
+                    'location' => (string)($iv['location'] ?? ''),
+                    'status' => (string)($iv['status'] ?? ''),
+                    'rating' => isset($iv['rating']) ? (int)$iv['rating'] : null,
+                    'recommendation' => (string)($iv['recommendation'] ?? ''),
+                    'feedback' => (string)($iv['feedback'] ?? ''),
+                    'feedback_submitted_at' => $iv['feedback_submitted_at'] ?? null,
+                ];
+            }
+            $offer = $svc->getOfferForApplication((int)$id);
+            $offerOut = null;
+            if (is_array($offer)) {
+                $offerOut = [
+                    'id' => (int)($offer['id'] ?? 0),
+                    'offer_number' => (string)($offer['offer_number'] ?? ''),
+                    'candidate_name' => (string)($offer['candidate_name'] ?? ''),
+                    'email' => (string)($offer['email'] ?? ''),
+                    'job_title' => (string)($offer['job_title'] ?? ''),
+                    'department' => (string)($offer['department'] ?? ''),
+                    'ctc_annual' => isset($offer['ctc_annual']) ? (float)$offer['ctc_annual'] : null,
+                    'ctc_monthly' => isset($offer['ctc_monthly']) ? (float)$offer['ctc_monthly'] : null,
+                    'joining_date' => $offer['joining_date'] ?? null,
+                    'status' => (string)($offer['status'] ?? ''),
+                    'created_at' => $offer['created_at'] ?? null,
+                ];
+            }
+            $interviewersOut = [];
+            try {
+                $tid = (int)$this->tenantId();
+                $rows = $this->db->fetchAll("SELECT id, name FROM users WHERE status = 'active' AND tenant_id = ? AND role IN ('admin','super_admin','manager','director','hr_manager') ORDER BY name", [$tid]);
+                foreach ($rows ?: [] as $u) {
+                    $interviewersOut[] = ['id' => (int)($u['id'] ?? 0), 'name' => (string)($u['name'] ?? '')];
+                }
+            } catch (\Throwable $e) {
+                error_log('AdminMobileController::jobApplicationDetail interviewers: ' . $e->getMessage());
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'application' => $this->mapJobApplication($application),
+                'job' => $jobOut,
+                'interviews' => $interviewsOut,
+                'offer' => $offerOut,
+                'interviewers' => $interviewersOut,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::jobApplicationDetail error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/job-applications/{id}/status
+     * Body: {status} — whitelist = the web progress-card statuses.
+     * Sets status + current_stage together (as createApplication does)
+     * via updateApplication; the web view itself has no status form
+     * (display only), so this surfaces the service's intended mechanism.
+     */
+    public function jobApplicationStatus($id)
+    {
+        try {
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            $allowed = ['applied', 'screening', 'shortlisted', 'interview_scheduled', 'interviewed', 'offer_extended', 'offer_accepted', 'hired', 'rejected'];
+            if (!in_array($status, $allowed, true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $svc = new \App\Services\RecruitmentService();
+            if ($svc->getApplication((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Application not found'], 404);
+            }
+            $result = $svc->updateApplication((int)$id, ['status' => $status, 'current_stage' => $status]);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['message'] ?? 'Failed to update status')], 400);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Status updated', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::jobApplicationStatus error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/job-applications/{appId}/schedule
+     * Body: {round_number, round_type, interviewer_id, interview_type,
+     * scheduled_at, duration_minutes?, meeting_link?, location?}
+     * Mirrors the web gate: scheduling opens at applied/screening/
+     * shortlisted (web header button); other statuses -> 409.
+     */
+    public function jobApplicationSchedule($appId)
+    {
+        try {
+            $input = $this->mobileInput();
+            $svc = new \App\Services\RecruitmentService();
+            $application = $svc->getApplication((int)$appId);
+            if ($application === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Application not found'], 404);
+            }
+            $currentStatus = !empty($application['status']) ? (string)$application['status'] : 'applied';
+            if (!in_array($currentStatus, ['applied', 'screening', 'shortlisted'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Interview sirf applied/screening/shortlisted applications par schedule hota hai (current: ' . $currentStatus . ')'], 409);
+            }
+            $roundType = (string)($input['round_type'] ?? '');
+            if (!in_array($roundType, ['technical', 'hr', 'managerial', 'other'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid round_type'], 422);
+            }
+            $interviewType = (string)($input['interview_type'] ?? '');
+            if (!in_array($interviewType, ['phone', 'video', 'in-person', 'panel'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid interview_type'], 422);
+            }
+            $interviewerId = (int)($input['interviewer_id'] ?? 0);
+            if ($interviewerId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'interviewer_id zaroori hai'], 422);
+            }
+            $tid = (int)$this->tenantId();
+            $interviewer = $this->db->fetchOne("SELECT id FROM users WHERE id = ? AND status = 'active' AND tenant_id = ? AND role IN ('admin','super_admin','manager','director','hr_manager')", [$interviewerId, $tid]);
+            if (!$interviewer) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Interviewer valid nahi hai (active manager/admin list se chunein)'], 422);
+            }
+            $scheduledAt = trim((string)($input['scheduled_at'] ?? ''));
+            if ($scheduledAt === '' || strtotime($scheduledAt) === false) {
+                return $this->jsonResponse(['success' => false, 'error' => 'scheduled_at sahi datetime me dein (YYYY-MM-DD HH:MM)'], 422);
+            }
+            $roundNumber = (int)($input['round_number'] ?? 0);
+            if ($roundNumber <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'round_number zaroori hai'], 422);
+            }
+            $data = [
+                'round_number' => $roundNumber,
+                'round_type' => $roundType,
+                'interviewer_id' => $interviewerId,
+                'interview_type' => $interviewType,
+                'scheduled_at' => $scheduledAt,
+                'duration_minutes' => isset($input['duration_minutes']) && $input['duration_minutes'] !== '' ? (int)$input['duration_minutes'] : 60,
+                'meeting_link' => isset($input['meeting_link']) ? trim((string)$input['meeting_link']) : null,
+                'location' => isset($input['location']) ? trim((string)$input['location']) : null,
+            ];
+            try {
+                $result = $svc->scheduleInterview((int)$appId, $data);
+            } catch (\InvalidArgumentException $e) {
+                return $this->jsonResponse(['success' => false, 'error' => $e->getMessage()], 422);
+            }
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['message'] ?? 'Failed to schedule interview')], 400);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Interview scheduled', 'data' => ['id' => (int)($result['id'] ?? 0), 'application_id' => (int)$appId]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::jobApplicationSchedule error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/job-applications/interviews/{id}/feedback
+     * Body: {feedback?, rating?, recommendation?} — marks the interview
+     * completed with feedback. The web route + service exist but the web
+     * view renders the feedback button disabled ("not available yet");
+     * mobile surfaces the wired route honestly.
+     */
+    public function jobInterviewFeedback($id)
+    {
+        try {
+            $input = $this->mobileInput();
+            $tid = (int)$this->tenantId();
+            $schedule = $this->db->fetchOne("SELECT id, status FROM interview_schedules WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$schedule) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Interview not found'], 404);
+            }
+            $rating = null;
+            if (isset($input['rating']) && $input['rating'] !== '') {
+                $rating = (int)$input['rating'];
+                if ($rating < 1 || $rating > 5) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Rating 1 se 5 ke beech dein'], 422);
+                }
+            }
+            $recommendation = isset($input['recommendation']) ? trim((string)$input['recommendation']) : '';
+            if ($recommendation !== '' && !in_array($recommendation, ['strong_hire', 'hire', 'no_hire'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid recommendation'], 422);
+            }
+            $svc = new \App\Services\RecruitmentService();
+            $result = $svc->submitInterviewFeedback((int)$id, [
+                'status' => 'completed',
+                'feedback' => isset($input['feedback']) ? trim((string)$input['feedback']) : null,
+                'rating' => $rating,
+                'recommendation' => $recommendation !== '' ? $recommendation : null,
+            ]);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['message'] ?? 'Feedback save nahi hua')], 400);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Feedback submitted', 'data' => ['id' => (int)$id, 'status' => 'completed']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::jobInterviewFeedback error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/job-applications/offers
+     * Body: {application_id, candidate_name, email, job_title,
+     * ctc_annual, ctc_monthly, department?, joining_date?} — creates a
+     * DRAFT offer (web gate: Create Offer button shows at 'interviewed').
+     */
+    public function jobOfferCreate()
+    {
+        try {
+            $input = $this->mobileInput();
+            $applicationId = (int)($input['application_id'] ?? 0);
+            $svc = new \App\Services\RecruitmentService();
+            $application = $applicationId > 0 ? $svc->getApplication($applicationId) : null;
+            if ($application === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Application not found'], 404);
+            }
+            $currentStatus = !empty($application['status']) ? (string)$application['status'] : 'applied';
+            if ($currentStatus !== 'interviewed') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Offer sirf interviewed application par banta hai (current: ' . $currentStatus . ')'], 409);
+            }
+            foreach (['candidate_name', 'email', 'job_title'] as $f) {
+                if (trim((string)($input[$f] ?? '')) === '') {
+                    return $this->jsonResponse(['success' => false, 'error' => $f . ' zaroori hai'], 422);
+                }
+            }
+            foreach (['ctc_annual', 'ctc_monthly'] as $f) {
+                if (!isset($input[$f]) || !is_numeric($input[$f]) || (float)$input[$f] < 0) {
+                    return $this->jsonResponse(['success' => false, 'error' => $f . ' sahi number me dein'], 422);
+                }
+            }
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $data = [
+                'application_id' => $applicationId,
+                'candidate_name' => trim((string)$input['candidate_name']),
+                'email' => trim((string)$input['email']),
+                'job_title' => trim((string)$input['job_title']),
+                'department' => isset($input['department']) ? trim((string)$input['department']) : null,
+                'joining_date' => isset($input['joining_date']) && trim((string)$input['joining_date']) !== '' ? trim((string)$input['joining_date']) : null,
+                'ctc_annual' => (float)$input['ctc_annual'],
+                'ctc_monthly' => (float)$input['ctc_monthly'],
+                'created_by' => $adminId,
+            ];
+            try {
+                $result = $svc->createOffer($data);
+            } catch (\InvalidArgumentException $e) {
+                return $this->jsonResponse(['success' => false, 'error' => $e->getMessage()], 422);
+            }
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['message'] ?? 'Failed to create offer')], 400);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Offer created (draft)', 'data' => ['id' => (int)($result['id'] ?? 0), 'offer_number' => (string)($result['offer_number'] ?? ''), 'status' => 'draft']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::jobOfferCreate error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/job-applications/offers/{id}/send|accept
+     * Pure DB status flips in the service (no external send exists).
+     * State-guarded: send only from draft, accept only from sent.
+     */
+    public function jobOfferSend($id)
+    {
+        return $this->jobOfferTransition($id, 'send');
+    }
+
+    public function jobOfferAccept($id)
+    {
+        return $this->jobOfferTransition($id, 'accept');
+    }
+
+    private function jobOfferTransition($id, string $which)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $offer = $this->db->fetchOne("SELECT id, status FROM offer_letters WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$offer) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Offer not found'], 404);
+            }
+            $status = (string)($offer['status'] ?? '');
+            $svc = new \App\Services\RecruitmentService();
+            if ($which === 'send') {
+                if ($status !== 'draft') {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Offer sirf draft se send hota hai (current: ' . $status . ')'], 409);
+                }
+                $result = $svc->sendOffer((int)$id);
+                if (empty($result['success'])) {
+                    return $this->jsonResponse(['success' => false, 'error' => (string)($result['message'] ?? 'Failed to send offer')], 400);
+                }
+                return $this->jsonResponse(['success' => true, 'message' => 'Offer sent', 'data' => ['id' => (int)$id, 'status' => 'sent']]);
+            }
+            if ($status !== 'sent') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Offer sirf sent ke baad accept hota hai (current: ' . $status . ')'], 409);
+            }
+            $result = $svc->acceptOffer((int)$id);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['message'] ?? 'Failed to accept offer')], 400);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Offer accepted', 'data' => ['id' => (int)$id, 'status' => 'accepted']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::jobOfferTransition error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

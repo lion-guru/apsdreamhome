@@ -1459,6 +1459,14 @@ $router->get('/api/v2/mobile/admin/department-requests/{id}', 'Api\AdminMobileCo
 $router->post('/api/v2/mobile/admin/department-requests/{id}/status', 'Api\AdminMobileController@departmentRequestStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/department-requests/{id}/assign', 'Api\AdminMobileController@departmentRequestAssign')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/department-requests/{id}/comment', 'Api\AdminMobileController@departmentRequestComment')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/job-applications', 'Api\AdminMobileController@jobApplications')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/job-applications/offers', 'Api\AdminMobileController@jobOfferCreate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/job-applications/interviews/{id}/feedback', 'Api\AdminMobileController@jobInterviewFeedback')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/job-applications/{id}', 'Api\AdminMobileController@jobApplicationDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/job-applications/{id}/status', 'Api\AdminMobileController@jobApplicationStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/job-applications/{id}/schedule', 'Api\AdminMobileController@jobApplicationSchedule')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/job-applications/offers/{id}/send', 'Api\AdminMobileController@jobOfferSend')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/job-applications/offers/{id}/accept', 'Api\AdminMobileController@jobOfferAccept')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

@@ -544,6 +544,11 @@ class CRMController extends BaseController
             $tenantParams
         );
 
+        $stats['new_job_applications'] = $count(
+            "SELECT COUNT(*) AS c FROM job_applications WHERE (status IS NULL OR status = 'applied' OR status = '')" . $tenantWhere,
+            $tenantParams
+        );
+
         // Recent activity from CRM interactions
         try {
             $recent_activity = $db->fetchAll(
