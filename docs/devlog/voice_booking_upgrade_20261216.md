@@ -118,3 +118,24 @@ layers, and two of them failed silently.
   enum) — caught+logged, session stayed open; (3) with `no_answer` the
   session closed correctly (`completed`/`cancelled`/ended set).
   Probe sessions 51-55 deleted after read-back.
+
+## Callback loop closure + transfer task (2026-12-16, same day)
+
+- **Digit 2 (callback) now actually books the AI callback.** The TwiML
+  always promised "We will reschedule and call you back", but gather()
+  never inserted a new schedule — the AI simply never called back. The
+  handoff now calls `VoiceService::scheduleCall()` (same script, +2 days
+  10:00, high priority) whose pending/processing guard dedupes Twilio
+  retries, and logs an `ai_call_callback_scheduled` lead activity. The
+  nightly autodialer cron will place it like any other schedule
+  (dry-run by default; `--execute` stays owner-gated).
+- **Digit 3 (transfer) books an urgent agent task** when the live
+  transfer cannot complete (or even when it can — the task is the
+  safety net if the dial drops): crm_tasks 'call', urgent, due today,
+  same %AI call% dedupe as the follow-up tasks.
+- **Verification:** scheduleCall proven at service level with the exact
+  call the controller now makes — first call inserted schedule #16
+  (pending, 2026-12-18 10:00, follow_up, high) + CALL_SCHEDULED activity;
+  second call dedupe-refused with the same schedule_id; probe rows
+  deleted. HTTP gather still cannot complete end-to-end from localhost
+  (see signature note above); the booking logic itself is proven.

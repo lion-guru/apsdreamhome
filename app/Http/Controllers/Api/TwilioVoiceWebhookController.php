@@ -360,7 +360,7 @@ $pdo = $db->getPdo();
             try {
                 $db = \App\Core\Database\Database::getInstance();
                 $handoff = $pdo->prepare(
-                    "SELECT s.lead_id, l.assigned_to
+                    "SELECT s.lead_id, s.phone AS sched_phone, s.script_template, s.tenant_id AS sched_tenant, ss.id AS session_pk, l.assigned_to, l.phone AS lead_phone
                        FROM ai_call_sessions ss
                        JOIN ai_calling_schedule s ON s.call_session_id = ss.id
                        LEFT JOIN leads l ON l.id = s.lead_id
@@ -424,6 +424,70 @@ $pdo = $db->getPdo();
                                 $outcome === 'interested' ? 'high' : 'medium',
                                 $followUpDate,
                             ]);
+                        }
+                    }
+
+                    // Callback loop closure (upgrade 2026-12-16): digit 2
+                    // promises "we will call you back" but previously no
+                    // new AI schedule was ever booked, so the AI never
+                    // called back. Book the callback AI call now (same
+                    // script, follow-up date, 10:00) via the existing
+                    // scheduleCall() dedupe (pending/processing guard).
+                    // Digit 3 (talk to agent) with live transfer unavailable
+                    // also promises an agent callback in the TwiML below —
+                    // book the CRM task for that path too.
+                    if ($outcome === 'callback' && $followUpDate !== null) {
+                        try {
+                            $cbPhone = trim((string)($row['sched_phone'] ?? '')) !== ''
+                                ? (string)$row['sched_phone']
+                                : (string)($row['lead_phone'] ?? '');
+                            $cbScript = (string)($row['script_template'] ?? 'follow_up');
+                            $cbAgent = $assignedTo > 0 ? $assignedTo : 1;
+                            $cbResult = $this->voice->scheduleCall(
+                                $leadId,
+                                $cbPhone,
+                                $cbAgent,
+                                $followUpDate,
+                                '10:00:00',
+                                $cbScript !== '' ? $cbScript : 'follow_up',
+                                'high',
+                                ''
+                            );
+                            if (!empty($cbResult['success'])) {
+                                $pdo->prepare(
+                                    "INSERT INTO lead_activities (lead_id, activity_type, description, new_value, tenant_id, created_at)
+                                     VALUES (?, 'ai_call_callback_scheduled', ?, ?, ?, NOW())"
+                                )->execute([$leadId, 'AI callback booked for ' . $followUpDate . ' (schedule #' . (int)$cbResult['schedule_id'] . ', CallSid ' . $callSid . ')', $followUpDate, (int)($row['sched_tenant'] ?? 1)]);
+                            }
+                        } catch (\Throwable $e) {
+                            error_log('TwilioVoiceWebhookController::gather callback schedule: ' . $e->getMessage());
+                        }
+                    } elseif ($outcome === 'transfer' && $assignedTo > 0) {
+                        try {
+                            $existsStmt = $pdo->prepare(
+                                "SELECT id FROM crm_tasks
+                                  WHERE lead_id = ? AND task_type = 'call' AND status IN ('pending','in_progress')
+                                    AND title LIKE ?
+                                  LIMIT 1"
+                            );
+                            $existsStmt->execute([$leadId, '%AI call%']);
+                            if (!$existsStmt->fetch(\PDO::FETCH_ASSOC)) {
+                                $leadTenant = (int)($row['sched_tenant'] ?? 1);
+                                $pdo->prepare(
+                                    "INSERT INTO crm_tasks
+                                        (tenant_id, lead_id, assigned_to, created_by, task_type, title, description, priority, status, due_date)
+                                     VALUES (?, ?, ?, ?, 'call', ?, ?, 'urgent', 'pending', CURDATE())"
+                                )->execute([
+                                    $leadTenant,
+                                    $leadId,
+                                    $assignedTo,
+                                    $assignedTo,
+                                    'AI call transfer: agent callback',
+                                    $note . ' (CallSid ' . $callSid . ')',
+                                ]);
+                            }
+                        } catch (\Throwable $e) {
+                            error_log('TwilioVoiceWebhookController::gather transfer task: ' . $e->getMessage());
                         }
                     }
                 }
