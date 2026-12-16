@@ -2959,6 +2959,53 @@ named above, and no zero-includer claim is made for any of the
 seven under this entry. Registration only — no chat, document,
 health or workflow behaviour touched.
 
+## Registered LIVE Cache trio — `Cache\CacheService` + `Cache\HotPathCacheService` + `Cache\RedisRateLimiter`, KEPT in place as live (2026-12-16)
+
+Verified 2026-12-16 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `cron/` as an extra tree, distinguished by FULL
+class name: the three `Cache`-namespace services are LIVE in routed
+production paths and have no own-FQCN registration in this file
+today (the A126 entry names all three only as “none is registered
+here”) — `CacheService` (namespace at
+`app/Services/Cache/CacheService.php:3`, class at
+`CacheService.php:9`), `HotPathCacheService` (namespace at
+`app/Services/Cache/HotPathCacheService.php:3`, class at
+`HotPathCacheService.php:26`) and `RedisRateLimiter` (class at
+`RedisRateLimiter.php:18` in `app/Services/Cache/RedisRateLimiter.php`).
+Bounded sample: Services total 561 php files per the A124 count
+recorded 2026-12-16; 70 `app/Services` subdirectories inventoried
+today with every one already named in the prior depth-checked /
+spot-counted / depth-found-live / empty accounting, and `Cache`
+depth-checked here as the next spot-counted-only namespace (3 files
+checked), the remaining depth-checked namespaces as recorded in
+A124-A160. Evidence of liveness per class: CacheService is
+instantiated (FQCN) at `CEODashboardController.php:20`
+(`new \App\Services\Cache\CacheService()`), imported at
+`MLMDashboardController.php:8` and instantiated at `:26`;
+HotPathCacheService is imported at `CacheAdminController.php:6`
+with static calls at `CacheAdminController.php:55` (plus `:76-79`
+invalidations) and FQCN static calls at `HomePageController.php:85`
+(`::getHomeFeaturedProperties`, plus `:154` hero properties);
+RedisRateLimiter is imported at
+`app/Core/Middleware/RateLimitMiddleware.php:18` (`use
+App\Services\Cache\RedisRateLimiter`), held as typed property at
+`:22` and instantiated at
+`app/Core/Middleware/RateLimitMiddleware.php:68`. Distinct root
+class excluded by full name, never archived under this entry: root
+`App\Services\CacheService` (namespace at
+`app/Services/CacheService.php:3`, class at `CacheService.php:11`
+in that file) — every hit above resolves to exactly one twin by its
+import, and the Http wrapper at `RateLimitMiddleware.php` is the
+includer, not a twin. Verdict per class: `Cache\CacheService`,
+`Cache\HotPathCacheService` and `Cache\RedisRateLimiter` are LIVE
+keep-in-place services on routed dashboard/cache/rate-limit paths;
+never archive or delete any of them outside a steps 3–6 change that
+also rewires every includer named above, and no zero-includer claim
+is made for any of the three under this entry. Registration only —
+no cache or rate-limit behaviour touched.
+
+## Automation-critical accounts
+
 ## Automation-critical accounts
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
