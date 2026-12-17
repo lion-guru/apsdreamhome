@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
@@ -917,7 +918,21 @@ class _HomePageState extends ConsumerState<HomePage>
 
   // ───────────────────────────── TOOLS & MORE ─────────────────────────────
 
+  /// Roles that are NOT staff - staff-only tool entries are hidden for
+  /// them (guest = empty role = hidden too).
+  static const _nonStaffRoles = {
+    'customer',
+    'user',
+    'associate',
+    'agent',
+    'farmer',
+    'builder',
+    'investor',
+  };
+
   Widget _buildToolsSection(BuildContext context) {
+    final role = AuthBridge.instance.currentUser.value?.role ?? '';
+    final isStaff = role.isNotEmpty && !_nonStaffRoles.contains(role);
     final tools = [
       const _ToolItem(
         Icons.style_rounded,
@@ -948,6 +963,7 @@ class _HomePageState extends ConsumerState<HomePage>
         'Township Ops',
         '/township-operations',
         AppTheme.aiGradientStart,
+        staffOnly: true,
       ),
       const _ToolItem(
         Icons.wb_sunny_outlined,
@@ -1149,7 +1165,9 @@ class _HomePageState extends ConsumerState<HomePage>
         '/demand-letters',
         AppTheme.rose,
       ),
-    ];
+    ]
+        .where((t) => !t.staffOnly || isStaff)
+        .toList();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -2544,7 +2562,14 @@ class _ToolItem {
   final String label;
   final String route;
   final Color color;
-  const _ToolItem(this.icon, this.label, this.route, this.color);
+
+  /// Staff/admin-only entries are hidden from customer-ish roles on the
+  /// home tools grid (the page itself already 403s for them - listing a
+  /// dead entry is the bug the owner reported with Township Ops).
+  final bool staffOnly;
+
+  const _ToolItem(this.icon, this.label, this.route, this.color,
+      {this.staffOnly = false});
 }
 
 class _FeatureData {
