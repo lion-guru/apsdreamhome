@@ -1367,6 +1367,14 @@ $router->get("$adminMobilePrefix/reports", 'Api\AdminMobileController@reports')-
 $router->get("$adminMobilePrefix/telecaller-dashboard", 'Api\AdminMobileController@telecallerDashboard')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/crm/team-performance', 'Api\CRMController@dashboard');
 
+// Admin Module Engine - data-driven native screens for the web admin sidebar.
+// Registry: config/admin_modules.php (code-owned). Admin-role gate + per-module
+// sidebar RBAC inside the controller.
+$router->post("$adminMobilePrefix/module/{slug}/{id}/action/{action}", 'Api\AdminModuleApiController@action')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get("$adminMobilePrefix/module/{slug}/{id}", 'Api\AdminModuleApiController@detail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get("$adminMobilePrefix/module/{slug}", 'Api\AdminModuleApiController@index')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get("$adminMobilePrefix/module-catalog", 'Api\AdminModuleApiController@catalog')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+
 // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
 // MOBILE API V2 — Flutter Route Alias Expansion Batch
 // Maps /api/v2/mobile/* calls from Flutter to existing controllers
@@ -1519,6 +1527,13 @@ $router->get('/api/v2/mobile/admin/user-properties', 'Api\AdminMobileController@
 $router->post('/api/v2/mobile/admin/user-properties/{id}/action', 'Api\AdminMobileController@userPropertyAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/service-interests', 'Api\AdminMobileController@serviceInterests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/service-interests/{id}/status', 'Api\AdminMobileController@serviceInterestStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/possessions', 'Api\AdminMobileController@possessions')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/possessions/{id}', 'Api\AdminMobileController@possessionDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/possessions/{id}/checklist/add', 'Api\AdminMobileController@possessionChecklistAdd')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/possessions/{id}/checklist/complete', 'Api\AdminMobileController@possessionChecklistComplete')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/possessions/{id}/defects/report', 'Api\AdminMobileController@possessionDefectReport')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/defects/{id}/assign', 'Api\AdminMobileController@possessionDefectAssign')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/defects/{id}/resolve', 'Api\AdminMobileController@possessionDefectResolve')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/legal-enquiries', 'Api\AdminMobileController@legalEnquiries')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/legal-enquiries/{id}/update', 'Api\AdminMobileController@legalEnquiryUpdate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/service-desks/{service}', 'Api\AdminMobileController@serviceDeskList')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');

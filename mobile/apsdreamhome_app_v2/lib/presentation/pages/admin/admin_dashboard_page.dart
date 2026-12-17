@@ -207,6 +207,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Legal Enquiries', 'subtitle': 'Enquiry tracking desk', 'icon': Icons.request_quote_outlined, 'color': const Color(0xFF4C1D95), 'route': '/admin/legal-enquiries'},
       {'title': 'User & Resale Properties', 'subtitle': 'Owner listing moderation', 'icon': Icons.villa_outlined, 'color': const Color(0xFF9A3412), 'route': '/admin/user-properties'},
       {'title': 'Service Enquiries', 'subtitle': 'Service interests desk', 'icon': Icons.support_agent_outlined, 'color': const Color(0xFF0F766E), 'route': '/admin/service-enquiries'},
+      {'title': 'Possession Handover', 'subtitle': 'Checklist + defects', 'icon': Icons.key_outlined, 'color': const Color(0xFF1E40AF), 'route': '/admin/possessions'},
       {'title': 'Service Desks', 'subtitle': 'Rental, moving, insurance +3', 'icon': Icons.assignment_outlined, 'color': const Color(0xFF0369A1), 'route': '/admin/service-desks'},
     ];
 
@@ -426,6 +427,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'legal_enquiry': '/admin/legal-enquiries',
           'user_property': '/admin/user-properties',
           'service_interest': '/admin/service-enquiries',
+          'possession': '/admin/possessions',
           'service_desk': '/admin/service-desks',
           'job_application': '/admin/job-applications',
           'disbursement': '/admin/disbursements',

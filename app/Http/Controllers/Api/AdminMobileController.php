@@ -4611,6 +4611,304 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Possession Handover desk (phase 1) - mirrors web /admin/possession
+     * list/detail, checklist and defect flows. Schedule/handover actions
+     * stay web-side in v1: they send REAL customer comms and handover has
+     * the no-dues money gate (documented in devlog #109).
+     * GET /api/v2/mobile/admin/possessions?status=&search=
+     */
+    public function possessions()
+    {
+        try {
+            $status = trim((string)($_GET['status'] ?? ''));
+            $search = trim((string)($_GET['search'] ?? ''));
+            $where = ["b.registry_status IN ('registered','completed')"];
+            $params = [];
+            if ($status !== '') {
+                $where[] = "b.possession_status = ?";
+                $params[] = $status;
+            }
+            if ($search !== '') {
+                $where[] = "(b.booking_number LIKE ? OR u.name LIKE ? OR p.title LIKE ?)";
+                $s = '%' . $search . '%';
+                $params = array_merge($params, [$s, $s, $s]);
+            }
+            $whereClause = 'WHERE ' . implode(' AND ', $where);
+            $rows = $this->db->fetchAll(
+                "SELECT b.id, b.booking_number, b.possession_status, b.possession_date, b.registry_status,
+                        b.total_amount, b.amount, b.possession_letter_number,
+                        p.title as property_title, p.location as property_location,
+                        u.name as customer_name, u.phone as customer_phone,
+                        pl.plot_number, c.name as colony_name
+                 FROM bookings b
+                 LEFT JOIN properties p ON b.property_id = p.id
+                 LEFT JOIN users u ON b.customer_id = u.id
+                 LEFT JOIN plots pl ON b.plot_id = pl.id
+                 LEFT JOIN colonies c ON pl.colony_id = c.id
+                 $whereClause ORDER BY b.possession_date DESC, b.updated_at DESC LIMIT 100",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $r) {
+                $out[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'booking_number' => (string)($r['booking_number'] ?? ''),
+                    'possession_status' => (string)($r['possession_status'] ?? ''),
+                    'possession_date' => $r['possession_date'] ?? null,
+                    'registry_status' => (string)($r['registry_status'] ?? ''),
+                    'total_amount' => (float)($r['total_amount'] ?? 0),
+                    'amount_paid' => (float)($r['amount'] ?? 0),
+                    'possession_letter_number' => (string)($r['possession_letter_number'] ?? ''),
+                    'property_title' => (string)($r['property_title'] ?? ''),
+                    'property_location' => (string)($r['property_location'] ?? ''),
+                    'customer_name' => (string)($r['customer_name'] ?? ''),
+                    'customer_phone' => (string)($r['customer_phone'] ?? ''),
+                    'plot_number' => (string)($r['plot_number'] ?? ''),
+                    'colony_name' => (string)($r['colony_name'] ?? ''),
+                ];
+            }
+            $counts = $this->db->fetchAll("SELECT possession_status, COUNT(*) as count FROM bookings WHERE registry_status IN ('registered','completed') GROUP BY possession_status") ?: [];
+            $statusCounts = ['not_due' => 0, 'ready' => 0, 'scheduled' => 0, 'handed_over' => 0, 'delayed' => 0];
+            foreach ($counts as $c) {
+                $statusCounts[(string)$c['possession_status']] = (int)$c['count'];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['bookings' => $out, 'status_counts' => $statusCounts]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::possessions error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/possessions/{id}
+     * Booking detail + checklist + defects + active vendors.
+     */
+    public function possessionDetail($id)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $booking = $this->db->fetchOne(
+                "SELECT b.*, p.title as property_title, p.location as property_location, p.price as property_price,
+                        u.name as customer_name, u.email as customer_email, u.phone as customer_phone,
+                        pl.plot_number, pl.area_sqft, c.name as colony_name
+                 FROM bookings b
+                 LEFT JOIN properties p ON b.property_id = p.id
+                 LEFT JOIN users u ON b.customer_id = u.id
+                 LEFT JOIN plots pl ON b.plot_id = pl.id
+                 LEFT JOIN colonies c ON pl.colony_id = c.id
+                 WHERE b.id = ? AND b.tenant_id = ?",
+                [(int)$id, $tid]
+            );
+            if (!$booking) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Booking not found'], 404);
+            }
+            $checklistOut = [];
+            foreach ($this->db->fetchAll("SELECT * FROM possession_checklist WHERE booking_id = ? ORDER BY is_completed ASC, id ASC", [(int)$id]) ?: [] as $ch) {
+                $checklistOut[] = [
+                    'id' => (int)($ch['id'] ?? 0),
+                    'item_name' => (string)($ch['item_name'] ?? ''),
+                    'is_completed' => (bool)($ch['is_completed'] ?? false),
+                    'completed_at' => $ch['completed_at'] ?? null,
+                ];
+            }
+            $defectsOut = [];
+            foreach ($this->db->fetchAll(
+                "SELECT d.*, u.name as reported_by_name FROM defect_reports d
+                 LEFT JOIN users u ON d.reported_by = u.id
+                 WHERE d.property_id = ? ORDER BY d.created_at DESC",
+                [(int)($booking['property_id'] ?? 0)]
+            ) ?: [] as $def) {
+                $defectsOut[] = [
+                    'id' => (int)($def['id'] ?? 0),
+                    'defect_type' => (string)($def['defect_type'] ?? ''),
+                    'description' => (string)($def['description'] ?? ''),
+                    'priority' => (string)($def['priority'] ?? ''),
+                    'status' => (string)($def['status'] ?? ''),
+                    'assigned_vendor_id' => isset($def['assigned_vendor_id']) ? (int)$def['assigned_vendor_id'] : null,
+                    'reported_by_name' => (string)($def['reported_by_name'] ?? ''),
+                    'created_at' => $def['created_at'] ?? null,
+                ];
+            }
+            $vendorTidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $vendorsOut = [];
+            foreach ($this->db->fetchAll("SELECT id, vendor_name, vendor_type FROM vendors WHERE status = 'active'{$vendorTidSql} ORDER BY vendor_name ASC LIMIT 200", $tid > 1 ? [$tid] : []) ?: [] as $v) {
+                $vendorsOut[] = ['id' => (int)$v['id'], 'vendor_name' => (string)($v['vendor_name'] ?? ''), 'vendor_type' => (string)($v['vendor_type'] ?? '')];
+            }
+            $outstanding = max(0, (float)($booking['total_amount'] ?? 0) - (float)($booking['amount'] ?? 0));
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'booking' => [
+                    'id' => (int)$booking['id'],
+                    'booking_number' => (string)($booking['booking_number'] ?? ''),
+                    'possession_status' => (string)($booking['possession_status'] ?? ''),
+                    'possession_date' => $booking['possession_date'] ?? null,
+                    'possession_letter_number' => (string)($booking['possession_letter_number'] ?? ''),
+                    'registry_status' => (string)($booking['registry_status'] ?? ''),
+                    'handover_notes' => (string)($booking['handover_notes'] ?? ''),
+                    'defect_liability_end_date' => $booking['defect_liability_end_date'] ?? null,
+                    'total_amount' => (float)($booking['total_amount'] ?? 0),
+                    'amount_paid' => (float)($booking['amount'] ?? 0),
+                    'outstanding' => $outstanding,
+                    'property_title' => (string)($booking['property_title'] ?? ''),
+                    'property_location' => (string)($booking['property_location'] ?? ''),
+                    'customer_name' => (string)($booking['customer_name'] ?? ''),
+                    'customer_phone' => (string)($booking['customer_phone'] ?? ''),
+                    'plot_number' => (string)($booking['plot_number'] ?? ''),
+                    'colony_name' => (string)($booking['colony_name'] ?? ''),
+                ],
+                'checklist' => $checklistOut,
+                'defects' => $defectsOut,
+                'vendors' => $vendorsOut,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::possessionDetail error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/possessions/{id}/checklist/add {item_name}
+     * POST /api/v2/mobile/admin/possessions/{id}/checklist/complete {item_id, is_completed, remarks?}
+     * (checklist item is tenant+booking scoped, mirroring web)
+     */
+    public function possessionChecklist($id, string $op)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $input = $this->mobileInput();
+            if ($op === 'add') {
+                $itemName = trim((string)($input['item_name'] ?? ''));
+                if ($itemName === '') {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Item name zaroori hai'], 422);
+                }
+                $this->db->execute("INSERT INTO possession_checklist (booking_id, item_name, tenant_id) VALUES (?, ?, ?)", [(int)$id, mb_substr($itemName, 0, 255), $tid]);
+                return $this->jsonResponse(['success' => true, 'message' => 'Checklist item added', 'data' => ['id' => (int)$this->db->lastInsertId()]]);
+            }
+            if ($op === 'complete') {
+                $itemId = (int)($input['item_id'] ?? 0);
+                if ($itemId <= 0) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Invalid checklist item'], 422);
+                }
+                $isCompleted = !empty($input['is_completed']) ? 1 : 0;
+                if ($isCompleted) {
+                    $stmt = $this->db->execute("UPDATE possession_checklist SET is_completed = 1, completed_by = ?, completed_at = NOW() WHERE id = ? AND booking_id = ? AND tenant_id = ?",
+                        [(int)($GLOBALS['api_user_id'] ?? 0), $itemId, (int)$id, $tid]);
+                } else {
+                    $stmt = $this->db->execute("UPDATE possession_checklist SET is_completed = 0, completed_by = NULL, completed_at = NULL WHERE id = ? AND booking_id = ? AND tenant_id = ?", [$itemId, (int)$id, $tid]);
+                }
+                if (!$stmt || $stmt->rowCount() === 0) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Checklist item not found or unchanged'], 404);
+                }
+                return $this->jsonResponse(['success' => true, 'message' => 'Checklist item updated', 'data' => ['id' => $itemId, 'is_completed' => (bool)$isCompleted]]);
+            }
+            return $this->jsonResponse(['success' => false, 'error' => 'Invalid operation'], 422);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::possessionChecklist error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/possessions/{id}/defects/report
+     * Body: {defect_type?, description, priority?}
+     * Deviation documented: web stores the BOOKING id into
+     * defect_reports.property_id while its own show page reads by the
+     * booking's PROPERTY id - reported defects never appear there. Mobile
+     * stores the booking's property_id so write and read agree.
+     */
+    public function possessionDefectReport($id)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? 0);
+            $booking = $this->db->fetchOne("SELECT id, property_id FROM bookings WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$booking) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Booking not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $description = trim((string)($input['description'] ?? ''));
+            if ($description === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Defect description zaroori hai'], 422);
+            }
+            $priority = (string)($input['priority'] ?? 'medium');
+            if (!in_array($priority, ['low', 'medium', 'high', 'critical'], true)) {
+                $priority = 'medium';
+            }
+            $this->db->execute(
+                "INSERT INTO defect_reports (property_id, reported_by, defect_type, description, priority, tenant_id) VALUES (?, ?, ?, ?, ?, ?)",
+                [(int)($booking['property_id'] ?? 0), $adminId, mb_substr(trim((string)($input['defect_type'] ?? '')), 0, 100), $description, $priority, $tid]
+            );
+            return $this->jsonResponse(['success' => true, 'message' => 'Defect reported successfully', 'data' => ['id' => (int)$this->db->lastInsertId()]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::possessionDefectReport error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/defects/{id}/assign {vendor_id}
+     * POST /api/v2/mobile/admin/defects/{id}/resolve {resolution_notes}
+     */
+    public function possessionDefectAction($id, string $op)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $defect = $this->db->fetchOne("SELECT id, property_id, status FROM defect_reports WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$defect) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Defect not found'], 404);
+            }
+            $input = $this->mobileInput();
+            if ($op === 'assign') {
+                $vendorId = (int)($input['vendor_id'] ?? 0);
+                if ($vendorId <= 0) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Vendor chunein'], 422);
+                }
+                $vendorTidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+                $vendor = $this->db->fetchOne("SELECT id FROM vendors WHERE id = ? AND status = 'active'{$vendorTidSql} LIMIT 1", $tid > 1 ? [$vendorId, $tid] : [$vendorId]);
+                if (!$vendor) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Selected vendor is not active for this tenant.'], 422);
+                }
+                $this->db->execute("UPDATE defect_reports SET assigned_vendor_id = ?, assigned_at = NOW(), status = IF(status = 'open', 'in_progress', status) WHERE id = ? AND tenant_id = ?", [$vendorId, (int)$id, $tid]);
+                return $this->jsonResponse(['success' => true, 'message' => 'Contractor assigned to defect', 'data' => ['id' => (int)$id, 'vendor_id' => $vendorId]]);
+            }
+            if ($op === 'resolve') {
+                $notes = trim((string)($input['resolution_notes'] ?? ''));
+                if ($notes === '') {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Resolution notes zaroori hain'], 422);
+                }
+                $this->db->execute(
+                    "UPDATE defect_reports SET status = 'resolved', description = CONCAT(COALESCE(description, ''), ?) WHERE id = ? AND tenant_id = ?",
+                    ["\n[Resolved " . date('Y-m-d') . "] " . $notes, (int)$id, $tid]
+                );
+                return $this->jsonResponse(['success' => true, 'message' => 'Defect marked as resolved', 'data' => ['id' => (int)$id, 'status' => 'resolved']]);
+            }
+            return $this->jsonResponse(['success' => false, 'error' => 'Invalid operation'], 422);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::possessionDefectAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    public function possessionChecklistAdd($id)
+    {
+        return $this->possessionChecklist($id, 'add');
+    }
+
+    public function possessionChecklistComplete($id)
+    {
+        return $this->possessionChecklist($id, 'complete');
+    }
+
+    public function possessionDefectAssign($id)
+    {
+        return $this->possessionDefectAction($id, 'assign');
+    }
+
+    public function possessionDefectResolve($id)
+    {
+        return $this->possessionDefectAction($id, 'resolve');
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

@@ -231,6 +231,7 @@ import '../../presentation/pages/admin/noc_registry_admin_page.dart';
 import '../../presentation/pages/admin/legal_enquiries_admin_page.dart';
 import '../../presentation/pages/admin/user_properties_admin_page.dart';
 import '../../presentation/pages/admin/service_enquiries_admin_page.dart';
+import '../../presentation/pages/admin/possession_admin_page.dart';
 import '../../presentation/pages/admin/service_desk_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
@@ -246,6 +247,9 @@ import '../../presentation/pages/admin/campaign_management_page.dart';
 import '../../presentation/pages/admin/bulk_marketing_page.dart';
 import '../../presentation/pages/admin/admin_tools_page.dart';
 import '../../presentation/pages/admin/dev_tools_page.dart';
+import '../../presentation/pages/admin/module_engine/admin_module_list_page.dart';
+import '../../presentation/pages/admin/module_engine/admin_module_detail_page.dart';
+import '../../presentation/pages/admin/module_engine/admin_section_hub_page.dart';
 
 // MLM
 import '../../presentation/pages/mlm/mlm_dashboard_page.dart';
@@ -2120,6 +2124,34 @@ isDisclaimer ||
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: AdminDashboardPage()),
           ),
+          // Admin Module Engine: one native screen per web sidebar module,
+          // plus a section hub fallback. Registry lives on the server
+          // (config/admin_modules.php); the drawer resolves every entry here.
+          GoRoute(
+            path: '/admin/modules/:slug',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AdminModuleListPage(
+                slug: state.pathParameters['slug'] ?? '',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/modules/:slug/:id',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AdminModuleDetailPage(
+                slug: state.pathParameters['slug'] ?? '',
+                id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/sections/:section',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AdminSectionHubPage(
+                section: state.pathParameters['section'] ?? 'main',
+              ),
+            ),
+          ),
           GoRoute(
             path: '/admin/crm',
             pageBuilder: (context, state) =>
@@ -2239,6 +2271,11 @@ isDisclaimer ||
             path: '/admin/service-enquiries',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: ServiceEnquiriesAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/possessions',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: PossessionAdminPage()),
           ),
           GoRoute(
             path: '/admin/service-desks',
