@@ -3130,6 +3130,38 @@ named above, and no zero-includer claim is made for any of the three
 under this entry. Registration only — no loyalty, experiment or
 messenger behaviour touched.
 
+## Registered LIVE view — `app/views/errors/403.php` reached by dynamic dispatch, KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `testing/`: literal `403.php`, `errors/403` and
+`errors.403` return 0 in every tree today (expected: the path is built
+dynamically), while the concatenation form `errors/' .` returns exactly 1
+hit in `app/` — the dynamic builder itself. Mechanism re-read:
+`ErrorHandler.php:56` builds `$errorView = __DIR__ . '/../../app/views/errors/' . $code . '.php'`,
+`:59-61` falls back to `renderGeneric` when the file is missing, and
+`ErrorHandler.php:65` `require $errorView`; `ErrorHandler.php:163`
+(`handle403`) calls `self::render(403, $message)`, and the live caller is
+`BaseController.php:234` (`ErrorHandler::render(403, "Invalid or missing CSRF token.")`).
+`HasRateLimiting.php:39` calls `ErrorHandler::render(429, ...)` and lands on
+the generic fallback (no 429 view file) — it never reaches 403.php. Target
+file re-read: title `errors/403.php:6` (`403 - Access Denied | APS Dream
+Home`), code `403` at `:24`, heading `Access Denied` at `errors/403.php:25`.
+Live siblings accounted, none archived under this entry: `errors/404.php`
+rendered at `AuctionController.php:39` and `:44`; `errors/500.php` included
+at `logger.php:228` and `:251` and rendered via `view('errors.500')` at
+`MarketingController.php:36` and `:530` and `LocalizationController.php:468`;
+`errors/generic.php` required by `app/views/error.php:9`. Bounded sample:
+`app/views/errors/` holds exactly 4 files (403.php, 404.php, 500.php,
+generic.php). Verdict: `app/views/errors/403.php` is a LIVE keep-in-place
+view reached through the dynamic `errors/{code}.php` build-and-require
+dispatch (a real CSRF-failure path serves it) — never archive or delete it
+outside a steps 3–6 change that also rewires `ErrorHandler` dispatch, and
+no zero-includer claim is made for it under this entry. This is the
+keep-live closure of failed row A172 (which stopped because the file is
+NOT a dead view; no dead-candidate entry was made). Registration only — no
+code edit, no move or archive, and no error-page or access-control
+behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
