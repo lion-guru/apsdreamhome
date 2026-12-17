@@ -6948,4 +6948,82 @@ class MobileUserApiController extends BaseController
             echo json_encode(['success' => false, 'error' => 'Failed to submit news']);
         }
     }
+
+    /**
+     * POST /api/v2/mobile/user/blog
+     * Body: {title, content, excerpt?, category?}
+     * Any logged-in user may write a blog post; it is stored as 'draft'
+     * with author_id = the caller and published only by the admin Blogs
+     * Manager (/admin/blog). Slug is unique (title slug + id suffix).
+     */
+    public function submitBlogPost()
+    {
+        $this->setCorsHeaders();
+        try {
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            [$validated, $errors] = $this->validateInput($input, [
+                'title' => 'required|string|max:255',
+                'content' => 'required|string|max:50000',
+                'excerpt' => 'nullable|string|max:500',
+                'category' => 'nullable|string|max:100',
+            ]);
+            if (!empty($errors)) {
+                $this->validationError($errors);
+            }
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            $title = trim((string)$validated['title']);
+            $baseSlug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $title), '-'));
+            if ($baseSlug === '') {
+                $baseSlug = 'post';
+            }
+            $slug = $baseSlug;
+            $suffix = 0;
+            $exists = $pdo->prepare("SELECT id FROM blog_posts WHERE slug = ? LIMIT 1");
+            while (true) {
+                $exists->execute([$slug]);
+                if (!$exists->fetchColumn()) {
+                    break;
+                }
+                $suffix++;
+                $slug = $baseSlug . '-' . $suffix;
+            }
+            $content = (string)$validated['content'];
+            $excerpt = trim((string)($validated['excerpt'] ?? ''));
+            if ($excerpt === '') {
+                $plain = trim(preg_replace('/\s+/', ' ', strip_tags($content)));
+                $excerpt = mb_substr($plain, 0, 200);
+            }
+            $stmt = $pdo->prepare(
+                "INSERT INTO blog_posts (tenant_id, title, slug, content, excerpt, category, author_id, status, views, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', 0, NOW(), NOW())"
+            );
+            $stmt->execute([
+                $tid,
+                $title,
+                $slug,
+                $content,
+                mb_substr($excerpt, 0, 500),
+                trim((string)($validated['category'] ?? '')) ?: null,
+                $userId,
+            ]);
+            echo json_encode([
+                'success' => true,
+                'blog_id' => (int)$pdo->lastInsertId(),
+                'slug' => $slug,
+                'status' => 'draft',
+                'message' => 'Blog submitted for review. Admin approve karne par publish hogi.',
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[MobileUserApiController::submitBlogPost] ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to submit blog post']);
+        }
+    }
 }

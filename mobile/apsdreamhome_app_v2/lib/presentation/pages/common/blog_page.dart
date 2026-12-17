@@ -129,7 +129,141 @@ class _BlogPageState extends ConsumerState<BlogPage> {
                 ],
               ),
             ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openWriteBlog,
+        backgroundColor: AppTheme.primaryColor,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.edit_outlined),
+        label: const Text('Write Blog'),
+      ),
     );
+  }
+
+  /// Any logged-in user may submit a blog post; it lands as a draft for
+  /// the admin Blogs Manager moderation (/admin/blog).
+  Future<void> _openWriteBlog() async {
+    final titleController = TextEditingController();
+    final excerptController = TextEditingController();
+    final contentController = TextEditingController();
+    String? category;
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Blog likhein'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                  'Aapka blog admin review ke baad publish hoga (abhi draft me jayega).',
+                  style: TextStyle(fontSize: 12)),
+              const SizedBox(height: 10),
+              TextField(
+                controller: titleController,
+                maxLength: 255,
+                decoration: const InputDecoration(
+                  labelText: 'Title *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: excerptController,
+                maxLength: 500,
+                decoration: const InputDecoration(
+                  labelText: 'Short excerpt (optional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: contentController,
+                minLines: 5,
+                maxLines: 10,
+                decoration: const InputDecoration(
+                  labelText: 'Blog content *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                initialValue: category,
+                decoration: const InputDecoration(
+                  labelText: 'Category (optional)',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final c in _categories)
+                    DropdownMenuItem<String>(value: c, child: Text(c)),
+                ],
+                onChanged: (v) => category = v,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (titleController.text.trim().isEmpty ||
+                  contentController.text.trim().isEmpty) {
+                ScaffoldMessenger.of(dialogContext).showSnackBar(
+                  const SnackBar(
+                    content: Text('Title aur content zaroori hai'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+                return;
+              }
+              Navigator.of(dialogContext).pop(true);
+            },
+            child: const Text('Submit for review'),
+          ),
+        ],
+      ),
+    );
+    if (submitted != true || !mounted) {
+      titleController.dispose();
+      excerptController.dispose();
+      contentController.dispose();
+      return;
+    }
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.post('/user/blog', data: {
+        'title': titleController.text.trim(),
+        'content': contentController.text,
+        'excerpt': excerptController.text.trim(),
+        'category': ?category,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(res['message']?.toString() ??
+              (res['success'] == true ? 'Submitted' : 'Submit nahi hua')),
+          backgroundColor: res['success'] == true
+              ? const Color(0xFF15803D)
+              : Colors.red,
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Submit nahi hua: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      titleController.dispose();
+      excerptController.dispose();
+      contentController.dispose();
+    }
   }
 
   Widget _buildCategoryChips() {
