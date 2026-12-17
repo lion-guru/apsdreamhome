@@ -37,18 +37,29 @@ class _GalleryPageState extends State<GalleryPage> {
             final c = colonies[i] as Map<String, dynamic>;
             final name = c['name'] ?? 'Colony ${i + 1}';
             final totalPlots = c['total_plots'] ?? 0;
-            // Only real colony imagery from the API — previously stock
-            // Unsplash photos were cycled onto colony names and plot
-            // counts were mislabelled as photo counts.
-            final image = (c['image'] ?? c['image_url'] ?? c['cover_image'] ?? '')
-                .toString();
-            if (image.isEmpty) continue;
+            // Only real colony imagery from the API (cover + master plan
+            // + gallery list, all absolute URLs) - previously stock
+            // Unsplash photos were cycled and each album had 1 photo.
+            final photos = <String>[];
+            void addPhoto(dynamic raw) {
+              final s = raw?.toString().trim() ?? '';
+              if (s.isNotEmpty && !photos.contains(s)) photos.add(s);
+            }
+            addPhoto(c['image_url'] ?? c['image']);
+            addPhoto(c['layout_image_url'] ?? c['layout_image']);
+            final gallery = c['gallery_images_data'];
+            if (gallery is List) {
+              for (final g in gallery) {
+                addPhoto(g);
+              }
+            }
+            if (photos.isEmpty) continue;
             albums.add(
               _AlbumData(
                 name.toString(),
                 '$totalPlots plots',
-                image,
-                [image],
+                photos.first,
+                photos,
               ),
             );
           }
@@ -88,7 +99,24 @@ class _GalleryPageState extends State<GalleryPage> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : GridView.builder(
+          : _albums.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.photo_library_outlined,
+                          size: 64, color: Colors.grey.shade400),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Abhi koi colony photo upload nahi hui hai.',
+                        style: TextStyle(color: Colors.grey.shade600),
+                      ),
+                    ],
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: _loadAlbums,
+                  child: GridView.builder(
               padding: const EdgeInsets.all(16),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
@@ -252,6 +280,7 @@ class _GalleryPageState extends State<GalleryPage> {
                 );
               },
             ),
+          ),
     );
   }
 

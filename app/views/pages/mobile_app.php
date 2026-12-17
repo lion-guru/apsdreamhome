@@ -1,12 +1,16 @@
 <?php
 $page_title = $page_title ?? 'Mobile App - APS Dream Home';
-$apk_url_direct = BASE_URL . '/downloads/apsdreamhome-v1.2.12-release.apk';
+// Working test build: this APK points at the live dev tunnel because the
+// production domain does not resolve yet. The production release APK is
+// listed below but cannot reach its API until apsdreamhome.com is deployed.
+$apk_url_direct = BASE_URL . '/downloads/apsdreamhome-test-tunnel.apk';
 $apk_url_release = BASE_URL . '/downloads/apsdreamhome-latest.apk';
-$apk_url_php = BASE_URL . '/downloads/apsdreamhome-latest.apk';
-$apk_size_debug = '93.1 MB';
-$apk_size_release = '93.1 MB';
-$app_version = '1.2.12';
-$updated_date = '2026-11-28';
+$apk_url_php = BASE_URL . '/downloads/apsdreamhome-test-tunnel.apk';
+$apk_size_debug = '109 MB';
+$apk_size_release = '109 MB';
+$app_version = '1.2.13';
+$updated_date = '2026-12-17';
+$apk_sha256_tunnel = 'F40061EDEB702C72D4E710F252F580BA323E32C75F064D5BF2C5E49EF4A355B8';
 
 ?>
 <div class="mobile-app-page">
@@ -284,13 +288,17 @@ $updated_date = '2026-11-28';
                 <small class="opacity-75">Direct download. If it fails, <a href="<?= $apk_url_php ?>" class="text-white text-decoration-underline">try alternate link</a>.</small>
             </div>
             <div class="app-info-badge">
-                <span>📦 Debug: <?= $apk_size_debug ?></span>
-                <span class="sep">|</span>
-                <span>📦 Release: <?= $apk_size_release ?></span>
+                <span>📦 APK: <?= $apk_size_debug ?></span>
                 <span class="sep">|</span>
                 <span>📌 v<?= $app_version ?></span>
                 <span class="sep">|</span>
                 <span>🔄 <?= $updated_date ?></span>
+            </div>
+            <div class="mt-2">
+                <small class="opacity-75">SHA256: <code style="color:#fff;word-break:break-all;"><?= $apk_sha256_tunnel ?></code></small>
+            </div>
+            <div class="mt-2">
+                <small class="opacity-75">Ye test build live dev server se connect hota hai. Production release APK (<a href="<?= $apk_url_release ?>" class="text-white text-decoration-underline">apsdreamhome-latest.apk</a>) tab kaam karega jab apsdreamhome.com deploy ho jaye.</small>
             </div>
             <div class="mt-3">
                 <small class="opacity-75">⚠️ Allows installation from unknown sources. Your data is secure.</small>
