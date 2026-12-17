@@ -34,7 +34,19 @@ class DpdpController extends AdminController
 
         $deletionRequests = [];
         try {
-            $deletionRequests = (new \App\Services\Privacy\AccountDeletionService())->listForAdmin(100);
+            $deletionService = new \App\Services\Privacy\AccountDeletionService();
+            $deletionRequests = $deletionService->listForAdmin(100);
+            // Offboarding checklist only for requests awaiting the human offboarding.
+            foreach ($deletionRequests as &$dr) {
+                if (($dr['status'] ?? '') === 'admin_mediated') {
+                    try {
+                        $dr['checklist'] = $deletionService->offboardingChecklist((int) ($dr['user_id'] ?? 0));
+                    } catch (\Throwable $e) {
+                        $dr['checklist'] = [];
+                    }
+                }
+            }
+            unset($dr);
         } catch (\Throwable $e) {
             error_log('DpdpController deletion requests: ' . $e->getMessage());
         }
@@ -67,6 +79,33 @@ class DpdpController extends AdminController
         } catch (\Throwable $e) {
             error_log('DpdpController::rejectDeletion: ' . $e->getMessage());
             $this->setFlash('error', 'Could not reject the request right now.');
+        }
+        return $this->redirect('/admin/dpdp/requests');
+    }
+
+    /**
+     * Execute an admin_mediated (associate/agent/staff) deletion after the
+     * human offboarding. Blocked on unsettled commission / assigned leads
+     * unless the admin explicitly ticks force.
+     */
+    public function executeOffboarding($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            return $this->redirect('/admin/dpdp/requests');
+        }
+        try {
+            $res = (new \App\Services\Privacy\AccountDeletionService())->executeAdminMediated(
+                (int) $id,
+                (int) ($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0),
+                !empty($_POST['force'])
+            );
+            $this->setFlash(!empty($res['success']) ? 'success' : 'error',
+                !empty($res['success']) ? 'Offboarding executed: account anonymized, sessions/tokens revoked.' : (string) ($res['error'] ?? 'Could not execute.'));
+        } catch (\Throwable $e) {
+            error_log('DpdpController::executeOffboarding: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not execute the offboarding right now.');
         }
         return $this->redirect('/admin/dpdp/requests');
     }

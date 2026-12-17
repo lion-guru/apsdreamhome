@@ -71,11 +71,27 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
                             <?php if (!empty($dr['anonymized_email'])): ?><div class="small text-muted">→ <?= htmlspecialchars((string)$dr['anonymized_email']) ?></div><?php endif; ?></td>
                         <td>
                             <?php if (in_array($drStatus, ['scheduled', 'admin_mediated'], true)): ?>
-                                <form method="POST" action="<?= $base ?>/admin/dpdp/deletion/<?= $drId ?>/reject" class="d-flex gap-1" onsubmit="return confirm('Reject this deletion request?')">
+                                <form method="POST" action="<?= $base ?>/admin/dpdp/deletion/<?= $drId ?>/reject" class="d-flex gap-1 mb-1" onsubmit="return confirm('Reject this deletion request?')">
                                     <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                     <input aria-label="Reason" name="reason" class="form-control form-control-sm" placeholder="Reason (optional)" maxlength="150">
                                     <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
                                 </form>
+                                <?php if ($drStatus === 'admin_mediated'): ?>
+                                    <?php $ck = is_array($dr['checklist'] ?? null) ? $dr['checklist'] : []; ?>
+                                    <div class="small text-muted mb-1">
+                                        Downline: <strong><?= (int)($ck['downline'] ?? 0) ?></strong> ·
+                                        Pending commission: <strong>₹<?= number_format((float)($ck['pending_commission_amount'] ?? 0), 2) ?></strong> (<?= (int)($ck['pending_commission_count'] ?? 0) ?>) ·
+                                        Open leads: <strong><?= (int)($ck['open_leads'] ?? 0) ?></strong>
+                                    </div>
+                                    <form method="POST" action="<?= $base ?>/admin/dpdp/deletion/<?= $drId ?>/execute" class="d-flex gap-1" onsubmit="return confirm('Anonymize this account now? Sessions and tokens will be revoked; financial rows are retained.')">
+                                        <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                        <label class="form-check small d-flex align-items-center gap-1 mb-0">
+                                            <input class="form-check-input" type="checkbox" name="force" value="1">
+                                            force (blockers remain)
+                                        </label>
+                                        <button class="btn btn-sm btn-outline-warning" type="submit">Anonymize now</button>
+                                    </form>
+                                <?php endif; ?>
                             <?php else: ?>
                                 <span class="text-muted small">—</span>
                             <?php endif; ?>

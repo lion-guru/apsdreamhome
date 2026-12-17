@@ -6310,6 +6310,7 @@ $router->post('/admin/visitor-register/{id}/checkout', 'Admin\\VisitorRegisterCo
 $router->post('/admin/visitor-register/{id}/blacklist', 'Admin\\VisitorRegisterController@toggleBlacklist');
 $router->get('/admin/dpdp/requests', 'Admin\\DpdpController@index');
 $router->post('/admin/dpdp/deletion/{id}/reject', 'Admin\\DpdpController@rejectDeletion');
+$router->post('/admin/dpdp/deletion/{id}/execute', 'Admin\\DpdpController@executeOffboarding');
 $router->get('/admin/land-pipeline', 'Admin\\LandPipelineController@index');
 $router->post('/admin/land-pipeline/{id}/advance', 'Admin\\LandPipelineController@advance');
 $router->get('/admin/land-bank', 'Admin\\LandBankController@index');
