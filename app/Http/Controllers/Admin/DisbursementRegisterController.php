@@ -193,10 +193,10 @@ class DisbursementRegisterController extends AdminController
                         lt.to_status AS last_transition_status, lt.created_at AS last_transition_at
                  FROM disbursement_requests dr
                  LEFT JOIN (
-                     SELECT t.request_id, t.to_status, t.created_at
+                     SELECT t.disbursement_id, t.to_status, t.created_at
                      FROM disbursement_transitions t
-                     JOIN (SELECT request_id, MAX(id) AS max_id FROM disbursement_transitions GROUP BY request_id) m ON m.max_id = t.id
-                 ) lt ON lt.request_id = dr.id
+                     JOIN (SELECT disbursement_id, MAX(id) AS max_id FROM disbursement_transitions GROUP BY disbursement_id) m ON m.max_id = t.id
+                 ) lt ON lt.disbursement_id = dr.id
                  WHERE (lt.to_status IS NULL OR lt.to_status <> dr.status)" . ($tid > 1 ? ' AND dr.tenant_id = ?' : '') . "
                  ORDER BY dr.id DESC
                  LIMIT 50",
