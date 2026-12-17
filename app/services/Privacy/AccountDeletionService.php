@@ -176,43 +176,130 @@ class AccountDeletionService
                 $this->db->rollBack();
                 return false;
             }
-            $req = $this->db->fetchOne("SELECT * FROM account_deletion_requests WHERE id = ?", [$requestId]);
-            $userId = (int) ($req['user_id'] ?? 0);
-            $user = $userId > 0 ? $this->db->fetchOne("SELECT id, email FROM users WHERE id = ?", [$userId]) : null;
-            if (!$user) {
-                // Nothing to anonymize - mark the reason and finish the request.
-                $this->db->execute("UPDATE account_deletion_requests SET reason = CONCAT_WS(' | ', NULLIF(reason, ''), 'user row not found') WHERE id = ?", [$requestId]);
-                $this->db->commit();
-                return true;
-            }
-            $anonEmail = 'deleted_' . $userId . '@anonymized.local';
-            // users.phone is NOT NULL in the live schema - '' anonymizes it;
-            // NULL would 1048 the whole request in strict mode.
-            $this->db->execute(
-                "UPDATE users SET name = ?, first_name = '', last_name = '', email = ?, phone = '', address = NULL,
-                        status = 'deleted', is_active = 0, deleted_at = COALESCE(deleted_at, NOW()), updated_at = NOW()
-                 WHERE id = ?",
-                ['Deleted User #' . $userId, $anonEmail, $userId]
-            );
-            // Revoke every live credential (never touch financial tables).
-            $this->db->execute("UPDATE user_sessions SET is_active = 0 WHERE user_id = ?", [$userId]);
-            $this->db->execute("DELETE FROM api_tokens WHERE user_id = ?", [$userId]);
-            $this->db->execute("DELETE FROM remember_tokens WHERE user_id = ?", [$userId]);
-            $this->db->execute("UPDATE account_deletion_requests SET anonymized_email = ? WHERE id = ?", [$anonEmail, $requestId]);
-            try {
-                (new \App\Services\AuditTrailService())->log(
-                    'account_anonymized', 'user', $userId, ['email' => (string) ($user['email'] ?? '')], ['email' => $anonEmail],
-                    'Account deletion request #' . $requestId . ' executed (' . $by . '): anonymized, sessions/tokens revoked; financial + KYC rows retained'
-                );
-            } catch (\Throwable $e) {
-                error_log('AccountDeletionService audit: ' . $e->getMessage());
-            }
+            $this->anonymizeRequest($requestId, $by);
             $this->db->commit();
             return true;
         } catch (\Throwable $e) {
             try { $this->db->rollBack(); } catch (\Throwable $ignored) {}
             error_log('AccountDeletionService::executeOne #' . $requestId . ': ' . $e->getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Pre-flight checklist for an associate/agent/staff offboarding:
+     * downline size (informational - the tree must be re-parented first),
+     * unpaid commission (must be settled), open assigned leads (must be
+     * reassigned). Read-only.
+     */
+    public function offboardingChecklist(int $userId): array
+    {
+        $out = ['downline' => 0, 'pending_commission_amount' => 0.0, 'pending_commission_count' => 0, 'open_leads' => 0];
+        if ($userId <= 0) {
+            return $out;
+        }
+        try {
+            $out['downline'] = (int) $this->db->fetchOne(
+                "SELECT COUNT(*) c FROM users WHERE (sponsor_id = ? OR referred_by = ?) AND id <> ?",
+                [$userId, $userId, $userId]
+            )['c'];
+        } catch (\Throwable $e) {
+            error_log('AccountDeletionService checklist downline: ' . $e->getMessage());
+        }
+        try {
+            $row = $this->db->fetchOne(
+                "SELECT COUNT(*) c, COALESCE(SUM(amount), 0) s FROM mlm_commission_ledger
+                 WHERE beneficiary_user_id = ? AND status IN ('pending', 'approved', 'processing')",
+                [$userId]
+            );
+            $out['pending_commission_count'] = (int) ($row['c'] ?? 0);
+            $out['pending_commission_amount'] = (float) ($row['s'] ?? 0);
+        } catch (\Throwable $e) {
+            error_log('AccountDeletionService checklist commission: ' . $e->getMessage());
+        }
+        try {
+            $out['open_leads'] = (int) $this->db->fetchOne(
+                "SELECT COUNT(*) c FROM leads WHERE assigned_to = ? AND deleted_at IS NULL
+                 AND status NOT IN ('closed_won', 'closed_lost', 'converted', 'not_interested')",
+                [$userId]
+            )['c'];
+        } catch (\Throwable $e) {
+            error_log('AccountDeletionService checklist leads: ' . $e->getMessage());
+        }
+        return $out;
+    }
+
+    /**
+     * Execute an admin_mediated request (associate/agent/staff) after the
+     * human offboarding. Blocked while commissions are unsettled or leads are
+     * still assigned - $force is the explicit override an admin can take.
+     * @return array{success:bool,error?:string,checklist?:array}
+     */
+    public function executeAdminMediated(int $requestId, int $adminId, bool $force = false): array
+    {
+        $req = $this->db->fetchOne("SELECT * FROM account_deletion_requests WHERE id = ?", [$requestId]);
+        if (!$req || ($req['status'] ?? '') !== 'admin_mediated') {
+            return ['success' => false, 'error' => 'Request not found or not awaiting manual offboarding.'];
+        }
+        $checklist = $this->offboardingChecklist((int) $req['user_id']);
+        if (!$force && ($checklist['pending_commission_amount'] > 0 || $checklist['open_leads'] > 0)) {
+            return ['success' => false, 'error' => 'Offboarding blockers remain: settle pending commission and reassign open leads first (or tick force).', 'checklist' => $checklist];
+        }
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                "UPDATE account_deletion_requests SET status = 'executed', executed_at = NOW(), executed_by = ?, reviewed_by = ?
+                 WHERE id = ? AND status = 'admin_mediated'"
+            );
+            $stmt->execute(['admin:' . $adminId, $adminId, $requestId]);
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Request already finished - reload the page.'];
+            }
+            $this->anonymizeRequest($requestId, 'admin:' . $adminId);
+            $this->db->commit();
+            return ['success' => true, 'checklist' => $checklist];
+        } catch (\Throwable $e) {
+            try { $this->db->rollBack(); } catch (\Throwable $ignored) {}
+            error_log('AccountDeletionService::executeAdminMediated #' . $requestId . ': ' . $e->getMessage());
+            return ['success' => false, 'error' => 'Could not execute the offboarding right now.'];
+        }
+    }
+
+    /**
+     * Anonymize the user behind a request (caller owns the transaction).
+     */
+    private function anonymizeRequest(int $requestId, string $by): void
+    {
+        $req = $this->db->fetchOne("SELECT * FROM account_deletion_requests WHERE id = ?", [$requestId]);
+        $userId = (int) ($req['user_id'] ?? 0);
+        $user = $userId > 0 ? $this->db->fetchOne("SELECT id, email FROM users WHERE id = ?", [$userId]) : null;
+        if (!$user) {
+            // Nothing to anonymize - mark the reason and finish the request.
+            $this->db->execute("UPDATE account_deletion_requests SET reason = CONCAT_WS(' | ', NULLIF(reason, ''), 'user row not found') WHERE id = ?", [$requestId]);
+            return;
+        }
+        $anonEmail = 'deleted_' . $userId . '@anonymized.local';
+        // users.phone is NOT NULL in the live schema - '' anonymizes it;
+        // NULL would 1048 the whole request in strict mode.
+        $this->db->execute(
+            "UPDATE users SET name = ?, first_name = '', last_name = '', email = ?, phone = '', address = NULL,
+                    status = 'deleted', is_active = 0, deleted_at = COALESCE(deleted_at, NOW()), updated_at = NOW()
+             WHERE id = ?",
+            ['Deleted User #' . $userId, $anonEmail, $userId]
+        );
+        // Revoke every live credential (never touch financial tables).
+        $this->db->execute("UPDATE user_sessions SET is_active = 0 WHERE user_id = ?", [$userId]);
+        $this->db->execute("DELETE FROM api_tokens WHERE user_id = ?", [$userId]);
+        $this->db->execute("DELETE FROM remember_tokens WHERE user_id = ?", [$userId]);
+        $this->db->execute("UPDATE account_deletion_requests SET anonymized_email = ? WHERE id = ?", [$anonEmail, $requestId]);
+        try {
+            (new \App\Services\AuditTrailService())->log(
+                'account_anonymized', 'user', $userId, ['email' => (string) ($user['email'] ?? '')], ['email' => $anonEmail],
+                'Account deletion request #' . $requestId . ' executed (' . $by . '): anonymized, sessions/tokens revoked; financial + KYC rows retained'
+            );
+        } catch (\Throwable $e) {
+            error_log('AccountDeletionService audit: ' . $e->getMessage());
         }
     }
 
