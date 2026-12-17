@@ -168,6 +168,7 @@ $statusBadges = [
     $billsNoProgress = $signals['bills_no_progress'] ?? [];
     $photoless = $signals['photoless_progress'] ?? [];
     $completedNoWo = $signals['completed_no_wo'] ?? [];
+    $reconMismatch = $signals['reconciliation_mismatch'] ?? [];
     ?>
     <div class="alert alert-secondary mt-4" role="note">
         <i class="fas fa-magnifying-glass me-1"></i>
@@ -274,6 +275,33 @@ $statusBadges = [
                                 <td class="small"><?= htmlspecialchars((string)($r['stage'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                                 <td class="text-end"><?= number_format((float)($r['progress_pct'] ?? 0), 1) ?>%</td>
                                 <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($r['status'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
+                            </tr>
+                        <?php endforeach; endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span><i class="fas fa-scale-unbalanced text-secondary me-1"></i>Workflow reconciliation mismatches <small class="text-muted fw-normal">(request status ≠ latest transition)</small></span>
+                    <span class="badge bg-secondary"><?= count($reconMismatch) ?></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light"><tr><th scope="col">Request</th><th scope="col">Ref</th><th scope="col">Current status</th><th scope="col">Last transition</th><th scope="col">When</th></tr></thead>
+                        <tbody>
+                        <?php if (empty($reconMismatch)): ?>
+                            <tr><td colspan="5" class="text-muted text-center py-3">None &mdash; every request matches its transition trail.</td></tr>
+                        <?php else: foreach ($reconMismatch as $r): ?>
+                            <tr>
+                                <td class="font-monospace small">#<?= (int)($r['id'] ?? 0) ?></td>
+                                <td class="font-monospace small"><?= htmlspecialchars((string)($r['disbursement_ref'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><span class="badge bg-primary"><?= htmlspecialchars((string)($r['current_status'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($r['last_transition_status'] ?? 'no transitions'), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td class="small text-muted"><?= htmlspecialchars((string)($r['last_transition_at'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
                             </tr>
                         <?php endforeach; endif; ?>
                         </tbody>

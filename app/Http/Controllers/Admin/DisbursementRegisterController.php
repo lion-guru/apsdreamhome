@@ -102,6 +102,7 @@ class DisbursementRegisterController extends AdminController
             'bills_no_progress' => [],
             'photoless_progress' => [],
             'completed_no_wo' => [],
+            'reconciliation_mismatch' => [],
         ];
 
         try {
@@ -181,6 +182,28 @@ class DisbursementRegisterController extends AdminController
             ) ?: [];
         } catch (\Throwable $e) {
             error_log('DisbursementRegisterController completed_no_wo: ' . $e->getMessage());
+        }
+
+        // Reconciliation: a request whose current status differs from its
+        // latest transition's to_status (or has no transition at all) means
+        // something edited the row outside the workflow - worth a human look.
+        try {
+            $signals['reconciliation_mismatch'] = $this->db->fetchAll(
+                "SELECT dr.id, dr.disbursement_ref, dr.status AS current_status,
+                        lt.to_status AS last_transition_status, lt.created_at AS last_transition_at
+                 FROM disbursement_requests dr
+                 LEFT JOIN (
+                     SELECT t.request_id, t.to_status, t.created_at
+                     FROM disbursement_transitions t
+                     JOIN (SELECT request_id, MAX(id) AS max_id FROM disbursement_transitions GROUP BY request_id) m ON m.max_id = t.id
+                 ) lt ON lt.request_id = dr.id
+                 WHERE (lt.to_status IS NULL OR lt.to_status <> dr.status)" . ($tid > 1 ? ' AND dr.tenant_id = ?' : '') . "
+                 ORDER BY dr.id DESC
+                 LIMIT 50",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('DisbursementRegisterController reconciliation: ' . $e->getMessage());
         }
 
         return $this->render('admin/disbursement/index', [
