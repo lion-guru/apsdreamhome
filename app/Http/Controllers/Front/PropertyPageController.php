@@ -1340,6 +1340,22 @@ class PropertyPageController extends BaseController
         } catch (\Throwable $e) {
             error_log('Projects active colonies error: ' . $e->getMessage());
         }
+        // Stored descriptions carry baked-in plot counts that drift from the
+        // live counts shown next to them ("172 residential plots" beside a
+        // 173-available badge). The owner's prose is left untouched in the DB;
+        // the first count phrase is corrected at render time with the live total.
+        foreach ($activeColonies as &$acRow) {
+            $liveTotal = (int) ($acRow['total_plots'] ?? 0);
+            if ($liveTotal > 0) {
+                $acRow['description'] = preg_replace(
+                    '/\b\d[\d,]*\s+residential plots\b/i',
+                    $liveTotal . ' residential plots',
+                    (string) ($acRow['description'] ?? ''),
+                    1
+                );
+            }
+        }
+        unset($acRow);
         $this->render('pages/projects', [
             'active_colonies' => $activeColonies,
             'page_title' => 'Our Projects - APS Dream Home',
