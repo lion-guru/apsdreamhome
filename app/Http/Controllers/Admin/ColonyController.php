@@ -290,7 +290,7 @@ class ColonyController extends AdminController
                 $name,
                 $slug,
                 trim($_POST['description'] ?? ''),
-                trim($_POST['amenities'] ?? ''),
+                $this->normalizeJsonList($_POST['amenities'] ?? ''),
                 trim($_POST['key_highlights'] ?? ''),
                 trim($_POST['nearby_places'] ?? ''),
                 trim($_POST['gallery_images'] ?? ''),
@@ -423,7 +423,7 @@ class ColonyController extends AdminController
                 $name,
                 trim($_POST['slug'] ?? ''),
                 trim($_POST['description'] ?? ''),
-                trim($_POST['amenities'] ?? ''),
+                $this->normalizeJsonList($_POST['amenities'] ?? ''),
                 trim($_POST['key_highlights'] ?? ''),
                 trim($_POST['nearby_places'] ?? ''),
                 trim($_POST['gallery_images'] ?? ''),
@@ -624,5 +624,34 @@ class ColonyController extends AdminController
             echo json_encode([]);
         }
         return;
+    }
+
+    /**
+     * amenities (and the other JSON list columns) are stored as JSON array
+     * strings - the mobile API json-decodes them. The admin textarea used
+     * to save raw lines, which silently destroyed the JSON and made every
+     * amenity disappear in the app on the first web edit. Accepts either a
+     * JSON array or one-item-per-line / comma text and always stores JSON.
+     */
+    private function normalizeJsonList($raw): string
+    {
+        $text = trim((string)$raw);
+        if ($text === '') {
+            return '';
+        }
+        $decoded = json_decode($text, true);
+        if (is_array($decoded)) {
+            $items = $decoded;
+        } else {
+            $items = preg_split('/[\r\n,]+/', $text) ?: [];
+        }
+        $clean = [];
+        foreach ($items as $item) {
+            $v = trim((string)$item);
+            if ($v !== '' && !in_array($v, $clean, true)) {
+                $clean[] = $v;
+            }
+        }
+        return $clean === [] ? '' : (string)json_encode($clean, JSON_UNESCAPED_UNICODE);
     }
 }

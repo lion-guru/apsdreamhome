@@ -38,9 +38,29 @@
                     <textarea aria-label="Description" name="description" class="form-control" rows="4" placeholder="Full description of the colony"></textarea>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Amenities (one per line)</label>
-                    <textarea aria-label="Amenities" name="amenities" class="form-control" rows="3" placeholder="Park&#10;24hr Water&#10;Security&#10;Community Hall"></textarea>
+                    <label class="form-label">Amenities (one per line, or pick below)</label>
+                    <?php $amenityCatalog = ['24/7 Security', 'Gated Community', 'Clubhouse', 'Swimming Pool', 'Gym', 'Kids Park', 'Temple Zone', 'Hospital Zone', 'Community Hall', 'Underground Drainage', 'Street Lights', 'Water Supply', 'Power Backup', 'Wide Roads', 'Park & Green Spaces', 'CCTV Surveillance', 'Fire Safety', 'Parking']; ?>
+                    <textarea aria-label="Amenities" name="amenities" id="amenitiesField" class="form-control" rows="3" placeholder="Park&#10;24hr Water&#10;Security&#10;Community Hall"></textarea>
+                    <div class="d-flex flex-wrap gap-1 mt-2">
+                        <?php foreach ($amenityCatalog as $amenity): ?>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-amenity="<?php echo htmlspecialchars($amenity); ?>">+ <?php echo htmlspecialchars($amenity); ?></button>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="form-text">Saved as a JSON list (the app reads it as icons + names). Picking a chip appends it to the textarea.</div>
                 </div>
+                <script>
+                (function () {
+                    var field = document.getElementById('amenitiesField');
+                    if (!field) return;
+                    document.querySelectorAll('button[data-amenity]').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            var name = btn.getAttribute('data-amenity');
+                            var lines = field.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+                            if (lines.indexOf(name) === -1) { lines.push(name); field.value = lines.join('\n'); }
+                        });
+                    });
+                })();
+                </script>
             </div></div>
 
             <div class="card border-0 shadow-sm mt-4"><div class="card-header bg-white"><h2  class="fs-6 fw-semibold mb-0">Land & Pricing</h2></div>
