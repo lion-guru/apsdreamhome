@@ -3505,6 +3505,182 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    private function mapGrievance(array $g): array
+    {
+        return [
+            'id' => (int)($g['id'] ?? 0),
+            'grievance_number' => (string)($g['grievance_number'] ?? ''),
+            'employee_id' => (int)($g['employee_id'] ?? 0),
+            'employee_name' => (string)($g['employee_name'] ?? ''),
+            'employee_code' => (string)($g['employee_code'] ?? ''),
+            'department' => (string)($g['department'] ?? ''),
+            'category' => (string)($g['category'] ?? ''),
+            'priority' => (string)($g['priority'] ?? ''),
+            'status' => (string)($g['status'] ?? ''),
+            'subject' => (string)($g['subject'] ?? ''),
+            'description' => (string)($g['description'] ?? ''),
+            'assigned_to' => isset($g['assigned_to']) ? (int)$g['assigned_to'] : null,
+            'assignee_name' => (string)($g['assignee_name'] ?? ''),
+            'assigned_at' => $g['assigned_at'] ?? null,
+            'resolved_at' => $g['resolved_at'] ?? null,
+            'created_at' => $g['created_at'] ?? null,
+        ];
+    }
+
+    /**
+     * Employee Grievances desk — mirrors web /admin/grievances over
+     * EmployeeGrievanceService (list, detail, status, assign with in-app
+     * notification, internal comment).
+     * GET /api/v2/mobile/admin/grievances?status=&category=&priority=
+     */
+    public function grievances()
+    {
+        try {
+            $svc = new \App\Services\EmployeeGrievanceService();
+            $filters = [];
+            foreach (['status', 'category', 'priority'] as $f) {
+                $v = trim((string)($_GET[$f] ?? ''));
+                if ($v !== '' && $v !== 'all') {
+                    $filters[$f] = $v;
+                }
+            }
+            $rows = $svc->getAllGrievances($filters);
+            $out = [];
+            foreach ($rows as $g) {
+                $out[] = $this->mapGrievance($g);
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['grievances' => $out, 'stats' => $svc->getStatistics()]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::grievances error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/grievances/{id}
+     * Grievance + comment thread + staff assignees + categories/priorities.
+     */
+    public function grievanceDetail($id)
+    {
+        try {
+            $svc = new \App\Services\EmployeeGrievanceService();
+            $g = $svc->getGrievance((int)$id);
+            if ($g === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Grievance not found'], 404);
+            }
+            $commentsOut = [];
+            foreach ($svc->getComments((int)$id) as $c) {
+                $commentsOut[] = [
+                    'id' => (int)($c['id'] ?? 0),
+                    'employee_id' => isset($c['employee_id']) ? (int)$c['employee_id'] : null,
+                    'commenter_name' => (string)($c['commenter_name'] ?? ''),
+                    'comment' => (string)($c['comment'] ?? ''),
+                    'is_internal' => (bool)($c['is_internal'] ?? false),
+                    'created_at' => $c['created_at'] ?? null,
+                ];
+            }
+            $staffOut = [];
+            foreach ($svc->getStaffList() as $s) {
+                $staffOut[] = ['id' => (int)($s['id'] ?? 0), 'name' => (string)($s['name'] ?? ''), 'role' => (string)($s['role'] ?? '')];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'grievance' => $this->mapGrievance($g),
+                'comments' => $commentsOut,
+                'assignees' => $staffOut,
+                'categories' => $svc->getCategories(),
+                'priorities' => $svc->getPriorities(),
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::grievanceDetail error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/grievances/{id}/status
+     * Body: {status} ∈ open,under_review,investigation,mediation,resolved,closed,reopened
+     */
+    public function grievanceStatus($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            $allowed = ['open', 'under_review', 'investigation', 'mediation', 'resolved', 'closed', 'reopened'];
+            if (!in_array($status, $allowed, true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $svc = new \App\Services\EmployeeGrievanceService();
+            $result = $svc->updateStatus((int)$id, $status, $adminId);
+            if (empty($result['success'])) {
+                $msg = (string)($result['message'] ?? 'Status update failed');
+                $code = stripos($msg, 'not found') !== false ? 404 : 400;
+                return $this->jsonResponse(['success' => false, 'error' => $msg], $code);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Status updated', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::grievanceStatus error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/grievances/{id}/assign
+     * Body: {assignee_id} — in-app notification to the assignee is
+     * a service side effect (NotificationService).
+     */
+    public function grievanceAssign($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $assigneeId = (int)($input['assignee_id'] ?? 0);
+            if ($assigneeId <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'assignee_id zaroori hai'], 422);
+            }
+            $svc = new \App\Services\EmployeeGrievanceService();
+            if ($svc->getGrievance((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Grievance not found'], 404);
+            }
+            $result = $svc->assignGrievance((int)$id, $assigneeId, $adminId);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['message'] ?? 'Assign failed')], 422);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Grievance assigned', 'data' => ['id' => (int)$id, 'assignee_id' => $assigneeId]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::grievanceAssign error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/grievances/{id}/comment
+     * Body: {comment, is_internal?} — internal comments stay hidden from
+     * the employee, exactly as web.
+     */
+    public function grievanceComment($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $comment = trim((string)($input['comment'] ?? ''));
+            if ($comment === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Comment zaroori hai'], 422);
+            }
+            $svc = new \App\Services\EmployeeGrievanceService();
+            $result = $svc->addComment((int)$id, $adminId, $comment, !empty($input['is_internal']));
+            if (empty($result['success'])) {
+                $msg = (string)($result['message'] ?? 'Comment failed');
+                $code = stripos($msg, 'not found') !== false ? 404 : 400;
+                return $this->jsonResponse(['success' => false, 'error' => $msg], $code);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Comment added', 'data' => ['id' => (int)$id]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::grievanceComment error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

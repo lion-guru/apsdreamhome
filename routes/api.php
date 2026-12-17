@@ -1494,6 +1494,11 @@ $router->post('/api/v2/mobile/admin/overtime-requests/{id}/action', 'Api\AdminMo
 $router->get('/api/v2/mobile/admin/legal-disputes', 'Api\AdminMobileController@legalDisputes')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/legal-disputes/{id}', 'Api\AdminMobileController@legalDisputeDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/legal-disputes/{id}/update', 'Api\AdminMobileController@legalDisputeUpdate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/grievances', 'Api\AdminMobileController@grievances')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/grievances/{id}', 'Api\AdminMobileController@grievanceDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/grievances/{id}/status', 'Api\AdminMobileController@grievanceStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/grievances/{id}/assign', 'Api\AdminMobileController@grievanceAssign')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/grievances/{id}/comment', 'Api\AdminMobileController@grievanceComment')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');
