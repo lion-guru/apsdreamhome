@@ -1502,6 +1502,11 @@ $router->post('/api/v2/mobile/admin/grievances/{id}/comment', 'Api\AdminMobileCo
 $router->get('/api/v2/mobile/admin/commission-recalculations', 'Api\AdminMobileController@commissionRecalculations')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/commission-recalculations/{id}/approve', 'Api\AdminMobileController@commissionRecalculationApprove')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/commission-recalculations/{id}/reject', 'Api\AdminMobileController@commissionRecalculationReject')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/nocs', 'Api\AdminMobileController@nocs')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/nocs/{id}', 'Api\AdminMobileController@nocDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/nocs/{id}/action', 'Api\AdminMobileController@nocAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/registries', 'Api\AdminMobileController@registries')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/registries/{id}/status', 'Api\AdminMobileController@registryStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

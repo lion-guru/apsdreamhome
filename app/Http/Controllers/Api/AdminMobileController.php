@@ -3789,6 +3789,222 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    private function nocService(): \App\Services\NocRegistryService
+    {
+        return new \App\Services\NocRegistryService($this->db->getConnection());
+    }
+
+    /**
+     * NOC & Registry desk — mirrors web /admin/noc-registry over
+     * NocRegistryService. Approve and the scheduled/completed registry
+     * transitions send REAL customer email/SMS/WhatsApp in production
+     * (same as web) — the UI must confirm those explicitly.
+     * GET /api/v2/mobile/admin/nocs?status=&page=
+     */
+    public function nocs()
+    {
+        try {
+            $svc = $this->nocService();
+            $status = trim((string)($_GET['status'] ?? ''));
+            $filters = $status !== '' ? ['status' => $status] : [];
+            $rows = $svc->listNocs($filters) ?: [];
+            $out = [];
+            foreach ($rows as $n) {
+                $out[] = [
+                    'id' => (int)($n['id'] ?? 0),
+                    'booking_id' => isset($n['booking_id']) ? (int)$n['booking_id'] : null,
+                    'booking_number' => (string)($n['booking_number'] ?? ''),
+                    'plot_no' => (string)($n['plot_no'] ?? ''),
+                    'colony_name' => (string)($n['colony_name'] ?? ''),
+                    'customer_name' => (string)($n['customer_name'] ?? ''),
+                    'purpose' => (string)($n['purpose'] ?? ''),
+                    'status' => (string)($n['status'] ?? ''),
+                    'rejection_reason' => (string)($n['rejection_reason'] ?? ''),
+                    'created_at' => $n['created_at'] ?? null,
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['nocs' => $out, 'stats' => $svc->getDashboardStats()]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::nocs error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/nocs/{id}
+     * NOC detail + live eligibility checks for its booking.
+     */
+    public function nocDetail($id)
+    {
+        try {
+            $svc = $this->nocService();
+            $noc = $svc->getNoc((int)$id);
+            if ($noc === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'NOC not found'], 404);
+            }
+            $eligibility = !empty($noc['booking_id'])
+                ? $svc->checkNocEligibility((int)$noc['booking_id'])
+                : [];
+            $checksOut = [];
+            foreach (($eligibility['checks'] ?? []) as $c) {
+                $checksOut[] = [
+                    'name' => (string)($c['name'] ?? ''),
+                    'passed' => (bool)($c['passed'] ?? false),
+                    'blocker' => (bool)($c['blocker'] ?? false),
+                    'detail' => (string)($c['detail'] ?? ''),
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'noc' => [
+                    'id' => (int)$noc['id'],
+                    'booking_id' => isset($noc['booking_id']) ? (int)$noc['booking_id'] : null,
+                    'booking_number' => (string)($noc['booking_number'] ?? ''),
+                    'plot_no' => (string)($noc['plot_no'] ?? ''),
+                    'colony_name' => (string)($noc['colony_name'] ?? ''),
+                    'customer_name' => (string)($noc['customer_name'] ?? ''),
+                    'purpose' => (string)($noc['purpose'] ?? ''),
+                    'status' => (string)($noc['status'] ?? ''),
+                    'rejection_reason' => (string)($noc['rejection_reason'] ?? ''),
+                    'notes' => (string)($noc['notes'] ?? ''),
+                    'approved_by' => isset($noc['approved_by']) ? (int)$noc['approved_by'] : null,
+                    'processed_at' => $noc['processed_at'] ?? null,
+                    'created_at' => $noc['created_at'] ?? null,
+                ],
+                'eligibility' => [
+                    'eligible' => (bool)($eligibility['eligible'] ?? false),
+                    'checks' => $checksOut,
+                ],
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::nocDetail error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/nocs/{id}/approve|reject|reprocess
+     * approve: pending/processing only (service guard); sends REAL
+     *   customer email/SMS/WhatsApp when the booking has a customer.
+     * reject: reason required (web defaults 'Rejected by admin').
+     * reprocess: back to processing, clears the reason (web parity).
+     */
+    public function nocAction($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $input = $this->mobileInput();
+            $action = (string)($input['action'] ?? '');
+            if (!in_array($action, ['approve', 'reject', 'reprocess'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+            }
+            $svc = $this->nocService();
+            if ($svc->getNoc((int)$id) === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'NOC not found'], 404);
+            }
+            if ($action === 'approve') {
+                $result = $svc->approveNoc((int)$id, $adminId);
+                if (empty($result['success'])) {
+                    return $this->jsonResponse(['success' => false, 'error' => (string)($result['error'] ?? 'Approve failed')], 409);
+                }
+                return $this->jsonResponse(['success' => true, 'message' => 'NOC approved. Customer notification email/SMS/WhatsApp dispatch hua (agar booking customer hai).', 'data' => ['id' => (int)$id, 'status' => 'approved']]);
+            }
+            if ($action === 'reject') {
+                $reason = trim((string)($input['reason'] ?? ''));
+                if ($reason === '') {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Rejection reason zaroori hai'], 422);
+                }
+                $result = $svc->rejectNoc((int)$id, $adminId, $reason);
+                if (empty($result['success'])) {
+                    return $this->jsonResponse(['success' => false, 'error' => (string)($result['error'] ?? 'Reject failed')], 409);
+                }
+                return $this->jsonResponse(['success' => true, 'message' => 'NOC rejected', 'data' => ['id' => (int)$id, 'status' => 'rejected']]);
+            }
+            $tid = (int)$this->tenantId();
+            $this->db->execute("UPDATE noc_requests SET status = 'processing', rejection_reason = NULL WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            return $this->jsonResponse(['success' => true, 'message' => 'NOC set to processing', 'data' => ['id' => (int)$id, 'status' => 'processing']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::nocAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/registries?status=
+     * Registry queue (mirrors web registry list).
+     */
+    public function registries()
+    {
+        try {
+            $svc = $this->nocService();
+            $status = trim((string)($_GET['status'] ?? ''));
+            $filters = $status !== '' ? ['status' => $status] : [];
+            $rows = $svc->listRegistries($filters) ?: [];
+            $out = [];
+            foreach ($rows as $r) {
+                $out[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'booking_id' => isset($r['booking_id']) ? (int)$r['booking_id'] : null,
+                    'booking_number' => (string)($r['booking_number'] ?? ''),
+                    'plot_no' => (string)($r['plot_no'] ?? ''),
+                    'colony_name' => (string)($r['colony_name'] ?? ''),
+                    'customer_name' => (string)($r['customer_name'] ?? ''),
+                    'sub_registrar_office' => (string)($r['sub_registrar_office'] ?? ''),
+                    'total_registry_cost' => (float)($r['total_registry_cost'] ?? 0),
+                    'status' => (string)($r['status'] ?? ''),
+                    'registration_no' => (string)($r['registration_no'] ?? ''),
+                    'notes' => (string)($r['notes'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['registries' => $out, 'stats' => $svc->getDashboardStats()]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::registries error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/registries/{id}/status
+     * Body: {status, notes?, reg_no?} — service state machine; entering
+     * appointment_scheduled/completed sends REAL customer comms.
+     */
+    public function registryStatus($id)
+    {
+        try {
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            // Live registries.status enum only has these 4 values; the
+            // service state machine also names appointment_scheduled/
+            // documents_submitted/rejected, which the column cannot store
+            // (schema drift - web 500s on them). Accept only what exists.
+            $allowed = ['pending', 'in_progress', 'completed', 'cancelled'];
+            if (!in_array($status, $allowed, true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $svc = $this->nocService();
+            $reg = $svc->getRegistry((int)$id);
+            if ($reg === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Registry not found'], 404);
+            }
+            $notes = trim((string)($input['notes'] ?? ''));
+            $regNo = trim((string)($input['reg_no'] ?? ''));
+            $result = $svc->updateRegistryStatus(
+                (int)$id,
+                $status,
+                $notes !== '' ? $notes : null,
+                $regNo !== '' ? $regNo : null
+            );
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['error'] ?? 'Update failed')], 409);
+            }
+            $notifies = in_array($status, ['appointment_scheduled', 'completed'], true);
+            return $this->jsonResponse(['success' => true, 'message' => (string)($result['message'] ?? 'Updated') . ($notifies ? ' Customer notification dispatch hua (agar booking customer hai).' : ''), 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::registryStatus error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);
