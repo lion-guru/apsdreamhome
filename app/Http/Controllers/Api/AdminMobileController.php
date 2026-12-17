@@ -3681,6 +3681,114 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Commission Recalculations desk — mirrors web
+     * /admin/commission/recalculations over RetroactiveRecalculationService.
+     * Approve is a MONEY write: it creates a new pending ledger entry,
+     * supersedes the original and marks the request applied (one
+     * transaction). Reject only flips the request row.
+     * GET /api/v2/mobile/admin/commission-recalculations?status=&page=
+     */
+    public function commissionRecalculations()
+    {
+        try {
+            $svc = new \App\Services\RetroactiveRecalculationService($this->db->getConnection());
+            $status = trim((string)($_GET['status'] ?? ''));
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $result = $svc->getRequests($status, $page, 25);
+            $rowsOut = [];
+            foreach (($result['items'] ?? []) as $r) {
+                $rowsOut[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'original_ledger_id' => (int)($r['original_ledger_id'] ?? 0),
+                    'new_ledger_id' => isset($r['new_ledger_id']) ? (int)$r['new_ledger_id'] : null,
+                    'reason' => (string)($r['reason'] ?? ''),
+                    'original_amount' => (float)($r['original_amount'] ?? 0),
+                    'new_amount' => (float)($r['new_amount'] ?? 0),
+                    'amount_diff' => (float)($r['amount_diff'] ?? 0),
+                    'status' => (string)($r['status'] ?? ''),
+                    'requested_by' => (int)($r['requested_by'] ?? 0),
+                    'approved_by' => isset($r['approved_by']) ? (int)$r['approved_by'] : null,
+                    'admin_notes' => (string)($r['admin_notes'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'requests' => $rowsOut,
+                'stats' => $svc->getStats(),
+                'total' => (int)($result['total'] ?? count($rowsOut)),
+                'page' => $page,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::commissionRecalculations error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/commission-recalculations/{id}/approve
+     * Body: {admin_notes?} — MONEY write via the service transaction
+     * (new ledger entry + original superseded + request applied).
+     */
+    public function commissionRecalculationApprove($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $row = $this->db->fetchOne("SELECT id, status FROM commission_recalculations WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$row) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request not found'], 404);
+            }
+            if (($row['status'] ?? '') !== 'pending') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request not in pending status (current: ' . (string)$row['status'] . ')'], 409);
+            }
+            $input = $this->mobileInput();
+            $notes = trim((string)($input['admin_notes'] ?? ''));
+            $svc = new \App\Services\RetroactiveRecalculationService($this->db->getConnection());
+            $result = $svc->approveRecalculation((int)$id, $adminId, $notes);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['error'] ?? 'Approve failed')], 409);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Approved. New ledger entry #' . (int)($result['new_ledger_id'] ?? 0) . ' created.', 'data' => [
+                'id' => (int)$id,
+                'new_ledger_id' => (int)($result['new_ledger_id'] ?? 0),
+                'original_amount' => (float)($result['original_amount'] ?? 0),
+                'new_amount' => (float)($result['new_amount'] ?? 0),
+                'diff' => (float)($result['diff'] ?? 0),
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::commissionRecalculationApprove error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/commission-recalculations/{id}/reject
+     * Body: {admin_notes?} — pending -> rejected, no ledger writes.
+     */
+    public function commissionRecalculationReject($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $row = $this->db->fetchOne("SELECT id, status FROM commission_recalculations WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$row) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $notes = trim((string)($input['admin_notes'] ?? ''));
+            $svc = new \App\Services\RetroactiveRecalculationService($this->db->getConnection());
+            $result = $svc->rejectRecalculation((int)$id, $adminId, $notes);
+            if (empty($result['success'])) {
+                return $this->jsonResponse(['success' => false, 'error' => (string)($result['error'] ?? 'Reject failed')], 409);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Recalculation request rejected.', 'data' => ['id' => (int)$id, 'status' => 'rejected']]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::commissionRecalculationReject error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

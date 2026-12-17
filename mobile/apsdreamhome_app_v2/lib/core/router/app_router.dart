@@ -226,6 +226,7 @@ import '../../presentation/pages/admin/salary_advances_admin_page.dart';
 import '../../presentation/pages/admin/overtime_requests_admin_page.dart';
 import '../../presentation/pages/admin/legal_disputes_admin_page.dart';
 import '../../presentation/pages/admin/grievances_admin_page.dart';
+import '../../presentation/pages/admin/commission_recalculations_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
 import '../../presentation/pages/admin/reports_page.dart';
@@ -2208,6 +2209,11 @@ isDisclaimer ||
             path: '/admin/grievances',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: GrievancesAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/commission-recalculations',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: CommissionRecalculationsAdminPage()),
           ),
           GoRoute(
             path: '/admin/customers',

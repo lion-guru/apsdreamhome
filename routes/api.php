@@ -1499,6 +1499,9 @@ $router->get('/api/v2/mobile/admin/grievances/{id}', 'Api\AdminMobileController@
 $router->post('/api/v2/mobile/admin/grievances/{id}/status', 'Api\AdminMobileController@grievanceStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/grievances/{id}/assign', 'Api\AdminMobileController@grievanceAssign')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/grievances/{id}/comment', 'Api\AdminMobileController@grievanceComment')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/commission-recalculations', 'Api\AdminMobileController@commissionRecalculations')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/commission-recalculations/{id}/approve', 'Api\AdminMobileController@commissionRecalculationApprove')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/commission-recalculations/{id}/reject', 'Api\AdminMobileController@commissionRecalculationReject')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

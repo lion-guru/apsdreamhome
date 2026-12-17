@@ -202,6 +202,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Overtime Requests', 'subtitle': 'Approve overtime', 'icon': Icons.more_time_outlined, 'color': const Color(0xFF4338CA), 'route': '/admin/overtime-requests'},
       {'title': 'Legal Disputes', 'subtitle': 'Dispute board', 'icon': Icons.gavel_outlined, 'color': const Color(0xFF7F1D1D), 'route': '/admin/legal-disputes'},
       {'title': 'Grievances', 'subtitle': 'Employee grievance desk', 'icon': Icons.support_outlined, 'color': const Color(0xFF1D4ED8), 'route': '/admin/grievances'},
+      {'title': 'Recalculations', 'subtitle': 'Commission recalc queue', 'icon': Icons.calculate_outlined, 'color': const Color(0xFF6D28D9), 'route': '/admin/commission-recalculations'},
     ];
 
     return Padding(
@@ -415,6 +416,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'overtime_request': '/admin/overtime-requests',
           'legal_dispute': '/admin/legal-disputes',
           'grievance': '/admin/grievances',
+          'commission_recalc': '/admin/commission-recalculations',
           'job_application': '/admin/job-applications',
           'disbursement': '/admin/disbursements',
         };

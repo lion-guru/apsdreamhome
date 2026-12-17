@@ -488,8 +488,18 @@ class RetroactiveRecalculationService
      */
     private function getCurrentPlanSnapshotJson(): ?string
     {
-        $engine = new \App\Services\HybridCommissionEngine($this->pdo);
-        $snapshot = $engine->getActivePlanSnapshot();
-        return $snapshot ? json_encode($snapshot) : null;
+        // getActivePlanSnapshot() is missing on RankService (only
+        // getActivePlanCaps exists), so the engine delegate throws and
+        // approveRecalculation ALWAYS failed (web included). The snapshot
+        // column is nullable: keep it best-effort instead of killing the
+        // money transaction.
+        try {
+            $engine = new \App\Services\HybridCommissionEngine($this->pdo);
+            $snapshot = $engine->getActivePlanSnapshot();
+            return $snapshot ? json_encode($snapshot) : null;
+        } catch (\Throwable $e) {
+            error_log('[RetroactiveRecalc] plan snapshot unavailable: ' . $e->getMessage());
+            return null;
+        }
     }
 }
