@@ -228,6 +228,7 @@ import '../../presentation/pages/admin/legal_disputes_admin_page.dart';
 import '../../presentation/pages/admin/grievances_admin_page.dart';
 import '../../presentation/pages/admin/commission_recalculations_admin_page.dart';
 import '../../presentation/pages/admin/noc_registry_admin_page.dart';
+import '../../presentation/pages/admin/legal_enquiries_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
 import '../../presentation/pages/admin/reports_page.dart';
@@ -2220,6 +2221,11 @@ isDisclaimer ||
             path: '/admin/noc-registry',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: NocRegistryAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/legal-enquiries',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: LegalEnquiriesAdminPage()),
           ),
           GoRoute(
             path: '/admin/customers',

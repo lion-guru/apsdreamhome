@@ -204,6 +204,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Grievances', 'subtitle': 'Employee grievance desk', 'icon': Icons.support_outlined, 'color': const Color(0xFF1D4ED8), 'route': '/admin/grievances'},
       {'title': 'Recalculations', 'subtitle': 'Commission recalc queue', 'icon': Icons.calculate_outlined, 'color': const Color(0xFF6D28D9), 'route': '/admin/commission-recalculations'},
       {'title': 'NOC & Registry', 'subtitle': 'NOC approvals + registry', 'icon': Icons.how_to_reg_outlined, 'color': const Color(0xFF0E7490), 'route': '/admin/noc-registry'},
+      {'title': 'Legal Enquiries', 'subtitle': 'Enquiry tracking desk', 'icon': Icons.request_quote_outlined, 'color': const Color(0xFF4C1D95), 'route': '/admin/legal-enquiries'},
     ];
 
     return Padding(
@@ -419,6 +420,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'grievance': '/admin/grievances',
           'commission_recalc': '/admin/commission-recalculations',
           'noc_registry': '/admin/noc-registry',
+          'legal_enquiry': '/admin/legal-enquiries',
           'job_application': '/admin/job-applications',
           'disbursement': '/admin/disbursements',
         };

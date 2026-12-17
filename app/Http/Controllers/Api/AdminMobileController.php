@@ -4005,6 +4005,106 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    // Legal enquiry state machine, mirrored from the web desk.
+    private const LEGAL_ENQUIRY_STATUSES = ['pending', 'in_review', 'responded', 'closed'];
+    private const LEGAL_ENQUIRY_TRANSITIONS = [
+        'pending' => ['in_review', 'responded', 'closed'],
+        'in_review' => ['responded', 'closed'],
+        'responded' => ['closed'],
+        'closed' => [],
+    ];
+
+    /**
+     * Legal Enquiries desk — mirrors web /admin/legal-enquiries
+     * (LegalEnquiryController: enquiry tracking only, no legal advice
+     * generated). Transition map + CAS update enforced.
+     * GET /api/v2/mobile/admin/legal-enquiries
+     */
+    public function legalEnquiries()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND le.tenant_id = ?' : '';
+            $rows = $this->db->fetchAll(
+                "SELECT le.id, le.subject, le.message, le.preferred_date, le.status, le.admin_notes, le.created_at,
+                        ls.title AS service_title, u.name AS customer_name, u.phone AS customer_phone
+                 FROM legal_enquiries le
+                 LEFT JOIN legal_services ls ON ls.id = le.legal_service_id
+                 LEFT JOIN users u ON u.id = le.user_id
+                 WHERE 1 = 1{$tidSql}
+                 ORDER BY CASE WHEN le.status = 'pending' THEN 0 WHEN le.status = 'in_review' THEN 1 ELSE 2 END,
+                          le.created_at DESC
+                 LIMIT 100",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $r) {
+                $out[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'subject' => (string)($r['subject'] ?? ''),
+                    'message' => (string)($r['message'] ?? ''),
+                    'preferred_date' => $r['preferred_date'] ?? null,
+                    'status' => (string)($r['status'] ?? ''),
+                    'admin_notes' => (string)($r['admin_notes'] ?? ''),
+                    'service_title' => (string)($r['service_title'] ?? ''),
+                    'customer_name' => (string)($r['customer_name'] ?? ''),
+                    'customer_phone' => (string)($r['customer_phone'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                    'next_statuses' => self::LEGAL_ENQUIRY_TRANSITIONS[(string)($r['status'] ?? 'pending')] ?? [],
+                ];
+            }
+            $byStatus = ['pending' => 0, 'in_review' => 0, 'responded' => 0, 'closed' => 0];
+            foreach ($out as $r) {
+                if (array_key_exists($r['status'], $byStatus)) {
+                    $byStatus[$r['status']]++;
+                }
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['enquiries' => $out, 'by_status' => $byStatus]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalEnquiries error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/legal-enquiries/{id}/update
+     * Body: {status, admin_notes?} — same statuses, transition map,
+     * tenant scope and CAS as the web desk (concurrent change -> 409).
+     */
+    public function legalEnquiryUpdate($id)
+    {
+        try {
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            if (!in_array($status, self::LEGAL_ENQUIRY_STATUSES, true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $adminNotes = mb_substr(trim((string)($input['admin_notes'] ?? '')), 0, 1000);
+            $tid = (int)$this->tenantId();
+            $current = $this->db->fetchOne("SELECT status FROM legal_enquiries WHERE id = ? LIMIT 1", [(int)$id]);
+            if (!$current || ($tid > 1 && !$this->db->fetchOne("SELECT id FROM legal_enquiries WHERE id = ? AND tenant_id = ? LIMIT 1", [(int)$id, $tid]))) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Enquiry not found'], 404);
+            }
+            $fromStatus = (string)($current['status'] ?? 'pending');
+            if (!in_array($status, self::LEGAL_ENQUIRY_TRANSITIONS[$fromStatus] ?? [], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Cannot move a ' . $fromStatus . ' enquiry to ' . $status . '.'], 409);
+            }
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $params = [$status, $adminNotes !== '' ? $adminNotes : null, (int)$id, $fromStatus];
+            if ($tid > 1) {
+                $params[] = $tid;
+            }
+            $stmt = $this->db->execute("UPDATE legal_enquiries SET status = ?, admin_notes = ? WHERE id = ? AND status = ?{$tidSql}", $params);
+            if (!$stmt || $stmt->rowCount() !== 1) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Enquiry changed concurrently - reload and retry.'], 409);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Legal enquiry updated.', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalEnquiryUpdate error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);
