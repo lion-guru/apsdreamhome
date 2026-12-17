@@ -3404,6 +3404,39 @@ WRITE-BACK path (`:304-317`) - never archive or delete it outside a steps
 made under this entry. Bounded sample: 1 file in the family. Registration
 only — no language-selector or translation-admin behaviour touched.
 
+## Registered LIVE view family — `app/views/admin/partials/` (3 of 4 files), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 4 php files
+today (search_bar.php, export_buttons.php, mobile_optimization.php,
+realtime_updates.php) and no registration for it exists in this file (the
+only `admin/partials` mentions here are the A184 out-of-scope note at line
+3328). Every includer uses a relative path, so the full-path literal
+`admin/partials` returns 0 in all live trees today (app=0; testing=4 is the
+visual-test existence list). Observed includers re-read: `search_bar` with
+`banking/reconciliation.php:18`, `banking/index.php:25` and
+`commissions/index.php:21`; `export_buttons` with `banking/index.php:26`,
+`financial-years.php:22` and `commissions/index.php:22`;
+`mobile_optimization` with `commissions/index.php:23` (all
+`require __DIR__ . '/../partials/<file>.php'`). There is no zero-includer
+claim for any of the 3. `realtime_updates.php` is NOT claimed live: zero
+live includers today - its only references are archived copies
+(`_archive/dead_views/2026-12-07/...`, outside live trees) and the existence
+list at `testing/visual_tests/final_validation_test.js:110`; its
+disposition needs the dead-view protocol separately (not queued here).
+Sweep counts 2026-12-17: bare `partials/` over `app/` = 32 (7 are these
+requires; the rest belong to the A180/A184 sibling families); concatenation
+forms `partials/' .` and `partials/{$` = 0; the four basenames return 0 in
+routes/scripts/config/public/tests/cron. Distinguish by the
+`views/admin/partials/` path segment: `views/partials/` is registered by
+A184 and `pages/partials/*` is a different sibling (both spot-checked
+live-by-design at `DEAD_VIEWS_REGISTER.md:64-69`) - this is not a duplicate
+of A184. Verdict: the 3 files above are LIVE keep-in-place admin partials
+loaded through relative requires - never archive or delete them outside a
+steps 3–6 change that rewires every includer. Bounded sample: 4 files in
+the family. Registration only — no admin banking or commission UI
+behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
