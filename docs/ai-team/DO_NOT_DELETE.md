@@ -3470,6 +3470,35 @@ under this entry. Bounded sample: 10 files in the family. Registration
 only — no notification dashboard, template, log or send-test behaviour
 touched.
 
+## Registered LIVE view family — `app/views/channel_partner/` (4 files), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 4 php files
+today (dashboard.php, leads.php, login.php, register.php) and none is
+registered in this file (grep `channel_partner` here returned 0 pre-edit).
+The 4 views are rendered literally by `Front\ChannelPartnerController`:
+`login.php` with `ChannelPartnerController.php:63`, `register.php` with
+`:127`, `dashboard.php` with `:245`, `leads.php` with `:361`; routes
+`routes/web.php:1124`-`:1131` (`/channel-partner/login`, `/register`,
+`/logout`, `/dashboard`, `/leads`, `/submit-lead`). `login` and `register`
+are public pages while `dashboard` and `leads` sit behind the partner
+session guard (`requirePartner` at `ChannelPartnerController.php:21`, role
+check at `:29`). The basenames are generic (`login.php`, `dashboard.php`)
+and only meaningful with the `channel_partner/` family segment, and the
+family files contain no include/require of each other (0 observed). Sweep
+counts 2026-12-17: slash form `channel_partner/` over `app/` = exactly 4
+(the render literals) and 0 in every other tree; concatenation form
+`views/channel_partner/` = 0 repo-wide (a quoted-literal-only scan is NOT
+proof); dot forms (`channel_partner.login` etc.) = 0 in `app/`;
+`channel_partner/{$` = 0; `scripts/` mentions of the bare segment are
+migration DDL/verification prose and the setup script filename, never a
+view path. Verdict: all 4 files are LIVE keep-in-place channel-partner
+views (2 public, 2 session-guarded) - never archive or delete any of them
+outside a steps 3–6 change that rewires ChannelPartnerController, and no
+zero-includer claim is made for any of the 4 under this entry. Bounded
+sample: 4 files in the family. Registration only — no channel-partner
+login, registration, dashboard or lead behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
