@@ -192,6 +192,8 @@ class AIBotController extends BaseController
                 $stmt->execute($params);
 
                 $leadId = (int)$this->db->lastInsertId();
+                // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+                \App\Services\AI\SmartLeadAssignmentService::tryAssignNew($leadId);
                 if ($leadId) {
                     try { $this->ai()->scoreLead($leadId); } catch (\Throwable $e) { error_log("AIBotController::" . __FUNCTION__ . " tracking failed: " . $e->getMessage()); }
                 }

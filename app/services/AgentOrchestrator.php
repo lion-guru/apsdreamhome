@@ -264,7 +264,10 @@ $st = $this->db->prepare("INSERT INTO agent_state (agent_id, context, state_data
                     if ($scoped) $leadParams[':tid'] = $this->tenantId();
                     $st = $this->db->prepare($leadSql);
                     $st->execute($leadParams);
-                    return ['ok' => true, 'lead_id' => (int)$this->db->lastInsertId()];
+                    $newLeadId = (int)$this->db->lastInsertId();
+                    // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+                    \App\Services\AI\SmartLeadAssignmentService::tryAssignNew($newLeadId);
+                    return ['ok' => true, 'lead_id' => $newLeadId];
                 default:
                     return ['ok' => true, 'noop' => $type];
             }
