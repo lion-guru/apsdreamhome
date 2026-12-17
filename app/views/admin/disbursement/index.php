@@ -160,4 +160,150 @@ $statusBadges = [
             </table>
         </div>
     </div>
+
+    <?php
+    $signals = (isset($signals) && is_array($signals)) ? $signals : [];
+    $overContract = $signals['wo_over_contract'] ?? [];
+    $approvedUnpaid = $signals['approved_unpaid'] ?? [];
+    $billsNoProgress = $signals['bills_no_progress'] ?? [];
+    $photoless = $signals['photoless_progress'] ?? [];
+    $completedNoWo = $signals['completed_no_wo'] ?? [];
+    ?>
+    <div class="alert alert-secondary mt-4" role="note">
+        <i class="fas fa-magnifying-glass me-1"></i>
+        <strong>Evidence signals (advisory):</strong> these lists flag rows worth a human look before disbursing.
+        They are not findings of wrongdoing &mdash; a bill can be legitimately paid before progress photos are uploaded, etc.
+        This page moves no money.
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span><i class="fas fa-triangle-exclamation text-warning me-1"></i>Billed over contract value</span>
+                    <span class="badge bg-warning text-dark"><?= count($overContract) ?></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light"><tr><th scope="col">Work Order</th><th scope="col" class="text-end">Contract</th><th scope="col" class="text-end">Billed</th><th scope="col" class="text-end">Over</th></tr></thead>
+                        <tbody>
+                        <?php if (empty($overContract)): ?>
+                            <tr><td colspan="4" class="text-muted text-center py-3">None &mdash; cumulative bills stay within contract value.</td></tr>
+                        <?php else: foreach ($overContract as $r): ?>
+                            <tr>
+                                <td><span class="fw-semibold font-monospace"><?= htmlspecialchars((string)($r['order_number'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span><div class="small text-muted"><?= htmlspecialchars((string)($r['work_title'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div></td>
+                                <td class="text-end">&#8377;<?= number_format((float)($r['contract_amount'] ?? 0)) ?></td>
+                                <td class="text-end">&#8377;<?= number_format((float)($r['billed_total'] ?? 0)) ?></td>
+                                <td class="text-end text-danger fw-bold">&#8377;<?= number_format((float)($r['billed_total'] ?? 0) - (float)($r['contract_amount'] ?? 0)) ?></td>
+                            </tr>
+                        <?php endforeach; endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span><i class="fas fa-hourglass-half text-primary me-1"></i>Approved but unpaid (ageing)</span>
+                    <span class="badge bg-primary"><?= count($approvedUnpaid) ?></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light"><tr><th scope="col">Bill</th><th scope="col">Colony</th><th scope="col" class="text-end">Net Payable</th><th scope="col" class="text-end">Age</th></tr></thead>
+                        <tbody>
+                        <?php if (empty($approvedUnpaid)): ?>
+                            <tr><td colspan="4" class="text-muted text-center py-3">None &mdash; no approved bill is waiting for payment.</td></tr>
+                        <?php else: foreach ($approvedUnpaid as $r): ?>
+                            <tr>
+                                <td><span class="fw-semibold font-monospace"><?= htmlspecialchars((string)($r['bill_number'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span><div class="small text-muted"><?= htmlspecialchars((string)($r['contractor_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div></td>
+                                <td class="small"><?= htmlspecialchars((string)($r['colony_name'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="text-end">&#8377;<?= number_format((float)($r['net_payable_amount'] ?? 0) - (float)($r['paid_amount'] ?? 0)) ?></td>
+                                <td class="text-end"><span class="badge bg-<?= ((int)($r['age_days'] ?? 0) > 30) ? 'danger' : 'secondary' ?>"><?= (int)($r['age_days'] ?? 0) ?>d</span></td>
+                            </tr>
+                        <?php endforeach; endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span><i class="fas fa-link-slash text-secondary me-1"></i>Bills with no progress evidence in colony</span>
+                    <span class="badge bg-secondary"><?= count($billsNoProgress) ?></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light"><tr><th scope="col">Bill</th><th scope="col">Work Order</th><th scope="col">Colony</th><th scope="col">Status</th></tr></thead>
+                        <tbody>
+                        <?php if (empty($billsNoProgress)): ?>
+                            <tr><td colspan="4" class="text-muted text-center py-3">None &mdash; every billed colony has progress rows.</td></tr>
+                        <?php else: foreach ($billsNoProgress as $r): ?>
+                            <tr>
+                                <td class="font-monospace"><?= htmlspecialchars((string)($r['bill_number'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="font-monospace small"><?= htmlspecialchars((string)($r['order_number'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="small"><?= htmlspecialchars((string)($r['colony_name'] ?? ('Colony #' . (int)($r['colony_id'] ?? 0))), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($r['status'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
+                            </tr>
+                        <?php endforeach; endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span><i class="fas fa-camera text-secondary me-1"></i>Progress rows without photo</span>
+                    <span class="badge bg-secondary"><?= count($photoless) ?></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light"><tr><th scope="col">ID</th><th scope="col">Colony</th><th scope="col">Stage</th><th scope="col" class="text-end">%</th><th scope="col">Status</th></tr></thead>
+                        <tbody>
+                        <?php if (empty($photoless)): ?>
+                            <tr><td colspan="5" class="text-muted text-center py-3">None &mdash; recent progress rows all carry a photo.</td></tr>
+                        <?php else: foreach ($photoless as $r): ?>
+                            <tr>
+                                <td class="font-monospace small">#<?= (int)($r['id'] ?? 0) ?></td>
+                                <td class="small"><?= htmlspecialchars((string)($r['colony_name'] ?? ('Colony #' . (int)($r['colony_id'] ?? 0))), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="small"><?= htmlspecialchars((string)($r['stage'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="text-end"><?= number_format((float)($r['progress_pct'] ?? 0), 1) ?>%</td>
+                                <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($r['status'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span></td>
+                            </tr>
+                        <?php endforeach; endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span><i class="fas fa-clipboard-check text-secondary me-1"></i>Completed progress in colonies with no work order</span>
+                    <span class="badge bg-secondary"><?= count($completedNoWo) ?></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light"><tr><th scope="col">Colony</th><th scope="col" class="text-end">Completed rows</th></tr></thead>
+                        <tbody>
+                        <?php if (empty($completedNoWo)): ?>
+                            <tr><td colspan="2" class="text-muted text-center py-3">None &mdash; every colony with completed works has a work order.</td></tr>
+                        <?php else: foreach ($completedNoWo as $r): ?>
+                            <tr>
+                                <td><?= htmlspecialchars((string)($r['colony_name'] ?? ('Colony #' . (int)($r['colony_id'] ?? 0))), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="text-end fw-semibold"><?= number_format((int)($r['completed_cnt'] ?? 0)) ?></td>
+                            </tr>
+                        <?php endforeach; endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

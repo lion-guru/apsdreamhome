@@ -92,10 +92,102 @@ class DisbursementRegisterController extends AdminController
             $bills = [];
         }
 
+        // Phase A evidence signals - pure SELECTs, every one advisory and
+        // labelled as such in the view: they flag rows worth a human look,
+        // they do not accuse anyone. Each query is tenant-scoped per the
+        // repo convention (tenant > 1 bound; tenant 1 unscoped).
+        $signals = [
+            'wo_over_contract' => [],
+            'approved_unpaid' => [],
+            'bills_no_progress' => [],
+            'photoless_progress' => [],
+            'completed_no_wo' => [],
+        ];
+
+        try {
+            $signals['wo_over_contract'] = $this->db->fetchAll(
+                "SELECT cwo.id, cwo.order_number, cwo.work_title, cwo.contract_amount,
+                        COALESCE(SUM(cb.gross_amount), 0) AS billed_total, COUNT(cb.id) AS bill_count
+                 FROM construction_work_orders cwo
+                 JOIN contractor_bills cb ON cb.work_order_id = cwo.id
+                 WHERE cwo.contract_amount > 0" . ($tid > 1 ? ' AND cwo.tenant_id = ?' : '') . "
+                 GROUP BY cwo.id, cwo.order_number, cwo.work_title, cwo.contract_amount
+                 HAVING billed_total > cwo.contract_amount
+                 ORDER BY billed_total - cwo.contract_amount DESC",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('DisbursementRegisterController over_contract: ' . $e->getMessage());
+        }
+
+        try {
+            $signals['approved_unpaid'] = $this->db->fetchAll(
+                "SELECT cb.id, cb.bill_number, cb.gross_amount, cb.net_payable_amount, cb.paid_amount, cb.bill_date,
+                        DATEDIFF(CURDATE(), cb.bill_date) AS age_days,
+                        cwo.order_number, cwo.contractor_name, col.name AS colony_name
+                 FROM contractor_bills cb
+                 LEFT JOIN construction_work_orders cwo ON cwo.id = cb.work_order_id
+                 LEFT JOIN colonies col ON col.id = cwo.colony_id
+                 WHERE cb.status = 'approved'" . ($tid > 1 ? ' AND cb.tenant_id = ?' : '') . "
+                 ORDER BY cb.bill_date ASC, cb.id ASC
+                 LIMIT 50",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('DisbursementRegisterController approved_unpaid: ' . $e->getMessage());
+        }
+
+        try {
+            $signals['bills_no_progress'] = $this->db->fetchAll(
+                "SELECT cb.id, cb.bill_number, cb.status, cwo.order_number, cwo.colony_id, col.name AS colony_name
+                 FROM contractor_bills cb
+                 JOIN construction_work_orders cwo ON cwo.id = cb.work_order_id
+                 LEFT JOIN colonies col ON col.id = cwo.colony_id
+                 WHERE NOT EXISTS (SELECT 1 FROM construction_progress cp WHERE cp.colony_id = cwo.colony_id)"
+                . ($tid > 1 ? ' AND cb.tenant_id = ?' : '') . "
+                 ORDER BY cb.id DESC
+                 LIMIT 50",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('DisbursementRegisterController bills_no_progress: ' . $e->getMessage());
+        }
+
+        try {
+            $signals['photoless_progress'] = $this->db->fetchAll(
+                "SELECT cp.id, cp.colony_id, cp.stage, cp.progress_pct, cp.status, cp.created_at, col.name AS colony_name
+                 FROM construction_progress cp
+                 LEFT JOIN colonies col ON col.id = cp.colony_id
+                 WHERE (cp.photo_path IS NULL OR cp.photo_path = '')" . ($tid > 1 ? ' AND cp.tenant_id = ?' : '') . "
+                 ORDER BY cp.id DESC
+                 LIMIT 20",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('DisbursementRegisterController photoless: ' . $e->getMessage());
+        }
+
+        try {
+            $signals['completed_no_wo'] = $this->db->fetchAll(
+                "SELECT cp.colony_id, col.name AS colony_name, COUNT(*) AS completed_cnt
+                 FROM construction_progress cp
+                 LEFT JOIN colonies col ON col.id = cp.colony_id
+                 WHERE cp.status = 'completed'" . ($tid > 1 ? ' AND cp.tenant_id = ?' : '') . "
+                   AND NOT EXISTS (SELECT 1 FROM construction_work_orders cwo WHERE cwo.colony_id = cp.colony_id)
+                 GROUP BY cp.colony_id, col.name
+                 ORDER BY completed_cnt DESC
+                 LIMIT 20",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('DisbursementRegisterController completed_no_wo: ' . $e->getMessage());
+        }
+
         return $this->render('admin/disbursement/index', [
             'page_title' => 'Disbursement Register - APS Dream Home',
             'summary' => $summary,
             'bills' => $bills,
+            'signals' => $signals,
             'tenant_id' => $tid,
         ]);
     }
