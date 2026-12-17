@@ -387,7 +387,7 @@ class SmartLeadAssignmentService
                    ap.total_sales, ap.registration_count, ap.level
             FROM users u
             LEFT JOIN associate_profiles ap ON ap.user_id = u.id
-            WHERE u.role IN ('agent','telecaller','associate')
+            WHERE u.role IN ('agent','senior_agent','telecaller','telecalling_executive','associate','senior_associate','associate_team_lead','employee')
               AND u.status = 'active'
               AND (u.deleted_at IS NULL OR u.deleted_at = '')
               {$tenantFilter}

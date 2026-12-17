@@ -883,6 +883,22 @@ try {
         if (!$guard->isAutoAssignEnabled()) {
             return ['success' => false, 'error' => 'Auto-assignment is disabled'];
         }
+        // Configured method wins (2026-12-17): a caller may still name a
+        // strategy explicitly, but the default now follows
+        // crm_settings.crm_auto_assign_method ('smart' since this flip) —
+        // previously the parameter/label was ignored and batch assignment
+        // always ran the legacy round-robin loop below.
+        $method = $guard->getAutoAssignMethod();
+        if (($strategy === 'round_robin' && $method === 'smart') || $strategy === 'smart') {
+            try {
+                $smart = new \App\Services\AI\SmartLeadAssignmentService($this->db);
+                $res = $smart->autoAssignBatch(50);
+                return ['success' => true, 'assigned' => (int)($res['assigned'] ?? 0), 'strategy' => $res['strategy'] ?? 'smart'];
+            } catch (\Throwable $e) {
+                error_log('CRMService::autoAssignLeads smart delegate failed: ' . $e->getMessage());
+                return ['success' => false, 'error' => $e->getMessage()];
+            }
+        }
         try {
             $assignWhere = "assigned_to IS NULL AND deleted_at IS NULL";
             $assignParams = [];
