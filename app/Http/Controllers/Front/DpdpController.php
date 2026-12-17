@@ -78,10 +78,18 @@ class DpdpController extends BaseController
             $params
         ) ?: [];
 
+        $deletionRequest = null;
+        try {
+            $deletionRequest = (new \App\Services\Privacy\AccountDeletionService())->activeForUser($this->userId());
+        } catch (\Throwable $e) {
+            error_log('DpdpController::page deletion request: ' . $e->getMessage());
+        }
+
         $this->render('user/privacy', [
             'page_title' => 'Privacy & Consent',
             'marketing_consent' => $profile['marketing_consent'] ?? null,
             'history' => $history,
+            'deletion_request' => $deletionRequest,
         ]);
     }
 
@@ -147,15 +155,47 @@ class DpdpController extends BaseController
     }
 
     /**
-     * Record a deletion request for manual legal review. Nothing is
-     * deleted automatically — an admin processes verified requests offline.
+     * Record a trackable deletion request (account_deletion_requests).
+     * Customer family gets a 30-day grace window before the cron executor
+     * anonymizes; staff/associate/agent requests are admin-mediated and are
+     * never auto-executed. Nothing is deleted at request time.
      */
     public function requestDeletion()
     {
         $this->requireCustomerLogin();
         $this->validateCsrfOrFail();
-        $this->logConsent('data_deletion', 'pending', 'customer_portal', 'Customer requested erasure via portal — manual review required');
-        $this->setFlash('success', 'Deletion request recorded. Our team will verify and process it manually — nothing is deleted automatically.');
+        $this->logConsent('data_deletion', 'pending', 'customer_portal', 'Customer requested erasure via portal');
+        try {
+            $res = (new \App\Services\Privacy\AccountDeletionService())->request($this->userId(), (string) ($_SESSION['role'] ?? 'customer'));
+            if (!empty($res['success'])) {
+                $req = $res['request'] ?? [];
+                $when = !empty($req['scheduled_for']) ? date('d M Y', strtotime((string) $req['scheduled_for'])) : null;
+                $this->setFlash('success', $when !== null
+                    ? 'Deletion request recorded. Your data will be anonymized on ' . $when . ' (30-day grace) unless you cancel before then.'
+                    : 'Deletion request recorded for manual review by our team.');
+            } else {
+                $this->setFlash('error', (string) ($res['error'] ?? 'Could not record the request.'));
+            }
+        } catch (\Throwable $e) {
+            error_log('DpdpController::requestDeletion: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not record the request right now.');
+        }
+        $this->redirect('/user/privacy');
+    }
+
+    /** Cancel a scheduled deletion request within the grace window. */
+    public function cancelDeletion()
+    {
+        $this->requireCustomerLogin();
+        $this->validateCsrfOrFail();
+        try {
+            $res = (new \App\Services\Privacy\AccountDeletionService())->cancel($this->userId());
+            $this->setFlash(!empty($res['success']) ? 'success' : 'error',
+                !empty($res['success']) ? 'Deletion request cancelled.' : (string) ($res['error'] ?? 'Nothing to cancel.'));
+        } catch (\Throwable $e) {
+            error_log('DpdpController::cancelDeletion: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not cancel the request right now.');
+        }
         $this->redirect('/user/privacy');
     }
 }

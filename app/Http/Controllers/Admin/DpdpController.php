@@ -32,11 +32,42 @@ class DpdpController extends AdminController
             $params
         ) ?: [];
 
+        $deletionRequests = [];
+        try {
+            $deletionRequests = (new \App\Services\Privacy\AccountDeletionService())->listForAdmin(100);
+        } catch (\Throwable $e) {
+            error_log('DpdpController deletion requests: ' . $e->getMessage());
+        }
+
         return $this->render('admin/dpdp/requests', [
             'page_title' => 'DPDP Requests & Consent Log',
             'rows' => $rows,
             'total' => $total,
             'status_filter' => $status,
+            'deletion_requests' => $deletionRequests,
         ]);
+    }
+
+    /** Reject a deletion request (POST, CSRF, admin-gated). */
+    public function rejectDeletion($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            return $this->redirect('/admin/dpdp/requests');
+        }
+        try {
+            $res = (new \App\Services\Privacy\AccountDeletionService())->reject(
+                (int) $id,
+                (int) ($_SESSION['user_id'] ?? $_SESSION['admin_id'] ?? 0),
+                trim((string) ($_POST['reason'] ?? ''))
+            );
+            $this->setFlash(!empty($res['success']) ? 'success' : 'error',
+                !empty($res['success']) ? 'Deletion request rejected.' : (string) ($res['error'] ?? 'Could not reject.'));
+        } catch (\Throwable $e) {
+            error_log('DpdpController::rejectDeletion: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not reject the request right now.');
+        }
+        return $this->redirect('/admin/dpdp/requests');
     }
 }

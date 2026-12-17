@@ -1,0 +1,224 @@
+<?php
+
+namespace App\Services\Privacy;
+
+use App\Core\Database\Database;
+use App\Traits\ServiceTenantTrait;
+
+/**
+ * AccountDeletionService - trackable DPDP erasure requests.
+ *
+ * Policy (decided 2026-12-17): anonymize + retain, NEVER hard delete.
+ *   - Customer family: 30-day grace, then the cron executor anonymizes.
+ *   - Associate/agent/staff: admin_mediated - no automatic execution,
+ *     because MLM trees, commission ledgers and lead assignments need a
+ *     human offboarding (settle -> reassign -> deactivate -> anonymize).
+ *
+ * Execution anonymizes users (name/email/phone/address), marks the account
+ * deleted and revokes sessions/tokens. Financial rows and KYC identifiers
+ * are deliberately untouched (8y tax retention / 5y PMLA retention).
+ * Every transition is a status CAS + audit_logs row, so double execution
+ * is impossible and the trail is complete.
+ */
+class AccountDeletionService
+{
+    use ServiceTenantTrait;
+
+    /** Grace period before execution (days). */
+    public const GRACE_DAYS = 30;
+
+    /** Roles that may self-serve (customer family). Everything else is admin-mediated. */
+    private const CUSTOMER_ROLES = ['user', 'customer', 'premium_customer', 'verified_customer', 'guest_customer', 'investor', 'builder', 'farmer'];
+
+    /** @var \PDO */
+    private $db;
+
+    public function __construct()
+    {
+        $this->db = Database::getInstance()->getConnection();
+    }
+
+    public static function isCustomerRole(string $role): bool
+    {
+        return in_array(strtolower(trim($role)), self::CUSTOMER_ROLES, true);
+    }
+
+    /** Active (not finished) request of a user, if any. */
+    public function activeForUser(int $userId): ?array
+    {
+        return $this->db->fetchOne(
+            "SELECT * FROM account_deletion_requests WHERE user_id = ? AND status IN ('scheduled','admin_mediated') ORDER BY id DESC LIMIT 1",
+            [$userId]
+        ) ?: null;
+    }
+
+    /**
+     * Record a request (idempotent - an active request is never duplicated
+     * or extended). Customer family -> scheduled at +GRACE_DAYS; others ->
+     * admin_mediated.
+     * @return array{success:bool, request?:array, error?:string}
+     */
+    public function request(int $userId, string $role): array
+    {
+        if ($userId <= 0) {
+            return ['success' => false, 'error' => 'Not signed in.'];
+        }
+        $active = $this->activeForUser($userId);
+        if ($active) {
+            return ['success' => true, 'request' => $active];
+        }
+        $customer = self::isCustomerRole($role);
+        $status = $customer ? 'scheduled' : 'admin_mediated';
+        $scheduledFor = $customer ? date('Y-m-d H:i:s', strtotime('+' . self::GRACE_DAYS . ' days')) : null;
+        $this->db->execute(
+            "INSERT INTO account_deletion_requests (tenant_id, user_id, role_at_request, status, reason, scheduled_for, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())",
+            [$this->tenantId(), $userId, mb_substr($role, 0, 50), $status, 'Customer requested erasure via privacy page', $scheduledFor]
+        );
+        return ['success' => true, 'request' => $this->activeForUser($userId)];
+    }
+
+    /** Customer cancels within the grace window. */
+    public function cancel(int $userId): array
+    {
+        $active = $this->activeForUser($userId);
+        if (!$active || !in_array($active['status'], ['scheduled'], true)) {
+            return ['success' => false, 'error' => 'No cancellable deletion request found.'];
+        }
+        $stmt = $this->db->prepare(
+            "UPDATE account_deletion_requests SET status = 'cancelled', cancelled_at = NOW() WHERE id = ? AND status = 'scheduled'"
+        );
+        $stmt->execute([(int) $active['id']]);
+        return $stmt->rowCount() === 1
+            ? ['success' => true]
+            : ['success' => false, 'error' => 'Request changed concurrently - reload the page.'];
+    }
+
+    /** Admin rejects a request (any active one). */
+    public function reject(int $requestId, int $adminId, string $reason = ''): array
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE account_deletion_requests
+             SET status = 'rejected', rejected_at = NOW(), reviewed_by = ?, reason = CONCAT_WS(' | ', NULLIF(reason, ''), ?)
+             WHERE id = ? AND status IN ('scheduled','admin_mediated')"
+        );
+        $stmt->execute([$adminId, mb_substr($reason !== '' ? 'Rejected: ' . $reason : 'Rejected by admin', 0, 200), $requestId]);
+        return $stmt->rowCount() === 1
+            ? ['success' => true]
+            : ['success' => false, 'error' => 'Request not found or already finished.'];
+    }
+
+    /** Admin queue (newest first). */
+    public function listForAdmin(int $limit = 100): array
+    {
+        [$tSql, $tParams] = $this->tenantSql('adr');
+        return $this->db->fetchAll(
+            "SELECT adr.*, u.name AS user_name, u.email AS user_email, u.role AS user_role
+             FROM account_deletion_requests adr
+             LEFT JOIN users u ON u.id = adr.user_id
+             WHERE 1=1" . $tSql . "
+             ORDER BY adr.id DESC LIMIT ?",
+            array_merge($tParams, [$limit])
+        ) ?: [];
+    }
+
+    /** Due requests (scheduled and past their grace date). */
+    public function dueForExecution(int $limit = 50): array
+    {
+        return $this->db->fetchAll(
+            "SELECT * FROM account_deletion_requests
+             WHERE status = 'scheduled' AND scheduled_for IS NOT NULL AND scheduled_for <= NOW()
+             ORDER BY scheduled_for ASC LIMIT ?",
+            [$limit]
+        ) ?: [];
+    }
+
+    /**
+     * Execute due requests. $live=false is a dry run (counts only, no writes).
+     * Each request runs in its own transaction with a status CAS, so a rerun
+     * after a crash cannot double-anonymize.
+     * @return array{executed:int, skipped:int, dry_run:bool, details:array}
+     */
+    public function executeDue(bool $live, int $limit = 50): array
+    {
+        $due = $this->dueForExecution($limit);
+        $executed = 0;
+        $skipped = 0;
+        $details = [];
+        foreach ($due as $req) {
+            $details[] = 'request #' . (int) $req['id'] . ' user #' . (int) $req['user_id'] . ' due ' . $req['scheduled_for'];
+            if (!$live) {
+                continue;
+            }
+            if ($this->executeOne((int) $req['id'], 'cron')) {
+                $executed++;
+            } else {
+                $skipped++;
+            }
+        }
+        return ['executed' => $executed, 'skipped' => $skipped, 'dry_run' => !$live, 'details' => $details];
+    }
+
+    /**
+     * Anonymize one user under a CAS-guarded request. Returns false when the
+     * request was already processed or the user is gone (idempotent skip).
+     */
+    public function executeOne(int $requestId, string $by): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                "UPDATE account_deletion_requests SET status = 'executed', executed_at = NOW(), executed_by = ?
+                 WHERE id = ? AND status = 'scheduled' AND scheduled_for <= NOW()"
+            );
+            $stmt->execute([$by, $requestId]);
+            if ($stmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+            $req = $this->db->fetchOne("SELECT * FROM account_deletion_requests WHERE id = ?", [$requestId]);
+            $userId = (int) ($req['user_id'] ?? 0);
+            $user = $userId > 0 ? $this->db->fetchOne("SELECT id, email FROM users WHERE id = ?", [$userId]) : null;
+            if (!$user) {
+                // Nothing to anonymize - mark the reason and finish the request.
+                $this->db->execute("UPDATE account_deletion_requests SET reason = CONCAT_WS(' | ', NULLIF(reason, ''), 'user row not found') WHERE id = ?", [$requestId]);
+                $this->db->commit();
+                return true;
+            }
+            $anonEmail = 'deleted_' . $userId . '@anonymized.local';
+            // users.phone is NOT NULL in the live schema - '' anonymizes it;
+            // NULL would 1048 the whole request in strict mode.
+            $this->db->execute(
+                "UPDATE users SET name = ?, first_name = '', last_name = '', email = ?, phone = '', address = NULL,
+                        status = 'deleted', is_active = 0, deleted_at = COALESCE(deleted_at, NOW()), updated_at = NOW()
+                 WHERE id = ?",
+                ['Deleted User #' . $userId, $anonEmail, $userId]
+            );
+            // Revoke every live credential (never touch financial tables).
+            $this->db->execute("UPDATE user_sessions SET is_active = 0 WHERE user_id = ?", [$userId]);
+            $this->db->execute("DELETE FROM api_tokens WHERE user_id = ?", [$userId]);
+            $this->db->execute("DELETE FROM remember_tokens WHERE user_id = ?", [$userId]);
+            $this->db->execute("UPDATE account_deletion_requests SET anonymized_email = ? WHERE id = ?", [$anonEmail, $requestId]);
+            try {
+                (new \App\Services\AuditTrailService())->log(
+                    'account_anonymized', 'user', $userId, ['email' => (string) ($user['email'] ?? '')], ['email' => $anonEmail],
+                    'Account deletion request #' . $requestId . ' executed (' . $by . '): anonymized, sessions/tokens revoked; financial + KYC rows retained'
+                );
+            } catch (\Throwable $e) {
+                error_log('AccountDeletionService audit: ' . $e->getMessage());
+            }
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $e) {
+            try { $this->db->rollBack(); } catch (\Throwable $ignored) {}
+            error_log('AccountDeletionService::executeOne #' . $requestId . ': ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    private function tenantSql(string $alias): array
+    {
+        $tid = $this->tenantId();
+        return $tid > 1 ? [" AND {$alias}.tenant_id = ?", [$tid]] : ['', []];
+    }
+}

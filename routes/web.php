@@ -1076,6 +1076,7 @@ $router->get('/user/privacy', 'Front\\DpdpController@page');
 $router->post('/user/privacy/marketing', 'Front\\DpdpController@setMarketing');
 $router->get('/user/privacy/export', 'Front\\DpdpController@exportData');
 $router->post('/user/privacy/delete-request', 'Front\\DpdpController@requestDeletion');
+$router->post('/user/privacy/delete-cancel', 'Front\\DpdpController@cancelDeletion');
 $router->get('/user/cancel-booking', 'Front\\CustomerCalcController@cancelBooking');
 $router->get('/user/tax-calculator', 'Front\\CustomerCalcController@taxCalculator');
 $router->get('/user/pmay-checker', 'Front\\CustomerCalcController@pmayChecker');
@@ -6308,6 +6309,7 @@ $router->post('/admin/visitor-register/register', 'Admin\\VisitorRegisterControl
 $router->post('/admin/visitor-register/{id}/checkout', 'Admin\\VisitorRegisterController@checkout');
 $router->post('/admin/visitor-register/{id}/blacklist', 'Admin\\VisitorRegisterController@toggleBlacklist');
 $router->get('/admin/dpdp/requests', 'Admin\\DpdpController@index');
+$router->post('/admin/dpdp/deletion/{id}/reject', 'Admin\\DpdpController@rejectDeletion');
 $router->get('/admin/land-pipeline', 'Admin\\LandPipelineController@index');
 $router->post('/admin/land-pipeline/{id}/advance', 'Admin\\LandPipelineController@advance');
 $router->get('/admin/land-bank', 'Admin\\LandBankController@index');

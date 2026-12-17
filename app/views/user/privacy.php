@@ -33,14 +33,34 @@ $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '');
 
     <div class="card border-0 shadow-sm mb-4"><div class="card-body">
         <h6 class="mb-3">Your data</h6>
+        <?php $deletionRequest = $deletion_request ?? null; ?>
+        <?php if (is_array($deletionRequest)): ?>
+            <div class="alert alert-warning">
+                <i class="fas fa-hourglass-half me-1"></i>
+                <?php if (($deletionRequest['status'] ?? '') === 'scheduled'): ?>
+                    Deletion request active — your data will be anonymized on
+                    <strong><?= htmlspecialchars(date('d M Y', strtotime((string) $deletionRequest['scheduled_for']))) ?></strong>
+                    unless you cancel before then.
+                <?php else: ?>
+                    Deletion request is pending manual review by our team (your role needs an assisted offboarding).
+                <?php endif; ?>
+            </div>
+            <?php if (($deletionRequest['status'] ?? '') === 'scheduled'): ?>
+                <form method="POST" action="<?= BASE_URL ?>/user/privacy/delete-cancel" onsubmit="return confirm('Cancel your deletion request?')" class="mb-2">
+                    <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="fas fa-undo me-1"></i>Cancel deletion request</button>
+                </form>
+            <?php endif; ?>
+        <?php else: ?>
         <div class="d-flex gap-2 flex-wrap">
             <a class="btn btn-sm btn-primary" href="<?= BASE_URL ?>/user/privacy/export"><i class="fas fa-download me-1"></i>Download my data (JSON)</a>
-            <form method="POST" action="<?= BASE_URL ?>/user/privacy/delete-request" onsubmit="return confirm('Request deletion of your personal data? Our team will verify and process manually. Nothing is deleted right now.')">
+            <form method="POST" action="<?= BASE_URL ?>/user/privacy/delete-request" onsubmit="return confirm('Request deletion of your personal data? You get a 30-day grace window; nothing is deleted right now.')">
                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                 <button class="btn btn-sm btn-outline-danger" type="submit">Request data deletion</button>
             </form>
         </div>
-        <p class="text-muted small mt-2 mb-0">Export includes your profile, bookings and consent history — never passwords or tokens. Deletion requests are reviewed by our team as per DPDP provisions and legal retention duties.</p>
+        <?php endif; ?>
+        <p class="text-muted small mt-2 mb-0">Export includes your profile, bookings and consent history — never passwords or tokens. Deletion anonymizes your personal details after the grace window; financial records are retained as required by tax and KYC law.</p>
     </div></div>
 
     <div class="card border-0 shadow-sm"><div class="card-body">

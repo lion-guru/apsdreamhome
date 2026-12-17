@@ -41,4 +41,54 @@ $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
             </tbody>
         </table>
     </div></div>
+
+    <?php
+    $deletionRequests = $deletion_requests ?? [];
+    $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8');
+    $statusClasses = ['scheduled' => 'warning text-dark', 'admin_mediated' => 'info text-dark', 'cancelled' => 'secondary', 'rejected' => 'danger', 'executed' => 'success'];
+    ?>
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-user-slash me-1 text-danger"></i>Account deletion requests</span>
+            <span class="badge bg-secondary"><?= count($deletionRequests) ?></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">#</th><th scope="col">User</th><th scope="col">Role at request</th><th scope="col">Status</th><th scope="col">Scheduled</th><th scope="col">Executed / finished</th><th scope="col">Action</th></tr></thead>
+                <tbody>
+                <?php if (empty($deletionRequests)): ?>
+                    <tr><td colspan="7" class="text-center text-muted py-4">No deletion requests yet.</td></tr>
+                <?php endif; ?>
+                <?php foreach ($deletionRequests as $dr): $drId = (int)($dr['id'] ?? 0); $drStatus = (string)($dr['status'] ?? ''); ?>
+                    <tr>
+                        <td class="font-monospace small">#<?= $drId ?></td>
+                        <td><?= htmlspecialchars((string)($dr['user_name'] ?? ('#' . (int)($dr['user_id'] ?? 0)))) ?>
+                            <div class="small text-muted"><?= htmlspecialchars((string)($dr['user_email'] ?? '')) ?></div></td>
+                        <td><small><?= htmlspecialchars((string)($dr['role_at_request'] ?? '')) ?></small></td>
+                        <td><span class="badge bg-<?= $statusClasses[$drStatus] ?? 'secondary' ?>"><?= htmlspecialchars(str_replace('_', ' ', $drStatus)) ?></span></td>
+                        <td><small><?= htmlspecialchars((string)($dr['scheduled_for'] ?? '—')) ?></small></td>
+                        <td><small><?= htmlspecialchars((string)($dr['executed_at'] ?? $dr['cancelled_at'] ?? $dr['rejected_at'] ?? '—')) ?></small>
+                            <?php if (!empty($dr['anonymized_email'])): ?><div class="small text-muted">→ <?= htmlspecialchars((string)$dr['anonymized_email']) ?></div><?php endif; ?></td>
+                        <td>
+                            <?php if (in_array($drStatus, ['scheduled', 'admin_mediated'], true)): ?>
+                                <form method="POST" action="<?= $base ?>/admin/dpdp/deletion/<?= $drId ?>/reject" class="d-flex gap-1" onsubmit="return confirm('Reject this deletion request?')">
+                                    <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                    <input aria-label="Reason" name="reason" class="form-control form-control-sm" placeholder="Reason (optional)" maxlength="150">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                                </form>
+                            <?php else: ?>
+                                <span class="text-muted small">—</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white small text-muted">
+            Scheduled requests are anonymized by the nightly executor after the 30-day grace window (dry-run unless the runner is live).
+            Accounts are anonymized, never hard-deleted: financial rows are retained 8 years (tax) and KYC 5 years (PMLA).
+            Requests from associate/agent/staff stay <em>admin mediated</em> for a human offboarding (settle commissions → reassign leads → deactivate).
+        </div>
+    </div>
 </div>
