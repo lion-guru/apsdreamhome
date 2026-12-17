@@ -29,8 +29,9 @@ class MarketplaceController extends BaseController
      */
     public function index()
     {
-        // NOTE: BaseController has no tenantId() helper (it would fatal), so
-        // resolve the tenant id safely here instead of calling $this->tenantId().
+        // Tenant id resolved safely for this request (the class does have the
+        // TenantAwareTrait helper - detail() below uses $this->tenantId() - but
+        // this method keeps the direct context lookup with a fallback).
         $tid = 1;
         try { $tid = \App\Core\Middleware\TenantContext::getId(); } catch (\Throwable $e) { $tid = 1; }
         $tWhere = $tid > 1 ? " AND up.tenant_id = ?" : "";
