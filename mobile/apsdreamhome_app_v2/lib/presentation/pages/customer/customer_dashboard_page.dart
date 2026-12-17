@@ -151,6 +151,35 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
               ),
             ),
             const SizedBox(height: 16),
+            if ((_error ?? '').toLowerCase().contains('token') ||
+                (_error ?? '').toLowerCase().contains('unauthorized'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ElevatedButton(
+                  onPressed: () async {
+                    // Stale/invalid saved token: clear the session and
+                    // send the user to a fresh login instead of leaving
+                    // them stuck on this screen.
+                    await ref.read(apiServiceProvider).logout();
+                    if (mounted) context.go('/login');
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.errorColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Session expire - dobara login karein',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
             ElevatedButton(
               onPressed: _loadDashboard,
               style: ElevatedButton.styleFrom(

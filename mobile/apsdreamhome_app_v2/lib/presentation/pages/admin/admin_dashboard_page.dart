@@ -205,6 +205,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Recalculations', 'subtitle': 'Commission recalc queue', 'icon': Icons.calculate_outlined, 'color': const Color(0xFF6D28D9), 'route': '/admin/commission-recalculations'},
       {'title': 'NOC & Registry', 'subtitle': 'NOC approvals + registry', 'icon': Icons.how_to_reg_outlined, 'color': const Color(0xFF0E7490), 'route': '/admin/noc-registry'},
       {'title': 'Legal Enquiries', 'subtitle': 'Enquiry tracking desk', 'icon': Icons.request_quote_outlined, 'color': const Color(0xFF4C1D95), 'route': '/admin/legal-enquiries'},
+      {'title': 'User & Resale Properties', 'subtitle': 'Owner listing moderation', 'icon': Icons.villa_outlined, 'color': const Color(0xFF9A3412), 'route': '/admin/user-properties'},
       {'title': 'Service Desks', 'subtitle': 'Rental, moving, insurance +3', 'icon': Icons.assignment_outlined, 'color': const Color(0xFF0369A1), 'route': '/admin/service-desks'},
     ];
 
@@ -422,6 +423,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'commission_recalc': '/admin/commission-recalculations',
           'noc_registry': '/admin/noc-registry',
           'legal_enquiry': '/admin/legal-enquiries',
+          'user_property': '/admin/user-properties',
           'service_desk': '/admin/service-desks',
           'job_application': '/admin/job-applications',
           'disbursement': '/admin/disbursements',

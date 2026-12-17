@@ -4345,6 +4345,181 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Owner/resale listing moderation desk - mirrors web
+     * /admin/user-properties over user_properties: list with filters and
+     * the same actions (approve|reject|verify|mark_sold). Approve also
+     * raises the LEGAL title-verification department request, exactly as
+     * web. Owner email/SMS notifications happen only when the listing has
+     * contact details (same as web).
+     * GET /api/v2/mobile/admin/user-properties?status=&search=&page=
+     */
+    public function userProperties()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $status = trim((string)($_GET['status'] ?? ''));
+            $search = trim((string)($_GET['search'] ?? ''));
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $perPage = 20;
+            $offset = ($page - 1) * $perPage;
+            $where = "WHERE 1=1";
+            $params = [];
+            if ($tid > 1) {
+                $where .= " AND up.tenant_id = ?";
+                $params[] = $tid;
+            }
+            if ($status !== '') {
+                $where .= " AND up.status = ?";
+                $params[] = $status;
+            }
+            if ($search !== '') {
+                $where .= " AND (up.name LIKE ? OR up.phone LIKE ? OR up.email LIKE ? OR up.address LIKE ?)";
+                $like = '%' . $search . '%';
+                $params = array_merge($params, [$like, $like, $like, $like]);
+            }
+            $total = (int)($this->db->fetch("SELECT COUNT(*) as total FROM user_properties up $where", $params)['total'] ?? 0);
+            $rows = $this->db->fetchAll(
+                "SELECT up.*, s.name as state_name, d.name as district_name, c.name as city_name
+                 FROM user_properties up
+                 LEFT JOIN states s ON up.state_id = s.id
+                 LEFT JOIN districts d ON up.district_id = d.id
+                 LEFT JOIN cities c ON up.city_id = c.id
+                 $where ORDER BY up.created_at DESC LIMIT $perPage OFFSET $offset",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $p) {
+                $out[] = [
+                    'id' => (int)($p['id'] ?? 0),
+                    'name' => (string)($p['name'] ?? ''),
+                    'owner_name' => (string)($p['owner_name'] ?? ''),
+                    'phone' => (string)($p['phone'] ?? ''),
+                    'email' => (string)($p['email'] ?? ''),
+                    'price' => (float)($p['price'] ?? 0),
+                    'area_sqft' => isset($p['area_sqft']) ? (float)$p['area_sqft'] : null,
+                    'property_type' => (string)($p['property_type'] ?? ''),
+                    'listing_type' => (string)($p['listing_type'] ?? ''),
+                    'status' => (string)($p['status'] ?? ''),
+                    'address' => (string)($p['address'] ?? ''),
+                    'admin_notes' => (string)($p['admin_notes'] ?? ''),
+                    'city_name' => (string)($p['city_name'] ?? ''),
+                    'district_name' => (string)($p['district_name'] ?? ''),
+                    'image' => (string)($p['image'] ?? ''),
+                    'created_at' => $p['created_at'] ?? null,
+                ];
+            }
+            $counts = ['all' => 0, 'pending' => 0, 'verified' => 0, 'approved' => 0, 'rejected' => 0, 'sold' => 0];
+            $countSql = $tid > 1
+                ? ["SELECT status, COUNT(*) as count FROM user_properties WHERE tenant_id = ? GROUP BY status", [$tid]]
+                : ["SELECT status, COUNT(*) as count FROM user_properties GROUP BY status", []];
+            foreach ($this->db->fetchAll($countSql[0], $countSql[1]) ?: [] as $s) {
+                $counts[$s['status']] = (int)$s['count'];
+                $counts['all'] += (int)$s['count'];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'properties' => $out,
+                'status_counts' => $counts,
+                'total' => $total,
+                'page' => $page,
+                'total_pages' => max(1, (int)ceil($total / $perPage)),
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::userProperties error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/user-properties/{id}/action
+     * Body: {action: approve|reject|verify|mark_sold, admin_notes?}
+     * Reject requires a reason (web enforces it too). Same writes as web
+     * action(): status + verified_by/at (+sold_at for mark_sold), owner
+     * email best-effort, LEGAL department request on approve, cache
+     * invalidation.
+     */
+    public function userPropertyAction($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $input = $this->mobileInput();
+            $action = (string)($input['action'] ?? '');
+            if (!in_array($action, ['approve', 'reject', 'verify', 'mark_sold'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+            }
+            $adminNotes = trim((string)($input['admin_notes'] ?? ''));
+            if ($action === 'reject' && $adminNotes === '') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Reject reason zaroori hai'], 422);
+            }
+            $property = $this->db->fetchOne("SELECT * FROM user_properties WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$property) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Property not found'], 404);
+            }
+            $statusMap = ['approve' => 'approved', 'reject' => 'rejected', 'verify' => 'verified', 'mark_sold' => 'sold'];
+            $status = $statusMap[$action];
+            if ($action === 'mark_sold') {
+                $this->db->execute(
+                    "UPDATE user_properties SET status = ?, verified_by = ?, verified_at = NOW(), sold_at = NOW(), admin_notes = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?",
+                    [$status, $adminId, $adminNotes, (int)$id, $tid]
+                );
+            } else {
+                $this->db->execute(
+                    "UPDATE user_properties SET status = ?, verified_by = ?, verified_at = NOW(), admin_notes = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?",
+                    [$status, $adminId, $adminNotes, (int)$id, $tid]
+                );
+            }
+            // Owner email is best-effort exactly like web (only when the
+            // listing carries an email); SMS stays a web-side log line.
+            $ownerEmail = trim((string)($property['email'] ?? ''));
+            if ($ownerEmail !== '' && filter_var($ownerEmail, FILTER_VALIDATE_EMAIL)) {
+                $subjectMap = [
+                    'approved' => 'Your property has been approved!',
+                    'rejected' => 'Your property listing has been rejected',
+                    'verified' => 'Your property has been verified',
+                    'sold' => 'Your property has been marked sold',
+                ];
+                $subject = $subjectMap[$status];
+                $message = $subject
+                    . "\n\nProperty: " . (string)($property['name'] ?? '')
+                    . "\nContact: +91 92771 21112 | info@apsdreamhome.com";
+                @mail($ownerEmail, $subject, $message, "From: info@apsdreamhome.com\r\nReply-To: info@apsdreamhome.com");
+            }
+            if ($action === 'approve') {
+                try {
+                    (new \App\Services\DepartmentRequestService())->submitRequest([
+                        'request_type' => 'verification',
+                        'department_code' => 'LEGAL',
+                        'title' => 'Property Title Verification Needed',
+                        'description' => "Property listing #{$id} has been approved and requires legal title verification before public listing.",
+                        'priority' => 'medium',
+                        'requester_id' => $adminId,
+                        'requester_role' => 'admin',
+                        'requester_name' => 'Admin',
+                        'related_entity_type' => 'user_property',
+                        'related_entity_id' => (int)$id,
+                    ]);
+                } catch (\Throwable $e) {
+                    error_log('AdminMobileController::userPropertyAction dept request: ' . $e->getMessage());
+                }
+            }
+            try {
+                // Only real HotPath methods here: CacheService's
+                // invalidateAdminDashboard()/invalidatePropertyFilters()
+                // resolve via __callStatic (magic), not real methods.
+                \App\Services\Cache\HotPathCacheService::invalidateAdminDashboard($adminId > 0 ? $adminId : null);
+                \App\Services\Cache\HotPathCacheService::invalidatePropertyList();
+                \App\Services\Cache\HotPathCacheService::invalidateHomeFeatured();
+            } catch (\Throwable $e) {
+                error_log('AdminMobileController::userPropertyAction cache: ' . $e->getMessage());
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Property ' . $status . '.', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::userPropertyAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);
