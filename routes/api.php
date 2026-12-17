@@ -1491,6 +1491,9 @@ $router->post('/api/v2/mobile/admin/salary-advances/{id}/approve', 'Api\AdminMob
 $router->post('/api/v2/mobile/admin/salary-advances/{id}/reject', 'Api\AdminMobileController@salaryAdvanceReject')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/overtime-requests', 'Api\AdminMobileController@overtimeRequests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/overtime-requests/{id}/action', 'Api\AdminMobileController@overtimeAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/legal-disputes', 'Api\AdminMobileController@legalDisputes')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/legal-disputes/{id}', 'Api\AdminMobileController@legalDisputeDetail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/legal-disputes/{id}/update', 'Api\AdminMobileController@legalDisputeUpdate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

@@ -3365,6 +3365,146 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Legal Disputes desk — mirrors web /admin/legal/disputes (+ detail
+     * update). List is tenant-scoped here (web's list query has no tenant
+     * clause; its UPDATE does).
+     * GET /api/v2/mobile/admin/legal-disputes
+     */
+    public function legalDisputes()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $rows = $this->db->fetchAll(
+                "SELECT d.*, u.name as assigned_name FROM legal_disputes d
+                 LEFT JOIN users u ON d.assigned_to = u.id
+                 WHERE d.tenant_id = ? ORDER BY d.created_at DESC LIMIT 200",
+                [$tid]
+            ) ?: [];
+            $out = [];
+            $open = 0;
+            $resolved = 0;
+            foreach ($rows as $d) {
+                $status = (string)($d['status'] ?? '');
+                if ($status === 'open') {
+                    $open++;
+                } elseif ($status === 'resolved') {
+                    $resolved++;
+                }
+                $out[] = [
+                    'id' => (int)($d['id'] ?? 0),
+                    'title' => (string)($d['title'] ?? ''),
+                    'description' => (string)($d['description'] ?? ''),
+                    'client_id' => isset($d['client_id']) ? (int)$d['client_id'] : null,
+                    'property_id' => isset($d['property_id']) ? (int)$d['property_id'] : null,
+                    'priority' => (string)($d['priority'] ?? ''),
+                    'status' => $status,
+                    'assigned_to' => isset($d['assigned_to']) ? (int)$d['assigned_to'] : null,
+                    'assigned_name' => (string)($d['assigned_name'] ?? ''),
+                    'next_action_date' => $d['next_action_date'] ?? null,
+                    'notes' => (string)($d['notes'] ?? ''),
+                    'resolved_at' => $d['resolved_at'] ?? null,
+                    'created_at' => $d['created_at'] ?? null,
+                ];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['disputes' => $out, 'stats' => ['total' => count($out), 'open' => $open, 'resolved' => $resolved]]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalDisputes error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * GET /api/v2/mobile/admin/legal-disputes/{id}
+     * Dispute + assignable users (same role set as the web detail form).
+     */
+    public function legalDisputeDetail($id)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $d = $this->db->fetchOne(
+                "SELECT d.*, u.name as assigned_name FROM legal_disputes d
+                 LEFT JOIN users u ON d.assigned_to = u.id
+                 WHERE d.id = ? AND d.tenant_id = ?",
+                [(int)$id, $tid]
+            );
+            if (!$d) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Dispute not found'], 404);
+            }
+            $users = $this->db->fetchAll(
+                "SELECT id, name FROM users WHERE tenant_id = ? AND role IN ('admin','employee','agent') AND status = 'active' ORDER BY name",
+                [$tid]
+            ) ?: [];
+            $usersOut = [];
+            foreach ($users as $u) {
+                $usersOut[] = ['id' => (int)$u['id'], 'name' => (string)($u['name'] ?? '')];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'dispute' => [
+                    'id' => (int)$d['id'],
+                    'title' => (string)($d['title'] ?? ''),
+                    'description' => (string)($d['description'] ?? ''),
+                    'priority' => (string)($d['priority'] ?? ''),
+                    'status' => (string)($d['status'] ?? ''),
+                    'assigned_to' => isset($d['assigned_to']) ? (int)$d['assigned_to'] : null,
+                    'assigned_name' => (string)($d['assigned_name'] ?? ''),
+                    'next_action_date' => $d['next_action_date'] ?? null,
+                    'action_taken' => (string)($d['action_taken'] ?? ''),
+                    'notes' => (string)($d['notes'] ?? ''),
+                    'resolved_at' => $d['resolved_at'] ?? null,
+                    'created_at' => $d['created_at'] ?? null,
+                ],
+                'users' => $usersOut,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalDisputeDetail error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/legal-disputes/{id}/update
+     * Body: {status, notes?, assigned_to?} — mirrors web updateDispute:
+     * status from the 4-value select, resolved_at set only when resolved
+     * (COALESCE keeps the old stamp otherwise), tenant-scoped.
+     */
+    public function legalDisputeUpdate($id)
+    {
+        try {
+            $adminId = (int)($GLOBALS['api_user_id'] ?? $_SESSION['admin_id'] ?? $_SESSION['user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $existing = $this->db->fetchOne("SELECT id FROM legal_disputes WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$existing) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Dispute not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            if (!in_array($status, ['open', 'in_progress', 'resolved', 'closed'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $notes = (string)($input['notes'] ?? '');
+            $assignedTo = !empty($input['assigned_to']) ? (int)$input['assigned_to'] : null;
+            if ($assignedTo !== null) {
+                $assignee = $this->db->fetchOne(
+                    "SELECT id FROM users WHERE id = ? AND tenant_id = ? AND role IN ('admin','employee','agent')",
+                    [$assignedTo, $tid]
+                );
+                if (!$assignee) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Assignee valid staff nahi hai'], 422);
+                }
+            }
+            $resolvedAt = $status === 'resolved' ? date('Y-m-d H:i:s') : null;
+            $this->db->execute(
+                "UPDATE legal_disputes SET status = ?, notes = ?, assigned_to = ?, resolved_at = COALESCE(?, resolved_at), updated_by = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?",
+                [$status, $notes, $assignedTo, $resolvedAt, $adminId, (int)$id, $tid]
+            );
+            return $this->jsonResponse(['success' => true, 'message' => 'Dispute updated successfully', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::legalDisputeUpdate error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);
