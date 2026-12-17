@@ -784,7 +784,15 @@ class S3Storage implements StorageInterface
             $colStr = implode(', ', $cols);
             $stmt = $pdo->prepare("INSERT INTO gateway_logs ($colStr, created_at) VALUES ($placeholders, NOW())");
             $status = isset($context['status']) ? (string)$context['status'] : ($level === 'error' ? 'error' : 'success');
-            $payload = json_encode(array_merge(['level' => $level], $context));
+            // gateway_logs.request_payload has CHECK (json_valid(...)): a raw
+            // json_encode() returns false on invalid UTF-8 / recursion, PDO
+            // binds false as '', and the CHECK then raises 4025 on every such
+            // log write. Substitute invalid bytes and keep a guaranteed-JSON
+            // fallback so logging never violates the constraint.
+            $payload = json_encode(array_merge(['level' => $level], $context), JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+            if ($payload === false) {
+                $payload = json_encode(['level' => $level, 'note' => 'context not encodable']);
+            }
             $params = array_merge(['s3', $action, (string)($context['method'] ?? 'N/A'), $key, $status, $payload], $tenantVals);
             $stmt->execute($params);
         } catch (\Throwable $e) {
