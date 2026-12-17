@@ -3305,6 +3305,37 @@ rewires every includer, and no zero-includer claim is made for any of the
 16 under this entry. Bounded sample: 20 files in the family. Registration
 only — no chatbot, widget or layout behaviour touched.
 
+## Registered LIVE view family — `app/views/partials/` (3 files), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `testing/` and `cron/`: `app/views/partials/` holds
+exactly 3 php files today and none is registered in this file (grep
+`partials` and each basename here returned 0 pre-edit). Includers, each
+re-read: `_chatbot_icons` with `admin_login.php:426` (included relatively
+by 6 auth views: auth/verify_email.php:48, auth/reset_password.php:429,
+auth/forgot_password.php:420, auth/associate_login.php:374,
+auth/agent_login.php:697, auth/admin_login.php:426); `location_picker`
+with `colonies/edit.php:155` (also admin/colonies/create.php:158);
+`ai_chat_popup` with `AIController.php:105` (`$this->render('partials/ai_chat_popup', $data)`,
+`chatPopup()` at `:96`) and `routes/web.php:2606` (`GET /ai-chat/popup`) -
+reached only by variable view-name render, resolved by
+`HasViewRendering.php:86` (`dirname(__DIR__, 3) . '/views/' . $view . '.php'`)
+with include at `:88`, so no full-path literal names it. Observed sweep
+counts 2026-12-17: bare `partials/` app=32, testing=4; full-path
+`views/partials/` = 0 in every tree (a full-path-only grep is NOT proof);
+concatenation forms `partials/' .` and `partials/{$` = 0; `$map[]` over
+`app/` = 0; `render($` app=14. Distinguish by the `views/partials/` path
+segment: sibling `admin/partials/*` and `pages/partials/*` are different
+directories already spot-checked live-by-design at
+`docs/DEAD_VIEWS_REGISTER.md:64-69` (out of scope here), and the
+`partials/*` passing mention at `DEAD_VIEWS_REGISTER.md:49` is not a
+registration in this file. Verdict: the 3 files are LIVE keep-in-place
+partials loaded through relative includes and one variable render - never
+archive or delete any of them outside a steps 3–6 change that rewires
+every includer, and no zero-includer claim is made for any of the 3 under
+this entry. Bounded sample: 3 files in the family. Registration only — no
+chatbot-icon, location-picker or AI-popup behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
