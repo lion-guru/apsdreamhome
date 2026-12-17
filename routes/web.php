@@ -6779,6 +6779,7 @@ $router->post('/api/whatsapp/webhook', function() {
 // ADMIN TOOLS (ToolsAdminController — Document AI, eSign, Stamp Duty, Landmarks, WhatsApp Templates)
 $router->get('/admin/tools/document-extraction',          'App\\Http\\Controllers\\Admin\\ToolsAdminController@documentExtraction');
 $router->get('/admin/tools/esign',                        'App\\Http\\Controllers\\Admin\\ToolsAdminController@esignDashboard');
+$router->post('/admin/tools/esign/save',                  'App\\Http\\Controllers\\Admin\\ToolsAdminController@esignConfigSave');
 $router->get('/admin/tools/stamp-duty',                   'App\\Http\\Controllers\\Admin\\ToolsAdminController@stampDutyConfig');
 $router->post('/admin/tools/stamp-duty/save',             'App\\Http\\Controllers\\Admin\\ToolsAdminController@stampDutyConfigSave');
 $router->get('/admin/tools/landmarks',                    'App\\Http\\Controllers\\Admin\\ToolsAdminController@landmarks');

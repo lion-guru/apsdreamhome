@@ -75,31 +75,37 @@ $status_filter = $status_filter ?? '';
             <span class="badge bg-<?= !empty($config) ? 'success' : 'warning' ?>"><?= !empty($config) ? 'Configured' : 'Mock Mode' ?></span>
         </div>
         <div class="card-body">
-            <div class="row">
-                <div class="col-md-4">
-                    <label class="form-label">Provider</label>
-                    <select class="form-select" disabled>
-                        <option selected>Mock (Testing)</option>
-                        <option>NSDL eSign</option>
-                        <option>CDSL eSign</option>
-                        <option>eMudhra</option>
-                        <option>Protean (NSDL eGov)</option>
-                    </select>
-                    <div class="form-text">Switch to NSDL/CDSL for production</div>
+            <?php
+            $secretish = static fn (string $k): bool => (bool) preg_match('/secret|token|key|password/i', $k);
+            $mask = static function (string $v): string {
+                $v = trim($v);
+                return $v === '' ? '' : str_repeat('•', 8) . substr($v, -4);
+            };
+            $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8');
+            ?>
+            <form method="POST" action="<?= BASE_URL ?>/admin/tools/esign/save">
+                <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                <div class="row g-3">
+                    <?php if (empty($config)): ?>
+                        <div class="col-12"><p class="text-muted mb-0">No esign_config rows found.</p></div>
+                    <?php endif; ?>
+                    <?php foreach ($config as $cfgKey => $cfgVal): if (!is_string($cfgKey)) { continue; } $id = 'cfg_' . preg_replace('/[^a-z0-9_]/i', '_', $cfgKey); ?>
+                        <div class="col-md-6">
+                            <label class="form-label" for="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($cfgKey, ENT_QUOTES, 'UTF-8') ?></label>
+                            <?php if ($secretish($cfgKey)): ?>
+                                <input id="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" type="password" name="<?= htmlspecialchars($cfgKey, ENT_QUOTES, 'UTF-8') ?>" class="form-control" autocomplete="new-password"
+                                       placeholder="<?= htmlspecialchars(($mask((string) $cfgVal) ?: 'not set') . ' — blank keeps current', ENT_QUOTES, 'UTF-8') ?>">
+                            <?php else: ?>
+                                <input id="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" type="text" name="<?= htmlspecialchars($cfgKey, ENT_QUOTES, 'UTF-8') ?>" class="form-control" value="<?= htmlspecialchars((string) $cfgVal, ENT_QUOTES, 'UTF-8') ?>">
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label">API Endpoint</label>
-                    <input type="text" class="form-control" value="<?= htmlspecialchars($config['api_endpoint'] ?? 'mock://localhost/esign') ?>" disabled>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                    <small class="text-muted">Stored in <code>esign_config</code>. Secrets render masked (last 4 only); leaving a field blank keeps its stored value. Values are never logged.</small>
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>Save configuration</button>
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label">OTP Expiry (seconds)</label>
-                    <input type="number" class="form-control" value="<?= htmlspecialchars($config['otp_expiry'] ?? '300') ?>" disabled>
-                </div>
-            </div>
-            <div class="alert alert-info mt-3 mb-0">
-                <i class="fas fa-info-circle me-1"></i>
-                <strong>Mock Mode Active:</strong> Any 6-digit OTP is accepted. For production, configure NSDL/CDSL API credentials.
-            </div>
+            </form>
         </div>
     </div>
 

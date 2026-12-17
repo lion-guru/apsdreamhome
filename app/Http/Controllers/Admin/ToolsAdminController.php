@@ -116,6 +116,43 @@ class ToolsAdminController extends AdminController
         ]);
     }
 
+    /**
+     * Save e-sign provider config from the admin UI (POST, CSRF).
+     * Only keys that already exist in esign_config are updatable (no new
+     * keys from the request), a blank field keeps the stored value (so a
+     * masked secret is never wiped by an untouched form), and values are
+     * never logged.
+     */
+    public function esignConfigSave()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            header('Location: ' . BASE_URL . '/admin/tools/esign');
+            exit;
+        }
+        $db = $this->getDb();
+        $updated = 0;
+        $skipped = 0;
+        try {
+            $keys = $db->query("SELECT config_key FROM esign_config")->fetchAll(PDO::FETCH_COLUMN);
+            $upd = $db->prepare("UPDATE esign_config SET config_value = ?, updated_at = NOW() WHERE config_key = ?");
+            foreach ($keys as $key) {
+                if (!array_key_exists($key, $_POST)) { continue; }
+                $value = mb_substr(trim((string) $_POST[$key]), 0, 1000);
+                if ($value === '') { $skipped++; continue; }
+                $upd->execute([$value, $key]);
+                $updated += $upd->rowCount();
+            }
+            $_SESSION['success'] = "eSign config saved ({$updated} value(s) updated, {$skipped} left unchanged).";
+        } catch (\Throwable $e) {
+            error_log('ToolsAdminController::esignConfigSave: ' . $e->getMessage());
+            $_SESSION['error'] = 'Could not save eSign config right now.';
+        }
+        header('Location: ' . BASE_URL . '/admin/tools/esign');
+        exit;
+    }
+
     // ========== Stamp Duty Config ==========
 
     public function stampDutyConfig()
