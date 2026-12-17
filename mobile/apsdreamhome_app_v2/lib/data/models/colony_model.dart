@@ -150,6 +150,14 @@ abstract class ColonyModel with _$ColonyModel {
   /// Get layout/master plan image URL
   String? get displayLayoutImage => layoutImageUrl ?? layoutImage;
 
+  /// Cheapest available plot price (0 when the API did not send one).
+  /// colonies.starting_price is a per-sqft rate - never show it as a
+  /// total "starting from" price.
+  double get minPlotPrice {
+    final v = additionalInfo?['min_plot_price'];
+    return v is num ? v.toDouble() : 0.0;
+  }
+
   /// Get Google Maps directions URL
   String? get directionsUrl {
     final lat = latitude;
@@ -199,6 +207,19 @@ Map<String, dynamic> _preprocessColonyJson(Map<String, dynamic> raw) {
   if (json['starting_price'] is String) {
     json['starting_price'] =
         double.tryParse(json['starting_price'] as String) ?? 0.0;
+  }
+
+  // min_plot_price (cheapest available plot) rides in additional_info so
+  // the honest "Starting from" can prefer it without codegen churn.
+  final minPlot = json['min_plot_price'];
+  if (minPlot is num && minPlot > 0) {
+    final existing = json['additional_info'];
+    final merged = <String, dynamic>{};
+    if (existing is Map) {
+      merged.addAll(Map<String, dynamic>.from(existing));
+    }
+    merged['min_plot_price'] = minPlot.toDouble();
+    json['additional_info'] = merged;
   }
 
   // Block pricing: the freezed field reads the camelCase key

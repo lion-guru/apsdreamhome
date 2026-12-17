@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/colony_model.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/amenity_chip.dart';
 
 class ColoniesPage extends ConsumerStatefulWidget {
   const ColoniesPage({super.key});
@@ -303,15 +304,13 @@ class _ColoniesPageState extends ConsumerState<ColoniesPage> {
                     const SizedBox(height: 8),
                     if (colony.amenities != null && colony.amenities!.isNotEmpty)
                       Wrap(
-                        spacing: 8,
+                        spacing: 6,
                         runSpacing: 4,
-                        children: colony.amenities!.take(3).map((amenity) {
-                          return Chip(
-                            label: Text(amenity, style: const TextStyle(fontSize: 10)),
-                            padding: EdgeInsets.zero,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          );
-                        }).toList(),
+                        children: colony.amenities!
+                            .take(3)
+                            .map((amenity) =>
+                                AmenityChip(name: amenity, compact: true))
+                            .toList(),
                       ),
                   ],
                 ),

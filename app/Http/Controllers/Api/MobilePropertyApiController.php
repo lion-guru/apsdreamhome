@@ -1696,6 +1696,12 @@ class MobilePropertyApiController extends BaseController
             $counts = $cntStmt->fetch(PDO::FETCH_ASSOC) ?: [];
             $colony['total_plots'] = (int)($counts['t'] ?? 0);
             $colony['available_plots'] = (int)($counts['a'] ?? 0);
+            // Honest "starting from" = cheapest AVAILABLE plot price.
+            // colonies.starting_price is a per-sqft rate, so the app
+            // showing it under "Starting from" read as a ₹999 plot.
+            $minStmt = $pdo->prepare("SELECT MIN(total_price) AS m FROM plots WHERE colony_id = ? AND status = 'available' AND total_price > 0");
+            $minStmt->execute([(int)$id]);
+            $colony['min_plot_price'] = (float)($minStmt->fetchColumn() ?: 0);
             echo json_encode(['success' => true, 'data' => $colony]);
         } catch (\Throwable $e) {
             error_log('getColonyDetail error: ' . $e->getMessage());

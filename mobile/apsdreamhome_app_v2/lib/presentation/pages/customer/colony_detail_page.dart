@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/services/colony_service.dart';
 import '../../../data/models/colony_model.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/amenity_chip.dart';
 import '../ai/ai_chatbot_page.dart';
 
 class ColonyDetailPage extends ConsumerWidget {
@@ -298,19 +299,9 @@ class ColonyDetailPage extends ConsumerWidget {
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
-                          children: colony.amenities!.map((amenity) {
-                            return Chip(
-                              avatar: const Icon(
-                                Icons.check_circle,
-                                color: AppTheme.successColor,
-                                size: 18,
-                              ),
-                              label: Text(amenity),
-                              backgroundColor: AppTheme.successColor.withValues(
-                                alpha: 0.1,
-                              ),
-                            );
-                          }).toList(),
+                          children: colony.amenities!
+                              .map((amenity) => AmenityChip(name: amenity))
+                              .toList(),
                         ),
                         const SizedBox(height: 24),
                       ],
@@ -679,14 +670,18 @@ class ColonyDetailPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Starting from',
+                          colony.minPlotPrice > 0
+                              ? 'Starting from'
+                              : 'Rate from',
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
                           ),
                         ),
                         AppWidgets.priceTag(
-                          amount: colony.pricePerSqft,
+                          amount: colony.minPlotPrice > 0
+                              ? colony.minPlotPrice
+                              : colony.pricePerSqft,
                           prefix: '₹',
                           style: const TextStyle(
                             fontSize: 20,
@@ -694,6 +689,11 @@ class ColonyDetailPage extends ConsumerWidget {
                             color: AppTheme.primaryColor,
                           ),
                         ),
+                        if (colony.minPlotPrice <= 0)
+                          Text('/sq.ft',
+                              style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey.shade500)),
                       ],
                     ),
                   ),
