@@ -28,7 +28,7 @@ $execute = in_array('--execute', $argv, true);
 foreach ($argv as $arg) {
     if (preg_match('/^--shared-password=(.+)$/', $arg, $m)) $shared = $m[1];
 }
-if ($shared === null || $shared === '') {
+if ($shared === null) {
     fwrite(STDERR, "Refusing: pass --shared-password=<current shared QA password> (not stored in this script).\n");
     exit(1);
 }
