@@ -368,6 +368,10 @@ class CRMFormController extends AdminController
                     $colonyId,
                 ]);
                 $leadId = (int)$db->lastInsertId() ?: null;
+                if ($leadId) {
+                    // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+                    \App\Services\AI\SmartLeadAssignmentService::tryAssignNew($leadId);
+                }
             }
         } catch (\Throwable $e) {
             error_log('CRMFormController::publicSubmit lead create failed: ' . $e->getMessage());

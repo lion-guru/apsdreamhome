@@ -479,6 +479,8 @@ class VoiceAgentController extends \App\Http\Controllers\BaseController
             );
 
             $newLeadId = $this->db->lastInsertId();
+            // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+            \App\Services\AI\SmartLeadAssignmentService::tryAssignNew((int)$newLeadId);
 
             $this->db->execute(
                 "UPDATE ai_call_extracted_leads SET converted = 1, converted_lead_id = ?, verified_at = NOW() WHERE id = ?",

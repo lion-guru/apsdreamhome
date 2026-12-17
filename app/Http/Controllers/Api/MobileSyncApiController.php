@@ -327,6 +327,8 @@ class MobileSyncApiController extends BaseController
             $userId,
         ]);
         $leadId = (int)$this->db->lastInsertId();
+        // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+        \App\Services\AI\SmartLeadAssignmentService::tryAssignNew($leadId);
         $this->fireSlaLeadCreated($leadId);
         return $leadId;
     }

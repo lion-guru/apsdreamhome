@@ -141,6 +141,8 @@ class ActionHandlers
         );
 
         $leadId = $this->db->lastInsertId();
+        // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+        \App\Services\AI\SmartLeadAssignmentService::tryAssignNew((int)$leadId);
 
         // Auto-response: log activity for the lead
         try {

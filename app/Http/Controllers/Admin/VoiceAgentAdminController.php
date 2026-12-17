@@ -480,6 +480,8 @@ class VoiceAgentAdminController extends AdminController
                     $tid,
                 ]);
                 $leadId = $this->db->lastInsertId();
+                // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+                \App\Services\AI\SmartLeadAssignmentService::tryAssignNew((int)$leadId);
             }
 
             $this->db->execute("UPDATE ai_call_extracted_leads SET is_verified = 1, verified_by = ?, verified_at = NOW(), auto_created_lead_id = ? WHERE id = ? AND tenant_id = ?", [

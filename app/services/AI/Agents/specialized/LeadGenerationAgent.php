@@ -95,6 +95,8 @@ class LeadGenerationAgent extends BaseAgent {
                     "INSERT INTO leads (phone, last_message, lead_score, status, ai_analysis" . ( $this->tenantId() > 1 ? ', tenant_id' : '' ) . ") VALUES (?, ?, ?, 'new', ?" . ( $this->tenantId() > 1 ? ', ' . $this->tenantId() : '' ) . ")",
                     [$phone, $message, $score, $details]
                 );
+                // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+                \App\Services\AI\SmartLeadAssignmentService::tryAssignNew((int)$this->db->lastInsertId());
 
                 // Notify Admin/Agent
                 $this->notifyAdmin($phone, $message, $score, $analysis);
