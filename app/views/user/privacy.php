@@ -4,7 +4,7 @@ $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '');
 ?>
 <div class="container-fluid px-4 py-4">
     <h4 class="mb-1">Privacy &amp; Consent</h4>
-    <p class="text-muted">Your rights under the DPDP Act: control marketing consent, download your data, or request deletion (reviewed manually — nothing is deleted automatically).</p>
+    <p class="text-muted">Your rights under the DPDP Act: control marketing consent, download your data, or request deletion. Deletion anonymizes your personal details after a 30-day grace window (you can cancel any time before it); financial records are retained as required by tax law.</p>
 
     <div class="card border-0 shadow-sm mb-4"><div class="card-body">
         <h6 class="mb-3">Marketing communications</h6>

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 /**
- * DpdpController — admin view of consent/deletion requests (read-only v1).
+ * DpdpController — admin view of consent/deletion requests.
  *
- * Deletion requests are reviewed and processed manually by the legal/
- * admin team outside this panel; nothing is auto-deleted from here.
+ * Reject + admin-mediated execution (offboarding checklist, force
+ * override) happen here via POST+CSRF. Customer scheduled requests are
+ * anonymized by the nightly executor after the 30-day grace; this panel
+ * never hard-deletes anything (financial/KYC rows retained).
  */
 class DpdpController extends AdminController
 {

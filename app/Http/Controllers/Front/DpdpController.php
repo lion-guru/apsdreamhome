@@ -10,8 +10,10 @@ use App\Http\Controllers\BaseController;
  * DpdpController — customer privacy rights (DPDP Act v1).
  *
  * Customer can: see/update marketing consent, download their own data
- * (JSON export), and raise a deletion request. Deletion requests are
- * recorded as pending for manual legal review — nothing is auto-deleted.
+ * (JSON export), and raise/cancel a deletion request. Customer-family
+ * requests are anonymized by the nightly executor after a 30-day grace
+ * (AccountDeletionService); staff/associate/agent requests stay
+ * admin-mediated for a human offboarding. Nothing is hard-deleted.
  * Every consent change is audit-logged in consent_logs.
  */
 class DpdpController extends BaseController
