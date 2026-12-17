@@ -3195,6 +3195,33 @@ named the family as dynamic and never queued it): this is the actual
 keep-in-place LIVE registration. Registration only — no
 property-listing wizard behaviour touched.
 
+## Registered LIVE view — `app/views/layouts/chat_widget.php`, KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `testing/` and `cron/` where present: basename
+`chat_widget.php` returns app=2 (the include `base.php:305` and the
+explanatory comment at `:307`), public=1 (a CSS comment at
+`public/assets/css/mobile-responsive.css:647`), routes/scripts/config/
+tests/testing = 0; the slash form `layouts/chat_widget` returns 0 in
+every tree (a full-path-substring-only grep is NOT proof of absence of
+the file's use), and concatenated `layouts/' . $` forms = 3 in `app/`
+(all other variable includes, none naming this widget). The only
+include is relative: `app/views/layouts/base.php:305` runs
+`include __DIR__ . '/chat_widget.php';` (the combined WhatsApp-toggle
+note sits at `base.php:307`); no other view includes it. It is the
+public AI-chatbot plus WhatsApp toggle widget. Distinct `chat_widget_settings`
+DB-table hits (`app/Services/LiveChatService.php:230`, `:240`) are never
+includes and are not counted. `docs/DEAD_VIEWS_REGISTER.md:61` already
+records it live-by-design for exactly this relative-include reason but
+it is registered nowhere else. Bounded sample: `app/views/layouts/`
+holds 11 php files today; this entry registers only `chat_widget.php`.
+Verdict: `app/views/layouts/chat_widget.php` is LIVE keep-in-place,
+reached only by the relative include at `base.php:305` — never archive
+or delete it outside a steps 3–6 change that also rewires `base.php`,
+and no zero-includer claim is made for it under this entry.
+Registration only — no chatbot, WhatsApp-toggle or dialing behaviour
+touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
