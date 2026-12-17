@@ -106,15 +106,20 @@ class DisbursementRegisterController extends AdminController
         ];
 
         try {
+            // Derived table: MariaDB rejects an aggregate alias inside an
+            // ORDER BY expression (1247 Reference 'billed_total' not
+            // supported) - the outer query filters/orders on plain columns.
             $signals['wo_over_contract'] = $this->db->fetchAll(
-                "SELECT cwo.id, cwo.order_number, cwo.work_title, cwo.contract_amount,
-                        COALESCE(SUM(cb.gross_amount), 0) AS billed_total, COUNT(cb.id) AS bill_count
-                 FROM construction_work_orders cwo
-                 JOIN contractor_bills cb ON cb.work_order_id = cwo.id
-                 WHERE cwo.contract_amount > 0" . ($tid > 1 ? ' AND cwo.tenant_id = ?' : '') . "
-                 GROUP BY cwo.id, cwo.order_number, cwo.work_title, cwo.contract_amount
-                 HAVING billed_total > cwo.contract_amount
-                 ORDER BY billed_total - cwo.contract_amount DESC",
+                "SELECT * FROM (
+                    SELECT cwo.id, cwo.order_number, cwo.work_title, cwo.contract_amount,
+                           COALESCE(SUM(cb.gross_amount), 0) AS billed_total, COUNT(cb.id) AS bill_count
+                    FROM construction_work_orders cwo
+                    JOIN contractor_bills cb ON cb.work_order_id = cwo.id
+                    WHERE cwo.contract_amount > 0" . ($tid > 1 ? ' AND cwo.tenant_id = ?' : '') . "
+                    GROUP BY cwo.id, cwo.order_number, cwo.work_title, cwo.contract_amount
+                 ) ranked
+                 WHERE ranked.billed_total > ranked.contract_amount
+                 ORDER BY ranked.billed_total - ranked.contract_amount DESC",
                 $tid > 1 ? [$tid] : []
             ) ?: [];
         } catch (\Throwable $e) {
