@@ -3437,6 +3437,39 @@ steps 3–6 change that rewires every includer. Bounded sample: 4 files in
 the family. Registration only — no admin banking or commission UI
 behaviour touched.
 
+## Registered LIVE view family — `app/views/notification/` (10 files), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 10 php files
+today (index.php, templates.php, create_template.php, edit_template.php,
+email_logs.php, sms_logs.php, settings.php, send_test.php, preview.php,
+_stat_cards.php) and none is registered in this file (grep `notification`
+here returns only unrelated prose at line 26 and the `cron_archive_notifications`
+cron name at line 116). `_stat_cards.php` is reached ONLY by relative
+include: `_stat_cards.php` with `index.php:13`, `templates.php:16`,
+`settings.php:13`, `email_logs.php:13` and `sms_logs.php:13` (all
+`include __DIR__ . '/_stat_cards.php';`) — so the full-path literal
+`notification/_stat_cards` returns 0 in every live tree today. The 9 page
+views are rendered literally by NotificationController: `NotificationController.php:69`
+(notification/index), `:88` (templates), `:94` (create_template), `:119`
+(edit_template), `:191` (email_logs), `:199` (sms_logs), `:207` (settings),
+`:222` (send_test), `:274` (preview); admin routes `routes/web.php:5386-5397`
+and JSON endpoints `:2638-2646`. Observed sweep counts 2026-12-17: bare
+`notification/` app=13 (the 9 renders plus 4 non-includers: comments at
+layouts/admin.php:309 and Campaign/CampaignService.php:18, form actions at
+notification/send_test.php:5 and admin/features/notifications.php:59),
+routes=3 (URL/handler strings only), scripts/config/public/tests/testing/cron
+= 0; full-path `views/notification/` = 0 in every tree (quoted-literal-only
+scan is NOT proof); concatenation forms `views/notification/' .` and
+`notification/{$` = 0; `notification/_stat_cards` outside the family = 0.
+Verdict: all 10 files are LIVE keep-in-place notification views (9 literal
+renders + 1 relative-include partial) - never archive or delete any of them
+outside a steps 3–6 change that rewires NotificationController and every
+partial includer, and no zero-includer claim is made for any of the 10
+under this entry. Bounded sample: 10 files in the family. Registration
+only — no notification dashboard, template, log or send-test behaviour
+touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
