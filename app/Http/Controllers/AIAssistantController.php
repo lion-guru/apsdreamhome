@@ -271,6 +271,8 @@ class AIAssistantController extends BaseController
                 $slaStmt->execute([$extLeadId]);
                 (new \App\Services\SLATriggerService())->onLeadCreated($extLeadId, $slaStmt->fetch() ?: []);
             } catch (\Throwable $e) { error_log('AIAssistant SLA onLeadCreated: ' . $e->getMessage()); }
+            // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+            \App\Services\AI\SmartLeadAssignmentService::tryAssignNew($extLeadId);
             echo json_encode(['success' => true, 'lead_id' => $extLeadId]);
         } catch (\Throwable $e) {
             error_log('AIAssistantController::saveLead: ' . $e->getMessage());

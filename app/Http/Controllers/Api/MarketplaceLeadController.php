@@ -116,6 +116,8 @@ class MarketplaceLeadController extends BaseController
                 $slaLead = $db->fetchOne("SELECT lead_category, priority, lead_score FROM leads WHERE id = ? LIMIT 1", [$leadId]) ?: [];
                 (new \App\Services\SLATriggerService())->onLeadCreated($leadId, $slaLead);
             } catch (\Throwable $e) { error_log('Marketplace SLA onLeadCreated: ' . $e->getMessage()); }
+            // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+            \App\Services\AI\SmartLeadAssignmentService::tryAssignNew($leadId);
 
             // Activity trail (same 5-col contract as LeadImportController)
             try {

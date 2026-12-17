@@ -992,10 +992,13 @@ class SmartAIController extends BaseController
                          VALUES (?, ?, ?, 'ai_chatbot', 'new', ?, ?, NOW(), ?)",
                         [$userContext['id'], $userContext['name'], $phone, $colonies && !empty($colonies['id']) ? (int)$colonies['id'] : null, $colonies ? $colonies['name'] : null, 'AI Assistant picked up buying signal. Interested in: ' . $colonyName]
                     );
+                    $smartLeadId = 0;
                     try {
                         $smartLeadId = (int)$this->db->lastInsertId();
                         $slaLead = $this->db->fetch("SELECT lead_category, priority, lead_score FROM leads WHERE id = ?", [$smartLeadId]);
                         (new \App\Services\SLATriggerService())->onLeadCreated($smartLeadId, $slaLead ?: []);
+                        // Creation-time smart assignment (fairness-capped, no-op when already assigned).
+                        \App\Services\AI\SmartLeadAssignmentService::tryAssignNew($smartLeadId);
                     } catch (\Throwable $e) { error_log('SmartAI SLA onLeadCreated: ' . $e->getMessage()); }
                     $result['performed'] = true;
                     // Don't notify — Chat UI may show the message below

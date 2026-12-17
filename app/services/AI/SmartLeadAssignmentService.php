@@ -176,7 +176,14 @@ class SmartLeadAssignmentService
             return;
         }
         try {
-            $svc = new self(Database::getInstance());
+            $db = Database::getInstance();
+            // Never touch a lead that already has an owner (explicit assignee,
+            // earlier site, or the lead existed before).
+            $row = $db->fetchOne("SELECT assigned_to FROM leads WHERE id = ? LIMIT 1", [$leadId]);
+            if (!$row || !empty($row['assigned_to'])) {
+                return;
+            }
+            $svc = new self($db);
             $svc->assignLead($leadId, 'smart');
         } catch (\Throwable $e) {
             error_log('SmartLeadAssignmentService::tryAssignNew #' . $leadId . ': ' . $e->getMessage());
