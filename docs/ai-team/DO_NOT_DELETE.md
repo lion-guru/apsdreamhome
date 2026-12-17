@@ -3261,6 +3261,50 @@ zero-includer claim is made for any of the 22 under this entry.
 Registration only — no email content, template or sending behaviour
 touched.
 
+## Registered LIVE view family — `app/views/components/` (16 of 20 files), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `testing/` and `cron/`: the `components/` family holds
+exactly 20 php files today (14 top-level, 4 `navigation/`, 2 `marketing/`)
+and none is registered in this file (basename grep over all 20 here
+returned 0 pre-edit). They load by sibling-view relative `__DIR__`
+includes, not full-path literals; observed includers, each re-read:
+`voice_booking_widget` with `base.php:414` (include);
+`smart_chatbot` with `admin.php:974` (also employee.php:261,
+customer.php:295, associate.php:942, agent.php:233);
+`push_subscribe_button` with `admin.php:535`;
+`impersonation-banner` with `employee.php:88` (also customer.php:102,
+associate.php:476, agent.php:88);
+`saved_search_dropdown` with `properties.php:499`;
+`save_search_modal` with `properties.php:501`;
+`quick_register_modal` with `list_property.php:1025`;
+`referral_earnings_widget` with `user_dashboard.php:604` (also
+associate/dashboard.php:673-674 guarded, agent/dashboard.php:238);
+`gamification_widget` with `associate_progress.php:7`;
+`address-form` with `users/edit.php:96` (also users/create.php:78,
+bookings/create.php:170, leads/edit.php:139, leads/create.php:92);
+`3d_scroll_tour` with `3d-tour.php:4` (require by APS_APP form);
+`mobile_top_bar` with `header.php:149` (navigation/ family also loaded at
+header.php:153/:157, active/header.php:40/:135/:138);
+`mobile_bottom_nav` with `footer.php:183`;
+`morning_widget` with `dashboard.php:421` (associate/dashboard.php:421,
+agent/dashboard.php:377) - the remaining navigation/ files mobile_drawer.php
+and desktop_navbar.php load through the same header/footer anchors.
+NOT claimed live by this entry (4 files): `language_switcher.php` (already
+held registration-only at `docs/DEAD_VIEWS_REGISTER.md:118-121`),
+`mobile-table.php`, `mobile-dashboard-card.php` and
+`marketing/share_widget.php` (zero includers today - only the
+Phase1CompleteService.php:21-22 archive-report strings - their disposition
+needs the dead-view protocol, not queued here). Observed sweep counts
+2026-12-17: bare `components/` app=62, public=10 (asset path strings),
+tests=1; `views/components/` app=5; concatenation forms `components/' .`
+and `components/{$` = 0; `$map[]` over `app/` = 0. Verdict: the 16 files
+above are LIVE keep-in-place components loaded through relative includes -
+never archive or delete any of them outside a steps 3–6 change that
+rewires every includer, and no zero-includer claim is made for any of the
+16 under this entry. Bounded sample: 20 files in the family. Registration
+only — no chatbot, widget or layout behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
