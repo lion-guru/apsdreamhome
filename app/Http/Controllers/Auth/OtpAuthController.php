@@ -1158,7 +1158,21 @@ class OtpAuthController extends BaseController
 
         $conversionRate = $total > 0 ? round(($completed / $total) * 100, 1) : 0;
 
-        include __DIR__ . '/../../../views/admin/smart_registration/dashboard.php';
+        // Render through the admin layout: a raw include served the page without
+        // header/CSS/chrome (no Bootstrap => the sessions table overflowed on mobile).
+        $this->render('admin/smart_registration/dashboard', [
+            'page_title' => 'Smart Registration - Admin',
+            'total' => $total,
+            'pendingOtp' => $pendingOtp,
+            'otpSent' => $otpSent,
+            'abandoned' => $abandoned,
+            'completed' => $completed,
+            'accountCreated' => $accountCreated,
+            'conversionRate' => $conversionRate,
+            'sessions' => $sessions,
+            'roles' => $roles,
+            'channels' => $channels,
+        ], 'layouts/admin');
     }
 
     public function adminSessionDetail()
@@ -1185,6 +1199,10 @@ class OtpAuthController extends BaseController
 
         $behavior = $db->fetchAll("SELECT * FROM smart_registration_behavior WHERE session_id = ? ORDER BY created_at DESC", [$session['id']]);
 
-        include __DIR__ . '/../../../views/admin/smart_registration/detail.php';
+        $this->render('admin/smart_registration/detail', [
+            'page_title' => 'Smart Registration - Session Detail',
+            'session' => $session,
+            'behavior' => $behavior,
+        ], 'layouts/admin');
     }
 }
