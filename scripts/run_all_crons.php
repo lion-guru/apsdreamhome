@@ -230,6 +230,7 @@ if ($statusOnly || $dryRun) {
         echo "   59. AI Insight Digest (dry-run unless --live)" . PHP_EOL;
         echo "   60. Document Expiry Alerts (dry-run unless --live)" . PHP_EOL;
         echo "   62. Account Deletion Executor (dry-run unless --live)" . PHP_EOL;
+        echo "   63. Lead Auto-Assignment Sweep (dry-run unless --live)" . PHP_EOL;
         echo "   61. SMS Queue Processor (dry unless --live; drains sms_queue, bounded 50/run)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
@@ -968,6 +969,7 @@ try {
         $runScriptTask('Document Expiry Alerts (dry-run unless --live)', 
 'cron_document_expiry_alerts.php', 'dry-unless-live');
         $runScriptTask('Account Deletion Executor (dry-run unless --live)', 'cron_account_deletion.php', 'dry-unless-live');
+        $runScriptTask('Lead Auto-Assignment Sweep (dry-run unless --live)', 'cron_lead_assignment.php', 'dry-unless-live');
 
         // OVERDUE STATUS MARKER (status flip only). Root gap found
         // 2026-12-13: PenaltyService (task 1) accrues penalties after the
