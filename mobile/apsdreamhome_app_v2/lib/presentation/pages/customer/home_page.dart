@@ -2190,24 +2190,27 @@ class _HomePageState extends ConsumerState<HomePage>
 
   Widget _buildTestimonialsSection(BuildContext context) {
     final steps = [
-      const _TestimonialData(
-        name: '01 · Site Visit',
-        role: 'Free pickup — station, airport or home',
-        text: 'Walk the township before you decide. Our team drives you to an open plot in Braj Radha, Raghunath, Suryoday or Lakeview.',
-        rating: 0,
-      ),
-      const _TestimonialData(
-        name: '02 · Choose Your Plot',
-        role: 'Live availability, colony map, price',
-        text: 'Compare plot size, price and gata before booking — everything visible in the app, nothing hidden.',
-        rating: 0,
-      ),
-      const _TestimonialData(
-        name: '03 · Registry Day',
-        role: 'End-to-end at the Sub-Registrar Office',
-        text: 'Stamp duty, challans, appointment and deed — our team assists through every document at the SRO.',
-        rating: 0,
-      ),
+      {
+        'icon': Icons.directions_car_outlined,
+        'title': 'Site Visit',
+        'role': 'Free pickup - station, airport or home',
+        'text': 'Walk the township before you decide. Our team drives you to an open plot in Braj Radha, Raghunath, Suryoday or Lakeview.',
+        'route': '/book-site-visit',
+      },
+      {
+        'icon': Icons.grid_view_outlined,
+        'title': 'Choose Your Plot',
+        'role': 'Live availability, colony map, price',
+        'text': 'Compare plot size, price and gata before booking - everything visible in the app, nothing hidden.',
+        'route': '/colonies',
+      },
+      {
+        'icon': Icons.gavel_outlined,
+        'title': 'Registry Day',
+        'role': 'End-to-end at the Sub-Registrar Office',
+        'text': 'Stamp duty, challans, appointment and deed - our team assists through every document at the SRO.',
+        'route': '/registry-appointments',
+      },
     ];
 
     return Column(
@@ -2217,97 +2220,107 @@ class _HomePageState extends ConsumerState<HomePage>
           subtitle: 'From first visit to registered title',
         ),
         SizedBox(
-          height: 170,
+          height: 180,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: steps.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
-              final t = steps[index];
-              return Container(
-                width: 280,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.shade200),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: List.generate(
-                        5,
-                        (i) => Icon(
-                          i < t.rating
-                              ? Icons.star_rounded
-                              : Icons.star_border_rounded,
-                          color: AppTheme.amberSoft,
-                          size: 18,
-                        ),
+              final step = steps[index];
+              final route = step['route'] as String;
+              return GestureDetector(
+                onTap: () => context.push(route),
+                child: Container(
+                  width: 280,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey.shade200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: Text(
-                        t.text,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade700,
-                          height: 1.4,
-                        ),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 16,
-                          backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
-                          child: Text(
-                            t.name[0],
-                            style: const TextStyle(
-                              color: AppTheme.primaryColor,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  AppTheme.primaryColor,
+                                  AppTheme.secondaryColor,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(step['icon'] as IconData,
+                                color: Colors.white, size: 20),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${index + 1}. ${step['title']}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                Text(
+                                  step['role'] as String,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.grey.shade500,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                t.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12,
-                                ),
-                              ),
-                              Text(
-                                t.role,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.grey.shade500,
-                                ),
-                              ),
-                            ],
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: Text(
+                          step['text'] as String,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade700,
+                            height: 1.4,
                           ),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Text(
+                            'Step ${index + 1} of ${steps.length}',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey.shade500,
+                            ),
+                          ),
+                          const Spacer(),
+                          const Icon(Icons.arrow_forward_rounded,
+                              size: 16, color: AppTheme.primaryColor),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -2592,19 +2605,6 @@ class _StatData {
   final IconData icon;
   final Color color;
   const _StatData(this.value, this.label, this.icon, this.color);
-}
-
-class _TestimonialData {
-  final String name;
-  final String role;
-  final String text;
-  final int rating;
-  const _TestimonialData({
-    required this.name,
-    required this.role,
-    required this.text,
-    required this.rating,
-  });
 }
 
 // ───────────────────────────── WIDGETS ─────────────────────────────
