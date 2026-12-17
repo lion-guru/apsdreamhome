@@ -3336,6 +3336,40 @@ every includer, and no zero-includer claim is made for any of the 3 under
 this entry. Bounded sample: 3 files in the family. Registration only — no
 chatbot-icon, location-picker or AI-popup behaviour touched.
 
+## Registered LIVE view family — `app/views/franchise_portal/` (4 files), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 4 php files
+today (dashboard.php, team.php, bookings.php, commissions.php) and none is
+registered in this file (grep `franchise_portal` here returned 0 pre-edit).
+3 of the 4 are reached only through a variable include: `renderFranchisePage()`
+at `app/Http/Controllers/Front/FranchisePortalController.php:192` builds
+`$viewPath = __DIR__ . '/../../../views/franchise_portal/' . $view . '.php';`
+at `FranchisePortalController.php:196` with `file_exists` guard at `:197`,
+`include $viewPath` at `:198` and fallback echo at `:200`; its callers pass
+literal view names: `team.php` with `FranchisePortalController.php:99`
+(`team()`), `bookings.php` with `:119`, `commissions.php` with `:140`.
+`dashboard.php` with `FranchisePortalController.php:80` is included
+literally inside `dashboard()` (path at `:80`, guard `:81`, include `:82`,
+`echo ob_get_clean()` at `:86`). The scope guard `resolveScope()` at
+`:151-175` requires role `franchise_owner` (redirect `/admin/login` at
+`:155`), and portal routes are `routes/web.php:1109`-`:1112`
+(`/franchise/dashboard`, `/franchise/team`, `/franchise/bookings`,
+`/franchise/commissions`). Observed sweep counts 2026-12-17: bare substring
+`franchise_portal` app=2 (exactly the two controller lines above),
+routes/scripts/config/public/tests/testing/cron = 0; concatenation form
+`views/franchise_portal/` app=2; direct includes of `team.php`,
+`bookings.php` or `commissions.php` under the family = 0 (a
+quoted-literal-only scan would misread 3 of 4 as dead), `dashboard.php` = 1
+(the `:80` literal); dot form `franchise_portal.` = 0; the family files
+contain no include or require of each other. Verdict: all 4 files are LIVE
+keep-in-place, 3 via the variable include and 1 via a literal include -
+never archive or delete any of them outside a steps 3–6 change that
+rewires the franchise portal controller, and no zero-includer claim is
+made for any of the 4 under this entry. Bounded sample: 4 files in the
+family. Registration only — no franchise portal, booking, team or
+commission behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
