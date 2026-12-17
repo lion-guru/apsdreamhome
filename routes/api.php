@@ -1517,6 +1517,8 @@ $router->get('/api/v2/mobile/admin/registries', 'Api\AdminMobileController@regis
 $router->post('/api/v2/mobile/admin/registries/{id}/status', 'Api\AdminMobileController@registryStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/user-properties', 'Api\AdminMobileController@userProperties')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/user-properties/{id}/action', 'Api\AdminMobileController@userPropertyAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/service-interests', 'Api\AdminMobileController@serviceInterests')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/service-interests/{id}/status', 'Api\AdminMobileController@serviceInterestStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/legal-enquiries', 'Api\AdminMobileController@legalEnquiries')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/legal-enquiries/{id}/update', 'Api\AdminMobileController@legalEnquiryUpdate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/service-desks/{service}', 'Api\AdminMobileController@serviceDeskList')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');

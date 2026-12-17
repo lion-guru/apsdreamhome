@@ -4520,6 +4520,97 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Service Enquiries desk (service_interests) - mirrors web
+     * /admin/services: list with service/status/search filters and the
+     * status+notes update. Mobile whitelists the status enum (the web
+     * update accepts any string and silently truncates at the DB).
+     * GET /api/v2/mobile/admin/service-interests?service_type=&status=&search=
+     */
+    public function serviceInterests()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $where = "WHERE si.tenant_id = ?";
+            $params = [$tid];
+            $serviceType = trim((string)($_GET['service_type'] ?? ''));
+            if ($serviceType !== '') {
+                $where .= " AND si.service_type = ?";
+                $params[] = $serviceType;
+            }
+            $status = trim((string)($_GET['status'] ?? ''));
+            if ($status !== '') {
+                $where .= " AND si.status = ?";
+                $params[] = $status;
+            }
+            $search = trim((string)($_GET['search'] ?? ''));
+            if ($search !== '') {
+                $where .= " AND (l.name LIKE ? OR l.phone LIKE ? OR l.email LIKE ?)";
+                $like = '%' . $search . '%';
+                $params = array_merge($params, [$like, $like, $like]);
+            }
+            $rows = $this->db->fetchAll(
+                "SELECT si.*, l.name, l.phone, l.email, l.status as lead_status
+                 FROM service_interests si
+                 LEFT JOIN leads l ON si.lead_id = l.id
+                 $where ORDER BY si.created_at DESC LIMIT 100",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $r) {
+                $out[] = [
+                    'id' => (int)($r['id'] ?? 0),
+                    'lead_id' => isset($r['lead_id']) ? (int)$r['lead_id'] : null,
+                    'service_type' => (string)($r['service_type'] ?? ''),
+                    'customer_name' => (string)($r['customer_name'] ?? ($r['name'] ?? '')),
+                    'customer_phone' => (string)($r['customer_phone'] ?? ($r['phone'] ?? '')),
+                    'customer_email' => (string)($r['customer_email'] ?? ($r['email'] ?? '')),
+                    'lead_status' => (string)($r['lead_status'] ?? ''),
+                    'status' => (string)($r['status'] ?? ''),
+                    'notes' => (string)($r['notes'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            $counts = [];
+            foreach ($this->db->fetchAll("SELECT service_type, COUNT(*) c FROM service_interests WHERE tenant_id = ? GROUP BY service_type", [$tid]) ?: [] as $c) {
+                $counts[(string)$c['service_type']] = (int)$c['c'];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => ['interests' => $out, 'counts' => $counts]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::serviceInterests error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/service-interests/{id}/status
+     * Body: {status, notes?} - the live enum is the whitelist.
+     */
+    public function serviceInterestStatus($id)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $row = $this->db->fetchOne("SELECT id FROM service_interests WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$row) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Service interest not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            if (!in_array($status, ['pending', 'contacted', 'in_progress', 'completed', 'cancelled'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $notes = trim((string)($input['notes'] ?? ''));
+            $this->db->execute(
+                "UPDATE service_interests SET status = ?, notes = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?",
+                [$status, $notes !== '' ? $notes : null, (int)$id, $tid]
+            );
+            return $this->jsonResponse(['success' => true, 'message' => 'Status updated successfully', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::serviceInterestStatus error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);
