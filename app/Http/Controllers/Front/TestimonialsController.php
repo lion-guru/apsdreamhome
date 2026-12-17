@@ -131,6 +131,18 @@ class TestimonialsController extends BaseController
             ]);
         }
 
+        // Buyer-only policy (owner rule): a review is only accepted from a
+        // user with purchase evidence. Gating is buyer-level because no
+        // schema link exists between a review's property and a purchased unit.
+        if (!$this->service->hasPurchased($uid)) {
+            return $this->render('pages.testimonials.submit', [
+                'page_title' => 'Share Your Review',
+                'errors'     => ['Reviews sirf buyers ke liye hain - aapke account par koi booking nahi mili. Property buy karne ke baad review de sakte hain.'],
+                'logged_in'  => true,
+                'properties' => $this->activeProperties(),
+            ]);
+        }
+
         $propertyId = (int)($_POST['property_id'] ?? 0);
         $rating     = (int)($_POST['rating'] ?? 5);
         $content    = trim(strip_tags($_POST['content'] ?? ''));

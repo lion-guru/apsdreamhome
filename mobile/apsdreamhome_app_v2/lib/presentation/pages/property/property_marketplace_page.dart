@@ -220,10 +220,24 @@ class _PropertyMarketplacePageState
     _debounceTimer = Timer(const Duration(milliseconds: 400), () {
       if (value.trim().length >= 2) {
         _searchProperties(value);
-      } else if (value.trim().isEmpty) {
+      } else {
+        // Empty OR a single character both restore the filtered list -
+        // previously 1 char left stale search results on screen.
         _fetchProperties(reset: true);
       }
     });
+  }
+
+  /// Re-run the fetch that matches the CURRENT inputs (search box text
+  /// wins over plain fetch) so filter changes never leave a stale
+  /// search result set behind a still-filled search box.
+  void _reloadWithCurrentInputs() {
+    final q = _searchController.text.trim();
+    if (q.length >= 2) {
+      _searchProperties(q);
+    } else {
+      _fetchProperties(reset: true);
+    }
   }
 
   void _toggleSearch() {
@@ -449,7 +463,7 @@ class _PropertyMarketplacePageState
                                   _selectedColonyId = tempColonyId;
                                 });
                                 Navigator.pop(ctx);
-                                _fetchProperties(reset: true);
+                                _reloadWithCurrentInputs();
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.primaryColor,
@@ -897,7 +911,7 @@ class _PropertyMarketplacePageState
                       _selectedColony = 'All';
                       _selectedColonyId = null;
                     });
-                    _fetchProperties(reset: true);
+                    _reloadWithCurrentInputs();
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(

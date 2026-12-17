@@ -1564,39 +1564,54 @@ class MobilePropertyApiController extends BaseController
         $this->setCorsHeaders();
         try {
             $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            // Same source as the website's /testimonials page
+            // (property_reviews, approved only). The old query read the
+            // near-empty `testimonials` table, so the app showed
+            // "0 happy customers" while the website listed real reviews.
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            $tidSql = $tid > 1 ? " AND pr.tenant_id = ?" : "";
             $stmt = $pdo->prepare("
-                SELECT id, customer_name, client_name, rating, content, testimonial,
-                       project_name, location, created_at
-                FROM testimonials
-                WHERE status = 'approved'
-                ORDER BY COALESCE(featured, is_featured, 0) DESC, created_at DESC
+                SELECT pr.id, pr.rating, pr.review_text, pr.anonymous, pr.created_at,
+                       COALESCE(u.name, 'Verified Buyer') AS u_name,
+                       COALESCE(p.title, 'APS Dream Home') AS project_name,
+                       p.location AS property_location
+                FROM property_reviews pr
+                LEFT JOIN users u ON u.id = pr.customer_id
+                LEFT JOIN properties p ON p.id = pr.property_id
+                WHERE pr.status = 'approved'{$tidSql}
+                ORDER BY pr.created_at DESC
                 LIMIT 50
             ");
-            $stmt->execute();
+            $stmt->execute($tid > 1 ? [$tid] : []);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             $data = [];
             foreach ($rows as $row) {
-                $text = trim((string)($row['content'] ?? ''));
-                if ($text === '') {
-                    $text = trim((string)($row['testimonial'] ?? ''));
-                }
-                $name = trim((string)($row['client_name'] ?? ''));
-                if ($name === '') {
-                    $name = trim((string)($row['customer_name'] ?? ''));
-                }
+                $name = !empty($row['anonymous'])
+                    ? 'Verified Buyer'
+                    : (trim((string)($row['u_name'] ?? '')) ?: 'Verified Buyer');
                 $data[] = [
                     'id' => (int)$row['id'],
-                    'name' => $name !== '' ? $name : 'Anonymous',
-                    'text' => $text,
-                    'rating' => max(0, min(5, (int)($row['rating'] ?? 0))),
-                    'location' => trim((string)($row['location'] ?? '')),
+                    'name' => $name,
+                    'text' => (string)($row['review_text'] ?? ''),
+                    'rating' => max(1, min(5, (int)($row['rating'] ?? 0))),
+                    'location' => trim((string)($row['property_location'] ?? '')),
                     'project_name' => trim((string)($row['project_name'] ?? '')),
                     'date' => (string)($row['created_at'] ?? ''),
                 ];
             }
 
-            echo json_encode(['success' => true, 'data' => $data]);
+            $statStmt = $pdo->prepare(
+                "SELECT COUNT(*) AS total, COALESCE(AVG(rating), 0) AS avg_rating
+                 FROM property_reviews WHERE status = 'approved'" . ($tid > 1 ? " AND tenant_id = ?" : "")
+            );
+            $statStmt->execute($tid > 1 ? [$tid] : []);
+            $s = $statStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+            echo json_encode(['success' => true, 'data' => $data, 'stats' => [
+                'total' => (int)($s['total'] ?? 0),
+                'avg_rating' => round((float)($s['avg_rating'] ?? 0), 1),
+            ]]);
         } catch (\Throwable $e) {
             error_log('getTestimonials error: ' . $e->getMessage());
             echo json_encode(['success' => true, 'data' => []]);

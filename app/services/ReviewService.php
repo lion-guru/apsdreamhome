@@ -46,6 +46,35 @@ class ReviewService
         return (int)$this->pdo->lastInsertId();
     }
 
+    /**
+     * Purchase evidence for review gating: a non-cancelled booking in
+     * either booking system counts the user as a buyer. The schema has no
+     * link between property_reviews.property_id (properties) and the
+     * purchased unit (plot/colony bookings), so gating is BUYER-level,
+     * not property-level - documented honestly in the UI copy.
+     */
+    public function hasPurchased(int $userId): bool
+    {
+        if ($userId <= 0) return false;
+        try {
+            $row = $this->pdo->fetch(
+                "SELECT COUNT(*) AS c FROM plot_bookings
+                 WHERE (customer_id = ? OR user_id = ?) AND status <> 'cancelled'",
+                [$userId, $userId]
+            );
+            if ((int)($row['c'] ?? 0) > 0) return true;
+            $row = $this->pdo->fetch(
+                "SELECT COUNT(*) AS c FROM bookings
+                 WHERE (customer_id = ? OR user_id = ?) AND status <> 'cancelled'",
+                [$userId, $userId]
+            );
+            return (int)($row['c'] ?? 0) > 0;
+        } catch (\Throwable $e) {
+            error_log('ReviewService::hasPurchased: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     public function getReviewsByProperty(int $propertyId, int $limit = 20, string $status = 'approved'): array
     {
         $tid = $this->tenantId();

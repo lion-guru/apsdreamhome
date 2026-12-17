@@ -166,9 +166,215 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
               color: Colors.white.withValues(alpha: 0.8),
             ),
           ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _openReviewFlow,
+            icon: const Icon(Icons.rate_review_outlined,
+                size: 18, color: Colors.white),
+            label: const Text('Post Review',
+                style: TextStyle(color: Colors.white)),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  /// Buyer-gated review flow: eligibility (purchase evidence + active
+  /// property choices) -> form -> pending-moderation submit.
+  Future<void> _openReviewFlow() async {
+    final api = ref.read(apiServiceProvider);
+    Map<String, dynamic>? eligibility;
+    try {
+      final res = await api.get('/user/reviews/eligibility');
+      if (res['success'] == true && res['data'] is Map) {
+        eligibility = Map<String, dynamic>.from(res['data'] as Map);
+      }
+    } catch (_) {}
+    if (!mounted) return;
+    if (eligibility == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Review data load nahi hua - login karke retry karein'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    final canReview = eligibility['can_review'] == true;
+    final properties = ((eligibility['properties'] as List?) ?? [])
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+    final mine = ((eligibility['mine'] as List?) ?? [])
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+
+    if (!canReview) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Review sirf buyers ke liye'),
+          content: const Text(
+              'Aapke account par koi property booking nahi mili. Property buy karne ke baad hi review post kar sakte hain.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    if (properties.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Abhi koi active property listing nahi hai'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    int? propertyId;
+    var rating = 5;
+    final contentController = TextEditingController();
+    var anonymous = false;
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Apna review likhein'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (mine.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(
+                      'Aapke ${mine.length} review already submit hain (status: ${mine.map((m) => m['status']).join(', ')}).',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                DropdownButtonFormField<int>(
+                  decoration: const InputDecoration(
+                    labelText: 'Property / Colony *',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: properties
+                      .map((p) => DropdownMenuItem<int>(
+                            value: (p['id'] as num?)?.toInt() ?? 0,
+                            child: Text(
+                              '${p['title']?.toString() ?? ''}${(p['location']?.toString() ?? '').isNotEmpty ? ' · ${p['location']}' : ''}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ))
+                      .toList(),
+                  onChanged: (v) => propertyId = v,
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    for (var i = 1; i <= 5; i++)
+                      IconButton(
+                        onPressed: () => setDialogState(() => rating = i),
+                        icon: Icon(
+                          i <= rating ? Icons.star : Icons.star_border,
+                          color: AppTheme.accentColor,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: contentController,
+                  minLines: 3,
+                  maxLines: 6,
+                  maxLength: 2000,
+                  decoration: const InputDecoration(
+                    labelText: 'Aapka review *',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Anonymous post karein'),
+                  value: anonymous,
+                  onChanged: (v) =>
+                      setDialogState(() => anonymous = v ?? false),
+                ),
+                const Text(
+                  'Review admin moderation ke baad public hogi.',
+                  style: TextStyle(fontSize: 11, color: Colors.black54),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (propertyId == null || contentController.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    const SnackBar(
+                      content: Text('Property aur review text zaroori hai'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
+                Navigator.of(dialogContext).pop(true);
+              },
+              child: const Text('Submit for review'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (submitted != true || !mounted) {
+      contentController.dispose();
+      return;
+    }
+    try {
+      final res = await api.post('/user/reviews', data: {
+        'property_id': propertyId,
+        'rating': rating,
+        'content': contentController.text.trim(),
+        'anonymous': anonymous,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(res['message']?.toString() ??
+              (res['success'] == true ? 'Submitted' : 'Submit nahi hua')),
+          backgroundColor: res['success'] == true
+              ? const Color(0xFF15803D)
+              : Colors.red,
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Submit nahi hua: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      contentController.dispose();
+    }
   }
 
   Widget _buildRatingFilter() {

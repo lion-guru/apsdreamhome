@@ -1288,6 +1288,8 @@ $router->get('/api/v2/mobile/blog/{slug}', 'Api\MobileUserApiController@getBlogP
 $router->get('/api/v2/mobile/news', 'Api\MobileUserApiController@getNews');
 $router->post('/api/v2/mobile/news/{id}/view', 'Api\MobileUserApiController@recordNewsView');
 $router->post('/api/v2/mobile/user/news', 'Api\MobileUserApiController@submitNews')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/reviews/eligibility', 'Api\MobileUserApiController@reviewEligibility')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/reviews', 'Api\MobileUserApiController@createReview')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
 // MOBILE API V2 — About Us (public)

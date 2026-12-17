@@ -6715,6 +6715,126 @@ class MobileUserApiController extends BaseController
     // ================= NEWS & UPDATES (public + user submissions) =================
 
     /**
+     * GET /api/v2/mobile/user/reviews/eligibility
+     * Buyer-gated review form data: can_review (purchase evidence -
+     * buyer-level gate, the schema has no review->purchased-unit link),
+     * active property choices and the caller's own reviews.
+     */
+    public function reviewEligibility()
+    {
+        $this->setCorsHeaders();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $svc = new \App\Services\ReviewService();
+            $properties = $pdo->query("SELECT id, title, location FROM properties WHERE status = 'active' ORDER BY title ASC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $mineStmt = $pdo->prepare(
+                "SELECT id, property_id, rating, review_text, anonymous, status, admin_response, created_at
+                 FROM property_reviews WHERE customer_id = ? ORDER BY created_at DESC LIMIT 50"
+            );
+            $mineStmt->execute([$userId]);
+            $mine = [];
+            foreach ($mineStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $r) {
+                $mine[] = [
+                    'id' => (int)$r['id'],
+                    'property_id' => (int)$r['property_id'],
+                    'rating' => (int)$r['rating'],
+                    'review_text' => (string)($r['review_text'] ?? ''),
+                    'anonymous' => (bool)$r['anonymous'],
+                    'status' => (string)($r['status'] ?? ''),
+                    'admin_response' => (string)($r['admin_response'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            echo json_encode([
+                'success' => true,
+                'data' => [
+                    'can_review' => $svc->hasPurchased($userId),
+                    'properties' => $properties,
+                    'mine' => $mine,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[MobileUserApiController::reviewEligibility] ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to load review data']);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/user/reviews
+     * Body: {property_id, rating 1-5, content, anonymous?}
+     * Mirrors the website rule: logged-in + purchase evidence required;
+     * review lands as 'pending' for the admin moderation desk.
+     */
+    public function createReview()
+    {
+        $this->setCorsHeaders();
+        try {
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            [$validated, $errors] = $this->validateInput($input, [
+                'property_id' => 'required|integer',
+                'rating' => 'required|integer',
+                'content' => 'required|string|max:2000',
+            ]);
+            if (!empty($errors)) {
+                $this->validationError($errors);
+            }
+            $rating = (int)$validated['rating'];
+            if ($rating < 1 || $rating > 5) {
+                http_response_code(422);
+                echo json_encode(['success' => false, 'error' => 'Rating 1 se 5 ke beech honi chahiye']);
+                return;
+            }
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $propStmt = $pdo->prepare("SELECT id FROM properties WHERE id = ? AND status = 'active' LIMIT 1");
+            $propStmt->execute([(int)$validated['property_id']]);
+            if (!$propStmt->fetchColumn()) {
+                http_response_code(422);
+                echo json_encode(['success' => false, 'error' => 'Property active listing me nahi hai']);
+                return;
+            }
+            $svc = new \App\Services\ReviewService();
+            if (!$svc->hasPurchased($userId)) {
+                http_response_code(403);
+                echo json_encode([
+                    'success' => false,
+                    'error' => 'Reviews sirf buyers ke liye hain - aapke account par koi booking nahi mili.',
+                ]);
+                return;
+            }
+            $id = $svc->createReview([
+                'customer_id' => $userId,
+                'property_id' => (int)$validated['property_id'],
+                'rating' => $rating,
+                'review_text' => trim((string)$validated['content']),
+                'anonymous' => !empty($input['anonymous']),
+            ]);
+            echo json_encode([
+                'success' => true,
+                'review_id' => $id,
+                'status' => 'pending',
+                'message' => 'Thank you! Review moderation ke baad publish hogi.',
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[MobileUserApiController::createReview] ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to submit review']);
+        }
+    }
+
+    /**
      * GET /api/v2/mobile/news
      * Published news for the app's News & Updates page (admin-published
      * + externally fetched items; user submissions stay 'draft' until
