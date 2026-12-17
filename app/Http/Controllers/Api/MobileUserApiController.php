@@ -2169,10 +2169,12 @@ class MobileUserApiController extends BaseController
             // buyers recorded in plot_bookings.
             $coloniesCount = (int)$this->db->query("SELECT COUNT(*) FROM colonies WHERE is_active = 1 AND deleted_at IS NULL")->fetchColumn();
             $plotsCount = (int)$this->db->query("SELECT COUNT(*) FROM plots")->fetchColumn();
+            $availableCount = (int)$this->db->query("SELECT COUNT(*) FROM plots WHERE status = 'available'")->fetchColumn();
             $familiesCount = (int)$this->db->query("SELECT COUNT(DISTINCT customer_id) FROM plot_bookings WHERE customer_id IS NOT NULL")->fetchColumn();
             $stats = [
                 'projects' => $coloniesCount,
                 'plots' => $plotsCount,
+                'available_plots' => $availableCount,
                 'families' => $familiesCount,
                 'colonies' => $coloniesCount,
             ];

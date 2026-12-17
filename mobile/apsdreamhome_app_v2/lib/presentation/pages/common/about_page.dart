@@ -137,9 +137,9 @@ class _AboutPageState extends ConsumerState<AboutPage> {
   Widget _buildStatsRow() {
     final items = [
       {
-        'icon': Icons.location_city,
-        'value': '${_stats['projects'] ?? '—'}',
-        'label': 'Projects',
+        'icon': Icons.flag,
+        'value': '${_stats['colonies'] ?? '—'}',
+        'label': 'Colonies',
       },
       {
         'icon': Icons.grid_view,
@@ -147,14 +147,14 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         'label': 'Plots',
       },
       {
+        'icon': Icons.check_circle_outline,
+        'value': '${_stats['available_plots'] ?? '—'}',
+        'label': 'Available',
+      },
+      {
         'icon': Icons.people,
         'value': '${_stats['families'] ?? '—'}',
         'label': 'Families',
-      },
-      {
-        'icon': Icons.flag,
-        'value': '${_stats['colonies'] ?? '—'}',
-        'label': 'Colonies',
       },
     ];
 

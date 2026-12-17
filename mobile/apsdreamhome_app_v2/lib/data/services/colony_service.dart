@@ -326,7 +326,11 @@ class ColonyService {
 // Colony Service Provider
 final colonyServiceProvider = Provider<ColonyService>((ref) => ColonyService());
 
-final coloniesProvider = FutureProvider<List<ColonyModel>>((ref) async {
+// autoDispose: without it these FutureProviders stayed alive for the whole
+// app session, so admin-side changes (plot status, colony counters) were
+// invisible until an app restart. Each screen visit now refetches.
+final coloniesProvider =
+    FutureProvider.autoDispose<List<ColonyModel>>((ref) async {
   final colonyService = ref.watch(colonyServiceProvider);
   return colonyService.getColonies();
 });
@@ -334,7 +338,8 @@ final coloniesProvider = FutureProvider<List<ColonyModel>>((ref) async {
 /// Home-screen counters (active colonies / plots booked / buyer
 /// families) from the colonies endpoint's `stats` block — live
 /// table counts, never hardcoded marketing numbers.
-final coloniesStatsProvider = FutureProvider<Map<String, int>>((ref) async {
+final coloniesStatsProvider =
+    FutureProvider.autoDispose<Map<String, int>>((ref) async {
   final colonyService = ref.watch(colonyServiceProvider);
   try {
     final response = await colonyService._api.get(AppConstants.coloniesEndpoint);
@@ -348,14 +353,16 @@ final coloniesStatsProvider = FutureProvider<Map<String, int>>((ref) async {
   return {};
 });
 
-final colonyProvider = FutureProvider.family<ColonyModel?, String>(
+final colonyProvider =
+    FutureProvider.autoDispose.family<ColonyModel?, String>(
   (ref, colonyId) async {
     final colonyService = ref.watch(colonyServiceProvider);
     return colonyService.getColonyById(colonyId);
   },
 );
 
-final plotsProvider = FutureProvider.family<List<PlotModel>, String>(
+final plotsProvider =
+    FutureProvider.autoDispose.family<List<PlotModel>, String>(
   (ref, colonyId) async {
     final colonyService = ref.watch(colonyServiceProvider);
     return colonyService.getPlotsByColony(colonyId);
