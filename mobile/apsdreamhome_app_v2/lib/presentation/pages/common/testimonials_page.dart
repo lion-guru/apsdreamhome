@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -246,6 +249,7 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
     var rating = 5;
     final contentController = TextEditingController();
     var anonymous = false;
+    XFile? pickedPhoto;
     final submitted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -304,6 +308,32 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
                     border: OutlineInputBorder(),
                   ),
                 ),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final picked = await ImagePicker().pickImage(
+                          source: ImageSource.gallery,
+                          maxWidth: 1280,
+                          imageQuality: 80,
+                        );
+                        if (picked != null) {
+                          setDialogState(() => pickedPhoto = picked);
+                        }
+                      },
+                      icon: const Icon(Icons.photo_outlined, size: 18),
+                      label: Text(pickedPhoto == null
+                          ? 'Photo add karein'
+                          : 'Photo: ${pickedPhoto!.name}'),
+                    ),
+                    if (pickedPhoto != null)
+                      IconButton(
+                        onPressed: () =>
+                            setDialogState(() => pickedPhoto = null),
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+                  ],
+                ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Anonymous post karein'),
@@ -347,12 +377,25 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
       return;
     }
     try {
-      final res = await api.post('/user/reviews', data: {
+      final fields = <String, dynamic>{
         'property_id': propertyId,
         'rating': rating,
         'content': contentController.text.trim(),
         'anonymous': anonymous,
-      });
+      };
+      final photo = pickedPhoto;
+      final res = await api.post(
+        '/user/reviews',
+        data: photo == null
+            ? fields
+            : FormData.fromMap({
+                ...fields,
+                'image': await MultipartFile.fromFile(
+                  photo.path,
+                  filename: photo.path.split('/').last,
+                ),
+              }),
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -506,6 +549,8 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
     final text = testimonial['text']?.toString() ?? '';
     final rating = parseInt(testimonial['rating']);
     final date = testimonial['date']?.toString() ?? '';
+    final imageUrl = testimonial['image_url']?.toString() ?? '';
+    final project = testimonial['project_name']?.toString() ?? '';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -566,13 +611,47 @@ class _TestimonialsPageState extends ConsumerState<TestimonialsPage> {
                 height: 1.5,
               ),
             ),
-            if (date.isNotEmpty) ...[
+            if (imageUrl.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(
-                date,
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade400),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.network(
+                  imageUrl,
+                  height: 160,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
               ),
             ],
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (date.isNotEmpty)
+                  Text(
+                    date.split(' ').first,
+                    style:
+                        TextStyle(fontSize: 11, color: Colors.grey.shade400),
+                  ),
+                const Spacer(),
+                // Share sheet -> WhatsApp / Instagram / Facebook etc.
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'Share',
+                  onPressed: () {
+                    final shareText = [
+                      if (project.isNotEmpty) project,
+                      '$rating/5 stars',
+                      text,
+                      '- APS Dream Home',
+                    ].join(' · ');
+                    SharePlus.instance.share(ShareParams(text: shareText));
+                  },
+                  icon: Icon(Icons.share_outlined,
+                      size: 18, color: Colors.grey.shade500),
+                ),
+              ],
+            ),
           ],
         ),
       ),

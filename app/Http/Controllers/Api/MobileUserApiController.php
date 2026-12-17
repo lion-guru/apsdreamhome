@@ -6736,7 +6736,7 @@ class MobileUserApiController extends BaseController
             $svc = new \App\Services\ReviewService();
             $properties = $pdo->query("SELECT id, title, location FROM properties WHERE status = 'active' ORDER BY title ASC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC) ?: [];
             $mineStmt = $pdo->prepare(
-                "SELECT id, property_id, rating, review_text, anonymous, status, admin_response, created_at
+                "SELECT id, property_id, rating, review_text, image_path, anonymous, status, admin_response, created_at
                  FROM property_reviews WHERE customer_id = ? ORDER BY created_at DESC LIMIT 50"
             );
             $mineStmt->execute([$userId]);
@@ -6747,6 +6747,7 @@ class MobileUserApiController extends BaseController
                     'property_id' => (int)$r['property_id'],
                     'rating' => (int)$r['rating'],
                     'review_text' => (string)($r['review_text'] ?? ''),
+                    'image_url' => !empty($r['image_path']) ? (defined('BASE_URL') ? BASE_URL : '') . '/' . ltrim((string)$r['image_path'], '/') : null,
                     'anonymous' => (bool)$r['anonymous'],
                     'status' => (string)($r['status'] ?? ''),
                     'admin_response' => (string)($r['admin_response'] ?? ''),
@@ -6816,17 +6817,58 @@ class MobileUserApiController extends BaseController
                 ]);
                 return;
             }
-            $id = $svc->createReview([
-                'customer_id' => $userId,
-                'property_id' => (int)$validated['property_id'],
-                'rating' => $rating,
-                'review_text' => trim((string)$validated['content']),
-                'anonymous' => !empty($input['anonymous']),
-            ]);
+            // Optional photo (multipart field `image`) - same validation
+            // pattern as the avatar upload; stored under uploads/reviews/.
+            $imagePath = null;
+            if (isset($_FILES['image']) && is_array($_FILES['image'])) {
+                $result = \UploadValidator::validate($_FILES['image'], [
+                    'types' => [
+                        'mime' => ['image/jpeg', 'image/png', 'image/webp'],
+                        'ext' => ['jpg', 'jpeg', 'png', 'webp'],
+                    ],
+                    'max_size' => 5,
+                ]);
+                if (!$result['valid']) {
+                    http_response_code(400);
+                    echo json_encode(['success' => false, 'error' => $result['error']]);
+                    return;
+                }
+                $uploadDir = 'uploads/reviews/' . $userId . '/';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+                $filename = time() . '_' . $result['sanitized_name'];
+                if (!move_uploaded_file($_FILES['image']['tmp_name'], $uploadDir . $filename)) {
+                    http_response_code(500);
+                    echo json_encode(['success' => false, 'error' => 'Failed to store review photo']);
+                    return;
+                }
+                $imagePath = $uploadDir . $filename;
+            }
+            try {
+                $id = $svc->createReview([
+                    'customer_id' => $userId,
+                    'property_id' => (int)$validated['property_id'],
+                    'rating' => $rating,
+                    'review_text' => trim((string)$validated['content']),
+                    'anonymous' => !empty($input['anonymous']),
+                ]);
+            } catch (\Throwable $e) {
+                if (stripos($e->getMessage(), '1062') !== false || stripos($e->getMessage(), 'Duplicate entry') !== false) {
+                    http_response_code(409);
+                    echo json_encode(['success' => false, 'error' => 'Aap is property par pehle hi review de chuke hain - ek review per property.']);
+                    return;
+                }
+                throw $e;
+            }
+            if ($imagePath !== null) {
+                $pdo->prepare("UPDATE property_reviews SET image_path = ? WHERE id = ?")->execute([$imagePath, $id]);
+            }
             echo json_encode([
                 'success' => true,
                 'review_id' => $id,
                 'status' => 'pending',
+                'has_image' => $imagePath !== null,
                 'message' => 'Thank you! Review moderation ke baad publish hogi.',
             ]);
         } catch (\Throwable $e) {

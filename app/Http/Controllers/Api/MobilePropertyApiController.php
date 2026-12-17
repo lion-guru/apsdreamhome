@@ -982,6 +982,11 @@ class MobilePropertyApiController extends BaseController
                 return;
             }
 
+            // This route is public (marketplace detail). Owner contact PII
+            // must never leave through it - contact happens via the
+            // auth-gated inquiry / chat flows instead.
+            unset($property['owner_contact']);
+
             $imgStmt = $pdo->prepare("
                 SELECT id, image_path, is_primary, sort_order
                 FROM property_images
@@ -1571,7 +1576,7 @@ class MobilePropertyApiController extends BaseController
             $tid = (int)\App\Core\Middleware\TenantContext::getId();
             $tidSql = $tid > 1 ? " AND pr.tenant_id = ?" : "";
             $stmt = $pdo->prepare("
-                SELECT pr.id, pr.rating, pr.review_text, pr.anonymous, pr.created_at,
+                SELECT pr.id, pr.rating, pr.review_text, pr.image_path, pr.anonymous, pr.created_at,
                        COALESCE(u.name, 'Verified Buyer') AS u_name,
                        COALESCE(p.title, 'APS Dream Home') AS project_name,
                        p.location AS property_location
@@ -1597,6 +1602,7 @@ class MobilePropertyApiController extends BaseController
                     'rating' => max(1, min(5, (int)($row['rating'] ?? 0))),
                     'location' => trim((string)($row['property_location'] ?? '')),
                     'project_name' => trim((string)($row['project_name'] ?? '')),
+                    'image_url' => !empty($row['image_path']) ? (defined('BASE_URL') ? BASE_URL : '') . '/' . ltrim((string)$row['image_path'], '/') : null,
                     'date' => (string)($row['created_at'] ?? ''),
                 ];
             }

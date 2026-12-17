@@ -541,7 +541,9 @@ $router->get('/api/v2/mobile/marketplace/premium', 'Api\MobilePropertyApiControl
 
 // Public property browsing (no auth required)
 $router->get('/api/v2/mobile/properties/browse', 'Api\MobilePropertyApiController@properties');
-$router->get('/api/v2/mobile/properties/{id}', 'Api\MobilePropertyApiController@propertyDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Public marketplace detail (the app's Properties tab is public). The
+// controller strips owner_contact, so removing auth here is deliberate.
+$router->get('/api/v2/mobile/properties/{id}', 'Api\MobilePropertyApiController@propertyDetail');
 $router->get('/api/v2/mobile/plots/all', 'Api\MobilePropertyApiController@getAllPlots');
 
 // Property detail + search under /api/v2/mobile/ prefix
@@ -739,7 +741,7 @@ $router->post('/api/mobile/notifications/register', 'Api\MobileUserApiController
 // ============================================================
 $router->get('/api/mobile/v2/properties', 'Api\MobilePropertyApiController@browseProperties');
 $router->get('/api/mobile/v2/properties/search', 'Api\MobilePropertyApiController@searchProperties');
-$router->get('/api/mobile/v2/properties/{id}', 'Api\MobilePropertyApiController@propertyDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/mobile/v2/properties/{id}', 'Api\MobilePropertyApiController@propertyDetail');
 $router->get('/api/mobile/v2/bookings', 'Api\MobileBookingApiController@listBookings')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/mobile/v2/bookings/{id}', 'Api\MobileBookingApiController@bookingDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/mobile/v2/bookings/{id}/pay', 'Api\MobileBookingApiController@recordBookingPayment')->middleware('App\Http\Middleware\ApiAuthMiddleware');
