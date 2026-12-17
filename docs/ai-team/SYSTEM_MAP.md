@@ -72,14 +72,14 @@
 - Smoke-label verdict 2026-12-14: the digest MASTER line's `(24 Routes)` is a display label at `testing/master_test_runner.php:48`, not the probe count — the runner it invokes documents `Probes 38 endpoints` at `testing/production_smoke_runner.php:7` and the executed `$probes` list was counted at execution (38 entries observed), so the label does not contradict `AGENTS.md`'s 38/38. The same stale label sits at `docs/OWNER_RUNBOOK.md:16` inside a point-in-time 2026-12-02 table that must NOT be rewritten by this task; fixing the label itself is a test-lane change, out of scope for this queue.
 - Visual-regression wiring gap 2026-12-15 (docs record, task A88): a pixel-compare already exists — `testing/visual_tests/visual_regression.spec.js` `compareImages()` (:132) calling `pixelmatch` (:151) against `baselines/<viewport>/<name>.png` (:211; `baselines/desktop/` holds 11 PNGs) — and it is ADVISORY by deliberate S463 design (comment :12-26; opt-in `VISUAL_FAIL_ON_DIFF`/`VISUAL_FAIL_ON_RENDER` at :27-28), so no second compare script should be built. The gap is wiring only: grep for `visual` in `testing/master_test_runner.php` returns 0 matches at execution, so the visual suite sits outside the master gates; and `testing/visual_tests/VISUAL_REGRESSION.mjs` (20 numbered PAGES :13-36, `SCREENSHOT_DIR` :5 = `testing/visual_tests/screenshots`) is a separate capture path whose numbered names/directory do not feed the spec baselines directly (`generate_baselines.mjs:15-27` copies older captures into `baselines/` by PAGE_MAP). Wiring the spec into the master runner as an advisory suite vs keeping it standalone CI-only is a test-lane/owner decision — no recommendation taken, and no baseline captured or refreshed by this record (owner-gated).
 
-### Gate snapshot 2026-12-14 (read-only, docs-only run)
-`php scripts/local_offload.php --master --phpstan` — digest `2026-12-14 11:12:53` (66.6 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
-- **LINT: PASS** — digest `PASS (4 files)`.
+### Gate snapshot 2026-12-17 (read-only, docs-only run)
+`php scripts/local_offload.php --master --phpstan` — digest `2026-12-17 13:12:32` (72.3 s), `GATES 7/7 ran PASS (0 skipped, 0 env-down)`:
+- **LINT: PASS** — digest `PASS (1 files)`.
 - **AGENTS: PASS** — `AGENTS.md integrity OK: 61038 bytes, 12 session headings (HEAD: 60506 bytes, 12 headings)`.
 - **PHPSTAN: PASS** — digest `0 errors`.
-- **MASTER: PASS** — digest `✅ Production Smoke Runner (24 Routes) (21081.2ms) — PASS` + `🎉 ALL TEST SUITES PASSED (100% HEALTHY). SYSTEM READY.`
+- **MASTER: PASS** — digest `✅ Production Smoke Runner (24 Routes) (19681ms) — PASS` + `🎉 ALL TEST SUITES PASSED (100% HEALTHY). SYSTEM READY.`
 - **SCHEMA: PASS** — digest `no summary line`.
-- **LOG:** `59 crash-class signatures (last 3000 lines) | [CRASH-REPORT] id=42 type=_TypeError platform=android v=1.2.13+16 msg=Null check operator used on a null value | 845 expected ADMIN-GATE blocks`.
+- **LOG:** `56 crash-class signatures (last 3000 lines) | DisbursementRegisterController reconciliation: Query failed: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'request_id' in 'field l | 1045 expected ADMIN-GATE blocks`.
 - **CONFLICT: PASS** — `agents=6 commands=7 dup_agents=0 dup_commands=0 env_shadow=absent (good)`.
 
 ## 9. Documentation added 2026-12-01 (do not duplicate)
