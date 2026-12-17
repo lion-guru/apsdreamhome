@@ -108,18 +108,23 @@ class DisbursementRegisterController extends AdminController
         try {
             // Derived table: MariaDB rejects an aggregate alias inside an
             // ORDER BY expression (1247 Reference 'billed_total' not
-            // supported) - the outer query filters/orders on plain columns.
+            // supported) - the outer query orders by a computed excess
+            // column selected explicitly, never by alias arithmetic (the
+            // previous ORDER BY ranked.billed_total - ranked.contract_amount
+            // hit the same 1247: a derived-table alias is still an
+            // aggregate reference in an expression).
             $signals['wo_over_contract'] = $this->db->fetchAll(
                 "SELECT * FROM (
                     SELECT cwo.id, cwo.order_number, cwo.work_title, cwo.contract_amount,
-                           COALESCE(SUM(cb.gross_amount), 0) AS billed_total, COUNT(cb.id) AS bill_count
+                           COALESCE(SUM(cb.gross_amount), 0) AS billed_total, COUNT(cb.id) AS bill_count,
+                           COALESCE(SUM(cb.gross_amount), 0) - cwo.contract_amount AS excess_amount
                     FROM construction_work_orders cwo
                     JOIN contractor_bills cb ON cb.work_order_id = cwo.id
                     WHERE cwo.contract_amount > 0" . ($tid > 1 ? ' AND cwo.tenant_id = ?' : '') . "
                     GROUP BY cwo.id, cwo.order_number, cwo.work_title, cwo.contract_amount
                  ) ranked
                  WHERE ranked.billed_total > ranked.contract_amount
-                 ORDER BY ranked.billed_total - ranked.contract_amount DESC",
+                 ORDER BY ranked.excess_amount DESC",
                 $tid > 1 ? [$tid] : []
             ) ?: [];
         } catch (\Throwable $e) {
@@ -192,6 +197,9 @@ class DisbursementRegisterController extends AdminController
         // Reconciliation: a request whose current status differs from its
         // latest transition's to_status (or has no transition at all) means
         // something edited the row outside the workflow - worth a human look.
+        // NOTE (2026-12-17): the transitions table key is disbursement_id;
+        // the previous version selected a phantom request_id column (1054
+        // on every register load, caught+logged, signal silently empty).
         try {
             $signals['reconciliation_mismatch'] = $this->db->fetchAll(
                 "SELECT dr.id, dr.disbursement_ref, dr.status AS current_status,
