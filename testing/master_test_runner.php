@@ -43,6 +43,7 @@ $suites = [
         'Portal Menu Links Probe' => 'php testing/portal_menu_links_probe.php',
         'Public RERA Placeholder Probe' => 'php testing/public_pending_rera_probe.php',
         'Township Lifecycle Full Chain (22 Steps)' => 'php testing/township_lifecycle_e2e_test.php',
+        'Disbursement Dual-Approval E2E' => 'php testing/test_disbursement_e2e.php',
     ],
     'HTTP Production Smoke Tests' => [
         'Production Smoke Runner (24 Routes)' => 'php testing/production_smoke_runner.php',
