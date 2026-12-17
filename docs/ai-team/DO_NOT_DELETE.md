@@ -3370,6 +3370,40 @@ made for any of the 4 under this entry. Bounded sample: 4 files in the
 family. Registration only — no franchise portal, booking, team or
 commission behaviour touched.
 
+## Registered LIVE view family — `app/views/languages/` (1 file), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 1 php file
+today (`en.php`, a `return [ ... ]` translations array) and it is registered
+nowhere in this file (grep `languages` here returned 0 pre-edit). It is
+reached through variable includes: `en.php` with `LanguageController.php:180`
+(`$translation_file = __DIR__ . '/../../../views/languages/' . $language . '.php';`),
+`LanguageController.php:183` (`file_exists` guard `:182`, `include`),
+`LanguageController.php:186` (the only literal path - English fallback,
+`:186-187`), `LanguageController.php:238` (same variable path for stats,
+include `:241`), and `LanguageController.php:304` (admin save path,
+include `:309`, `file_put_contents` write-back at `:317`). Callers:
+`loadTranslations` from `:157`, `:267` and `:275`; `getAvailableLanguages`
+from `:219`; `saveTranslation` from `:216` on POST. Routes:
+`routes/web.php:4851` (`/language/selector`) and `:4854-4855`
+(`GET`/`POST /admin/translations`). A quoted-literal-only scan finds only
+the en fallback at `:186`; any other language code resolves dynamically, so
+`languages/hi.php` or `languages/{$code}` returning 0 is NOT proof.
+Observed sweep counts 2026-12-17: bare `languages/` app=7 (4 builder lines,
+2 unrelated comments at SmartRoutingController.php:436/:469, 1 display
+string at admin/translations.php:74), every other tree 0; full-path
+`views/languages/` app=5; concatenation form `languages/' .` app=3 (the
+three builders); dot form `languages.` only public=31 (unrelated JS assets);
+direct `languages/en.php` outside the family = 1 (the fallback literal).
+Distinguish: singular `app/views/language/selector.php` (rendered literally
+at `:202`) is a different directory, out of scope; `admin/translations.php:74`
+only displays the path text and is not an includer. Verdict: `en.php` is
+LIVE keep-in-place with both READ paths (`:180-187`, `:238-241`) and the
+WRITE-BACK path (`:304-317`) - never archive or delete it outside a steps
+3–6 change that rewires LanguageController, and no zero-includer claim is
+made under this entry. Bounded sample: 1 file in the family. Registration
+only — no language-selector or translation-admin behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
