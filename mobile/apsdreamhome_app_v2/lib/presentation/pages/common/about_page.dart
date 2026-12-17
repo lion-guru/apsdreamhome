@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
@@ -76,6 +77,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
                   children: [
                     _buildHeader(),
                     if (_stats.isNotEmpty) _buildStatsRow(),
+                    _buildQuickLinks(context),
                     _buildMissionSection(),
                     if (_team.isNotEmpty) _buildTeamSection(),
                     _buildValuesSection(),
@@ -193,6 +195,32 @@ class _AboutPageState extends ConsumerState<AboutPage> {
             }).toList(),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildQuickLinks(BuildContext context) {
+    final links = [
+      (Icons.location_city_outlined, 'Colonies', '/colonies'),
+      (Icons.view_kanban_outlined, 'Projects', '/projects'),
+      (Icons.work_outline, 'Careers', '/careers'),
+      (Icons.mail_outline, 'Contact', '/contact'),
+      (Icons.star_border, 'Reviews', '/testimonials'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: links
+            .map((l) => ActionChip(
+                  avatar: Icon(l.$1,
+                      size: 16, color: AppTheme.primaryColor),
+                  label: Text(l.$2,
+                      style: const TextStyle(fontSize: 12)),
+                  onPressed: () => context.push(l.$3),
+                ))
+            .toList(),
       ),
     );
   }
