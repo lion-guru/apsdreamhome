@@ -83,6 +83,15 @@ $status_filter = $status_filter ?? '';
             };
             $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8');
             ?>
+            <?php $leegality = $leegality ?? ['configured' => false, 'tail' => '', 'source' => 'empty']; ?>
+            <div class="alert alert-<?= !empty($leegality['configured']) ? 'success' : 'warning' ?>">
+                <strong><i class="fas fa-plug me-1"></i>Leegality (booking e-sign provider):</strong>
+                <?= !empty($leegality['configured']) ? 'configured ✓ (key …' . htmlspecialchars((string) $leegality['tail']) . ')' : 'NOT configured' ?>
+                &middot; key source: <code><?= htmlspecialchars((string) $leegality['source']) ?></code>
+                <?php if (empty($leegality['configured'])): ?>
+                    &middot; paste the API key below (or set <code>LEEGALITY_API_KEY</code>) to activate e-sign.
+                <?php endif; ?>
+            </div>
             <form method="POST" action="<?= BASE_URL ?>/admin/tools/esign/save">
                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                 <div class="row g-3">
@@ -100,9 +109,14 @@ $status_filter = $status_filter ?? '';
                             <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cfg_leegality_api_key">leegality_api_key <span class="text-muted small">(service_configs &middot; used by the booking e-sign provider)</span></label>
+                        <input id="cfg_leegality_api_key" type="password" name="leegality_api_key" class="form-control" autocomplete="new-password"
+                               placeholder="<?= htmlspecialchars(!empty($leegality['configured']) ? ('…' . $leegality['tail'] . ' — blank keeps current') : 'not set', ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
                 </div>
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
-                    <small class="text-muted">Stored in <code>esign_config</code>. Secrets render masked (last 4 only); leaving a field blank keeps its stored value. Values are never logged.</small>
+                    <small class="text-muted">The <code>esign_*</code> fields live in <code>esign_config</code> (legacy NSDL/Aadhaar-OTP desk); <code>leegality_api_key</code> saves to <code>service_configs</code> and is what the live booking e-sign provider reads. Secrets render masked (last 4 only); a blank field keeps its stored value. Values are never logged.</small>
                     <button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>Save configuration</button>
                 </div>
             </form>

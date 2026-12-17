@@ -107,11 +107,26 @@ class ToolsAdminController extends AdminController
             $config = $configRows;
         } catch (\Throwable $e) { error_log("ToolsAdminController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
 
+        // The booking e-sign provider is Leegality and it reads
+        // service_configs[leegality].api_key (or LEEGALITY_API_KEY env) -
+        // NOT the legacy esign_config rows. Show its real state honestly.
+        $leegality = ['configured' => false, 'tail' => '', 'source' => 'empty'];
+        try {
+            $lRow = $db->fetchOne("SELECT config_value FROM service_configs WHERE service_name = 'leegality' AND config_key = 'api_key' LIMIT 1");
+            $lVal = trim((string) ($lRow['config_value'] ?? ''));
+            $leegality = [
+                'configured' => (new \App\Services\Esign\LeegalityService())->isConfigured(),
+                'tail' => $lVal !== '' ? substr($lVal, -4) : '',
+                'source' => $lVal !== '' ? 'service_configs' : (getenv('LEEGALITY_API_KEY') ? 'env' : 'empty'),
+            ];
+        } catch (\Throwable $e) { error_log("ToolsAdminController::esignDashboard leegality state: " . $e->getMessage()); }
+
         return $this->render('admin/tools/esign', [
             'page_title' => 'eSign Management',
             'transactions' => $transactions,
             'stats' => $stats,
             'config' => $config,
+            'leegality' => $leegality,
             'status_filter' => $_GET['status'] ?? '',
         ]);
     }
@@ -143,6 +158,15 @@ class ToolsAdminController extends AdminController
                 if ($value === '') { $skipped++; continue; }
                 $upd->execute([$value, $key]);
                 $updated += $upd->rowCount();
+            }
+            // Leegality (the provider the booking e-sign flow actually uses)
+            // reads service_configs[leegality].api_key - update that row too so
+            // what the owner pastes here really configures the provider.
+            $leegalityKey = mb_substr(trim((string) ($_POST['leegality_api_key'] ?? '')), 0, 500);
+            if ($leegalityKey !== '') {
+                $updL = $db->prepare("UPDATE service_configs SET config_value = ?, updated_at = NOW() WHERE service_name = 'leegality' AND config_key = 'api_key'");
+                $updL->execute([$leegalityKey]);
+                $updated += $updL->rowCount();
             }
             $_SESSION['success'] = "eSign config saved ({$updated} value(s) updated, {$skipped} left unchanged).";
         } catch (\Throwable $e) {
