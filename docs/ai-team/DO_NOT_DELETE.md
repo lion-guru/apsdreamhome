@@ -3162,6 +3162,39 @@ NOT a dead view; no dead-candidate entry was made). Registration only — no
 code edit, no move or archive, and no error-page or access-control
 behaviour touched.
 
+## Registered LIVE view family — `app/views/list-property/` wizard (9 files), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `testing/` and `cron/` where present: the `list-property/`
+directory holds exactly 9 php files (`step1.php` through `step8.php`
+plus `progress.php`) and none is registered in this file today (grep
+`list-property` here returned 0 pre-edit). The family is reached ONLY
+through a variable include: `renderStep()` at
+`app/Http/Controllers/Front/PropertyListingWizardController.php:80`
+builds `$viewPath = __DIR__ . '/../../../views/list-property/' . $step . '.php';`
+at `PropertyListingWizardController.php:97` with `file_exists` guard at
+`:98`, `include $viewPath` at `:99` and fallback echo at `:101`; the
+step methods at `:106-113` pass literal step names, and
+`routes/web.php:446` through `:464` register GET and POST for every
+step plus publish, save-draft and upload-image. `progress.php` is
+included relatively by all 8 steps (`step1.php:33`, `step2.php:29`,
+`step3.php:28`, `step4.php:28`, `step5.php:30`, `step6.php:30`,
+`step7.php:28`, `step8.php:29`). Observed sweep counts 2026-12-17: slash
+form app=38 (URL strings inside the views and controller redirects),
+routes=21, testing=3; dot form app=1; concatenated form
+`views/list-property/' .` app=1 (the controller builder above); `$map[]`
+over `app/` = 0; direct include forms naming each of the 9 files = 0 in
+app/routes/scripts. Verdict: the 9-file wizard family is LIVE
+keep-in-place, reached only via the variable include at `:97-99` (plus
+the relative `progress.php` includes) — never archive or delete any of
+them outside a steps 3–6 change that also rewires the wizard controller,
+and no zero-includer claim is made for any of the 9 under this entry.
+Bounded sample: `app/views/list-property/` holds exactly 9 php files
+today. Distinct from A171's inventory entry (dead-candidate scan that
+named the family as dynamic and never queued it): this is the actual
+keep-in-place LIVE registration. Registration only — no
+property-listing wizard behaviour touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
