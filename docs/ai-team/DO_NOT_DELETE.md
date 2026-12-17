@@ -3222,6 +3222,45 @@ and no zero-includer claim is made for it under this entry.
 Registration only — no chatbot, WhatsApp-toggle or dialing behaviour
 touched.
 
+## Registered LIVE view family — `app/views/emails/` template family (22 files), KEPT in place (2026-12-17)
+
+Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/` plus `testing/` and `cron/`: the `emails/` directory holds
+exactly 22 php files today and none is registered in this file (grep
+`emails`/`email_templates` here returned 0 pre-edit; the `TemplateService`
+mentions at lines 94-95 and 2073-2075 concern a duplicate class file and a
+used sibling, never this view family). `app/views/email_templates/` does
+not exist. The family is loaded ONLY via variable template-code paths, so
+no filename appears as a quoted include literal (basename-render-literals
+outside the family = 0 for all 22): `EmailService.php:750` builds
+`$templateFile = __DIR__ . '/../../views/emails/' . $templateCode . '.php';`
+(file_exists `:751`, include `:758`, catalog call `sendTemplate(...,
+'payment_success', ...)` at `:376`); `EmailTemplateService.php:263` builds
+`$file = dirname(__DIR__, 2) . "/views/emails/{$templateCode}.php";`
+(file_exists `:264`) and lists via `$dir = dirname(__DIR__, 2) . '/views/emails';`
+at `:210` with `glob($dir . '/*.php')` at `:212`; `EMIAutomationService.php:464`
+builds `$path = $this->rootPath . "/app/views/emails/{$template}.php";`
+(file_exists `:465`); `TemplateService.php:133` defaults the templates path
+to `__DIR__ . '/../../views/emails'` (is_dir guard `:135-137`) with the
+`payment_success` catalog entry mapping to `payment_success.php` at
+`:41-44`; and `config/mail.php:36` points the markdown mail theme at
+`dirname(__DIR__) . '/app/views/emails'`. `$template` is a generic variable
+name reused by unrelated services (SMS, calling, WhatsApp, PDF) - trace by
+the `emails/` path segment, never by `$template`. Observed sweep counts
+2026-12-17: slash form `emails/` app=15, routes=3 (the `/admin/emails...`
+URL strings for the distinct `app/views/admin/emails/*` page family),
+scripts/config/public/tests/testing/cron=0; dot form app=4, scripts=2;
+concatenated forms `views/emails/' .` app=1 and `views/emails/{$` app=2;
+direct includes naming any of the 22 files = 0. Distinct from
+`docs/DEAD_VIEWS_REGISTER.md:58` (dead-candidate verification, live by
+design): this is the keep-in-place LIVE registration. Verdict: the 22-file
+email-template family is LIVE keep-in-place, loaded only via variable
+template-code paths - never archive or delete any of them outside a steps
+3–6 change that also rewires every builder named above, and no
+zero-includer claim is made for any of the 22 under this entry.
+Registration only — no email content, template or sending behaviour
+touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
