@@ -5012,6 +5012,161 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Agreements desk - mirrors web /admin/agreements (list + status
+     * update). Status transitions email the customer for
+     * pending_signature / signed exactly like web (best-effort).
+     * GET /api/v2/mobile/admin/agreements?status=&type=&search=&page=
+     */
+    public function agreements()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $perPage = 20;
+            $offset = ($page - 1) * $perPage;
+            $where = [];
+            $params = [];
+            if ($tid > 1) {
+                $where[] = 'a.tenant_id = ?';
+                $params[] = $tid;
+            }
+            $type = trim((string)($_GET['type'] ?? ''));
+            if ($type !== '') {
+                $where[] = 'a.agreement_type = ?';
+                $params[] = $type;
+            }
+            $status = trim((string)($_GET['status'] ?? ''));
+            if ($status !== '') {
+                $where[] = 'a.status = ?';
+                $params[] = $status;
+            }
+            $search = trim((string)($_GET['search'] ?? ''));
+            if ($search !== '') {
+                $where[] = '(a.agreement_number LIKE ? OR a.party_a_name LIKE ? OR a.party_b_name LIKE ? OR p.plot_number LIKE ?)';
+                $like = '%' . $search . '%';
+                $params = array_merge($params, [$like, $like, $like, $like]);
+            }
+            $whereClause = $where !== [] ? 'WHERE ' . implode(' AND ', $where) : '';
+            $total = (int)($this->db->fetch("SELECT COUNT(*) as total FROM agreements a LEFT JOIN plots p ON a.plot_id = p.id $whereClause", $params)['total'] ?? 0);
+            $rows = $this->db->fetchAll(
+                "SELECT a.*, p.plot_number, p.block, p.area_sqft, p.total_price as plot_price,
+                        c.name as colony_name, b.booking_number
+                 FROM agreements a
+                 LEFT JOIN plots p ON a.plot_id = p.id
+                 LEFT JOIN colonies c ON p.colony_id = c.id
+                 LEFT JOIN plot_bookings b ON a.booking_id = b.id
+                 $whereClause ORDER BY a.created_at DESC LIMIT $perPage OFFSET $offset",
+                $params
+            ) ?: [];
+            $out = [];
+            foreach ($rows as $a) {
+                $out[] = [
+                    'id' => (int)($a['id'] ?? 0),
+                    'agreement_number' => (string)($a['agreement_number'] ?? ''),
+                    'agreement_type' => (string)($a['agreement_type'] ?? ''),
+                    'status' => (string)($a['status'] ?? ''),
+                    'party_a_name' => (string)($a['party_a_name'] ?? ''),
+                    'party_b_name' => (string)($a['party_b_name'] ?? ''),
+                    'total_value' => (float)($a['total_value'] ?? 0),
+                    'stamp_duty_amount' => (float)($a['stamp_duty_amount'] ?? 0),
+                    'registration_fee' => (float)($a['registration_fee'] ?? 0),
+                    'agreement_date' => $a['agreement_date'] ?? null,
+                    'notes' => (string)($a['notes'] ?? ''),
+                    'plot_number' => (string)($a['plot_number'] ?? ''),
+                    'colony_name' => (string)($a['colony_name'] ?? ''),
+                    'booking_number' => (string)($a['booking_number'] ?? ''),
+                    'created_at' => $a['created_at'] ?? null,
+                ];
+            }
+            $byStatus = [];
+            $stSql = $tid > 1 ? ' WHERE tenant_id = ?' : '';
+            foreach ($this->db->fetchAll("SELECT status, COUNT(*) c FROM agreements{$stSql} GROUP BY status", $tid > 1 ? [$tid] : []) ?: [] as $s) {
+                $byStatus[(string)$s['status']] = (int)$s['c'];
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'agreements' => $out, 'by_status' => $byStatus, 'total' => $total,
+                'page' => $page, 'total_pages' => max(1, (int)ceil($total / $perPage)),
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::agreements error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/agreements/{id}/status
+     * Body: {status, stamp_duty_amount?, registration_fee?, notes?}
+     * Same whitelist as web update(); signed stamps registration_date.
+     * pending_signature/signed also email the customer (web parity,
+     * best-effort) - the response says so.
+     */
+    public function agreementStatus($id)
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $ag = $this->db->fetchOne("SELECT id, agreement_number FROM agreements WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$ag) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Agreement not found'], 404);
+            }
+            $input = $this->mobileInput();
+            $newStatus = (string)($input['status'] ?? '');
+            $validStatuses = ['draft', 'pending_signature', 'signed', 'registered', 'cancelled', 'expired'];
+            if (!in_array($newStatus, $validStatuses, true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $updates = ['status = ?', 'updated_at = NOW()'];
+            $params = [$newStatus];
+            if ($newStatus === 'signed') {
+                $updates[] = 'registration_date = COALESCE(registration_date, CURDATE())';
+            }
+            if (!empty($input['stamp_duty_amount'])) {
+                $updates[] = 'stamp_duty_amount = ?';
+                $params[] = (float)$input['stamp_duty_amount'];
+            }
+            if (!empty($input['registration_fee'])) {
+                $updates[] = 'registration_fee = ?';
+                $params[] = (float)$input['registration_fee'];
+            }
+            if (!empty($input['notes'])) {
+                $updates[] = 'notes = ?';
+                $params[] = trim((string)$input['notes']);
+            }
+            $params[] = (int)$id;
+            $params[] = $tid;
+            $this->db->execute("UPDATE agreements SET " . implode(', ', $updates) . " WHERE id = ? AND tenant_id = ?", $params);
+
+            $emailNote = '';
+            if (in_array($newStatus, ['pending_signature', 'signed'], true)) {
+                $emailNote = ' Customer email bheji gayi (agar customer record hai).';
+                try {
+                    $agRow = $this->db->fetchOne("SELECT ag.*, pb.customer_id, pb.booking_number, p.plot_number, c.name as colony_name FROM agreements ag LEFT JOIN plot_bookings pb ON ag.booking_id = pb.id LEFT JOIN plots p ON ag.plot_id = p.id LEFT JOIN colonies c ON p.colony_id = c.id WHERE ag.id = ?", [(int)$id]);
+                    if (!empty($agRow['customer_id'])) {
+                        $emailSvc = new \App\Services\Communication\EmailService();
+                        $bookingData = [
+                            'booking_number' => $agRow['booking_number'] ?? '',
+                            'plot_number' => $agRow['plot_number'] ?? '',
+                            'colony_name' => $agRow['colony_name'] ?? '',
+                            'agreement_number' => $agRow['agreement_number'] ?? '',
+                            'total_value' => $agRow['total_value'] ?? 0,
+                        ];
+                        if ($newStatus === 'pending_signature') {
+                            $emailSvc->sendAgreementPending((int)$agRow['customer_id'], $bookingData);
+                        } else {
+                            $emailSvc->sendAgreementSigned((int)$agRow['customer_id'], $bookingData);
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    error_log('AdminMobileController::agreementStatus email: ' . $e->getMessage());
+                }
+            }
+            return $this->jsonResponse(['success' => true, 'message' => 'Agreement updated to ' . ucfirst(str_replace('_', ' ', $newStatus)) . '.' . $emailNote, 'data' => ['id' => (int)$id, 'status' => $newStatus]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::agreementStatus error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

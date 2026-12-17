@@ -1536,6 +1536,8 @@ $router->post('/api/v2/mobile/admin/defects/{id}/assign', 'Api\AdminMobileContro
 $router->post('/api/v2/mobile/admin/defects/{id}/resolve', 'Api\AdminMobileController@possessionDefectResolve')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/content-moderation', 'Api\AdminMobileController@contentModeration')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/content-moderation/{kind}/{id}/action', 'Api\AdminMobileController@contentModerationAction')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/agreements', 'Api\AdminMobileController@agreements')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/agreements/{id}/status', 'Api\AdminMobileController@agreementStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/legal-enquiries', 'Api\AdminMobileController@legalEnquiries')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/legal-enquiries/{id}/update', 'Api\AdminMobileController@legalEnquiryUpdate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/service-desks/{service}', 'Api\AdminMobileController@serviceDeskList')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');

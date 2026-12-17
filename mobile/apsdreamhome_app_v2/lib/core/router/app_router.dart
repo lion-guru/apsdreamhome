@@ -233,6 +233,7 @@ import '../../presentation/pages/admin/user_properties_admin_page.dart';
 import '../../presentation/pages/admin/service_enquiries_admin_page.dart';
 import '../../presentation/pages/admin/possession_admin_page.dart';
 import '../../presentation/pages/admin/content_moderation_admin_page.dart';
+import '../../presentation/pages/admin/agreements_admin_page.dart';
 import '../../presentation/pages/admin/service_desk_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
@@ -2310,6 +2311,11 @@ isDisclaimer ||
             path: '/admin/content-moderation',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: ContentModerationAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/agreements-desk',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: AgreementsAdminPage()),
           ),
           GoRoute(
             path: '/admin/service-desks',

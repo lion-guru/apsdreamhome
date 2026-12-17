@@ -209,6 +209,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Service Enquiries', 'subtitle': 'Service interests desk', 'icon': Icons.support_agent_outlined, 'color': const Color(0xFF0F766E), 'route': '/admin/service-enquiries'},
       {'title': 'Possession Handover', 'subtitle': 'Checklist + defects', 'icon': Icons.key_outlined, 'color': const Color(0xFF1E40AF), 'route': '/admin/possessions'},
       {'title': 'Content Moderation', 'subtitle': 'News + blog drafts', 'icon': Icons.inbox_outlined, 'color': const Color(0xFFB45309), 'route': '/admin/content-moderation'},
+      {'title': 'Agreements', 'subtitle': 'Agreement status desk', 'icon': Icons.description_outlined, 'color': const Color(0xFF7E22CE), 'route': '/admin/agreements-desk'},
       {'title': 'Service Desks', 'subtitle': 'Rental, moving, insurance +3', 'icon': Icons.assignment_outlined, 'color': const Color(0xFF0369A1), 'route': '/admin/service-desks'},
     ];
 
@@ -430,6 +431,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
           'service_interest': '/admin/service-enquiries',
           'possession': '/admin/possessions',
           'content_moderation': '/admin/content-moderation',
+          'agreement_admin': '/admin/agreements-desk',
           'service_desk': '/admin/service-desks',
           'job_application': '/admin/job-applications',
           'disbursement': '/admin/disbursements',
