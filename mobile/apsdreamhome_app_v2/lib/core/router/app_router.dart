@@ -232,6 +232,7 @@ import '../../presentation/pages/admin/legal_enquiries_admin_page.dart';
 import '../../presentation/pages/admin/user_properties_admin_page.dart';
 import '../../presentation/pages/admin/service_enquiries_admin_page.dart';
 import '../../presentation/pages/admin/possession_admin_page.dart';
+import '../../presentation/pages/admin/content_moderation_admin_page.dart';
 import '../../presentation/pages/admin/service_desk_admin_page.dart';
 import '../../presentation/pages/admin/admin_site_visits_page.dart';
 import '../../presentation/pages/admin/user_management_page.dart';
@@ -2152,6 +2153,34 @@ isDisclaimer ||
               ),
             ),
           ),
+          // Admin Module Engine: one native screen per web sidebar module,
+          // plus a section hub fallback. Registry lives on the server
+          // (config/admin_modules.php); the drawer resolves every entry here.
+          GoRoute(
+            path: '/admin/modules/:slug',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AdminModuleListPage(
+                slug: state.pathParameters['slug'] ?? '',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/modules/:slug/:id',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AdminModuleDetailPage(
+                slug: state.pathParameters['slug'] ?? '',
+                id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/sections/:section',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: AdminSectionHubPage(
+                section: state.pathParameters['section'] ?? 'main',
+              ),
+            ),
+          ),
           GoRoute(
             path: '/admin/crm',
             pageBuilder: (context, state) =>
@@ -2276,6 +2305,11 @@ isDisclaimer ||
             path: '/admin/possessions',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: PossessionAdminPage()),
+          ),
+          GoRoute(
+            path: '/admin/content-moderation',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: ContentModerationAdminPage()),
           ),
           GoRoute(
             path: '/admin/service-desks',

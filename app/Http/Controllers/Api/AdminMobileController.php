@@ -4909,6 +4909,109 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         return $this->possessionDefectAction($id, 'resolve');
     }
 
+    /**
+     * Content moderation: user-submitted news + blog posts wait as
+     * drafts; this desk lists them and publishes/archives. Mirrors the
+     * status semantics of the web News Feed Manager and Blogs Manager
+     * (draft -> published|archived).
+     * GET /api/v2/mobile/admin/content-moderation
+     */
+    public function contentModeration()
+    {
+        try {
+            $tid = (int)$this->tenantId();
+            $newsOut = [];
+            foreach ($this->db->fetchAll(
+                "SELECT n.id, n.title, n.category, n.summary, n.status, n.author_id, n.created_at, u.name as author_name
+                 FROM news n LEFT JOIN users u ON u.id = n.author_id
+                 WHERE n.tenant_id = ? AND n.status = 'draft' ORDER BY n.created_at DESC LIMIT 100",
+                [$tid]
+            ) ?: [] as $r) {
+                $newsOut[] = [
+                    'id' => (int)$r['id'],
+                    'title' => (string)($r['title'] ?? ''),
+                    'category' => (string)($r['category'] ?? ''),
+                    'summary' => (string)($r['summary'] ?? ''),
+                    'author_id' => isset($r['author_id']) ? (int)$r['author_id'] : null,
+                    'author_name' => (string)($r['author_name'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            $blogOut = [];
+            foreach ($this->db->fetchAll(
+                "SELECT b.id, b.title, b.category, b.excerpt, b.status, b.author_id, b.created_at, u.name as author_name
+                 FROM blog_posts b LEFT JOIN users u ON u.id = b.author_id
+                 WHERE b.tenant_id = ? AND b.status = 'draft' ORDER BY b.created_at DESC LIMIT 100",
+                [$tid]
+            ) ?: [] as $r) {
+                $blogOut[] = [
+                    'id' => (int)$r['id'],
+                    'title' => (string)($r['title'] ?? ''),
+                    'category' => (string)($r['category'] ?? ''),
+                    'excerpt' => (string)($r['excerpt'] ?? ''),
+                    'author_id' => isset($r['author_id']) ? (int)$r['author_id'] : null,
+                    'author_name' => (string)($r['author_name'] ?? ''),
+                    'created_at' => $r['created_at'] ?? null,
+                ];
+            }
+            $newsPublished = (int)($this->db->fetch("SELECT COUNT(*) c FROM news WHERE tenant_id = ? AND status = 'published'", [$tid])['c'] ?? 0);
+            $blogPublished = (int)($this->db->fetch("SELECT COUNT(*) c FROM blog_posts WHERE tenant_id = ? AND status = 'published'", [$tid])['c'] ?? 0);
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'news_drafts' => $newsOut,
+                'blog_drafts' => $blogOut,
+                'counts' => [
+                    'news_draft' => count($newsOut),
+                    'news_published' => $newsPublished,
+                    'blog_draft' => count($blogOut),
+                    'blog_published' => $blogPublished,
+                ],
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::contentModeration error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/content-moderation/{kind}/{id}/action
+     * kind ∈ news|blog, action ∈ publish|archive. Draft-only (409 else),
+     * tenant-scoped; publishing news stamps published_at.
+     */
+    public function contentModerationAction($kind, $id)
+    {
+        try {
+            if (!in_array((string)$kind, ['news', 'blog'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid kind'], 422);
+            }
+            $input = $this->mobileInput();
+            $action = (string)($input['action'] ?? '');
+            if (!in_array($action, ['publish', 'archive'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid action'], 422);
+            }
+            $tid = (int)$this->tenantId();
+            $table = $kind === 'news' ? 'news' : 'blog_posts';
+            $row = $this->db->fetchOne("SELECT id, status FROM {$table} WHERE id = ? AND tenant_id = ?", [(int)$id, $tid]);
+            if (!$row) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Item not found'], 404);
+            }
+            if (($row['status'] ?? '') !== 'draft') {
+                return $this->jsonResponse(['success' => false, 'error' => 'Sirf draft items moderate hote hain (current: ' . (string)$row['status'] . ')'], 409);
+            }
+            $newStatus = $action === 'publish' ? 'published' : 'archived';
+            if ($kind === 'news' && $action === 'publish') {
+                $this->db->execute("UPDATE news SET status = ?, published_at = NOW(), updated_at = NOW() WHERE id = ? AND tenant_id = ?", [$newStatus, (int)$id, $tid]);
+            } elseif ($kind === 'news') {
+                $this->db->execute("UPDATE news SET status = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?", [$newStatus, (int)$id, $tid]);
+            } else {
+                $this->db->execute("UPDATE blog_posts SET status = ?, updated_at = NOW() WHERE id = ? AND tenant_id = ?", [$newStatus, (int)$id, $tid]);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => ucfirst((string)$kind) . ' ' . $newStatus . '.', 'data' => ['kind' => $kind, 'id' => (int)$id, 'status' => $newStatus]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::contentModerationAction error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);
