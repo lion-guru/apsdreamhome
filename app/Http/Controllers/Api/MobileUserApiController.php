@@ -6808,6 +6808,16 @@ class MobileUserApiController extends BaseController
                 echo json_encode(['success' => false, 'error' => 'Property active listing me nahi hai']);
                 return;
             }
+            // Duplicate pre-check BEFORE any photo move (2026-12-17):
+            // previously a repeat submit uploaded the photo first, then
+            // hit the unique key and orphaned the file on disk.
+            $dupStmt = $pdo->prepare("SELECT id FROM property_reviews WHERE customer_id = ? AND property_id = ? LIMIT 1");
+            $dupStmt->execute([$userId, (int)$validated['property_id']]);
+            if ($dupStmt->fetchColumn()) {
+                http_response_code(409);
+                echo json_encode(['success' => false, 'error' => 'Aap is property par pehle hi review de chuke hain - ek review per property.']);
+                return;
+            }
             $svc = new \App\Services\ReviewService();
             if (!$svc->hasPurchased($userId)) {
                 http_response_code(403);
@@ -6855,6 +6865,11 @@ class MobileUserApiController extends BaseController
                 ]);
             } catch (\Throwable $e) {
                 if (stripos($e->getMessage(), '1062') !== false || stripos($e->getMessage(), 'Duplicate entry') !== false) {
+                    // Race between pre-check and insert: remove the photo
+                    // that was already moved so no orphan file lingers.
+                    if ($imagePath !== null && is_file($imagePath)) {
+                        @unlink($imagePath);
+                    }
                     http_response_code(409);
                     echo json_encode(['success' => false, 'error' => 'Aap is property par pehle hi review de chuke hain - ek review per property.']);
                     return;
