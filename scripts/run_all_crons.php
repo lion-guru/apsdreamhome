@@ -44,8 +44,10 @@
  *        --live - script honors --dry-run: no emails, no deletes)
  *    47. Outbound Autopilot (paced outreach; runner --dry-run forces dry
  *        even if APS_ALLOW_AUTOPILOT_LIVE=1 is set in the environment)
- *    48. Firebase Block-C Booking Sync (live-only; self-skips without
- *        databaseURL config; syncing bookings remains owner's --live call)
+ *    48. [RETIRED 2026-12-17] Firebase Block-C RTDB sync removed before
+ *        launch (app never used RTDB; config had no databaseURL so it
+ *        always self-skipped; script archived to _archive/). FCM push
+ *        is unaffected — only the RTDB booking sync was retired.
  *    49. Workflow Automations (emi.due_soon / customer.birthday; script is
  *        dry-run by default, runner --live passes --live through)
  *    50. SLA Escalation Check (read-only dry-run reporter, backlog #7)
@@ -216,7 +218,7 @@ if ($statusOnly || $dryRun) {
         echo "   45. SLA Breach Check (overdue pending SLA timers -> breached)" . PHP_EOL;
         echo "   46. Daily Search Alerts (dry-run unless --live)" . PHP_EOL;
         echo "   47. Outbound Autopilot (dry-run unless --live)" . PHP_EOL;
-        echo "   48. Firebase Block-C Booking Sync (live-only)" . PHP_EOL;
+        echo "   48. [RETIRED] Firebase Block-C RTDB Sync removed pre-launch (2026-12-17)" . PHP_EOL;
         echo "   49. Workflow Automations (emi.due_soon / customer.birthday; dry-run unless --live)" . PHP_EOL;
         echo "   50. SLA Escalation Check (read-only reporter)" . PHP_EOL;
         echo "   51. Executive Brief (report file, no send)" . PHP_EOL;
@@ -947,7 +949,8 @@ try {
 
         $runScriptTask('Daily Search Alerts (dry-run unless --live)', 'daily_alerts_cron.php', 'dry-unless-live');
         $runScriptTask('Outbound Autopilot (dry-run unless --live)', 'cron_autopilot.php', 'dry-unless-live');
-        $runScriptTask('Firebase Block-C Booking Sync', 'firebase_sync_cron.php', 'live-only');
+        // Firebase Block-C RTDB sync retired 2026-12-17 (script archived
+        // to _archive/legacy_scripts/; app uses zero RTDB, FCM untouched).
         $runScriptTask('Workflow Automations (dry-run unless --live)', 'cron_workflow_automations.php', 'dry-unless-live');
         // Tasks 50-54: previously orphaned report/dry-run scripts wired so
         // their nightly signal lands in master_cron.log. 52/53 keep their
