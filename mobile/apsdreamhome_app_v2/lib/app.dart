@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'core/providers/theme_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/deep_link_service.dart';
@@ -40,9 +39,12 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      // Was hardcoded ThemeMode.light: the dark theme existed but could
-      // never activate. Now driven by the persisted user choice.
-      themeMode: ref.watch(themeModeProvider),
+      // Dark mode is temporarily forced off: most pages hardcode light
+      // (cream/white) surfaces while the dark theme supplies white text,
+      // which made content invisible (owner-reported across Contact,
+      // Insurance, NACH, E-Sign, Projects, How-It-Works, Leadership).
+      // Re-enable from themeModeProvider only after a page-by-page audit.
+      themeMode: ThemeMode.light,
       routerConfig: getRouter(),
       builder: (context, child) {
         return PopScope(

@@ -1285,6 +1285,9 @@ $router->get('/api/v2/mobile/user/payment-history', 'Api\MobileUserApiController
 // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
 $router->get('/api/v2/mobile/blog', 'Api\MobileUserApiController@getBlogPosts');
 $router->get('/api/v2/mobile/blog/{slug}', 'Api\MobileUserApiController@getBlogPostDetail');
+$router->get('/api/v2/mobile/news', 'Api\MobileUserApiController@getNews');
+$router->post('/api/v2/mobile/news/{id}/view', 'Api\MobileUserApiController@recordNewsView');
+$router->post('/api/v2/mobile/user/news', 'Api\MobileUserApiController@submitNews')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // •�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�•�
 // MOBILE API V2 — About Us (public)

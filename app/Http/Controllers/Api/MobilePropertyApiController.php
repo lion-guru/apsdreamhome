@@ -1486,6 +1486,7 @@ class MobilePropertyApiController extends BaseController
                 // image return null and the app shows a placeholder.
                 $colony['image_url'] = $colony['image_path'] ? (str_starts_with((string)$colony['image_path'], 'http') ? $colony['image_path'] : BASE_URL . '/' . ltrim($colony['image_path'], '/')) : null;
                 $colony['layout_image_url'] = $colony['layout_image'] ? (str_starts_with((string)$colony['layout_image'], 'http') ? $colony['layout_image'] : BASE_URL . '/' . ltrim($colony['layout_image'], '/')) : null;
+                $colony['gallery_images_data'] = $this->absoluteImageList($colony['gallery_images_data'] ?? null);
             }
 
             // Home-screen stats from live tables (the app previously
@@ -1602,6 +1603,37 @@ class MobilePropertyApiController extends BaseController
         }
     }
 
+    /**
+     * Normalize a gallery list (JSON string or array of stored paths)
+     * into absolute URLs. Stored paths like "uploads/colonies/x.jpg"
+     * previously reached the app raw and every gallery image failed to
+     * load (owner-reported broken Gallery boxes).
+     */
+    private function absoluteImageList($raw): array
+    {
+        $list = [];
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            $list = is_array($decoded) ? $decoded : [];
+        } elseif (is_array($raw)) {
+            $list = $raw;
+        }
+        $out = [];
+        foreach ($list as $item) {
+            if (is_array($item)) {
+                $item = $item['path'] ?? $item['url'] ?? $item['image'] ?? '';
+            }
+            $item = trim((string)$item);
+            if ($item === '') {
+                continue;
+            }
+            $out[] = str_starts_with($item, 'http')
+                ? $item
+                : BASE_URL . '/' . ltrim($item, '/');
+        }
+        return $out;
+    }
+
     public function getColonyDetail($id)
     {
         $this->setCorsHeaders();
@@ -1622,6 +1654,7 @@ class MobilePropertyApiController extends BaseController
             }
             $colony['image_url'] = $colony['image_path'] ? (str_starts_with((string)$colony['image_path'], 'http') ? $colony['image_path'] : BASE_URL . '/' . ltrim($colony['image_path'], '/')) : null;
             $colony['layout_image_url'] = $colony['layout_image'] ? (str_starts_with((string)$colony['layout_image'], 'http') ? $colony['layout_image'] : BASE_URL . '/' . ltrim($colony['layout_image'], '/')) : null;
+            $colony['gallery_images_data'] = $this->absoluteImageList($colony['gallery_images_data'] ?? null);
             $colony['latitude'] = $colony['latitude'] ? (float)$colony['latitude'] : null;
             $colony['longitude'] = $colony['longitude'] ? (float)$colony['longitude'] : null;
             // Block-wise pricing (same computation as the list endpoint):

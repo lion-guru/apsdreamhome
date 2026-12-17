@@ -100,10 +100,25 @@ class _CustomerShellState extends State<CustomerShell> {
   @override
   Widget build(BuildContext context) {
     final user = AuthBridge.instance.currentUser.value;
+    final isHomeLocation = GoRouterState.of(context).uri.path == '/home';
 
-    // Guest: render child page only (no shell)
+    // Guest: no bottom-nav shell, but back must still behave: on any
+    // non-home shell page return to '/home' instead of closing the app
+    // (guests browse /properties, /colonies, ... and previously the
+    // first back press exited the whole app).
     if (user == null) {
-      return widget.child;
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          if (!isHomeLocation) {
+            context.go('/home');
+          } else {
+            SystemNavigator.pop();
+          }
+        },
+        child: widget.child,
+      );
     }
 
     // Authenticated customer: full shell with bottom nav.

@@ -6711,4 +6711,121 @@ class MobileUserApiController extends BaseController
         http_response_code($status);
         echo json_encode($data);
     }
+
+    // ================= NEWS & UPDATES (public + user submissions) =================
+
+    /**
+     * GET /api/v2/mobile/news
+     * Published news for the app's News & Updates page (admin-published
+     * + externally fetched items; user submissions stay 'draft' until
+     * the admin News Feed Manager publishes them).
+     */
+    public function getNews()
+    {
+        $this->setCorsHeaders();
+        try {
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $stmt = $pdo->prepare(
+                "SELECT id, title, category, date, summary, image, views, featured,
+                        source_name, source_url, published_at, created_at
+                 FROM news
+                 WHERE status = 'published'{$tidSql}
+                 ORDER BY featured DESC, COALESCE(published_at, created_at) DESC
+                 LIMIT 50"
+            );
+            $stmt->execute($tid > 1 ? [$tid] : []);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($rows as &$row) {
+                if (!empty($row['image'])) {
+                    $row['image'] = str_starts_with((string)$row['image'], 'http')
+                        ? $row['image']
+                        : (defined('BASE_URL') ? BASE_URL : '') . '/' . ltrim($row['image'], '/');
+                }
+                $row['views'] = (int)($row['views'] ?? 0);
+            }
+            echo json_encode(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            error_log('[MobileUserApiController::getNews] ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to load news']);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/news/{id}/view
+     * Increments the views counter (POST because GET must never mutate).
+     */
+    public function recordNewsView($id = null)
+    {
+        $this->setCorsHeaders();
+        try {
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            $stmt = $pdo->prepare("UPDATE news SET views = views + 1 WHERE id = ? AND status = 'published'" . ($tid > 1 ? ' AND tenant_id = ?' : ''));
+            $stmt->execute($tid > 1 ? [(int)$id, $tid] : [(int)$id]);
+            echo json_encode(['success' => true, 'counted' => $stmt->rowCount() === 1]);
+        } catch (\Throwable $e) {
+            error_log('[MobileUserApiController::recordNewsView] ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to record view']);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/user/news
+     * Body: {title, category?, content, summary?, image?}
+     * Logged-in users may submit news; it is stored as 'draft' with
+     * author_id = the caller and appears publicly only after the admin
+     * News Feed Manager publishes it.
+     */
+    public function submitNews()
+    {
+        $this->setCorsHeaders();
+        try {
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            if (!$userId) {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'error' => 'Authentication required']);
+                return;
+            }
+            [$validated, $errors] = $this->validateInput($input, [
+                'title' => 'required|string|max:255',
+                'content' => 'required|string|max:20000',
+                'category' => 'nullable|string|max:100',
+                'summary' => 'nullable|string|max:1000',
+                'image' => 'nullable|string|max:255',
+            ]);
+            if (!empty($errors)) {
+                $this->validationError($errors);
+            }
+            $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            $stmt = $pdo->prepare(
+                "INSERT INTO news (tenant_id, title, category, date, summary, image, content, status, author_id, created_at, updated_at)
+                 VALUES (?, ?, ?, CURDATE(), ?, ?, ?, 'draft', ?, NOW(), NOW())"
+            );
+            $stmt->execute([
+                $tid,
+                trim((string)$validated['title']),
+                trim((string)($validated['category'] ?? '')) ?: 'General',
+                trim((string)($validated['summary'] ?? '')),
+                trim((string)($validated['image'] ?? '')) ?: null,
+                (string)$validated['content'],
+                $userId,
+            ]);
+            echo json_encode([
+                'success' => true,
+                'news_id' => (int)$pdo->lastInsertId(),
+                'status' => 'draft',
+                'message' => 'News submitted for review. Admin approve karne par publish hogi.',
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[MobileUserApiController::submitNews] ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to submit news']);
+        }
+    }
 }
