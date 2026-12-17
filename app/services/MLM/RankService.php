@@ -144,6 +144,48 @@ class RankService
     }
 
     /**
+     * Active MLM commission plan snapshot (same shape CommissionLedgerService
+     * uses for plan-safety checks). HybridCommissionEngine::getActivePlanSnapshot()
+     * publicly delegates here, so this method must exist in this class.
+     * Returns null when no active plan row exists (callers treat null as
+     * "fall back to hardcoded constants").
+     */
+    public function getActivePlanSnapshot(): ?array
+    {
+        try {
+            $db = \App\Core\Database\Database::getInstance()->getConnection();
+            $tid = $this->tenantId();
+            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
+            $stmt = $db->prepare(
+                "SELECT id, version, global_cap_pct, track_a_pct, track_b_pct, track_c_pct, royalty_pool_pct,
+                        same_level_override_gen1, same_level_override_gen2, effective_date, expiry_date
+                 FROM mlm_commission_plans WHERE status = 'active'" . $tidSql . " ORDER BY version DESC LIMIT 1"
+            );
+            $stmt->execute($tid > 1 ? [$tid] : []);
+            $plan = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$plan) {
+                return null;
+            }
+            return [
+                'plan_id'                  => (int)$plan['id'],
+                'plan_version'             => (int)$plan['version'],
+                'global_cap_pct'           => (float)$plan['global_cap_pct'],
+                'track_a_pct'              => (float)$plan['track_a_pct'],
+                'track_b_pct'              => (float)$plan['track_b_pct'],
+                'track_c_pct'              => (float)$plan['track_c_pct'],
+                'royalty_pool_pct'         => (float)$plan['royalty_pool_pct'],
+                'same_level_override_gen1' => (float)($plan['same_level_override_gen1'] ?? 0),
+                'same_level_override_gen2' => (float)($plan['same_level_override_gen2'] ?? 0),
+                'effective_date'           => $plan['effective_date'] ?? null,
+                'expiry_date'              => $plan['expiry_date'] ?? null,
+            ];
+        } catch (\Throwable $e) {
+            error_log('RankService::getActivePlanSnapshot: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
      * Get active plan caps from database.
      * Falls back to hardcoded constants if table doesn't exist.
      */

@@ -71,7 +71,11 @@ class LiveChatWidgetController extends BaseController
 
             if ($result) {
                 $allowedPriorities = ['low', 'normal', 'high', 'urgent'];
-                $priority = in_array($_POST['priority'] ?? 'normal', $allowedPriorities, true) ? $_POST['priority'] : 'normal';
+                // Test the DEFAULTED value but assign the raw one was the bug:
+                // a JSON-body request leaves $_POST empty, the ternary passed on
+                // 'normal' and then assigned $_POST['priority'] = null -> 1048.
+                $postedPriority = $json['priority'] ?? ($_POST['priority'] ?? 'normal');
+                $priority = in_array($postedPriority, $allowedPriorities, true) ? $postedPriority : 'normal';
                 $category = substr(trim($_POST['category'] ?? ''), 0, 60);
                 $this->pdo()->prepare("UPDATE chat_sessions SET visitor_phone = ?, subject = ?, category = ?, priority = ? WHERE id = ? AND tenant_id = ?")
                     ->execute([$phone, $subject, $category ?: null, $priority, $result['id'], $this->tenantId()]);
