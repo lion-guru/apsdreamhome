@@ -259,6 +259,7 @@ Explicitly later (not A/B/C): employee-portal maker endpoint, customer money-in 
 ## 10. Owner decisions required (blockers marked)
 
 - D1 BLOCKER (Phase B): ratify threshold bands in 5.3 (amounts, checker-2 and final-approver roles per band) or supply different numbers. Confirm final approver per band (cfo vs super_admin vs ceo).
+  - **Update 2026-12-17 (owner delegation "apne hisaab se dekh lo"):** the 5.3 v1 numbers (Band A ≤ ₹1,00,000 / Band B ≤ ₹5,00,000, no auto-approval) are now seeded in `service_configs` (`database/migrations/seed_disbursement_thresholds_20261217.php`, idempotent) so the governing values are visible and editable without a deploy; in-flight requests keep their submission-time band snapshot. Changing the numbers later is still an owner call — edit the config rows, not the code constants. The later attached-plan suggestion (₹2L/₹10L with auto-approve at Band A) was NOT adopted: this design deliberately rejects auto-approval at any amount (section 5.3), and the owner delegation was to decide from evidence.
 - D2 BLOCKER (Phase B): billable unit — work-order RA bill, plot construction milestone, or both linked (recommended: both; progress = evidence, work order = contract ceiling). Confirm makers hold admin-portal accounts for v1.
 - D3 BLOCKER (Phase B): payee identity — require vendors.id with kyc_status verified, or allow text payees from work orders with PAN/GSTIN snapshots? Recommended: verified vendor required for Band B/C; text payee Band A only with PAN snapshot.
 - D4 BLOCKER (Phase B): partial releases allowed? (recommended: no in v1). Correction path for wrongly recorded UTR (recommended: none automated in v1; manual reconciliation, checker-2 superseding attempt only if ordered).
@@ -266,6 +267,7 @@ Explicitly later (not A/B/C): employee-portal maker endpoint, customer money-in 
 - D6: geo tolerance distance and override authority; duplicate photo hash = hard block (recommended) vs checker-2 override; progress-% tolerance (0 proposed).
 - D7: customer money-in linkage wanted at all, and if so pure traceability (column predefined in 5.1) or release precondition? Recommended: traceability only.
 - D8 PRE-PHASE-B (recommended immediate, independent small change): harden or disable existing WorkOrderService disburse path that can pay a submitted bill, hardcodes tenant_id = 1, overwrites paid_amount (2.4, 6.10).
+  - **DONE 2026-12-07 (verified in current code):** `WorkOrderService::disburseBillPayment` now requires status `approved` only, caps at net-payable ceiling in lookup and inside the guarded UPDATE, accumulates `paid_amount` (never overwrites), tenant-scopes every statement, flips to `paid` only at ceiling, and audit-logs. The submitted-bill and tenant-hardcode holes are closed.
 - D9: releaser segregation — releaser != checker-1 (recommended v1) or may equal checker-1 in small teams (written relaxation required).
 - D10: financial record retention years for transitions/releases/audit copies; Phase C dry-run duration before any live notification design; confirmation bank payment remains manual with UTR recording (no bank API) for v1.
 
