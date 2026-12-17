@@ -91,6 +91,26 @@ class HomePageController extends BaseController
             );
             $all_projects = is_array($cachedHome) ? $cachedHome : [];
 
+            // Resolve each site to its REAL colony before pricing. sites.id
+            // and colonies.id are different ID spaces - the old code passed
+            // the site id as colony_id and displayed another colony's rate
+            // (Budh Bihar showed Lakeview's 2200, Raghunath showed 0).
+            $coloniesBySlug = [];
+            $coloniesByName = [];
+            try {
+                $tidHome = (int)$this->tenantId();
+                $colonyRows = $this->db->fetchAll(
+                    "SELECT id, name, slug, starting_price FROM colonies WHERE deleted_at IS NULL" . ($tidHome > 1 ? ' AND tenant_id = ?' : ''),
+                    $tidHome > 1 ? [$tidHome] : []
+                ) ?: [];
+                foreach ($colonyRows as $c) {
+                    $coloniesBySlug[strtolower((string)($c['slug'] ?? ''))] = $c;
+                    $coloniesByName[strtolower(trim((string)($c['name'] ?? '')))] = $c;
+                }
+            } catch (\Throwable $e) {
+                error_log('HomePageController colony map: ' . $e->getMessage());
+            }
+
             // Map to featured format
             foreach ($all_projects as $project) {
                 // Hot-path cache payloads may unserialize as arrays or objects
@@ -103,19 +123,26 @@ class HomePageController extends BaseController
                 }
                 $slug = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $siteName));
 
-                // Get starting price from plots table
+                // Price from the matched colony (same source as /company/projects):
+                // colony rate card first, then the colony's plots, never a
+                // different colony's data and never a bare ₹0.
                 $priceText = 'Price on Request';
-                try {
-                    $priceStmt = $this->db->prepare("SELECT MIN(price_per_sqft) as min_price FROM plots WHERE colony_id = ? AND status != 'sold'");
-                    $priceStmt->execute([(int)($row['id'] ?? 0)]);
-                    $priceRow = $priceStmt->fetch(\PDO::FETCH_ASSOC);
-                    if ($priceRow && !empty($priceRow['min_price'])) {
-                        $minPrice = (float)$priceRow['min_price'];
-                        $priceText = 'Starting from ' . "\xE2\x82\xB9" . number_format($minPrice) . '/sqft';
+                $colony = $coloniesBySlug[$slug] ?? $coloniesByName[strtolower($siteName)] ?? null;
+                if ($colony) {
+                    $startPrice = (float)($colony['starting_price'] ?? 0);
+                    if ($startPrice <= 0) {
+                        try {
+                            $priceStmt = $this->db->prepare("SELECT MIN(price_per_sqft) AS min_price FROM plots WHERE colony_id = ? AND status != 'sold' AND price_per_sqft > 0");
+                            $priceStmt->execute([(int)$colony['id']]);
+                            $priceRow = $priceStmt->fetch(\PDO::FETCH_ASSOC);
+                            $startPrice = (float)($priceRow['min_price'] ?? 0);
+                        } catch (\Throwable $e) {
+                            error_log('HomePageController price: ' . $e->getMessage());
+                        }
                     }
-                } catch (\Throwable $e) {
-                    // fallback to generic text
-                    error_log($e->getMessage());
+                    if ($startPrice > 0) {
+                        $priceText = 'Starting from ' . "\xE2\x82\xB9" . number_format($startPrice) . '/sqft';
+                    }
                 }
 
                 $featured_properties[] = [

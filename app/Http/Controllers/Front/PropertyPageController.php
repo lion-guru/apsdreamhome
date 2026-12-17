@@ -1255,9 +1255,15 @@ class PropertyPageController extends BaseController
     public function projects()
     {
         try {
+            // Live plot counters per colony - the projects table's own
+            // total_plots/available_plots are denormalized and drift (Braj
+            // card said 40/35 while the colony section below said 172+/173).
+            // When the project is linked to a colony, live counts win.
             $rows = $this->db->fetchAll(
                 "SELECT p.*, c.name AS colony_name, c.slug AS colony_slug, d.name AS district_name, s.name AS state_name,
-                        (SELECT image_path FROM project_images WHERE project_id = p.id ORDER BY is_primary DESC, display_order ASC LIMIT 1) AS primary_image_path
+                        (SELECT image_path FROM project_images WHERE project_id = p.id ORDER BY is_primary DESC, display_order ASC LIMIT 1) AS primary_image_path,
+                        (SELECT COUNT(*) FROM plots pl WHERE pl.colony_id = p.colony_id) AS live_total_plots,
+                        (SELECT COUNT(*) FROM plots pl WHERE pl.colony_id = p.colony_id AND pl.status = 'available' AND pl.is_active = 1) AS live_available_plots
                  FROM projects p
                  LEFT JOIN colonies c ON p.colony_id = c.id
                  LEFT JOIN districts d ON p.district_id = d.id
@@ -1286,8 +1292,9 @@ class PropertyPageController extends BaseController
                     'state_name' => $row['state_name'] ?? '',
                     'location' => trim(($row['district_name'] ?? '') . ', ' . ($row['state_name'] ?? ''), ', '),
                     'total_area' => $row['total_area'] ?? 0,
-                    'total_plots' => (int)($row['total_plots'] ?? 0),
-                    'available_plots' => (int)($row['available_plots'] ?? 0),
+                    // Linked colony: live counts only (never the drifted denormalized ones).
+                    'total_plots' => !empty($row['colony_id']) ? (int)($row['live_total_plots'] ?? 0) : (int)($row['total_plots'] ?? 0),
+                    'available_plots' => !empty($row['colony_id']) ? (int)($row['live_available_plots'] ?? 0) : (int)($row['available_plots'] ?? 0),
                     'sold_plots' => (int)($row['sold_plots'] ?? 0),
                     'booked_plots' => (int)($row['booked_plots'] ?? 0),
                     'price_range_min' => $row['price_range_min'] ?? 0,
