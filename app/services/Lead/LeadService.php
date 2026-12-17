@@ -1643,6 +1643,12 @@ class LeadService
                 );
             } catch (\Throwable $e) { error_log($e->getMessage()); }
 
+            // Creation-time smart assignment (fairness-capped), best-effort:
+            // never let routing failure break lead creation.
+            if (empty($data['assigned_to'])) {
+                \App\Services\AI\SmartLeadAssignmentService::tryAssignNew((int) $leadId);
+            }
+
             return $leadId;
         } catch (\Throwable $e) {
             error_log('LeadService::wireFromInquiry error: ' . $e->getMessage());
