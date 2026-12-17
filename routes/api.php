@@ -1509,6 +1509,8 @@ $router->get('/api/v2/mobile/admin/registries', 'Api\AdminMobileController@regis
 $router->post('/api/v2/mobile/admin/registries/{id}/status', 'Api\AdminMobileController@registryStatus')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get('/api/v2/mobile/admin/legal-enquiries', 'Api\AdminMobileController@legalEnquiries')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->post('/api/v2/mobile/admin/legal-enquiries/{id}/update', 'Api\AdminMobileController@legalEnquiryUpdate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get('/api/v2/mobile/admin/service-desks/{service}', 'Api\AdminMobileController@serviceDeskList')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post('/api/v2/mobile/admin/service-desks/{service}/{id}/update', 'Api\AdminMobileController@serviceDeskUpdate')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 
 // --- Authentication (firebase login) ---
 $router->post('/api/v2/mobile/auth/firebase-login', 'Api\MobileAuthApiController@firebaseLogin');

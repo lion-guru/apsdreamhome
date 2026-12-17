@@ -4105,6 +4105,246 @@ class AdminMobileController extends \App\Http\Controllers\BaseController
         }
     }
 
+    /**
+     * Per-service config for the generic service-enquiry desk. Each entry
+     * mirrors its dedicated web admin controller exactly (same SELECT and
+     * ordering, same status list / transition map, same vendor rules).
+     * 'alias' is the tenant-scoped table alias used in the list SQL.
+     */
+    private function serviceDeskConfig(): array
+    {
+        return [
+            'rental' => [
+                'label' => 'Rental Enquiries', 'table' => 'rental_enquiries', 'alias' => 'r', 'has_vendor' => false,
+                'select' => "SELECT r.id, r.city, r.property_type, r.budget_monthly, r.preferred_from,
+                        r.notes, r.status, r.admin_notes, r.created_at,
+                        u.name AS customer_name, u.phone AS customer_phone
+                 FROM rental_enquiries r LEFT JOIN users u ON u.id = r.customer_id",
+                'tail' => "ORDER BY CASE WHEN r.status = 'pending' THEN 0 WHEN r.status = 'under_review' THEN 1 ELSE 2 END,
+                        r.preferred_from ASC, r.created_at DESC LIMIT 100",
+                'statuses' => ['pending', 'under_review', 'matched', 'closed', 'cancelled'],
+                'transitions' => [
+                    'pending' => ['pending', 'under_review', 'closed', 'cancelled'],
+                    'under_review' => ['under_review', 'matched', 'closed', 'cancelled'],
+                    'matched' => ['matched', 'closed', 'cancelled'],
+                    'closed' => ['closed'],
+                    'cancelled' => ['cancelled'],
+                ],
+            ],
+            'moving' => [
+                'label' => 'Moving Requests', 'table' => 'moving_requests', 'alias' => 'mr', 'has_vendor' => true,
+                'select' => "SELECT mr.id, mr.from_city, mr.to_city, mr.move_date, mr.items_summary, mr.budget, mr.notes,
+                        mr.status, mr.admin_notes, mr.assigned_vendor_id, mr.created_at,
+                        u.name AS customer_name, u.phone AS customer_phone, v.vendor_name AS assigned_vendor_name
+                 FROM moving_requests mr LEFT JOIN users u ON u.id = mr.user_id
+                 LEFT JOIN vendors v ON v.id = mr.assigned_vendor_id",
+                'tail' => "ORDER BY CASE WHEN mr.status = 'pending' THEN 0 WHEN mr.status = 'confirmed' THEN 1 WHEN mr.status = 'assigned' THEN 2 ELSE 3 END,
+                        mr.move_date ASC, mr.created_at DESC LIMIT 100",
+                'statuses' => ['pending', 'confirmed', 'assigned', 'completed', 'cancelled'],
+                'transitions' => [
+                    'pending' => ['confirmed', 'assigned', 'cancelled'],
+                    'confirmed' => ['assigned', 'cancelled'],
+                    'assigned' => ['completed', 'cancelled'],
+                    'completed' => [],
+                    'cancelled' => [],
+                ],
+                'vendor_required_status' => 'assigned',
+            ],
+            'insurance' => [
+                'label' => 'Insurance Claims', 'table' => 'insurance_claims', 'alias' => 'c', 'has_vendor' => false,
+                'select' => "SELECT c.id, c.claim_type, c.incident_date, c.estimated_loss, c.description,
+                        c.status, c.payout_amount, c.admin_notes, c.created_at,
+                        p.policy_number, p.sum_insured, pl.plan_name,
+                        u.name AS customer_name, u.phone AS customer_phone
+                 FROM insurance_claims c
+                 LEFT JOIN insurance_policies p ON p.id = c.policy_id
+                 LEFT JOIN insurance_plans pl ON pl.id = p.plan_id
+                 LEFT JOIN users u ON u.id = c.customer_id",
+                'tail' => "ORDER BY CASE WHEN c.status = 'pending' THEN 0 WHEN c.status = 'under_review' THEN 1 ELSE 2 END,
+                        c.created_at DESC LIMIT 100",
+                'statuses' => ['pending', 'under_review', 'approved', 'rejected', 'closed'],
+                'transitions' => [
+                    'pending' => ['pending', 'under_review', 'approved', 'rejected', 'closed'],
+                    'under_review' => ['under_review', 'approved', 'rejected', 'closed'],
+                    'approved' => ['approved', 'closed'],
+                    'rejected' => ['rejected', 'closed'],
+                    'closed' => ['closed'],
+                ],
+            ],
+            'smart-home' => [
+                'label' => 'Smart Home Requests', 'table' => 'smart_home_requests', 'alias' => 'r', 'has_vendor' => false,
+                'select' => "SELECT r.id, r.device_id, r.device_name, r.preferred_date,
+                        r.notes, r.status, r.admin_notes, r.created_at,
+                        u.name AS customer_name, u.phone AS customer_phone
+                 FROM smart_home_requests r LEFT JOIN users u ON u.id = r.customer_id",
+                'tail' => "ORDER BY CASE WHEN r.status = 'pending' THEN 0 WHEN r.status = 'contacted' THEN 1 ELSE 2 END,
+                        r.created_at DESC LIMIT 100",
+                'statuses' => ['pending', 'contacted', 'closed'],
+                'transitions' => [
+                    'pending' => ['pending', 'contacted', 'closed'],
+                    'contacted' => ['contacted', 'closed'],
+                    'closed' => ['closed'],
+                ],
+            ],
+            'renovation' => [
+                'label' => 'Renovation Requests', 'table' => 'renovation_requests', 'alias' => 'r', 'has_vendor' => true,
+                'select' => "SELECT r.id, r.scope, r.budget_range, r.preferred_start, r.notes,
+                        r.status, r.assigned_vendor_id, r.admin_notes, r.created_at,
+                        u.name AS customer_name, v.vendor_name AS assigned_vendor_name
+                 FROM renovation_requests r LEFT JOIN users u ON u.id = r.customer_id
+                 LEFT JOIN vendors v ON v.id = r.assigned_vendor_id",
+                'tail' => "ORDER BY CASE WHEN r.status = 'pending' THEN 0 WHEN r.status = 'confirmed' THEN 1 ELSE 2 END,
+                        r.preferred_start ASC, r.created_at DESC LIMIT 100",
+                'statuses' => ['pending', 'confirmed', 'completed', 'cancelled'],
+                'transitions' => [
+                    'pending' => ['pending', 'confirmed', 'cancelled'],
+                    'confirmed' => ['confirmed', 'completed', 'cancelled'],
+                    'completed' => ['completed'],
+                    'cancelled' => ['cancelled'],
+                ],
+            ],
+            'media' => [
+                'label' => 'Media Bookings', 'table' => 'media_service_requests', 'alias' => 'r', 'has_vendor' => true,
+                'select' => "SELECT r.id, r.service_type, r.preferred_date, r.location_text, r.notes,
+                        r.status, r.assigned_vendor_id, r.admin_notes, r.created_at,
+                        u.name AS customer_name, v.vendor_name AS assigned_vendor_name
+                 FROM media_service_requests r LEFT JOIN users u ON u.id = r.customer_id
+                 LEFT JOIN vendors v ON v.id = r.assigned_vendor_id",
+                'tail' => "ORDER BY CASE WHEN r.status = 'pending' THEN 0 WHEN r.status = 'confirmed' THEN 1 ELSE 2 END,
+                        r.preferred_date ASC, r.created_at DESC LIMIT 100",
+                'statuses' => ['pending', 'confirmed', 'completed', 'cancelled'],
+                'transitions' => [
+                    'pending' => ['pending', 'confirmed', 'cancelled'],
+                    'confirmed' => ['confirmed', 'completed', 'cancelled'],
+                    'completed' => ['completed'],
+                    'cancelled' => ['cancelled'],
+                ],
+            ],
+        ];
+    }
+
+    private function serviceDesk(string $service): ?array
+    {
+        return $this->serviceDeskConfig()[$service] ?? null;
+    }
+
+    /**
+     * Generic service-enquiry desk covering the 6 enquery admin pages with
+     * identical index+update shapes (rental, moving, insurance, smart-home,
+     * renovation, media). Each service mirrors its own web controller.
+     * GET /api/v2/mobile/admin/service-desks/{service}
+     */
+    public function serviceDeskList($service)
+    {
+        try {
+            $cfg = $this->serviceDesk((string)$service);
+            if ($cfg === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Unknown service desk'], 404);
+            }
+            $tid = (int)$this->tenantId();
+            $alias = $cfg['alias'];
+            $tidSql = $tid > 1 ? " AND {$alias}.tenant_id = ?" : '';
+            $sql = $cfg['select'] . " WHERE 1 = 1{$tidSql} " . $cfg['tail'];
+            $rows = $this->db->fetchAll($sql, $tid > 1 ? [$tid] : []) ?: [];
+            $out = [];
+            foreach ($rows as $r) {
+                $status = (string)($r['status'] ?? 'pending');
+                $out[] = array_merge(
+                    array_map(static fn ($v) => is_numeric($v) ? $v + 0 : $v, $r),
+                    ['next_statuses' => $cfg['transitions'][$status] ?? []]
+                );
+            }
+            $vendorsOut = [];
+            if (!empty($cfg['has_vendor'])) {
+                $vTidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+                foreach ($this->db->fetchAll("SELECT id, vendor_name, vendor_type, city FROM vendors WHERE status = 'active'{$vTidSql} ORDER BY vendor_type ASC, vendor_name ASC LIMIT 200", $tid > 1 ? [$tid] : []) ?: [] as $v) {
+                    $vendorsOut[] = [
+                        'id' => (int)($v['id'] ?? 0),
+                        'vendor_name' => (string)($v['vendor_name'] ?? ''),
+                        'vendor_type' => (string)($v['vendor_type'] ?? ''),
+                        'city' => (string)($v['city'] ?? ''),
+                    ];
+                }
+            }
+            return $this->jsonResponse(['success' => true, 'data' => [
+                'service' => (string)$service,
+                'label' => $cfg['label'],
+                'rows' => $out,
+                'vendors' => $vendorsOut,
+                'statuses' => $cfg['statuses'],
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::serviceDeskList error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'data' => [], 'error' => 'Internal server error'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/service-desks/{service}/{id}/update
+     * Body: {status, admin_notes?, assigned_vendor_id?} — per-service web
+     * semantics: whitelist 422, transition (same status allowed) 409,
+     * tenant scope, CAS 409, vendor validated active; moving requires a
+     * vendor to mark 'assigned' (web guard).
+     */
+    public function serviceDeskUpdate($service, $id)
+    {
+        try {
+            $cfg = $this->serviceDesk((string)$service);
+            if ($cfg === null) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Unknown service desk'], 404);
+            }
+            $tid = (int)$this->tenantId();
+            $input = $this->mobileInput();
+            $status = (string)($input['status'] ?? '');
+            if (!in_array($status, $cfg['statuses'], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Invalid status'], 422);
+            }
+            $table = $cfg['table'];
+            $cursor = $this->db->fetchOne("SELECT status" . ($cfg['has_vendor'] ? ", assigned_vendor_id" : "") . " FROM {$table} WHERE id = ? AND tenant_id = ? LIMIT 1", [(int)$id, $tid]);
+            if (!$cursor) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request not found'], 404);
+            }
+            $fromStatus = (string)($cursor['status'] ?? 'pending');
+            if ($status !== $fromStatus && !in_array($status, $cfg['transitions'][$fromStatus] ?? [], true)) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Cannot move a ' . $fromStatus . ' request to ' . $status . '.'], 409);
+            }
+            $adminNotes = mb_substr(trim((string)($input['admin_notes'] ?? '')), 0, 1000);
+            $vendorId = (int)($input['assigned_vendor_id'] ?? 0);
+            if ($cfg['has_vendor'] && $vendorId > 0) {
+                $vTidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+                $vendor = $this->db->fetchOne("SELECT id FROM vendors WHERE id = ? AND status = 'active'{$vTidSql} LIMIT 1", $tid > 1 ? [$vendorId, $tid] : [$vendorId]);
+                if (!$vendor) {
+                    return $this->jsonResponse(['success' => false, 'error' => 'Selected vendor is not active for this tenant.'], 422);
+                }
+            }
+            $currentVendor = (int)($cursor['assigned_vendor_id'] ?? 0);
+            if ($cfg['has_vendor'] && ($cfg['vendor_required_status'] ?? '') === $status && $vendorId <= 0 && $currentVendor <= 0) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Pick a vendor before marking the request assigned.'], 409);
+            }
+            $finalVendor = $vendorId > 0 ? $vendorId : $currentVendor;
+            $sets = 'status = ?, admin_notes = ?';
+            $params = [$status, $adminNotes !== '' ? $adminNotes : null];
+            if ($cfg['has_vendor']) {
+                $sets .= ', assigned_vendor_id = ?';
+                $params[] = $finalVendor > 0 ? $finalVendor : null;
+            }
+            $params[] = (int)$id;
+            $params[] = $fromStatus;
+            if ($tid > 1) {
+                $params[] = $tid;
+            }
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $stmt = $this->db->execute("UPDATE {$table} SET {$sets} WHERE id = ? AND status = ?{$tidSql}", $params);
+            if (!$stmt || $stmt->rowCount() !== 1) {
+                return $this->jsonResponse(['success' => false, 'error' => 'Request changed concurrently - reload and retry.'], 409);
+            }
+            return $this->jsonResponse(['success' => true, 'message' => $cfg['label'] . ' updated.', 'data' => ['id' => (int)$id, 'status' => $status]]);
+        } catch (\Throwable $e) {
+            error_log('AdminMobileController::serviceDeskUpdate error: ' . $e->getMessage());
+            return $this->jsonResponse(['success' => false, 'error' => 'Internal server error'], 500);
+        }
+    }
+
     private function maskMiddle(string $value, int $keepLast): string
     {
         $len = strlen($value);

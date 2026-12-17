@@ -84,6 +84,13 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/admin/inquiries': AdminScreenAlias('/admin/inquiries', Icons.mark_email_read_outlined),
   '/admin/mlm/withdrawals': AdminScreenAlias('/admin/payout-requests', Icons.payments_outlined),
   '/admin/sponsor-change-requests': AdminScreenAlias('/admin/sponsor-change-requests', Icons.swap_horiz),
+  // Service-enquiry family -> the generic service desk, pre-selected.
+  '/admin/rental-enquiries': AdminScreenAlias('/admin/service-desks/rental', Icons.home_work_outlined),
+  '/admin/moving-requests': AdminScreenAlias('/admin/service-desks/moving', Icons.local_shipping_outlined),
+  '/admin/insurance-claims': AdminScreenAlias('/admin/service-desks/insurance', Icons.shield_outlined),
+  '/admin/smart-home-requests': AdminScreenAlias('/admin/service-desks/smart-home', Icons.home_outlined),
+  '/admin/renovation': AdminScreenAlias('/admin/service-desks/renovation', Icons.handyman_outlined),
+  '/admin/media-bookings': AdminScreenAlias('/admin/service-desks/media', Icons.photo_camera_outlined),
 };
 
 /// Web-URL prefix -> app route for sub-pages of an implemented desk
