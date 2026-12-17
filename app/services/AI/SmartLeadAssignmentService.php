@@ -166,6 +166,24 @@ class SmartLeadAssignmentService
     }
 
     /**
+     * Best-effort creation-time assignment for a brand-new lead.
+     * NEVER throws: lead creation must not fail because routing did.
+     * Uses the same smart strategy, so DAILY_LEAD_CAP applies.
+     */
+    public static function tryAssignNew(int $leadId): void
+    {
+        if ($leadId <= 0) {
+            return;
+        }
+        try {
+            $svc = new self(Database::getInstance());
+            $svc->assignLead($leadId, 'smart');
+        } catch (\Throwable $e) {
+            error_log('SmartLeadAssignmentService::tryAssignNew #' . $leadId . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Auto-assign a batch of unassigned leads using the smart strategy.
      */
     public function autoAssignBatch(int $limit = 50): array
