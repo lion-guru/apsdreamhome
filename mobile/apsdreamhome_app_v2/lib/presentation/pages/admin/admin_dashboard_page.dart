@@ -224,7 +224,9 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3, childAspectRatio: 0.9, crossAxisSpacing: 12, mainAxisSpacing: 12,
+              // 0.9 overflowed by a few px on 3-col phones with 2-line
+              // titles (owner-reported yellow stripe); 0.8 leaves headroom.
+              crossAxisCount: 3, childAspectRatio: 0.8, crossAxisSpacing: 12, mainAxisSpacing: 12,
             ),
             itemCount: actions.length,
             itemBuilder: (context, index) {

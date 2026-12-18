@@ -265,6 +265,19 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
     );
   }
 
+  /// Groups numbers that collide after zero-padding normalization
+  /// ("A-001" vs "A-1") - the dev-import left two series; only the owner
+  /// can decide which one is canonical, so the UI flags them honestly.
+  int _nearDuplicateGroups(List<PlotModel> blockPlots) {
+    final seen = <String, Set<String>>{};
+    for (final p in blockPlots) {
+      final key = p.plotNumber.toUpperCase().replaceAllMapped(
+          RegExp(r'\d+'), (m) => (int.tryParse(m[0]!) ?? 0).toString());
+      (seen[key] ??= <String>{}).add(p.plotNumber);
+    }
+    return seen.values.where((s) => s.length > 1).length;
+  }
+
   Widget _blockHeader(String block, List<PlotModel> blockPlots) {
     final available =
         blockPlots.where((p) => p.status == 'available').length;
@@ -272,27 +285,41 @@ class _ColonyPlotGridPageState extends ConsumerState<ColonyPlotGridPage> {
         blockPlots.map((p) => p.pricePerSqft).where((v) => v > 0).toList();
     final minPpsf =
         prices.isEmpty ? 0.0 : prices.reduce((a, b) => a < b ? a : b);
+    final nearDup = _nearDuplicateGroups(blockPlots);
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 10),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Block $block',
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Text(
+                'Block $block',
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${blockPlots.length} plots · $available available'
+                  '${minPpsf > 0 ? ' · ₹${minPpsf.toStringAsFixed(0)}/sq.ft onwards' : ''}',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              '${blockPlots.length} plots · $available available'
-              '${minPpsf > 0 ? ' · ₹${minPpsf.toStringAsFixed(0)}/sq.ft onwards' : ''}',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-              overflow: TextOverflow.ellipsis,
+          if (nearDup > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                '$nearDup near-duplicate plot number group(s) in this block (e.g. A-1 vs A-001) — admin desk se clean karna hoga',
+                style: const TextStyle(fontSize: 10.5, color: Color(0xFF92400E)),
+              ),
             ),
-          ),
         ],
       ),
     );
