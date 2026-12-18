@@ -374,6 +374,30 @@ class ApiService {
     return response;
   }
 
+  /// Generic authenticated GET returning raw bytes (CSV/PDF exports).
+  /// Same path normalization as [request].
+  Future<List<int>> getBytes(
+    String endpoint, {
+    Map<String, dynamic>? queryParameters,
+    String accept = 'text/csv',
+  }) async {
+    var path = endpoint;
+    if (path.startsWith('/')) path = path.substring(1);
+    if (path.startsWith('api/v2/mobile/')) {
+      path = path.substring('api/v2/mobile/'.length);
+    }
+    final response = await _dio.get(
+      path,
+      queryParameters: queryParameters,
+      options: Options(
+        responseType: ResponseType.bytes,
+        headers: {'Accept': accept},
+      ),
+    );
+    final data = response.data;
+    return data is List<int> ? data : List<int>.from(data as List);
+  }
+
   /// Authenticated agent-document download (owner+tenant scoped
   /// server-side). Returns bytes + filename; throws on HTTP errors.
   Future<Map<String, dynamic>> downloadAgentDocument(int id) async {

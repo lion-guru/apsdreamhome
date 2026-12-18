@@ -90,7 +90,9 @@ class _AdminShellState extends State<AdminShell> {
             },
             child: Scaffold(
               key: _scaffoldKey,
-              drawer: Drawer(child: _buildSidebar(context, user)),
+              drawer: Drawer(
+              child: SafeArea(child: _buildSidebar(context, user)),
+            ),
               body: Column(
                 children: [
                   _buildMobileTopBar(context, user),
@@ -502,51 +504,59 @@ class _AdminShellState extends State<AdminShell> {
   }
 
   Widget _buildMobileTopBar(BuildContext context, User user) {
-    return Container(
-      height: 60,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-            icon: const Icon(Icons.menu),
-          ),
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
-              ),
-              borderRadius: BorderRadius.circular(8),
+    // SafeArea: without it the bar renders under the system status bar and
+    // its icons become untappable (device-verified 2026-12-18).
+    return SafeArea(
+      bottom: false,
+      child: Container(
+        height: 60,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
             ),
-            child: const Icon(Icons.home_work, color: Colors.white, size: 18),
-          ),
-          const SizedBox(width: 8),
-          const Text(
-            'APS Dream Home',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          const Spacer(),
-          IconButton(
-            tooltip: 'Module directory',
-            onPressed: () => context.push('/admin/modules'),
-            icon: const Icon(Icons.search, size: 22),
-          ),
-          IconButton(
-            onPressed: () => context.push('/notifications'),
-            icon: const Icon(Icons.notifications_outlined, size: 22),
-          ),
-        ],
+          ],
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+              icon: const Icon(Icons.menu),
+            ),
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.home_work, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'APS Dream Home',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Module directory',
+              onPressed: () => context.push('/admin/modules'),
+              icon: const Icon(Icons.search, size: 22),
+            ),
+            IconButton(
+              onPressed: () => context.push('/notifications'),
+              icon: const Icon(Icons.notifications_outlined, size: 22),
+            ),
+          ],
+        ),
       ),
     );
   }

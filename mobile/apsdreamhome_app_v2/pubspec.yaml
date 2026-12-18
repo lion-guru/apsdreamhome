@@ -133,6 +133,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: ^3.2.5
+  integration_test:
+    sdk: flutter
   json_serializable: ^6.7.0
 
 flutter:

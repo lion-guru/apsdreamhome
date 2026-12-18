@@ -251,6 +251,7 @@ import '../../presentation/pages/admin/admin_tools_page.dart';
 import '../../presentation/pages/admin/dev_tools_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_module_list_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_module_detail_page.dart';
+import '../../presentation/pages/admin/module_engine/admin_module_directory_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_section_hub_page.dart';
 
 // MLM
@@ -2129,34 +2130,13 @@ isDisclaimer ||
           // Admin Module Engine: one native screen per web sidebar module,
           // plus a section hub fallback. Registry lives on the server
           // (config/admin_modules.php); the drawer resolves every entry here.
+          // Literal '/admin/modules' must come before '/admin/modules/:slug'.
           GoRoute(
-            path: '/admin/modules/:slug',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: AdminModuleListPage(
-                slug: state.pathParameters['slug'] ?? '',
-              ),
+            path: '/admin/modules',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: AdminModuleDirectoryPage(),
             ),
           ),
-          GoRoute(
-            path: '/admin/modules/:slug/:id',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: AdminModuleDetailPage(
-                slug: state.pathParameters['slug'] ?? '',
-                id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
-              ),
-            ),
-          ),
-          GoRoute(
-            path: '/admin/sections/:section',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: AdminSectionHubPage(
-                section: state.pathParameters['section'] ?? 'main',
-              ),
-            ),
-          ),
-          // Admin Module Engine: one native screen per web sidebar module,
-          // plus a section hub fallback. Registry lives on the server
-          // (config/admin_modules.php); the drawer resolves every entry here.
           GoRoute(
             path: '/admin/modules/:slug',
             pageBuilder: (context, state) => NoTransitionPage(

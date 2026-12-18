@@ -20,17 +20,18 @@ void main() {
     test('keeps every granted entry, implemented or web-only', () {
       final entries = [
         entry('/admin/crm'),
-        entry('/admin/ai-calling/dashboard'), // not an app screen
+        entry('/admin/iot/devices'), // no native data screen, not a dashboard
         entry('/admin/bookings', 'sales', 5),
       ];
       final filtered = filterAppMenuEntries(entries);
       expect(
         filtered.map((e) => e.url),
-        ['/admin/crm', '/admin/ai-calling/dashboard', '/admin/bookings'],
+        ['/admin/crm', '/admin/iot/devices', '/admin/bookings'],
       );
       expect(isNativeEntry(entries[0]), isTrue);
       expect(isNativeEntry(entries[1]), isFalse);
-      expect(routeForEntry(entries[1]), '');
+      // No native data screen -> the entry's native section hub, not ''.
+      expect(routeForEntry(entries[1]), '/admin/sections/crm');
     });
 
     test('preserves server (DB) order', () {

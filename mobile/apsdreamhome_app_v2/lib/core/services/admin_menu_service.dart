@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_constants.dart';
 import 'api_service.dart';
 import '../utils/parse_helpers.dart';
+import '../../data/models/admin_module_models.dart';
 
 /// One admin sidebar entry straight from the web database
 /// (admin_menu_items), already permission-resolved (can_view = 1)
@@ -84,6 +85,32 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/admin/inquiries': AdminScreenAlias('/admin/inquiries', Icons.mark_email_read_outlined),
   '/admin/mlm/withdrawals': AdminScreenAlias('/admin/payout-requests', Icons.payments_outlined),
   '/admin/sponsor-change-requests': AdminScreenAlias('/admin/sponsor-change-requests', Icons.swap_horiz),
+  '/admin/agreements': AdminScreenAlias('/admin/agreements-desk', Icons.description_outlined),
+  // Existing bespoke desks that the alias map never listed (found by the
+  // 2026-12-17 parity audit): without these the drawer sent users to the web
+  // page even though a native screen existed.
+  '/admin/support-tickets': AdminScreenAlias('/admin/support-tickets', Icons.support_agent_outlined),
+  '/admin/hrm/leave': AdminScreenAlias('/admin/leave-requests', Icons.event_busy_outlined),
+  '/admin/salary/advances': AdminScreenAlias('/admin/salary-advances', Icons.savings_outlined),
+  '/admin/shift-roster/overtime-requests': AdminScreenAlias('/admin/overtime-requests', Icons.more_time_outlined),
+  '/admin/expense-reimbursement': AdminScreenAlias('/admin/expense-claims', Icons.receipt_long_outlined),
+  '/admin/salary/reimbursements': AdminScreenAlias('/admin/expense-claims', Icons.receipt_long_outlined),
+  '/admin/legal/disputes': AdminScreenAlias('/admin/legal-disputes', Icons.gavel),
+  '/admin/noc-registry': AdminScreenAlias('/admin/noc-registry', Icons.verified_outlined),
+  '/admin/users': AdminScreenAlias('/admin/employees', Icons.group_outlined),
+  '/admin/accounting': AdminScreenAlias('/admin/accounts', Icons.account_balance_outlined),
+  '/admin/careers/manage': AdminScreenAlias('/admin/job-applications', Icons.work_outline),
+  // Employee self-service URLs that appear in the admin sidebar -> the
+  // native employee portal screen when one exists (admin can open them).
+  '/employee/dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/profile': AdminScreenAlias('/employee/profile', Icons.person_outline),
+  '/employee/tasks': AdminScreenAlias('/employee/tasks', Icons.task_outlined),
+  '/employee/leaves': AdminScreenAlias('/employee/leave', Icons.event_busy_outlined),
+  '/employee/attendance': AdminScreenAlias('/employee/attendance-history', Icons.fingerprint),
+  '/employee/payroll': AdminScreenAlias('/employee/payslips', Icons.request_page_outlined),
+  '/employee/self-service/payslips': AdminScreenAlias('/employee/payslips', Icons.request_page_outlined),
+  '/employee/self-service/expenses': AdminScreenAlias('/employee/reimbursements', Icons.receipt_long_outlined),
+  '/employee/self-service': AdminScreenAlias('/employee/dashboard', Icons.apps_outlined),
   // Service-enquiry family -> the generic service desk, pre-selected.
   '/admin/rental-enquiries': AdminScreenAlias('/admin/service-desks/rental', Icons.home_work_outlined),
   '/admin/moving-requests': AdminScreenAlias('/admin/service-desks/moving', Icons.local_shipping_outlined),
@@ -91,6 +118,55 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/admin/smart-home-requests': AdminScreenAlias('/admin/service-desks/smart-home', Icons.home_outlined),
   '/admin/renovation': AdminScreenAlias('/admin/service-desks/renovation', Icons.handyman_outlined),
   '/admin/media-bookings': AdminScreenAlias('/admin/service-desks/media', Icons.photo_camera_outlined),
+  // Dashboard family (2026-12-18): the web sidebar carries ~30 role/overview
+  // dashboard URLs (/admin/dashboard[/role], /admin/*-dashboard, /admin/erp,
+  // /admin/mlm, /admin/backoffice, ...). The app has exactly one admin
+  // dashboard (AdminDashboardPage: live counters, pending approvals and quick
+  // actions spanning every desk), so the least-duplication design is to send
+  // them all there instead of building a per-role wrapper page that would
+  // re-use the same widgets behind a different title banner.
+  //
+  // These stay EXACT aliases - deliberately no '/admin/dashboard' prefix -
+  // so a real data/utility page under that path (/admin/dashboard/leads,
+  // /admin/dashboard/customize, ...) keeps its own destination instead of
+  // being swallowed by the overview.
+  //
+  // Dashboard URLs that already have a more specific native desk keep it
+  // (listed so the exceptions are reviewable, not accidental):
+  //   /admin/finance            -> /admin/accounts (existing prefix)
+  //   /admin/crm/role-dashboard -> /admin/crm      (existing prefix)
+  //   /admin/legal/dashboard    -> legal-documents module (registry)
+  '/admin/dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/agent': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/builder': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/ceo': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/cfo': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/cm': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/coo': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/cto': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/director': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/finance': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/hr': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/it': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/marketing': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/operations': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/sales': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/dashboard/superadmin': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/agent-dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/builder-dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/ceo-dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/cfo-dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/sales-dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/erp': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/mlm': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/backoffice': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/notification-dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/tenants/dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  '/admin/ai-calling/dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  // The telecalling dashboard IS the telecaller's work desk and the app
+  // implements that screen natively - open the real screen, not the
+  // generic admin overview (admins may open /telecaller routes, see guard).
+  '/admin/telecalling/dashboard': AdminScreenAlias('/telecaller/dashboard', Icons.headset_mic_outlined),
 };
 
 /// Web-URL prefix -> app route for sub-pages of an implemented desk
@@ -218,13 +294,25 @@ AdminScreenAlias? aliasForEntry(AdminMenuEntry entry) {
 IconData iconForEntry(AdminMenuEntry entry) =>
     aliasForEntry(entry)?.icon ?? iconForSection(entry.section);
 
-/// Native route the entry opens, or '' when it has no app screen
-/// (caller opens [webUrlForEntry] instead). Never silently '/admin'.
-String routeForEntry(AdminMenuEntry entry) =>
-    aliasForEntry(entry)?.route ?? '';
+/// Native route the entry opens. Never '' and never a silent dashboard:
+/// a bespoke app screen wins, then a registered module screen, then the
+/// entry's section hub (all native, all in-app). The web page stays reachable
+/// from inside those screens as a secondary escape hatch.
+String routeForEntry(AdminMenuEntry entry, [AdminModuleIndex? modules]) {
+  final alias = aliasForEntry(entry);
+  if (alias != null) return alias.route;
+  final slug = modules?.slugForUrl(entry.url);
+  if (slug != null) return '/admin/modules/$slug';
+  return '/admin/sections/${entry.section}';
+}
 
-/// True when the entry opens natively in-app.
-bool isNativeEntry(AdminMenuEntry entry) => aliasForEntry(entry) != null;
+/// True when the entry opens a real native data screen (bespoke page or
+/// registered module). Section-hub-only entries are still native navigation,
+/// but the hub is a menu, not a data view.
+bool isNativeEntry(AdminMenuEntry entry, [AdminModuleIndex? modules]) {
+  if (aliasForEntry(entry) != null) return true;
+  return modules?.slugForUrl(entry.url) != null;
+}
 
 /// Absolute web URL for entries without an app screen.
 String webUrlForEntry(AdminMenuEntry entry) {
