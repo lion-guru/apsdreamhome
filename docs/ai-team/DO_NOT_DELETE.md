@@ -3499,6 +3499,41 @@ zero-includer claim is made for any of the 4 under this entry. Bounded
 sample: 4 files in the family. Registration only — no channel-partner
 login, registration, dashboard or lead behaviour touched.
 
+## Registered LIVE view family — `app/views/dashboard/` (10 of 11 files), KEPT in place (2026-12-18)
+
+Verified 2026-12-18 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 11 php files
+today and 10 are live-claimed here. Render matches re-read (12 literal + 1
+variable): `RoleBasedDashboardController.php:365`
+(enterprise_dashboard, routed `web.php:1954`), `:374` is a LATENT
+variable-dispatch path (`"dashboard/{$role}_dashboard"` — only
+`web.php.backup:154` names it, no live route), `:411` (cm_dashboard, also
+`CMDashboardController.php:43`), `:417` (coo), `:423` (cto, routed
+`web.php:1972`), `:545` (hr), `:551` (it), `:630` (marketing), `:709`
+(operations); `DashboardController.php:51` (index, routed `web.php:1258`)
+and `DashboardController.php:492` (associate); `AchievementController.php:51`
+(achievements, routed `web.php:1299`). `associate.php` is NOT claimed live:
+it is rendered at `DashboardController.php:492` but that handler has no
+live route today (`web.php:1435` routes `/associate/dashboard` to the
+distinct `Associate\DashboardController@dashboard`; only the archived
+`web.php.backup:80` names the old handler) — its disposition needs the
+dead-view protocol, not this entry. Sweep counts 2026-12-17: full-path
+`views/dashboard/` = 0 in every tree (renders are `dashboard/<name>` form —
+a quoted-literal-only scan is NOT proof), variable form `dashboard/{$` =
+app 1 (the `:374` path), concatenation `dashboard/' .` = 0, no
+include/require between family files, and the `employee/` directory holds
+same-basename sibling dashboards (3 exact basename matches) with the honest
+limitation that identical headings alone cannot distinguish them. The
+family is mentioned elsewhere only inside other entries
+(`DO_NOT_DELETE.md:559` names enterprise_dashboard as a live successor of
+an unrouted AdminController method; `:3001` is a services-note) — neither is
+a registration of this family. Verdict: the 10 files above are LIVE
+keep-in-place dashboard views - never archive or delete any of them outside
+a steps 3–6 change that rewires every renderer named, and no zero-includer
+claim is made for any of the 10. Bounded sample: 11 files in the family.
+Registration only — no dashboard, role-routing or achievement behaviour
+touched.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
