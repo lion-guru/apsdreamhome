@@ -38,6 +38,7 @@ $suites = [
     ],
     'Integration & E2E Workflows' => [
         'Business Workflow & DB Probe' => 'php testing/workflow_probe.php',
+        'Mobile Admin Parity (registry + menu)' => 'php scripts/mobile_admin_parity.php',
         'Township Operations Health (21 Modules)' => 'php testing/township_health_probe.php',
         'Withdrawal Lifecycle Money Probe' => 'php testing/withdrawal_lifecycle_probe.php',
         'Portal Menu Links Probe' => 'php testing/portal_menu_links_probe.php',

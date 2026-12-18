@@ -112,3 +112,11 @@
 - techguru account has no free-model access; aps is the working account.
 - Local Ollama cannot tool-call and is slow — never use it for browser/tools/real coding.
 - No commits/pushes without explicit owner order.
+
+## 11. Mobile Admin Module Engine (2026-12-17)
+Every web admin sidebar entry has a native Flutter destination (bespoke screen -> module screen -> section hub; never browser-first).
+- Registry: `config/admin_modules.php` (core + merge loader) and `config/admin_modules.d/{finance_hrm,crm_colonies,backoffice}.php` (section files). Descriptor shape documented at the top of the core file.
+- API: `app/Http/Controllers/Api/AdminModuleApiController.php`; routes `/api/v2/mobile/admin/module-catalog`, `/module/{slug}`, `/module/{slug}/{id}`, `/module/{slug}/{id}/action/{action}` in `routes/api.php`. Admin-role middleware + per-module sidebar RBAC, tenant scoping, column allow-lists, audited updates.
+- Flutter: `lib/data/services/admin_module_service.dart`, `lib/data/models/admin_module_models.dart`, `lib/presentation/pages/admin/module_engine/` (list/detail/section hub). Drawer resolution in `lib/core/services/admin_menu_service.dart` (`routeForEntry`).
+- Proof/gates: `scripts/mobile_admin_parity.php` (ledger + registry validator, wired into `testing/master_test_runner.php`, report `docs/MOBILE_ADMIN_PARITY.md`), `scripts/mobile_admin_api_smoke.php` (live login + every module read), Flutter tests `test/admin_module_engine_test.dart` / `test/admin_module_pages_test.dart`.
+- Plan and honest coverage status: `docs/MOBILE_ADMIN_PARITY_PLAN.md`. Do not create a second registry or a second parity script - extend these.
