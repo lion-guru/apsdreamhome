@@ -114,6 +114,9 @@ class CAController extends BaseController
             // Get audit status
             $auditStatus = $this->getAuditStatus();
 
+            // RERA compliance overview (read-only; placeholders are never shown as real numbers)
+            $reraStatus = $this->getReraComplianceStatus();
+
             $this->render('employee/ca_dashboard', [
                 'page_title' => 'CA Dashboard - APS Dream Home',
                 'monthly_summary' => $monthlySummary,
@@ -121,11 +124,59 @@ class CAController extends BaseController
                 'tax_deadlines' => $taxDeadlines,
                 'budget_variance' => $budgetVariance,
                 'financial_metrics' => $financialMetrics,
-                'audit_status' => $auditStatus
+                'audit_status' => $auditStatus,
+                'rera_status' => $reraStatus
             ]);
         } catch (\Throwable $e) {
             $this->handleError($e->getMessage());
         }
+    }
+
+    /**
+     * RERA compliance overview for the CA dashboard (read-only).
+     *
+     * Honesty rule: colonies.rera_number may hold a placeholder (e.g.
+     * "PENDING...") until the legal desk supplies the real NOC number -
+     * a placeholder is counted as pending and its text is NEVER shown as
+     * if it were a registration number.
+     */
+    private function getReraComplianceStatus(): array
+    {
+        $tid = \App\Core\Middleware\TenantContext::getId();
+        $tSql = $tid > 1 ? ' WHERE tenant_id = ?' : '';
+        $params = $tid > 1 ? [$tid] : [];
+        $colonies = $this->db->fetchAll(
+            "SELECT id, name, rera_number FROM colonies{$tSql} ORDER BY name",
+            $params
+        ) ?: [];
+
+        $rows = [];
+        $registered = 0;
+        $pending = 0;
+        foreach ($colonies as $c) {
+            $rn = trim((string)($c['rera_number'] ?? ''));
+            $isReal = $rn !== '' && stripos($rn, 'PENDING') === false;
+            if ($isReal) {
+                $registered++;
+                $state = 'registered';
+            } else {
+                $pending++;
+                $state = $rn === '' ? 'missing' : 'pending';
+            }
+            $rows[] = [
+                'id' => (int)$c['id'],
+                'name' => (string)$c['name'],
+                'state' => $state,
+                'number' => $isReal ? $rn : null,
+            ];
+        }
+
+        return [
+            'rows' => $rows,
+            'registered' => $registered,
+            'pending' => $pending,
+            'total' => count($colonies),
+        ];
     }
 
     /**
