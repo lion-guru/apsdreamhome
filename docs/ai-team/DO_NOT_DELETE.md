@@ -3534,6 +3534,32 @@ claim is made for any of the 10. Bounded sample: 11 files in the family.
 Registration only — no dashboard, role-routing or achievement behaviour
 touched.
 
+## Registered LIVE view family — `app/views/logging/` (6 files), KEPT in place (2026-12-18)
+
+Verified 2026-12-18 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 6 php files
+today (`dashboard.php`, `details.php`, `exports.php`, `logs.php`,
+`search.php`, `security-alerts.php`) and none is registered in this file
+(grep `logging` here returned 0 pre-edit; line 1494 is an AuthService
+instantiation site inside another entry, not a view registration). All 6
+are reached through `HasViewRendering` variable dispatch from
+`LoggingController`: `LoggingController.php:67` (logging/dashboard),
+`:116` (logs), `:165` (security-alerts), `:229` (exports), `:435`
+(search), `:483` (details); routes `routes/web.php:3356` through `:3370`;
+resolved by `HasViewRendering.php:86` with include at `:88`, so no
+full-path literal exists. Sweep counts 2026-12-18: bare `logging/` over
+`app/` = 35 (the 6 renders plus other logging-related strings) and
+`routes/` = 14 (URL strings only); full-path `views/logging/` = 0 in every
+tree (a quoted-literal-only grep is NOT proof); concatenation forms
+`logging/' .` and `logging/{$` = 0; the family has no internal includes
+(0 observed). Basename collisions elsewhere (`dashboard.php`, `logs.php`
+etc. in other directories) are NOT evidence about this family - always
+qualify with the `logging/` segment. Verdict: all 6 files are LIVE
+keep-in-place logging views reached only through variable rendering -
+never archive or delete any of them outside a steps 3–6 change that
+rewires LoggingController, and this is not a zero-includer claim for any
+of the 6. Bounded sample: 6 files in the family. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
