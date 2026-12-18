@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../data/models/admin_module_models.dart';
 import '../../../data/models/user_model.dart';
+import '../../../data/services/admin_module_service.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../core/services/admin_menu_service.dart';
 
@@ -27,6 +30,13 @@ class _AdminShellState extends State<AdminShell> {
   /// shell renders the built-in role baseline until then.
   List<AdminMenuEntry>? _syncedMenu;
 
+  /// Web sidebar URL -> native module slug (from /admin/module-catalog).
+  /// Entries without a module still navigate natively to their section hub.
+  AdminModuleIndex _moduleIndex = AdminModuleIndex.empty;
+
+  /// Drawer search (the synced menu has 400+ entries, like the web sidebar).
+  String _menuQuery = '';
+
   @override
   void initState() {
     super.initState();
@@ -34,10 +44,15 @@ class _AdminShellState extends State<AdminShell> {
   }
 
   Future<void> _loadSyncedMenu() async {
+    final catalog = await AdminModuleService.instance.fetchCatalog();
     final menu = await AdminMenuService.instance.fetchMenu();
-    if (!mounted || menu == null) return;
-    if (menu.isEmpty) return; // keep the built-in baseline - nothing to show
-    setState(() => _syncedMenu = menu);
+    if (!mounted) return;
+    setState(() {
+      if (catalog != null) {
+        _moduleIndex = AdminModuleIndex.fromSummaries(catalog);
+      }
+      if (menu != null && menu.isNotEmpty) _syncedMenu = menu;
+    });
   }
 
   @override
@@ -55,34 +70,62 @@ class _AdminShellState extends State<AdminShell> {
           );
         }
 
+        // Back handling: the admin shell root has no route to pop, so the
+        // first back press used to close the whole app (owner-reported).
+        // Back on any admin sub-page returns to the admin dashboard;
+        // back at the dashboard exits.
+        final location = GoRouterState.of(context).uri.path;
+
         // MOBILE: Scaffold with Drawer
         if (isMobile) {
-          return Scaffold(
-            key: _scaffoldKey,
-            drawer: Drawer(child: _buildSidebar(context, user)),
-            body: Column(
-              children: [
-                _buildMobileTopBar(context, user),
-                Expanded(child: widget.child),
-              ],
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) {
+              if (didPop) return;
+              if (location != '/admin') {
+                context.go('/admin');
+              } else {
+                SystemNavigator.pop();
+              }
+            },
+            child: Scaffold(
+              key: _scaffoldKey,
+              drawer: Drawer(child: _buildSidebar(context, user)),
+              body: Column(
+                children: [
+                  _buildMobileTopBar(context, user),
+                  Expanded(child: widget.child),
+                ],
+              ),
             ),
           );
         }
 
         // DESKTOP: Row with persistent sidebar
-        return Scaffold(
-          body: Row(
-            children: [
-              SizedBox(width: 260, child: _buildSidebar(context, user)),
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildDesktopTopBar(context, user),
-                    Expanded(child: widget.child),
-                  ],
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            if (location != '/admin') {
+              context.go('/admin');
+            } else {
+              SystemNavigator.pop();
+            }
+          },
+          child: Scaffold(
+            body: Row(
+              children: [
+                SizedBox(width: 260, child: _buildSidebar(context, user)),
+                Expanded(
+                  child: Column(
+                    children: [
+                      _buildDesktopTopBar(context, user),
+                      Expanded(child: widget.child),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -98,11 +141,11 @@ class _AdminShellState extends State<AdminShell> {
             .map((e) => <String, dynamic>{
                   'icon': iconForEntry(e),
                   'label': e.name,
-                  'route': routeForEntry(e),
-                  // Empty route = no app screen; tap opens the real web
-                  // page instead (never a silent dashboard fallback).
-                  'webUrl':
-                      isNativeEntry(e) ? null : webUrlForEntry(e),
+                  'route': routeForEntry(e, _moduleIndex),
+                  // Every entry now has a native destination (bespoke screen,
+                  // module engine or section hub); the web page is offered
+                  // inside those screens, never as the drawer's primary action.
+                  'webUrl': null,
                   'section': e.section,
                 })
             .toList();
@@ -135,6 +178,15 @@ class _AdminShellState extends State<AdminShell> {
         'section': 'operations',
       });
     }
+
+    final q = _menuQuery.trim().toLowerCase();
+    final visibleItems = q.isEmpty
+        ? menuItems
+        : menuItems
+            .where((e) =>
+                (e['label'] as String? ?? '').toLowerCase().contains(q) ||
+                (e['route'] as String? ?? '').toLowerCase().contains(q))
+            .toList();
 
     return Container(
       color: const Color(0xFF1E293B),
@@ -189,11 +241,72 @@ class _AdminShellState extends State<AdminShell> {
             ),
           ),
 
+          // Search (mirrors the web sidebar search; 400+ entries otherwise)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: TextField(
+              onChanged: (v) => setState(() => _menuQuery = v),
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              decoration: InputDecoration(
+                hintText: 'Search menu...',
+                hintStyle: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.4), fontSize: 12),
+                prefixIcon: Icon(Icons.search,
+                    color: Colors.white.withValues(alpha: 0.5), size: 18),
+                isDense: true,
+                filled: true,
+                fillColor: const Color(0xFF0F172A),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+
           // Menu
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              children: _buildMenuItems(context, menuItems),
+              children: [
+                // Pinned fast path: all native modules in one searchable list.
+                InkWell(
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    context.push('/admin/modules');
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryColor.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.widgets_outlined,
+                            color: Colors.white, size: 20),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text('Module Directory',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13)),
+                        ),
+                        Icon(Icons.chevron_right,
+                            color: Colors.white.withValues(alpha: 0.5),
+                            size: 18),
+                      ],
+                    ),
+                  ),
+                ),
+                ..._buildMenuItems(context, visibleItems),
+              ],
             ),
           ),
 
@@ -424,6 +537,11 @@ class _AdminShellState extends State<AdminShell> {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const Spacer(),
+          IconButton(
+            tooltip: 'Module directory',
+            onPressed: () => context.push('/admin/modules'),
+            icon: const Icon(Icons.search, size: 22),
+          ),
           IconButton(
             onPressed: () => context.push('/notifications'),
             icon: const Icon(Icons.notifications_outlined, size: 22),

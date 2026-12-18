@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
@@ -53,7 +54,17 @@ class _EmployeeShellState extends State<EmployeeShell> {
       builder: (context, _) {
         final user = AuthBridge.instance.currentUser.value;
 
-        return Scaffold(
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            if (currentIndex != 0) {
+              context.go(_tabs[0]);
+            } else {
+              SystemNavigator.pop();
+            }
+          },
+          child: Scaffold(
           appBar: AppBar(
             title: Row(
               children: [
@@ -147,6 +158,7 @@ class _EmployeeShellState extends State<EmployeeShell> {
               ),
             ],
           ),
+        ),
         );
       },
     );

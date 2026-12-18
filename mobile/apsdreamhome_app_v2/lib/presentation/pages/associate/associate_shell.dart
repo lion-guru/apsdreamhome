@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -41,7 +42,19 @@ class _AssociateShellState extends State<AssociateShell> {
     final location = GoRouterState.of(context).uri.path;
     final currentIndex = _indexForLocation(location);
 
-    return Scaffold(
+    // Back on a non-home tab returns to the first tab; back on the first
+    // tab exits (previously the first back press closed the app).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (currentIndex != 0) {
+          context.go(_tabs[0]);
+        } else {
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
       body: widget.child,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
@@ -78,6 +91,7 @@ class _AssociateShellState extends State<AssociateShell> {
             label: 'Profile',
           ),
         ],
+      ),
       ),
     );
   }

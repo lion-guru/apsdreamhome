@@ -10,7 +10,7 @@ $apk_size_debug = '109 MB';
 $apk_size_release = '109 MB';
 $app_version = '1.2.13';
 $updated_date = '2026-12-17';
-$apk_sha256_tunnel = 'F40061EDEB702C72D4E710F252F580BA323E32C75F064D5BF2C5E49EF4A355B8';
+$apk_sha256_tunnel = '1D581ED271C92E94B9C2FA598E3356595B20C872164174869CE1F1097E57CC83';
 
 ?>
 <div class="mobile-app-page">
