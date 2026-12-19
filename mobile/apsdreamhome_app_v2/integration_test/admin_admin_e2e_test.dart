@@ -49,6 +49,28 @@ String _visibleTexts(WidgetTester tester) => tester
     .take(40)
     .join(' | ');
 
+/// Taps [target] and waits for [expected]. Retries once - a tap swallowed by
+/// the keyboard or a running animation is a harness detail, not a product bug.
+Future<void> tapAndWait(
+  WidgetTester tester,
+  Finder target,
+  Finder expected,
+) async {
+  await tester.ensureVisible(target.first);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.tap(target.first);
+  for (var attempt = 0; attempt < 2; attempt++) {
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+      if (expected.evaluate().isNotEmpty) return;
+    }
+    if (attempt == 0) {
+      await tester.tap(target.first, warnIfMissed: false);
+    }
+  }
+  throw TestFailure('Tap did not open $expected. Visible: ${_visibleTexts(tester)}');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -91,7 +113,15 @@ void main() {
       // Drive the real router to the login screen (same as a deep link).
       final ctx = tester.element(find.byType(Navigator).first);
       GoRouter.of(ctx).go('/login');
-      await pumpUntil(tester, find.text('Sign In'));
+      // An authenticated session redirects /login back to the dashboard, so
+      // wait for EITHER outcome instead of assuming the login screen.
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+        if (find.text('Sign In').evaluate().isNotEmpty ||
+            find.text('Total Users').evaluate().isNotEmpty) {
+          break;
+        }
+      }
     }
 
     // If the login screen is showing, use the debug test-account autofill.
@@ -119,5 +149,43 @@ void main() {
     await pumpUntil(tester, find.textContaining('record(s)'));
 
     expect(find.text('FAQs Manager'), findsWidgets);
+
+    // Create workflow: FAB -> form -> empty submit shows inline validation
+    // (never a write: the form is not submitted with valid data).
+    await pumpUntil(tester, find.text('Create'));
+    await tester.tap(find.text('Create').first);
+    await pumpUntil(tester, find.text('Create record'));
+    await pumpUntil(tester, find.widgetWithText(ElevatedButton, 'Create'));
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Create'));
+    await pumpUntil(tester, find.text('Question is required'));
+    await tester.tap(find.byIcon(Icons.arrow_back).first);
+    await pumpUntil(tester, find.textContaining('record(s)'));
+
+    // Row -> native detail -> back -> list (back must stay in the module).
+    await tester.tap(find.textContaining('ACTIVE').first);
+    await pumpUntil(tester, find.textContaining('Record #'));
+    await tester.tap(find.byIcon(Icons.arrow_back).first);
+    await pumpUntil(tester, find.textContaining('record(s)'));
+
+    // Drawer -> pinned Module Directory -> search -> Leads module.
+    await tester.tap(find.byIcon(Icons.menu).first);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Module Directory').first);
+    await pumpUntil(tester, find.textContaining('modules ·'));
+    await tester.enterText(find.byType(TextField).first, 'Leads Manager');
+    await tester.pump(const Duration(seconds: 1));
+    // Drop the keyboard before tapping a tile - it can swallow the tap.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tapAndWait(
+      tester,
+      find.byType(ListTile).first,
+      find.byType(AdminModuleListPage),
+    );
+    await pumpUntil(tester, find.text('Leads Manager'));
+
+    // The module screen really is the engine: export + filter controls exist.
+    expect(find.byTooltip('Export CSV'), findsOneWidget);
+    expect(find.textContaining('Status:'), findsOneWidget);
   });
 }

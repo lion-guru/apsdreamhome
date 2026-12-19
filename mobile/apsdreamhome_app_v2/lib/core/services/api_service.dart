@@ -138,9 +138,15 @@ class ApiService {
       } else if (e.response?.statusCode == 409) {
         throw ValidationFailure(serverMsg ?? 'Email or account already exists');
       } else if (e.response?.statusCode == 422) {
-        throw ValidationFailure(serverMsg ?? 'Validation failed. Please check your details.');
+        throw ValidationFailure(
+          serverMsg ?? 'Validation failed. Please check your details.',
+          fieldErrors: _fieldErrorsFromResponse(e.response?.data),
+        );
       } else if (e.response?.statusCode == 400) {
-        throw ValidationFailure(serverMsg ?? 'Invalid request. Please check your details.');
+        throw ValidationFailure(
+          serverMsg ?? 'Invalid request. Please check your details.',
+          fieldErrors: _fieldErrorsFromResponse(e.response?.data),
+        );
       } else if (e.response?.statusCode != null) {
         throw ServerFailure(serverMsg ?? 'Server error: ${e.response?.statusCode}');
       } else {
@@ -381,6 +387,21 @@ class ApiService {
     Map<String, dynamic>? queryParameters,
     String accept = 'text/csv',
   }) async {
+    final res = await getBytesWithHeaders(
+      endpoint,
+      queryParameters: queryParameters,
+      accept: accept,
+    );
+    return res.bytes;
+  }
+
+  /// Like [getBytes] but also returns the (lower-cased) response headers, so
+  /// callers can honour flags such as `X-Export-Truncated`.
+  Future<({List<int> bytes, Map<String, String> headers})> getBytesWithHeaders(
+    String endpoint, {
+    Map<String, dynamic>? queryParameters,
+    String accept = 'text/csv',
+  }) async {
     var path = endpoint;
     if (path.startsWith('/')) path = path.substring(1);
     if (path.startsWith('api/v2/mobile/')) {
@@ -394,8 +415,32 @@ class ApiService {
         headers: {'Accept': accept},
       ),
     );
+    final headers = <String, String>{};
+    response.headers.forEach((name, values) {
+      if (values.isNotEmpty) headers[name.toLowerCase()] = values.first;
+    });
     final data = response.data;
-    return data is List<int> ? data : List<int>.from(data as List);
+    final bytes = data is List<int> ? data : List<int>.from(data as List);
+    return (bytes: bytes, headers: headers);
+  }
+
+  /// Extracts `field_errors` from a 400/422 JSON body (map or list values).
+  static Map<String, String> _fieldErrorsFromResponse(dynamic data) {
+    if (data is! Map) return const {};
+    final raw = data['field_errors'];
+    if (raw is! Map) return const {};
+    final out = <String, String>{};
+    raw.forEach((key, value) {
+      if (value == null) return;
+      if (value is List) {
+        final parts =
+            value.where((e) => e != null).map((e) => e.toString()).toList();
+        if (parts.isNotEmpty) out[key.toString()] = parts.join(' ');
+      } else {
+        out[key.toString()] = value.toString();
+      }
+    });
+    return out;
   }
 
   /// Authenticated agent-document download (owner+tenant scoped

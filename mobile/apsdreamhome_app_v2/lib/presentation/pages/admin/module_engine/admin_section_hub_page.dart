@@ -13,7 +13,17 @@ import 'admin_module_widgets.dart';
 /// Nothing is dropped and nothing silently opens a browser.
 class AdminSectionHubPage extends StatefulWidget {
   final String section;
-  const AdminSectionHubPage({super.key, required this.section});
+
+  /// Test hooks: inject fakes. Production uses the singletons.
+  final AdminMenuService? menuService;
+  final AdminModuleService? moduleService;
+
+  const AdminSectionHubPage({
+    super.key,
+    required this.section,
+    this.menuService,
+    this.moduleService,
+  });
 
   @override
   State<AdminSectionHubPage> createState() => _AdminSectionHubPageState();
@@ -25,6 +35,11 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
   Object? _error;
   bool _loading = true;
   String _query = '';
+
+  AdminMenuService get _menuService =>
+      widget.menuService ?? AdminMenuService.instance;
+  AdminModuleService get _moduleService =>
+      widget.moduleService ?? AdminModuleService.instance;
 
   @override
   void initState() {
@@ -38,15 +53,16 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
       _error = null;
     });
     try {
-      final menu = await AdminMenuService.instance.fetchMenu(
+      final menu = await _menuService.fetchMenu(
         forceRefresh: true,
       );
-      final catalog = await AdminModuleService.instance.fetchCatalog();
+      final catalog = await _moduleService.fetchCatalog();
       if (!mounted) return;
       setState(() {
-        _entries = (menu ?? const [])
-            .where((e) => e.section == widget.section)
-            .toList();
+        // Null stays null: a failed fetch is not "no permission" and must not
+        // be rendered as an empty section (the body shows a retry state).
+        _entries =
+            menu?.where((e) => e.section == widget.section).toList();
         _index = catalog == null
             ? AdminModuleIndex.empty
             : AdminModuleIndex.fromSummaries(catalog);
@@ -60,6 +76,11 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
       });
     }
   }
+
+  /// True when the entry opens a real native data screen (bespoke page or
+  /// registered module) instead of a menu-only fallback.
+  bool _isNative(AdminMenuEntry entry) =>
+      aliasForEntry(entry) != null || _index.slugForUrl(entry.url) != null;
 
   Future<void> _openEntry(AdminMenuEntry entry) async {
     final alias = aliasForEntry(entry);
@@ -134,7 +155,16 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
       children: [
         AdminModuleHeader(
           title: adminSectionLabel(widget.section),
-          subtitle: _loading ? 'Loading...' : '${entries.length} entries',
+          subtitle: _loading
+              ? 'Loading...'
+              : _entries == null
+                  ? 'Load failed'
+                  : () {
+                      final nativeCount =
+                          _entries!.where(_isNative).length;
+                      final menuOnly = _entries!.length - nativeCount;
+                      return '${entries.length} shown · $nativeCount native · $menuOnly menu-only';
+                    }(),
           onBack: () => context.pop(),
         ),
         Padding(
@@ -164,13 +194,25 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
     if (_error != null) {
       return AdminModuleErrorState(error: _error!, onRetry: _load);
     }
-    if (entries.isEmpty) {
-      return const AdminModuleEmptyState(
-        title: 'Is section me kuch nahi',
-        message:
-            'Aapke role ke paas is section ki koi menu permission nahi hai.',
-        icon: Icons.lock_outline,
+    if (_entries == null) {
+      return AdminModuleErrorState(
+        error: 'Menu load nahi hua (offline ya permission).',
+        onRetry: _load,
       );
+    }
+    if (entries.isEmpty) {
+      return _query.isEmpty
+          ? const AdminModuleEmptyState(
+              title: 'Is section me kuch nahi',
+              message:
+                  'Aapke role ke paas is section ki koi menu permission nahi hai.',
+              icon: Icons.lock_outline,
+            )
+          : const AdminModuleEmptyState(
+              title: 'Kuch nahi mila',
+              message: 'Search clear karke dobara try karein.',
+              icon: Icons.search_off,
+            );
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -197,10 +239,36 @@ class _AdminSectionHubPageState extends State<AdminSectionHubPage> {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 10),
             ),
-            trailing: Icon(
-              native ? Icons.chevron_right : Icons.open_in_new,
-              size: 18,
-              color: native ? Colors.black54 : Colors.black26,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: native
+                        ? const Color(0xFFDCFCE7)
+                        : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    native ? 'NATIVE' : 'MENU',
+                    style: TextStyle(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w700,
+                      color: native
+                          ? const Color(0xFF166534)
+                          : const Color(0xFF64748B),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  native ? Icons.chevron_right : Icons.open_in_new,
+                  size: 18,
+                  color: native ? Colors.black54 : Colors.black26,
+                ),
+              ],
             ),
             onTap: () => _openEntry(entry),
           );

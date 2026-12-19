@@ -82,10 +82,30 @@ not a report.
 4. Tests + gates + live smoke.
 5. Multi-agent review (reviewer + security) on the diff.
 
+## Global-table policy (decision 2026-12-18)
+
+Tables without `tenant_id` were the last blocker for native modules. Decision:
+
+- **Allowed** (`global_table => true`, read-only, no actions/forms): pure
+  reference/config tables with no per-tenant rows, money balances, PII or
+  secrets. Registered today: `states` (37), `districts` (781), `roles` (7),
+  `mlm_levels` (7) - see `config/admin_modules.d/global_reference.php`.
+- **Not allowed** until a real migration: tables that hold a tenant's
+  operational or financial rows but lack `tenant_id` - `chart_of_accounts`
+  (has balances), the ten `township_*` log tables, `ivr_flows`,
+  `messenger_messages`. They stay on the native section hub.
+- **Migration plan** for those (owner go-ahead needed): add a nullable
+  `tenant_id`, backfill existing rows to tenant 1 with a reviewed statement,
+  add the index, audit every INSERT path to pass the tenant, then make it NOT
+  NULL. Doing it without the insert-path audit would break live logging.
+- The write endpoints refuse global tables outright (no tenant column to scope
+  an INSERT/UPDATE).
+
 ## Navigation surfaces
 
 - Drawer: full DB-synced menu with an in-drawer search box (400+ entries, like the web sidebar search).
-- `/admin/modules` Module Directory: searchable catalog of every native module grouped by section, with action counts and section-hub chips (reachable from the admin top bar's search icon).
+- `/admin/search` Global Search (top-bar search icon): fans out a query to up to 12 searchable modules in parallel and groups the matching records; each result opens its module detail. Read-only, failures degrade per module.
+- `/admin/modules` Module Directory: searchable catalog of every native module grouped by section, with action counts and section-hub chips (pinned in the drawer).
 - `/admin/sections/{section}` Section Hub: every sidebar entry of one section, each routed to its native screen.
 
 ## Implementation status (2026-12-17)
@@ -101,34 +121,49 @@ not a report.
 - [x] Flutter unit/widget tests (`admin_module_engine_test`, `admin_module_pages_test`)
 - [x] Registry expansion across all sections: **199 modules** (3 parallel section agents + hub-closure + AI-tech pass)
 - [x] Dashboard family mapped natively (28 URLs -> admin dashboard / telecaller desk)
-- [x] Service-backed actions (`type => 'service'`): first one `leads -> Re-score churn risk`
-      (recomputable cache; live-proven idempotent; row-scope denies other users' leads)
+- [x] Service-backed actions (`type => 'service'`): `leads -> Re-score churn risk`
+      (recomputable cache; live-proven idempotent; row-scope denies other users' leads),
+      `leads -> Suggest best team` (read-only AI ranking; result rendered as ranked cards)
+      and `colonies -> Forecast demand` (read-only AI projection).
+      Device-verified: dialog shows 1. Test Associate 55/100, 2. Agent One 52/100, 3. Agent Smith 52/100
 - [x] CSV export per module (`/module/{slug}/export` + list-screen export button -> share sheet;
       allow-listed columns, 5000-row cap, formula-injection guard; live-verified 349/349 smoke)
 - [x] Device integration E2E (`integration_test/admin_admin_e2e_test.dart`): boots the app,
-      logs in as admin through the UI, opens the drawer, searches, opens the FAQs module -
-      PASSED on the emulator (19s)
+      logs in as admin through the UI, opens the drawer, searches, opens the FAQs module,
+      runs the create form's inline validation, row detail, back, Module Directory,
+      searches and opens the Leads module - PASSED on the emulator
+- [x] Global Search across admin modules (top-bar icon, parallel fan-out capped at 12,
+      grouped results) - device-verified: "12 modules searched · 3 result(s)" for "Ramesh"
+- [x] Create/Edit forms (registry-driven): FAQs, News, Blog posts, Testimonials,
+      CMS pages, Marketing campaigns (draft create; sent campaigns immutable) -
+      validated writes via `AdminModuleWriteService`, audited, tenant-forced;
+      rollback test `testing/mobile_admin_module_write_test.php` (13 checks, zero rows persisted),
+      wired into the master suite; device-verified create form validation + prefilled edit
+      (incl. unique page keys so create/edit never share State)
 - [x] Security review of the engine (independent security agent) - 1 HIGH, 2 MEDIUM,
       7 LOW findings; all HIGH/MEDIUM/LOW fixed and re-gated, pre-existing
       rate-limit caveat logged as D-071 OPEN in `docs/DEFECT_REGISTER.md`
 
 ## Measured coverage (2026-12-18)
 
-Live sidebar: 440 distinct URLs (398 `/admin`, 41 employee portal, 1 placeholder).
-
-| Status | Count | Meaning |
+Live sidebar: 440 distinct URLs (398 `/admin`, 41 employee portal, 1 placeholder).| Status | Count | Meaning |
 |---|---|---|
-| BESPOKE | 125 | Dedicated Flutter desk exists (incl. 28 dashboard URLs mapped to the admin dashboard / telecaller desk) |
-| MODULE | 153 | Native module list/detail screen |
-| HUB | 121 | Native section hub (menu only) |
+| BESPOKE | 124 | Dedicated Flutter desk exists (incl. 28 dashboard URLs mapped to the admin dashboard / telecaller desk) |
+| MODULE | 158 | Native module list/detail screen |
+| HUB | 117 | Native section hub (menu only) |
 | EMPLOYEE | 41 | Employee portal URL |
 | UNRESOLVED | 0 | - |
 
-Registry: **199 modules** across the core file and 6 section files.
-Every URL has a native destination. The 121 hub-only URLs are dashboards
+Registry: **205 modules** across the core file and section files.
+Every URL has a native destination. The 117 hub-only URLs are dashboards
 with no mobile equivalent, analytics, calculators, import tools, config/provider
-setup forms and global/RBAC tables with no tenant column - deliberately not
+setup forms and tables that need a tenant_id migration - deliberately not
 fake list desks. Full per-URL ledger: `docs/MOBILE_ADMIN_PARITY.md`.
+
+Final automated hub scan (2026-12-18): every HUB `/admin` URL was traced
+route -> controller -> listed table. The remaining ones are stats dashboards
+(Asterisk/voice), single-row consoles (security test), file listings (backup),
+config forms or tables without `tenant_id` - no registerable list desk remains.
 
 ## Device E2E (2026-12-18, emulator `aps_test`, Android, 1080x2400)
 
@@ -154,6 +189,10 @@ clean app data state, driven through `adb` + UI Automator:
 - Admin shell top bar fixed: it rendered under the system status bar (icons
   untappable). Now wrapped in SafeArea + full-width title; verified on device by
   tapping the search icon -> Module Directory opens.
+- Module screens: the "open full workflow on website" button now really opens the
+  browser (was a dead relative URI), and system back from a module detail returns
+  to the module list instead of skipping to the dashboard - both verified on the
+  emulator 2026-12-18.
 
 Screenshot evidence captured during the run (not committed). The emulator
 package remains installed for further runs.

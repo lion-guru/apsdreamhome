@@ -32,6 +32,9 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
 
     private ?array $registryCache = null;
 
+    /** @var array<string, array{view: bool, edit: bool}>|null */
+    private ?array $rolePermissionsCache = null;
+
     /** @var array<string, array<int, string>> */
     private array $tableColumnsCache = [];
 
@@ -57,12 +60,16 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
                 if (!$this->roleCanView($module)) {
                     continue;
                 }
+                $canEdit = $this->roleCanView($module, true);
                 $out[] = [
                     'slug' => $slug,
                     'label' => $module['label'] ?? $slug,
                     'section' => $module['section'] ?? 'main',
                     'web_url' => $module['web_url'] ?? '',
-                    'action_count' => count($module['actions'] ?? []),
+                    'can_edit' => $canEdit,
+                    // Never advertise actions the caller cannot run (review #5).
+                    'action_count' => $canEdit ? count($module['actions'] ?? []) : 0,
+                    'searchable' => !empty($module['list']['search']),
                     'read_only_reason' => $module['read_only_reason'] ?? null,
                 ];
             }
@@ -117,7 +124,7 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
 
             $this->jsonResponse([
                 'success' => true,
-                'schema' => $this->publicSchema($module, $slug),
+                'schema' => $this->publicSchema($module, $slug, $this->roleCanView($module, true)),
                 'data' => $rows,
                 'pagination' => [
                     'page' => $page,
@@ -172,7 +179,7 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
 
             $this->jsonResponse([
                 'success' => true,
-                'schema' => $this->publicSchema($module, $slug),
+                'schema' => $this->publicSchema($module, $slug, $this->roleCanView($module, true)),
                 'data' => $row,
             ]);
         } catch (\Throwable $e) {
@@ -190,8 +197,7 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
     public function action(string $slug, $id, string $actionKey): void
     {
         try {
-            // A write needs can_edit, not just can_view (security audit MEDIUM-1).
-            $module = $this->moduleOrFail($slug, true);
+            $module = $this->moduleOrFail($slug);
             $id = (int)$id;
             if ($id <= 0) {
                 $this->jsonResponse(['success' => false, 'error' => 'Invalid record id'], 400);
@@ -202,7 +208,14 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
                 $this->jsonResponse(['success' => false, 'error' => 'Unknown action'], 404);
                 return;
             }
+            // Writes need can_edit by default; an explicitly declared
+            // read-only service may opt out (review INFO-13).
             $actionType = (string)($action['type'] ?? 'update');
+            $requiresEdit = (bool)($action['requires_edit'] ?? true);
+            if ($requiresEdit && !$this->roleCanView($module, true)) {
+                $this->jsonResponse(['success' => false, 'error' => 'Not permitted for this role'], 403);
+                return;
+            }
             if ($actionType === 'service') {
                 $this->runServiceAction($module, $action, $slug, $actionKey, $id);
                 return;
@@ -254,22 +267,22 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
                     $this->jsonResponse(['success' => false, 'error' => 'Record not found'], 404);
                     return;
                 }
-            } else {
-                // Audit every state-changing action (best effort: an audit-table
-                // problem must never turn a successful action into a 500).
-                try {
-                    (new \App\Services\AuditService($this->db))->log(
-                        'admin_module_action',
-                        (int)($GLOBALS['api_user_id'] ?? 0),
-                        (string)($GLOBALS['api_user_role'] ?? ''),
-                        $table,
-                        $id,
-                        "{$actionKey} -> {$value} via mobile admin module '{$slug}'",
-                        ['field' => $field, 'value' => $value]
-                    );
-                } catch (\Throwable $auditError) {
-                    error_log('AdminModuleApiController audit error: ' . $auditError->getMessage());
-                }
+            }
+
+            // Audit every action attempt on an existing record - including a
+            // no-op (already set) so "who tried what" is never lost.
+            try {
+                (new \App\Services\AuditService($this->db))->log(
+                    'admin_module_action',
+                    (int)($GLOBALS['api_user_id'] ?? 0),
+                    (string)($GLOBALS['api_user_role'] ?? ''),
+                    $table,
+                    $id,
+                    "{$actionKey} -> {$value} via mobile admin module '{$slug}'",
+                    ['field' => $field, 'value' => $value, 'changed' => $changed > 0]
+                );
+            } catch (\Throwable $auditError) {
+                error_log('AdminModuleApiController audit error: ' . $auditError->getMessage());
             }
 
             // Read the row back with the detail allow-list AND the same
@@ -355,6 +368,7 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
             ? $reflectionClass->newInstance($this->db)
             : $reflectionClass->newInstance();
         $result = $reflection->invokeArgs($service, $callArgs);
+        $failed = is_array($result) && array_key_exists('success', $result) && $result['success'] === false;
 
         try {
             (new \App\Services\AuditService($this->db))->log(
@@ -364,16 +378,18 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
                 $table,
                 $id,
                 "{$actionKey} via mobile admin module '{$slug}'",
-                ['service' => $class, 'method' => $method]
+                ['service' => $class, 'method' => $method],
+                $failed ? 'failed' : 'success'
             );
         } catch (\Throwable $auditError) {
             error_log('AdminModuleApiController service audit error: ' . $auditError->getMessage());
         }
 
-        if (is_array($result) && array_key_exists('success', $result) && $result['success'] === false) {
+        if ($failed) {
             $this->jsonResponse([
                 'success' => false,
-                'error' => (string)($result['error'] ?? 'Action failed'),
+                // Services use either key; never hide the real reason.
+                'error' => (string)($result['error'] ?? $result['message'] ?? 'Action failed'),
             ], 422);
             return;
         }
@@ -382,6 +398,262 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
             'message' => ($action['label'] ?? 'Action') . ' done',
             'result' => $result,
         ]);
+    }
+
+    // ───────────────────────────── Forms (create/edit) ─────────────────────────────
+
+    /**
+     * GET /api/v2/mobile/admin/module/{slug}/form
+     * Create/edit field schema for this module (registry-owned).
+     */
+    public function form(string $slug): void
+    {
+        try {
+            $module = $this->moduleOrFail($slug);
+            $createFields = $this->safeFormFields($this->formCreateFields($module));
+            $editFields = $this->safeFormFields($this->formEditFields($module));
+            $canEdit = $this->roleCanView($module, true);
+            $this->jsonResponse([
+                'success' => true,
+                'data' => [
+                    'slug' => $slug,
+                    'label' => $module['label'] ?? $slug,
+                    'can_create' => $canEdit && $createFields !== [],
+                    'can_edit' => $canEdit && $editFields !== [],
+                    'fields' => $this->publicFormFields($createFields),
+                    'edit_fields' => array_keys($editFields),
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            error_log('AdminModuleApiController::form error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Module form failed'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/module/{slug}
+     * Body: {"fields": {"name": "value", ...}} - registry fields only.
+     */
+    public function create(string $slug): void
+    {
+        try {
+            $module = $this->moduleOrFail($slug);
+            if (!$this->roleCanView($module, true)) {
+                $this->jsonResponse(['success' => false, 'error' => 'Not permitted for this role'], 403);
+                return;
+            }
+            $createFields = $this->safeFormFields($this->formCreateFields($module));
+            if ($createFields === []) {
+                $this->jsonResponse(['success' => false, 'error' => 'This module has no create form'], 400);
+                return;
+            }
+            $writer = new \App\Services\AdminModuleWriteService($this->pdoOrFail());
+            [$values, $errors] = $writer->validate($createFields, $this->requestFields());
+            if ($errors !== []) {
+                $this->jsonResponse(['success' => false, 'error' => 'Validation failed', 'field_errors' => $errors], 400);
+                return;
+            }
+            if ($values === []) {
+                $this->jsonResponse(['success' => false, 'error' => 'Nothing to save'], 400);
+                return;
+            }
+
+            $source = $module['source'];
+            $table = $this->assertTable($source['table']);
+            $columns = $this->tableColumns($table);
+            if (!in_array('tenant_id', $columns, true)) {
+                // Global reference tables are read-only: a write has no tenant
+                // column to scope it, so it would be unsafe by construction.
+                $this->jsonResponse(['success' => false, 'error' => 'This module is read-only (global table)'], 400);
+                return;
+            }
+            $pk = $this->assertColumns($columns, [$source['pk'] ?? 'id'])[0];
+            [$where, $params] = $this->buildWhere($module, $columns);
+            $readColumns = $this->assertColumns($columns, $module['detail']['columns'] ?? $module['list']['columns'] ?? [$pk], true);
+
+            try {
+                $row = $writer->create($table, $pk, $values, (int)$this->tenantId(), $where, $params, $readColumns);
+            } catch (\PDOException $e) {
+                if ((int)($e->errorInfo[1] ?? 0) === 1062) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Duplicate entry - a unique field (e.g. slug) already exists'], 409);
+                    return;
+                }
+                throw $e;
+            }
+            $this->auditModuleWrite('admin_module_create', $table, (int)($row[$pk] ?? 0), $slug, array_keys($values));
+            $this->jsonResponse(['success' => true, 'message' => ($module['label'] ?? 'Record') . ' created', 'data' => $row]);
+        } catch (\Throwable $e) {
+            error_log('AdminModuleApiController::create error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Create failed'], 500);
+        }
+    }
+
+    /**
+     * POST /api/v2/mobile/admin/module/{slug}/{id}
+     * Body: {"fields": {"name": "value", ...}} - registry edit fields only.
+     */
+    public function update(string $slug, $id): void
+    {
+        try {
+            $module = $this->moduleOrFail($slug);
+            if (!$this->roleCanView($module, true)) {
+                $this->jsonResponse(['success' => false, 'error' => 'Not permitted for this role'], 403);
+                return;
+            }
+            $id = (int)$id;
+            if ($id <= 0) {
+                $this->jsonResponse(['success' => false, 'error' => 'Invalid record id'], 400);
+                return;
+            }
+            $editFields = $this->safeFormFields($this->formEditFields($module));
+            if ($editFields === []) {
+                $this->jsonResponse(['success' => false, 'error' => 'This module has no edit form'], 400);
+                return;
+            }
+            $writer = new \App\Services\AdminModuleWriteService($this->pdoOrFail());
+            [$values, $errors] = $writer->validate($editFields, $this->requestFields());
+            if ($errors !== []) {
+                $this->jsonResponse(['success' => false, 'error' => 'Validation failed', 'field_errors' => $errors], 400);
+                return;
+            }
+            if ($values === []) {
+                $this->jsonResponse(['success' => false, 'error' => 'Nothing to save'], 400);
+                return;
+            }
+
+            $source = $module['source'];
+            $table = $this->assertTable($source['table']);
+            $columns = $this->tableColumns($table);
+            if (!in_array('tenant_id', $columns, true)) {
+                $this->jsonResponse(['success' => false, 'error' => 'This module is read-only (global table)'], 400);
+                return;
+            }
+            $pk = $this->assertColumns($columns, [$source['pk'] ?? 'id'])[0];
+            [$where, $params] = $this->buildWhere($module, $columns);
+            $readColumns = $this->assertColumns($columns, $module['detail']['columns'] ?? $module['list']['columns'] ?? [$pk], true);
+
+            try {
+                $result = $writer->update($table, $pk, $id, $values, $where, $params, $readColumns);
+            } catch (\PDOException $e) {
+                if ((int)($e->errorInfo[1] ?? 0) === 1062) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Duplicate entry - a unique field (e.g. slug) already exists'], 409);
+                    return;
+                }
+                throw $e;
+            }
+            if ($result['row'] === null) {
+                $this->jsonResponse(['success' => false, 'error' => 'Record not found'], 404);
+                return;
+            }
+            $this->auditModuleWrite('admin_module_update', $table, $id, $slug, array_keys($values));
+            $this->jsonResponse([
+                'success' => true,
+                'message' => $result['changed'] ? 'Updated' : 'Already up to date',
+                'data' => $result['row'],
+            ]);
+        } catch (\Throwable $e) {
+            error_log('AdminModuleApiController::update error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Update failed'], 500);
+        }
+    }
+
+    /** @param array<string, mixed> $module */
+    private function formCreateFields(array $module): array
+    {
+        $form = is_array($module['form'] ?? null) ? $module['form'] : [];
+        return is_array($form['create']['fields'] ?? null) ? $form['create']['fields'] : [];
+    }
+
+    /**
+     * Defense in depth for the write path: a registry entry can never accept a
+     * sensitive field, the tenant column or the primary key (review LOW-3).
+     *
+     * @param array<string, array<string, mixed>> $fields
+     * @return array<string, array<string, mixed>>
+     */
+    private function safeFormFields(array $fields, string $pk = 'id'): array
+    {
+        $safe = [];
+        foreach ($fields as $name => $field) {
+            if ($name === 'tenant_id' || $name === $pk
+                || preg_match(self::SENSITIVE_COLUMN_PATTERN, (string)$name)) {
+                error_log('AdminModuleApiController dropped unsafe form field: ' . $name);
+                continue;
+            }
+            $safe[$name] = $field;
+        }
+        return $safe;
+    }
+
+    /** @param array<string, mixed> $module */
+    private function formEditFields(array $module): array
+    {
+        $form = is_array($module['form'] ?? null) ? $module['form'] : [];
+        if (is_array($form['edit']['fields'] ?? null)) {
+            return $form['edit']['fields'];
+        }
+        return $this->formCreateFields($module);
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $fields
+     * @return array<int, array<string, mixed>>
+     */
+    private function publicFormFields(array $fields): array
+    {
+        $out = [];
+        foreach ($fields as $name => $field) {
+            $out[] = [
+                'name' => $name,
+                'label' => $field['label'] ?? $name,
+                'type' => $field['type'] ?? 'text',
+                'required' => (bool)($field['required'] ?? false),
+                'max' => $field['max'] ?? null,
+                'min' => $field['min'] ?? null,
+                'options' => $field['options'] ?? [],
+                'default' => $field['default'] ?? null,
+                'help' => $field['help'] ?? null,
+            ];
+        }
+        return $out;
+    }
+
+    /** @return array<string, mixed> */
+    private function requestFields(): array
+    {
+        $input = json_decode((string)(file_get_contents('php://input') ?: ''), true);
+        if (!is_array($input)) {
+            $input = $_POST;
+        }
+        $fields = $input['fields'] ?? $input;
+        return is_array($fields) ? $fields : [];
+    }
+
+    private function pdoOrFail(): \PDO
+    {
+        $pdo = $this->db->getPdo();
+        if (!$pdo instanceof \PDO) {
+            throw new \RuntimeException('Database PDO unavailable');
+        }
+        return $pdo;
+    }
+
+    /** @param array<int, string> $fields */
+    private function auditModuleWrite(string $action, string $table, int $entityId, string $slug, array $fields): void
+    {
+        try {
+            (new \App\Services\AuditService($this->db))->log(
+                $action,
+                (int)($GLOBALS['api_user_id'] ?? 0),
+                (string)($GLOBALS['api_user_role'] ?? ''),
+                $table,
+                $entityId,
+                $action . " via mobile admin module '{$slug}'",
+                ['fields' => $fields]
+            );
+        } catch (\Throwable $e) {
+            error_log('AdminModuleApiController write audit error: ' . $e->getMessage());
+        }
     }
 
     // ───────────────────────────── CSV export ─────────────────────────────
@@ -409,6 +681,10 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
             $orderBy = $this->orderBy($module, $columns);
 
             $selectSql = implode(', ', array_map([$this, 'quoteIdent'], $select));
+            $countStmt = $this->db->prepare("SELECT COUNT(*) FROM {$this->quoteIdent($table)} WHERE {$where}");
+            $countStmt->execute($params);
+            $totalRows = (int)$countStmt->fetchColumn();
+
             $stmt = $this->db->prepare(
                 "SELECT {$selectSql} FROM {$this->quoteIdent($table)} WHERE {$where} ORDER BY {$orderBy} LIMIT 5000"
             );
@@ -417,7 +693,11 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
             header('Content-Type: text/csv; charset=utf-8');
             header('Content-Disposition: attachment; filename="' . preg_replace('/[^a-z0-9-]/', '', $slug) . '-' . date('Ymd-His') . '.csv"');
             header('X-Content-Type-Options: nosniff');
+            // Honest truncation signal: the client can tell the user.
+            header('X-Export-Truncated: ' . ($totalRows > 5000 ? '1' : '0'));
             $out = fopen('php://output', 'w');
+            // UTF-8 BOM: Excel on Windows otherwise garbles Hindi/non-ASCII names.
+            fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, $select);
             while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
                 $line = [];
@@ -490,25 +770,52 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
         if (in_array($role, ['super_admin', 'admin'], true)) {
             return true;
         }
-        if ($role === '' || empty($module['web_url'])) {
+        $url = (string)($module['web_url'] ?? '');
+        if ($role === '' || $url === '') {
             return false;
         }
-        $url = (string)$module['web_url'];
-        $prefix = (string)($module['web_prefix'] ?? $url);
-        $editClause = $requireEdit ? ' AND p.can_edit = 1' : '';
+        // Exact URL only - the web gate checks the exact current URL, and a
+        // single sub-page grant must not unlock the whole module (review #2).
+        $perm = $this->rolePermissions()[$url] ?? null;
+        if ($perm === null) {
+            return false;
+        }
+        return $requireEdit ? $perm['edit'] : $perm['view'];
+    }
+
+    /**
+     * All sidebar permissions for the current role, loaded once per request
+     * (mirrors /admin/menu's tenant scoping).
+     *
+     * @return array<string, array{view: bool, edit: bool}>
+     */
+    private function rolePermissions(): array
+    {
+        if ($this->rolePermissionsCache !== null) {
+            return $this->rolePermissionsCache;
+        }
+        $role = strtolower(trim((string)($GLOBALS['api_user_role'] ?? '')));
+        $tenantId = (int)($GLOBALS['api_user_tenant_id'] ?? 1);
+        $map = [];
         try {
             $stmt = $this->db->prepare(
-                'SELECT COUNT(*) FROM admin_menu_items i
+                'SELECT i.url, MAX(p.can_view) AS can_view, MAX(p.can_edit) AS can_edit
+                 FROM admin_menu_items i
                  JOIN admin_role_menu_permissions p ON p.menu_item_id = i.id
-                 WHERE p.role = ? AND p.can_view = 1 AND i.is_active = 1' . $editClause . '
-                   AND (i.url = ? OR i.url = ? OR i.url LIKE ?)'
+                 WHERE p.role = ? AND i.is_active = 1 AND p.tenant_id = ? AND i.tenant_id = ?
+                 GROUP BY i.url'
             );
-            $stmt->execute([$role, $url, $prefix, $prefix . '/%']);
-            return (int)$stmt->fetchColumn() > 0;
+            $stmt->execute([$role, $tenantId, $tenantId]);
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                $map[(string)$row['url']] = [
+                    'view' => (int)$row['can_view'] > 0,
+                    'edit' => (int)$row['can_edit'] > 0,
+                ];
+            }
         } catch (\Throwable $e) {
-            error_log('AdminModuleApiController::roleCanView error: ' . $e->getMessage());
-            return false;
+            error_log('AdminModuleApiController::rolePermissions error: ' . $e->getMessage());
         }
+        return $this->rolePermissionsCache = $map;
     }
 
     // ───────────────────────────── SQL building ─────────────────────────────
@@ -526,6 +833,7 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
         $params = [];
         $source = $module['source'];
         $tenantColumn = $source['tenant_column'] ?? null;
+        $isGlobal = (bool)($source['global_table'] ?? $module['global_table'] ?? false);
         if (is_string($tenantColumn) && $tenantColumn !== '') {
             $tenantColumn = $this->assertColumns($columns, [$tenantColumn])[0];
             $tenantId = (int)$this->tenantId();
@@ -533,6 +841,10 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
                 $where .= ' AND ' . $this->quoteIdent($tenantColumn) . ' = ?';
                 $params[] = $tenantId;
             }
+        } elseif (!$isGlobal) {
+            // Fail closed: a registry entry that forgot its tenant column must
+            // never serve every tenant's rows (review MEDIUM-1).
+            throw new \RuntimeException('Registry module has no tenant_column');
         }
         $softDelete = $source['soft_delete'] ?? null;
         if (is_string($softDelete) && $softDelete !== '') {
@@ -718,30 +1030,39 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
      * @param array<string, mixed> $module
      * @return array<string, mixed>
      */
-    private function publicSchema(array $module, string $slug): array
+    private function publicSchema(array $module, string $slug, bool $canEdit = false): array
     {
         $actions = [];
-        foreach (($module['actions'] ?? []) as $key => $action) {
-            $type = (string)($action['type'] ?? 'update');
-            if (!in_array($type, ['update', 'service'], true)) {
-                continue;
+        if ($canEdit) {
+            foreach (($module['actions'] ?? []) as $key => $action) {
+                $type = (string)($action['type'] ?? 'update');
+                if (!in_array($type, ['update', 'service'], true)) {
+                    continue;
+                }
+                $actions[] = [
+                    'key' => $key,
+                    'label' => $action['label'] ?? $key,
+                    'type' => $type,
+                    'options' => $action['options'] ?? [],
+                    'confirm' => (bool)($action['confirm'] ?? false),
+                ];
             }
-            $actions[] = [
-                'key' => $key,
-                'label' => $action['label'] ?? $key,
-                'type' => $type,
-                'options' => $action['options'] ?? [],
-                'confirm' => (bool)($action['confirm'] ?? false),
-            ];
         }
+        // Advertise only what the data path can actually return: the same
+        // sensitive-column filter is applied here (review #18).
+        $safe = static fn(array $cols): array => array_values(array_filter(
+            $cols,
+            static fn($c) => !preg_match(self::SENSITIVE_COLUMN_PATTERN, (string)$c)
+        ));
         return [
             'slug' => $slug,
             'label' => $module['label'] ?? $slug,
             'section' => $module['section'] ?? 'main',
             'web_url' => $module['web_url'] ?? '',
             'read_only_reason' => $module['read_only_reason'] ?? null,
-            'list_columns' => array_values($module['list']['columns'] ?? []),
-            'detail_columns' => array_values($module['detail']['columns'] ?? []),
+            'can_edit' => $canEdit,
+            'list_columns' => $safe(array_values($module['list']['columns'] ?? [])),
+            'detail_columns' => $safe(array_values($module['detail']['columns'] ?? [])),
             'searchable' => array_values($module['list']['search'] ?? []),
             'filters' => $module['list']['filters'] ?? [],
             'actions' => $actions,

@@ -125,6 +125,86 @@ void main() {
     });
   });
 
+  group('form descriptor parsing', () {
+    test('parses fields, options, defaults and edit fields', () {
+      final form = AdminModuleForm.fromJson({
+        'slug': 'faqs',
+        'label': 'FAQs Manager',
+        'can_create': true,
+        'can_edit': true,
+        'fields': [
+          {
+            'name': 'question',
+            'label': 'Question',
+            'type': 'text',
+            'required': true,
+            'max': 500,
+            'min': null,
+            'options': {},
+            'default': null,
+            'help': 'Customer-facing text',
+          },
+          {
+            'name': 'status',
+            'label': 'Status',
+            'type': 'select',
+            'options': {'active': 'Active', 'inactive': 'Inactive'},
+            'default': 'active',
+          },
+        ],
+        'edit_fields': ['question'],
+      });
+
+      expect(form.slug, 'faqs');
+      expect(form.label, 'FAQs Manager');
+      expect(form.canCreate, isTrue);
+      expect(form.canEdit, isTrue);
+      expect(form.fields, hasLength(2));
+      final question = form.fieldByName('question')!;
+      expect(question.required, isTrue);
+      expect(question.max, 500);
+      expect(question.min, isNull);
+      expect(question.help, 'Customer-facing text');
+      final status = form.fieldByName('status')!;
+      expect(status.isSelect, isTrue);
+      expect(status.options['active'], 'Active');
+      expect(status.defaultValue, 'active');
+      expect(form.editableFields.map((f) => f.name), ['question']);
+    });
+
+    test('nulls degrade safely', () {
+      final form = AdminModuleForm.fromJson(const {});
+      expect(form.canCreate, isFalse);
+      expect(form.canEdit, isFalse);
+      expect(form.fields, isEmpty);
+      expect(form.editFields, isEmpty);
+      expect(form.editableFields, isEmpty);
+      expect(form.fieldByName('nope'), isNull);
+    });
+
+    test('missing edit_fields falls back to every field', () {
+      final form = AdminModuleForm.fromJson({
+        'fields': [
+          {'name': 'a', 'label': 'A'},
+          {'name': 'b', 'label': 'B', 'max': '20'}, // string max coerces
+        ],
+      });
+      expect(form.editFields, ['a', 'b']);
+      expect(form.fields.last.max, 20);
+      expect(form.fields.last.type, 'text'); // missing type default
+    });
+
+    test('fields without a name are dropped', () {
+      final form = AdminModuleForm.fromJson({
+        'fields': [
+          {'label': 'Nameless'},
+          {'name': 'ok', 'label': 'OK'},
+        ],
+      });
+      expect(form.fields.map((f) => f.name), ['ok']);
+    });
+  });
+
   group('display helpers', () {
     test('humanizeAdminKey', () {
       expect(humanizeAdminKey('approval_status'), 'Approval status');

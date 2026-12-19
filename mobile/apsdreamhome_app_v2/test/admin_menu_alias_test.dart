@@ -109,7 +109,6 @@ void main() {
       '/admin/erp',
       '/admin/mlm',
       '/admin/backoffice',
-      '/admin/notification-dashboard',
       '/admin/tenants/dashboard',
       '/admin/ai-calling/dashboard',
     ];
@@ -119,6 +118,11 @@ void main() {
         expect(routeForEntry(e(url)), '/admin', reason: url);
         expect(isNativeEntry(e(url)), isTrue, reason: url);
       }
+    });
+
+    test('notification dashboard opens the notifications feed', () {
+      // Deliberate exception: it is a notification feed, not a dashboard.
+      expect(routeForEntry(e('/admin/notification-dashboard')), '/notifications');
     });
 
     test('telecalling dashboard opens the native telecaller desk', () {

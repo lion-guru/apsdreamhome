@@ -106,6 +106,19 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/employee/profile': AdminScreenAlias('/employee/profile', Icons.person_outline),
   '/employee/tasks': AdminScreenAlias('/employee/tasks', Icons.task_outlined),
   '/employee/leaves': AdminScreenAlias('/employee/leave', Icons.event_busy_outlined),
+  '/employee/leads': AdminScreenAlias('/employee/crm', Icons.campaign_outlined),
+  '/employee/self-service/leave-calendar': AdminScreenAlias('/employee/leave', Icons.event_busy_outlined),
+  // Role dashboards: the employee shell's dashboard is the mobile equivalent.
+  '/employee/dashboard-overview': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/hr-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/finance-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/sales-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/it-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/ops-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/legal-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/land-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/marketing-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
+  '/employee/ca-dashboard': AdminScreenAlias('/employee/dashboard', Icons.dashboard_outlined),
   '/employee/attendance': AdminScreenAlias('/employee/attendance-history', Icons.fingerprint),
   '/employee/payroll': AdminScreenAlias('/employee/payslips', Icons.request_page_outlined),
   '/employee/self-service/payslips': AdminScreenAlias('/employee/payslips', Icons.request_page_outlined),
@@ -160,7 +173,10 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/admin/erp': AdminScreenAlias('/admin', Icons.dashboard_outlined),
   '/admin/mlm': AdminScreenAlias('/admin', Icons.dashboard_outlined),
   '/admin/backoffice': AdminScreenAlias('/admin', Icons.dashboard_outlined),
-  '/admin/notification-dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
+  // Notification dashboard -> the app's real notifications screen, not the
+  // admin dashboard (it is a notification feed, not a dashboard).
+  '/admin/notification-dashboard':
+      AdminScreenAlias('/notifications', Icons.notifications_outlined),
   '/admin/tenants/dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
   '/admin/ai-calling/dashboard': AdminScreenAlias('/admin', Icons.dashboard_outlined),
   // The telecalling dashboard IS the telecaller's work desk and the app
@@ -322,8 +338,8 @@ String webUrlForEntry(AdminMenuEntry entry) {
 }
 
 class AdminMenuService {
-  AdminMenuService._();
-  static final AdminMenuService instance = AdminMenuService._();
+  AdminMenuService();
+  static final AdminMenuService instance = AdminMenuService();
 
   List<AdminMenuEntry>? _cache;
 
@@ -355,4 +371,8 @@ class AdminMenuService {
   /// Test hook: inject a canned menu without hitting the network.
   @visibleForTesting
   void setCacheForTest(List<AdminMenuEntry>? entries) => _cache = entries;
+
+  /// Clears the cached menu. Call on logout so the next session refetches
+  /// its own role's drawer instead of reusing the previous user's.
+  void reset() => _cache = null;
 }

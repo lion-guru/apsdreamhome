@@ -17,6 +17,7 @@
  * Usage:
  *   php scripts/mobile_admin_parity.php              # validate + summary, exit 1 on broken registry
  *   php scripts/mobile_admin_parity.php --strict-data # also fail while any /admin URL is HUB-only
+ *   php scripts/mobile_admin_parity.php --strict-dead # also fail when a registry web_url has no active sidebar row
  *   php scripts/mobile_admin_parity.php --report      # write docs/MOBILE_ADMIN_PARITY.md
  *
  * Read-only: SELECTs from information_schema/admin_menu_items, writes only the
@@ -28,6 +29,7 @@ require_once $root . '/vendor/autoload.php';
 $args = array_slice($argv, 1);
 $writeReport = in_array('--report', $args, true);
 $strictData = in_array('--strict-data', $args, true);
+$strictDead = in_array('--strict-dead', $args, true);
 
 // ── DB ────────────────────────────────────────────────────────────────
 $config = require $root . '/config/database.php';
@@ -57,6 +59,9 @@ $tableColumns = static function (string $table) use ($pdo, $dbName, &$knownColum
     return $knownColumns[$table] = $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
 };
 
+// Keep in sync with AdminModuleApiController::SENSITIVE_COLUMN_PATTERN.
+$sensitivePattern = '/password|passwd|secret|token|otp|api_key|private_key|aadhaar|aadhar|bank_account|bank_ifsc|ifsc|account_number|upi_id|card_number|cvv|two_factor|date_of_birth|(^|_)pan(_|$)|(^|_)dob($|_)|(^|_)metadata$|_data$/i';
+
 foreach ($registry as $slug => $module) {
     if (!preg_match('/^[a-z0-9-]+$/', (string)$slug)) {
         $registryErrors[] = "{$slug}: invalid slug";
@@ -68,10 +73,35 @@ foreach ($registry as $slug => $module) {
         $registryErrors[] = "{$slug}: table '{$table}' does not exist";
         continue;
     }
-    if (empty($module['source']['tenant_column'])) {
+    // A genuinely global table (no tenant column) declares global_table and
+    // must document WHY in a comment next to the declaration. Otherwise the
+    // source must be tenant-scoped on the real tenant_id column.
+    $globalTable = (bool)($module['source']['global_table'] ?? $module['global_table'] ?? false);
+    $tenantColumn = $module['source']['tenant_column'] ?? null;
+    if ($globalTable) {
+        // Global table: skip the tenant check (reason documented in the registry).
+    } elseif (empty($tenantColumn)) {
         $registryErrors[] = "{$slug}: no tenant_column declared";
-    } elseif (!in_array($module['source']['tenant_column'], $cols, true)) {
-        $registryErrors[] = "{$slug}: tenant_column '{$module['source']['tenant_column']}' missing";
+    } else {
+        if ($tenantColumn !== 'tenant_id') {
+            $registryErrors[] = "{$slug}: tenant_column '{$tenantColumn}' must be 'tenant_id'";
+        }
+        if (!in_array($tenantColumn, $cols, true)) {
+            $registryErrors[] = "{$slug}: tenant_column '{$tenantColumn}' missing";
+        }
+    }
+    // Row-level scope (mirrors AdminModuleApiController::buildWhere): the
+    // column must exist and the mode must be one the controller understands.
+    $scope = $module['source']['scope'] ?? null;
+    if ($scope !== null) {
+        $scopeColumn = is_array($scope) ? (string)($scope['column'] ?? '') : '';
+        $scopeMode = is_array($scope) ? (string)($scope['mode'] ?? 'self') : '';
+        if ($scopeColumn === '' || !in_array($scopeColumn, $cols, true)) {
+            $registryErrors[] = "{$slug}: scope column '{$scopeColumn}' missing from table";
+        }
+        if (!in_array($scopeMode, ['self', 'self_team'], true)) {
+            $registryErrors[] = "{$slug}: scope mode '{$scopeMode}' must be self|self_team";
+        }
     }
     $pk = $module['source']['pk'] ?? 'id';
     if (!in_array($pk, $cols, true)) $registryErrors[] = "{$slug}: pk '{$pk}' missing";
@@ -126,11 +156,51 @@ foreach ($registry as $slug => $module) {
     if (is_string($orderColumn) && !in_array($orderColumn, $cols, true)) {
         $registryErrors[] = "{$slug}: order column '{$orderColumn}' missing";
     }
-    // Keep in sync with AdminModuleApiController::SENSITIVE_COLUMN_PATTERN.
-    $sensitivePattern = '/password|passwd|secret|token|otp|api_key|private_key|aadhaar|aadhar|bank_account|bank_ifsc|ifsc|account_number|upi_id|card_number|cvv|two_factor|date_of_birth|(^|_)pan(_|$)|(^|_)dob($|_)|(^|_)metadata$|_data$/i';
-    foreach (array_merge($module['list']['columns'] ?? [], $module['detail']['columns'] ?? []) as $col) {
+    // Sensitive keys are rejected everywhere they can reach SQL or JSON:
+    // output columns AND the search/filter keys (a sensitive search/filter
+    // key is the same 500/leak class as a sensitive output column).
+    $sensitiveKeys = [];
+    foreach (($module['list']['columns'] ?? []) as $col) $sensitiveKeys[] = ['list column', $col];
+    foreach (($module['detail']['columns'] ?? []) as $col) $sensitiveKeys[] = ['detail column', $col];
+    foreach (($module['list']['search'] ?? []) as $col) $sensitiveKeys[] = ['search key', $col];
+    foreach (array_keys($module['list']['filters'] ?? []) as $col) $sensitiveKeys[] = ['filter key', $col];
+    foreach ($sensitiveKeys as [$kind, $col]) {
         if (preg_match($sensitivePattern, (string)$col)) {
-            $registryErrors[] = "{$slug}: sensitive column '{$col}' must not be exposed";
+            $registryErrors[] = "{$slug}: sensitive {$kind} '{$col}' must not be exposed";
+        }
+    }
+    // Create/edit forms: fields must exist, be non-sensitive and well-typed.
+    $form = $module['form'] ?? null;
+    if ($form !== null) {
+        if (!is_array($form)) {
+            $registryErrors[] = "{$slug}: form must be an array";
+        } else {
+            $createFields = $form['create']['fields'] ?? [];
+            $editFields = $form['edit']['fields'] ?? $createFields;
+            if (!is_array($createFields) || $createFields === []) {
+                $registryErrors[] = "{$slug}: form has no create fields";
+            }
+            foreach (['create' => $createFields, 'edit' => $editFields] as $mode => $fields) {
+                if (!is_array($fields)) {
+                    $registryErrors[] = "{$slug}: form {$mode} fields must be an array";
+                    continue;
+                }
+                foreach ($fields as $name => $field) {
+                    if (!in_array($name, $cols, true)) {
+                        $registryErrors[] = "{$slug}: form {$mode} field '{$name}' missing from table";
+                    }
+                    if (preg_match($sensitivePattern, (string)$name)) {
+                        $registryErrors[] = "{$slug}: form field '{$name}' is sensitive";
+                    }
+                    $type = (string)($field['type'] ?? 'text');
+                    if (!in_array($type, ['text', 'textarea', 'email', 'int', 'select', 'date'], true)) {
+                        $registryErrors[] = "{$slug}: form field '{$name}' has unsupported type '{$type}'";
+                    }
+                    if ($type === 'select' && empty($field['options'])) {
+                        $registryErrors[] = "{$slug}: form select '{$name}' has no options";
+                    }
+                }
+            }
         }
     }
 }
@@ -160,6 +230,18 @@ foreach ($menu as $item) {
     if (isset($seen[$url])) continue;
     $seen[$url] = true;
     $rows[$url] = $item;
+}
+
+// Reverse check: every registry web_url should still exist as an ACTIVE
+// sidebar row. A dead one means the module points at a URL admins cannot
+// open on the web any more. Warning by default; --strict-dead fails the gate.
+$deadWebUrls = [];
+foreach ($registry as $slug => $module) {
+    $webUrl = (string)($module['web_url'] ?? '');
+    if ($webUrl === '') continue;
+    if (!isset($rows[$webUrl])) {
+        $deadWebUrls[] = "{$slug} -> {$webUrl}";
+    }
 }
 
 $moduleFor = static function (string $url) use ($registry): ?string {
@@ -229,6 +311,10 @@ foreach ($counts as $status => $count) {
     echo str_pad("  {$status}", 24) . $count . "\n";
 }
 echo '  registry modules      : ' . count($registry) . "\n";
+echo '  dead web_urls         : ' . count($deadWebUrls) . "\n";
+foreach ($deadWebUrls as $dead) {
+    echo "    WARN {$dead} (no active admin_menu_items row)\n";
+}
 
 if ($registryErrors) {
     fwrite(STDERR, "\nREGISTRY ERRORS:\n  - " . implode("\n  - ", $registryErrors) . "\n");
@@ -276,6 +362,11 @@ if ($strictData && $hubOnly) {
         fwrite(STDERR, "  - {$row['url']} ({$row['name']})\n");
     }
     if (count($hubOnly) > 30) fwrite(STDERR, "  ... and " . (count($hubOnly) - 30) . " more\n");
+    exit(1);
+}
+if ($strictDead && $deadWebUrls) {
+    fwrite(STDERR, "\nSTRICT-DEAD: " . count($deadWebUrls) . " registry web_url(s) have no active sidebar row:\n");
+    foreach ($deadWebUrls as $dead) fwrite(STDERR, "  - {$dead}\n");
     exit(1);
 }
 echo "\nOK\n";

@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../data/models/admin_module_models.dart';
 
 /// Shared building blocks for the Admin Module Engine screens.
+
+/// Absolute web URL for a module's relative web path ('/admin/leads').
+/// The API returns paths, not URLs, and Android's canLaunchUrl rejects a
+/// bare path (no scheme, no host) - so the app base URL is prefixed here.
+String adminAbsoluteWebUrl(String path) {
+  final clean = path.trim();
+  if (clean.isEmpty) return '';
+  final base = AppConstants.baseUrl.replaceAll(RegExp(r'/+$'), '');
+  return '$base${clean.startsWith('/') ? clean : '/$clean'}';
+}
 
 class AdminStatusChip extends StatelessWidget {
   final String? status;

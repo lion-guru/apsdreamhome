@@ -559,34 +559,23 @@ return [
         'section' => 'finance',
         'web_url' => '/admin/payments',
         'web_prefix' => '/admin/payments',
-        'source' => ['table' => 'payments', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
+        // The web Payments desk lists booking_payments (reviewer finding #1,
+        // verified 2026-12-18), not the legacy payments table.
+        'source' => ['table' => 'booking_payments', 'pk' => 'payment_id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
-            'columns' => ['id', 'payment_id', 'amount', 'payment_type', 'gateway', 'status', 'payment_date', 'booking_id'],
-            'search' => ['payment_id', 'transaction_id', 'reference_id'],
-            'filters' => [
-                'status' => [
-                    'pending' => 'Pending', 'processing' => 'Processing', 'completed' => 'Completed',
-                    'failed' => 'Failed', 'cancelled' => 'Cancelled', 'refunded' => 'Refunded', 'partial_refund' => 'Partial refund',
-                ],
-                'payment_type' => [
-                    'booking' => 'Booking', 'down_payment' => 'Down payment', 'emi' => 'EMI',
-                    'full_payment' => 'Full payment', 'commission' => 'Commission', 'other' => 'Other',
-                    'foreclosure' => 'Foreclosure',
-                ],
-            ],
+            'columns' => ['payment_id', 'booking_id', 'payment_amount', 'payment_method', 'payment_date'],
+            'search' => ['payment_notes'],
+            'filters' => [],
             'order' => ['payment_date', 'DESC'],
         ],
         'detail' => [
             'columns' => [
-                'id', 'payment_id', 'transaction_id', 'reference_id', 'customer_id', 'booking_id',
-                'plot_booking_id', 'property_type', 'payment_type', 'amount', 'currency',
-                'tax_amount', 'discount_amount', 'total_amount', 'gateway', 'gateway_transaction_id',
-                'status', 'payment_date', 'payment_time', 'refund_amount', 'refund_date',
-                'emi_month', 'description', 'payment_method', 'created_at',
+                'payment_id', 'booking_id', 'payment_amount', 'payment_method',
+                'payment_date', 'payment_notes',
             ],
         ],
         'actions' => [],
-        'read_only_reason' => 'Refunds and gateway actions move money; they stay on the Payments desk. Gateway payloads and IP/user-agent are not exposed.',
+        'read_only_reason' => 'Refunds and gateway actions move money; they stay on the Payments desk. Gateway payloads are not exposed.',
     ],
     'finance-pf-esi' => [
         'label' => 'PF/ESI Compliance',

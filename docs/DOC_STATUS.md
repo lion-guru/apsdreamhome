@@ -31,6 +31,7 @@ The project grew for months. Old documents were not deleted — they are point-i
 - `docs/STAFF_DASHBOARDS_DESIGN.md` - staff dashboard mapping design + rollout record (2026-12-09, passes 1-4): sales/finance staff on real department dashboards with seeded grants; IT (developer/senior_developer/it_manager), marketing (marketing_manager/content_writer/graphic_designer, menu 585) and operations (operations_director/head/manager, menu 586) dashboards built same day and probed PASS; support_lead remapped to the real support desk; telecalling_lead on the telecaller portal team queue.
 - `docs/FULLSTACK_TECHNICAL_IMPLEMENTATION_PLAN.md`, `docs/FINAL_PROJECT_REPORT.md`, `docs/PROJECT_HANDOVER.md`, `docs/WORKBOOK`-style files — plans/status snapshots.
 - `_archive/AGENTS_full_2026-12-01.md` — 683-session history; search on demand, never restore.
+- `docs/ai-team/OWNER_DECISIONS_PACKAGE_2026-12-16.md` - dated owner triage package (4 items: Employee Create, SMS Gateway, Customer Edit/Resubmit, Expiry Enum migration), recommendations only; point-in-time - re-verify code before acting; not a task queue (docs/ai-team/BACKLOG.md stays the only task intake).
 
 ## Conflicts / stale references (verified)
 | File | Problem | Do not |

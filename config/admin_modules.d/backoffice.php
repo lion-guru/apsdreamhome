@@ -298,7 +298,9 @@ return [
         'list' => [
             'columns' => ['id', 'user_id', 'referral_code', 'sponsor_user_id', 'current_level', 'total_team_size', 'status', 'created_at'],
             'search' => ['referral_code', 'sponsor_code', 'current_level'],
-            'filters' => [],
+            'filters' => [
+                'status' => ['active' => 'Active', 'inactive' => 'Inactive', 'suspended' => 'Suspended'],
+            ],
             'order' => ['id', 'ASC'],
         ],
         'detail' => [
@@ -612,6 +614,25 @@ return [
                 'completed_at', 'total_recipients', 'sent_count', 'delivered_count',
                 'opened_count', 'clicked_count', 'failed_count', 'unsubscribed_count',
                 'budget', 'created_by', 'created_at', 'updated_at',
+            ],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Campaign name', 'type' => 'text', 'required' => true, 'max' => 150],
+                    'type' => ['label' => 'Channel', 'type' => 'select', 'options' => ['email' => 'Email', 'sms' => 'SMS', 'whatsapp' => 'WhatsApp', 'push' => 'Push', 'multi' => 'Multi-channel'], 'default' => 'email'],
+                    'subject' => ['label' => 'Subject', 'type' => 'text', 'max' => 255],
+                    'content' => ['label' => 'Message content', 'type' => 'textarea', 'required' => true, 'max' => 20000],
+                    'target_audience' => ['label' => 'Target audience', 'type' => 'text', 'max' => 100],
+                ],
+            ],
+            // Sent campaigns are immutable; only the copy fields are editable.
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Campaign name', 'type' => 'text', 'required' => true, 'max' => 150],
+                    'subject' => ['label' => 'Subject', 'type' => 'text', 'max' => 255],
+                    'target_audience' => ['label' => 'Target audience', 'type' => 'text', 'max' => 100],
+                ],
             ],
         ],
         'actions' => [],
@@ -1378,6 +1399,18 @@ return [
         ],
         'detail' => [
             'columns' => ['id', 'title', 'slug', 'content', 'meta_description', 'meta_keywords', 'status', 'created_at', 'updated_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'slug' => ['label' => 'Slug', 'type' => 'text', 'required' => true, 'max' => 255, 'help' => 'URL slug - unique rakhein'],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 100000],
+                    'meta_description' => ['label' => 'Meta description', 'type' => 'textarea', 'max' => 500],
+                    'meta_keywords' => ['label' => 'Meta keywords', 'type' => 'text', 'max' => 500],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'], 'default' => 'draft'],
+                ],
+            ],
         ],
         'actions' => [
             'publish' => ['label' => 'Publish', 'type' => 'update', 'field' => 'status', 'options' => ['published' => 'Published']],

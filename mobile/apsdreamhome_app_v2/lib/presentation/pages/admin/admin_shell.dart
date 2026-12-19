@@ -36,11 +36,18 @@ class _AdminShellState extends State<AdminShell> {
 
   /// Drawer search (the synced menu has 400+ entries, like the web sidebar).
   String _menuQuery = '';
+  final TextEditingController _menuSearchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadSyncedMenu());
+  }
+
+  @override
+  void dispose() {
+    _menuSearchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadSyncedMenu() async {
@@ -75,11 +82,14 @@ class _AdminShellState extends State<AdminShell> {
         // Back on any admin sub-page returns to the admin dashboard;
         // back at the dashboard exits.
         final location = GoRouterState.of(context).uri.path;
+        // Module list/detail and section hub are pushed pages: system back
+        // should pop them normally, not jump to the dashboard.
+        final allowSystemPop = _allowsSystemPop(location);
 
         // MOBILE: Scaffold with Drawer
         if (isMobile) {
           return PopScope(
-            canPop: false,
+            canPop: allowSystemPop,
             onPopInvokedWithResult: (didPop, result) {
               if (didPop) return;
               if (location != '/admin') {
@@ -105,7 +115,7 @@ class _AdminShellState extends State<AdminShell> {
 
         // DESKTOP: Row with persistent sidebar
         return PopScope(
-          canPop: false,
+          canPop: allowSystemPop,
           onPopInvokedWithResult: (didPop, result) {
             if (didPop) return;
             if (location != '/admin') {
@@ -247,6 +257,7 @@ class _AdminShellState extends State<AdminShell> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             child: TextField(
+              controller: _menuSearchController,
               onChanged: (v) => setState(() => _menuQuery = v),
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: InputDecoration(
@@ -547,8 +558,8 @@ class _AdminShellState extends State<AdminShell> {
               ),
             ),
             IconButton(
-              tooltip: 'Module directory',
-              onPressed: () => context.push('/admin/modules'),
+              tooltip: 'Global search',
+              onPressed: () => context.push('/admin/search'),
               icon: const Icon(Icons.search, size: 22),
             ),
             IconButton(
@@ -798,8 +809,19 @@ class _AdminShellState extends State<AdminShell> {
     return [dashboard, crm, bookings, customers, reports, settings, customerHome];
   }
 
+  /// Module list/detail and section hub screens are pushed pages, so system
+  /// back should pop them normally instead of jumping to the dashboard.
+  bool _allowsSystemPop(String location) =>
+      location == '/admin/modules' ||
+      location.startsWith('/admin/modules/') ||
+      location == '/admin/sections' ||
+      location.startsWith('/admin/sections/');
+
   bool _isCurrentRoute(String route) {
     final currentRoute = GoRouterState.of(context).uri.path;
+    // '/admin' is the shell root: it must match exactly, otherwise the
+    // Dashboard stays highlighted on every '/admin/...' page.
+    if (route == '/admin') return currentRoute == '/admin';
     return currentRoute == route || currentRoute.startsWith('$route/');
   }
 
@@ -807,6 +829,10 @@ class _AdminShellState extends State<AdminShell> {
     try {
       await AuthService().logout();
     } catch (_) {}
+    // Process-wide caches must not survive logout: a second login would
+    // otherwise see the previous role's drawer/catalog.
+    AdminMenuService.instance.reset();
+    AdminModuleService.instance.reset();
     AuthBridge.instance.currentUser.value = null;
     if (mounted) context.go('/login');
   }

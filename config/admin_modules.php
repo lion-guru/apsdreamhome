@@ -23,7 +23,9 @@
  *   list:   [columns[], search[], filters{col: options|null}, order [col, dir]],
  *   detail: [columns[]],
  *   actions: {
- *      key: [label, type: 'update', field, options{value: label}, confirm?]
+ *      key: [label, type: 'update'|'service', field, options{value: label},
+ *            service, method, args['id'], requires_edit?, confirm?]
+ *      (requires_edit defaults to true for updates, false for services)
  *   }
  */
 
@@ -84,6 +86,7 @@ $modules = [
                 'service' => 'App\\Services\\AI\\SmartLeadAssignmentService',
                 'method' => 'recommendForLead',
                 'args' => ['id'],
+                'requires_edit' => false, // read-only advisory
                 'confirm' => false,
             ],
         ],
@@ -223,7 +226,18 @@ $modules = [
                 'starting_price', 'contact_phone', 'contact_email', 'phase', 'created_at', 'updated_at',
             ],
         ],
-        'actions' => [],
+        'actions' => [
+            // Read-only AI projection (pure compute, no writes).
+            'forecast-demand' => [
+                'label' => 'Forecast demand',
+                'type' => 'service',
+                'service' => 'App\\Services\\AI\\DemandForecastService',
+                'method' => 'forecastColony',
+                'args' => ['id'],
+                'requires_edit' => false, // read-only projection
+                'confirm' => false,
+            ],
+        ],
         'read_only_reason' => 'Colony pricing and RERA data are legal-desk owned.',
     ],
     'plots' => [
@@ -260,22 +274,29 @@ $modules = [
         'section' => 'main',
         'web_url' => '/admin/bookings',
         'web_prefix' => '/admin/bookings',
-        'source' => ['table' => 'bookings', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
+        // The web Booking desk lists plot_bookings, not the legacy bookings
+        // table (reviewer finding #1, verified 2026-12-18).
+        'source' => ['table' => 'plot_bookings', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => 'deleted_at'],
         'list' => [
-            'columns' => ['id', 'booking_number', 'user_id', 'plot_id', 'colony_id', 'status', 'approval_status', 'payment_status', 'total_amount', 'created_at'],
-            'search' => ['booking_number'],
+            'columns' => ['id', 'booking_number', 'customer_name', 'status', 'approval_status', 'total_plot_value', 'created_at'],
+            'search' => ['booking_number', 'customer_name', 'customer_phone'],
             'filters' => [
-                'status' => ['pending' => 'Pending', 'confirmed' => 'Confirmed', 'cancelled' => 'Cancelled', 'completed' => 'Completed'],
-                'payment_status' => ['pending' => 'Pending', 'partial' => 'Partial', 'paid' => 'Paid', 'overdue' => 'Overdue'],
+                'status' => [
+                    'pending' => 'Pending', 'token_paid' => 'Token paid',
+                    'agreement_signed' => 'Agreement signed', 'emi_active' => 'EMI active',
+                    'partially_paid' => 'Partially paid', 'fully_paid' => 'Fully paid',
+                    'registration_done' => 'Registration done', 'cancelled' => 'Cancelled',
+                    'defaulted' => 'Defaulted', 'transferred' => 'Transferred',
+                ],
             ],
             'order' => ['created_at', 'DESC'],
         ],
         'detail' => [
             'columns' => [
-                'id', 'booking_number', 'customer_id', 'user_id', 'plot_id', 'colony_id', 'booking_type',
-                'status', 'approval_status', 'payment_status', 'total_amount', 'booking_amount', 'amount',
-                'commission_pct', 'commission_amount', 'registry_status', 'possession_status',
-                'created_at', 'updated_at',
+                'id', 'booking_number', 'customer_name', 'customer_email', 'customer_phone',
+                'plot_id', 'colony_id', 'booking_date', 'total_plot_value', 'booking_amount',
+                'discount_amount', 'agreement_value', 'status', 'approval_status',
+                'commission_pct', 'commission_amount', 'notes', 'created_at', 'updated_at',
             ],
         ],
         'actions' => [],
@@ -318,7 +339,12 @@ $modules = [
         'list' => [
             'columns' => ['id', 'title', 'price', 'location', 'city', 'type', 'status', 'created_at'],
             'search' => ['title', 'location', 'city'],
-            'filters' => [],
+            'filters' => [
+                'status' => [
+                    'active' => 'Active', 'inactive' => 'Inactive', 'sold' => 'Sold',
+                    'rented' => 'Rented', 'pending' => 'Pending', 'draft' => 'Draft',
+                ],
+            ],
             'order' => ['created_at', 'DESC'],
         ],
         'detail' => [
@@ -488,7 +514,19 @@ $modules = [
             'order' => ['created_at', 'DESC'],
         ],
         'detail' => [
-            'columns' => ['id', 'title', 'slug', 'excerpt', 'category', 'tags', 'author_id', 'status', 'views', 'created_at', 'updated_at'],
+            'columns' => ['id', 'title', 'slug', 'excerpt', 'content', 'category', 'tags', 'author_id', 'status', 'views', 'created_at', 'updated_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'slug' => ['label' => 'Slug', 'type' => 'text', 'required' => true, 'max' => 255, 'help' => 'URL ke liye unique slug (e.g. my-first-post)'],
+                    'category' => ['label' => 'Category', 'type' => 'text', 'max' => 100],
+                    'excerpt' => ['label' => 'Excerpt', 'type' => 'textarea', 'max' => 500],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 50000],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'], 'default' => 'draft'],
+                ],
+            ],
         ],
         'actions' => [
             'publish' => ['label' => 'Publish', 'type' => 'update', 'field' => 'status', 'options' => ['published' => 'Published']],
@@ -508,7 +546,19 @@ $modules = [
             'order' => ['date', 'DESC'],
         ],
         'detail' => [
-            'columns' => ['id', 'title', 'category', 'date', 'summary', 'source_name', 'source_url', 'status', 'featured', 'views', 'published_at', 'created_at'],
+            'columns' => ['id', 'title', 'category', 'date', 'summary', 'content', 'source_name', 'source_url', 'status', 'featured', 'views', 'published_at', 'created_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'date' => ['label' => 'Date', 'type' => 'date', 'required' => true],
+                    'category' => ['label' => 'Category', 'type' => 'text', 'max' => 100],
+                    'summary' => ['label' => 'Summary', 'type' => 'textarea', 'max' => 2000],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 20000],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['draft' => 'Draft', 'published' => 'Published', 'archived' => 'Archived'], 'default' => 'draft'],
+                ],
+            ],
         ],
         'actions' => [
             'publish' => ['label' => 'Publish', 'type' => 'update', 'field' => 'status', 'options' => ['published' => 'Published']],
@@ -538,6 +588,17 @@ $modules = [
                 'location', 'created_at', 'approved_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'client_name' => ['label' => 'Client name', 'type' => 'text', 'required' => true, 'max' => 100],
+                    'testimonial' => ['label' => 'Testimonial', 'type' => 'textarea', 'required' => true, 'max' => 5000],
+                    'content' => ['label' => 'Content (optional)', 'type' => 'textarea', 'max' => 5000],
+                    'rating' => ['label' => 'Rating (1-5)', 'type' => 'int', 'min' => 1, 'max' => 5, 'default' => 5],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'active' => 'Active', 'inactive' => 'Inactive'], 'default' => 'pending'],
+                ],
+            ],
+        ],
         'actions' => [
             'approve' => ['label' => 'Approve', 'type' => 'update', 'field' => 'status', 'options' => ['approved' => 'Approved']],
             'reject' => ['label' => 'Reject', 'type' => 'update', 'field' => 'status', 'options' => ['rejected' => 'Rejected'], 'confirm' => true],
@@ -557,6 +618,17 @@ $modules = [
         ],
         'detail' => [
             'columns' => ['id', 'question', 'answer', 'category', 'display_order', 'status', 'created_at', 'updated_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'question' => ['label' => 'Question', 'type' => 'text', 'required' => true, 'max' => 1000],
+                    'answer' => ['label' => 'Answer', 'type' => 'textarea', 'required' => true, 'max' => 5000],
+                    'category' => ['label' => 'Category', 'type' => 'text', 'max' => 100, 'default' => 'General'],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['active' => 'Active', 'inactive' => 'Inactive'], 'default' => 'active'],
+                    'display_order' => ['label' => 'Display order', 'type' => 'int', 'min' => 0, 'max' => 100000, 'default' => 0],
+                ],
+            ],
         ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'status', 'options' => ['active' => 'Active']],
@@ -583,23 +655,24 @@ $modules = [
 
     // ─────────────────────────── MLM ───────────────────────────
     'payout-requests' => [
-        'label' => 'Payout Requests',
+        'label' => 'Withdrawal Requests',
         'section' => 'mlm',
         'web_url' => '/admin/mlm/withdrawals',
-        'source' => ['table' => 'mlm_payout_requests', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
+        // The web withdrawals desk lists withdrawal_requests (reviewer
+        // finding #1, verified 2026-12-18). The mobile payout queue over
+        // mlm_payout_requests is the bespoke Payout Requests page.
+        'source' => ['table' => 'withdrawal_requests', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'user_id', 'amount', 'status', 'created_at', 'processed_at'],
             'search' => ['remarks'],
-            'filters' => [
-                'status' => [
-                    'pending' => 'Pending', 'approved' => 'Approved', 'processing' => 'Processing',
-                    'completed' => 'Completed', 'rejected' => 'Rejected',
-                ],
-            ],
+            'filters' => [],
             'order' => ['created_at', 'DESC'],
         ],
         'detail' => [
-            'columns' => ['id', 'user_id', 'amount', 'status', 'remarks', 'processed_by', 'processed_at', 'created_at'],
+            'columns' => [
+                'id', 'user_id', 'amount', 'status', 'rejection_reason', 'remarks',
+                'processed_at', 'approved_at', 'approved_by', 'created_at', 'updated_at',
+            ],
         ],
         'actions' => [],
         'read_only_reason' => 'Payout approval moves money; it stays on the payout desk.',

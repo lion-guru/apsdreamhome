@@ -211,6 +211,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage> {
       {'title': 'Content Moderation', 'subtitle': 'News + blog drafts', 'icon': Icons.inbox_outlined, 'color': const Color(0xFFB45309), 'route': '/admin/content-moderation'},
       {'title': 'Agreements', 'subtitle': 'Agreement status desk', 'icon': Icons.description_outlined, 'color': const Color(0xFF7E22CE), 'route': '/admin/agreements-desk'},
       {'title': 'Service Desks', 'subtitle': 'Rental, moving, insurance +3', 'icon': Icons.assignment_outlined, 'color': const Color(0xFF0369A1), 'route': '/admin/service-desks'},
+      {'title': 'Global Search', 'subtitle': 'Sab admin modules me search', 'icon': Icons.manage_search, 'color': const Color(0xFF334155), 'route': '/admin/search'},
+      {'title': 'Module Directory', 'subtitle': 'Saare native admin screens', 'icon': Icons.widgets_outlined, 'color': const Color(0xFF475569), 'route': '/admin/modules'},
     ];
 
     return Padding(

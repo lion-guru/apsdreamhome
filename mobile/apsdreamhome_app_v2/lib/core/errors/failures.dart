@@ -20,7 +20,11 @@ class DatabaseFailure extends Failure {
 }
 
 class ValidationFailure extends Failure {
-  const ValidationFailure(super.message);
+  /// Per-field server errors (400/422 envelopes with `field_errors`), so
+  /// forms can render them inline instead of a generic snackbar.
+  final Map<String, String> fieldErrors;
+
+  const ValidationFailure(super.message, {this.fieldErrors = const {}});
 }
 
 class AuthenticationFailure extends Failure {

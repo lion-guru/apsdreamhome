@@ -129,7 +129,12 @@ return [
         'label' => 'Lead Kanban',
         'section' => 'crm',
         'web_url' => '/admin/lead-kanban',
-        'source' => ['table' => 'leads', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => 'deleted_at'],
+        // Same row policy as the leads module: non-admins only see their own
+        // leads (the web kanban is unscoped, but least privilege wins here).
+        'source' => [
+            'table' => 'leads', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => 'deleted_at',
+            'scope' => ['column' => 'assigned_to', 'mode' => 'self'],
+        ],
         'list' => [
             'columns' => ['id', 'lead_number', 'name', 'phone', 'status', 'priority', 'assigned_to', 'next_activity_date', 'updated_at'],
             'search' => ['lead_number', 'name', 'phone'],
@@ -526,7 +531,7 @@ return [
         'source' => ['table' => 'farmer_land_acquisitions', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'farmer_name', 'mauza_village', 'area_sqft', 'status', 'agreement_date', 'created_at'],
-            'search' => ['deal_token', 'farmer_name', 'farmer_phone', 'gata_number', 'mauza_village'],
+            'search' => ['farmer_name', 'farmer_phone', 'gata_number', 'mauza_village'],
             'filters' => [
                 'status' => [
                     'bayana_agreement' => 'Bayana agreement', 'mutation_in_progress' => 'Mutation in progress',
@@ -1068,7 +1073,6 @@ return [
             'columns' => ['id', 'booking_id', 'customer_id', 'country_of_residence', 'verification_status', 'created_at'],
             'search' => ['country_of_residence', 'firc_number'],
             'filters' => [
-                'bank_account_type' => ['NRE' => 'NRE', 'NRO' => 'NRO', 'FCNR' => 'FCNR'],
                 'verification_status' => ['pending' => 'Pending', 'verified' => 'Verified', 'rejected' => 'Rejected'],
             ],
             'order' => ['created_at', 'DESC'],
@@ -1092,7 +1096,7 @@ return [
         'source' => ['table' => 'commercial_leases', 'pk' => 'id', 'tenant_column' => 'tenant_id', 'soft_delete' => null],
         'list' => [
             'columns' => ['id', 'unit_number', 'unit_type', 'tenant_name', 'monthly_rent', 'status', 'lease_start_date', 'lease_end_date'],
-            'search' => ['lease_token', 'tenant_name', 'tenant_business_name', 'tenant_phone', 'unit_number'],
+            'search' => ['tenant_name', 'tenant_business_name', 'tenant_phone', 'unit_number'],
             'filters' => [
                 'unit_type' => ['retail_shop' => 'Retail shop', 'office_space' => 'Office space', 'atm_kiosk' => 'ATM kiosk', 'commercial_plot' => 'Commercial plot'],
                 'status' => ['active' => 'Active', 'notice_period' => 'Notice period', 'terminated' => 'Terminated', 'expired' => 'Expired'],

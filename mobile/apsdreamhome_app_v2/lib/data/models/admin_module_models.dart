@@ -9,6 +9,7 @@ class AdminModuleSummary {
   final String section;
   final String webUrl;
   final int actionCount;
+  final bool searchable;
   final String? readOnlyReason;
 
   const AdminModuleSummary({
@@ -17,6 +18,7 @@ class AdminModuleSummary {
     required this.section,
     required this.webUrl,
     required this.actionCount,
+    this.searchable = false,
     this.readOnlyReason,
   });
 
@@ -27,6 +29,7 @@ class AdminModuleSummary {
         section: (json['section'] ?? 'main').toString(),
         webUrl: (json['web_url'] ?? '').toString(),
         actionCount: (json['action_count'] as num?)?.toInt() ?? 0,
+        searchable: json['searchable'] == true,
         readOnlyReason: json['read_only_reason']?.toString(),
       );
 }
@@ -182,6 +185,119 @@ class AdminModuleDetailResult {
   final Map<String, dynamic> row;
 
   const AdminModuleDetailResult({required this.schema, required this.row});
+}
+
+/// One field descriptor from `GET /admin/module/{slug}/form`.
+///
+/// Types the API sends: text, textarea, email, int, select, date. A field of
+/// type select carries [options] (value -> label); everything else ignores it.
+class AdminModuleFormField {
+  final String name;
+  final String label;
+  final String type;
+  final bool required;
+  final int? max;
+  final int? min;
+  final Map<String, String> options;
+
+  /// JSON `default` (a scalar) stringified - null when the API sends none.
+  final String? defaultValue;
+  final String? help;
+
+  const AdminModuleFormField({
+    required this.name,
+    required this.label,
+    this.type = 'text',
+    this.required = false,
+    this.max,
+    this.min,
+    this.options = const {},
+    this.defaultValue,
+    this.help,
+  });
+
+  bool get isSelect => type == 'select';
+
+  factory AdminModuleFormField.fromJson(Map<String, dynamic> json) {
+    final rawOptions = json['options'];
+    final options = <String, String>{};
+    if (rawOptions is Map) {
+      rawOptions.forEach((k, v) => options[k.toString()] = v.toString());
+    }
+    return AdminModuleFormField(
+      name: (json['name'] ?? '').toString(),
+      label: (json['label'] ?? json['name'] ?? '').toString(),
+      type: (json['type'] ?? 'text').toString(),
+      required: json['required'] == true,
+      max: _adminIntOrNull(json['max']),
+      min: _adminIntOrNull(json['min']),
+      options: options,
+      defaultValue: json['default']?.toString(),
+      help: json['help']?.toString(),
+    );
+  }
+}
+
+/// Create/edit form descriptor: which fields exist, which of them may be
+/// edited, and what the current role is allowed to do.
+class AdminModuleForm {
+  final String slug;
+  final String label;
+  final bool canCreate;
+  final bool canEdit;
+  final List<AdminModuleFormField> fields;
+  final List<String> editFields;
+
+  const AdminModuleForm({
+    required this.slug,
+    required this.label,
+    this.canCreate = false,
+    this.canEdit = false,
+    this.fields = const [],
+    this.editFields = const [],
+  });
+
+  factory AdminModuleForm.fromJson(Map<String, dynamic> json) {
+    final rawFields = json['fields'];
+    final fields = (rawFields is List ? rawFields : const [])
+        .whereType<Map<String, dynamic>>()
+        .map(AdminModuleFormField.fromJson)
+        .where((f) => f.name.isNotEmpty)
+        .toList();
+    final rawEdit = json['edit_fields'];
+    // Missing edit_fields means "everything editable"; an explicit empty
+    // list means the server allows no edits and must be respected.
+    final editFields = rawEdit is List
+        ? rawEdit.map((e) => e.toString()).toList()
+        : fields.map((f) => f.name).toList();
+    return AdminModuleForm(
+      slug: (json['slug'] ?? '').toString(),
+      label: (json['label'] ?? '').toString(),
+      canCreate: json['can_create'] == true,
+      canEdit: json['can_edit'] == true,
+      fields: fields,
+      editFields: editFields,
+    );
+  }
+
+  AdminModuleFormField? fieldByName(String name) {
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+
+  /// Edit-mode fields in schema order (only the server's edit_fields).
+  List<AdminModuleFormField> get editableFields {
+    final allowed = editFields.toSet();
+    return fields.where((f) => allowed.contains(f.name)).toList();
+  }
+}
+
+int? _adminIntOrNull(dynamic raw) {
+  if (raw == null) return null;
+  if (raw is num) return raw.toInt();
+  return int.tryParse(raw.toString());
 }
 
 /// Turns a snake_case API key into a readable label ("approval_status" ->

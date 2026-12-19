@@ -35,6 +35,11 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
   bool _loading = true;
   String? _busyAction;
 
+  /// Create/edit descriptor for this module (fetched once). Its canEdit flag
+  /// decides whether the Edit button exists.
+  AdminModuleForm? _form;
+  bool _formRequested = false;
+
   AdminModuleService get _service => widget.service ?? AdminModuleService.instance;
 
   @override
@@ -58,6 +63,10 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
         _result = result;
         _loading = false;
       });
+      if (!_formRequested) {
+        _formRequested = true;
+        _loadForm();
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -67,8 +76,28 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
     }
   }
 
+  /// Fetch the form descriptor once. Failure just hides Edit - the detail
+  /// page must never break because the form endpoint is unavailable.
+  Future<void> _loadForm() async {
+    try {
+      final form = await _service.fetchForm(widget.slug);
+      if (!mounted) return;
+      setState(() => _form = form);
+    } catch (_) {}
+  }
+
+  /// Opens the edit form with the loaded row as prefill (saves a fetch), and
+  /// reloads when the form reports a successful save.
+  Future<void> _openEdit() async {
+    final updated = await context.push<bool>(
+      '/admin/modules/${widget.slug}/${widget.id}/edit',
+      extra: _result?.row,
+    );
+    if (updated == true && mounted) await _load();
+  }
+
   Future<void> _openWebDesk() async {
-    final url = _result?.schema.webUrl ?? '';
+    final url = adminAbsoluteWebUrl(_result?.schema.webUrl ?? '');
     if (url.isEmpty) return;
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
@@ -316,6 +345,14 @@ class _AdminModuleDetailPageState extends State<AdminModuleDetailPage> {
               ],
             ),
           ),
+          if (_form?.canEdit == true) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _openEdit,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text('Edit'),
+            ),
+          ],
           if (schema.actions.isNotEmpty) ...[
             const SizedBox(height: 16),
             const Text(

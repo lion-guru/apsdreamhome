@@ -1371,6 +1371,9 @@ $router->get('/api/v2/mobile/crm/team-performance', 'Api\CRMController@dashboard
 // Registry: config/admin_modules.php (code-owned). Admin-role gate + per-module
 // sidebar RBAC inside the controller.
 $router->post("$adminMobilePrefix/module/{slug}/{id}/action/{action}", 'Api\AdminModuleApiController@action')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post("$adminMobilePrefix/module/{slug}/{id}", 'Api\AdminModuleApiController@update')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->post("$adminMobilePrefix/module/{slug}", 'Api\AdminModuleApiController@create')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
+$router->get("$adminMobilePrefix/module/{slug}/form", 'Api\AdminModuleApiController@form')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get("$adminMobilePrefix/module/{slug}/export", 'Api\AdminModuleApiController@export')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get("$adminMobilePrefix/module/{slug}/{id}", 'Api\AdminModuleApiController@detail')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');
 $router->get("$adminMobilePrefix/module/{slug}", 'Api\AdminModuleApiController@index')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');

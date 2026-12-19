@@ -40,6 +40,15 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
   final Map<String, String> _filters = {};
   int _page = 1;
 
+  /// Create/edit descriptor for this module. Fetched once per screen (after
+  /// the first list load): it decides whether the Create FAB exists at all.
+  AdminModuleForm? _form;
+  bool _formRequested = false;
+
+  /// Monotonic request id: only the latest in-flight load may apply its
+  /// result or error (search debounce + pager taps can overlap).
+  int _requestSeq = 0;
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +63,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
   }
 
   Future<void> _load() async {
+    final seq = ++_requestSeq;
     setState(() {
       _loading = true;
       _error = null;
@@ -65,13 +75,24 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
         search: _search,
         filters: _filters,
       );
-      if (!mounted) return;
+      if (!mounted || seq != _requestSeq) return;
       setState(() {
         _result = result;
         _loading = false;
       });
+      if (!_formRequested) {
+        _formRequested = true;
+        _loadForm();
+      }
+      // Records can shrink between pages: an empty page > 1 is out of range,
+      // so jump back to page 1 once. The _page > 1 guard makes this terminate
+      // even if the server keeps echoing a bad page number.
+      if (result.rows.isEmpty && result.page > 1 && _page > 1) {
+        _page = 1;
+        await _load();
+      }
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || seq != _requestSeq) return;
       setState(() {
         _error = e;
         _loading = false;
@@ -91,8 +112,24 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
     });
   }
 
+  /// Fetch the form descriptor once. Failure just hides Create - the list
+  /// itself must never break because the form endpoint is unavailable.
+  Future<void> _loadForm() async {
+    try {
+      final form = await _service.fetchForm(widget.slug);
+      if (!mounted) return;
+      setState(() => _form = form);
+    } catch (_) {}
+  }
+
+  Future<void> _openCreate() async {
+    final created =
+        await context.push<bool>('/admin/modules/${widget.slug}/create');
+    if (created == true && mounted) await _load();
+  }
+
   Future<void> _openWebDesk() async {
-    final url = _result?.schema.webUrl ?? '';
+    final url = adminAbsoluteWebUrl(_result?.schema.webUrl ?? '');
     if (url.isEmpty) return;
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
@@ -103,17 +140,52 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
   /// CSV export of the current filters, then the system share sheet.
   Future<void> _export() async {
     setState(() => _exporting = true);
+    ({List<int> bytes, bool truncated})? exported;
     try {
-      final bytes = await _service.exportCsv(
+      exported = await _service.exportCsv(
         widget.slug,
         search: _search,
         filters: _filters,
       );
+    } catch (e) {
+      if (mounted) _showExportError(e);
+    } finally {
+      // Clear the spinner BEFORE any dialog: an animating indicator would
+      // block pumping and the user's next tap.
+      if (mounted) setState(() => _exporting = false);
+    }
+    if (exported == null || !mounted) return;
+
+    if (exported.truncated) {
+      // Never share a silently partial file.
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Export partial hai'),
+          content: const Text(
+              '5000 se zyada rows hain - CSV me sirf pehle 5000 rows hain. '
+              'Filters narrow karein ya partial file share karein.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Share partial'),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true || !mounted) return;
+    }
+
+    try {
       final dir = await getTemporaryDirectory();
       final file = File(
         '${dir.path}/${widget.slug}-${DateTime.now().millisecondsSinceEpoch}.csv',
       );
-      await file.writeAsBytes(bytes);
+      await file.writeAsBytes(exported.bytes);
       if (!mounted) return;
       final result = await SharePlus.instance.share(
         ShareParams(
@@ -129,17 +201,17 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
         );
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Export failed: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _exporting = false);
+      if (mounted) _showExportError(e);
     }
+  }
+
+  void _showExportError(Object e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Export failed: $e'),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
 
   @override
@@ -154,6 +226,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
               ? null
               : '${_result!.total} record(s) · page ${_result!.page}/${_result!.pages}',
           webUrl: schema?.webUrl,
+          onBack: () => context.pop(),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -290,7 +363,23 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
               ],
             ),
           ),
-        Expanded(child: _body()),
+        Expanded(
+          child: Stack(
+            children: [
+              _body(),
+              if (_form?.canCreate == true)
+                Positioned(
+                  right: 16,
+                  bottom: 16,
+                  child: FloatingActionButton.extended(
+                    onPressed: _openCreate,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Create'),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -303,8 +392,15 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
       return AdminModuleErrorState(error: _error!, onRetry: _load);
     }
     final result = _result;
-    if (result == null || result.rows.isEmpty) {
+    if (result == null) {
       return RefreshIndicator(
+        onRefresh: _load,
+        child: const AdminModuleEmptyState(),
+      );
+    }
+    final Widget content;
+    if (result.rows.isEmpty) {
+      content = RefreshIndicator(
         onRefresh: _load,
         child: AdminModuleEmptyState(
           message: _search.isEmpty && _filters.isEmpty
@@ -312,17 +408,63 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
               : 'Is search/filter me kuch nahi mila.',
         ),
       );
+    } else {
+      content = RefreshIndicator(
+        onRefresh: _load,
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            4,
+            16,
+            // Leave room for the Create FAB so it never covers the last row.
+            _form?.canCreate == true ? 88 : 10,
+          ),
+          itemCount: result.rows.length + (result.pages > 1 ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index == result.rows.length) return _pager(result);
+            return _card(result.schema, result.rows[index]);
+          },
+        ),
+      );
     }
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-        itemCount: result.rows.length + (result.pages > 1 ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index == result.rows.length) return _pager(result);
-          return _card(result.schema, result.rows[index]);
-        },
+    // A failed refresh keeps the previous rows on screen; without this
+    // banner that stale data would look current.
+    if (_error == null) return content;
+    return Column(
+      children: [
+        _refreshErrorBanner(),
+        Expanded(child: content),
+      ],
+    );
+  }
+
+  Widget _refreshErrorBanner() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEE2E2),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFFCA5A5)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline, size: 16, color: Color(0xFF991B1B)),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'Refresh failed: $_error',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, color: Color(0xFF991B1B)),
+            ),
+          ),
+          TextButton(
+            onPressed: _loading ? null : _load,
+            child: const Text('Retry', style: TextStyle(fontSize: 11)),
+          ),
+        ],
       ),
     );
   }
@@ -411,7 +553,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           OutlinedButton(
-            onPressed: result.page > 1
+            onPressed: !_loading && result.page > 1
                 ? () {
                     setState(() => _page = result.page - 1);
                     _load();
@@ -427,7 +569,7 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
             ),
           ),
           OutlinedButton(
-            onPressed: result.page < result.pages
+            onPressed: !_loading && result.page < result.pages
                 ? () {
                     setState(() => _page = result.page + 1);
                     _load();

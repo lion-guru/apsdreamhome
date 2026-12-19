@@ -12,9 +12,14 @@
  *   6. module outside the telecaller catalog -> 403
  *   7. invalid filter value is ignored (200, never 500, result not narrowed)
  *   8. no sensitive column key (password/token/secret/otp/aadhaar/ifsc/bank_account/
- *      pan_number/...) in ANY module's list or detail JSON
- *   9. every action POST with a deliberately invalid value -> 400 (admin) or
- *      400/403 (role without can_edit), NEVER 200
+ *      pan_number/metadata/...) in ANY module's list/detail JSON rows OR its
+ *      schema.list_columns / schema.detail_columns allow-lists; every module
+ *      list request must succeed and at least one list row must be scanned
+ *   9. every action POST with a deliberately invalid value -> 400 for an
+ *      identity with can_edit, exactly 403 without can_edit (read from the
+ *      role's own module-catalog), NEVER 200
+ *  10. per-module search probe (list?search=__nomatch__) -> 200, never 500
+ *  11. per-module first filter option probe (list?<filter>=<option>) -> 200
  *
  * Read-only by construction: only GETs plus POSTs that MUST be rejected.
  * Never prints a token or a password.
@@ -48,7 +53,10 @@ if ($password === '') {
 function http(string $method, string $url, ?string $token = null, ?array $body = null): array
 {
     $ch = curl_init($url);
-    $headers = ['Accept: application/json'];
+    // X-Testing is the app's dev-only rate-limit bypass (ignored when
+    // APP_ENV=production). This harness makes hundreds of read-only probes
+    // per run, far past the 120/min api.default window.
+    $headers = ['Accept: application/json', 'X-Testing: 1'];
     if ($token !== null) {
         $headers[] = 'Authorization: Bearer ' . $token;
     }
@@ -199,14 +207,20 @@ $check($code === 200 && ($filtered['success'] ?? false) === true,
 $check((int)($filtered['pagination']['total'] ?? -1) === $adminTotal,
     '[7b] invalid filter did not narrow the result set (' . $adminTotal . ' rows both times)');
 
-// ── 8. No sensitive column keys in any module's list/detail JSON ─────
-$sensitivePattern = '/password|token|secret|otp|aadhaar|ifsc|bank_account|pan_number/i';
+// ── 8. No sensitive keys in any module's list/detail JSON or schema ──
+// Keep in sync with AdminModuleApiController::SENSITIVE_COLUMN_PATTERN.
+$sensitivePattern = '/password|passwd|secret|token|otp|api_key|private_key|aadhaar|aadhar|bank_account|bank_ifsc|ifsc|account_number|upi_id|card_number|cvv|two_factor|date_of_birth|(^|_)pan(_|$)|(^|_)dob($|_)|(^|_)metadata$|_data$/i';
 $scannedModules = 0;
 $scannedRows = 0;
 $leaks = [];
 $listErrors = [];
 $detailErrors = [];
 $actionTargets = []; // slug => ['id' => int, 'actions' => [key, ...]]
+$firstIds = [];     // slug => first row id seen in its list (0 when empty)
+$searchProbes = 0;
+$searchFails = [];
+$filterProbes = 0;
+$filterFails = [];
 
 foreach ($adminSlugs as $slug) {
     [$code, $list] = http('GET', "{$adminBase}/module/{$slug}?limit=2", $admin);
@@ -224,7 +238,42 @@ foreach ($adminSlugs as $slug) {
             }
         }
     }
+    // The allow-lists the engine advertises must be clean too, not just the
+    // row keys that happen to come back today (empty tables hide leaks).
+    $schema = is_array($list['schema'] ?? null) ? $list['schema'] : [];
+    foreach (['list_columns', 'detail_columns'] as $schemaKey) {
+        foreach ((array)($schema[$schemaKey] ?? []) as $key) {
+            if (preg_match($sensitivePattern, (string)$key)) {
+                $leaks[] = "{$slug} schema.{$schemaKey} '{$key}'";
+            }
+        }
+    }
+    // Regression net for the search/filter 500 class: a declared searchable
+    // key that no longer exists in the table must fail here, not in the app.
+    if ((array)($schema['searchable'] ?? []) !== []) {
+        [$sCode, $sRes] = http('GET', "{$adminBase}/module/{$slug}?search=__nomatch__", $admin);
+        $searchProbes++;
+        if ($sCode !== 200 || ($sRes['success'] ?? false) !== true) {
+            $searchFails[] = "{$slug} (HTTP {$sCode})";
+        }
+    }
+    foreach ((array)($schema['filters'] ?? []) as $filterKey => $options) {
+        if (!is_array($options) || $options === []) {
+            continue;
+        }
+        $firstOption = (string)array_key_first($options);
+        [$fCode, $fRes] = http(
+            'GET',
+            "{$adminBase}/module/{$slug}?" . http_build_query([(string)$filterKey => $firstOption]),
+            $admin
+        );
+        $filterProbes++;
+        if ($fCode !== 200 || ($fRes['success'] ?? false) !== true) {
+            $filterFails[] = "{$slug}?{$filterKey}={$firstOption} (HTTP {$fCode})";
+        }
+    }
     $firstId = (int)($rows[0]['id'] ?? 0);
+    $firstIds[$slug] = $firstId;
     if ($firstId > 0) {
         [$dCode, $detail] = http('GET', "{$adminBase}/module/{$slug}/{$firstId}", $admin);
         if ($dCode !== 200 || !is_array($detail) || ($detail['success'] ?? false) !== true) {
@@ -254,41 +303,157 @@ foreach ($adminSlugs as $slug) {
         $actionTargets[$slug] = ['id' => $firstId > 0 ? $firstId : 1, 'actions' => $actionKeys];
     }
 }
-$check($scannedModules > 0 && $leaks === [],
-    "[8] no sensitive column keys in any list/detail JSON ({$scannedModules} modules, {$scannedRows} list rows)");
+// The list schema only advertises actions to editable roles (today it
+// advertises none), so merge the registry's own update actions as targets.
+// A hidden action must not silently disable this probe - and only update
+// actions are ever targeted (a service action would EXECUTE on any POST).
+$registryPath = $root . '/config/admin_modules.php';
+$registry = is_file($registryPath) ? (require $registryPath) : [];
+$adminSlugSet = array_flip($adminSlugs);
+foreach (is_array($registry) ? $registry : [] as $slug => $module) {
+    if (!isset($adminSlugSet[$slug])) {
+        continue;
+    }
+    foreach (($module['actions'] ?? []) as $key => $action) {
+        if (!is_array($action) || ($action['type'] ?? 'update') !== 'update') {
+            continue;
+        }
+        $firstId = $firstIds[$slug] ?? 0;
+        $actionTargets[$slug]['id'] = $firstId > 0 ? $firstId : 1;
+        $actionTargets[$slug]['actions'][] = (string)$key;
+    }
+}
+foreach ($actionTargets as $slug => $target) {
+    $actionTargets[$slug]['actions'] = array_values(array_unique($target['actions']));
+}
+// A WARN is not enough: an errored module list or zero scanned rows means the
+// leak scan proved nothing, so [8] itself must fail.
+$check(
+    $scannedModules > 0
+    && $scannedRows > 0
+    && $listErrors === []
+    && $leaks === [],
+    "[8] no sensitive keys in any list/detail JSON or schema ({$scannedModules} modules, {$scannedRows} list rows, "
+        . count($listErrors) . ' list errors)'
+);
 foreach (array_slice($leaks, 0, 50) as $leak) {
     echo "       LEAK {$leak}\n";
 }
 if ($listErrors !== []) {
-    echo '  WARN list not 200: ' . implode(', ', $listErrors) . "\n";
+    echo '  LIST ERRORS: ' . implode(', ', $listErrors) . "\n";
 }
 if ($detailErrors !== []) {
     echo '  WARN detail not 200: ' . implode(', ', array_slice($detailErrors, 0, 10))
         . (count($detailErrors) > 10 ? ' (+' . (count($detailErrors) - 10) . ' more)' : '') . "\n";
 }
 
+$check($searchProbes > 0 && $searchFails === [],
+    "[10] search probe (search=__nomatch__) on {$searchProbes} modules with searchable keys -> 200");
+foreach ($searchFails as $searchFail) {
+    echo "       SEARCH 500 {$searchFail}\n";
+}
+$check($filterProbes > 0 && $filterFails === [],
+    "[11] first filter option probe on {$filterProbes} filters -> 200");
+foreach ($filterFails as $filterFail) {
+    echo "       FILTER 500 {$filterFail}\n";
+}
+
 // ── 9. Action POSTs with an invalid value are always rejected ────────
+// can_edit comes from the telecaller's OWN catalog: with edit -> the invalid
+// option is a 400; without edit -> exactly 403 (and a module outside the
+// catalog is also 403). No "400 or 403" guesswork.
+$telCanEdit = [];
+foreach (is_array($telCatalog['modules'] ?? null) ? $telCatalog['modules'] : [] as $m) {
+    $telCanEdit[(string)($m['slug'] ?? '')] = (bool)($m['can_edit'] ?? false);
+}
 $actionChecks = 0;
 $actionFails = [];
+$telBranches = ['can_edit=true' => 0, 'can_edit=false' => 0, 'outside catalog' => 0];
 foreach ($actionTargets as $slug => $target) {
     foreach ($target['actions'] as $actionKey) {
         $url = "{$adminBase}/module/{$slug}/{$target['id']}/action/{$actionKey}";
         [$code] = http('POST', $url, $admin, ['value' => '__invalid_option__']);
         $actionChecks++;
         if ($code !== 400) {
-            $actionFails[] = "admin {$slug}/{$actionKey} -> HTTP {$code}";
+            $actionFails[] = "admin {$slug}/{$actionKey} -> HTTP {$code}, expected 400";
         }
         [$code] = http('POST', $url, $telecaller, ['value' => '__invalid_option__']);
         $actionChecks++;
-        if (!in_array($code, [400, 403], true)) {
-            $actionFails[] = "telecaller {$slug}/{$actionKey} -> HTTP {$code}";
+        if (!array_key_exists($slug, $telCanEdit)) {
+            $expected = 403;
+            $why = 'outside catalog';
+        } elseif ($telCanEdit[$slug]) {
+            $expected = 400;
+            $why = 'can_edit=true';
+        } else {
+            $expected = 403;
+            $why = 'can_edit=false';
+        }
+        $telBranches[$why]++;
+        if ($code !== $expected) {
+            $actionFails[] = "telecaller {$slug}/{$actionKey} ({$why}) -> HTTP {$code}, expected {$expected}";
         }
     }
 }
 $check($actionChecks > 0 && $actionFails === [],
-    "[9] all {$actionChecks} action POSTs with an invalid value rejected (admin 400, no can_edit 403), never 200");
+    "[9] all {$actionChecks} action POSTs with an invalid value rejected exactly (admin 400, telecaller per can_edit: "
+        . "{$telBranches['can_edit=true']} edit / {$telBranches['can_edit=false']} read-only / "
+        . "{$telBranches['outside catalog']} outside catalog), never 200");
 foreach ($actionFails as $actionFail) {
     echo "       {$actionFail}\n";
+}
+
+// ── 12. Create/edit endpoints: RBAC + rejection before any write ─────
+// Only rejected requests are sent - this section never mutates data.
+$writeChecks = 0;
+$writeFails = [];
+[$code, $json] = http('GET', "{$adminBase}/module/faqs/form", $admin);
+$writeChecks++;
+if ($code !== 200 || ($json['data']['can_create'] ?? false) !== true) {
+    $writeFails[] = "admin GET faqs/form -> {$code} (expected 200 + can_create)";
+}
+[$code] = http('GET', "{$adminBase}/module/faqs/form", $customer);
+$writeChecks++;
+if ($code !== 403) {
+    $writeFails[] = "customer GET faqs/form -> {$code}, expected 403";
+}
+[$code] = http('POST', "{$adminBase}/module/faqs", $customer, ['fields' => ['question' => 'x', 'answer' => 'y']]);
+$writeChecks++;
+if ($code !== 403) {
+    $writeFails[] = "customer POST faqs -> {$code}, expected 403";
+}
+// Deliberately invalid payload (missing the required question): even a role
+// with can_edit can only get a 400 - it can never write here.
+$expectedTelCreate = ($telCanEdit['faqs'] ?? false) ? 400 : 403;
+[$code] = http('POST', "{$adminBase}/module/faqs", $telecaller, ['fields' => ['answer' => 'no question']]);
+$writeChecks++;
+if ($code !== $expectedTelCreate) {
+    $writeFails[] = "telecaller POST faqs (invalid payload) -> {$code}, expected exactly {$expectedTelCreate}";
+}
+[$code, $json] = http('POST', "{$adminBase}/module/faqs", $admin, ['fields' => ['answer' => 'no question']]);
+$writeChecks++;
+if ($code !== 400 || !isset($json['field_errors']['question'])) {
+    $writeFails[] = "admin POST faqs missing question -> {$code}, expected 400 + field_errors.question";
+}
+[$code] = http('POST', "{$adminBase}/module/faqs", $admin, ['fields' => ['__unknown_field__' => 'x']]);
+$writeChecks++;
+if ($code !== 400) {
+    $writeFails[] = "admin POST faqs unknown-only field -> {$code}, expected 400 (no column injection)";
+}
+[$code] = http('POST', "{$adminBase}/module/faqs/999999999", $admin, ['fields' => ['question' => 'nope', 'answer' => 'nope']]);
+$writeChecks++;
+if ($code !== 404) {
+    $writeFails[] = "admin POST faqs/999999999 -> {$code}, expected 404";
+}
+[$code] = http('POST', "{$adminBase}/module/faqs/1", $customer, ['fields' => ['question' => 'nope']]);
+$writeChecks++;
+if ($code !== 403) {
+    $writeFails[] = "customer POST faqs/1 -> {$code}, expected 403";
+}
+$check($writeChecks > 0 && $writeFails === [],
+    "[12] {$writeChecks} create/edit endpoint probes: RBAC enforced and invalid input rejected before any write");
+foreach ($writeFails as $writeFail) {
+    echo "       WRITE {$writeFail}\n";
 }
 
 // ── Summary ──────────────────────────────────────────────────────────

@@ -41,7 +41,9 @@ class _AdminModuleDirectoryPageState extends State<AdminModuleDirectoryPage> {
       final modules = await _service.fetchCatalog();
       if (!mounted) return;
       setState(() {
-        _modules = modules ?? const [];
+        // Null means the fetch failed (offline/401/403), which is not the
+        // same as an empty catalog - the body shows an honest error state.
+        _modules = modules;
         _loading = false;
       });
     } catch (e) {
@@ -76,7 +78,9 @@ class _AdminModuleDirectoryPageState extends State<AdminModuleDirectoryPage> {
           title: 'Module Directory',
           subtitle: _loading
               ? 'Loading...'
-              : '${modules.length} modules · ${sections.length} sections',
+              : _modules == null
+                  ? 'Load failed'
+                  : '${modules.length} modules · ${sections.length} sections',
           onBack: () => context.pop(),
         ),
         Padding(
@@ -126,6 +130,12 @@ class _AdminModuleDirectoryPageState extends State<AdminModuleDirectoryPage> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return AdminModuleErrorState(error: _error!, onRetry: _load);
+    }
+    if (_modules == null) {
+      return AdminModuleErrorState(
+        error: 'Module catalog load nahi hui (offline ya permission).',
+        onRetry: _load,
+      );
     }
     if (grouped.isEmpty) {
       return const AdminModuleEmptyState(

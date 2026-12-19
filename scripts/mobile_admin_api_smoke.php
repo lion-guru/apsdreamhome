@@ -5,6 +5,7 @@
  *
  * Logs in through the real mobile API, then for EVERY registry module:
  *   GET  /api/v2/mobile/admin/module/{slug}            (list)
+ *   GET  /api/v2/mobile/admin/module/{slug}?search=…   (searchable modules only)
  *   GET  /api/v2/mobile/admin/module/{slug}/{id}       (detail, when rows exist)
  *   POST /api/v2/mobile/admin/module/{slug}/{id}/action/{key}
  *        with a deliberately invalid value -> must be 400 BEFORE any UPDATE.
@@ -46,7 +47,10 @@ $base = rtrim($options['base'], '/');
 function http(string $method, string $url, ?string $token = null, ?array $body = null): array
 {
     $ch = curl_init($url);
-    $headers = ['Accept: application/json'];
+    // X-Testing is the app's dev-only rate-limit bypass (ignored when
+    // APP_ENV=production). This harness makes hundreds of read-only probes
+    // per run, far past the 120/min api.default window.
+    $headers = ['Accept: application/json', 'X-Testing: 1'];
     if ($token !== null) $headers[] = 'Authorization: Bearer ' . $token;
     if ($body !== null) {
         $headers[] = 'Content-Type: application/json';
@@ -103,13 +107,37 @@ $modules = $catalog['modules'] ?? [];
 echo 'Catalog modules: ' . count($modules) . "\n";
 
 // ── Every module ─────────────────────────────────────────────────────
+$schemas = []; // slug => public schema from its list call (export header check)
+$leadsRows = 0;
+$searchProbes = 0;
 foreach ($modules as $module) {
     $slug = (string)($module['slug'] ?? '');
     if ($slug === '') continue;
     [$code, $list] = http('GET', "{$base}/api/v2/mobile/admin/module/{$slug}?limit=5", $token);
     $check($code === 200 && ($list['success'] ?? false) === true, "module {$slug} list");
-    $rows = $list['data'] ?? [];
-    if (!$rows) continue;
+    if ($code !== 200 || !is_array($list) || ($list['success'] ?? false) !== true) {
+        continue;
+    }
+    $schemas[$slug] = is_array($list['schema'] ?? null) ? $list['schema'] : [];
+    $rows = is_array($list['data'] ?? null) ? $list['data'] : [];
+    if ($slug === 'leads') {
+        $leadsRows = count($rows);
+    }
+    // Regression net for the search 500 class: every declared searchable key
+    // is exercised once with a value that cannot match.
+    if ((array)($schemas[$slug]['searchable'] ?? []) !== []) {
+        [$sCode, $sRes] = http('GET', "{$base}/api/v2/mobile/admin/module/{$slug}?search=__nomatch__", $token);
+        $searchProbes++;
+        $matchedRows = is_array($sRes['data'] ?? null) ? count($sRes['data']) : -1;
+        $check(
+            $sCode === 200 && ($sRes['success'] ?? false) === true && $matchedRows === 0,
+            "module {$slug} search __nomatch__ -> 200 with 0 rows"
+        );
+    }
+    if (!$rows) {
+        echo "  SKIPPED (no rows) {$slug}\n";
+        continue;
+    }
     $id = (int)($rows[0]['id'] ?? 0);
     if ($id <= 0) continue;
     [$code, $detail] = http('GET', "{$base}/api/v2/mobile/admin/module/{$slug}/{$id}", $token);
@@ -139,28 +167,51 @@ foreach ($modules as $module) {
     }
 }
 
+// Known-populated module: an empty list here means a wrong-table mapping.
+$check($leadsRows > 0, "module leads returns at least one row ({$leadsRows})");
+
 // ── Negative: unknown module must be 404, not 200/500 ───────────────
 [$code] = http('GET', "{$base}/api/v2/mobile/admin/module/definitely-not-a-module", $token);
 $check($code === 404, 'unknown module -> 404');
 
 // ── CSV export: real file, header row = allow-listed columns ────────
+$exportHeaders = [];
 $ch = curl_init("{$base}/api/v2/mobile/admin/module/leads/export");
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token, 'Accept: text/csv'],
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token, 'Accept: text/csv', 'X-Testing: 1'],
     CURLOPT_TIMEOUT => 30,
+    CURLOPT_HEADERFUNCTION => static function ($ch, string $header) use (&$exportHeaders): int {
+        $exportHeaders[] = trim($header);
+        return strlen($header);
+    },
 ]);
 $csv = (string)curl_exec($ch);
 $exportCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $contentType = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
 curl_close($ch);
 $headerLine = strtok($csv, "\n") ?: '';
+// The endpoint prefixes a UTF-8 BOM for Excel; compare the real header cells.
+if (str_starts_with($headerLine, "\xEF\xBB\xBF")) {
+    $headerLine = substr($headerLine, 3);
+}
+$exportHeader = $headerLine === '' ? [] : str_getcsv($headerLine);
+$expectedHeader = array_values((array)($schemas['leads']['list_columns'] ?? []));
+$disposition = '';
+foreach ($exportHeaders as $header) {
+    if (stripos($header, 'Content-Disposition:') === 0) {
+        $disposition = $header;
+    }
+}
+$exportFilename = preg_match('/filename="?([^";]+)"?/i', $disposition, $m) ? $m[1] : '';
 $check(
     $exportCode === 200
     && str_contains($contentType, 'text/csv')
-    && str_contains($headerLine, 'id')
-    && str_contains($headerLine, 'name'),
-    'module leads CSV export (200, text/csv, header row)'
+    && $expectedHeader !== []
+    && $exportHeader === $expectedHeader
+    && str_ends_with(strtolower($exportFilename), '.csv'),
+    'module leads CSV export (200, text/csv, BOM-stripped header = schema.list_columns, .csv filename "'
+        . $exportFilename . '")'
 );
 
 echo "\nResult: {$pass} passed, {$fail} failed\n";

@@ -252,6 +252,8 @@ import '../../presentation/pages/admin/dev_tools_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_module_list_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_module_detail_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_module_directory_page.dart';
+import '../../presentation/pages/admin/module_engine/admin_module_form_page.dart';
+import '../../presentation/pages/admin/module_engine/admin_global_search_page.dart';
 import '../../presentation/pages/admin/module_engine/admin_section_hub_page.dart';
 
 // MLM
@@ -2138,12 +2140,50 @@ isDisclaimer ||
             ),
           ),
           GoRoute(
+            path: '/admin/search',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: AdminGlobalSearchPage(),
+            ),
+          ),
+          GoRoute(
             path: '/admin/modules/:slug',
             pageBuilder: (context, state) => NoTransitionPage(
               child: AdminModuleListPage(
                 slug: state.pathParameters['slug'] ?? '',
               ),
             ),
+          ),
+          // Create/edit forms carry a literal trailing segment, so they MUST
+          // be registered before the generic '/admin/modules/:slug/:id'
+          // detail route (otherwise ':id' swallows 'create').
+          GoRoute(
+            path: '/admin/modules/:slug/create',
+            pageBuilder: (context, state) => NoTransitionPage(
+              // Unique key: create and edit forms are the same widget type and
+              // must never share State (stale fields/errors, device-observed).
+              key: ValueKey('module-create-${state.pathParameters['slug']}'),
+              child: AdminModuleFormPage(
+                slug: state.pathParameters['slug'] ?? '',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/modules/:slug/:id/edit',
+            pageBuilder: (context, state) {
+              final extra = state.extra;
+              return NoTransitionPage(
+                key: ValueKey(
+                    'module-edit-${state.pathParameters['slug']}-${state.pathParameters['id']}'),
+                child: AdminModuleFormPage(
+                  slug: state.pathParameters['slug'] ?? '',
+                  // Unparseable id keeps the page in edit mode (record 0 ->
+                  // honest not-found) instead of silently switching to create.
+                  id: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                  initialRow:
+                      extra is Map<String, dynamic> ? extra : null,
+                ),
+              );
+            },
           ),
           GoRoute(
             path: '/admin/modules/:slug/:id',
