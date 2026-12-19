@@ -36,14 +36,50 @@ $stmt = $pdo->query("
     FROM information_schema.KEY_COLUMN_USAGE
     WHERE TABLE_SCHEMA = 'apsdreamhome'
     AND REFERENCED_TABLE_NAME IS NOT NULL
-    LIMIT 20
 ");
 $fks = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// information_schema can list the same constraint twice - dedupe
+$seen = [];
+$fks = array_values(array_filter($fks, function ($fk) use (&$seen) {
+    $key = $fk['TABLE_NAME'] . '|' . $fk['COLUMN_NAME'] . '|' . $fk['REFERENCED_TABLE_NAME'] . '|' . ($fk['REFERENCED_COLUMN_NAME'] ?? '');
+    if (isset($seen[$key])) {
+        return false;
+    }
+    $seen[$key] = true;
+    return true;
+}));
 if (empty($fks)) {
     echo "   No foreign keys found (using application-level integrity)\n";
 } else {
     foreach ($fks as $fk) {
         echo "   {$fk['TABLE_NAME']}.{$fk['COLUMN_NAME']} -> {$fk['REFERENCED_TABLE_NAME']}.{$fk['REFERENCED_COLUMN_NAME']}\n";
+    }
+}
+
+// 3b. Orphaned FK rows: rows whose FK value matches no parent row
+// (catches deleted-parent leftovers, e.g. removed padded plot series)
+echo "\n3b. Orphaned FK Rows:\n";
+foreach ($fks as $fk) {
+    $child = $fk['TABLE_NAME'];
+    $childCol = $fk['COLUMN_NAME'];
+    $parent = $fk['REFERENCED_TABLE_NAME'];
+    $parentCol = $fk['REFERENCED_COLUMN_NAME'] ?? 'id';
+    $sql = sprintf(
+        'SELECT COUNT(*) FROM `%s` t LEFT JOIN `%s` r ON t.`%s` = r.`%s` WHERE t.`%s` IS NOT NULL AND r.`%s` IS NULL',
+        $child,
+        $parent,
+        $childCol,
+        $parentCol,
+        $childCol,
+        $parentCol
+    );
+    try {
+        $stmt = $pdo->query($sql);
+        $count = (int)$stmt->fetchColumn();
+        $status = $count === 0 ? 'OK' : 'WARNING';
+        echo "   {$status}: {$child}.{$childCol} -> {$parent}.{$parentCol} ({$count} orphaned)\n";
+    } catch (\Throwable $e) {
+        echo "   SKIP: {$child}.{$childCol} -> {$parent}.{$parentCol} (query failed)\n";
     }
 }
 
