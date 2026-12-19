@@ -650,6 +650,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'color': AppTheme.warningColor,
       },
       {
+        'icon': Icons.account_balance_wallet_outlined,
+        'label': 'My Wallet',
+        'route': '/associate/wallet',
+        'color': AppTheme.successColor,
+      },
+      {
         'icon': Icons.calendar_month_outlined,
         'label': 'My Bookings',
         'route': '/associate/bookings',

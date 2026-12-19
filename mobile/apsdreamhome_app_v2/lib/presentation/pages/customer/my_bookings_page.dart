@@ -192,6 +192,60 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage>
     );
   }
 
+  /// Cancel an early-stage booking (owner-scoped API: DELETE /bookings/{id}).
+  /// The server enforces the real cancellation rules; money moves stay there.
+  Future<void> _cancelBooking(Map<String, dynamic> booking) async {
+    final id = booking['id'];
+    if (id == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Booking cancel karein?'),
+        content: Text(
+            'Booking #${booking['booking_number'] ?? id} cancel ho jayegi. '
+            'Ye action wapas nahi hota. Refund process web desk par hota hai.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Nahi'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Cancel booking',
+                style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      final res = await ApiService().delete('/bookings/$id');
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Booking cancelled'),
+            backgroundColor: Color(0xFF15803D),
+          ),
+        );
+        ref.invalidate(myBookingsProvider);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['error']?.toString() ?? 'Cancel nahi hua'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Cancel failed: $e'), backgroundColor: Colors.red),
+      );
+    }
+  }
+
   Widget _buildBookingCard(Map<String, dynamic> booking) {
     final status = (booking['status'] as String?) ?? 'pending';
     final amtValue = double.tryParse('${booking['amount'] ?? ''}') ?? 0;
@@ -345,6 +399,17 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage>
                         backgroundColor: AppTheme.primaryColor,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      ),
+                    ),
+                  if (status == 'pending' || status == 'confirmed')
+                    OutlinedButton.icon(
+                      onPressed: () => _cancelBooking(booking),
+                      icon: const Icon(Icons.close, size: 16),
+                      label: const Text('Cancel', style: TextStyle(fontSize: 12)),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.red,
+                        side: const BorderSide(color: Colors.red),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       ),
                     ),
                   if (status == 'completed' || status == 'registration_done')

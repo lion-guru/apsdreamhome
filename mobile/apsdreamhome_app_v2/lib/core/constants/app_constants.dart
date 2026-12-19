@@ -463,6 +463,37 @@ class AppConstants {
   static const String attendanceEndpoint = '/api/v2/mobile/self-service/attendance';
   static const String attendanceStatsEndpoint = '/api/v2/mobile/self-service/attendance/stats';
 
+  // Announcements
+  static const String announcementsEndpoint = '/api/v2/mobile/self-service/announcements';
+
+  // Advances / Loans
+  static const String advancesEndpoint = '/api/v2/mobile/self-service/advances';
+  static const String advancesApplyEndpoint = '/api/v2/mobile/self-service/advances/apply';
+
+  // Overtime
+  static const String overtimeEndpoint = '/api/v2/mobile/self-service/overtime';
+  static const String overtimeApplyEndpoint = '/api/v2/mobile/self-service/overtime/apply';
+
+  // Leave encashment
+  static const String encashmentEndpoint = '/api/v2/mobile/self-service/encashment';
+  static const String encashmentApplyEndpoint = '/api/v2/mobile/self-service/encashment/apply';
+
+  // Shift swaps (append /{id}, /request, /{id}/respond)
+  static const String shiftSwapsEndpoint = '/api/v2/mobile/self-service/shift-swaps';
+
+  // Helpdesk (append /create, /{id}, /{id}/reply, /{id}/close)
+  static const String helpdeskEndpoint = '/api/v2/mobile/self-service/helpdesk';
+
+  // Grievances (append /create, /{id}, /{id}/comment, /{id}/close)
+  static const String grievancesEndpoint = '/api/v2/mobile/self-service/grievances';
+
+  // Training (append /{id}, /{id}/enroll, /{id}/progress, /{id}/complete)
+  static const String trainingEndpoint = '/api/v2/mobile/self-service/training';
+
+  // Assets
+  static const String assetsEndpoint = '/api/v2/mobile/self-service/assets';
+  static const String assetsReportIssueEndpoint = '/api/v2/mobile/self-service/assets/report-issue';
+
   // Geo Check-In (S690) - office/field geofenced attendance, anti-fraud heuristics
   static const String geoAttendanceZonesEndpoint = '/api/v2/mobile/geo-attendance/zones';
   static const String geoAttendanceCheckInEndpoint = '/api/v2/mobile/geo-attendance/check-in';

@@ -1,0 +1,422 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/app_theme.dart';
+import 'self_service_common.dart';
+
+/// Shift swap requests: list, request, and respond as the target employee.
+/// APIs: GET /self-service/shift-swaps, GET /self-service/shift-swaps/{id},
+/// POST /self-service/shift-swaps/request,
+/// POST /self-service/shift-swaps/{id}/respond.
+class EmployeeShiftSwapsPage extends StatefulWidget {
+  const EmployeeShiftSwapsPage({super.key, this.api});
+
+  final SelfServiceApi? api;
+
+  @override
+  State<EmployeeShiftSwapsPage> createState() => _EmployeeShiftSwapsPageState();
+}
+
+class _EmployeeShiftSwapsPageState extends State<EmployeeShiftSwapsPage> {
+  late final SelfServiceApi _api = widget.api ?? SelfServiceApi();
+  bool _loading = true;
+  String? _error;
+  List<Map<String, dynamic>> _swaps = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final res = await _api.get(AppConstants.shiftSwapsEndpoint);
+      if (!mounted) return;
+      setState(() {
+        _swaps = asMapList(res['data'] ?? res);
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Could not load shift swaps. Please retry.';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _openDetail(Map<String, dynamic> item) async {
+    final id = int.tryParse('${item['id'] ?? ''}');
+    if (id == null) return;
+    Map<String, dynamic> detail = item;
+    try {
+      final res = await _api.get('${AppConstants.shiftSwapsEndpoint}/$id');
+      final data = asMap(res['data']);
+      if (data.isNotEmpty) detail = data;
+    } catch (_) {
+      // Detail unavailable: show the list row instead.
+    }
+    if (!mounted) return;
+    final status = firstValue(detail, const ['status']);
+    final isTarget = '${item['role'] ?? ''}' == 'target' &&
+        status.toLowerCase() == 'pending';
+
+    showSelfServiceSheet(
+      context,
+      title: 'Shift Swap #${detail['id'] ?? id}',
+      builder: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              StatusChip(status: status),
+              const SizedBox(width: 8),
+              Text(
+                formatDay(detail['swap_date']),
+                style: const TextStyle(
+                    fontSize: 12, color: AppTheme.textSecondaryLight),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          DetailRow(
+              label: 'Requester',
+              value: firstValue(detail, const ['requester_name'])),
+          DetailRow(
+              label: 'Target',
+              value: firstValue(detail, const ['target_name'])),
+          DetailRow(
+              label: 'My shift',
+              value: _shiftLine(detail['requester_shift_start'],
+                  detail['requester_shift_end'])),
+          DetailRow(
+              label: 'Their shift',
+              value: _shiftLine(detail['target_shift_start'],
+                  detail['target_shift_end'])),
+          DetailRow(
+              label: 'Reason', value: firstValue(detail, const ['reason'])),
+          DetailRow(
+              label: 'Requested on',
+              value: formatDateTime(detail['requested_at'])),
+          DetailRow(
+              label: 'Rejection reason',
+              value: firstValue(detail, const ['rejection_reason'])),
+          if (isTarget) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _respond(ctx, id, 'reject'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.errorColor,
+                      side: const BorderSide(color: AppTheme.errorColor),
+                    ),
+                    child: const Text('Reject'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => _respond(ctx, id, 'accept'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.successColor,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Accept'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _shiftLine(dynamic start, dynamic end) {
+    final s = '${start ?? ''}'.trim();
+    final e = '${end ?? ''}'.trim();
+    if (s.isEmpty && e.isEmpty) return '';
+    return '$s – $e';
+  }
+
+  Future<void> _respond(BuildContext sheetCtx, int id, String action) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(sheetCtx);
+    final ok = await confirmSelfServiceAction(
+      context,
+      title: action == 'accept' ? 'Accept swap?' : 'Reject swap?',
+      message: action == 'accept'
+          ? 'Your shift will be swapped with the requester.'
+          : 'The requester will be told you declined.',
+      confirmLabel: action == 'accept' ? 'Accept' : 'Reject',
+    );
+    if (!ok || !mounted) return;
+    try {
+      final res = await _api.post(
+        '${AppConstants.shiftSwapsEndpoint}/$id/respond',
+        data: {'id': id, 'action': action},
+      );
+      if (!mounted) return;
+      if (res['success'] == true) {
+        navigator.pop();
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('${res['message'] ?? 'Response recorded'}'),
+            backgroundColor: AppTheme.successColor,
+          ),
+        );
+        _load();
+      } else {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('${res['message'] ?? res['error'] ?? 'Could not respond.'}'),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Could not respond. $e'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+    }
+  }
+
+  Future<void> _openRequestSheet() async {
+    final targetCtrl = TextEditingController();
+    final reasonCtrl = TextEditingController();
+    DateTime swapDate = DateTime.now().add(const Duration(days: 1));
+    final formKey = GlobalKey<FormState>();
+    bool submitting = false;
+
+    await showSelfServiceSheet(
+      context,
+      title: 'Request Shift Swap',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          Future<void> pickDate() async {
+            final picked = await showDatePicker(
+              context: ctx,
+              initialDate: swapDate,
+              firstDate: DateTime.now(),
+              lastDate: DateTime.now().add(const Duration(days: 60)),
+            );
+            if (picked != null) setSheetState(() => swapDate = picked);
+          }
+
+          Future<void> submit() async {
+            if (!(formKey.currentState?.validate() ?? false)) return;
+            setSheetState(() => submitting = true);
+            final messenger = ScaffoldMessenger.of(context);
+            final navigator = Navigator.of(ctx);
+            try {
+              final res = await _api.post(
+                '${AppConstants.shiftSwapsEndpoint}/request',
+                data: {
+                  'target_id': int.tryParse(targetCtrl.text.trim()) ?? 0,
+                  'swap_date': DateFormat('yyyy-MM-dd').format(swapDate),
+                  'reason': reasonCtrl.text.trim(),
+                },
+              );
+              if (!mounted) return;
+              if (res['success'] == true) {
+                navigator.pop();
+                messenger.showSnackBar(
+                  const SnackBar(
+                    content: Text('Shift swap requested'),
+                    backgroundColor: AppTheme.successColor,
+                  ),
+                );
+                _load();
+              } else {
+                setSheetState(() => submitting = false);
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      '${res['message'] ?? res['error'] ?? 'Could not request swap.'}',
+                    ),
+                    backgroundColor: AppTheme.errorColor,
+                  ),
+                );
+              }
+            } catch (e) {
+              if (!mounted) return;
+              setSheetState(() => submitting = false);
+              messenger.showSnackBar(
+                SnackBar(
+                  content: Text('Could not request swap. $e'),
+                  backgroundColor: AppTheme.errorColor,
+                ),
+              );
+            }
+          }
+
+          return Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextFormField(
+                  controller: targetCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: selfServiceFieldDecoration(
+                      'Colleague employee ID *'),
+                  validator: (v) {
+                    final n = int.tryParse(v ?? '');
+                    return (n == null || n <= 0)
+                        ? 'Enter a valid employee ID'
+                        : null;
+                  },
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Ask your colleague for their employee ID. They will get the request to accept or reject.',
+                  style: TextStyle(
+                      fontSize: 11, color: AppTheme.textSecondaryLight),
+                ),
+                const SizedBox(height: 12),
+                InkWell(
+                  onTap: pickDate,
+                  child: InputDecorator(
+                    decoration: selfServiceFieldDecoration('Swap date'),
+                    child: Text(DateFormat('d MMM yyyy').format(swapDate)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: reasonCtrl,
+                  maxLines: 3,
+                  decoration: selfServiceFieldDecoration('Reason'),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: submitting ? null : submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: submitting
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Text('Send Request'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppTheme.primaryColor),
+      );
+    }
+    if (_error != null) {
+      return SelfServiceErrorView(message: _error!, onRetry: _load);
+    }
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _openRequestSheet,
+              icon: const Icon(Icons.swap_horiz, size: 18),
+              label: const Text('Request Shift Swap'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryColor,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (_swaps.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'No shift swap requests yet.',
+                style: TextStyle(color: AppTheme.textSecondaryLight),
+              ),
+            )
+          else
+            ..._swaps.map((s) {
+              final role = '${s['role'] ?? ''}';
+              return SelfServiceCard(
+                onTap: () => _openDetail(s),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppTheme.infoColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.swap_horiz,
+                          color: AppTheme.infoColor, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${firstValue(s, const ['requester_name'], fallback: 'Employee')} ↔ '
+                            '${firstValue(s, const ['target_name'], fallback: 'Employee')}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.textPrimaryLight,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${formatDay(s['swap_date'])}'
+                            '${role.isEmpty ? '' : ' · you are the $role'}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppTheme.textSecondaryLight,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    StatusChip(status: firstValue(s, const ['status'])),
+                  ],
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+}

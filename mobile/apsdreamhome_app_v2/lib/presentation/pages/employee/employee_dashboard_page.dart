@@ -121,6 +121,9 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
             _buildAccessCards(),
             const SizedBox(height: 20),
 
+            _buildSelfServiceEntry(),
+            const SizedBox(height: 20),
+
             _buildSectionTitle('Announcements', null),
             const SizedBox(height: 8),
             _buildAnnouncements(announcements),
@@ -483,6 +486,60 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
           },
         ),
       ],
+    );
+  }
+
+  /// Entry point into the Self Service hub (advances, helpdesk, tax docs,
+  /// training, assets…). Kept as one banner so the dashboard stays scannable.
+  Widget _buildSelfServiceEntry() {
+    return GestureDetector(
+      onTap: () => context.push('/employee/self-service'),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppTheme.primaryColor.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(12),
+          border:
+              Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.grid_view_rounded,
+                  color: AppTheme.primaryColor, size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Self Service',
+                    style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Advances · Helpdesk · Tax · Training · Assets',
+                    style: TextStyle(
+                        fontSize: 11, color: AppTheme.textSecondaryLight),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right,
+                size: 20, color: AppTheme.textSecondaryLight),
+          ],
+        ),
+      ),
     );
   }
 

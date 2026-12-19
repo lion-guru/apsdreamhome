@@ -123,7 +123,17 @@ const Map<String, AdminScreenAlias> adminScreenAliases = {
   '/employee/payroll': AdminScreenAlias('/employee/payslips', Icons.request_page_outlined),
   '/employee/self-service/payslips': AdminScreenAlias('/employee/payslips', Icons.request_page_outlined),
   '/employee/self-service/expenses': AdminScreenAlias('/employee/reimbursements', Icons.receipt_long_outlined),
-  '/employee/self-service': AdminScreenAlias('/employee/dashboard', Icons.apps_outlined),
+  '/employee/self-service': AdminScreenAlias('/employee/self-service', Icons.apps_outlined),
+  // Employee self-service subpages that now have native screens (built 2026-12-19).
+  '/employee/self-service/announcements': AdminScreenAlias('/employee/self-service/announcements', Icons.campaign_outlined),
+  '/employee/self-service/advances': AdminScreenAlias('/employee/self-service/advances', Icons.savings_outlined),
+  '/employee/self-service/overtime': AdminScreenAlias('/employee/self-service/overtime', Icons.more_time_outlined),
+  '/employee/self-service/encashment': AdminScreenAlias('/employee/self-service/encashment', Icons.event_available_outlined),
+  '/employee/self-service/shift-swaps': AdminScreenAlias('/employee/self-service/shift-swaps', Icons.swap_horiz),
+  '/employee/self-service/helpdesk': AdminScreenAlias('/employee/self-service/helpdesk', Icons.support_agent_outlined),
+  '/employee/self-service/grievances': AdminScreenAlias('/employee/self-service/grievances', Icons.report_problem_outlined),
+  '/employee/self-service/training': AdminScreenAlias('/employee/self-service/training', Icons.school_outlined),
+  '/employee/self-service/assets': AdminScreenAlias('/employee/self-service/assets', Icons.inventory_2_outlined),
   // Service-enquiry family -> the generic service desk, pre-selected.
   '/admin/rental-enquiries': AdminScreenAlias('/admin/service-desks/rental', Icons.home_work_outlined),
   '/admin/moving-requests': AdminScreenAlias('/admin/service-desks/moving', Icons.local_shipping_outlined),

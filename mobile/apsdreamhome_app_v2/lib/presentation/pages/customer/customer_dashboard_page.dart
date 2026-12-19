@@ -643,6 +643,12 @@ class _CustomerDashboardPageState extends ConsumerState<CustomerDashboardPage> {
           () => context.push('/emi-schedule'),
         ),
         _buildActionTile(
+          Icons.account_balance_wallet_rounded,
+          'My\nWallet',
+          AppTheme.primaryColor,
+          () => context.push('/wallet'),
+        ),
+        _buildActionTile(
           Icons.menu_book_rounded,
           'Digital\nPassbook',
           AppTheme.goldColor,

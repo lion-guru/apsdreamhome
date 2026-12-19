@@ -204,6 +204,19 @@ import '../../presentation/pages/employee/employee_payslips_page.dart';
 import '../../presentation/pages/employee/employee_leave_page.dart';
 import '../../presentation/pages/employee/employee_team_attendance_page.dart';
 import '../../presentation/pages/employee/employee_reimbursements_page.dart';
+import '../../presentation/pages/employee/self_service/self_service_hub_page.dart';
+import '../../presentation/pages/employee/self_service/announcements_page.dart';
+import '../../presentation/pages/employee/self_service/advances_page.dart';
+import '../../presentation/pages/employee/self_service/overtime_page.dart';
+import '../../presentation/pages/employee/self_service/encashment_page.dart';
+import '../../presentation/pages/employee/self_service/shift_swaps_page.dart';
+import '../../presentation/pages/employee/self_service/helpdesk_page.dart';
+import '../../presentation/pages/employee/self_service/grievances_page.dart';
+import '../../presentation/pages/employee/self_service/training_page.dart';
+import '../../presentation/pages/employee/self_service/assets_page.dart';
+import '../../presentation/pages/employee/self_service/tax_regime_page.dart';
+import '../../presentation/pages/employee/self_service/investment_declaration_page.dart';
+import '../../presentation/pages/employee/self_service/form16_page.dart';
 
 // Admin
 import '../../presentation/pages/admin/admin_shell.dart';
@@ -294,6 +307,7 @@ import '../../presentation/pages/customer/solar_subsidy_page.dart';
 
 // Web Parity Pages (Customer & Associate)
 import '../../presentation/pages/customer/customer_passbook_page.dart';
+import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/customer/plot_transfers_page.dart';
 import '../../presentation/pages/customer/loan_foreclosure_page.dart';
 import '../../presentation/pages/customer/nri_desk_page.dart';
@@ -881,6 +895,16 @@ isDisclaimer ||
       ),
 
       // ─── Web Parity: Customer Desks ───
+      GoRoute(
+        path: '/wallet',
+        builder: (context, state) => const WalletHubPage(
+          shortcuts: [
+            WalletShortcut(Icons.add_card_outlined, 'Activate', '/wallet-activation'),
+            WalletShortcut(Icons.menu_book_outlined, 'Passbook', '/customer-passbook'),
+            WalletShortcut(Icons.book_online_outlined, 'Bookings', '/my-bookings'),
+          ],
+        ),
+      ),
       GoRoute(
         path: '/customer-passbook',
         builder: (context, state) => const CustomerPassbookPage(),
@@ -1684,6 +1708,19 @@ isDisclaimer ||
                 const NoTransitionPage(child: AssociateDashboardPage()),
           ),
           GoRoute(
+            path: '/associate/wallet',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: WalletHubPage(
+                title: 'Associate Wallet',
+                shortcuts: [
+                  WalletShortcut(Icons.account_balance_wallet_outlined, 'Commission', '/associate/commission'),
+                  WalletShortcut(Icons.payments_outlined, 'Payout', '/associate/payout'),
+                  WalletShortcut(Icons.request_page_outlined, 'EMI Tracker', '/associate/emi-tracker'),
+                ],
+              ),
+            ),
+          ),
+          GoRoute(
             path: '/associate/leads',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: LeadsPage()),
@@ -2116,6 +2153,72 @@ isDisclaimer ||
             path: '/employee/reimbursements',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: EmployeeReimbursementsPage()),
+          ),
+          // Self Service hub + sub-screens (all inside the employee shell).
+          GoRoute(
+            path: '/employee/self-service',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SelfServiceHubPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/announcements',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeAnnouncementsPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/advances',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeAdvancesPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/overtime',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeOvertimePage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/encashment',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeEncashmentPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/shift-swaps',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeShiftSwapsPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/helpdesk',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeHelpdeskPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/grievances',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeGrievancesPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/training',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeTrainingPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/assets',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeAssetsPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/tax-regime',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeTaxRegimePage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/investment-declaration',
+            pageBuilder: (context, state) => const NoTransitionPage(
+                child: EmployeeInvestmentDeclarationPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/form16',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeeForm16Page()),
           ),
         ],
       ),
