@@ -520,13 +520,26 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _category,
+            isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Category *',
               prefixIcon: Icon(Icons.category_outlined),
               border: OutlineInputBorder(),
             ),
+            hint: const Text(
+              'Category select karein',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             items: categories.entries
-                .map((e) => DropdownMenuItem<String>(value: e.key, child: Text(e.value)))
+                .map((e) => DropdownMenuItem<String>(
+                      value: e.key,
+                      child: Text(
+                        e.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ))
                 .toList(),
             onChanged: (v) => setState(() => _category = v),
           ),

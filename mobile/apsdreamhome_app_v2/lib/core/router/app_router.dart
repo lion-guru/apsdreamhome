@@ -1781,10 +1781,6 @@ isDisclaimer ||
         builder: (context, state) => const AgentBookingsPage(),
       ),      // Alias — dashboards may deep-link here; unresolved location panics otherwise.
       GoRoute(
-        path: '/associate/my-team',
-        builder: (context, state) => const MyTeamPage(),
-      ),
-      GoRoute(
         path: '/associate/genealogy',
         builder: (context, state) => const GenealogyPage(),
       ),

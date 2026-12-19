@@ -33,6 +33,55 @@ bool _isPartnerOrStaff(User? user) =>
 bool _isStaffAccount(User? user) =>
     user != null && (user.isAdmin || user.isEmployee || user.isTelecaller);
 
+/// True when the user belongs to the associate portal family and must not be
+/// sent to /agent/*: app_router.dart guards that area to agent + admin only,
+/// so an associate tapping such a tile lands on Access Restricted.
+bool _usesAssociatePortalRoutes(User? user) =>
+    user != null && user.isAssociate && !user.isAgent && !user.isAdmin;
+
+/// One partner tool destination with its icon and accent color.
+typedef PartnerToolLink = ({
+  IconData icon,
+  String label,
+  String route,
+  Color color,
+});
+
+/// Role-aware partner tools for the profile grid.
+///
+/// Associate-family accounts get the associate portal equivalents because
+/// /agent/* renders Access Restricted for them. There is no associate
+/// properties screen, so that tile is omitted rather than dead-ending.
+/// Agent/admin accounts keep the /agent/* tools; staff accounts get none
+/// here (they have their own employee tools).
+List<PartnerToolLink> partnerToolLinksFor(User? user) {
+  if (_usesAssociatePortalRoutes(user)) {
+    return const [
+      (icon: Icons.analytics_outlined, label: 'Analytics', route: '/associate/dashboard', color: AppTheme.primaryColor),
+      (icon: Icons.calendar_month_outlined, label: 'Bookings', route: '/associate/bookings', color: AppTheme.infoColor),
+      (icon: Icons.description_outlined, label: 'Documents', route: '/associate-documents', color: AppTheme.accentColor),
+      (icon: Icons.flag_outlined, label: 'Follow-ups', route: '/associate/follow-ups', color: AppTheme.errorColor),
+      (icon: Icons.location_on_outlined, label: 'Site Visits', route: '/associate/site-visits', color: AppTheme.secondaryColor),
+      (icon: Icons.groups_outlined, label: 'My Team', route: '/associate/my-team', color: AppTheme.primaryColor),
+      (icon: Icons.military_tech_outlined, label: 'Rank Progress', route: '/associate/rank-progress', color: AppTheme.warningColor),
+    ];
+  }
+  final u = user;
+  if (u != null && (u.isAgent || u.isAdmin)) {
+    return const [
+      (icon: Icons.analytics_outlined, label: 'Analytics', route: '/agent/analytics', color: AppTheme.primaryColor),
+      (icon: Icons.calendar_month_outlined, label: 'Bookings', route: '/agent/bookings', color: AppTheme.infoColor),
+      (icon: Icons.description_outlined, label: 'Documents', route: '/agent/documents', color: AppTheme.accentColor),
+      (icon: Icons.flag_outlined, label: 'Follow-ups', route: '/agent/follow-ups', color: AppTheme.errorColor),
+      (icon: Icons.home_work_outlined, label: 'Properties', route: '/agent/properties', color: AppTheme.successColor),
+      (icon: Icons.location_on_outlined, label: 'Site Visits', route: '/agent/site-visits', color: AppTheme.secondaryColor),
+      (icon: Icons.groups_outlined, label: 'My Team', route: '/agent/my-team', color: AppTheme.primaryColor),
+      (icon: Icons.military_tech_outlined, label: 'Rank Progress', route: '/agent/rank-progress', color: AppTheme.warningColor),
+    ];
+  }
+  return const [];
+}
+
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   bool _isLoadingProfile = true;
   bool _isEditingPersonal = false;
@@ -2032,7 +2081,7 @@ class _RegistryPayoutSection extends StatelessWidget {
           if (staff)
             _ActionTile(icon: Icons.inventory_2_rounded, label: 'Material Stock', subtitle: 'Cement/Bricks/Steel + low-stock alert', color: const Color(0xFF0d9488), onTap: () => GoRouter.of(context).push('/admin/material-inventory')),
           if (partner)
-            _ActionTile(icon: Icons.location_on_outlined, label: 'Site Visits', subtitle: 'Executive dispatch & colony pin', color: AppTheme.successColor, onTap: () => GoRouter.of(context).push('/agent/site-visits'), showDivider: false)
+            _ActionTile(icon: Icons.location_on_outlined, label: 'Site Visits', subtitle: 'Executive dispatch & colony pin', color: AppTheme.successColor, onTap: () => GoRouter.of(context).push(_usesAssociatePortalRoutes(u) ? '/associate/site-visits' : '/agent/site-visits'), showDivider: false)
           else
             const SizedBox.shrink(),
         ]),
@@ -2052,21 +2101,14 @@ class _PartnerToolsSection extends StatelessWidget {
     final isAdmin = user?.isAdmin ?? false;
     final u = user;
     final isPartner = u != null && (u.isAgent || u.isAssociate);
-    // Agent/associate tools (/agent/*) render a blank page for staff roles —
-    // employees get their own tools here instead of dead-end agent routes.
+    // /agent/* is guarded to agent + admin; associate-family users get the
+    // associate equivalents, and staff get their own tools below.
     final items = <_FeatureItem>[
       if (isAdmin)
         _FeatureItem(Icons.admin_panel_settings_outlined, 'Admin Panel', '/admin', AppTheme.primaryColor),
-      if (isAdmin || isPartner) ...[
-        _FeatureItem(Icons.analytics_outlined, 'Analytics', '/agent/analytics', AppTheme.primaryColor),
-        _FeatureItem(Icons.calendar_month_outlined, 'Bookings', '/agent/bookings', AppTheme.infoColor),
-        _FeatureItem(Icons.description_outlined, 'Documents', '/agent/documents', AppTheme.accentColor),
-        _FeatureItem(Icons.flag_outlined, 'Follow-ups', '/agent/follow-ups', AppTheme.errorColor),
-        _FeatureItem(Icons.home_work_outlined, 'Properties', '/agent/properties', AppTheme.successColor),
-        _FeatureItem(Icons.location_on_outlined, 'Site Visits', '/agent/site-visits', AppTheme.secondaryColor),
-        _FeatureItem(Icons.groups_outlined, 'My Team', '/agent/my-team', AppTheme.primaryColor),
-        _FeatureItem(Icons.military_tech_outlined, 'Rank Progress', '/agent/rank-progress', AppTheme.warningColor),
-      ],
+      ...partnerToolLinksFor(u).map(
+        (t) => _FeatureItem(t.icon, t.label, t.route, t.color),
+      ),
       if (!isAdmin && !isPartner) ...[
         _FeatureItem(Icons.task_alt_outlined, 'My Tasks', '/employee/tasks', AppTheme.primaryColor),
         _FeatureItem(Icons.fingerprint_outlined, 'Attendance', '/employee/check-in', AppTheme.successColor),

@@ -4,8 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/ai_agent_service.dart';
 import '../../../core/utils/parse_helpers.dart';
+import '../../../data/models/user_model.dart';
+
+/// /auto-dialer is guarded to telecaller + admin roles in app_router.dart, so
+/// the shortcut must stay hidden for every other role (associates included).
+bool autoDialerAvailableFor(User? user) =>
+    user != null && (user.isTelecaller || user.isAdmin);
 
 /// AI Agent Dashboard — main hub for AI features
 /// Shows stats, quick actions, agent roles, analytics, recent activity
@@ -74,6 +81,7 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final user = ref.watch(currentUserProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -96,11 +104,12 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.phone_in_talk),
-            tooltip: 'Auto-Dialer',
-            onPressed: () => context.push('/auto-dialer'),
-          ),
+          if (autoDialerAvailableFor(user))
+            IconButton(
+              icon: const Icon(Icons.phone_in_talk),
+              tooltip: 'Auto-Dialer',
+              onPressed: () => context.push('/auto-dialer'),
+            ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => _loadData(),
@@ -217,7 +226,9 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
-      childAspectRatio: 1.1,
+      // Slightly taller cells: 6 cards with icon + value + label overflowed by
+      // 3.5 px on real 411dp phones (device-observed yellow stripe).
+      childAspectRatio: 1.0,
       children: [
         _buildStatCard(
           'AI Chats',
@@ -273,18 +284,26 @@ class _AIAgentDashboardPageState extends ConsumerState<AIAgentDashboardPage> {
           children: [
             Icon(icon, color: color, size: 22),
             const SizedBox(height: 6),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
             const SizedBox(height: 2),
-            Text(
-              title,
-              style: TextStyle(fontSize: 10, color: Colors.grey[600]),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            Flexible(
+              child: Text(
+                title,
+                style: TextStyle(fontSize: 10, color: Colors.grey[600]),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),

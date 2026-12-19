@@ -353,14 +353,18 @@ class ToolsHubPage extends StatelessWidget {
               child: Icon(category.icon, color: category.color, size: 20),
             ),
             const SizedBox(width: 10),
-            Text(
-              category.name,
-              style: AppTheme.titleLarge.copyWith(
-                color: AppTheme.textPrimaryLight,
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: Text(
+                category.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTheme.titleLarge.copyWith(
+                  color: AppTheme.textPrimaryLight,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Text(
               '${category.tools.length} tools',
               style: TextStyle(
@@ -376,7 +380,9 @@ class ToolsHubPage extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            childAspectRatio: 1.5,
+            // Fixed card height: icon + title + 2-line subtitle + arrow needs
+            // ~90dp of content; 150dp keeps it comfortable from 320dp up.
+            mainAxisExtent: 150,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
           ),

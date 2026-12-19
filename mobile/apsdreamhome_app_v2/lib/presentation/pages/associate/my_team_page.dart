@@ -518,136 +518,146 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Center(
-                child: CircleAvatar(
-                  radius: 32,
-                  backgroundColor: _getRankColor(rank).withValues(alpha: 0.15),
-                  child: Text(
-                    name.isNotEmpty ? name[0].toUpperCase() : '?',
-                    style: TextStyle(
-                      color: _getRankColor(rank),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 26,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Center(
-                child: Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _getRankColor(rank).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    rank,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: _getRankColor(rank),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              _detailRow(
-                Icons.email_outlined,
-                'Email',
-                email.isNotEmpty ? email : 'Not available',
-              ),
-              _detailRow(
-                Icons.phone_outlined,
-                'Phone',
-                phone.isNotEmpty ? phone : 'Not available',
-              ),
-              _detailRow(
-                Icons.attach_money,
-                'Total Sales',
-                hasSales ? '₹${_formatCurrency(sales)}' : 'Not available',
-              ),
-              _detailRow(
-                Icons.group_outlined,
-                'Downline',
-                '$downlineCount members',
-              ),
-              if (joinDate.isNotEmpty)
-                _detailRow(
-                  Icons.calendar_today_outlined,
-                  'Joined',
-                  _formatJoinDate(joinDate),
-                ),
-              _detailRow(
-                Icons.circle,
-                'Status',
-                !hasStatus
-                    ? 'Not available'
-                    : (isActive ? 'Active' : 'Inactive'),
-                valueColor: !hasStatus
-                    ? Colors.grey
-                    : (isActive ? AppTheme.successColor : Colors.red),
-              ),
-              const SizedBox(height: 16),
-              if (phone.isNotEmpty)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () async {
-                      Navigator.pop(ctx);
-                      final digits = phone.replaceAll(RegExp(r'\D'), '');
-                      final uri = Uri.parse('tel:$digits');
-                      if (await canLaunchUrl(uri)) {
-                        await launchUrl(uri);
-                      }
-                    },
-                    icon: const Icon(Icons.phone, size: 18),
-                    label: const Text('Call Member'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryColor,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+        // Scrollable + safe-area aware: the member details can be taller
+        // than the sheet on short screens, which used to overflow right at
+        // the Call button. Scrolling keeps every row reachable.
+        return SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
-                ),
-              const SizedBox(height: 8),
-            ],
+                  const SizedBox(height: 20),
+                  Center(
+                    child: CircleAvatar(
+                      radius: 32,
+                      backgroundColor:
+                          _getRankColor(rank).withValues(alpha: 0.15),
+                      child: Text(
+                        name.isNotEmpty ? name[0].toUpperCase() : '?',
+                        style: TextStyle(
+                          color: _getRankColor(rank),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 26,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _getRankColor(rank).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        rank,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _getRankColor(rank),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  _detailRow(
+                    Icons.email_outlined,
+                    'Email',
+                    email.isNotEmpty ? email : 'Not available',
+                  ),
+                  _detailRow(
+                    Icons.phone_outlined,
+                    'Phone',
+                    phone.isNotEmpty ? phone : 'Not available',
+                  ),
+                  _detailRow(
+                    Icons.attach_money,
+                    'Total Sales',
+                    hasSales ? '₹${_formatCurrency(sales)}' : 'Not available',
+                  ),
+                  _detailRow(
+                    Icons.group_outlined,
+                    'Downline',
+                    '$downlineCount members',
+                  ),
+                  if (joinDate.isNotEmpty)
+                    _detailRow(
+                      Icons.calendar_today_outlined,
+                      'Joined',
+                      _formatJoinDate(joinDate),
+                    ),
+                  _detailRow(
+                    Icons.circle,
+                    'Status',
+                    !hasStatus
+                        ? 'Not available'
+                        : (isActive ? 'Active' : 'Inactive'),
+                    valueColor: !hasStatus
+                        ? Colors.grey
+                        : (isActive ? AppTheme.successColor : Colors.red),
+                  ),
+                  const SizedBox(height: 16),
+                  if (phone.isNotEmpty)
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          final digits = phone.replaceAll(RegExp(r'\D'), '');
+                          final uri = Uri.parse('tel:$digits');
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(uri);
+                          }
+                        },
+                        icon: const Icon(Icons.phone, size: 18),
+                        label: const Text('Call Member'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryColor,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
           ),
         );
       },

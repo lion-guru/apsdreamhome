@@ -87,9 +87,15 @@ class AssociateTdsPage extends ConsumerWidget {
               ),
               const Divider(height: 24),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Deductor TAN: ${data['deductor_tan']?.toString().isNotEmpty == true ? data['deductor_tan'] : 'Not configured yet'}', style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
+                  Expanded(
+                    child: Text(
+                      'Deductor TAN: ${data['deductor_tan']?.toString().isNotEmpty == true ? data['deductor_tan'] : 'Not configured yet'}',
+                      softWrap: true,
+                      style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Text('Section: ${data['section'] ?? '194H'}', style: TextStyle(color: Colors.grey.shade600, fontSize: 11)),
                 ],
               )

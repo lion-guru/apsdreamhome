@@ -337,6 +337,13 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
                         initialValue: _selectedColonyId,
+                        isExpanded: true,
+                        hint: const Text(
+                          'Select colony',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Color(0xFF757575)),
+                        ),
                         decoration: const InputDecoration(
                           labelText: 'Colony',
                           labelStyle: TextStyle(color: Color(0xFF616161)),
@@ -348,13 +355,34 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                           ),
                         ),
                         dropdownColor: const Color(0xFF1A237E),
+                        iconEnabledColor: const Color(0xFF1A237E),
                         style: const TextStyle(color: Color(0xFF1A237E)),
                         items: _colonies.map((colony) {
                           return DropdownMenuItem(
                             value: colony.id.toString(),
-                            child: Text(colony.name),
+                            child: Text(
+                              colony.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
+                            ),
                           );
                         }).toList(),
+                        // Closed field: navy text on the light fill.
+                        // Menu items above are white on the navy dropdownColor.
+                        selectedItemBuilder: (context) => _colonies
+                            .map((colony) => Text(
+                                  colony.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF1A237E),
+                                  ),
+                                ))
+                            .toList(),
                         onChanged: (value) {
                           setState(() => _selectedColonyId = value);
                           if (value != null) _loadPlots(value);
@@ -364,6 +392,13 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         initialValue: _selectedPlotId,
+                        isExpanded: true,
+                        hint: const Text(
+                          'Select plot',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Color(0xFF757575)),
+                        ),
                         decoration: const InputDecoration(
                           labelText: 'Plot',
                           labelStyle: TextStyle(color: Color(0xFF616161)),
@@ -375,16 +410,34 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
                           ),
                         ),
                         dropdownColor: const Color(0xFF1A237E),
+                        iconEnabledColor: const Color(0xFF1A237E),
                         style: const TextStyle(color: Color(0xFF1A237E)),
                         items: _plots.map((plot) {
                           return DropdownMenuItem(
                             value: plot.id.toString(),
                             child: Text(
-                              '${plot.plotNumber} - ${plot.areaSqft.toStringAsFixed(0)} sqft - ₹${NumberFormat('#,##,###').format(plot.totalPrice)}',
-                              style: const TextStyle(fontSize: 13),
+                              _plotLabel(plot),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
                             ),
                           );
                         }).toList(),
+                        // Same navy-on-light closed state as the colony field.
+                        selectedItemBuilder: (context) => _plots
+                            .map((plot) => Text(
+                                  _plotLabel(plot),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF1A237E),
+                                    fontSize: 13,
+                                  ),
+                                ))
+                            .toList(),
                         onChanged: (value) => setState(() => _selectedPlotId = value),
                         validator: (v) => v == null ? 'Select plot' : null,
                       ),
@@ -635,6 +688,10 @@ class _OfflineBookingPageState extends ConsumerState<OfflineBookingPage> {
         ],
       ),
     );
+  }
+
+  String _plotLabel(PlotModel plot) {
+    return '${plot.plotNumber} - ${plot.areaSqft.toStringAsFixed(0)} sqft - ₹${NumberFormat('#,##,###').format(plot.totalPrice)}';
   }
 
   Color _plotColor(String status) {

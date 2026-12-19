@@ -823,7 +823,7 @@ class MobileFeatureEndpointsController extends BaseController
                 'badge' => $price > 0 ? 'From ₹' . number_format($price) . '/sq.ft.' : 'Now Selling',
                 'headline' => $priceTxt . (!empty($col['district_name']) ? ' — ' . $col['district_name'] : ''),
                 'image_url' => $img,
-                'caption' => "\u{1F3E1} *{$col['name']}* by APS Dream Home\n\n\u2728 {$priceTxt}\n\u2728 RERA status colony-wise \u2014 verify at up-rera.in\n\n\u{1F4DE} Call/WhatsApp: {$user['name']} ({$user['phone']})\n\u{1F310} Referral Code: {$user['referral_code']}",
+                'caption' => "\u{1F3E1} *{$col['name']}* by APS Dream Home\n\n\u{2728} {$priceTxt}\n\u{2728} RERA status colony-wise \u{2014} verify at up-rera.in\n\n\u{1F4DE} Call/WhatsApp: {$user['name']} ({$user['phone']})\n\u{1F310} Referral Code: {$user['referral_code']}",
             ];
         }
         // Generic visit poster (site-visit booking is a real app flow).

@@ -77,20 +77,19 @@ class _AssociateAdvancesPageState extends ConsumerState<AssociateAdvancesPage> {
                     const SizedBox(height: 14),
                     const Text('Repayment Tenure', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(height: 6),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [1, 2, 3, 6].map((m) {
                         final isSel = _tenure == m;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text('$m Months'),
-                            selected: isSel,
-                            selectedColor: const Color(0xFF0B194C),
-                            labelStyle: TextStyle(color: isSel ? Colors.white : const Color(0xFF0B194C), fontWeight: FontWeight.w700),
-                            onSelected: (val) {
-                              if (val) setModalState(() => _tenure = m);
-                            },
-                          ),
+                        return ChoiceChip(
+                          label: Text('$m Months'),
+                          selected: isSel,
+                          selectedColor: const Color(0xFF0B194C),
+                          labelStyle: TextStyle(color: isSel ? Colors.white : const Color(0xFF0B194C), fontWeight: FontWeight.w700),
+                          onSelected: (val) {
+                            if (val) setModalState(() => _tenure = m);
+                          },
                         );
                       }).toList(),
                     ),

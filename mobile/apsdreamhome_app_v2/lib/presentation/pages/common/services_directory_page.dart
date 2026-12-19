@@ -250,7 +250,10 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        childAspectRatio: 1.1,
+        // Fixed tile height: icon (48) + label (2 lines) + providers line +
+        // paddings needs ~130dp. An aspect ratio of 1.1 gave only ~105dp on
+        // a 411dp phone and clipped the category labels.
+        mainAxisExtent: 140,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
       ),
@@ -277,23 +280,31 @@ class _ServicesDirectoryPageState extends State<ServicesDirectoryPage> {
                 child: Icon(iconData, color: color, size: 24),
               ),
               const SizedBox(height: 10),
-              Text(
-                '${cat['name'] ?? ''}',
-                style: const TextStyle(
-                  color: AppTheme.primaryColor,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
+              Flexible(
+                flex: 3,
+                child: Text(
+                  '${cat['name'] ?? ''}',
+                  style: const TextStyle(
+                    color: AppTheme.primaryColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
-              Text(
-                '${cat['listing_count'] ?? 0} providers',
-                style: const TextStyle(
-                  color: AppTheme.textSecondaryLight,
-                  fontSize: 10,
+              Flexible(
+                flex: 1,
+                child: Text(
+                  '${cat['listing_count'] ?? 0} providers',
+                  style: const TextStyle(
+                    color: AppTheme.textSecondaryLight,
+                    fontSize: 10,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
