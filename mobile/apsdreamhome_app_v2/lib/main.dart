@@ -12,7 +12,9 @@ import 'core/utils/logger.dart';
 import 'core/services/api_service.dart';
 import 'core/services/database_helper.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/background_sync_service.dart';
 import 'core/services/crash_report_service.dart';
+import 'core/services/sync_service.dart';
 import 'data/repositories/property_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'presentation/providers/property_providers.dart';
@@ -93,6 +95,20 @@ void main() async {
         await notificationService.initialize();
       } catch (e) {
         AppLogger.warning('NotificationService init failed: $e');
+      }
+
+      // Register background tasks (EMI tracker, full sync, sync-queue drain).
+      try {
+        await BackgroundSyncService.initialize();
+      } catch (e) {
+        AppLogger.warning('BackgroundSyncService init failed: $e');
+      }
+
+      // In-app sync loop: periodic drain + immediate drain on reconnect.
+      try {
+        await SyncService.initialize();
+      } catch (e) {
+        AppLogger.warning('SyncService init failed: $e');
       }
 
       // Retry any unsent crash reports from previous sessions

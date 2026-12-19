@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/services/database_helper.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -17,6 +21,22 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
   List<Map<String, dynamic>> _visits = [];
   bool _isLoading = true;
   String _selectedFilter = 'all';
+
+  /// Visits checked in from this screen (live location sharing while the
+  /// page stays open). Deliberately memory-only: nothing is claimed after
+  /// the customer leaves the page.
+  final Set<int> _checkedInVisits = {};
+  /// Visit actions saved to the offline queue (no network at the site).
+  /// Rebuilt from the queue on every refresh - never invented.
+  final Set<int> _pendingSyncVisits = {};
+  int? _busyVisitId;
+  Timer? _locationTimer;
+
+  @override
+  void dispose() {
+    _locationTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -36,8 +56,13 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
       final resData = response;
       if (resData['success'] == true) {
         final data = resData['data'] as List? ?? [];
+        final pendingIds = await _loadPendingVisitIds();
+        if (!mounted) return;
         setState(() {
           _visits = data.cast<Map<String, dynamic>>();
+          _pendingSyncVisits
+            ..clear()
+            ..addAll(pendingIds);
           _isLoading = false;
         });
       } else {
@@ -116,6 +141,170 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
           backgroundColor: Colors.red,
         ),
       );
+    }
+  }
+
+  /// Current GPS position, asking for permission once. Null (with a
+  /// user-facing reason) when location is unavailable.
+  Future<Position?> _currentPosition() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      _showSnack('Location services are off. Enable GPS to check in.', Colors.red);
+      return null;
+    }
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      _showSnack(
+        'Location permission denied. Grant it in phone settings.',
+        Colors.red,
+      );
+      return null;
+    }
+    return Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+    );
+  }
+
+  void _showSnack(String message, Color color) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: color),
+    );
+  }
+
+  /// Visit ids that still have queued (unsynced) actions.
+  Future<Set<int>> _loadPendingVisitIds() async {
+    try {
+      final rows = await DatabaseHelper().getSyncQueue(status: 'pending');
+      return rows
+          .where((row) => '${row['entity_type']}'.startsWith('site_visit'))
+          .map((row) => int.tryParse('${row['entity_id']}') ?? 0)
+          .where((id) => id > 0)
+          .toSet();
+    } catch (e) {
+      AppLogger.error('Could not read the offline queue', e);
+      return <int>{};
+    }
+  }
+
+  /// Saves a visit action to the offline queue after a transport failure.
+  /// Server validation errors are shown directly and never queued.
+  Future<void> _queueVisitAction(
+    int visitId,
+    String entityType,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      await DatabaseHelper().addToSyncQueue(
+        entityType: entityType,
+        entityId: visitId.toString(),
+        action: 'update',
+        data: data,
+      );
+      if (!mounted) return;
+      setState(() => _pendingSyncVisits.add(visitId));
+      _showSnack(
+        'No network - saved offline. It will sync automatically.',
+        Colors.orange,
+      );
+    } catch (e) {
+      _showSnack('Could not save offline: $e', Colors.red);
+    }
+  }
+
+  /// Shares the customer's GPS position with the visit team (sets the
+  /// visit's check-in coordinates on the server).
+  Future<void> _checkIn(int visitId) async {
+    final position = await _currentPosition();
+    if (position == null) return;
+    setState(() => _busyVisitId = visitId);
+    try {
+      final res = await ApiService().post(
+        '/api/v2/mobile/site-visit/update',
+        data: {
+          'visit_id': visitId,
+          'lat': position.latitude,
+          'lng': position.longitude,
+        },
+      );
+      if (res['success'] == true) {
+        setState(() => _checkedInVisits.add(visitId));
+        _startLocationSharing(visitId);
+        _showSnack(
+          'Checked in. Live location shared while this page is open.',
+          Colors.green,
+        );
+      } else {
+        _showSnack(res['error']?.toString() ?? 'Check-in failed', Colors.red);
+      }
+    } catch (e) {
+      await _queueVisitAction(visitId, 'site_visit_update', {
+        'visit_id': visitId,
+        'lat': position.latitude,
+        'lng': position.longitude,
+      });
+    } finally {
+      if (mounted) setState(() => _busyVisitId = null);
+    }
+  }
+
+  /// One location ping per minute while the page stays open. No background
+  /// tracking and nothing is sent after the customer leaves the page.
+  void _startLocationSharing(int visitId) {
+    _locationTimer?.cancel();
+    _locationTimer = Timer.periodic(const Duration(minutes: 1), (_) async {
+      try {
+        final position = await Geolocator.getCurrentPosition(
+          locationSettings:
+              const LocationSettings(accuracy: LocationAccuracy.high),
+        );
+        await ApiService().post(
+          '/api/v2/mobile/site-visit/update',
+          data: {
+            'visit_id': visitId,
+            'lat': position.latitude,
+            'lng': position.longitude,
+          },
+        );
+      } catch (e) {
+        AppLogger.error('Site visit location ping failed', e);
+      }
+    });
+  }
+
+  Future<void> _completeVisit(int visitId) async {
+    _locationTimer?.cancel();
+    setState(() => _busyVisitId = visitId);
+    try {
+      final res = await ApiService().post(
+        '/api/v2/mobile/site-visit/complete',
+        data: {
+          'visit_id': visitId,
+          'outcome': 'completed',
+          'notes': 'Completed from customer app',
+        },
+      );
+      if (res['success'] == true) {
+        setState(() => _checkedInVisits.remove(visitId));
+        _showSnack('Visit completed. Thanks for visiting!', Colors.green);
+        _fetchVisits();
+      } else {
+        _showSnack(
+          res['error']?.toString() ?? 'Could not complete visit',
+          Colors.red,
+        );
+      }
+    } catch (e) {
+      await _queueVisitAction(visitId, 'site_visit_complete', {
+        'visit_id': visitId,
+        'outcome': 'completed',
+        'notes': 'Completed from customer app',
+      });
+    } finally {
+      if (mounted) setState(() => _busyVisitId = null);
     }
   }
 
@@ -613,9 +802,61 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                                         status == 'confirmed' ||
                                         status == 'rescheduled')) ...[
                                   const Divider(height: 24),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
+                                  Wrap(
+                                    alignment: WrapAlignment.end,
+                                    spacing: 4,
                                     children: [
+                                      if (_pendingSyncVisits.contains(visitId))
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.cloud_upload_outlined,
+                                                size: 16,
+                                                color: Colors.orange.shade800,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Pending sync',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.orange.shade800,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                      else
+                                        TextButton.icon(
+                                        onPressed: _busyVisitId == visitId
+                                            ? null
+                                            : (_checkedInVisits
+                                                    .contains(visitId)
+                                                ? () => _completeVisit(
+                                                      visitId,
+                                                    )
+                                                : () => _checkIn(visitId)),
+                                        icon: Icon(
+                                          _checkedInVisits.contains(visitId)
+                                              ? Icons.check_circle
+                                              : Icons.my_location,
+                                          size: 18,
+                                        ),
+                                        label: Text(
+                                          _checkedInVisits.contains(visitId)
+                                              ? 'Complete'
+                                              : 'Check in',
+                                        ),
+                                        style: TextButton.styleFrom(
+                                          foregroundColor:
+                                              Colors.green.shade700,
+                                        ),
+                                      ),
                                       TextButton.icon(
                                         onPressed: () => _rescheduleVisit(visit),
                                         icon: const Icon(

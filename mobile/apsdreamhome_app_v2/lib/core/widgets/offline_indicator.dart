@@ -12,6 +12,12 @@ final pendingSyncCountProvider = FutureProvider.autoDispose<int>((ref) async {
   return items.length;
 });
 
+/// Pending/failed split of the sync queue (failed uploads are shown in red).
+final syncQueueCountsProvider =
+    FutureProvider.autoDispose<Map<String, int>>((ref) async {
+  return SyncService().getQueueCounts();
+});
+
 /// Provider for connectivity status
 final connectivityProvider = StreamProvider<List<ConnectivityResult>>((ref) {
   return Connectivity().onConnectivityChanged;
@@ -133,9 +139,11 @@ class SyncIndicator extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final syncStatus = ref.watch(syncStatusProvider);
     final pendingCount = ref.watch(pendingSyncCountProvider).value ?? 0;
+    final failedCount =
+        ref.watch(syncQueueCountsProvider).value?['failed'] ?? 0;
 
     if (compact) {
-      return _buildCompact(ref);
+      return _buildCompact(context, ref);
     }
 
     return Container(
@@ -176,6 +184,14 @@ class SyncIndicator extends ConsumerWidget {
               ),
             ),
           ],
+          if (failedCount > 0) ...[
+            const SizedBox(width: 8),
+            _failedSyncBadge(
+              context: context,
+              ref: ref,
+              failedCount: failedCount,
+            ),
+          ],
           const SizedBox(width: 12),
           if (onSyncPressed != null)
             TextButton.icon(
@@ -193,12 +209,14 @@ class SyncIndicator extends ConsumerWidget {
     );
   }
 
-  Widget _buildCompact(WidgetRef ref) {
-    return _buildCompactImpl(ref);
+  Widget _buildCompact(BuildContext context, WidgetRef ref) {
+    return _buildCompactImpl(context, ref);
   }
 
-  Widget _buildCompactImpl(WidgetRef ref) {
+  Widget _buildCompactImpl(BuildContext context, WidgetRef ref) {
     final syncStatus = ref.watch(syncStatusProvider);
+    final failedCount =
+        ref.watch(syncQueueCountsProvider).value?['failed'] ?? 0;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -211,6 +229,15 @@ class SyncIndicator extends ConsumerWidget {
         const SizedBox(width: 8),
         if (ref.watch(syncStatusProvider) != SyncStatus.idle) ...[
           _buildStatusIndicator(ref, syncStatus),
+        ],
+        if (failedCount > 0) ...[
+          const SizedBox(width: 8),
+          _failedSyncBadge(
+            context: context,
+            ref: ref,
+            failedCount: failedCount,
+            compact: true,
+          ),
         ],
         const SizedBox(width: 8),
         if (onSyncPressed != null)
@@ -362,6 +389,8 @@ class CompactSyncIndicator extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final syncStatus = ref.watch(syncStatusProvider);
+    final failedCount =
+        ref.watch(syncQueueCountsProvider).value?['failed'] ?? 0;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -376,6 +405,15 @@ class CompactSyncIndicator extends ConsumerWidget {
         // Sync status
         if (ref.watch(syncStatusProvider) != SyncStatus.idle) ...[
           _buildStatusIndicator(ref, syncStatus),
+        ],
+        if (failedCount > 0) ...[
+          const SizedBox(width: 8),
+          _failedSyncBadge(
+            context: context,
+            ref: ref,
+            failedCount: failedCount,
+            compact: true,
+          ),
         ],
         const SizedBox(width: 8),
         // Sync button
@@ -648,4 +686,67 @@ class OfflineDataBanner extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Red failed-upload badge; tap re-queues failed rows and syncs.
+Widget _failedSyncBadge({
+  required BuildContext context,
+  required WidgetRef ref,
+  required int failedCount,
+  bool compact = false,
+}) {
+  return Tooltip(
+    message: 'Failed uploads - tap to retry',
+    child: InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => _retryFailedSync(context, ref),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 6 : 8,
+          vertical: 2,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.red.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              color: Colors.red,
+              size: compact ? 14 : 12,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              compact ? '$failedCount' : '$failedCount failed',
+              style: const TextStyle(
+                color: Colors.red,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Re-queue failed uploads (bounded) then sync; refresh the badge counts.
+Future<void> _retryFailedSync(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final retried = await SyncService().retryFailedItems();
+  await SyncService().performSync();
+  ref.invalidate(syncQueueCountsProvider);
+  ref.invalidate(pendingSyncCountProvider);
+  messenger?.showSnackBar(
+    SnackBar(
+      content: Text(
+        retried == 0
+            ? 'No failed uploads to retry'
+            : 'Retrying $retried failed upload(s)...',
+      ),
+    ),
+  );
 }

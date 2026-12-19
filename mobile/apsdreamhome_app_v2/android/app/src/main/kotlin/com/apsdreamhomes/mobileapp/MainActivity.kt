@@ -1,12 +1,17 @@
 package com.apsdreamhomes.mobileapp
 
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 /**
  * MainActivity - Flutter host with deep-link plumbing.
@@ -33,9 +38,53 @@ class MainActivity: FlutterFragmentActivity() {
     }
 
     private val channelName = "apsdreamhome/deeplinks"
+    private val widgetChannelName = "apsdreamhome/home_widget"
+    private val documentsChannelName = "apsdreamhome/documents"
 
     private var channel: MethodChannel? = null
     private var pendingLink: String? = null
+    private var pendingDocumentResult: MethodChannel.Result? = null
+
+    /**
+     * System document picker (Storage Access Framework). Returns a cached
+     * file path to Dart - no storage permission is needed because the user
+     * explicitly grants access to the picked document.
+     */
+    private val pickDocumentLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val result = pendingDocumentResult
+            pendingDocumentResult = null
+            if (result == null) return@registerForActivityResult
+            if (uri == null) {
+                result.success(null) // user cancelled
+                return@registerForActivityResult
+            }
+            try {
+                val input = contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Cannot open the selected file")
+                val displayName =
+                    queryDisplayName(uri) ?: "document_${System.currentTimeMillis()}"
+                val safeName = displayName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                val outFile =
+                    File(cacheDir, "picked_${System.currentTimeMillis()}_$safeName")
+                input.use { ins -> outFile.outputStream().use { outs -> ins.copyTo(outs) } }
+                result.success(outFile.absolutePath)
+            } catch (e: Exception) {
+                result.error("PICK_FAILED", e.message, null)
+            }
+        }
+
+    private fun queryDisplayName(uri: Uri): String? {
+        contentResolver
+            .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) return cursor.getString(index)
+                }
+            }
+        return null
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -55,6 +104,53 @@ class MainActivity: FlutterFragmentActivity() {
         channel = ch
         // Cold start: Dart pulls the launch link via getInitialLink.
         // Warm taps: onNewIntent below pushes onLink events.
+
+        // Home-screen "Next EMI" widget bridge: the app pushes the values,
+        // the widget only renders what was stored (never computes them).
+        val widgetChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
+        widgetChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "updateNextEmi" -> {
+                    val prefs = getSharedPreferences(
+                        NextEmiWidgetProvider.PREFS,
+                        Context.MODE_PRIVATE,
+                    ).edit()
+                    prefs.putString(NextEmiWidgetProvider.KEY_TITLE, call.argument<String>("title"))
+                    prefs.putString(NextEmiWidgetProvider.KEY_DATE, call.argument<String>("date"))
+                    prefs.putString(NextEmiWidgetProvider.KEY_AMOUNT, call.argument<String>("amount"))
+                    prefs.apply()
+                    NextEmiWidgetProvider.updateAll(this)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        // Document picker bridge (PDF/DOC/images) for the customer
+        // documents page - see pickDocumentLauncher above.
+        val documentsChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, documentsChannelName)
+        documentsChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "pickDocument" -> {
+                    if (pendingDocumentResult != null) {
+                        result.error("BUSY", "A file picker is already open", null)
+                    } else {
+                        pendingDocumentResult = result
+                        pickDocumentLauncher.launch(
+                            arrayOf(
+                                "application/pdf",
+                                "application/msword",
+                                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                "image/*",
+                            ),
+                        )
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

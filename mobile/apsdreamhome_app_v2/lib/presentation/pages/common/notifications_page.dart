@@ -10,7 +10,9 @@ import 'package:intl/intl.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/deep_link_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/notification_category.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
 // ---------------------------------------------------------------------------
@@ -137,18 +139,22 @@ class NotificationsState {
         return notifications.where((n) => !n.isRead).toList();
       case NotificationFilter.booking:
         return notifications
-            .where((n) => n.type.toLowerCase() == 'booking')
+            .where(
+              (n) =>
+                  categoryForType(n.type) == NotificationCategory.booking,
+            )
             .toList();
       case NotificationFilter.payment:
         return notifications
-            .where((n) => n.type.toLowerCase() == 'payment')
+            .where(
+              (n) =>
+                  categoryForType(n.type) == NotificationCategory.payment,
+            )
             .toList();
       case NotificationFilter.system:
         return notifications
             .where(
-              (n) =>
-                  n.type.toLowerCase() == 'system' ||
-                  n.type.toLowerCase() == 'alert',
+              (n) => categoryForType(n.type) == NotificationCategory.system,
             )
             .toList();
     }
@@ -164,6 +170,10 @@ class NotificationsState {
 class NotificationsNotifier extends StateNotifier<NotificationsState> {
   final Ref _ref;
   Timer? _pollTimer;
+
+  /// Locally persisted FCM/local notifications merged into the server list.
+  final NotificationService _localInbox = NotificationService();
+  final Set<String> _localIds = {};
 
   NotificationsNotifier(this._ref) : super(const NotificationsState()) {
     final user = _ref.read(authProvider);
@@ -202,10 +212,52 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
       // Sort newest first
       notifications.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-      state = state.copyWith(notifications: notifications, isLoading: false);
+      state = state.copyWith(
+        notifications: _mergeWithLocalInbox(notifications),
+        isLoading: false,
+      );
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
+  }
+
+  /// Merge locally persisted FCM items with server items, deduped by id.
+  /// Server rows win when an id exists in both.
+  List<AppNotification> _mergeWithLocalInbox(
+    List<AppNotification> serverNotifications,
+  ) {
+    final byId = <String, AppNotification>{
+      for (final n in serverNotifications) n.id: n,
+    };
+    _localIds.clear();
+    for (final raw in _localInbox.notifications) {
+      final local = _localFromMap(raw);
+      if (local.id.isEmpty) continue;
+      _localIds.add(local.id);
+      byId.putIfAbsent(local.id, () => local);
+    }
+    final merged = byId.values.toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return merged;
+  }
+
+  AppNotification _localFromMap(Map<String, dynamic> raw) {
+    final data = raw['data'];
+    final payload = data is Map
+        ? Map<String, dynamic>.from(data)
+        : <String, dynamic>{};
+    return AppNotification(
+      id: raw['id']?.toString() ?? '',
+      title: raw['title']?.toString() ?? '',
+      body: raw['body']?.toString() ?? '',
+      type: raw['type']?.toString() ?? 'system',
+      isRead: raw['is_read'] == true,
+      createdAt:
+          DateTime.tryParse(raw['created_at']?.toString() ?? '') ??
+          DateTime.now(),
+      referenceId: (payload['id'] ?? payload['entity_id'])?.toString(),
+      actionUrl: payload['action_url']?.toString(),
+    );
   }
 
   // ---- Mark single read ----------------------------------------------------
@@ -218,6 +270,12 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
         return n;
       }).toList(),
     );
+
+    // Local FCM items have no server row - persist the read state locally.
+    if (_localIds.contains(id)) {
+      await _localInbox.markAsRead(id);
+      return;
+    }
 
     try {
       await _api.post('/user/notifications/$id/read');
@@ -242,10 +300,19 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
           .toList(),
     );
 
+    await _localInbox.markAllAsRead();
+
     try {
       await _api.request(method: 'POST', endpoint: '/user/notifications/read');
     } catch (_) {
-      state = state.copyWith(notifications: previous);
+      // Server failed: restore server items, keep local items read.
+      state = state.copyWith(
+        notifications: previous
+            .map(
+              (n) => _localIds.contains(n.id) ? n.copyWith(isRead: true) : n,
+            )
+            .toList(),
+      );
     }
   }
 
@@ -414,40 +481,12 @@ String _timeAgo(DateTime dateTime) {
 }
 
 // ---------------------------------------------------------------------------
-// Notification type helpers
+// Notification type helpers (shared mapping lives in core/utils)
 // ---------------------------------------------------------------------------
 
-IconData _iconForType(String type) {
-  switch (type.toLowerCase()) {
-    case 'booking':
-      return Icons.bookmark_rounded;
-    case 'payment':
-      return Icons.payment_rounded;
-    case 'lead':
-      return Icons.person_add_rounded;
-    case 'alert':
-      return Icons.warning_rounded;
-    case 'system':
-    default:
-      return Icons.info_rounded;
-  }
-}
+IconData _iconForType(String type) => styleForType(type).icon;
 
-Color _colorForType(String type) {
-  switch (type.toLowerCase()) {
-    case 'booking':
-      return AppTheme.infoColor;
-    case 'payment':
-      return AppTheme.successColor;
-    case 'lead':
-      return AppTheme.warningColor;
-    case 'alert':
-      return AppTheme.errorColor;
-    case 'system':
-    default:
-      return Colors.grey;
-  }
-}
+Color _colorForType(String type) => styleForType(type).color;
 
 // ---------------------------------------------------------------------------
 // Page

@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/services/api_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/app_widgets.dart';
 
@@ -24,10 +27,34 @@ class _CustomerShellState extends State<CustomerShell> {
   bool _isOnline = true;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
+  /// Unread notifications on the server. The local push inbox is only a
+  /// subset (pushes sent while the app was closed are never seen locally),
+  /// so the bell shows the larger real number instead of a misleading 0.
+  int _serverUnread = 0;
+
   @override
   void initState() {
     super.initState();
     _initConnectivity();
+    _loadServerUnread();
+  }
+
+  Future<void> _loadServerUnread() async {
+    try {
+      final res = await ApiService().get('/user/notifications');
+      final data = res['data'];
+      final list = data is List
+          ? data
+          : (data is Map ? (data['notifications'] as List? ?? const []) : const []);
+      final unread = list.where((n) {
+        if (n is! Map) return false;
+        final v = n['is_read'];
+        return v == false || v == 0 || v == '0';
+      }).length;
+      if (mounted) setState(() => _serverUnread = unread);
+    } catch (_) {
+      // Not signed in / offline: the local push badge still works.
+    }
   }
 
   Future<void> _initConnectivity() async {
@@ -65,13 +92,17 @@ class _CustomerShellState extends State<CustomerShell> {
     '/profile',
   ];
 
-  static const _tabTitles = [
-    'Home',
-    'Colonies',
-    'Plots',
-    'Properties',
-    'Profile',
-  ];
+  /// Localized tab titles, aligned with [_tabs] by index.
+  List<String> _tabTitles(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return [
+      l10n.navHome,
+      l10n.navColonies,
+      l10n.navPlots,
+      l10n.navProperties,
+      l10n.navProfile,
+    ];
+  }
 
   void _syncIndexFromRoute() {
     // Match on the path only - query strings (e.g. /plots?colonyId=3) must not break tab sync
@@ -101,6 +132,7 @@ class _CustomerShellState extends State<CustomerShell> {
   Widget build(BuildContext context) {
     final user = AuthBridge.instance.currentUser.value;
     final isHomeLocation = GoRouterState.of(context).uri.path == '/home';
+    final l10n = AppLocalizations.of(context);
 
     // Guest: no bottom-nav shell, but back must still behave: on any
     // non-home shell page return to '/home' instead of closing the app
@@ -158,7 +190,7 @@ class _CustomerShellState extends State<CustomerShell> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(_tabTitles[_currentIndex]),
+              Text(_tabTitles(context)[_currentIndex]),
             ],
           ),
           backgroundColor: AppTheme.primaryColor,
@@ -190,10 +222,26 @@ class _CustomerShellState extends State<CustomerShell> {
               ),
             ),
             // Notifications bell available on every tab — customers always see it
-            IconButton(
-              onPressed: () => context.push('/notifications'),
-              icon: const Icon(Icons.notifications_outlined, size: 22),
-              tooltip: 'Notifications',
+            ValueListenableBuilder<int>(
+              valueListenable: NotificationService().unreadCountNotifier,
+              builder: (context, localUnread, _) {
+                // Larger of the two: the server count includes pushes the
+                // device never saw, the local count covers fresh in-app ones.
+                final unread =
+                    localUnread > _serverUnread ? localUnread : _serverUnread;
+                return IconButton(
+                  onPressed: () async {
+                    await context.push('/notifications');
+                    await _loadServerUnread();
+                  },
+                  icon: Badge(
+                    isLabelVisible: unread > 0,
+                    label: Text(unread > 99 ? '99+' : '$unread'),
+                    child: const Icon(Icons.notifications_outlined, size: 22),
+                  ),
+                  tooltip: l10n.notifications,
+                );
+              },
             ),
           ],
         ),
@@ -214,31 +262,31 @@ class _CustomerShellState extends State<CustomerShell> {
           unselectedFontSize: 11,
           elevation: 8,
           backgroundColor: Colors.white,
-          items: const [
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Home',
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home),
+              label: l10n.navHome,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.apartment_outlined),
-              activeIcon: Icon(Icons.apartment),
-              label: 'Colonies',
+              icon: const Icon(Icons.apartment_outlined),
+              activeIcon: const Icon(Icons.apartment),
+              label: l10n.navColonies,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view_outlined),
-              activeIcon: Icon(Icons.grid_view),
-              label: 'Plots',
+              icon: const Icon(Icons.grid_view_outlined),
+              activeIcon: const Icon(Icons.grid_view),
+              label: l10n.navPlots,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.villa_outlined),
-              activeIcon: Icon(Icons.villa),
-              label: 'Properties',
+              icon: const Icon(Icons.villa_outlined),
+              activeIcon: const Icon(Icons.villa),
+              label: l10n.navProperties,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile',
+              icon: const Icon(Icons.person_outline),
+              activeIcon: const Icon(Icons.person),
+              label: l10n.navProfile,
             ),
           ],
         ),

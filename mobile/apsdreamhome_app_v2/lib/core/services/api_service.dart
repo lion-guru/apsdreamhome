@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import '../constants/app_constants.dart';
 import '../errors/failures.dart';
+import 'home_widget_service.dart';
 import 'storage_service.dart';
 
 class ApiService {
@@ -234,6 +235,8 @@ class ApiService {
     final cachedData = storage.getCachedEmiData();
     
     if (cachedData != null && cachedData.isNotEmpty) {
+      // Keep the home-screen widget in step with the cached EMI list.
+      await HomeWidgetService().syncFromEmiCache();
       // Return cached data immediately
       return OfflineEmiResult(
         emis: cachedData,
@@ -254,6 +257,8 @@ class ApiService {
         
         // Cache the fresh data
         await storage.cacheEmiData(emisList);
+        // Keep the home-screen "Next EMI" widget in step with the cache.
+        await HomeWidgetService().syncFromEmiCache();
         
         return OfflineEmiResult(
           emis: emisList,
@@ -288,6 +293,7 @@ class ApiService {
       final emis = data is List ? data : [];
       final emisList = List<Map<String, dynamic>>.from(emis);
       await storage.cacheEmiData(emisList);
+      await HomeWidgetService().syncFromEmiCache();
       return emisList;
     }
     return [];

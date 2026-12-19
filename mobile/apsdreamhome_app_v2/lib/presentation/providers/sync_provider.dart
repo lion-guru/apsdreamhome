@@ -11,8 +11,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
   Future<void> refreshStatus() async {
     try {
-      final pendingItems = await SyncService().getPendingSyncItems();
-      state = SyncState.pending(pendingItems.length);
+      final counts = await SyncService().getQueueCounts();
+      state = SyncState.pending(
+        counts['pending'] ?? 0,
+        failed: counts['failed'] ?? 0,
+      );
     } catch (e) {
       state = SyncState.error(e.toString());
     }
@@ -21,6 +24,18 @@ class SyncNotifier extends StateNotifier<SyncState> {
   Future<void> sync() async {
     try {
       state = const SyncState.syncing();
+      await SyncService().performSync();
+      await refreshStatus();
+    } catch (e) {
+      state = SyncState.error(e.toString());
+    }
+  }
+
+  /// Re-queues failed uploads (bounded) and syncs immediately.
+  Future<void> retryFailed() async {
+    try {
+      state = const SyncState.syncing();
+      await SyncService().retryFailedItems();
       await SyncService().performSync();
       await refreshStatus();
     } catch (e) {

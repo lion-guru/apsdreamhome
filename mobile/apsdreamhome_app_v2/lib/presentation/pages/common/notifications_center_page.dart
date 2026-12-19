@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/deep_link_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/notification_category.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
 bool _isReadVal(dynamic v) => v == true || v == 1 || v == '1' || v == 'true';
@@ -26,8 +28,38 @@ class _NotificationsCenterPageState
   String? _error;
   List<Map<String, dynamic>> _notifications = [];
   NotificationFilter _filter = NotificationFilter.all;
-  final Set<int> _selectedIds = {};
+  final Set<String> _selectedIds = {};
   bool _isSelectionMode = false;
+
+  /// Locally persisted FCM/local notifications merged into the server list.
+  final NotificationService _localInbox = NotificationService();
+
+  String _idOf(Map<String, dynamic> n) => '${n['id'] ?? ''}';
+
+  DateTime _createdAtOf(Map<String, dynamic> n) =>
+      DateTime.tryParse(n['created_at']?.toString() ?? '') ??
+      DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// Local inbox rows shaped like server notification rows so the existing
+  /// list/filter/deep-link code keeps working unchanged.
+  List<Map<String, dynamic>> _localRows() {
+    return _localInbox.notifications.map((n) {
+      final data = n['data'];
+      final payload = data is Map
+          ? Map<String, dynamic>.from(data)
+          : <String, dynamic>{};
+      return <String, dynamic>{
+        ...payload,
+        'id': n['id'],
+        'title': n['title'],
+        'body': n['body'],
+        'message': n['body'],
+        'type': n['type'],
+        'is_read': n['is_read'] == true,
+        'created_at': n['created_at'],
+      };
+    }).toList();
+  }
 
   @override
   void initState() {
@@ -51,7 +83,7 @@ class _NotificationsCenterPageState
             : data is Map
                 ? (data['notifications'] as List<dynamic>? ?? [])
                 : const [];
-        _notifications = rawList.map((e) {
+        final serverRows = rawList.map((e) {
           final row = Map<String, dynamic>.from(e as Map);
           // template_data (JSON payload) may carry action_url/entity ids
           // the producers wrote — merge without overriding core fields.
@@ -70,6 +102,15 @@ class _NotificationsCenterPageState
           }
           return row;
         }).toList();
+
+        // Merge locally persisted FCM items, deduped by id (server wins).
+        final serverIds = serverRows.map(_idOf).toSet();
+        final localRows = _localRows()
+            .where((row) => !serverIds.contains(_idOf(row)))
+            .toList();
+
+        _notifications = [...localRows, ...serverRows]
+          ..sort((a, b) => _createdAtOf(b).compareTo(_createdAtOf(a)));
         _isLoading = false;
       });
     } catch (e) {
@@ -102,8 +143,8 @@ class _NotificationsCenterPageState
   /// action_url from producers is a web path; only allowlisted mappings
   /// are followed, everything else stays (mark-read only).
   void _handleNotificationTap(Map<String, dynamic> n) {
-    final id = int.tryParse('${n['id'] ?? ''}') ?? 0;
-    if (id > 0 && !_isReadVal(n['is_read'])) {
+    final id = _idOf(n);
+    if (id.isNotEmpty && !_isReadVal(n['is_read'])) {
       _markAsRead(id);
     }
     final type = (n['type'] ?? '').toString();
@@ -200,12 +241,24 @@ class _NotificationsCenterPageState
     }
   }
 
-  Future<void> _markAsRead(int id) async {
+  Future<void> _markAsRead(String id) async {
+    // Local FCM items have no server row - persist the read state locally.
+    if (_localInbox.containsNotification(id)) {
+      await _localInbox.markAsRead(id);
+      if (!mounted) return;
+      setState(() {
+        final idx = _notifications.indexWhere((n) => _idOf(n) == id);
+        if (idx != -1) {
+          _notifications[idx]['is_read'] = true;
+        }
+      });
+      return;
+    }
     try {
       final api = ref.read(apiServiceProvider);
       await api.post('/user/notifications/$id/read');
       setState(() {
-        final idx = _notifications.indexWhere((n) => n['id'] == id);
+        final idx = _notifications.indexWhere((n) => _idOf(n) == id);
         if (idx != -1) {
           _notifications[idx]['is_read'] = true;
         }
@@ -214,27 +267,51 @@ class _NotificationsCenterPageState
   }
 
   Future<void> _markAllAsRead() async {
+    final serverRows = _notifications
+        .where((n) => !_localInbox.containsNotification(_idOf(n)))
+        .map((n) => Map<String, dynamic>.from(n))
+        .toList();
+    await _localInbox.markAllAsRead();
+    setState(() {
+      for (var n in _notifications) {
+        n['is_read'] = true;
+      }
+    });
     try {
       final api = ref.read(apiServiceProvider);
       await api.post('/user/notifications/read');
-      setState(() {
-        for (var n in _notifications) {
-          n['is_read'] = true;
-        }
-      });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('All notifications marked as read')),
       );
-    } catch (_) {}
+    } catch (_) {
+      // Server failed: keep local items read, restore server read state.
+      if (!mounted) return;
+      setState(() {
+        for (final old in serverRows) {
+          final idx = _notifications.indexWhere((n) => _idOf(n) == _idOf(old));
+          if (idx != -1) {
+            _notifications[idx]['is_read'] = old['is_read'];
+          }
+        }
+      });
+    }
   }
 
-  Future<void> _deleteNotification(int id) async {
+  Future<void> _deleteNotification(String id) async {
+    if (_localInbox.containsNotification(id)) {
+      await _localInbox.remove(id);
+      setState(() {
+        _notifications.removeWhere((n) => _idOf(n) == id);
+        _selectedIds.remove(id);
+      });
+      return;
+    }
     try {
       final api = ref.read(apiServiceProvider);
       await api.delete('/user/notifications/$id');
       setState(() {
-        _notifications.removeWhere((n) => n['id'] == id);
+        _notifications.removeWhere((n) => _idOf(n) == id);
         _selectedIds.remove(id);
       });
     } catch (_) {}
@@ -242,20 +319,30 @@ class _NotificationsCenterPageState
 
   Future<void> _deleteSelected() async {
     if (_selectedIds.isEmpty) return;
-    try {
-      final api = ref.read(apiServiceProvider);
-      for (final id in _selectedIds) {
-        await api.delete('/user/notifications/$id');
+    final deleted = <String>{};
+    for (final id in _selectedIds.toList()) {
+      if (_localInbox.containsNotification(id)) {
+        await _localInbox.remove(id);
+        deleted.add(id);
+      } else {
+        try {
+          final api = ref.read(apiServiceProvider);
+          await api.delete('/user/notifications/$id');
+          deleted.add(id);
+        } catch (_) {
+          // Keep the row when the server delete failed.
+        }
       }
-      setState(() {
-        _notifications.removeWhere((n) => _selectedIds.contains(n['id']));
-        _selectedIds.clear();
-        _isSelectionMode = false;
-      });
-    } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() {
+      _notifications.removeWhere((n) => deleted.contains(_idOf(n)));
+      _selectedIds.clear();
+      _isSelectionMode = false;
+    });
   }
 
-  void _toggleSelection(int id) {
+  void _toggleSelection(String id) {
     setState(() {
       if (_selectedIds.contains(id)) {
         _selectedIds.remove(id);
@@ -337,7 +424,7 @@ class _NotificationsCenterPageState
                       itemCount: _filteredNotifications.length,
                       itemBuilder: (context, index) {
                         final notification = _filteredNotifications[index];
-                        final id = int.tryParse('${notification['id'] ?? ''}') ?? 0;
+                        final id = _idOf(notification);
                         final isRead = _isReadVal(notification['is_read']);
                         final isSelected = _selectedIds.contains(id);
                         return _buildNotificationCard(
@@ -760,71 +847,11 @@ class _NotificationsCenterPageState
     );
   }
 
-  static IconData _getNotificationIcon(String type) {
-    switch (type.toLowerCase()) {
-      case 'booking':
-      case 'booking_update':
-        return Icons.receipt_long_rounded;
-      case 'payment':
-      case 'payment_received':
-        return Icons.payment_rounded;
-      case 'property':
-      case 'property_update':
-        return Icons.home_rounded;
-      case 'lead':
-      case 'lead_update':
-        return Icons.person_add_outlined;
-      case 'commission':
-        return Icons.account_balance_wallet_rounded;
-      case 'reminder':
-        return Icons.alarm_rounded;
-      case 'system':
-        return Icons.info_outline_rounded;
-      case 'offer':
-      case 'promotion':
-        return Icons.local_offer_rounded;
-      case 'document':
-        return Icons.description_outlined;
-      case 'kyc':
-        return Icons.verified_user_outlined;
-      case 'emi':
-      case 'emi_reminder':
-        return Icons.calendar_today_rounded;
-      default:
-        return Icons.notifications_none_rounded;
-    }
-  }
+  static IconData _getNotificationIcon(String type) =>
+      styleForType(type).icon;
 
-  static Color _getNotificationColor(String type) {
-    switch (type.toLowerCase()) {
-      case 'booking':
-      case 'booking_update':
-        return AppTheme.primaryColor;
-      case 'payment':
-      case 'payment_received':
-        return AppTheme.successColor;
-      case 'property':
-      case 'property_update':
-        return AppTheme.infoColor;
-      case 'lead':
-      case 'lead_update':
-        return const Color(0xFFFF9800);
-      case 'commission':
-        return const Color(0xFF9C27B0);
-      case 'reminder':
-        return AppTheme.warningColor;
-      case 'system':
-        return Colors.grey.shade600;
-      case 'offer':
-      case 'promotion':
-        return AppTheme.errorColor;
-      case 'emi':
-      case 'emi_reminder':
-        return const Color(0xFF00897B);
-      default:
-        return AppTheme.primaryColor;
-    }
-  }
+  static Color _getNotificationColor(String type) =>
+      styleForType(type).color;
 
   static String _formatRelativeTime(String dateStr) {
     if (dateStr.isEmpty) return '';

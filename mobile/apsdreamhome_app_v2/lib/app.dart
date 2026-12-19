@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/localization/app_localizations.dart';
+import 'core/localization/locale_controller.dart';
 import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/deep_link_service.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/widgets/ai/ai_chatbot_widget.dart';
+import 'presentation/widgets/app_lock_gate.dart';
 
 /// Global navigator key for deep-link navigation from notifications
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -29,16 +33,28 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
     setNavigatorKey(navigatorKey);
     // Register apsdreamhome:// deep-link routing (cold start + warm taps)
     DeepLinkService().initialize();
+    // Restore the saved interface language (English on first run).
+    LocaleController.instance.load();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
+    return ValueListenableBuilder<Locale>(
+      valueListenable: LocaleController.instance,
+      builder: (context, locale, _) => MaterialApp.router(
       key: navigatorKey,
       title: 'APS Dream Home',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       // Dark mode is temporarily forced off: most pages hardcode light
       // (cream/white) surfaces while the dark theme supplies white text,
       // which made content invisible (owner-reported across Contact,
@@ -47,7 +63,8 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
       themeMode: ThemeMode.light,
       routerConfig: getRouter(),
       builder: (context, child) {
-        return PopScope(
+        return AppLockGate(
+          child: PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, result) {
             if (didPop) return;
@@ -100,8 +117,9 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
               ),
             ],
           ),
-        );
+        ));
       },
+    ),
     );
   }
 }

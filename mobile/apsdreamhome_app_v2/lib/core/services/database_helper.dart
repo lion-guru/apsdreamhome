@@ -24,7 +24,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -187,6 +187,7 @@ class DatabaseHelper {
         data TEXT NOT NULL,
         status TEXT DEFAULT 'pending',
         retry_count INTEGER DEFAULT 0,
+        last_error TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT
       )
@@ -226,6 +227,11 @@ class DatabaseHelper {
     }
     if (oldVersion < 3) {
       // Version 3 migrations
+    }
+    if (oldVersion < 4) {
+      // Version 4: surface why a queued upload failed instead of
+      // silently expiring rows after maxRetryAttempts.
+      await db.execute('ALTER TABLE sync_queue ADD COLUMN last_error TEXT');
     }
   }
 
@@ -892,6 +898,7 @@ class DatabaseHelper {
       // could never sync.
       'data': jsonEncode(data),
       'status': 'pending',
+      // last_error stays null until an upload attempt fails.
       'created_at': DateTime.now().toIso8601String(),
     });
   }

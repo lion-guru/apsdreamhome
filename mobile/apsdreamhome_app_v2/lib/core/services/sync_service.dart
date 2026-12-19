@@ -17,16 +17,34 @@ class SyncService {
 
   final ApiService _apiService = ApiService();
   Timer? _syncTimer;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _isSyncing = false;
 
   static Future<void> initialize() async {
     await _instance._apiService.initialize();
     _instance._startPeriodicSync();
+    _instance._listenForReconnects();
   }
 
   void _startPeriodicSync() {
+    _syncTimer?.cancel();
     _syncTimer = Timer.periodic(AppConstants.syncInterval, (_) {
       performSync();
+    });
+  }
+
+  /// Drains the queue the moment connectivity returns instead of waiting
+  /// for the next timer tick or the 15-minute WorkManager window.
+  /// performSync() is already re-entrancy guarded and no-ops when offline.
+  void _listenForReconnects() {
+    _connectivitySub?.cancel();
+    _connectivitySub =
+        Connectivity().onConnectivityChanged.listen((results) {
+      final online =
+          results.isNotEmpty && !results.contains(ConnectivityResult.none);
+      if (online) {
+        performSync();
+      }
     });
   }
 
@@ -93,11 +111,13 @@ class SyncService {
       } catch (e) {
         // Update retry count
         final retryCount = (item['retry_count'] as int) + 1;
+        final lastError = formatQueueError(e);
         if (retryCount >= AppConstants.maxRetryAttempts) {
           await DatabaseHelper.update(
             AppConstants.syncQueueTable,
             {
               'status': 'failed',
+              'last_error': lastError,
               'updated_at': DateTime.now().toIso8601String(),
             },
             where: 'id = ?',
@@ -108,6 +128,7 @@ class SyncService {
             AppConstants.syncQueueTable,
             {
               'retry_count': retryCount,
+              'last_error': lastError,
               'updated_at': DateTime.now().toIso8601String(),
             },
             where: 'id = ?',
@@ -154,6 +175,19 @@ class SyncService {
       case 'bookings':
       case 'booking':
         await _uploadBooking(action, data);
+        break;
+      // Field actions saved while offline at a site visit.
+      case 'site_visit_update':
+        await _apiService.post(
+          '/api/v2/mobile/site-visit/update',
+          data: data,
+        );
+        break;
+      case 'site_visit_complete':
+        await _apiService.post(
+          '/api/v2/mobile/site-visit/complete',
+          data: data,
+        );
         break;
       default:
         throw UnknownFailure('Unknown entity type: $entityType');
@@ -345,12 +379,89 @@ class SyncService {
     );
   }
 
+  /// Longest error message persisted in sync_queue.last_error.
+  static const int maxStoredErrorLength = 500;
+
+  /// Turns an upload exception into a bounded, secret-free message for
+  /// sync_queue.last_error. Pure on purpose so it is unit-testable without
+  /// native sqflite.
+  static String formatQueueError(Object error) {
+    var message = error.toString();
+
+    // Never persist credentials that HTTP/Dio error text may echo back.
+    message = message
+        .replaceAll(
+          RegExp(r'Bearer\s+[^\s,;]+', caseSensitive: false),
+          'Bearer ***',
+        )
+        .replaceAllMapped(
+          RegExp(
+            r'(token|password|secret|api[_-]?key)=([^&\s]+)',
+            caseSensitive: false,
+          ),
+          (match) => '${match.group(1)}=***',
+        );
+
+    if (message.length > maxStoredErrorLength) {
+      message =
+          '${message.substring(0, maxStoredErrorLength - 3)}...';
+    }
+    return message;
+  }
+
+  /// Pending/failed queue depth for the sync indicators.
+  Future<Map<String, int>> getQueueCounts() async {
+    final pending = await DatabaseHelper.query(
+      AppConstants.syncQueueTable,
+      columns: ['id'],
+      where: 'status = ?',
+      whereArgs: ['pending'],
+    );
+    final failed = await DatabaseHelper.query(
+      AppConstants.syncQueueTable,
+      columns: ['id'],
+      where: 'status = ?',
+      whereArgs: ['failed'],
+    );
+    return {'pending': pending.length, 'failed': failed.length};
+  }
+
+  /// Resets up to [limit] failed queue rows back to pending so the next
+  /// sync retries them. Bounded so a huge backlog cannot stall the UI.
+  /// Returns the number of rows reset. last_error is kept as the historical
+  /// diagnostic until the next upload attempt overwrites it.
+  Future<int> retryFailedItems({int limit = 200}) async {
+    final failed = await DatabaseHelper.query(
+      AppConstants.syncQueueTable,
+      columns: ['id'],
+      where: 'status = ?',
+      whereArgs: ['failed'],
+      orderBy: 'updated_at ASC',
+      limit: limit,
+    );
+    if (failed.isEmpty) return 0;
+
+    final ids = failed.map((row) => row['id']).toList();
+    final placeholders = List.filled(ids.length, '?').join(', ');
+    return await DatabaseHelper.update(
+      AppConstants.syncQueueTable,
+      {
+        'status': 'pending',
+        'retry_count': 0,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
+      where: 'id IN ($placeholders)',
+      whereArgs: ids,
+    );
+  }
+
   Future<void> clearSyncQueue() async {
     await DatabaseHelper.delete(AppConstants.syncQueueTable);
   }
 
   void dispose() {
     _syncTimer?.cancel();
+    _connectivitySub?.cancel();
   }
 }
 
@@ -365,16 +476,20 @@ class SyncResult {
 final syncServiceProvider = Provider<SyncService>((ref) => SyncService());
 
 class SyncState {
-  const SyncState._({this.message, this.pendingCount});
+  const SyncState._({this.message, this.pendingCount, this.failedCount});
 
   const SyncState.initial() : this._();
   const SyncState.syncing() : this._();
   const SyncState.completed(String msg) : this._(message: msg);
   const SyncState.error(String msg) : this._(message: msg);
-  const SyncState.pending(int count) : this._(pendingCount: count);
+  const SyncState.pending(int count, {int failed = 0})
+      : this._(pendingCount: count, failedCount: failed);
 
   final String? message;
   final int? pendingCount;
+
+  /// Uploads that exhausted their retries (surfaced in red by the UI).
+  final int? failedCount;
 
   bool get isInitial => message == null && pendingCount == null;
   bool get isSyncing => message == null && pendingCount == null;

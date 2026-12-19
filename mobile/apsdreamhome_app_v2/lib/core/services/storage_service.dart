@@ -9,11 +9,36 @@ class StorageService {
   static const String _emiTimestampKey = 'emi_tracker_timestamp';
   static const String _emiDataKey = 'emi_data';
 
+  /// Hive may be initialized only once per process; every box opener goes
+  /// through [openBox] so this flag is the single source of truth.
+  static bool _hiveInitialized = false;
+
   Box<dynamic>? _cacheBox;
 
   Future<void> initialize() async {
-    await Hive.initFlutter();
-    _cacheBox = await Hive.openBox<dynamic>(_emiCacheBoxName);
+    _cacheBox = await openBox(_emiCacheBoxName);
+  }
+
+  /// Open (or reuse) a Hive box. Returns null when Hive is unavailable
+  /// (e.g. a unit-test environment without a filesystem path) so callers
+  /// degrade to memory instead of crashing.
+  Future<Box<dynamic>?> openBox(String name) async {
+    if (Hive.isBoxOpen(name)) {
+      return Hive.box<dynamic>(name);
+    }
+    try {
+      // Works when Hive was already initialized by another caller.
+      return await Hive.openBox<dynamic>(name);
+    } catch (_) {
+      if (_hiveInitialized) return null;
+      try {
+        await Hive.initFlutter();
+        _hiveInitialized = true;
+        return await Hive.openBox<dynamic>(name);
+      } catch (_) {
+        return null;
+      }
+    }
   }
 
   // Cache EMI data with timestamp

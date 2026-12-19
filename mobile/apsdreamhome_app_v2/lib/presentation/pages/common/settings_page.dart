@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/locale_controller.dart';
+import '../../../core/services/app_lock_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
@@ -27,6 +29,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String _selectedLanguage = 'en';
   bool _twoFactorEnabled = false;
   bool _biometricEnabled = false;
+  bool _appLockEnabled = false;
   String _appVersion = '2.0.0';
   String _buildNumber = '1';
 
@@ -47,6 +50,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       _selectedLanguage = prefs.getString('pref_language') ?? 'en';
       _twoFactorEnabled = prefs.getBool('pref_two_factor') ?? false;
       _biometricEnabled = prefs.getBool('pref_biometric') ?? false;
+      _appLockEnabled = prefs.getBool(AppLockService.enabledKey) ?? false;
     });
   }
 
@@ -385,7 +389,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   children: [
                     Expanded(child: _languageTile('English', 'en')),
                     const SizedBox(width: 12),
-                    Expanded(child: _languageTile('हिंदी', 'hi', comingSoon: true)),
+                    Expanded(child: _languageTile('हिंदी', 'hi')),
                   ],
                 ),
               ),
@@ -416,18 +420,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     return GestureDetector(
       onTap: () {
         if (comingSoon) {
-          // No interface localization exists yet; selecting Hindi here
-          // previously only stored a pref and pretended the UI switched.
+          // Only languages without translations reach this branch. Hindi is
+          // selectable now (Phase 1: app shell) - see Language Settings.
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('The app interface is currently in English only. Hindi translation is coming soon.'),
+              content: Text('This language is not translated yet. Hindi (Phase 1) and English are available.'),
               duration: Duration(seconds: 3),
             ),
           );
           return;
         }
         setState(() => _selectedLanguage = code);
-        _savePref('pref_language', code);
+        // Apply immediately across the app, then persist.
+        LocaleController.instance.setLanguage(code);
         _postUserPreferences();
       },
       child: Container(
@@ -534,6 +539,36 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   }
                   setState(() => _biometricEnabled = val);
                   _savePref('pref_biometric', val);
+                },
+              ),
+              const Divider(height: 1, indent: 56),
+              // App-open lock: independent of login biometrics. Requires a
+              // biometric or device PIN, so the toggle refuses honestly on
+              // devices with neither instead of pretending to protect.
+              SwitchListTile(
+                secondary: const Icon(
+                  Icons.lock_outline,
+                  color: AppTheme.primaryColor,
+                ),
+                title: const Text('App Lock'),
+                subtitle: const Text(
+                  'Require fingerprint, face or device PIN when the app opens',
+                ),
+                value: _appLockEnabled,
+                onChanged: (val) async {
+                  final ok = await AppLockService().setEnabled(val);
+                  if (!mounted) return;
+                  if (val && !ok) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'No biometric or device PIN is set up on this device.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  setState(() => _appLockEnabled = val);
                 },
               ),
               const Divider(height: 1, indent: 56),

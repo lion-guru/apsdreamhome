@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../core/errors/failures.dart';
 import '../../core/services/api_service.dart';
 import '../../core/services/database_helper.dart';
+import '../../core/services/notification_service.dart';
 import '../../core/utils/logger.dart';
 import '../../core/constants/app_constants.dart';
 import '../models/user_model.dart';
@@ -197,6 +198,9 @@ class AuthRepository {
       await _apiService.logout();
       await _secureStorage.deleteAll();
       await _dbHelper.clearUserData();
+      // The push inbox is device-scoped; never let the next account see
+      // the previous user's notification history.
+      await NotificationService().clearAll();
     }
   }
 

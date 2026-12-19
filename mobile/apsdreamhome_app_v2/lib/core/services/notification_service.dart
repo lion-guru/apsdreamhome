@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,10 +6,12 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hive/hive.dart';
 
 import '../utils/logger.dart';
 import 'api_service.dart';
 import 'deep_link_service.dart';
+import 'storage_service.dart';
 
 /// Global navigator key — set in main() via MaterialApp.router
 GlobalKey<NavigatorState>? _navigatorKey;
@@ -45,15 +48,141 @@ class NotificationService {
   String? _fcmToken;
   String? get fcmToken => _fcmToken;
 
+  // ---- Durable inbox ------------------------------------------------------
+  // Received notifications are mirrored into a Hive box so history survives
+  // app restarts. The in-memory list below stays the read path for the UI.
+  static const String _inboxBoxName = 'notifications_inbox';
+  static const int _maxInboxEntries = 200;
+
+  Box<dynamic>? _inboxBox;
+  bool _inboxLoaded = false;
+
   final List<Map<String, dynamic>> _notifications = [];
   List<Map<String, dynamic>> get notifications =>
       List.unmodifiable(_notifications);
 
-  int get unreadCount => _notifications.where((n) => n['read'] == false).length;
+  /// Bell badge source: updated whenever the inbox unread count changes.
+  final ValueNotifier<int> unreadCountNotifier = ValueNotifier<int>(0);
+
+  int get unreadCount =>
+      _notifications.where((n) => n['is_read'] != true).length;
+
+  /// Whether [id] is an entry of the local (FCM) inbox rather than a
+  /// server-backed notification row.
+  bool containsNotification(String id) => _indexOf(id) != -1;
+
+  int _indexOf(String id) =>
+      _notifications.indexWhere((n) => n['id'].toString() == id);
+
+  DateTime _createdAt(Map<String, dynamic> n) =>
+      DateTime.tryParse(n['created_at']?.toString() ?? '') ??
+      DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _publishUnreadCount() {
+    unreadCountNotifier.value = unreadCount;
+  }
+
+  /// Load the persisted inbox once, before FCM starts: history must survive
+  /// even when Firebase is unavailable (emulator without Google Play
+  /// Services), so this runs before the FCM early-return in [initialize].
+  Future<void> _loadInbox() async {
+    if (_inboxLoaded) return;
+    _inboxLoaded = true;
+    try {
+      _inboxBox = await StorageService().openBox(_inboxBoxName);
+      if (_inboxBox == null) {
+        AppLogger.warning(
+          'Notification inbox storage unavailable - history will not survive restarts',
+        );
+        return;
+      }
+      final loaded = <Map<String, dynamic>>[];
+      for (final raw in _inboxBox!.values) {
+        if (raw is Map) {
+          loaded.add(Map<String, dynamic>.from(raw));
+        }
+      }
+      loaded.sort((a, b) => _createdAt(b).compareTo(_createdAt(a)));
+      _notifications
+        ..clear()
+        ..addAll(loaded.take(_maxInboxEntries));
+      _publishUnreadCount();
+      AppLogger.info(
+        'Notification inbox loaded: ${_notifications.length} item(s)',
+      );
+    } catch (e) {
+      AppLogger.warning('Notification inbox load failed: $e');
+    }
+  }
+
+  /// Normalize an entry to the persisted shape:
+  /// id, title, body, type, data, created_at, is_read.
+  Map<String, dynamic> _normalizeEntry(Map<String, dynamic> raw) {
+    final rawData = raw['data'] ?? raw['payload'];
+    final data = rawData is Map
+        ? Map<String, dynamic>.from(rawData)
+        : <String, dynamic>{};
+    return {
+      'id':
+          raw['id']?.toString() ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
+      'title': raw['title']?.toString() ?? '',
+      'body': raw['body']?.toString() ?? '',
+      'type': (raw['type'] ?? data['type'])?.toString() ?? 'system',
+      'data': data,
+      'created_at':
+          raw['created_at']?.toString() ?? DateTime.now().toIso8601String(),
+      'is_read': raw['is_read'] == true || raw['read'] == true,
+    };
+  }
+
+  Future<void> _persistEntry(Map<String, dynamic> entry) async {
+    final box = _inboxBox;
+    if (box == null) return;
+    try {
+      // JSON round-trip keeps only Hive-supported primitive types.
+      final safe = jsonDecode(jsonEncode(entry)) as Map<String, dynamic>;
+      await box.put(entry['id'].toString(), safe);
+    } catch (e) {
+      AppLogger.warning('Notification inbox persist failed: $e');
+    }
+  }
+
+  /// Insert or update one inbox entry: deduped by id, newest first, capped
+  /// at [_maxInboxEntries] (oldest entries are dropped from disk too).
+  Future<void> _upsertInbox(Map<String, dynamic> entry) async {
+    final normalized = _normalizeEntry(entry);
+    final id = normalized['id'].toString();
+    final index = _indexOf(id);
+    if (index != -1) {
+      // Keep the stored read state unless the caller explicitly marks read.
+      if (normalized['is_read'] != true) {
+        normalized['is_read'] = _notifications[index]['is_read'] == true;
+      }
+      _notifications[index] = normalized;
+    } else {
+      _notifications.add(normalized);
+    }
+    _notifications.sort((a, b) => _createdAt(b).compareTo(_createdAt(a)));
+    while (_notifications.length > _maxInboxEntries) {
+      final removed = _notifications.removeLast();
+      try {
+        await _inboxBox?.delete(removed['id'].toString());
+      } catch (_) {
+        // Cap enforcement must never break message handling.
+      }
+    }
+    await _persistEntry(normalized);
+    _publishUnreadCount();
+  }
 
   /// Initialize FCM: request permission, get token, set up listeners
   Future<void> initialize() async {
     if (_initialized) return;
+
+    // Restore persisted history first - it must survive even when FCM is
+    // unavailable (emulator without Google Play Services).
+    await _loadInbox();
 
     // Firebase may be unavailable (emulator without Google Play Services)
     try {
@@ -200,16 +329,19 @@ class NotificationService {
   void _handleForegroundMessage(RemoteMessage message) {
     AppLogger.info('Foreground message: ${message.notification?.title}');
 
-    // Store in-memory
-    _notifications.insert(0, _messageToMap(message));
+    // Store in the durable inbox (memory + Hive).
+    final entry = _messageToMap(message);
+    unawaited(_upsertInbox(entry));
 
-    // Show local notification overlay
+    // Show local notification overlay (already recorded above, so the
+    // overlay must not add a second inbox entry).
     final notification = message.notification;
     if (notification != null) {
       showLocalNotification(
         title: notification.title ?? 'APS Dream Home',
         body: notification.body ?? '',
-        payload: message.data,
+        payload: {...message.data, '_inbox_id': entry['id']},
+        recordInInbox: false,
       );
     }
   }
@@ -217,7 +349,9 @@ class NotificationService {
   /// Handle notification tap (app in background or cold start)
   void _handleNotificationTap(RemoteMessage message) {
     AppLogger.info('Notification tapped: ${message.data}');
-    _notifications.insert(0, {..._messageToMap(message), 'read': true});
+    final entry = _messageToMap(message);
+    entry['is_read'] = true;
+    unawaited(_upsertInbox(entry));
 
     // Deep-link navigation based on notification type
     final data = message.data;
@@ -353,10 +487,11 @@ class NotificationService {
   }
 
   /// Show a local notification using flutter_local_notifications
-  void showLocalNotification({
+  Future<void> showLocalNotification({
     required String title,
     required String body,
     Map<String, dynamic>? payload,
+    bool recordInInbox = true,
   }) async {
     // Initialize local notifications if not already done
     const androidSettings = AndroidInitializationSettings(
@@ -374,6 +509,10 @@ class NotificationService {
         try {
           final decoded = jsonDecode(raw);
           if (decoded is Map<String, dynamic>) {
+            final inboxId = decoded['_inbox_id']?.toString();
+            if (inboxId != null && inboxId.isNotEmpty) {
+              unawaited(markAsRead(inboxId));
+            }
             final type = (decoded['type'] ?? '').toString();
             final id = (decoded['id'] ?? decoded['entity_id'] ?? '').toString();
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -405,15 +544,19 @@ class NotificationService {
       payload: payload != null ? jsonEncode(payload) : null,
     );
 
-    // Also store in-memory list
-    _notifications.insert(0, {
-      'id': DateTime.now().millisecondsSinceEpoch,
-      'title': title,
-      'body': body,
-      'payload': payload,
-      'read': false,
-      'created_at': DateTime.now().toIso8601String(),
-    });
+    // Mirror into the durable inbox unless the caller already recorded it
+    // (e.g. a foreground FCM message, which is stored before the overlay).
+    if (recordInInbox) {
+      await _upsertInbox({
+        'id': DateTime.now().microsecondsSinceEpoch.toString(),
+        'title': title,
+        'body': body,
+        'type': payload?['type']?.toString() ?? 'system',
+        'data': payload ?? const <String, dynamic>{},
+        'is_read': false,
+        'created_at': DateTime.now().toIso8601String(),
+      });
+    }
 
     AppLogger.info('Local notification shown: $title');
   }
@@ -438,38 +581,64 @@ class NotificationService {
 
   /// Convert RemoteMessage to a Map for storage
   Map<String, dynamic> _messageToMap(RemoteMessage message) {
+    final data = message.data;
     return {
       'id':
-          message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString(),
-      'title': message.notification?.title ?? '',
-      'body': message.notification?.body ?? '',
-      'data': message.data,
-      'read': false,
+          message.messageId ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
+      'title': message.notification?.title ?? data['title']?.toString() ?? '',
+      'body': message.notification?.body ?? data['body']?.toString() ?? '',
+      'type': (data['type'] ?? 'system').toString(),
+      'data': data,
+      'is_read': false,
       'created_at': DateTime.now().toIso8601String(),
     };
   }
 
-  void markAsRead(String notificationId) {
-    final index = _notifications.indexWhere(
-      (n) => n['id'].toString() == notificationId,
-    );
-    if (index != -1) {
-      _notifications[index]['read'] = true;
-    }
+  Future<void> markAsRead(String notificationId) async {
+    final index = _indexOf(notificationId);
+    if (index == -1) return;
+    _notifications[index]['is_read'] = true;
+    await _persistEntry(_notifications[index]);
+    _publishUnreadCount();
   }
 
-  void markAllAsRead() {
-    for (var notification in _notifications) {
-      notification['read'] = true;
+  Future<void> markAllAsRead() async {
+    for (final notification in _notifications) {
+      notification['is_read'] = true;
     }
+    for (final notification in _notifications) {
+      await _persistEntry(notification);
+    }
+    _publishUnreadCount();
   }
 
-  void clearAll() {
+  /// Remove one entry from the inbox (memory + disk).
+  Future<void> remove(String notificationId) async {
+    _notifications.removeWhere((n) => n['id'].toString() == notificationId);
+    try {
+      await _inboxBox?.delete(notificationId);
+    } catch (_) {
+      // Removal is best-effort; memory is already updated.
+    }
+    _publishUnreadCount();
+  }
+
+  Future<void> clearAll() async {
     _notifications.clear();
+    try {
+      await _inboxBox?.clear();
+    } catch (_) {
+      // Memory is already cleared; a stale disk box will be re-read on
+      // next launch at worst.
+    }
+    _publishUnreadCount();
   }
 
   void dispose() {
     _initialized = false;
+    // Persisted history stays on disk on purpose: the inbox is durable.
     _notifications.clear();
+    _publishUnreadCount();
   }
 }

@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/document_picker_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -89,18 +90,23 @@ void _showUploadOptions(BuildContext context, WidgetRef ref) {
               _pickAndUpload(context, ref, ImageSource.gallery);
             },
           ),
+          ListTile(
+            leading: const CircleAvatar(child: Icon(Icons.upload_file)),
+            title: const Text('Choose File'),
+            subtitle: const Text('PDF, DOC or image from your files'),
+            onTap: () {
+              Navigator.pop(ctx);
+              _pickFileAndUpload(context, ref);
+            },
+          ),
         ],
       ),
     ),
   );
 }
 
-Future<void> _pickAndUpload(BuildContext context, WidgetRef ref, ImageSource source) async {
-  final picker = ImagePicker();
-  final picked = await picker.pickImage(source: source, maxWidth: 2048);
-  if (picked == null || !context.mounted) return;
-
-  final type = await showDialog<String>(
+Future<String?> _askDocumentType(BuildContext context) {
+  return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: const Text('Document Type'),
@@ -121,8 +127,49 @@ Future<void> _pickAndUpload(BuildContext context, WidgetRef ref, ImageSource sou
       ),
     ),
   );
+}
+
+Future<void> _pickAndUpload(BuildContext context, WidgetRef ref, ImageSource source) async {
+  final picker = ImagePicker();
+  final picked = await picker.pickImage(source: source, maxWidth: 2048);
+  if (picked == null || !context.mounted) return;
+
+  final type = await _askDocumentType(context);
   if (type == null || !context.mounted) return;
 
+  await _uploadDocument(context, ref, picked.path, type);
+}
+
+/// Picks a PDF/DOC/image through the system file picker: the server accepts
+/// these up to 25 MB, so PAN scans and agreements no longer need to be
+/// photographed.
+Future<void> _pickFileAndUpload(BuildContext context, WidgetRef ref) async {
+  String? path;
+  try {
+    path = await DocumentPickerService().pickDocument();
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open the file picker: $e')),
+      );
+    }
+    return;
+  }
+  // Null means the user cancelled the picker - not an error.
+  if (path == null || !context.mounted) return;
+
+  final type = await _askDocumentType(context);
+  if (type == null || !context.mounted) return;
+
+  await _uploadDocument(context, ref, path, type);
+}
+
+Future<void> _uploadDocument(
+  BuildContext context,
+  WidgetRef ref,
+  String path,
+  String type,
+) async {
   showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -130,7 +177,7 @@ Future<void> _pickAndUpload(BuildContext context, WidgetRef ref, ImageSource sou
   );
   try {
     final api = ref.read(apiServiceProvider);
-    final response = await api.uploadDocument(picked.path, type);
+    final response = await api.uploadDocument(path, type);
     if (context.mounted) Navigator.of(context).pop();
     if (response['success'] == true) {
       ref.invalidate(documentsProvider);

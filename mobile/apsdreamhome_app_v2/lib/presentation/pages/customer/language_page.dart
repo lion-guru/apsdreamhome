@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_theme.dart';
 
 class LanguagePage extends ConsumerStatefulWidget {
@@ -88,8 +90,8 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
     setState(() {
       _selectedLanguage = code;
     });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('pref_language', code);
+    // Applies immediately (MaterialApp listens) and persists the choice.
+    await LocaleController.instance.setLanguage(code);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -117,7 +119,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Language Settings'),
+        title: Text(AppLocalizations.of(context).languageTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: IconButton(
@@ -276,11 +278,11 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
     final name = lang['name'] as String;
     final nativeName = lang['nativeName'] as String;
     final flag = lang['flag'] as String;
-    // The app has no localization wired up yet — English is the only real
-    // interface language. Other tiles are reference-only until their
-    // translations land (selecting them previously stored a pref and
-    // showed a false "Language updated" success).
-    final isAvailable = code == 'en';
+    // Phase 1: English and Hindi (shell only) are selectable. The remaining
+    // languages stay reference-only until their translations land - a tile
+    // that only stores a pref would be a false success message.
+    final isAvailable = code == 'en' || code == 'hi';
+    final isPartial = code == 'hi';
     final effectivelySelected = isAvailable && isSelected;
 
     return GestureDetector(
@@ -325,7 +327,9 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    isAvailable ? nativeName : '$nativeName · Coming soon',
+                    isAvailable
+                        ? (isPartial ? '$nativeName · Phase 1' : nativeName)
+                        : '$nativeName · Coming soon',
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.grey.shade500,
@@ -395,8 +399,7 @@ class _LanguagePageState extends ConsumerState<LanguagePage> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'The app interface is currently available in English only. '
-              'Other languages are listed for reference and will become selectable when their translations are ready.',
+              AppLocalizations.of(context).phaseOneNote,
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.grey.shade700,

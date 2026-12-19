@@ -130,6 +130,18 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT"/>
             </intent-filter>
         </service>
+
+        <!-- Next EMI home-screen widget (values pushed from the app) -->
+        <receiver
+            android:name=".NextEmiWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_emi_widget_info"/>
+        </receiver>
         
         <!-- Google Maps API Key -->
         <meta-data

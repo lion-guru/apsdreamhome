@@ -2,12 +2,15 @@ import 'package:workmanager/workmanager.dart';
 import 'package:flutter/foundation.dart';
 import '../constants/app_constants.dart';
 import '../services/api_service.dart';
+import '../services/database_helper.dart';
+import '../services/sync_service.dart';
 
 /// Background sync for Associate EMI Tracker
 /// Runs every 15 minutes when online
 class BackgroundSyncService {
   static const String _emiSyncTask = 'emiTrackerSync';
   static const String _fullSyncTask = 'fullDataSync';
+  static const String _syncQueueDrainTask = 'syncQueueDrain';
 
   static Future<void> initialize() async {
     await Workmanager().initialize(
@@ -39,6 +42,16 @@ class BackgroundSyncService {
         networkType: NetworkType.connected,
       ),
     );
+
+    // Offline form-sync queue drain every 15 minutes
+    await Workmanager().registerPeriodicTask(
+      _syncQueueDrainTask,
+      _syncQueueDrainTask,
+      frequency: const Duration(minutes: 15),
+      constraints: Constraints(
+        networkType: NetworkType.connected,
+      ),
+    );
   }
 
   static void callbackDispatcher() {
@@ -48,6 +61,8 @@ class BackgroundSyncService {
           return await _syncEmiTracker();
         case _fullSyncTask:
           return await _syncAllData();
+        case _syncQueueDrainTask:
+          return await _drainSyncQueue();
         default:
           return false;
       }
@@ -91,6 +106,24 @@ class BackgroundSyncService {
       return true;
     } catch (e) {
       debugPrint('Full background sync failed: $e');
+      return false;
+    }
+  }
+
+  /// Drains pending rows of the offline form-sync queue.
+  /// The background isolate starts empty, so everything used here is
+  /// initialized locally first. Returns false honestly on failure.
+  static Future<bool> _drainSyncQueue() async {
+    try {
+      AppConstants.initBaseUrl();
+      await ApiService().initialize();
+      await DatabaseHelper().database;
+
+      final result = await SyncService().performSync();
+      debugPrint('Background sync queue drain: ${result.message}');
+      return result.success;
+    } catch (e) {
+      debugPrint('Background sync queue drain failed: $e');
       return false;
     }
   }

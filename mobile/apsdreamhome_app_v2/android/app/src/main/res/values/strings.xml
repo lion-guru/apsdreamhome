@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_emi_widget_description">Shows your next EMI date and amount on the home screen.</string>
+</resources>
