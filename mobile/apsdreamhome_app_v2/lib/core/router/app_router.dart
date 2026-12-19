@@ -307,6 +307,7 @@ import '../../presentation/pages/customer/solar_subsidy_page.dart';
 
 // Web Parity Pages (Customer & Associate)
 import '../../presentation/pages/customer/customer_passbook_page.dart';
+import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/common/leaderboard_page.dart';
 import '../../presentation/pages/customer/plot_transfers_page.dart';
@@ -932,8 +933,13 @@ isDisclaimer ||
             WalletShortcut(Icons.add_card_outlined, 'Activate', '/wallet-activation'),
             WalletShortcut(Icons.menu_book_outlined, 'Passbook', '/customer-passbook'),
             WalletShortcut(Icons.book_online_outlined, 'Bookings', '/my-bookings'),
+            WalletShortcut(Icons.calculate_outlined, 'Prepay', '/prepayment-calculator'),
           ],
         ),
+      ),
+      GoRoute(
+        path: '/prepayment-calculator',
+        builder: (context, state) => const PrepaymentCalculatorPage(),
       ),
       GoRoute(
         path: '/customer-passbook',
