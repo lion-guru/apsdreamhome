@@ -1721,6 +1721,13 @@ isDisclaimer ||
             ),
           ),
           GoRoute(
+            // Same page as the agent portal; associates have no lead deep link.
+            path: '/associate/follow-ups',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: AgentFollowUpsPage(leadRoutePrefix: null),
+            ),
+          ),
+          GoRoute(
             path: '/associate/leads',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: LeadsPage()),

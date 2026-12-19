@@ -12,7 +12,11 @@ import '../../widgets/glass_card.dart';
 
 /// Agent Follow-ups Page - View and manage lead follow-ups
 class AgentFollowUpsPage extends ConsumerWidget {
-  const AgentFollowUpsPage({super.key});
+  /// Shared by the agent and associate shells (same API, same UI). The lead
+  /// deep link only exists in the agent portal, so associates pass null.
+  final String? leadRoutePrefix;
+
+  const AgentFollowUpsPage({super.key, this.leadRoutePrefix = '/agent'});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -407,12 +411,12 @@ class AgentFollowUpsPage extends ConsumerWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              if (leadId.isNotEmpty)
+              if (leadId.isNotEmpty && leadRoutePrefix != null)
                 Expanded(
                   child: SizedBox(
                     height: 36,
                     child: OutlinedButton.icon(
-                      onPressed: () => context.push('/agent/leads/$leadId'),
+                      onPressed: () => context.push('$leadRoutePrefix/leads/$leadId'),
                       icon: const Icon(Icons.person_rounded, size: 16),
                       label: const Text('View Lead'),
                       style: OutlinedButton.styleFrom(
