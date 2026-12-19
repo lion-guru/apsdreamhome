@@ -3661,6 +3661,33 @@ LIVE keep-in-place township IoT pages - never archive or delete either
 outside a steps 3–6 change that rewires SmartTownshipController, and no
 zero-includer claim is made for either. Registration only.
 
+## Registered view family (SPLIT verdict) — `app/views/reports/` (13 files), KEPT in place (2026-12-19)
+
+Verified 2026-12-19 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 13 php
+files today (`associate.php`, `customer.php`, `dashboard.php`,
+`financial.php`, `generate.php`, `index.php`, `properties.php`,
+`property.php`, `sales.php`, `schedule.php`, `scheduled.php`,
+`user_activity.php`, `view.php`) and none is registered in this file (no
+reports view-family entry exists here - only `storage/reports/` prose and
+the distinct `Reports\ReportService` service entry). `ReportController`
+renders 11 of 13 at `ReportController.php:62`, `:82`, `:147`, `:206`,
+`:227`, `:300`, `:330`, `:362`, `:394`, `:439`, `:468`; routes
+`routes/web.php:5628` through `:5639`, `:5951`-`:5954` and `:6177`. SPLIT
+verdict, stated honestly: 11 files are live-rendered; `index.php` and
+`properties.php` have ZERO live renderers (literal `reports/index.php` /
+`reports/properties.php` = 0 in every tree today; concatenation forms
+`reports/' .` resolve to other builders, `reports/{$` = 0), so they are
+keep-in-place pending the dead-view protocol - already recorded as a
+zero-reference candidate at `DEAD_VIEWS_REGISTER.md:139`. The family has
+no internal includes (0 observed). Render path: `HasViewRendering.php:86`
+builds `dirname(__DIR__, 3) . '/views/' . $view . '.php'` with include at
+`:88`, so full-path `views/reports/` = 0 everywhere (a quoted-literal-only
+grep is NOT proof). Verdict: all 13 files remain in place; 11 live-rendered,
+2 zero-renderer candidates - never archive or delete any outside a steps
+3–6 change, and no zero-includer claim is made for any file.
+Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
