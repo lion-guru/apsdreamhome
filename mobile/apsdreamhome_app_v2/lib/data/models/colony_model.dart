@@ -209,17 +209,20 @@ Map<String, dynamic> _preprocessColonyJson(Map<String, dynamic> raw) {
         double.tryParse(json['starting_price'] as String) ?? 0.0;
   }
 
-  // min_plot_price (cheapest available plot) rides in additional_info so
+  // min_plot_price (cheapest available plot) rides in additionalInfo so
   // the honest "Starting from" can prefer it without codegen churn.
+  // NOTE: the generated field reads the camelCase key 'additionalInfo'
+  // (no @JsonKey on the field) - writing 'additional_info' silently never
+  // reached minPlotPrice (caught by colony_min_price_test).
   final minPlot = json['min_plot_price'];
   if (minPlot is num && minPlot > 0) {
-    final existing = json['additional_info'];
+    final existing = json['additionalInfo'] ?? json['additional_info'];
     final merged = <String, dynamic>{};
     if (existing is Map) {
       merged.addAll(Map<String, dynamic>.from(existing));
     }
     merged['min_plot_price'] = minPlot.toDouble();
-    json['additional_info'] = merged;
+    json['additionalInfo'] = merged;
   }
 
   // Block pricing: the freezed field reads the camelCase key

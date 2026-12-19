@@ -1436,14 +1436,15 @@ class MobilePropertyApiController extends BaseController
             // Block-wise pricing from actual plot rows (blocks differ:
             // e.g. Raghunath Nagri A from 1500, B from 1250, C from 999
             // per sqft; corner/commercial plots inside a block price
-            // higher, visible as max > min). Block letter is extracted
-            // from plot_number (both "B-12" and "RN-B-001" series).
+            // higher, visible as max > min). Block key prefers the
+            // real plots.block column; the plot_number regex is only
+            // the fallback for rows without a block.
             $blockPricing = [];
             if (!empty($colonies)) {
                 $ids = implode(',', array_map('intval', array_column($colonies, 'id')));
                 $bpStmt = $pdo->query("
                     SELECT colony_id,
-                           CASE WHEN plot_number REGEXP '^[A-Z]+-[A-Z]-' THEN SUBSTRING_INDEX(SUBSTRING_INDEX(plot_number, '-', 2), '-', -1)
+                           CASE WHEN block IS NOT NULL AND block <> '' THEN block WHEN plot_number REGEXP '^[A-Z]+-[A-Z]-' THEN SUBSTRING_INDEX(SUBSTRING_INDEX(plot_number, '-', 2), '-', -1)
                                 WHEN plot_number REGEXP '^[A-Z]-' THEN LEFT(plot_number, 1)
                                 ELSE 'Other' END AS blk,
                            COUNT(*) AS plots,
@@ -1682,7 +1683,7 @@ class MobilePropertyApiController extends BaseController
             // block_wise_pricing = {letter: min price/sqft} for the app's
             // existing ColonyModel field; block_pricing = full rows.
             $bpStmt = $pdo->prepare("
-                SELECT CASE WHEN plot_number REGEXP '^[A-Z]+-[A-Z]-' THEN SUBSTRING_INDEX(SUBSTRING_INDEX(plot_number, '-', 2), '-', -1)
+                SELECT CASE WHEN block IS NOT NULL AND block <> '' THEN block WHEN plot_number REGEXP '^[A-Z]+-[A-Z]-' THEN SUBSTRING_INDEX(SUBSTRING_INDEX(plot_number, '-', 2), '-', -1)
                             WHEN plot_number REGEXP '^[A-Z]-' THEN LEFT(plot_number, 1)
                             ELSE 'Other' END AS blk,
                        COUNT(*) AS plots,
