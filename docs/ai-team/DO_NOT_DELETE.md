@@ -3721,6 +3721,35 @@ never archive or delete any outside a steps 3–6 change that rewires the
 variable layout dispatch and every internal include, and no zero-includer
 claim is made for any file. Registration only.
 
+## Registered view family (SPLIT verdict) — `app/views/users/` (8 files), KEPT in place (2026-12-19)
+
+Verified 2026-12-19 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 8 php files
+today (`attendance.php`, `leave_detail.php`, `leaves.php`,
+`performance.php`, `reporting_structure.php`, `salary_history.php`,
+`tasks.php`, `user_properties.php`) and no family registration exists in
+this file (the only `users/` mention here is `users/edit.php:96` inside the
+A183 components entry). Six files are live-routed renders by
+EmployeeController: `EmployeeController.php:1427` (users/attendance),
+`:1501` (salary_history), `:1657` (leaves), `:1759` (leave_detail), `:1851`
+(reporting_structure) and `EmployeeController.php:1916`
+(users/user_properties); routes `routes/employee.php:83`, `:102`, `:105`
+plus `routes/web.php:1679`, `:1682`, `:1683`, `:1687`, `:1689`, `:1691`,
+`:1693`. SPLIT verdict, stated honestly: 6 are live-routed;
+`performance.php` and `tasks.php` are the zero-reference pair already
+sampled at `DEAD_VIEWS_REGISTER.md:147-149` - keep-in-place pending the
+dead-view protocol, not claimed live, not archived here. Render path:
+`HasViewRendering.php:86` builds the view path with include at `:88`, so
+the literal `views/users/` counts prove nothing on their own (a
+quoted-literal-only grep is NOT proof). Sweep counts 2026-12-19: bare
+`users/` app=213, routes=87, scripts=4, tests=2, testing=4; full-path
+`views/users/` app=12; dot form `users.` app=181 (mostly unrelated
+strings), scripts=10, public=31, testing=12; concatenation `users/' .`
+app=3; the family has no internal includes (0 observed). Verdict: all 8
+files remain in place - 6 live-routed, 2 zero-reference candidates -
+never archive or delete any outside a steps 3–6 change, and no
+zero-includer claim is made for any file. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
