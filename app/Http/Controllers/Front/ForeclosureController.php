@@ -115,6 +115,18 @@ class ForeclosureController extends BaseController
         $paymentMethod = $_POST['payment_method'] ?? 'upi';
         $transactionId = $_POST['transaction_id'] ?? 'FC' . time() . rand(1000, 9999);
 
+        // Ownership first: the booking being foreclosed must belong to the
+        // signed-in customer (the service UPDATE only knows the id).
+        $owned = $this->db->fetchOne(
+            "SELECT id FROM plot_bookings WHERE id = ? AND (customer_id = ? OR user_id = ?) LIMIT 1",
+            [$bookingId, (int)$_SESSION['user_id'], (int)$_SESSION['user_id']]
+        );
+        if (!$owned) {
+            $_SESSION['error'] = 'Booking not found.';
+            $this->redirect('/customer/passbook');
+            return;
+        }
+
         $foreclosureService = new \App\Services\ForeclosureService();
         $result = $foreclosureService->processForeclosure([
             'booking_id' => $bookingId,
@@ -140,10 +152,21 @@ class ForeclosureController extends BaseController
     public function upiQr(): void
     {
         header('Content-Type: application/json');
-        
+        $this->requireCustomer();
+
         $bookingId = (int)($_POST['booking_id'] ?? 0);
         if ($bookingId <= 0) {
             $this->jsonResponse(['success' => false, 'error' => 'Invalid booking'], 400);
+            return;
+        }
+        // Same ownership gate as the preview/process paths - never leak
+        // another booking's foreclosure amount via the QR endpoint.
+        $owned = $this->db->fetchOne(
+            "SELECT id FROM plot_bookings WHERE id = ? AND (customer_id = ? OR user_id = ?) LIMIT 1",
+            [$bookingId, (int)($_SESSION['user_id'] ?? 0), (int)($_SESSION['user_id'] ?? 0)]
+        );
+        if (!$owned) {
+            $this->jsonResponse(['success' => false, 'error' => 'Booking not found'], 404);
             return;
         }
 

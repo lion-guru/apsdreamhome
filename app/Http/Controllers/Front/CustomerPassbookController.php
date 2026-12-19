@@ -132,6 +132,13 @@ class CustomerPassbookController extends BaseController
             }
             unset($booking);
 
+            // A URL booking_id must never reach another customer's schedules or
+            // payments - only ids from this customer's own booking list pass.
+            $ownedBookingIds = array_map('intval', array_column($bookings, 'id'));
+            if ($activeBookingId > 0 && !in_array($activeBookingId, $ownedBookingIds, true)) {
+                $activeBookingId = 0;
+            }
+
             // If no active booking selected, pick the first one
             if ($activeBookingId <= 0 && !empty($bookings)) {
                 $activeBookingId = (int)$bookings[0]['id'];
