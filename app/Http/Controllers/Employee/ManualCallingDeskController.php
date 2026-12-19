@@ -124,6 +124,16 @@ class ManualCallingDeskController extends \App\Http\Controllers\BaseController
                     $agentId = $agentRow ? (int) $agentRow['id'] : null;
                 }
             }
+            // The lead must exist in the caller's own tenant (it was mutated
+            // and logged by bare POST id before - cross-tenant writable).
+            $leadRow = $this->db->fetchOne(
+                "SELECT id FROM leads WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL LIMIT 1",
+                [$leadId, (int)$this->tenantId()]
+            );
+            if (!$leadRow) {
+                $this->jsonResponse(['success' => false, 'message' => 'Lead not found']);
+                return;
+            }
             $this->db->execute("
                 INSERT INTO call_logs (lead_id, agent_id, call_type, status, duration, notes, call_time)
                 VALUES (?, ?, 'manual_jio', ?, ?, ?, NOW())
@@ -171,7 +181,10 @@ class ManualCallingDeskController extends \App\Http\Controllers\BaseController
         $message = $templates[$template];
 
         try {
-            $lead = $this->db->fetchOne("SELECT phone, name FROM leads WHERE id = ?", [$leadId]);
+            $lead = $this->db->fetchOne(
+                "SELECT phone, name FROM leads WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL",
+                [$leadId, (int)$this->tenantId()]
+            );
             if (!$lead || empty($lead['phone'])) {
                 $this->jsonResponse(['success' => false, 'message' => 'Lead not found or no phone']);
                 return;
