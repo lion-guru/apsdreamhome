@@ -74,7 +74,18 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
       // Detail unavailable: show the list row.
     }
     if (!mounted) return;
-    final contentCtrl = TextEditingController();
+    List<Map<String, dynamic>> contents;
+    try {
+      final res =
+          await _api.get('${AppConstants.trainingEndpoint}/$id/contents');
+      contents = ((res['data'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    } catch (_) {
+      contents = [];
+    }
+    if (!mounted) return;
 
     await showSelfServiceSheet(
       context,
@@ -114,9 +125,8 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
             }
           }
 
-          Future<void> completeModule() async {
-            final contentId = int.tryParse(contentCtrl.text.trim());
-            if (contentId == null || busy) return;
+          Future<void> completeModule(int contentId) async {
+            if (busy) return;
             setSheetState(() => busy = true);
             final messenger = ScaffoldMessenger.of(context);
             final navigator = Navigator.of(ctx);
@@ -185,7 +195,7 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
               ),
               const Divider(height: 28),
               const Text(
-                'Mark a module complete',
+                'Course modules',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -194,32 +204,45 @@ class _EmployeeTrainingPageState extends State<EmployeeTrainingPage> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'The API completes by module content ID, shown next to each module in your course material.',
+                'Module tap karke complete mark karein (progress server par save hota hai).',
                 style: TextStyle(
                     fontSize: 11, color: AppTheme.textSecondaryLight),
               ),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: contentCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration:
-                          selfServiceFieldDecoration('Module content ID'),
+              if (contents.isEmpty)
+                const Text(
+                  'Is course me abhi koi module content nahi hai.',
+                  style: TextStyle(
+                      fontSize: 12, color: AppTheme.textSecondaryLight),
+                )
+              else
+                for (final item in contents)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            firstValue(item,
+                                const ['title', 'content_title', 'name'],
+                                fallback: 'Module ${item['id'] ?? ''}'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppTheme.textPrimaryLight),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: busy
+                              ? null
+                              : () => completeModule(
+                                  int.tryParse('${item['id'] ?? ''}') ?? 0),
+                          child: const Text('Complete'),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  ElevatedButton(
-                    onPressed: busy ? null : completeModule,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.successColor,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: const Text('Done'),
-                  ),
-                ],
-              ),
             ],
           );
         },

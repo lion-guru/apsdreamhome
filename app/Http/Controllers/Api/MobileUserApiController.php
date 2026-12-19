@@ -795,6 +795,11 @@ class MobileUserApiController extends BaseController
                 return;
             }
             $result = $this->processEmiPayment($userId, $bookingId, $amount);
+            if (!$result) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'No pending EMI installment found for this booking']);
+                return;
+            }
             echo json_encode(['success' => true, 'message' => 'EMI payment processed', 'payment_id' => $result]);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'EMI Payment API error');
@@ -1606,8 +1611,12 @@ class MobileUserApiController extends BaseController
             "SELECT e.id, e.booking_id, e.emi_number, e.due_date, e.amount, e.paid_amount, e.status, e.paid_date,
                     NULL as property_title, 'emi_schedule' AS source
              FROM emi_schedule e
-             LEFT JOIN bookings b ON e.booking_id = b.id
+             JOIN plot_bookings b ON e.booking_id = b.id
              WHERE b.customer_id = ?{$bookSql}
+               AND NOT EXISTS (
+                   SELECT 1 FROM booking_payment_schedules s2
+                   WHERE s2.booking_id = e.booking_id AND s2.installment_no = e.emi_number
+               )
              ORDER BY e.due_date ASC"
         );
         $stmt->execute($params);
@@ -1618,7 +1627,7 @@ class MobileUserApiController extends BaseController
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare("SELECT e.id FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.id = ? AND b.customer_id = ? AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1");
+            $stmt = $this->db->prepare("SELECT e.id, e.amount, e.paid_amount FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.id = ? AND b.customer_id = ? AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1");
             $stmt->execute([$bookingId, $userId]);
             $emi = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -1627,11 +1636,22 @@ class MobileUserApiController extends BaseController
                 return false;
             }
 
-            $stmt = $this->db->prepare("UPDATE emi_schedule SET status = 'paid', paid_amount = ?, paid_date = NOW() WHERE id = ?");
-            $stmt->execute([$amount, $emi['id']]);
+            // Never trust the client-supplied amount: settle at most the due
+            // balance, and only mark the row paid when it is fully covered.
+            $due = max(0.0, (float)$emi['amount'] - (float)($emi['paid_amount'] ?? 0));
+            $pay = min(max(0.0, (float)$amount), $due);
+            if ($due <= 0 || $pay <= 0) {
+                $this->db->rollBack();
+                return false;
+            }
+            $newPaid = (float)($emi['paid_amount'] ?? 0) + $pay;
+            $newStatus = $newPaid >= (float)$emi['amount'] ? 'paid' : 'pending';
+
+            $stmt = $this->db->prepare("UPDATE emi_schedule SET status = ?, paid_amount = ?, paid_date = NOW() WHERE id = ?");
+            $stmt->execute([$newStatus, $newPaid, $emi['id']]);
 
             $stmt = $this->db->prepare("INSERT INTO payments (booking_id, user_id, amount, payment_type, status, created_at) VALUES (?, ?, ?, 'emi', 'completed', NOW())");
-            $stmt->execute([$bookingId, $userId, $amount]);
+            $stmt->execute([$bookingId, $userId, $pay]);
 
             $this->db->commit();
             return $emi['id'];
@@ -1651,7 +1671,7 @@ class MobileUserApiController extends BaseController
         $data['my_bookings'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
 
         // Pending Payments
-        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.amount - e.paid_amount), 0) as total FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending'");
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.amount), 0) as total FROM plot_emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status IN ('pending','overdue')");
         $stmt->execute([$userId]);
         $data['pending_payments'] = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
 
@@ -1677,7 +1697,7 @@ class MobileUserApiController extends BaseController
         $stmt->execute([$userId]);
         $plotSched = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['paid' => 0, 'pending_count' => 0];
 
-        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.paid_amount),0) AS paid, SUM(CASE WHEN e.status IN ('pending','overdue') THEN 1 ELSE 0 END) AS pending_count FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ?");
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(CASE WHEN e.status = 'paid' THEN e.amount ELSE 0 END),0) AS paid, SUM(CASE WHEN e.status IN ('pending','overdue') THEN 1 ELSE 0 END) AS pending_count FROM plot_emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ?");
         $stmt->execute([$userId]);
         $legacySched = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['paid' => 0, 'pending_count' => 0];
 
@@ -1690,11 +1710,11 @@ class MobileUserApiController extends BaseController
         $stmt->execute([$userId]);
         $plotDue = (float)($stmt->fetchColumn() ?: 0);
 
-        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending'");
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(e.amount),0) AS due FROM plot_emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status IN ('pending','overdue')");
         $stmt->execute([$userId]);
         $legacyDue = (float)($stmt->fetchColumn() ?: 0);
 
-        $stmt = $this->db->prepare("SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) AS due FROM bookings b WHERE b.customer_id = ? AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)");
+        $stmt = $this->db->prepare("SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) AS due FROM bookings b WHERE b.customer_id = ? AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM plot_emi_schedule e2 WHERE e2.booking_id = b.id)");
         $stmt->execute([$userId]);
         $legacyBalanceDue = (float)($stmt->fetchColumn() ?: 0);
 
@@ -1713,7 +1733,7 @@ class MobileUserApiController extends BaseController
         }
         if ($nextDue === null) {
             try {
-                $stmt = $this->db->prepare("SELECT e.due_date, (e.amount - COALESCE(e.paid_amount,0)) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1");
+                $stmt = $this->db->prepare("SELECT e.due_date, e.amount AS due FROM plot_emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1");
                 $stmt->execute([$userId]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC);
                 if ($row) {
@@ -3072,12 +3092,24 @@ class MobileUserApiController extends BaseController
             $userId = (int)($GLOBALS['api_user_id'] ?? 0);
             if (!$userId) { http_response_code(401); echo json_encode(['success'=>false,'error'=>'Auth required']); return; }
 
-            $service = new \App\Services\EmployeeSelfServiceService();
-            $result = $service->generateForm16($userId, (int)$financialYear);
-            if (!$result['success']) { http_response_code(404); echo json_encode($result); return; }
-
-            // Return download URL
-            echo json_encode(['success' => true, 'download_url' => BASE_URL . '/employee/self-service/form16/download/' . $financialYear]);
+            // Read-only: stream the already-generated PDF. Generation stays on
+            // POST /form16/generate (a GET must never write).
+            $empId = $this->getEmployeeId($userId);
+            $row = $empId > 0 ? $this->db->fetchOne(
+                "SELECT file_path FROM employee_form16 WHERE employee_id = ? AND financial_year = ? AND tenant_id = ?",
+                [$empId, (int)$financialYear, $this->tenantId()]
+            ) : null;
+            $path = (string)($row['file_path'] ?? '');
+            if ($path === '' || !is_file($path)) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Form 16 generate karein pehle']);
+                return;
+            }
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: attachment; filename="Form16-' . (int)$financialYear . '.pdf"');
+            header('Content-Length: ' . filesize($path));
+            header('X-Content-Type-Options: nosniff');
+            readfile($path);
         } catch (\Throwable $e) {
             error_log('downloadForm16 error: ' . $e->getMessage());
             echo json_encode(['success' => false, 'error' => 'Failed to download Form 16']);
@@ -4145,7 +4177,10 @@ class MobileUserApiController extends BaseController
                 return;
             }
             $service = new \App\Services\LeaveEncashmentService();
-            $result = $service->processEncashment($empId, $leaveTypeId, $days);
+            $result = $service->requestEncashment($empId, [
+                'leave_type_id' => $leaveTypeId,
+                'days_to_encash' => $days,
+            ]);
             $this->jsonResponse($result);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Apply Encashment');
@@ -5725,6 +5760,20 @@ class MobileUserApiController extends BaseController
         }
     }
 
+    public function getTrainingContents($id) {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $service = new \App\Services\TrainingService();
+            $course = $service->getCourse((int)$id);
+            if (!$course) { $this->jsonError('Course not found', 404); return; }
+            $contents = $service->getCourseContent((int)$id);
+            $this->jsonResponse(['success' => true, 'data' => $contents]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Get Training Contents');
+        }
+    }
+
     public function enrollInTraining() {
         $this->setCorsHeaders();
         $this->requireAuth();
@@ -5823,8 +5872,11 @@ class MobileUserApiController extends BaseController
             $issue = trim($input['issue'] ?? '');
             if (!$assetId || !$issue) { $this->jsonError('Asset ID and issue required', 400); return; }
             $service = new \App\Services\EmployeeAssetService();
-            $result = $service->reportIssue($empId, (int)$input['asset_id'], $input['issue']);
-            $this->jsonResponse(['success' => true, 'message' => 'Issue reported']);
+            $issueType = in_array($input['issue_type'] ?? '', ['damaged', 'lost'], true)
+                ? $input['issue_type']
+                : 'damaged';
+            $result = $service->reportIssue((int)$assetId, $empId, $issueType, $issue);
+            $this->jsonResponse($result);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Report Asset Issue');
         }
@@ -5978,7 +6030,7 @@ class MobileUserApiController extends BaseController
             }
             $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
             $service = new \App\Services\EmployeeGrievanceService();
-            $result = $service->createGrievance($empId, $input);
+            $result = $service->submitGrievance($empId, $input);
             $this->jsonResponse($result);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Create Grievance');
@@ -6035,7 +6087,7 @@ class MobileUserApiController extends BaseController
             $feedback = trim($input['feedback'] ?? '');
             if (!$id || $rating < 1 || $rating > 5) { $this->jsonError('Grievance ID and rating (1-5) required', 400); return; }
             $service = new \App\Services\EmployeeGrievanceService();
-            $result = $service->closeWithRating($this->getEmployeeId($GLOBALS['api_user_id'] ?? 0), (int)$input['id'], (int)$input['rating'], $input['feedback']);
+            $result = $service->closeWithRating($id, $this->getEmployeeId($userId), $rating, $feedback);
             $this->jsonResponse($result);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Close Grievance');
@@ -6108,8 +6160,11 @@ class MobileUserApiController extends BaseController
             $action = $input['action'] ?? '';
             if (!$id || !in_array($action, ['accept', 'reject'])) { $this->jsonError('Valid ID and action required', 400); return; }
             $service = new \App\Services\ShiftSwapService();
-            $result = $service->respondToSwap((int)$input['id'], $input['action']);
-            $this->jsonResponse(['success' => true, 'message' => 'Response recorded']);
+            $empId = $this->getEmployeeId($GLOBALS['api_user_id'] ?? 0);
+            if ($empId <= 0) { $this->jsonError('Employee profile required', 403); return; }
+            $reason = trim($input['reason'] ?? '');
+            $result = $service->respondToSwap($id, $empId, $action, $reason);
+            $this->jsonResponse($result);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Respond Shift Swap');
         }

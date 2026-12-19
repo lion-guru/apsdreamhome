@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:apsdreamhome_app_v2/core/constants/app_constants.dart';
+import 'package:apsdreamhome_app_v2/data/models/user_model.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/announcements_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/self_service_common.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/self_service_hub_page.dart';
@@ -251,6 +252,43 @@ void main() {
       expect(find.text('Could not load your tax regime. Please retry.'),
           findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
+    });
+  });
+
+  group('role-aware hub', () {
+    User userFor(String role) => User(
+          userId: '1',
+          name: 'Test',
+          email: 't@example.com',
+          rank: role,
+          role: role,
+          target: 0,
+          createdAt: '2026-01-01',
+          updatedAt: '2026-01-01',
+        );
+
+    test('telecalling staff get their calling desk', () {
+      final group = SelfServiceHubPage.roleGroupFor(userFor('telecaller'));
+      expect(group, isNotNull);
+      expect(group!.tiles.map((t) => t.label), contains('Telecalling Desk'));
+    });
+
+    test('team leads get team attendance, plain staff do not', () {
+      final lead = SelfServiceHubPage.roleGroupFor(userFor('team_lead'));
+      expect(lead!.tiles.map((t) => t.label), contains('Team Attendance'));
+      final plain = SelfServiceHubPage.roleGroupFor(userFor('data_entry_operator'));
+      expect(plain!.tiles.map((t) => t.label), isNot(contains('Team Attendance')));
+    });
+
+    test('admin-power roles get the admin panel', () {
+      final admin = SelfServiceHubPage.roleGroupFor(userFor('admin'));
+      expect(admin!.tiles.map((t) => t.label), contains('Admin Panel'));
+      final plain = SelfServiceHubPage.roleGroupFor(userFor('accountant'));
+      expect(plain!.tiles.map((t) => t.label), isNot(contains('Admin Panel')));
+    });
+
+    test('no user -> no role group', () {
+      expect(SelfServiceHubPage.roleGroupFor(null), isNull);
     });
   });
 }

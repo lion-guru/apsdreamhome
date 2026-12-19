@@ -464,6 +464,7 @@ $router->get('/api/v2/mobile/self-service/training', 'Api\MobileUserApiControlle
 $router->get('/api/v2/mobile/self-service/training/{id}', 'Api\MobileUserApiController@getTrainingDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/self-service/training/{id}/enroll', 'Api\MobileUserApiController@enrollInTraining')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->get('/api/v2/mobile/self-service/training/{id}/progress', 'Api\MobileUserApiController@getTrainingProgress')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/self-service/training/{id}/contents', 'Api\MobileUserApiController@getTrainingContents')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/self-service/training/{id}/complete', 'Api\MobileUserApiController@completeTrainingModule')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Asset Assignment

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../data/models/user_model.dart';
 
 /// A single entry in the Self Service hub.
 class SelfServiceTile {
@@ -127,12 +129,74 @@ const List<SelfServiceGroup> selfServiceGroups = [
 ];
 
 /// Self Service hub for employees: grouped tiles into every HR feature the
-/// mobile API exposes under /self-service/*.
+/// mobile API exposes under /self-service/*, plus role-aware desks so the
+/// same portal serves every department.
 class SelfServiceHubPage extends StatelessWidget {
   const SelfServiceHubPage({super.key});
 
+  /// Role/department-aware entries. Every employee gets the shared work desks;
+  /// team leads get team attendance, telecalling staff their calling desk and
+  /// admin-power roles the full admin panel. Routes are existing app routes.
+  static SelfServiceGroup? roleGroupFor(User? user) {
+    if (user == null) return null;
+    final role = (user.role ?? user.rank).toLowerCase();
+    final tiles = <SelfServiceTile>[
+      const SelfServiceTile(
+        label: 'My Tasks',
+        subtitle: 'Assigned work',
+        icon: Icons.task_alt,
+        route: '/employee/tasks',
+      ),
+      const SelfServiceTile(
+        label: 'CRM',
+        subtitle: 'Leads and customers',
+        icon: Icons.campaign_outlined,
+        route: '/employee/crm',
+      ),
+      const SelfServiceTile(
+        label: 'Site Visits',
+        subtitle: 'Visits and dispatch',
+        icon: Icons.directions_car_outlined,
+        route: '/employee/site-visits',
+      ),
+      if (role.contains('lead') || role.contains('manager'))
+        const SelfServiceTile(
+          label: 'Team Attendance',
+          subtitle: 'Your team today',
+          icon: Icons.groups_outlined,
+          route: '/employee/team-attendance',
+        ),
+      if (role.contains('telecall'))
+        const SelfServiceTile(
+          label: 'Telecalling Desk',
+          subtitle: 'Calling dashboard',
+          icon: Icons.phone_in_talk_outlined,
+          route: '/telecaller/dashboard',
+        ),
+      if (user.isAdmin)
+        const SelfServiceTile(
+          label: 'Admin Panel',
+          subtitle: 'Full company control',
+          icon: Icons.admin_panel_settings_outlined,
+          route: '/admin',
+        ),
+    ];
+    if (tiles.isEmpty) return null;
+    return SelfServiceGroup(
+      title: 'Your Role',
+      caption: 'Desks for your department (${role.replaceAll('_', ' ')})',
+      tiles: tiles,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final user = AuthBridge.instance.currentUser.value;
+    final roleGroup = roleGroupFor(user);
+    final groups = [
+      ...selfServiceGroups,
+      ?roleGroup,
+    ];
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -171,7 +235,7 @@ class SelfServiceHubPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        for (final group in selfServiceGroups) ...[
+        for (final group in groups) ...[
           Padding(
             padding: const EdgeInsets.only(top: 14, bottom: 8),
             child: Column(

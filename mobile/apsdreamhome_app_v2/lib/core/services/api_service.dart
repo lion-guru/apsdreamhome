@@ -30,6 +30,7 @@ class ApiService {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          if (kDebugMode) 'ngrok-skip-browser-warning': 'true',
           // ngrok's free tier serves an HTML warning interstitial to requests
           // without this header (HTTP 200!), which silently breaks JSON decoding.
 
@@ -47,6 +48,7 @@ class ApiService {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          if (kDebugMode) 'ngrok-skip-browser-warning': 'true',
 
         },
       ),
