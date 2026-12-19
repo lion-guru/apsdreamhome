@@ -3592,7 +3592,7 @@ today (`create_task.php`, `dashboard.php`, `task_details.php`, `tasks.php`)
 and none is registered in this file. All 4 are reached through variable
 dispatch from `AsyncController`: `AsyncController.php:43`
 (async/dashboard), `:78` (tasks), `:106` (create_task), `:219`
-(task_details); web routes `routes/web.php:5876`-`:5881`; the `/api/async/*`
+(task_details); web routes `routes/web.php:5876` through `routes/web.php:5881`; the `/api/async/*`
 routes at `routes/api.php:1051-1055` call other controller methods and
 render no views; the family has no internal includes (0 observed).
 SPLIT verdict, stated honestly: 3 are live-routed (`dashboard.php`,
