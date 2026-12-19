@@ -360,6 +360,29 @@ class AuthBridge {
 bool _pathMatches(String uri, List<String> prefixes) =>
     prefixes.any((p) => uri == p || uri.startsWith('$p/'));
 
+/// Associate equivalent of an agent URL, or null.
+///
+/// Associates and agents share most desks but the router guards are separate,
+/// so an agent deep link (e.g. a lead notification) would dead-end an
+/// associate on the access-denied page. Map the ones with a real equivalent.
+String? associateEquivalentFor(String uri) {
+  const equivalents = {
+    '/agent/leads': '/associate/leads',
+    '/agent/follow-ups': '/associate/follow-ups',
+    '/agent/my-team': '/associate/my-team',
+    '/agent/site-visits': '/associate/site-visits',
+    '/agent/documents': '/associate-documents',
+    '/agent/rank-progress': '/associate/rank-progress',
+    '/agent/wallet': '/associate/wallet',
+    '/agent/bookings': '/associate/bookings',
+  };
+  return equivalents[uri] ??
+      equivalents.entries
+          .where((e) => uri.startsWith('${e.key}/'))
+          .map((e) => e.value)
+          .firstOrNull;
+}
+
 /// Global router instance — NOT a Riverpod Provider to avoid InheritedModel assertion
 GoRouter? _globalRouter;
 
@@ -628,6 +651,12 @@ isDisclaimer ||
       // these redirects rendered a blank shell body — a dead end).
       if (_pathMatches(uri, const ['/admin']) && !authUser.isAdmin) {
         return '/access-denied?from=${Uri.encodeComponent(uri)}';
+      }
+      // Associates who land on an agent URL (e.g. a lead notification deep
+      // link) get their equivalent associate screen instead of a dead end.
+      if (_pathMatches(uri, const ['/agent']) && authUser.isAssociate) {
+        final equivalent = associateEquivalentFor(uri);
+        if (equivalent != null) return equivalent;
       }
       if (_pathMatches(uri, const ['/agent']) &&
           !(authUser.isAgent || authUser.isAdmin)) {

@@ -74,4 +74,25 @@ void main() {
       expect(u.isAdmin, isFalse);
     });
   });
+
+  group('associateEquivalentFor (role-aware deep links)', () {
+    test('agent deep links map to associate screens', () {
+      expect(associateEquivalentFor('/agent/leads'), '/associate/leads');
+      expect(associateEquivalentFor('/agent/follow-ups'), '/associate/follow-ups');
+      expect(associateEquivalentFor('/agent/rank-progress'), '/associate/rank-progress');
+      expect(associateEquivalentFor('/agent/my-team'), '/associate/my-team');
+    });
+
+    test('unmapped or non-agent paths stay null', () {
+      expect(associateEquivalentFor('/agent/analytics'), isNull);
+      expect(associateEquivalentFor('/agent/properties'), isNull);
+      expect(associateEquivalentFor('/associate/leads'), isNull);
+      expect(associateEquivalentFor('/admin/leads'), isNull);
+    });
+
+    test('sub-paths map to their desk root', () {
+      expect(associateEquivalentFor('/agent/leads/123'), '/associate/leads');
+      expect(associateEquivalentFor('/agent/leads-extra'), isNull);
+    });
+  });
 }
