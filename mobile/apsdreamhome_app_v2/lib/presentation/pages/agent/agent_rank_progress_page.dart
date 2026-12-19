@@ -12,7 +12,14 @@ import '../../../core/utils/parse_helpers.dart';
 
 /// Agent Rank Progress Page - Track rank achievement progress
 class AgentRankProgressPage extends ConsumerWidget {
-  const AgentRankProgressPage({super.key});
+  /// Shared with the associate portal: associates have no /agent/* access,
+  /// so they pass the equivalent '/mlm/rank-progress' endpoint.
+  final String endpointPath;
+
+  const AgentRankProgressPage({
+    super.key,
+    this.endpointPath = '/agent/rank-progress',
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,11 +47,12 @@ class AgentRankProgressPage extends ConsumerWidget {
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
     final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
-    final progressAsync = ref.watch(_agentRankProgressProvider(userId));
+    final progressAsync =
+        ref.watch(_agentRankProgressProvider((userId, endpointPath)));
 
     return RefreshIndicator(
       onRefresh: () async {
-        ref.invalidate(_agentRankProgressProvider(userId));
+        ref.invalidate(_agentRankProgressProvider((userId, endpointPath)));
         await Future.delayed(const Duration(milliseconds: 500));
       },
       color: AppTheme.primaryColor,
@@ -65,7 +73,7 @@ class AgentRankProgressPage extends ConsumerWidget {
               error: (error, stack) => AppWidgets.errorWidget(
                 message: error.toString(),
                 onRetry: () =>
-                    ref.invalidate(_agentRankProgressProvider(userId)),
+                    ref.invalidate(_agentRankProgressProvider((userId, endpointPath))),
               ),
             ),
           ),
@@ -446,13 +454,12 @@ class AgentRankProgressPage extends ConsumerWidget {
 }
 
 // Provider
-final _agentRankProgressProvider =
-    FutureProvider.family<Map<String, dynamic>, int>((ref, userId) async {
+final _agentRankProgressProvider = FutureProvider.family<Map<String, dynamic>,
+    (int, String)>((ref, key) async {
   try {
     final api = ApiService();
     AppConstants.initBaseUrl();
-    final response =
-        await api.get('${AppConstants.apiVersion}/agent/rank-progress');
+    final response = await api.get('${AppConstants.apiVersion}${key.$2}');
     if (response['success'] == true && response['data'] is Map) {
       return Map<String, dynamic>.from(response['data'] as Map);
     }

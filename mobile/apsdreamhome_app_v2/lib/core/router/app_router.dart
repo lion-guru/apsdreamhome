@@ -308,6 +308,7 @@ import '../../presentation/pages/customer/solar_subsidy_page.dart';
 // Web Parity Pages (Customer & Associate)
 import '../../presentation/pages/customer/customer_passbook_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
+import '../../presentation/pages/common/leaderboard_page.dart';
 import '../../presentation/pages/customer/plot_transfers_page.dart';
 import '../../presentation/pages/customer/loan_foreclosure_page.dart';
 import '../../presentation/pages/customer/nri_desk_page.dart';
@@ -1725,6 +1726,19 @@ isDisclaimer ||
             path: '/associate/follow-ups',
             pageBuilder: (context, state) => const NoTransitionPage(
               child: AgentFollowUpsPage(leadRoutePrefix: null),
+            ),
+          ),
+          GoRoute(
+            path: '/associate/leaderboard',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: LeaderboardPage()),
+          ),
+          GoRoute(
+            // Same page as the agent portal, but the associate-accessible
+            // MLM rank endpoint instead of the agent-only one.
+            path: '/associate/rank-progress',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: AgentRankProgressPage(endpointPath: '/mlm/rank-progress'),
             ),
           ),
           GoRoute(

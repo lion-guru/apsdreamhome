@@ -662,6 +662,18 @@ class AssociateDashboardPage extends ConsumerWidget {
         'color': AppTheme.infoColor,
       },
       {
+        'icon': Icons.emoji_events_outlined,
+        'label': 'Leaderboard',
+        'route': '/associate/leaderboard',
+        'color': AppTheme.warningColor,
+      },
+      {
+        'icon': Icons.military_tech_outlined,
+        'label': 'Rank Progress',
+        'route': '/associate/rank-progress',
+        'color': AppTheme.secondaryColor,
+      },
+      {
         'icon': Icons.calendar_month_outlined,
         'label': 'My Bookings',
         'route': '/associate/bookings',
