@@ -51,14 +51,16 @@ foreach ($automations as $auto) {
     if ($auto['trigger_event'] === 'emi.due_soon') {
         $daysBefore = max(0, min(90, (int) ($conditions['days_before'] ?? 3)));
         $stmt = $db->getConnection()->prepare(
-            "SELECT id, user_id FROM emi_payments
-             WHERE status = 'pending' AND tenant_id = ?
-               AND due_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL ? DAY)
-             ORDER BY due_date ASC LIMIT ?"
+            "SELECT s.id, pb.customer_id AS user_id
+             FROM booking_payment_schedules s
+             JOIN plot_bookings pb ON pb.id = s.booking_id
+             WHERE s.status IN ('pending','overdue','partial') AND s.tenant_id = ?
+               AND s.due_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL ? DAY)
+             ORDER BY s.due_date ASC LIMIT ?"
         );
         $stmt->execute([$tenantId, $daysBefore, $limit]);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
-            $entities[] = ['user_id' => (int) $row['user_id'], 'emi_payment_id' => (int) $row['id']];
+            $entities[] = ['user_id' => (int) $row['user_id'], 'schedule_id' => (int) $row['id']];
         }
     } elseif ($auto['trigger_event'] === 'customer.birthday') {
         $stmt = $db->getConnection()->prepare(

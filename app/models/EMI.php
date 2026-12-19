@@ -53,12 +53,13 @@ class EMI extends Model
             $endDate->modify("+$tenure months");
             $endDateFormatted = $endDate->format('Y-m-d');
 
-            // Insert EMI plan
-            $sql = "INSERT INTO emi_plans (customer_id, property_id, total_amount, interest_rate, tenure_months, emi_amount, down_payment, start_date, end_date, created_by, status, created_at) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())";
+            // Insert EMI plan. Booking link and tenant are carried explicitly:
+            // omitting tenant_id would silently write the schema default (tenant 1).
+            $tenantId  = (int)($data['tenant_id'] ?? static::getTenantId());
+            $bookingId = !empty($data['booking_id']) ? (int)$data['booking_id'] : null;
 
-            $stmt = $db->prepare($sql);
-            $stmt->execute([
+            $planCols = ['customer_id', 'property_id', 'total_amount', 'interest_rate', 'tenure_months', 'emi_amount', 'down_payment', 'start_date', 'end_date', 'created_by'];
+            $planVals = [
                 $data['customer_id'],
                 $data['property_id'] ?? null,
                 $data['total_amount'],
@@ -69,7 +70,24 @@ class EMI extends Model
                 $data['start_date'],
                 $endDateFormatted,
                 $_SESSION['admin_id'] ?? 1
-            ]);
+            ];
+            if ($bookingId !== null) {
+                $planCols[] = 'booking_id';
+                $planVals[] = $bookingId;
+            }
+            if ($tenantId > 0) {
+                $planCols[] = 'tenant_id';
+                $planVals[] = $tenantId;
+            }
+            $planCols[] = 'status';
+            $planVals[] = 'active';
+            $planCols[] = 'created_at';
+            $planVals[] = date('Y-m-d H:i:s');
+
+            $sql = "INSERT INTO emi_plans (" . implode(', ', $planCols) . ") VALUES (" . implode(', ', array_fill(0, count($planVals), '?')) . ")";
+
+            $stmt = $db->prepare($sql);
+            $stmt->execute($planVals);
 
             $emiPlanId = $db->lastInsertId();
 
@@ -81,23 +99,22 @@ class EMI extends Model
             $installmentDate = clone $startDate;
             $remainingPrincipal = $principal;
 
+            $instSql = "INSERT INTO emi_installments (emi_plan_id, installment_number, due_date, amount, principal_amount, interest_amount, payment_status"
+                . ($tenantId > 0 ? ", tenant_id" : "")
+                . ") VALUES (?, ?, ?, ?, ?, ?, 'pending" . ($tenantId > 0 ? ", ?" : "") . "')";
+            $stmtInst = $db->prepare($instSql);
+
             for ($i = 1; $i <= $tenure; $i++) {
                 $interestComponent = round($remainingPrincipal * $rate, 2);
                 $principalComponent = round($emiAmount - $interestComponent, 2);
                 $remainingPrincipal -= $principalComponent;
                 $installmentDateFormatted = $installmentDate->format('Y-m-d');
 
-                $sqlInst = "INSERT INTO emi_installments (emi_plan_id, installment_number, due_date, amount, principal_amount, interest_amount, payment_status) 
-                           VALUES (?, ?, ?, ?, ?, ?, 'pending')";
-                $stmtInst = $db->prepare($sqlInst);
-                $stmtInst->execute([
-                    $emiPlanId,
-                    $i,
-                    $installmentDateFormatted,
-                    $emiAmount,
-                    $principalComponent,
-                    $interestComponent
-                ]);
+                $instVals = [$emiPlanId, $i, $installmentDateFormatted, $emiAmount, $principalComponent, $interestComponent];
+                if ($tenantId > 0) {
+                    $instVals[] = $tenantId;
+                }
+                $stmtInst->execute($instVals);
 
                 $installmentDate->modify('+1 month');
             }

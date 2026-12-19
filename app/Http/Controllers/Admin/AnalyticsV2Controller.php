@@ -58,7 +58,7 @@ class AnalyticsV2Controller extends AdminController
             $finance = [
                 ['label' => 'Collections today (₹)', 'value' => $count("SELECT COALESCE(SUM(amount),0) c FROM payments WHERE DATE(created_at) = ?", [$today]), 'link' => '/admin/payments'],
                 ['label' => 'Disbursements awaiting action', 'value' => $count("SELECT COUNT(*) c FROM disbursement_requests WHERE status IN ('submitted','pending_checker1','pending_checker2')"), 'link' => '/admin/disbursement/queue'],
-                ['label' => 'EMI overdue', 'value' => $count("SELECT COUNT(*) c FROM emi_payments WHERE status = 'overdue'"), 'link' => '/admin/finance/emi-risk'],
+                ['label' => 'EMI overdue', 'value' => $count("SELECT COUNT(*) c FROM booking_payment_schedules WHERE status = 'overdue' AND deleted_at IS NULL"), 'link' => '/admin/finance/emi-risk'],
                 ['label' => 'Refund requests pending', 'value' => $count("SELECT COUNT(*) c FROM booking_refunds WHERE status = 'pending'"), 'link' => '/admin/sales/refunds'],
             ];
         }

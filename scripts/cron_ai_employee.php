@@ -128,13 +128,18 @@ if ($sahil) {
 // employee accepting notify_stale tasks (#13), resolved by task type.
 $zoya = $svc->findActiveForTaskType('notify_stale', 'finance');
 if ($zoya) {
-    $overdue = $db->fetchAll("SELECT id, user_id, amount FROM emi_payments WHERE status = 'overdue' AND user_id IS NOT NULL ORDER BY due_date ASC LIMIT 3") ?: [];
+    $overdue = $db->fetchAll("SELECT s.id, pb.customer_id AS user_id, (s.amount - COALESCE(s.paid_amount, 0)) AS amount
+                              FROM booking_payment_schedules s
+                              JOIN plot_bookings pb ON pb.id = s.booking_id
+                              WHERE s.status IN ('pending','overdue','partial') AND s.due_date < CURDATE()
+                                AND pb.customer_id IS NOT NULL AND s.deleted_at IS NULL
+                              ORDER BY s.due_date ASC LIMIT 3") ?: [];
     foreach ($overdue as $od) {
         if ($dryRun) {
-            printf("dry-run: would queue notify_stale for %s (emi_payment %d, user %d, Rs %s)\n", $zoya['name'], $od['id'], $od['user_id'], $od['amount']);
+            printf("dry-run: would queue notify_stale for %s (schedule %d, user %d, Rs %s)\n", $zoya['name'], $od['id'], $od['user_id'], $od['amount']);
             continue;
         }
-        $svc->enqueue((int) $zoya['id'], 'notify_stale', 0, ['emi_payment_id' => $od['id'], 'user_id' => $od['user_id'], 'amount' => $od['amount']]);
+        $svc->enqueue((int) $zoya['id'], 'notify_stale', 0, ['schedule_id' => $od['id'], 'user_id' => $od['user_id'], 'amount' => $od['amount']]);
         echo "emi overdue {$od['id']} (user {$od['user_id']}, Rs {$od['amount']}) -> {$zoya['name']} queued\n";
     }
 }

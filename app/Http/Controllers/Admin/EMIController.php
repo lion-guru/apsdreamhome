@@ -226,14 +226,131 @@ class EMIController extends AdminController
             $plan['loan_amount'] = (float)($plan['total_amount'] ?? 0) - (float)($plan['down_payment'] ?? 0);
             $plan['property_title'] = trim((string)($plan['plot_number'] ?? '') . ' ' . (string)($plan['colony_name'] ?? ''));
 
+            // Shared read-only statement (same card the customer sees).
+            $statement = null;
+            if ($bid > 0) {
+                try {
+                    $statement = (new \App\Services\Finance\EMIStatementService())->forBooking($bid);
+                } catch (\Throwable $e) {
+                    $this->loggingService->error('EMI statement error: ' . $e->getMessage());
+                }
+            }
+
             return $this->render('admin/emi/show', [
                 'page_title'=>'EMI Plan Details - APS Dream Home','active_page'=>'emi',
-                'emi_plan'=>$plan,'schedule'=>$schedule,'payments'=>$payments,
+                'emi_plan'=>$plan,'schedule'=>$schedule,'payments'=>$payments,'statement'=>$statement,
             ]);
         } catch (\Throwable $e) {
             $this->loggingService->error('EMI Show error: ' . $e->getMessage());
             $this->setFlash('error','Failed to load EMI plan details');
             return $this->redirect('admin/emi');
+        }
+    }
+
+    /**
+     * Download the EMI statement PDF for a booking (same card the customer sees).
+     */
+    public function statementPdf($id)
+    {
+        $this->requireAdmin();
+        $bookingId = (int)$id;
+
+        $statement = (new \App\Services\Finance\EMIStatementService())->forBooking($bookingId);
+        if ($statement === null) {
+            $this->setFlash('error', 'Booking not found');
+            return $this->redirect('admin/emi');
+        }
+
+        $pdf = (new \App\Services\Finance\EMIStatementPdfService())->generate($statement);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="EMI-Statement-' . $bookingId . '.pdf"');
+        header('Content-Length: ' . strlen($pdf));
+        echo $pdf;
+        exit;
+    }
+
+    /**
+     * Allocate one payment across a booking's unpaid installments.
+     * The selected installment settles first, then the oldest unpaid ones, so an
+     * advance payment is never silently parked on a single row.
+     * Returns ['success'=>bool, 'error'=>?string, 'applied'=>float, 'receipts'=>array].
+     */
+    private function applyEmiPayment(int $planId, int $scheduleId, float $amount, string $method, ?string $ref): array
+    {
+        $tid = (int)$this->tenantId();
+        $sql = "SELECT s.* FROM booking_payment_schedules s
+                JOIN emi_plans e ON e.booking_id = s.booking_id
+                WHERE s.id = ? AND e.id = ? AND s.status IN ('pending','partial','overdue') AND s.deleted_at IS NULL";
+        $params = [$scheduleId, $planId];
+        if ($tid > 1) {
+            $sql .= " AND s.tenant_id = ?";
+            $params[] = $tid;
+        }
+        $inst = $this->db->fetchRow($sql, $params);
+        if (!$inst) {
+            return ['success' => false, 'error' => 'Invalid or already paid installment'];
+        }
+
+        $extraSql = "SELECT * FROM booking_payment_schedules
+                     WHERE booking_id = ? AND id <> ? AND status IN ('pending','partial','overdue') AND deleted_at IS NULL";
+        $extraParams = [(int)$inst['booking_id'], $scheduleId];
+        if ($tid > 1) {
+            $extraSql .= " AND tenant_id = ?";
+            $extraParams[] = $tid;
+        }
+        $extraSql .= " ORDER BY due_date ASC, installment_no ASC";
+        $targets = array_merge([$inst], $this->db->fetchAll($extraSql, $extraParams) ?: []);
+
+        $this->db->beginTransaction();
+        try {
+            $remaining = round($amount, 2);
+            $applied = 0.0;
+            $receipts = [];
+            foreach ($targets as $t) {
+                if ($remaining <= 0.004) {
+                    break;
+                }
+                $due = round(max(0.0, (float)$t['amount'] - (float)($t['paid_amount'] ?? 0)), 2);
+                if ($due <= 0) {
+                    continue;
+                }
+                $apply = round(min($remaining, $due), 2);
+                $newPaid = round((float)($t['paid_amount'] ?? 0) + $apply, 2);
+                $fullyPaid = $newPaid >= (float)$t['amount'];
+
+                $this->db->execute(
+                    "UPDATE booking_payment_schedules
+                     SET paid_amount = ?, status = ?, paid_date = COALESCE(?, paid_date), updated_at = NOW()
+                     WHERE id = ?",
+                    [$newPaid, $fullyPaid ? 'paid' : 'partial', $fullyPaid ? date('Y-m-d') : null, (int)$t['id']]
+                );
+
+                $receiptNo = 'APS-EMI-' . date('Ymd') . '-' . str_pad((string)$t['id'], 6, '0', STR_PAD_LEFT) . '-' . str_pad((string)mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+                $this->db->execute(
+                    "INSERT INTO booking_payment_receipts
+                     (tenant_id, booking_id, installment_id, receipt_number, receipt_date, amount, payment_mode, transaction_ref, collected_by, status, notes, created_at)
+                     VALUES (?, ?, ?, ?, CURDATE(), ?, ?, ?, ?, 'cleared', ?, NOW())",
+                    [$tid, (int)$inst['booking_id'], (int)$t['id'], $receiptNo, $apply, $method, $ref, $this->getUserId(),
+                     (int)$t['id'] === $scheduleId ? 'EMI admin payment' : 'EMI admin payment (advance allocation)']
+                );
+
+                $receipts[] = ['installment_id' => (int)$t['id'], 'amount' => $apply, 'receipt' => $receiptNo];
+                $remaining = round($remaining - $apply, 2);
+                $applied = round($applied + $apply, 2);
+            }
+
+            if ($remaining > 0.004) {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Amount exceeds this booking\'s outstanding (₹' . number_format($applied, 2) . ' applied, ₹' . number_format($remaining, 2) . ' left)'];
+            }
+
+            $this->db->commit();
+            return ['success' => true, 'applied' => $applied, 'receipts' => $receipts];
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            return ['success' => false, 'error' => 'Payment failed: ' . $e->getMessage()];
         }
     }
 
@@ -249,32 +366,17 @@ class EMIController extends AdminController
             if ($pid <= 0 || $sid <= 0 || $amount <= 0 || $method === '') return $this->jsonError('Invalid payment details', 400);
             if (!in_array(strtolower($method), ['neft','upi','cheque','cash','card','online'], true)) return $this->jsonError('Invalid payment method', 400);
 
-            $tid = (int)$this->tenantId();
-            $sql = "SELECT s.* FROM booking_payment_schedules s
-                    JOIN emi_plans e ON e.booking_id = s.booking_id
-                    WHERE s.id = ? AND e.id = ? AND s.status IN ('pending','partial','overdue')";
-            $params = [$sid,$pid];
-            if ($tid > 1) { $sql .= " AND s.tenant_id = ?"; $params[] = $tid; }
-            $inst = $this->db->fetchRow($sql, $params);
-            if (!$inst) return $this->jsonError('Invalid or already paid installment', 400);
+            $result = $this->applyEmiPayment($pid, $sid, $amount, $method, $ref !== '' ? $ref : null);
+            if (empty($result['success'])) {
+                return $this->jsonError((string)($result['error'] ?? 'Payment failed'), 400);
+            }
 
-            $this->db->beginTransaction();
-            $receiptNo = 'APS-EMI-' . date('Ymd') . '-' . str_pad((string)$sid, 6, '0', STR_PAD_LEFT);
-            $this->db->execute(
-                "INSERT INTO booking_payment_receipts
-                 (tenant_id, booking_id, installment_id, receipt_number, receipt_date, amount, payment_mode, transaction_ref, collected_by, status, notes, created_at)
-                 VALUES (?, ?, ?, ?, CURDATE(), ?, ?, ?, ?, 'cleared', ?, NOW())",
-                [$tid, $inst['booking_id'], $sid, $receiptNo, $amount, $method, $ref ?: null, $this->getUserId(), 'EMI admin payment']
-            );
-            $this->db->execute(
-                "UPDATE booking_payment_schedules
-                 SET paid_amount = COALESCE(paid_amount,0) + ?, paid_date = CURDATE(),
-                     status = CASE WHEN COALESCE(paid_amount,0) + ? >= amount THEN 'paid' ELSE 'partial' END,
-                     updated_at = NOW()
-                 WHERE id = ?", [$amount,$amount,$sid]);
-            $this->db->commit();
-            $this->loggingService->logUserActivity($this->getUserId(),'emi_payment_processed',['emi_plan_id'=>$pid,'schedule_id'=>$sid,'amount'=>$amount]);
-            return $this->jsonResponse(['success'=>true,'message'=>'EMI payment recorded']);
+            $this->loggingService->logUserActivity($this->getUserId(),'emi_payment_processed',['emi_plan_id'=>$pid,'schedule_id'=>$sid,'amount'=>$result['applied'],'allocated_to'=>array_column($result['receipts'],'installment_id')]);
+            return $this->jsonResponse([
+                'success' => true,
+                'message' => 'EMI payment recorded: ₹' . number_format((float)$result['applied'], 2) . ' across ' . count($result['receipts']) . ' installment(s)',
+                'receipts' => $result['receipts'],
+            ]);
         } catch (\Throwable $e) {
             if ($this->db->inTransaction()) $this->db->rollBack();
             $this->loggingService->error('EMI processPayment error: ' . $e->getMessage());
@@ -284,21 +386,43 @@ class EMIController extends AdminController
 
     /**
      * Generate canonical payment schedule for a new EMI plan.
+     *
+     * Real reducing-balance split from the plan itself. The old code used a
+     * flat 85/15 principal/interest split, which ignored the plan's interest
+     * rate, and scheduled due dates from "today" instead of the plan start.
      */
     private function createEMISchedule(int $emiPlanId, int $bookingId, int $customerId, float $emiAmount, int $tenureMonths, int $tenantId = 1): void
     {
-        $principal = $emiAmount * 0.85;
-        $interest = $emiAmount - $principal;
-        $balance = (float)($this->db->fetchRow("SELECT total_amount FROM emi_plans WHERE id = ?", [$emiPlanId])['total_amount'] ?? 0) - $principal;
+        $plan = $this->db->fetchRow(
+            "SELECT total_amount, down_payment, interest_rate, start_date FROM emi_plans WHERE id = ? AND tenant_id = ?",
+            [$emiPlanId, $tenantId]
+        );
+        if (!$plan) {
+            throw new \RuntimeException('EMI plan not found for schedule generation');
+        }
+
+        $balance = round((float)$plan['total_amount'] - (float)$plan['down_payment'], 2);
+        $rate    = (float)$plan['interest_rate'] / 12 / 100;
+        $start   = $plan['start_date'] ?: date('Y-m-d');
+
         for ($i = 1; $i <= $tenureMonths; $i++) {
-            $due = date('Y-m-d', strtotime("+$i months"));
+            $opening   = $balance;
+            $interest  = round($opening * $rate, 2);
+            $principal = max(0.0, min($opening, round($emiAmount - $interest, 2)));
+            if ($i === $tenureMonths) {
+                // Final installment closes the balance exactly.
+                $principal = $opening;
+            }
+            $balance   = round($opening - $principal, 2);
+            $rowAmount = round($principal + $interest, 2);
+            $due       = date('Y-m-d', strtotime($start . " +$i months"));
+
             $this->db->execute(
                 "INSERT INTO booking_payment_schedules
                  (tenant_id, booking_id, installment_no, due_date, amount, principal, interest, opening_balance, closing_balance, status, paid_amount, late_fee, accrued_penalty, due_date_year, created_at)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, 0, ?, NOW())",
-                [$tenantId, $bookingId, $i, $due, $emiAmount, $principal, $interest, $balance + $principal, $balance, (int)date('Y', strtotime($due))]
+                [$tenantId, $bookingId, $i, $due, $rowAmount, $principal, $interest, $opening, $balance, (int)date('Y', strtotime($due))]
             );
-            $balance -= $principal;
         }
     }
     public function calculator()
@@ -359,32 +483,31 @@ class EMIController extends AdminController
         header('Content-Type: application/json');
         try {
             $stats = [];
+            $tid = (int)$this->tenantId();
+            $tWhere = $tid > 1 ? " WHERE tenant_id = ?" : "";
+            $tParams = $tid > 1 ? [$tid] : [];
 
             // Total EMI plans
-            $sql = "SELECT COUNT(*) as total FROM emi_plans";
-            $result = $this->db->fetchOne($sql);
+            $result = $this->db->fetchOne("SELECT COUNT(*) as total FROM emi_plans" . $tWhere, $tParams);
             $stats['total_plans'] = (int)($result['total'] ?? 0);
 
             // Active EMI plans
-            $sql = "SELECT COUNT(*) as total FROM emi_plans WHERE status = 'active'";
-            $result = $this->db->fetchOne($sql);
+            $result = $this->db->fetchOne("SELECT COUNT(*) as total FROM emi_plans WHERE status = 'active'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tParams);
             $stats['active_plans'] = (int)($result['total'] ?? 0);
 
             // Completed EMI plans
-            $sql = "SELECT COUNT(*) as total FROM emi_plans WHERE status = 'completed'";
-            $result = $this->db->fetchOne($sql);
+            $result = $this->db->fetchOne("SELECT COUNT(*) as total FROM emi_plans WHERE status = 'completed'" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tParams);
             $stats['completed_plans'] = (int)($result['total'] ?? 0);
 
             // Total EMI amount
-            $sql = "SELECT COALESCE(SUM(total_amount), 0) as total FROM emi_plans";
-            $result = $this->db->fetchOne($sql);
+            $result = $this->db->fetchOne("SELECT COALESCE(SUM(total_amount), 0) as total FROM emi_plans" . $tWhere, $tParams);
             $stats['total_amount'] = (float)($result['total'] ?? 0);
 
-            // This month's EMI payments
-            $sql = "SELECT COALESCE(SUM(amount), 0) as total FROM emi_payments 
-                    WHERE MONTH(paid_at) = MONTH(CURRENT_DATE) 
-                    AND YEAR(paid_at) = YEAR(CURRENT_DATE)";
-            $result = $this->db->fetchOne($sql);
+            // This month's EMI payments (live receipts, not the legacy emi_payments table)
+            $result = $this->db->fetchOne("SELECT COALESCE(SUM(amount), 0) as total FROM booking_payment_receipts
+                    WHERE status = 'cleared'
+                    AND MONTH(receipt_date) = MONTH(CURRENT_DATE)
+                    AND YEAR(receipt_date) = YEAR(CURRENT_DATE)" . ($tid > 1 ? " AND tenant_id = ?" : ""), $tParams);
             $stats['monthly_payments'] = (float)($result['total'] ?? 0);
 
             return $this->jsonResponse([

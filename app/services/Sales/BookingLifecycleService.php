@@ -447,6 +447,17 @@ class BookingLifecycleService
                 return ['success' => false, 'error' => 'tenureMonths must be > 0'];
             }
 
+            // Never regenerate over payment history: paid/partial rows survive
+            // the delete below and would collide with the new installment numbers.
+            $stmtHist = $this->db->prepare(
+                "SELECT COUNT(*) FROM booking_payment_schedules
+                  WHERE booking_id = ? AND (status NOT IN ('pending','overdue') OR paid_amount > 0)"
+            );
+            $stmtHist->execute([$bookingId]);
+            if ((int)$stmtHist->fetchColumn() > 0) {
+                return ['success' => false, 'error' => 'Schedule already has paid or partially paid installments; regeneration is blocked to protect payment history'];
+            }
+
             $monthlyRate = ($ratePerAnnum / 100) / 12;
             $emi = 0.0;
             if ($monthlyRate > 0) {
@@ -459,21 +470,23 @@ class BookingLifecycleService
             $balance = $principal;
             $firstDue = date('Y-m-d', strtotime('+1 month'));
             $installments = [];
+            $fixedEmi = $emi;
             for ($i = 1; $i <= $tenureMonths; $i++) {
                 $interest = round($balance * $monthlyRate, 2);
-                $principalComp = round($emi - $interest, 2);
+                $principalComp = round($fixedEmi - $interest, 2);
                 $opening = $balance;
                 $balance = round($balance - $principalComp, 2);
+                $rowAmount = $fixedEmi;
                 if ($i === $tenureMonths) {
                     // Adjust last installment to close out exactly
                     $principalComp += $balance;
-                    $emi = $principalComp + $interest;
+                    $rowAmount = $principalComp + $interest;
                     $balance = 0.0;
                 }
                 $installments[] = [
                     'installment_no'  => $i,
                     'due_date'        => date('Y-m-d', strtotime($firstDue . ' + ' . ($i - 1) . ' months')),
-                    'amount'          => $emi,
+                    'amount'          => $rowAmount,
                     'principal'       => $principalComp,
                     'interest'        => $interest,
                     'opening_balance' => $opening,
@@ -509,6 +522,8 @@ class BookingLifecycleService
                 $this->setBookingStatus($bookingId, $cur, 'emi_active', null, 'EMI schedule generated');
             }
 
+            $totalPayable = round(array_sum(array_column($installments, 'amount')), 2);
+
             return [
                 'success'      => true,
                 'installments' => $installments,
@@ -516,9 +531,9 @@ class BookingLifecycleService
                     'principal'      => $principal,
                     'rate_pa'        => $ratePerAnnum,
                     'tenure_months'  => $tenureMonths,
-                    'emi'            => $emi,
-                    'total_payable'  => round($emi * $tenureMonths, 2),
-                    'total_interest' => round($emi * $tenureMonths - $principal, 2),
+                    'emi'            => $fixedEmi,
+                    'total_payable'  => $totalPayable,
+                    'total_interest' => round($totalPayable - $principal, 2),
                 ],
             ];
         } catch (\Throwable $e) {

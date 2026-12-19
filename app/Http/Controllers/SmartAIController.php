@@ -1220,7 +1220,7 @@ EOT;
                 $emis = $this->db->fetch("SELECT count(*) as total, sum(emi_amount) as monthly FROM emi_plans WHERE customer_id = ? AND status = 'active'", [$userContext['id']]);
                 $prompt .= "Active EMI Plans: " . ($emis['total'] ?? 0) . " (Monthly: �" . number_format($emis['monthly'] ?? 0) . ")\n";
                 
-                $overdue = $this->db->fetch("SELECT count(*) as count, sum(amount) as balance FROM emi_payments WHERE user_id = ? AND status = 'overdue'", [$userContext['id']]);
+                $overdue = $this->db->fetch("SELECT COUNT(*) as count, COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) as balance FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND s.status IN ('pending','overdue','partial') AND s.due_date < CURDATE() AND s.deleted_at IS NULL", [$userContext['id']]);
                 $prompt .= "Overdue Installments: " . ($overdue['count'] ?? 0) . " (Balance: �" . number_format($overdue['balance'] ?? 0) . ")\n";
             } catch (\Throwable $e) { error_log("SmartAIController::" . __FUNCTION__ . " query failed: " . $e->getMessage()); }
         }

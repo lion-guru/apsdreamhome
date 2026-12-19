@@ -74,6 +74,12 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             </div>
         </div>
         
+        <!-- EMI Statement (shared with the customer view) -->
+        <?php if (!empty($statement)): ?>
+            <?php $emiStatementPdfUrl = ($base ?? '') . '/admin/emi/statement/' . (int)($statement['booking']['id'] ?? 0); ?>
+            <?php include __DIR__ . '/../../components/emi_statement_card.php'; ?>
+        <?php endif; ?>
+
         <!-- Payment Schedule -->
         <div class="row">
             <div class="col-md-8">
@@ -106,7 +112,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    <?php if (($item['status'] ?? '') === 'pending'): ?>
+                                                    <?php if (in_array($item['status'] ?? '', ['pending', 'overdue', 'partial'], true)): ?>
                                                         <button class="btn btn-sm btn-primary" onclick="processPayment(<?php echo (int)($item['id'] ?? 0); ?>, <?php echo (float)($item['due_amount'] ?? 0); ?>)">
                                                             <i class="fas fa-money-bill-wave me-1"></i>Pay
                                                         </button>

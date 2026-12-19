@@ -81,6 +81,17 @@ $today = date('Y-m-d');
 </div>
 <?php endif; ?>
 
+<!-- Booking-wise EMI statements (calculations, offer savings, late interest, cancellation estimate) -->
+<?php if (!empty($statements)): ?>
+    <div class="mb-4">
+        <h5 class="mb-3"><i class="fas fa-calculator me-1"></i>Booking-wise EMI Statement</h5>
+        <?php foreach ($statements as $statement): ?>
+            <?php $emiStatementPdfUrl = BASE_URL . '/user/emi-statement/' . (int)($statement['booking']['id'] ?? 0); ?>
+            <?php include __DIR__ . '/../components/emi_statement_card.php'; ?>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+
 <!-- Installment Table -->
 <div class="aps-cp-card">
     <div class="aps-cp-card-header">

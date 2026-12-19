@@ -314,6 +314,9 @@ class AIEmployeeService
         if ($type === 'notify_stale' && $leadId > 0) {
             return $this->notifyStale($leadId, (int) $emp['id']);
         }
+        if ($type === 'notify_stale' && !empty($this->lastTaskPayload['schedule_id'])) {
+            return $this->notifyEmiDue((int) $this->lastTaskPayload['schedule_id'], (int) $emp['id']);
+        }
         if ($type === 'social_draft') {
             $svc = new \App\Services\SocialMediaService();
             $res = $svc->generateDrafts(3, false);
@@ -436,6 +439,41 @@ class AIEmployeeService
             throw new \RuntimeException('Lead not found');
         }
         return ['notified' => ($lead['assigned_to'] ?? null) !== null, 'assigned_to' => $lead['assigned_to'] ?? null];
+    }
+
+    /**
+     * EMI nudge: summarize one due installment and prepare a reminder draft.
+     * Read-only by design — never marks anything paid, never sends anything.
+     */
+    private function notifyEmiDue(int $scheduleId, int $employeeId): array
+    {
+        $row = $this->db->fetch(
+            "SELECT s.id, s.booking_id, s.installment_no, s.due_date, s.amount, s.paid_amount, s.status,
+                    COALESCE(pb.customer_name, u.name) AS customer_name, u.phone
+               FROM booking_payment_schedules s
+               LEFT JOIN plot_bookings pb ON pb.id = s.booking_id
+               LEFT JOIN users u ON u.id = pb.customer_id
+              WHERE s.id = ? AND s.deleted_at IS NULL",
+            [$scheduleId]
+        );
+        if (!$row) {
+            throw new \RuntimeException('EMI installment not found');
+        }
+        $balance = round((float) $row['amount'] - (float) $row['paid_amount'], 2);
+        return [
+            'draft_prepared' => true,
+            'sent' => false,
+            'schedule_id' => (int) $row['id'],
+            'booking_id' => (int) $row['booking_id'],
+            'customer' => $row['customer_name'] ?? null,
+            'phone' => $row['phone'] ?? null,
+            'due_date' => $row['due_date'],
+            'balance' => $balance,
+            'draft' => 'Dear ' . ($row['customer_name'] ?: 'customer')
+                . ', your EMI installment #' . $row['installment_no']
+                . ' of Rs ' . number_format($balance, 2)
+                . ' was due on ' . $row['due_date'] . '. Kindly clear it at the earliest.',
+        ];
     }
 
     private function aiSummary(string $prompt): string

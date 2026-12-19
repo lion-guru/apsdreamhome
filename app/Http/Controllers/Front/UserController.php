@@ -2543,6 +2543,32 @@ class UserController extends BaseController
         $orderId = null;
         if ($orderResp['success'] && isset($orderResp['data']['id'])) {
             $orderId = $orderResp['data']['id'];
+
+            // Persist the order so the callback can prove this payment belongs
+            // to this customer and this installment (never trust the client).
+            try {
+                $this->db->insert('payment_orders', [
+                    'tenant_id'      => (int)($installment['tenant_id'] ?? 1),
+                    'order_id'       => $orderId,
+                    'gateway'        => 'razorpay',
+                    'booking_id'     => (int)$installment['booking_id'],
+                    'user_id'        => $userId,
+                    'customer_name'  => $user['name'] ?? null,
+                    'customer_email' => $user['email'] ?? null,
+                    'customer_phone' => $user['phone'] ?? null,
+                    'amount'         => $amountDue,
+                    'currency'       => 'INR',
+                    'status'         => 'created',
+                    'description'    => 'EMI installment #' . ($installment['installment_number'] ?? $instId),
+                    'notes'          => json_encode([
+                        'installment_id' => $instId,
+                        'booking_id'     => (int)$installment['booking_id'],
+                        'channel'        => 'web_emi',
+                    ]),
+                ]);
+            } catch (\Throwable $e) {
+                error_log('UserController::payInstallment persist order failed: ' . $e->getMessage());
+            }
         }
 
         // Fetch customer wallet balance
@@ -2820,7 +2846,33 @@ class UserController extends BaseController
             return;
         }
 
-        $newPaid = $oldPaid + $amountDue;
+        // Never trust the posted context twice: a payment id may be submitted
+        // only once, and a known order must belong to this customer + installment.
+        $dup = $this->db->fetchOne("SELECT id FROM booking_payment_receipts WHERE transaction_ref = ?", [$razorpay_payment_id]);
+        if ($dup) {
+            $this->json(['success' => false, 'error' => 'This payment was already recorded.'], 409);
+            return;
+        }
+
+        $settled = $amountDue;
+        $orderRow = $this->db->fetchOne("SELECT * FROM payment_orders WHERE order_id = ? AND user_id = ?", [$razorpay_order_id, $userId]);
+        if ($orderRow) {
+            $orderNotes = json_decode((string)($orderRow['notes'] ?? ''), true) ?: [];
+            if ((int)($orderNotes['installment_id'] ?? 0) !== $instId) {
+                $this->json(['success' => false, 'error' => 'Payment order does not belong to this installment.'], 400);
+                return;
+            }
+            $orderAmount = round((float)$orderRow['amount'], 2);
+            if ($orderAmount <= 0) {
+                $this->json(['success' => false, 'error' => 'Invalid payment order amount.'], 400);
+                return;
+            }
+            $settled = $orderAmount;
+        } else {
+            error_log("UserController::processInstallmentPayment no payment_orders row for order {$razorpay_order_id} - using computed due");
+        }
+
+        $newPaid = $oldPaid + $settled;
 
         try {
             $this->db->beginTransaction();
@@ -2842,7 +2894,7 @@ class UserController extends BaseController
                     (booking_id, installment_id, receipt_number, amount, payment_mode,
                      transaction_ref, status, receipt_date, created_at)
                 VALUES (?, ?, ?, ?, 'online', ?, 'cleared', NOW(), NOW())
-            ")->execute([$bookingId, $instId, $receiptNumber, $amountDue, $razorpay_payment_id]);
+            ")->execute([$bookingId, $instId, $receiptNumber, $settled, $razorpay_payment_id]);
 
             $this->db->prepare("
                 INSERT INTO payment_transactions
@@ -2850,7 +2902,7 @@ class UserController extends BaseController
                      payment_status, gateway_transaction_id, gateway_response, created_at, updated_at)
                 VALUES (?, ?, ?, ?, 'INR', 'razorpay', 'completed', ?, ?, NOW(), NOW())
             ")->execute([
-                $receiptNumber, $userId, $bookingId, $amountDue,
+                $receiptNumber, $userId, $bookingId, $settled,
                 $razorpay_payment_id,
                 json_encode([
                     'order_id'        => $razorpay_order_id,
@@ -2908,7 +2960,7 @@ class UserController extends BaseController
             $notifier->sendPaymentReceipt(
                 ['booking_number' => $installment['booking_number'], 'id' => $bookingId],
                 $notifyUser,
-                $amountDue,
+                $settled,
                 $razorpay_payment_id
             );
         } catch (\Throwable $e) {
@@ -3559,6 +3611,20 @@ class UserController extends BaseController
             error_log('EMI Tracker error: ' . $e->getMessage());
         }
 
+        // Read-only statement per booking (same card the admin EMI desk sees).
+        $statements = [];
+        try {
+            $statementService = new \App\Services\Finance\EMIStatementService();
+            foreach ($bookings as $bookingRow) {
+                $statement = $statementService->forBooking((int)$bookingRow['id']);
+                if ($statement !== null) {
+                    $statements[(int)$bookingRow['id']] = $statement;
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('EMI Tracker statement error: ' . $e->getMessage());
+        }
+
         $this->render('pages/user_emi_tracker', [
             'page_title' => 'EMI Tracker - APS Dream Home',
             'page_description' => 'Track your EMI payments',
@@ -3566,7 +3632,40 @@ class UserController extends BaseController
             'bookings' => $bookings,
             'installments' => $installments,
             'stats' => $stats,
+            'statements' => $statements,
         ]);
+    }
+
+    /**
+     * Download the EMI statement PDF for one of the logged-in customer's bookings.
+     */
+    public function emiStatementPdf($bookingId)
+    {
+        $this->requireCustomerLogin();
+        $userId = (int)$_SESSION['user_id'];
+        $bookingId = (int)$bookingId;
+
+        $db = \App\Core\Database\Database::getInstance();
+        $own = $db->fetchOne("SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ?", [$bookingId, $userId]);
+        if (!$own) {
+            http_response_code(404);
+            echo 'Booking not found';
+            return;
+        }
+
+        $statement = (new \App\Services\Finance\EMIStatementService())->forBooking($bookingId);
+        if ($statement === null) {
+            http_response_code(404);
+            echo 'Booking not found';
+            return;
+        }
+
+        $pdf = (new \App\Services\Finance\EMIStatementPdfService())->generate($statement);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="EMI-Statement-' . $bookingId . '.pdf"');
+        header('Content-Length: ' . strlen($pdf));
+        echo $pdf;
+        exit;
     }
 
     // ═══════════════════════════════════════════════════════════════════
