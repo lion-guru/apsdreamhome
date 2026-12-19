@@ -3750,6 +3750,36 @@ files remain in place - 6 live-routed, 2 zero-reference candidates -
 never archive or delete any outside a steps 3–6 change, and no
 zero-includer claim is made for any file. Registration only.
 
+## Registered LIVE view family — `app/views/locations/` (6 files), KEPT in place (2026-12-19)
+
+Verified 2026-12-19 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 6 php files
+today (`kushinagar-budha-city.php`, `gorakhpur-suryoday-colony.php`,
+`gorakhpur-raghunath-nagri.php`, `gorakhpur-bohisawagar.php`,
+`lucknow-ram-nagri.php`, `varanasi-ganga-nagri.php`) and none is registered
+in this file (0 family registrations pre-edit). Reached ONLY by variable
+render: `Front\ProjectController::locationLanding()` builds the slug map
+at `ProjectController.php:190-197` and renders `'locations/' . $view` at
+`ProjectController.php:224`; six literal routes at `routes/web.php:318-323`
+plus `/projects/budha-city` at `:307` (→ `budhaCity()` `:170`);
+`HasViewRendering.php:86` builds the path (`:31` render, `:49` dot
+normalization, `:88` include, `:99` standalone detection). Full-path
+`views/locations/` has NO real includers - the only hits are comments
+(`ProjectController.php:169`, `:174`, `routes/web.php:311`); routes hits
+for the slash form are URL strings/comments only. Note `/locations/{slug}`
+is a different code path, not this family. `DEAD_VIEWS_REGISTER.md:73-75`
+flagged these as pending the route check (and `:89` counts 5 location SEO
+views while `:40` records all six slugs 200 - honest 5-vs-6 limitation
+carried here); that DVR sample is distinct from this registration. Sweep
+counts 2026-12-19: bare `locations/` app=114, routes=48, config=8,
+public=36, testing=16 (generic segment, mostly unrelated); dot form
+`locations.` app=10, config=4, public=217 (unrelated JS); concatenation
+`locations/' .` app=1 (the `:224` render); `locations/{$` = 0. Verdict:
+all 6 files are LIVE keep-in-place location SEO landing pages loaded only
+by the variable render - never archive or delete any outside a steps 3–6
+change that rewires ProjectController, and this is explicitly NOT a
+zero-includer claim for any of them. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
