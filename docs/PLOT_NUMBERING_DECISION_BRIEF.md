@@ -17,7 +17,9 @@ real sold/booked/available states; the padded series was mostly `hold`.
    `plots`, then counted deleted plot ids in each referencing column.
    Result: 10 FK tables reference `plots`; 0 rows reference any of the
    281 deleted ids → **SAFE: no references remain**. The backup file
-   remains in place in case a restore is ever needed.
+   is kept in place (and committed at
+   `storage/app/backup_plots_padded_series_20261218.json`) in case a
+   restore is ever needed.
 4. **Current state**: `plots` now has 677 rows. Suryaday available
    count is unchanged (246).
 
