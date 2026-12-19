@@ -3584,6 +3584,36 @@ cross-portal profile partials - never archive or delete either outside a
 steps 3–6 change that rewires every includer above, and no zero-includer
 claim is made for either. Registration only.
 
+## Registered view family (SPLIT verdict) — `app/views/async/` (4 files), KEPT in place (2026-12-19)
+
+Verified 2026-12-19 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 4 php files
+today (`create_task.php`, `dashboard.php`, `task_details.php`, `tasks.php`)
+and none is registered in this file. All 4 are reached through variable
+dispatch from `AsyncController`: `AsyncController.php:43`
+(async/dashboard), `:78` (tasks), `:106` (create_task), `:219`
+(task_details); web routes `routes/web.php:5876`-`:5881`; the `/api/async/*`
+routes at `routes/api.php:1051-1055` call other controller methods and
+render no views; the family has no internal includes (0 observed).
+SPLIT verdict, stated honestly: 3 are live-routed (`dashboard.php`,
+`tasks.php`, `create_task.php`); `task_details.php` is keep-in-place but
+NOT claimed live-routed - `taskDetails()` at `AsyncController.php:188` has
+no route today (`AsyncController@taskDetails` = 0 in `routes/`; the only
+`taskDetails` route is the distinct `AdminSchedulerController.php:40` at
+`routes/web.php:3937`). `DEAD_VIEWS_REGISTER.md:125` (inside the genealogy
+entry's bounded sample) already sampled the four as live but that is not a
+registration in this file. Sweep counts 2026-12-19: bare `async/` app=26
+and routes=18 (URL strings), public=713 (unrelated vendored JS);
+full-path `views/async/` = 0 in every tree (a quoted-literal-only grep is
+NOT proof - variable dispatch is the only path); concatenation forms
+`async/' .` and `async/{$` = 0. Also observed (not a fix queued here):
+bare `/async/...` redirect targets at `AsyncController.php:175`, `:179`,
+`:197`, `:205`, `:247`, `:277` have no matching bare web route.
+Verdict: all 4 files are keep-in-place; 3 live-routed, `task_details.php`
+awaiting a route or the dead-view protocol - never archive or delete any
+outside a steps 3–6 change, and no zero-includer claim is made for any of
+the 4. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
