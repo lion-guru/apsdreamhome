@@ -3641,6 +3641,26 @@ route or the dead-view protocol - never archive or delete either outside a
 steps 3–6 change, and no zero-includer claim is made for either.
 Registration only.
 
+## Registered LIVE view family — `app/views/iot/` (2 files), KEPT in place (2026-12-19)
+
+Verified 2026-12-19 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 2 php files
+today (`installation_guide.php`, `service_packages.php`) and none is
+registered in this file (case-insensitive `iot|smart-township|installation_guide|service_packages`
+grep here returned 0 pre-edit). Anchors re-read: `SmartTownshipController.php:61`
+renders `iot/installation_guide` and `SmartTownshipController.php:127`
+renders `iot/service_packages`, routed `routes/web.php:94` (`/smart-township`)
+and `routes/web.php:95` (`/smart-township/packages`). The family has no
+internal includes (0 observed) and the basenames are unique by glob.
+Sweep counts 2026-12-19: bare `iot/` app=58 and routes=20 (URL/handler
+strings), all other trees 0; full-path `views/iot/` = 0 in every tree (a
+quoted-literal-only grep is NOT proof); concatenation forms `iot/' .` and
+`iot/{$` = 0. `DEAD_VIEWS_REGISTER.md` never sampled these (its only IoT
+mention is a different /admin/iot desk route). Verdict: both files are
+LIVE keep-in-place township IoT pages - never archive or delete either
+outside a steps 3–6 change that rewires SmartTownshipController, and no
+zero-includer claim is made for either. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
