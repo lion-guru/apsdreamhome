@@ -3560,6 +3560,30 @@ never archive or delete any of them outside a steps 3–6 change that
 rewires LoggingController, and this is not a zero-includer claim for any
 of the 6. Bounded sample: 6 files in the family. Registration only.
 
+## Registered LIVE view family — `app/views/shared/` (2 files), KEPT in place (2026-12-19)
+
+Verified 2026-12-19 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 2 php files
+today (`profile.php`, `profile_photo_upload.php`) and none is registered in
+this file (grep `views/shared`, `shared/profile`, `profile_photo_upload`
+here returned 0 pre-edit). `profile_photo_upload.php` is included
+RELATIVELY at `auth/profile.php:17`, `user/profile.php:33`,
+`farmer_portal/profile.php:31`, `associate/profile.php:161`,
+`agent/profile.php:44`, `shared/profile.php:52`, plus `admin/profile.php:40`
+via the `APP_PATH` constant form. `shared/profile.php` is rendered at
+`EmployeeController.php:792` and `AdminProfileController.php:57` (routes
+`routes/web.php:1646` and `routes/web.php:2583`). Honest moved-line note:
+`DEAD_VIEWS_REGISTER.md:129` (inside the testimonials entry's bounded
+sample) cited `EmployeeController.php:696` on 2026-12-16; re-read
+2026-12-19 the render is at `:792` - quoted as observed, not rolled back.
+Sweep counts 2026-12-19: bare `shared/` app=14; full-path `views/shared/`
+app=1 (only the APP_PATH form - a quoted-literal-only grep would miss the
+7 relative includes); concatenation forms `shared/' .` and `shared/{$` =
+0; APP_PATH form = 1. Verdict: both files are LIVE keep-in-place
+cross-portal profile partials - never archive or delete either outside a
+steps 3–6 change that rewires every includer above, and no zero-includer
+claim is made for either. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
