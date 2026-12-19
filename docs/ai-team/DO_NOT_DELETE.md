@@ -3614,6 +3614,33 @@ awaiting a route or the dead-view protocol - never archive or delete any
 outside a steps 3–6 change, and no zero-includer claim is made for any of
 the 4. Registration only.
 
+## Registered view family (SPLIT verdict) — `app/views/virtual_tour/` (2 files), KEPT in place (2026-12-19)
+
+Verified 2026-12-19 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 2 php files
+today (`index.php`, `ar_furniture.php`) and none is registered in this file
+(grep `virtual_tour` here returned 0 pre-edit). Anchors re-read:
+`VirtualTourController.php:69` renders `virtual_tour/index` (routed
+`routes/web.php:2657`, `/virtual-tour`, no-id redirect guard at `:50-53`)
+and `VirtualTourController.php:152` renders `virtual_tour/ar_furniture`
+(`arFurniture()` at `:129`); `show($property_id)` at `:42-45` serves
+`/virtual-tour/{id}` at `routes/web.php:2658`; the view's JS POST fetch at
+`ar_furniture.php:91-92` targets `virtual-tour/ar-furniture` with NO
+matching route today (grep over `routes/` = 0). SPLIT verdict, stated
+honestly: `index.php` is live-rendered; `ar_furniture.php` is keep-in-place
+but NOT live-routed (its renderer and its JS endpoint have no routes).
+The family has no internal includes (0 observed; only HTML `required`
+attributes). `DEAD_VIEWS_REGISTER.md:129` sampled it (inside the genealogy
+entry's bounded sample) but that is not a registration here. Sweep counts
+2026-12-19: bare `virtual_tour/` app=2 (exactly the two renders), all other
+trees 0; full-path `views/virtual_tour/` = 0 in every tree (a
+quoted-literal-only grep is NOT proof); concatenation forms
+`virtual_tour/' .` and `virtual_tour/{$` = 0. Verdict: both files are
+keep-in-place; `index.php` live-rendered, `ar_furniture.php` awaiting a
+route or the dead-view protocol - never archive or delete either outside a
+steps 3–6 change, and no zero-includer claim is made for either.
+Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
