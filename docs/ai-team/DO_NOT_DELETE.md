@@ -3688,6 +3688,39 @@ grep is NOT proof). Verdict: all 13 files remain in place; 11 live-rendered,
 3–6 change, and no zero-includer claim is made for any file.
 Registration only.
 
+## Registered LIVE view family — `app/views/layouts/` (13 files), KEPT in place (2026-12-19)
+
+Verified 2026-12-19 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 13 php
+files today (`admin.php`, `agent.php`, `associate.php`, `base.php`,
+`chat_widget.php`, `customer.php`, `employee.php`, `flash-block.php`,
+`footer.php`, `header.php`, `partner.php`, `active/footer.php`,
+`active/header.php`) and no family registration exists in this file (only
+prose and other-entry mentions at lines 170, 189, 237 and 3198-3218 -
+`chat_widget.php` stays separately registered at `:3198` by its own entry,
+and `header.php.bak2` is a DEAD_VIEWS_REGISTER `:114-116` entry, out of
+scope). Mechanism: layouts are loaded by VARIABLE dispatch -
+`HasViewRendering.php:16` defaults `$layout = 'layouts/base'`, `:35-45`
+auto-detect per view prefix, `HasViewRendering.php:106` builds
+`dirname(__DIR__, 3) . '/views/' . $this->layout . '.php'` with include at
+`:108`; `BaseController.php:123` declares the same default. Internal
+wiring re-read: `base.php:258` (active/header.php), `:260` (header.php),
+`:272` (flash-block.php), `:287` (active/footer.php), `:289` (footer.php),
+`:305` (chat_widget.php); `flash-block.php` is included by 5 layouts total
+(`base.php:272`, `admin.php:505`, `agent.php:184`, `employee.php:204`,
+`customer.php:203`). `partner.php` is loaded via dynamic `layouts/partner`
+strings in 4 Front controllers (BuilderApply, BuilderPortal, ChannelPartner,
+FranchiseApply) and `'layouts/' . $role` at `MarketingToolkitController.php:438` and `:620`. Sweep counts 2026-12-19: bare
+`layouts/` app=455 (references across the whole app), routes=3,
+scripts=2, tests=3, testing=5; full-path `views/layouts/` app=61;
+concatenation form `layouts/' .` app=3; `layouts/{$` = 0; the family has
+24 internal include/require statements (its own wiring). `DEAD_VIEWS_REGISTER.md:64`
+(register sample, not a registration here) already notes layouts live-by-design.
+Verdict: all 13 files are LIVE keep-in-place portal layout shells -
+never archive or delete any outside a steps 3–6 change that rewires the
+variable layout dispatch and every internal include, and no zero-includer
+claim is made for any file. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
