@@ -26,6 +26,13 @@ $statusCls = ['open' => 'warning text-dark', 'under_review' => 'info', 'approved
         </form>
     </div>
 
+    <?php $slaSummary = $sla_summary ?? ['breached' => 0, 'sla_days' => 7]; ?>
+    <?php if (!empty($slaSummary['breached'])): ?>
+        <div class="alert alert-danger"><i class="fas fa-triangle-exclamation me-1"></i>
+            <strong><?= (int) $slaSummary['breached'] ?> dispute(s) past the <?= (int) $slaSummary['sla_days'] ?>-day SLA</strong> - escalate or resolve.
+        </div>
+    <?php endif; ?>
+
     <?php if (empty($disputes)): ?>
         <div class="alert alert-info">No disputes at this filter.</div>
     <?php endif; ?>
@@ -34,7 +41,14 @@ $statusCls = ['open' => 'warning text-dark', 'under_review' => 'info', 'approved
     <div class="card border-0 shadow-sm mb-3"><div class="card-body">
         <div class="d-flex justify-content-between flex-wrap gap-2">
             <strong><?= htmlspecialchars($d['title'] ?? '') ?></strong>
-            <span class="badge bg-<?= $statusCls[strtolower((string)($d['status'] ?? 'open'))] ?? 'secondary' ?>"><?= htmlspecialchars($d['status'] ?? 'open') ?></span>
+            <span>
+                <span class="badge bg-<?= $statusCls[strtolower((string)($d['status'] ?? 'open'))] ?? 'secondary' ?>"><?= htmlspecialchars($d['status'] ?? 'open') ?></span>
+                <?php if (!empty($d['sla_breached'])): ?>
+                    <span class="badge bg-danger">SLA breached · <?= (int)($d['age_days'] ?? 0) ?>d</span>
+                <?php elseif (in_array(strtolower((string)($d['status'] ?? '')), ['open', 'under_review'], true)): ?>
+                    <span class="badge bg-secondary"><?= (int)($d['age_days'] ?? 0) ?>d open</span>
+                <?php endif; ?>
+            </span>
         </div>
         <p class="small mb-1 mt-1"><?= htmlspecialchars($d['description'] ?? '') ?></p>
         <small class="text-muted">Raised by <?= htmlspecialchars($d['raised_by_name'] ?? ('#' . (int)($d['raised_by'] ?? 0))) ?> · <?= htmlspecialchars($d['created_at'] ?? '') ?><?= !empty($d['amount_claimed']) ? ' · claimed ₹' . number_format((float)$d['amount_claimed']) : '' ?><?= !empty($d['ledger_id']) ? ' · orig ledger #' . (int)$d['ledger_id'] : '' ?><?= !empty($d['adjustment_ledger_id']) ? ' · adjustment #' . (int)$d['adjustment_ledger_id'] : '' ?></small>

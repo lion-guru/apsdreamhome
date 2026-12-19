@@ -37,6 +37,19 @@ class CommissionDisputeController extends AdminController
             $params
         ) ?: [];
 
+        // SLA is display-only (no schema change): an open/under-review dispute
+        // older than 7 days is flagged for escalation on the desk.
+        $slaDays = 7;
+        $breached = 0;
+        foreach ($disputes as &$d) {
+            $age = max(0, (int) floor((time() - (int) strtotime((string) ($d['created_at'] ?? 'now'))) / 86400));
+            $d['age_days'] = $age;
+            $d['sla_breached'] = in_array(strtolower((string) ($d['status'] ?? '')), ['open', 'under_review'], true) && $age > $slaDays;
+            if ($d['sla_breached']) { $breached++; }
+        }
+        unset($d);
+        $slaSummary = ['breached' => $breached, 'sla_days' => $slaDays];
+
         $timeline = [];
         if (!empty($disputes)) {
             $ids = implode(',', array_map(static fn($d) => (int) $d['id'], $disputes));
@@ -53,6 +66,7 @@ class CommissionDisputeController extends AdminController
             'disputes' => $disputes,
             'timeline' => $timeline,
             'status_filter' => $status,
+            'sla_summary' => $slaSummary,
         ]);
     }
 
