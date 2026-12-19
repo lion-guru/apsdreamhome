@@ -696,6 +696,7 @@ $router->get('/user/installments', 'Front\\UserController@installments');
 
 // Documents (CustomerPassbookController@documents exists)
 $router->get('/user/documents', 'Front\\CustomerPassbookController@documents');
+$router->post('/user/documents/upload', 'Front\\CustomerPassbookController@uploadDocument');
 
 // Wallet
 $router->get('/user/wallet', 'Front\\CustomerPassbookController@wallet');
@@ -953,6 +954,7 @@ $router->post('/dashboard/settings/update-security', 'Front\\UserController@upda
 // Customer-specific portal pages (route to Front\UserController dedicated handlers and CustomerPassbookController)
 $router->get('/user/bookings',           'Front\\UserController@myBookings');
 $router->get('/user/emi-tracker',        'Front\\UserController@emiTracker');
+$router->get('/user/emi-statement/{id}', 'Front\\UserController@emiStatementPdf');
 $router->get('/user/prepayment-calculator', 'Front\\CustomerCalcController@prepayment');
 $router->get('/user/total-cost-calculator', 'Front\\CustomerCalcController@totalCost');
 $router->get('/user/instant-valuation', 'Front\\CustomerCalcController@valuation');
@@ -2885,6 +2887,7 @@ $router->get('/admin/emi/{id}', 'App\\Http\\Controllers\\Admin\\EMIController@sh
 $router->post('/admin/emi/payment/{id}', 'App\\Http\\Controllers\\Admin\\EMIController@processPayment');
 $router->get('/admin/emi/stats', 'App\\Http\\Controllers\\Admin\\EMIController@getStats');
 $router->get('/admin/emi/foreclosure-report', 'App\\Http\\Controllers\\Admin\\EMIController@foreclosureReport');
+$router->get('/admin/emi/statement/{id}', 'App\\Http\\Controllers\\Admin\\EMIController@statementPdf');
 
 // Admin Accounting
 $router->get('/admin/accounting', 'App\Http\Controllers\Admin\AccountingController@index');

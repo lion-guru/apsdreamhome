@@ -52,6 +52,54 @@ $otherDocuments = $otherDocuments ?? [];
         </div>
 
         <div class="row g-4">
+            <!-- My Uploads (customer-uploaded KYC documents) -->
+            <?php
+            $uploadedDocuments = $uploadedDocuments ?? [];
+            $uploadTypes = ['aadhaar' => 'Aadhaar', 'pan' => 'PAN Card', 'bank_statement' => 'Bank Statement', 'other' => 'Other'];
+            $verifyBadge = ['pending' => 'warning text-dark', 'verified' => 'success', 'rejected' => 'danger'];
+            ?>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center">
+                        <i class="fas fa-upload text-primary me-2"></i> Upload Your Documents
+                        <span class="badge bg-light text-dark ms-2 fw-normal small">Aadhaar / PAN / Bank statement</span>
+                    </h5>
+                    <form method="POST" action="<?= BASE_URL ?>/user/documents/upload" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                        <div class="col-md-3">
+                            <label class="form-label small mb-1" for="uploadDocType">Document type</label>
+                            <select aria-label="Document type" id="uploadDocType" name="document_type" class="form-select form-select-sm">
+                                <?php foreach ($uploadTypes as $k => $v): ?><option value="<?= $k ?>"><?= $v ?></option><?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small mb-1" for="uploadDocFile">File (JPG, PNG, WEBP, PDF &middot; max 5 MB)</label>
+                            <input aria-label="Document file" id="uploadDocFile" type="file" name="document" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp,.pdf" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-cloud-upload-alt me-1"></i>Upload</button>
+                        </div>
+                    </form>
+                    <?php if (!empty($uploadedDocuments)): ?>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light"><tr><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Uploaded</th></tr></thead>
+                                <tbody>
+                                <?php foreach ($uploadedDocuments as $ud): ?>
+                                    <tr>
+                                        <td class="small"><?= htmlspecialchars((string)($ud['document_name'] ?? '')) ?></td>
+                                        <td class="small"><?= htmlspecialchars($uploadTypes[$ud['document_type'] ?? ''] ?? (string)($ud['document_type'] ?? '')) ?></td>
+                                        <td><span class="badge bg-<?= $verifyBadge[$ud['verification_status'] ?? 'pending'] ?? 'secondary' ?>"><?= htmlspecialchars((string)($ud['verification_status'] ?? 'pending')) ?></span></td>
+                                        <td class="small text-muted"><?= htmlspecialchars((string)($ud['created_at'] ?? '')) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
             <!-- Allotment Letters -->
             <div class="col-12 mb-4">
                 <h5 class="fw-bold mb-3 d-flex align-items-center">

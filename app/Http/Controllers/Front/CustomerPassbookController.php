@@ -1357,6 +1357,18 @@ class CustomerPassbookController extends BaseController
             $maintenanceDues = [];
         }
 
+        // Documents the customer uploaded themselves (KYC etc.), pending desk verification.
+        $uploadedDocuments = [];
+        try {
+            $uploadedDocuments = $this->db->fetchAll(
+                "SELECT id, document_type, document_name, verification_status, created_at
+                 FROM user_documents WHERE user_id = ? AND tenant_id = ? ORDER BY id DESC LIMIT 50",
+                [$userId, $tid]
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('CustomerPassbookController::documents uploads: ' . $e->getMessage());
+        }
+
         $this->layout = 'layouts/customer';
         $this->render('customer/documents', [
             'page_title' => 'My Documents - APS Dream Home',
@@ -1367,7 +1379,89 @@ class CustomerPassbookController extends BaseController
             'jointOwnerships' => $jointOwnerships,
             'possessionCerts' => $possessionCerts,
             'maintenanceDues' => $maintenanceDues,
+            'uploadedDocuments' => $uploadedDocuments,
         ]);
+    }
+
+    /**
+     * Customer document upload (POST; CSRF is validated by BaseController).
+     * Extension + server-sniffed MIME + size are validated, the file is stored
+     * under storage/app (outside the web root) and a pending row is recorded.
+     * GET /user/documents/upload is not routed - this is POST only.
+     */
+    public function uploadDocument(): void
+    {
+        $this->requireCustomer();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            header('Location: ' . BASE_URL . '/user/documents');
+            exit;
+        }
+        $userId = (int)$_SESSION['user_id'];
+        $tid = (int)$this->tenantId();
+
+        $allowedTypes = ['aadhaar', 'pan', 'bank_statement', 'other'];
+        $docType = in_array($_POST['document_type'] ?? '', $allowedTypes, true) ? (string)$_POST['document_type'] : 'other';
+
+        $file = $_FILES['document'] ?? null;
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $_SESSION['error'] = 'Please choose a file to upload.';
+            header('Location: ' . BASE_URL . '/user/documents');
+            exit;
+        }
+        if ((int)$file['size'] <= 0 || (int)$file['size'] > 5 * 1024 * 1024) {
+            $_SESSION['error'] = 'File must be between 1 byte and 5 MB.';
+            header('Location: ' . BASE_URL . '/user/documents');
+            exit;
+        }
+        $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'pdf'], true)) {
+            $_SESSION['error'] = 'Only JPG, PNG, WEBP or PDF files are accepted.';
+            header('Location: ' . BASE_URL . '/user/documents');
+            exit;
+        }
+        // Server-sniffed MIME - the client's Content-Type is never trusted.
+        $mime = '';
+        try {
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $mime = (string)$finfo->file((string)$file['tmp_name']);
+        } catch (\Throwable $e) {
+            $mime = '';
+        }
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], true)) {
+            $_SESSION['error'] = 'The file content does not look like an allowed document type.';
+            header('Location: ' . BASE_URL . '/user/documents');
+            exit;
+        }
+
+        $base = defined('STORAGE_PATH') ? STORAGE_PATH : dirname(__DIR__, 4) . '/storage';
+        $dir = $base . '/app/customer_documents/' . $tid . '/' . $userId;
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            $_SESSION['error'] = 'Storage is not writable right now.';
+            header('Location: ' . BASE_URL . '/user/documents');
+            exit;
+        }
+        $fileName = $docType . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        if (!move_uploaded_file((string)$file['tmp_name'], $dir . '/' . $fileName)) {
+            $_SESSION['error'] = 'Could not store the file.';
+            header('Location: ' . BASE_URL . '/user/documents');
+            exit;
+        }
+        $relPath = 'customer_documents/' . $tid . '/' . $userId . '/' . $fileName;
+
+        try {
+            $this->db->execute(
+                "INSERT INTO user_documents (user_id, document_type, document_name, document_path, verification_status, tenant_id, created_at)
+                 VALUES (?, ?, ?, ?, 'pending', ?, NOW())",
+                [$userId, $docType, mb_substr((string)$file['name'], 0, 200), $relPath, $tid]
+            );
+            $_SESSION['success'] = 'Document uploaded - it is pending verification by our team.';
+        } catch (\Throwable $e) {
+            @unlink($dir . '/' . $fileName);
+            error_log('CustomerPassbookController::uploadDocument: ' . $e->getMessage());
+            $_SESSION['error'] = 'Could not save the document. Please try again.';
+        }
+        header('Location: ' . BASE_URL . '/user/documents');
+        exit;
     }
 
     /**
