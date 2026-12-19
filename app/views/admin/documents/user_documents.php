@@ -39,4 +39,54 @@
             <?php endif; ?>
         </div>
     </div>
+
+    <?php
+    $uploads = $uploads ?? [];
+    $csrf = htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8');
+    $badge = ['pending' => 'warning text-dark', 'verified' => 'success', 'rejected' => 'danger'];
+    $typeLabels = ['aadhaar' => 'Aadhaar', 'pan' => 'PAN Card', 'bank_statement' => 'Bank Statement', 'other' => 'Other'];
+    ?>
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-cloud-upload-alt me-1 text-primary"></i>Customer uploads (KYC)</span>
+            <span class="badge bg-secondary"><?= count($uploads) ?></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">User</th><th scope="col">Document</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Uploaded</th><th scope="col">Action</th></tr></thead>
+                <tbody>
+                <?php if (empty($uploads)): ?>
+                    <tr><td colspan="6" class="text-center text-muted py-4">No customer uploads yet.</td></tr>
+                <?php endif; ?>
+                <?php foreach ($uploads as $up): $upId = (int)($up['id'] ?? 0); $upStatus = (string)($up['verification_status'] ?? 'pending'); ?>
+                    <tr>
+                        <td><?= htmlspecialchars((string)($up['user_name'] ?? ('#' . (int)($up['user_id'] ?? 0)))) ?>
+                            <div class="small text-muted"><?= htmlspecialchars((string)($up['user_email'] ?? '')) ?></div></td>
+                        <td class="small"><?= htmlspecialchars((string)($up['document_name'] ?? '')) ?>
+                            <div class="small text-muted font-monospace"><?= htmlspecialchars((string)($up['document_path'] ?? '')) ?></div></td>
+                        <td class="small"><?= htmlspecialchars($typeLabels[$up['document_type'] ?? ''] ?? (string)($up['document_type'] ?? '')) ?></td>
+                        <td><span class="badge bg-<?= $badge[$upStatus] ?? 'secondary' ?>"><?= htmlspecialchars($upStatus) ?></span></td>
+                        <td class="small text-muted"><?= htmlspecialchars((string)($up['created_at'] ?? '')) ?></td>
+                        <td>
+                            <?php if ($upStatus === 'pending'): ?>
+                                <div class="d-flex gap-1">
+                                    <form method="POST" action="<?= BASE_URL ?>/admin/customer-documents/upload/<?= $upId ?>/verify">
+                                        <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                        <button class="btn btn-sm btn-outline-success" type="submit">Verify</button>
+                                    </form>
+                                    <form method="POST" action="<?= BASE_URL ?>/admin/customer-documents/upload/<?= $upId ?>/reject" onsubmit="return confirm('Reject this document?')">
+                                        <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                                    </form>
+                                </div>
+                            <?php else: ?>
+                                <span class="text-muted small">--</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

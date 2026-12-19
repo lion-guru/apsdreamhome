@@ -525,6 +525,43 @@ class DocumentController extends AdminController
     // USER DOCUMENTS
     // ------------------------------------------------------------------------------------------------------------------------------
 
+    /**
+     * Verify / reject a customer-uploaded document (POST, CSRF, tenant-scoped).
+     * Only a pending row can change - re-running cannot flip a verified doc.
+     */
+    private function reviewUpload($id, string $status): void
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            $this->redirect('/admin/customer-documents');
+            return;
+        }
+        $tid = (int) $this->tenantId();
+        try {
+            $stmt = $this->getDb()->prepare(
+                "UPDATE user_documents SET verification_status = ? WHERE id = ? AND verification_status = 'pending'" . ($tid > 1 ? ' AND tenant_id = ?' : '')
+            );
+            $stmt->execute($tid > 1 ? [$status, (int) $id, $tid] : [$status, (int) $id]);
+            $this->setFlash($stmt->rowCount() === 1 ? 'success' : 'error',
+                $stmt->rowCount() === 1 ? "Document {$status}." : 'Document not found or already reviewed.');
+        } catch (\Throwable $e) {
+            error_log('DocumentController::reviewUpload: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not update the document.');
+        }
+        $this->redirect('/admin/customer-documents');
+    }
+
+    public function verifyUpload($id)
+    {
+        $this->reviewUpload($id, 'verified');
+    }
+
+    public function rejectUpload($id)
+    {
+        $this->reviewUpload($id, 'rejected');
+    }
+
     public function userDocuments()
     {
         $this->requireAdmin();
@@ -535,7 +572,21 @@ class DocumentController extends AdminController
         } catch (\Throwable $e) {
             $records = [];
         }
-        $this->render('admin/documents/user_documents', ['page_title' => 'User Documents', 'records' => $records]);
+        // Customer-uploaded KYC documents (user_documents) awaiting review.
+        $uploads = [];
+        try {
+            $tid = (int) $this->tenantId();
+            $uploads = $this->getDb()->fetchAll(
+                "SELECT ud.*, u.name AS user_name, u.email AS user_email
+                 FROM user_documents ud LEFT JOIN users u ON u.id = ud.user_id
+                 WHERE 1=1" . ($tid > 1 ? ' AND ud.tenant_id = ?' : '') . "
+                 ORDER BY (ud.verification_status = 'pending') DESC, ud.id DESC LIMIT 100",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('DocumentController::userDocuments uploads: ' . $e->getMessage());
+        }
+        $this->render('admin/documents/user_documents', ['page_title' => 'User Documents', 'records' => $records, 'uploads' => $uploads]);
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------

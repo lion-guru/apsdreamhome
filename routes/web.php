@@ -1011,6 +1011,8 @@ $router->get('/admin/complaints/{id}', 'App\\Http\\Controllers\\Admin\\SupportTi
 $router->post('/admin/complaints/{id}/assign', 'App\\Http\\Controllers\\Admin\\SupportTicketController@assign');
 $router->post('/admin/complaints/{id}/status', 'App\\Http\\Controllers\\Admin\\SupportTicketController@updateStatus');
 $router->get('/admin/customer-documents', 'App\\Http\\Controllers\\Admin\\DocumentController@userDocuments');
+$router->post('/admin/customer-documents/upload/{id}/verify', 'App\\Http\\Controllers\\Admin\\DocumentController@verifyUpload');
+$router->post('/admin/customer-documents/upload/{id}/reject', 'App\\Http\\Controllers\\Admin\\DocumentController@rejectUpload');
 $router->get('/admin/document-sharing', 'App\\Http\\Controllers\\Admin\\DocumentController@shareLinks');
 $router->post('/admin/document-sharing/{id}/revoke', 'App\\Http\\Controllers\\Admin\\DocumentController@revokeShareLink');
 $router->get('/admin/document-organizer', 'App\\Http\\Controllers\\Admin\\DocumentController@documentOrganizer');
