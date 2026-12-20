@@ -3790,8 +3790,10 @@ DEAD_VIEWS_REGISTER has any telecaller mention (0 pre-edit). Reached ONLY
 by variable render from `TelecallerPortalController` (class at
 `TelecallerPortalController.php:23`, extends BaseController):
 `dashboard()` `:71` renders at `TelecallerPortalController.php:181`,
-`scripts()` `:198` → `:219`, `performance()` `:230` → `:273`,
-`recordings()` `:288` → `:314`, `followupAutomation()` `:573` → `:654`;
+`scripts()` `:198` → `TelecallerPortalController.php:219`,
+`performance()` `:230` → `TelecallerPortalController.php:273`,
+`recordings()` `:288` → `TelecallerPortalController.php:314`,
+`followupAutomation()` `:573` → `TelecallerPortalController.php:654`;
 routes `routes/web.php:1744` through `routes/web.php:1752` (dashboard,
 scripts, performance, recordings, followup-automation). Render path
 `HasViewRendering.php:86` (`:31` render, `:49` dot-normalization,
