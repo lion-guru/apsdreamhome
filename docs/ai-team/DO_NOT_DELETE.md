@@ -3932,6 +3932,63 @@ any outside a steps 3-6 change that rewires
 `app/Http/Controllers/Front/BuilderPortalController.php`, and no
 zero-includer claim is made for any of the 3. Registration only.
 
+## Registered LIVE view family — `app/views/farmers_admin/` (6 files), KEPT in place (2026-12-20)
+
+Verified 2026-12-20 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 6 php files
+today (`dashboard.php`, `list.php`, `create.php`, `show.php`, `edit.php`,
+`search.php`) and none is registered in this file (`farmers_admin` = 0
+pre-edit). All 6 are reached ONLY by variable dispatch from
+`User\FarmerController` (class at
+`app/Http/Controllers/User/FarmerController.php:15`, namespace at
+`app/Http/Controllers/User/FarmerController.php:3`, extends
+BaseController): `dashboard()` renders `farmers_admin/dashboard` at
+`app/Http/Controllers/User/FarmerController.php:46`, `list()` at
+`:68`, `create()` at `:91`, `show()` at `:318`, `edit()` at `:347`, and
+`search()` at `:432` (the same file also redirect-targets `/farmers_admin/...`
+at `:129`, `:136`, `:164`, `:220`, `:248`, `:291`, `:322`, `:351`,
+`:385`, `:392`, `:414`). Routes: `routes/web.php:3463` through `:3476`
+hold the 14 `/farmers*` routes all to `User\FarmerController` (`@index` at
+`:3463-3464`, `@list` at `:3465`, `@create` at `:3466`, `@store` at
+`:3467`, `@search` at `:3468`, `@show` at `:3469`, `@edit` at `:3470`,
+`@update` at `:3471`, `@delete` at `:3472`, `@addLandHolding` at
+`:3473`, `@storeLandHolding` at `:3474`, `@addPurchase` at `:3475`,
+`@storePurchase` at `:3476`), and the comment at `routes/web.php:3478`
+("Admin Farmer Aliases (Admin management is canonically at /admin/farmers -> FarmerAdminController@index)") precedes the three admin aliases at
+`routes/web.php:3479` (`/admin/farmers/directory` to `@list`,
+`/admin/farmers/create` to `@create`, `/admin/farmers/{id}` to
+`@show`) - all 6 files are live-routed, no split. Dispatch goes through
+`HasViewRendering` (`app/Http/Controllers/BaseController.php:47` uses the
+trait, import at
+`app/Http/Controllers/BaseController.php:20`; `render()` at
+`app/Http/Controllers/Traits/HasViewRendering.php:31`, dot-normalization
+at `app/Http/Controllers/Traits/HasViewRendering.php:49`, path build at
+`app/Http/Controllers/Traits/HasViewRendering.php:86`, `file_exists` at
+`app/Http/Controllers/Traits/HasViewRendering.php:87`, include at
+`app/Http/Controllers/Traits/HasViewRendering.php:88`) - so
+full-path `views/farmers_admin` = 0 in every tree is EXPECTED and does
+NOT mean unused (a quoted-literal-only grep is not proof); dot form 0,
+concatenation forms 3 (2 slash-concat at `:220` and `:291`, 1 dollar-concat at `:392`), internal includes 0 (no include/require in any of
+the 6 files; only HTML `required` attributes in
+`app/views/farmers_admin/create.php:22`, `:32`, `:36`, `:42`, `:51` and
+`app/views/farmers_admin/edit.php:25`, `:35`, `:39`, `:45`, `:54`). Caution:
+all six basenames (`dashboard.php`, `list.php`, `create.php`, `show.php`,
+`edit.php`, `search.php`) recur in many sibling view directories - always
+qualify with the `farmers_admin/` segment. Sweep counts: dir segment
+`farmers_admin/` = 17 in `app/` (all in
+`app/Http/Controllers/User/FarmerController.php`: 6 view calls and 11
+redirect targets), 0 in every other tree; slash form `views/farmers_admin/`
+= 0 in every tree; dot form `.farmers_admin` = 0; concatenation forms 0.
+Distinct family: the top-level `app/views/farmer_portal/` (farmer portal
+views) and any `admin/farmers*` views (e.g.
+`app/views/admin/farmers/`, routed via `FarmerAdminController` at
+`routes/web.php:5207`) are never covered by this entry. Verdict: all 6
+files are LIVE keep-in-place farmer-admin views reached only through
+variable view dispatch (plus `/farmers_admin/...` URL redirects in the
+same controller) - never archive or delete any outside a steps 3-6
+change that rewires `app/Http/Controllers/User/FarmerController`, and no
+zero-includer claim is made for any of the 6. Registration only.
+
 ## Registered view family (NOT live-routed) - `app/views/pages/verify/` (2 files), KEPT in place (2026-12-20)
 
 Verified 2026-12-20 by full-tree grep over `app/ routes/ scripts/ config/
