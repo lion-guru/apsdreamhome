@@ -233,4 +233,131 @@ class WalletService
             return false;
         }
     }
+
+    /**
+     * Pay one canonical EMI installment from the user's wallet.
+     *
+     * Debits wallet_points, updates booking_payment_schedules and writes a
+     * cleared booking payment receipt in one transaction. This replaces the
+     * old wallet->emi_schedule path, which debited the wallet but credited a
+     * duplicate legacy ledger the passbook/dunning never read.
+     *
+     * @return array{success: bool, message: string, is_fully_paid?: bool, receipt?: string, status?: string}
+     */
+    public function payEmiFromWallet(int $userId, int $scheduleId, float $amount): array
+    {
+        $amount = round($amount, 2);
+        if ($amount <= 0) {
+            return ['success' => false, 'message' => 'Invalid transfer amount'];
+        }
+
+        $tid = $this->tenantId();
+        $tSql = $tid > 1 ? " AND s.tenant_id = ?" : "";
+        $tParams = $tid > 1 ? [$tid] : [];
+
+        $inst = $this->db->fetchOne(
+            "SELECT s.*, pb.customer_id, pb.user_id AS booking_user_id, pb.booking_number
+               FROM booking_payment_schedules s
+               JOIN plot_bookings pb ON pb.id = s.booking_id
+              WHERE s.id = ? AND s.status IN ('pending','overdue','partial') AND s.deleted_at IS NULL" . $tSql,
+            array_merge([$scheduleId], $tParams)
+        );
+        if (!$inst) {
+            return ['success' => false, 'message' => 'EMI record not found or already settled'];
+        }
+
+        $due = round(
+            (float)$inst['amount'] + (float)($inst['late_fee'] ?? 0)
+            + (float)($inst['accrued_penalty'] ?? 0) - (float)($inst['paid_amount'] ?? 0),
+            2
+        );
+        if ($due <= 0) {
+            return ['success' => false, 'message' => 'Nothing is due on this installment'];
+        }
+        if ($amount > $due + 0.05) {
+            return ['success' => false, 'message' => 'Transfer amount cannot exceed remaining due: ₹' . number_format($due, 2)];
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE", [$userId]);
+            if (!$wallet || (float)$wallet['points_balance'] < $amount) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Insufficient wallet balance'];
+            }
+
+            $newBalance = round((float)$wallet['points_balance'] - $amount, 2);
+            $this->db->query(
+                "UPDATE wallet_points
+                    SET points_balance = ?, total_used = COALESCE(total_used,0) + ?,
+                        total_transferred_to_emi = COALESCE(total_transferred_to_emi,0) + ?, updated_at = NOW()
+                  WHERE user_id = ? AND points_balance >= ?",
+                [$newBalance, $amount, $amount, $userId, $amount]
+            );
+
+            $walletTxnId = $this->db->insert('wallet_transactions', array_merge([
+                'user_id' => $userId,
+                'transaction_type' => 'debit',
+                'transaction_category' => 'emi_transfer',
+                'amount' => $amount,
+                'balance_before' => $wallet['points_balance'],
+                'balance_after' => $newBalance,
+                'description' => "EMI payment via wallet - schedule #{$scheduleId}",
+                'reference_id' => $scheduleId,
+                'reference_type' => 'emi',
+                'status' => 'completed',
+                'created_at' => date('Y-m-d H:i:s'),
+            ], $this->tenantInsertData()));
+
+            $newPaid = round((float)($inst['paid_amount'] ?? 0) + $amount, 2);
+            $fullyPaid = $newPaid >= (float)$inst['amount'];
+            $this->db->execute(
+                "UPDATE booking_payment_schedules
+                    SET paid_amount = ?, status = ?, paid_date = COALESCE(?, paid_date), updated_at = NOW()
+                  WHERE id = ?",
+                [$newPaid, $fullyPaid ? 'paid' : 'partial', $fullyPaid ? date('Y-m-d') : null, $scheduleId]
+            );
+
+            $receiptNo = 'APS-WLT-' . date('Ymd') . '-' . str_pad((string)$scheduleId, 6, '0', STR_PAD_LEFT) . '-' . str_pad((string)mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            $this->db->execute(
+                "INSERT INTO booking_payment_receipts
+                    (tenant_id, booking_id, installment_id, receipt_number, receipt_date, amount,
+                     payment_mode, transaction_ref, collected_by, status, notes, created_at)
+                 VALUES (?, ?, ?, ?, CURDATE(), ?, 'wallet', ?, ?, 'cleared', 'Paid from Wallet (EMI transfer)', NOW())",
+                [
+                    $tid > 0 ? $tid : (int)($inst['tenant_id'] ?? 1),
+                    (int)$inst['booking_id'], $scheduleId, $receiptNo, $amount,
+                    'WLT-' . $walletTxnId, $userId,
+                ]
+            );
+
+            $this->db->insert('wallet_emi_transfers', [
+                'user_id' => $userId,
+                'emi_id' => $scheduleId,
+                'emi_amount' => (float)$inst['amount'],
+                'wallet_amount_used' => $amount,
+                'transaction_id' => $walletTxnId,
+                'transfer_status' => 'completed',
+                'transferred_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            $this->db->commit();
+
+            return [
+                'success' => true,
+                'message' => 'Wallet amount applied to EMI installment',
+                'is_fully_paid' => $fullyPaid,
+                'receipt' => $receiptNo,
+                'status' => $fullyPaid ? 'paid' : 'partial',
+            ];
+        } catch (\Throwable $e) {
+            try {
+                $this->db->rollBack();
+            } catch (\Throwable $ignored) {
+            }
+            error_log('WalletService::payEmiFromWallet error: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Transfer failed: ' . $e->getMessage()];
+        }
+    }
 }
