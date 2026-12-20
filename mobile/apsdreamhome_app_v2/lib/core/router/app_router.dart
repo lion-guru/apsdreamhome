@@ -307,6 +307,7 @@ import '../../presentation/pages/customer/solar_subsidy_page.dart';
 
 // Web Parity Pages (Customer & Associate)
 import '../../presentation/pages/customer/customer_passbook_page.dart';
+import '../../presentation/pages/customer/customer_followups_page.dart';
 import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/common/leaderboard_page.dart';
@@ -940,6 +941,10 @@ isDisclaimer ||
       GoRoute(
         path: '/prepayment-calculator',
         builder: (context, state) => const PrepaymentCalculatorPage(),
+      ),
+      GoRoute(
+        path: '/customer-followups',
+        builder: (context, state) => const CustomerFollowupsPage(),
       ),
       GoRoute(
         path: '/customer-passbook',
