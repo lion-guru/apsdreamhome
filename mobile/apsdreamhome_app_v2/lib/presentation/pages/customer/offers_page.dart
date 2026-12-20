@@ -64,11 +64,13 @@ class OffersPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Festive Offers'),
         leading: IconButton(
+          tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
         ),
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             icon: const Icon(Icons.refresh_rounded),
             onPressed: () => ref.invalidate(_promotionalOffersProvider),
           ),

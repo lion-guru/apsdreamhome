@@ -40,6 +40,11 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/saved_searches_p
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/emi_schedule_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/wallet_activation_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/referral_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/payment_history_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/referral_earnings_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/offers_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/property_alerts_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/my_bookings_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -364,6 +369,11 @@ void main() {
     ('EmiSchedulePage', const EmiSchedulePage()),
     ('WalletActivationPage', const WalletActivationPage()),
     ('ReferralPage', const ReferralPage()),
+    ('PaymentHistoryPage', const PaymentHistoryPage()),
+    ('ReferralEarningsPage', const ReferralEarningsPage()),
+    ('OffersPage', const OffersPage()),
+    ('PropertyAlertsPage', const PropertyAlertsPage()),
+    ('MyBookingsPage', const MyBookingsPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();
