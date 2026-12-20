@@ -323,7 +323,7 @@ class WalletService
                 "INSERT INTO booking_payment_receipts
                     (tenant_id, booking_id, installment_id, receipt_number, receipt_date, amount,
                      payment_mode, transaction_ref, collected_by, status, notes, created_at)
-                 VALUES (?, ?, ?, ?, CURDATE(), ?, 'wallet', ?, ?, 'cleared', 'Paid from Wallet (EMI transfer)', NOW())",
+                 VALUES (?, ?, ?, ?, CURDATE(), ?, 'wallet', ?, ?, 'cleared', 'Paid via Wallet - EMI transfer', NOW())",
                 [
                     $tid > 0 ? $tid : (int)($inst['tenant_id'] ?? 1),
                     (int)$inst['booking_id'], $scheduleId, $receiptNo, $amount,

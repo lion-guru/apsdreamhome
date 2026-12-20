@@ -88,7 +88,9 @@ Kept despite zero production references (audit still lists them):
   `scripts/cron_smart_registration_followup.php`; wired into
   `run_all_crons.php` as a live-only task (D-047) — executes only when the
   owner passes `--live` to the runner (it sends WA/email/SMS).
-- **`RoyaltyService`** — referenced by `tests/Unit/Services/SalaryAndRoyaltyTest.php`;
+- **`RoyaltyService`** - previously referenced only by `tests/Unit/Services/SalaryAndRoyaltyTest.php`,
+  which was archived 2026-12-20 with the retired PHPUnit layer
+  (`_archive/phpunit_tests_2026-12-20/Unit/Services/SalaryAndRoyaltyTest.php`);
   production royalty runs via the separate `MlmRoyaltyService`.
 - **`EmailTemplateManager`** — was a dead class *inside* live
   `app/Services/Communication/TemplateService.php` next to the used sibling
