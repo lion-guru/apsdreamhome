@@ -74,6 +74,22 @@ class AdminModuleWriteService
                     }
                     $clean[$name] = $intValue;
                     break;
+                case 'decimal':
+                    if (!preg_match('/^\d{1,12}(\.\d{1,4})?$/', $value)) {
+                        $errors[$name] = "{$label} must be a number";
+                        break;
+                    }
+                    $decimalValue = (float)$value;
+                    if (isset($field['min']) && is_numeric($field['min']) && $decimalValue < (float)$field['min']) {
+                        $errors[$name] = "{$label} must be at least " . $field['min'];
+                        break;
+                    }
+                    if (isset($field['max']) && is_numeric($field['max']) && $decimalValue > (float)$field['max']) {
+                        $errors[$name] = "{$label} must be at most " . $field['max'];
+                        break;
+                    }
+                    $clean[$name] = $decimalValue;
+                    break;
                 case 'select':
                     $options = is_array($field['options'] ?? null) ? $field['options'] : [];
                     if (!array_key_exists($value, $options)) {
