@@ -3807,6 +3807,31 @@ views loaded only through variable dispatch - never archive or delete any
 outside a steps 3–6 change that rewires TelecallerPortalController, and no
 zero-includer claim is made for any file. Registration only.
 
+## Registered LIVE view family — `app/views/customer/grievances/` (2 files), KEPT in place (2026-12-20)
+
+Verified 2026-12-20 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 2 php files
+today (`index.php`, `create.php`) and `customer/` has 0 matches in this file
+pre-edit. Reached only via `CustomerGrievanceController`:
+`CustomerGrievanceController.php:46` renders `customer/grievances/index` and
+`CustomerGrievanceController.php:68` renders `customer/grievances/create`,
+through `HasViewRendering.php:86` path build (`:31` render, `:49`
+dot-normalization, `:87-88` file_exists/include). Routes:
+`routes/web.php:7208` through `routes/web.php:7211`
+(`/user/township-grievances*`); `routes/web.php:7214`-`:7217` are 301
+redirects from the old `/customer/` paths (observed shape only, no verdict).
+Full-path literal `customer/grievances` hits today: the 2 live renders
+above plus `testing/township_health_probe.php:29` (a health-probe config
+listing the view path, not an includer) and the archived log; dot form 0;
+concatenation forms only unrelated `/admin/grievances/` URLs - a
+quoted-literal-only grep is NOT proof. The family has no internal includes
+(0 observed). Distinct family: `admin/township_grievance/` (admin desk,
+exists on disk) is never covered by this entry. Verdict: both files are
+LIVE keep-in-place customer township-grievance views - never archive or
+delete either outside a steps 3–6 change that rewires
+CustomerGrievanceController, and no zero-includer claim is made for either.
+Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
