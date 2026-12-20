@@ -1450,6 +1450,12 @@ $router->post('/api/v2/mobile/user/bookings/{id}/nach/register', 'Api\MobileUser
 $router->post('/api/v2/mobile/user/notification-preferences', 'Api\MobileUserApiController@updateNotificationPreferences')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/user/preferences', 'Api\MobileUserApiController@updateUserPreferences')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/user/account/delete', 'Api\MobileUserApiController@deleteAccount')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// DPDP privacy rights (mirrors the web /user/privacy desk)
+$router->get('/api/v2/mobile/user/privacy', 'Api\MobilePrivacyApiController@status')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/privacy/marketing', 'Api\MobilePrivacyApiController@setMarketing')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/user/privacy/export', 'Api\MobilePrivacyApiController@exportData')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/privacy/delete-request', 'Api\MobilePrivacyApiController@requestDeletion')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/user/privacy/delete-cancel', 'Api\MobilePrivacyApiController@cancelDeletion')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // --- Admin Analytics ---
 $router->get('/api/v2/mobile/admin/dashboard-stats', 'Api\AdminMobileController@dashboardStats')->middleware('App\Http\Middleware\ApiAdminRoleMiddleware');

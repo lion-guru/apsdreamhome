@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive/hive.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../utils/logger.dart';
 import 'api_service.dart';
@@ -21,10 +22,14 @@ void setNavigatorKey(GlobalKey<NavigatorState> key) {
   _navigatorKey = key;
 }
 
-/// Background message handler — must be a top-level function
+/// Background message handler — must be a top-level function.
+/// Runs in its own isolate, so it appends to a plain file instead of
+/// writing to the Hive inbox (Hive boxes are not multi-isolate safe).
+/// The main isolate merges that file on the next app start.
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   AppLogger.info('Background message received: ${message.messageId}');
+  await NotificationService.recordBackgroundMessage(message);
 }
 
 /// Notification Service — handles FCM push + local in-app notifications
@@ -148,6 +153,83 @@ class NotificationService {
     }
   }
 
+  // ---- Background push spool ---------------------------------------------
+  // The FCM background handler runs in its own isolate, where opening the
+  // Hive inbox is unsafe. It appends JSON lines to this file instead; the
+  // main isolate merges and deletes it during initialize().
+
+  static const String _backgroundSpoolName = 'push_inbox_pending.jsonl';
+
+  static Future<File?> _backgroundSpoolFile() async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      return File('${dir.path}/$_backgroundSpoolName');
+    } catch (e) {
+      AppLogger.warning('Background spool path unavailable: $e');
+      return null;
+    }
+  }
+
+  /// Called from the background isolate only. Best-effort: a lost entry
+  /// must never break push handling.
+  static Future<void> recordBackgroundMessage(RemoteMessage message) async {
+    try {
+      final file = await _backgroundSpoolFile();
+      if (file == null) return;
+      final entry = {
+        'id': message.messageId ??
+            DateTime.now().millisecondsSinceEpoch.toString(),
+        'title': message.notification?.title ?? message.data['title'] ?? '',
+        'body': message.notification?.body ?? message.data['body'] ?? '',
+        'type': message.data['type'] ?? 'system',
+        'data': message.data,
+        'created_at': DateTime.now().toIso8601String(),
+        'is_read': false,
+      };
+      await file.writeAsString(
+        '${jsonEncode(entry)}\n',
+        mode: FileMode.append,
+        flush: true,
+      );
+    } catch (e) {
+      AppLogger.warning('Background push spool failed: $e');
+    }
+  }
+
+  /// Merges pushes recorded by the background isolate into the durable
+  /// inbox, then clears the spool.
+  Future<void> _mergeBackgroundSpool() async {
+    try {
+      final file = await _backgroundSpoolFile();
+      if (file == null || !await file.exists()) return;
+      final lines = await file.readAsLines();
+      await file.delete();
+      for (final entry in parseSpoolLines(lines)) {
+        await _upsertInbox(entry);
+      }
+    } catch (e) {
+      AppLogger.warning('Background push merge failed: $e');
+    }
+  }
+
+  /// Parses spool lines into inbox entries, skipping blanks and torn lines
+  /// (a process killed mid-write must not poison the whole spool). Pure so
+  /// it is unit-testable without path_provider.
+  @visibleForTesting
+  static List<Map<String, dynamic>> parseSpoolLines(List<String> lines) {
+    final entries = <Map<String, dynamic>>[];
+    for (final line in lines) {
+      if (line.trim().isEmpty) continue;
+      try {
+        final decoded = jsonDecode(line);
+        if (decoded is Map<String, dynamic>) entries.add(decoded);
+      } catch (_) {
+        // Skip the torn line only.
+      }
+    }
+    return entries;
+  }
+
   /// Insert or update one inbox entry: deduped by id, newest first, capped
   /// at [_maxInboxEntries] (oldest entries are dropped from disk too).
   Future<void> _upsertInbox(Map<String, dynamic> entry) async {
@@ -183,6 +265,9 @@ class NotificationService {
     // Restore persisted history first - it must survive even when FCM is
     // unavailable (emulator without Google Play Services).
     await _loadInbox();
+    // Then merge anything the background isolate recorded while the app
+    // was closed.
+    await _mergeBackgroundSpool();
 
     // Firebase may be unavailable (emulator without Google Play Services)
     try {

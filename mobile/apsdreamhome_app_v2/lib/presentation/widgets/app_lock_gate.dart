@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/services/app_lock_service.dart';
 import '../../core/theme/app_theme.dart';
+import 'secure_screen.dart';
 
 /// Overlays a full-screen lock above the app whenever [AppLockService]
 /// reports the app locked (opt-in from Settings). Purely local - it never
@@ -89,11 +90,13 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
         widget.child,
         if (locked)
           Positioned.fill(
-            child: _LockScreen(
-              authenticating: _authenticating,
-              error: _error,
-              method: _method,
-              onUnlock: _prompt,
+            child: SecureScreen(
+              child: _LockScreen(
+                authenticating: _authenticating,
+                error: _error,
+                method: _method,
+                onUnlock: _prompt,
+              ),
             ),
           ),
       ],

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,6 +41,7 @@ class MainActivity: FlutterFragmentActivity() {
     private val channelName = "apsdreamhome/deeplinks"
     private val widgetChannelName = "apsdreamhome/home_widget"
     private val documentsChannelName = "apsdreamhome/documents"
+    private val secureScreenChannelName = "apsdreamhome/secure_screen"
 
     private var channel: MethodChannel? = null
     private var pendingLink: String? = null
@@ -147,6 +149,26 @@ class MainActivity: FlutterFragmentActivity() {
                             ),
                         )
                     }
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        // Screenshot / screen-recording protection for sensitive screens
+        // (payments, documents, KYC, the app lock). FLAG_SECURE also hides
+        // these screens from the recent-apps thumbnail.
+        val secureChannel =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, secureScreenChannelName)
+        secureChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setSecure" -> {
+                    val secure = call.argument<Boolean>("secure") ?: false
+                    if (secure) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                    result.success(true)
                 }
                 else -> result.notImplemented()
             }

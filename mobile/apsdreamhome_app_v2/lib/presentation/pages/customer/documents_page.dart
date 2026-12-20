@@ -7,9 +7,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/document_picker_service.dart';
+import '../../../core/services/offline_queue_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../widgets/secure_screen.dart';
 
 /// Document model for local display
 class AppDocument {
@@ -74,8 +77,8 @@ void _showUploadOptions(BuildContext context, WidgetRef ref) {
         children: [
           ListTile(
             leading: const CircleAvatar(child: Icon(Icons.camera_alt)),
-            title: const Text('Take Photo'),
-            subtitle: const Text('Capture document using camera'),
+            title: Text(AppLocalizations.of(context).takePhoto),
+            subtitle: Text(AppLocalizations.of(context).takePhotoHint),
             onTap: () {
               Navigator.pop(ctx);
               _pickAndUpload(context, ref, ImageSource.camera);
@@ -83,8 +86,8 @@ void _showUploadOptions(BuildContext context, WidgetRef ref) {
           ),
           ListTile(
             leading: const CircleAvatar(child: Icon(Icons.photo_library)),
-            title: const Text('Choose from Gallery'),
-            subtitle: const Text('Select an existing document image'),
+            title: Text(AppLocalizations.of(context).chooseGallery),
+            subtitle: Text(AppLocalizations.of(context).chooseGalleryHint),
             onTap: () {
               Navigator.pop(ctx);
               _pickAndUpload(context, ref, ImageSource.gallery);
@@ -92,8 +95,8 @@ void _showUploadOptions(BuildContext context, WidgetRef ref) {
           ),
           ListTile(
             leading: const CircleAvatar(child: Icon(Icons.upload_file)),
-            title: const Text('Choose File'),
-            subtitle: const Text('PDF, DOC or image from your files'),
+            title: Text(AppLocalizations.of(context).chooseFile),
+            subtitle: Text(AppLocalizations.of(context).chooseFileHint),
             onTap: () {
               Navigator.pop(ctx);
               _pickFileAndUpload(context, ref);
@@ -109,15 +112,15 @@ Future<String?> _askDocumentType(BuildContext context) {
   return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Document Type'),
+      title: Text(AppLocalizations.of(context).documentType),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (value, label) in [
-            ('identity', 'Identity (PAN/Aadhaar)'),
-            ('agreement', 'Agreement'),
-            ('receipt', 'Receipt'),
-            ('general', 'Other'),
+            ('identity', AppLocalizations.of(context).docTypeIdentity),
+            ('agreement', AppLocalizations.of(context).docTypeAgreement),
+            ('receipt', AppLocalizations.of(context).docTypeReceipt),
+            ('general', AppLocalizations.of(context).docTypeOther),
           ])
             ListTile(
               title: Text(label),
@@ -183,7 +186,7 @@ Future<void> _uploadDocument(
       ref.invalidate(documentsProvider);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Document uploaded — pending verification')),
+          SnackBar(content: Text(AppLocalizations.of(context).documentUploaded)),
         );
       }
     } else if (context.mounted) {
@@ -194,10 +197,45 @@ Future<void> _uploadDocument(
   } catch (e) {
     if (context.mounted) {
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Upload failed: $e')),
-      );
     }
+    final queued = await _queueDocumentUpload(path, type);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          queued
+              ? 'Offline - document saved and will upload automatically.'
+              : 'Upload failed: $e',
+        ),
+        backgroundColor: queued ? Colors.orange : null,
+      ),
+    );
+  }
+}
+
+/// Copies the picked file into app storage first: the picker's cache file
+/// can be cleaned by the OS before the queue syncs. Only queues when the
+/// device is actually offline.
+Future<bool> _queueDocumentUpload(String path, String type) async {
+  final queue = OfflineQueueService();
+  if (!await queue.isOffline()) return false;
+  try {
+    final dir = await getApplicationDocumentsDirectory();
+    final pendingDir = Directory('${dir.path}/pending_uploads');
+    if (!await pendingDir.exists()) {
+      await pendingDir.create(recursive: true);
+    }
+    final fileName = path.split(Platform.pathSeparator).last;
+    final target =
+        '${pendingDir.path}/${DateTime.now().millisecondsSinceEpoch}_$fileName';
+    await File(path).copy(target);
+    return queue.enqueue(
+      entityType: 'document_upload',
+      entityId: DateTime.now().millisecondsSinceEpoch.toString(),
+      data: {'file_path': target, 'document_type': type},
+    );
+  } catch (_) {
+    return false;
   }
 }
 
@@ -208,39 +246,41 @@ class DocumentsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final docsAsync = ref.watch(documentsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Documents'),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.upload_file),
-            onPressed: () => _showUploadOptions(context, ref),
-            tooltip: 'Upload Document',
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(documentsProvider),
-        child: docsAsync.when(
-          data: (docs) {
-            if (docs.isEmpty) return _buildEmptyState();
-            return _buildDocumentList(context, ref, docs);
-          },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => ListView(
-            children: [
-              const SizedBox(height: 100),
-              Center(child: Text('Error: $err')),
-            ],
+    return SecureScreen(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).myDocuments),
+          backgroundColor: AppTheme.primaryColor,
+          foregroundColor: Colors.white,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.upload_file),
+              onPressed: () => _showUploadOptions(context, ref),
+              tooltip: AppLocalizations.of(context).uploadDocument,
+            ),
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: () async => ref.invalidate(documentsProvider),
+          child: docsAsync.when(
+            data: (docs) {
+              if (docs.isEmpty) return _buildEmptyState(context);
+              return _buildDocumentList(context, ref, docs);
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => ListView(
+              children: [
+                const SizedBox(height: 100),
+                Center(child: Text('Error: $err')),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -248,12 +288,12 @@ class DocumentsPage extends ConsumerWidget {
           Icon(Icons.folder_open, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
-            'No documents yet',
+            AppLocalizations.of(context).noDocumentsYet,
             style: TextStyle(color: Colors.grey.shade600, fontSize: 18),
           ),
           const SizedBox(height: 8),
           Text(
-            'Upload your KYC and booking documents here.',
+            AppLocalizations.of(context).noDocumentsHint,
             style: TextStyle(color: Colors.grey.shade500),
           ),
         ],

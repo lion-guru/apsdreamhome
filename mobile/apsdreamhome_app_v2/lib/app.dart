@@ -12,6 +12,7 @@ import 'core/services/deep_link_service.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/widgets/ai/ai_chatbot_widget.dart';
 import 'presentation/widgets/app_lock_gate.dart';
+import 'presentation/widgets/secure_route_guard.dart';
 
 /// Global navigator key for deep-link navigation from notifications
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -63,8 +64,9 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
       themeMode: ThemeMode.light,
       routerConfig: getRouter(),
       builder: (context, child) {
-        return AppLockGate(
-          child: PopScope(
+        return SecureRouteGuard(
+          child: AppLockGate(
+            child: PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, result) {
             if (didPop) return;
@@ -117,7 +119,7 @@ class _APSDreamHomeAppState extends ConsumerState<APSDreamHomeApp> {
               ),
             ],
           ),
-        ));
+        )));
       },
     ),
     );

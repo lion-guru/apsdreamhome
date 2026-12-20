@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' show log;
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:sqflite/sqflite.dart';
@@ -188,6 +189,50 @@ class SyncService {
           '/api/v2/mobile/site-visit/complete',
           data: data,
         );
+        break;
+      // Customer helpdesk actions saved while offline.
+      case 'support_ticket_create':
+        await _apiService.post('/user/support/tickets', data: data);
+        break;
+      case 'support_ticket_reply':
+        final ticketId = data['ticket_id'];
+        final payload = Map<String, dynamic>.from(data)..remove('ticket_id');
+        await _apiService.post(
+          '/user/support/tickets/$ticketId/reply',
+          data: payload,
+        );
+        break;
+      // Site-visit booking / feedback saved while offline.
+      case 'site_visit_book':
+        await _apiService.post('/api/v2/mobile/site-visits/book', data: data);
+        break;
+      case 'site_visit_feedback':
+        final visitId = data['visit_id'];
+        final payload = Map<String, dynamic>.from(data)..remove('visit_id');
+        await _apiService.post(
+          '/api/v2/mobile/site-visit/$visitId/feedback',
+          data: payload,
+        );
+        break;
+      // Customer document upload saved while offline (multipart).
+      case 'document_upload':
+        final filePath = data['file_path']?.toString() ?? '';
+        final file = File(filePath);
+        if (!await file.exists()) {
+          throw const UnknownFailure(
+            'Saved document file is no longer available',
+          );
+        }
+        await _apiService.uploadDocument(
+          filePath,
+          data['document_type']?.toString() ?? 'general',
+        );
+        // The copy was kept only for this upload - remove it on success.
+        try {
+          await file.delete();
+        } catch (_) {
+          // A leftover file is harmless; the upload already succeeded.
+        }
         break;
       default:
         throw UnknownFailure('Unknown entity type: $entityType');

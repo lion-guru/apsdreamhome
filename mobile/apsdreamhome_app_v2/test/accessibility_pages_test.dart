@@ -1,0 +1,378 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/farmer_desk_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/notification_preferences_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_passbook_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/nri_desk_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/meeting_scheduler_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_documents_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_id_card_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_tds_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/registry_desk_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/colony_timelapse_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/allotment_acceptance_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_advances_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_posters_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_bonanza_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/property/property_auctions_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/agent/cash_drawer_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_collection_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_journey_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/loan_foreclosure_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/plot_transfers_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/documents_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/language_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/support_tickets_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/my_site_visits_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/notifications_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/notifications_center_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/settings_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/book_site_visit_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/telecaller_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/favorites_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/saved_searches_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/emi_schedule_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/wallet_activation_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/referral_page.dart';
+
+/// Accessibility baseline for representative customer pages.
+/// These guidelines catch unlabeled tap targets and targets smaller than
+/// the 48x48dp Android minimum.
+void main() {
+  Future<void> pumpPage(WidgetTester tester, Widget page) async {
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: page)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+
+  testWidgets('FarmerDeskPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const FarmerDeskPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('NotificationPreferencesPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const NotificationPreferencesPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('CustomerPassbookPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const CustomerPassbookPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('NriDeskPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const NriDeskPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('MeetingSchedulerPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const MeetingSchedulerPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('AssociateDocumentsPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const AssociateDocumentsPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('AssociateIdCardPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const AssociateIdCardPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('AssociateTdsPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const AssociateTdsPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('RegistryDeskPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const RegistryDeskPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('ColonyTimelapsePage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const ColonyTimelapsePage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('AllotmentAcceptancePage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const AllotmentAcceptancePage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('AssociateAdvancesPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const AssociateAdvancesPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('AssociatePostersPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const AssociatePostersPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('AssociateBonanzaPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const AssociateBonanzaPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('PropertyAuctionsPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const PropertyAuctionsPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('CashDrawerPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const CashDrawerPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('AgentCollectionPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const AgentCollectionPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('CustomerJourneyPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const CustomerJourneyPage(bookingId: 1));
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('LoanForeclosurePage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const LoanForeclosurePage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('PlotTransfersPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const PlotTransfersPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('DocumentsPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const DocumentsPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('LanguagePage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const LanguagePage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('SupportTicketsPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const SupportTicketsPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('MySiteVisitsPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const MySiteVisitsPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('NotificationsPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const NotificationsPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('NotificationsCenterPage meets tap-target guidelines', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const NotificationsCenterPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('SettingsPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const SettingsPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  testWidgets('BookSiteVisitPage meets tap-target guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPage(tester, const BookSiteVisitPage());
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+    handle.dispose();
+  });
+
+  for (final (name, page) in <(String, Widget)>[
+    ('CustomerDashboardPage', const CustomerDashboardPage()),
+    ('AssociateDashboardPage', const AssociateDashboardPage()),
+    ('AgentDashboardPage', const AgentDashboardPage()),
+    ('EmployeeDashboardPage', const EmployeeDashboardPage()),
+    ('TelecallerDashboardPage', const TelecallerDashboardPage()),
+    ('FavoritesPage', const FavoritesPage()),
+    ('SavedSearchesPage', const SavedSearchesPage()),
+    ('EmiSchedulePage', const EmiSchedulePage()),
+    ('WalletActivationPage', const WalletActivationPage()),
+    ('ReferralPage', const ReferralPage()),
+  ]) {
+    testWidgets('$name meets tap-target guidelines', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpPage(tester, page);
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+      handle.dispose();
+    });
+  }
+}

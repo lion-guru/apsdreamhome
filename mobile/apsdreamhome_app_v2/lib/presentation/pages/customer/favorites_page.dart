@@ -179,6 +179,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
         foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
+          tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
             if (context.canPop()) {

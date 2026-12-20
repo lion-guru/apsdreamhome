@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/services/offline_queue_service.dart';
 import '../../../core/utils/parse_helpers.dart';
 
 class BookSiteVisitPage extends StatefulWidget {
@@ -113,7 +115,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
 
     if (name.isEmpty || phone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your Name and Mobile Number')),
+        SnackBar(content: Text(AppLocalizations.of(context).namePhoneRequired)),
       );
       return;
     }
@@ -135,29 +137,33 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
         ? _pickupAddressController.text.trim()
         : _selectedPickupPoint;
 
+    final dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
+    final bookingPayload = {
+      'colony_id': _selectedColonyId,
+      'visitor_name': name,
+      'visitor_phone': phone,
+      'visit_date': dateStr,
+      'visit_time': _selectedSlot,
+      'pickup_required': _pickupRequired ? 1 : 0,
+      'pickup_location': _pickupRequired ? pickupLocation : '',
+      'notes': _notesController.text.trim(),
+    };
     try {
-      final dateStr = DateFormat('yyyy-MM-dd').format(_selectedDate);
-      final res = await api.post('/api/v2/mobile/site-visits/book', data: {
-        'colony_id': _selectedColonyId,
-        'visitor_name': name,
-        'visitor_phone': phone,
-        'visit_date': dateStr,
-        'visit_time': _selectedSlot,
-        'pickup_required': _pickupRequired ? 1 : 0,
-        'pickup_location': _pickupRequired ? pickupLocation : '',
-        'notes': _notesController.text.trim(),
-      });
+      final res = await api.post(
+        '/api/v2/mobile/site-visits/book',
+        data: bookingPayload,
+      );
 
       if (mounted) {
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: const Row(
+            title: Row(
               children: [
-                Icon(Icons.check_circle, color: Color(0xFF10B981), size: 28),
-                SizedBox(width: 10),
-                Text('Visit Scheduled!', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                const Icon(Icons.check_circle, color: Color(0xFF10B981), size: 28),
+                const SizedBox(width: 10),
+                Text(AppLocalizations.of(context).visitScheduled, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
               ],
             ),
             content: Column(
@@ -179,10 +185,10 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('📅 Date: $dateStr at $_selectedSlot', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      Text(AppLocalizations.of(context).visitDateLine(dateStr, _selectedSlot), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                       if (_pickupRequired) ...[
                         const SizedBox(height: 4),
-                        Text('🚗 Pickup: $pickupLocation', style: const TextStyle(fontSize: 13, color: Color(0xFF0B194C))),
+                        Text(AppLocalizations.of(context).pickupLine(pickupLocation), style: const TextStyle(fontSize: 13, color: Color(0xFF0B194C))),
                       ],
                     ],
                   ),
@@ -195,16 +201,29 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                   Navigator.pop(ctx);
                   Navigator.pop(context);
                 },
-                child: const Text('OK', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+                child: Text(AppLocalizations.of(context).ok, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
               ),
             ],
           ),
         );
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Booking error: $e')));
-      }
+      final queued = await OfflineQueueService().enqueueIfOffline(
+        entityType: 'site_visit_book',
+        entityId: DateTime.now().millisecondsSinceEpoch.toString(),
+        data: bookingPayload,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            queued
+                ? 'Offline - visit request saved. It will be sent automatically.'
+                : 'Booking error: $e',
+          ),
+          backgroundColor: queued ? Colors.orange : null,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -215,14 +234,14 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Book Free Site Visit', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(AppLocalizations.of(context).bookVisitTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
-            tooltip: 'My Visits',
+            tooltip: AppLocalizations.of(context).myVisits,
             onPressed: () => context.push('/site-visits'),
           ),
         ],
@@ -257,18 +276,18 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                     child: const Icon(Icons.handshake_outlined, color: Color(0xFFD4AF37), size: 28),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Free Guided Site Visit',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+                          AppLocalizations.of(context).freeGuidedVisit,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'An executive will call to coordinate your visit and pickup. Free guided township walkthrough with plot advisor.',
-                          style: TextStyle(color: Colors.white70, fontSize: 12),
+                          AppLocalizations.of(context).freeGuidedVisitHint,
+                          style: const TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                       ],
                     ),
@@ -279,7 +298,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
             const SizedBox(height: 20),
 
             // Select Township
-            _buildSectionHeader('1. Select Township / Colony'),
+            _buildSectionHeader(AppLocalizations.of(context).sectionSelectTownship),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
@@ -288,17 +307,17 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                 border: Border.all(color: const Color(0xFFE8DFD0)),
               ),
               child: _coloniesLoading
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       child: Row(
                         children: [
-                          SizedBox(
+                          const SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2)),
-                          SizedBox(width: 10),
-                          Text('Colonies load ho rahi hain...',
-                              style: TextStyle(
+                          const SizedBox(width: 10),
+                          Text(AppLocalizations.of(context).coloniesLoading,
+                              style: const TextStyle(
                                   fontSize: 14, color: Color(0xFF0B194C))),
                         ],
                       ),
@@ -313,7 +332,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                             ),
                             TextButton(
                               onPressed: _loadColonies,
-                              child: const Text('Retry'),
+                              child: Text(AppLocalizations.of(context).retry),
                             ),
                           ],
                         )
@@ -342,33 +361,36 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
             const SizedBox(height: 20),
 
             // Date & Time
-            _buildSectionHeader('2. Preferred Date & Time Slot'),
+            _buildSectionHeader(AppLocalizations.of(context).sectionDateTime),
             Row(
               children: [
                 Expanded(
-                  child: InkWell(
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: _selectedDate,
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(const Duration(days: 60)),
-                      );
-                      if (picked != null) setState(() => _selectedDate = picked);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE8DFD0)),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(DateFormat('dd MMM yyyy').format(_selectedDate), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                          const Icon(Icons.calendar_today, size: 18, color: Color(0xFF0B194C)),
-                        ],
+                  child: MergeSemantics(
+                    child: InkWell(
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: _selectedDate,
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime.now().add(const Duration(days: 60)),
+                        );
+                        if (picked != null) setState(() => _selectedDate = picked);
+                      },
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE8DFD0)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(DateFormat('dd MMM yyyy').format(_selectedDate), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                            const Icon(Icons.calendar_today, size: 18, color: Color(0xFF0B194C)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -400,7 +422,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
             const SizedBox(height: 20),
 
             // Pickup Option
-            _buildSectionHeader('3. Pickup Assistance'),
+            _buildSectionHeader(AppLocalizations.of(context).sectionPickup),
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
@@ -410,8 +432,8 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 child: SwitchListTile(
-                  title: const Text('Need pickup assistance?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
-                  subtitle: const Text('Our executive will call to coordinate pickup & drop for you and family', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                  title: Text(AppLocalizations.of(context).pickupQuestion, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C))),
+                  subtitle: Text(AppLocalizations.of(context).pickupHint, style: const TextStyle(fontSize: 11, color: Colors.grey)),
                   value: _pickupRequired,
                   activeThumbColor: const Color(0xFF0B194C),
                   onChanged: (val) => setState(() => _pickupRequired = val),
@@ -448,7 +470,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                 TextField(
                   controller: _pickupAddressController,
                   decoration: InputDecoration(
-                    hintText: 'Enter your pickup house / landmark address in Gorakhpur',
+                    hintText: AppLocalizations.of(context).pickupAddressHint,
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8DFD0))),
@@ -460,11 +482,11 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
             const SizedBox(height: 20),
 
             // Visitor Information
-            _buildSectionHeader('4. Visitor Contact Details'),
+            _buildSectionHeader(AppLocalizations.of(context).sectionVisitorDetails),
             TextField(
               controller: _nameController,
               decoration: InputDecoration(
-                labelText: 'Full Name *',
+                labelText: AppLocalizations.of(context).fullNameLabel,
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8DFD0))),
@@ -476,7 +498,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
               controller: _phoneController,
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(
-                labelText: 'Mobile Number (WhatsApp) *',
+                labelText: AppLocalizations.of(context).mobileWhatsappLabel,
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8DFD0))),
@@ -494,7 +516,7 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                 icon: const Icon(Icons.directions_car_filled),
                 label: _isSubmitting
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Color(0xFFD4AF37), strokeWidth: 2))
-                    : const Text('Confirm Free Site Visit', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    : Text(AppLocalizations.of(context).confirmFreeVisit, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0B194C),
                   foregroundColor: const Color(0xFFD4AF37),

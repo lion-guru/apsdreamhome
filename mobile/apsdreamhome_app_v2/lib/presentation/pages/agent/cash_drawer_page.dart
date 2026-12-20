@@ -110,6 +110,7 @@ class _CashDrawerPageState extends ConsumerState<CashDrawerPage> {
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(cashDrawerProvider),
           ),

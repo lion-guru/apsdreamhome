@@ -73,10 +73,12 @@ class _TelecallerDashboardPageState
           ),
           IconButton(
             icon: const Icon(Icons.notifications),
+            tooltip: 'Notifications',
             onPressed: () => context.push('/notifications'),
           ),
           IconButton(
             icon: const Icon(Icons.person),
+            tooltip: 'Profile',
             onPressed: () => context.push('/profile'),
           ),
         ],
@@ -558,6 +560,7 @@ class _TelecallerDashboardPageState
           children: [
             IconButton(
               icon: const Icon(Icons.call, color: Colors.green),
+              tooltip: 'Call lead',
               onPressed: () => _makeCall(lead),
             ),
             IconButton(
@@ -565,6 +568,7 @@ class _TelecallerDashboardPageState
                 FontAwesomeIcons.whatsapp,
                 color: Colors.green,
               ),
+              tooltip: 'WhatsApp',
               onPressed: () => _openWhatsApp(lead),
             ),
             IconButton(

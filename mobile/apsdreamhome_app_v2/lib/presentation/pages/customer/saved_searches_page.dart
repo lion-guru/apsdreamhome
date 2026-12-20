@@ -320,6 +320,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
         foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
+          tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () {
             if (context.canPop()) {
@@ -338,6 +339,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
                   ? _buildEmpty()
                   : _buildContent(),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'New saved search',
         onPressed: _showCreateDialog,
         backgroundColor: AppTheme.accentColor,
         foregroundColor: AppTheme.primaryColor,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/services/sensitive_action_guard.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/mlm_provider.dart';
 
@@ -81,6 +82,16 @@ class _PayoutRequestDialogState extends ConsumerState<PayoutRequestDialog> {
         SnackBar(
             content: Text('Invalid amount. Max allowed: ₹${widget.maxAmount}')),
       );
+      return;
+    }
+
+    final confirmed = await SensitiveActionGuard.confirm('request a payout');
+    if (!confirmed) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Biometric confirmation failed')),
+        );
+      }
       return;
     }
 

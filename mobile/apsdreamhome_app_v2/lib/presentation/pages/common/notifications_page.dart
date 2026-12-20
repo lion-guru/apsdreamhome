@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/deep_link_service.dart';
@@ -89,14 +90,26 @@ class AppNotification {
 // ---------------------------------------------------------------------------
 
 enum NotificationFilter {
-  all('All'),
-  unread('Unread'),
-  booking('Bookings'),
-  payment('Payments'),
-  system('System');
+  all,
+  unread,
+  booking,
+  payment,
+  system;
 
-  final String label;
-  const NotificationFilter(this.label);
+  String label(AppLocalizations l10n) {
+    switch (this) {
+      case NotificationFilter.all:
+        return l10n.filterAll;
+      case NotificationFilter.unread:
+        return l10n.filterUnread;
+      case NotificationFilter.booking:
+        return l10n.filterBookings;
+      case NotificationFilter.payment:
+        return l10n.filterPayments;
+      case NotificationFilter.system:
+        return l10n.filterSystem;
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -459,21 +472,19 @@ final notificationsProvider =
 // Time-ago helper
 // ---------------------------------------------------------------------------
 
-String _timeAgo(DateTime dateTime) {
+String _timeAgo(AppLocalizations l10n, DateTime dateTime) {
   final now = DateTime.now();
   final diff = now.difference(dateTime);
 
-  if (diff.isNegative) return 'Just now';
-  if (diff.inSeconds < 60) return 'Just now';
+  if (diff.isNegative) return l10n.justNow;
+  if (diff.inSeconds < 60) return l10n.justNow;
   if (diff.inMinutes < 60) {
-    final m = diff.inMinutes;
-    return '$m min ago';
+    return l10n.minutesAgo(diff.inMinutes);
   }
   if (diff.inHours < 24) {
-    final h = diff.inHours;
-    return '$h h ago';
+    return l10n.hoursAgo(diff.inHours);
   }
-  if (diff.inHours < 48) return 'Yesterday';
+  if (diff.inHours < 48) return l10n.yesterday;
   if (diff.inDays < 7) {
     return DateFormat('EEEE').format(dateTime);
   }
@@ -506,21 +517,21 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(AppLocalizations.of(context).notificationsTitle),
         actions: [
           if (state.unreadCount > 0)
             TextButton(
               onPressed: () {
                 ref.read(notificationsProvider.notifier).markAllAsRead();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('All notifications marked as read'),
-                    duration: Duration(seconds: 2),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).allMarkedRead),
+                    duration: const Duration(seconds: 2),
                   ),
                 );
               },
               child: Text(
-                'Mark All Read',
+                AppLocalizations.of(context).markAllRead,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.9),
                   fontWeight: FontWeight.w600,
@@ -545,6 +556,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   // ---- Filter chips --------------------------------------------------------
 
   Widget _buildFilterChips(NotificationsState state) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -564,8 +576,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
           return ChoiceChip(
             label: badgeCount != null && badgeCount > 0
-                ? Text('${filter.label} ($badgeCount)')
-                : Text(filter.label),
+                ? Text('${filter.label(l10n)} ($badgeCount)')
+                : Text(filter.label(l10n)),
             selected: isSelected,
             selectedColor: AppTheme.primaryColor.withValues(alpha: 0.15),
             labelStyle: TextStyle(
@@ -659,7 +671,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             ),
             const SizedBox(height: 24),
             Text(
-              isUnreadFilter ? "You're all caught up!" : 'No notifications yet',
+              isUnreadFilter
+                  ? AppLocalizations.of(context).allCaughtUp
+                  : AppLocalizations.of(context).noNotifications,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -669,8 +683,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             const SizedBox(height: 8),
             Text(
               isUnreadFilter
-                  ? 'All notifications have been read'
-                  : 'Notifications about your bookings, payments,\nand updates will appear here.',
+                  ? AppLocalizations.of(context).allReadHint
+                  : AppLocalizations.of(context).notificationsHint,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -707,9 +721,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Something went wrong',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context).somethingWentWrong,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimaryLight,
@@ -717,7 +731,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Could not load notifications.\nPlease check your connection and try again.',
+              AppLocalizations.of(context).couldNotLoadNotifications,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -743,7 +757,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 ref.read(notificationsProvider.notifier).fetchNotifications();
               },
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -836,7 +850,7 @@ class _NotificationTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    _timeAgo(notification.createdAt),
+                    _timeAgo(AppLocalizations.of(context), notification.createdAt),
                     style: TextStyle(
                       fontSize: 12,
                       color: unread

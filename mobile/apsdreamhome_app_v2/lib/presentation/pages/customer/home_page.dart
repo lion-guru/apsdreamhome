@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/services/notification_service.dart';
@@ -250,10 +251,13 @@ class _HomePageState extends ConsumerState<HomePage>
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.headset_mic_rounded,
-                color: AppTheme.primaryColor,
-                size: 20,
+              child: Semantics(
+                label: AppLocalizations.of(context).support,
+                child: const Icon(
+                  Icons.headset_mic_rounded,
+                  color: AppTheme.primaryColor,
+                  size: 20,
+                ),
               ),
             ),
           ),
@@ -564,10 +568,10 @@ class _HomePageState extends ConsumerState<HomePage>
               size: 22,
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Search colonies, plots, locations...',
-                style: TextStyle(
+                AppLocalizations.of(context).searchHint,
+                style: const TextStyle(
                   color: AppTheme.slateMid,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -596,52 +600,53 @@ class _HomePageState extends ConsumerState<HomePage>
   // ───────────────────────────── QUICK ACTIONS ─────────────────────────────
 
   Widget _buildQuickActions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final actions = [
-      const _QuickAction(
+      _QuickAction(
         icon: Icons.map_outlined,
-        label: 'Colonies',
+        label: l10n.actionColonies,
         route: '/colonies',
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [AppTheme.emeraldDeep, AppTheme.materialGreenLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
-      const _QuickAction(
+      _QuickAction(
         icon: Icons.grid_view_rounded,
-        label: 'Plots',
+        label: l10n.actionPlots,
         route: '/plots',
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [AppTheme.lightBlue, AppTheme.indigoLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
-      const _QuickAction(
+      _QuickAction(
         icon: Icons.apartment_rounded,
-        label: 'Properties',
+        label: l10n.actionProperties,
         route: '/properties',
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [AppTheme.orangeDark, AppTheme.orangeLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
-      const _QuickAction(
+      _QuickAction(
         icon: Icons.calculate_outlined,
-        label: 'EMI Calc',
+        label: l10n.actionEmiCalc,
         route: '/emi-calculator',
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [AppTheme.purpleDark, AppTheme.purpleLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
-      const _QuickAction(
+      _QuickAction(
         icon: Icons.add_home_outlined,
-        label: 'Post',
+        label: l10n.actionPost,
         route: '/post-property',
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [AppTheme.pinkDeep, AppTheme.pinkLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -687,7 +692,10 @@ class _HomePageState extends ConsumerState<HomePage>
                       const Spacer(),
                       TextButton(
                         onPressed: () => context.push('/user/ai-suggestions'),
-                        child: const Text('See All', style: TextStyle(fontSize: 12)),
+                        child: Text(
+                          AppLocalizations.of(context).seeAll,
+                          style: const TextStyle(fontSize: 12),
+                        ),
                       ),
                     ],
                   ),
@@ -822,14 +830,14 @@ class _HomePageState extends ConsumerState<HomePage>
                   color: AppTheme.goldMetallic,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.calendar_month_rounded, size: 14, color: AppTheme.primaryColor),
-                    SizedBox(width: 4),
+                    const Icon(Icons.calendar_month_rounded, size: 14, color: AppTheme.primaryColor),
+                    const SizedBox(width: 4),
                     Text(
-                      'FREE SITE VISIT',
-                      style: TextStyle(
+                      AppLocalizations.of(context).freeSiteVisit,
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
                         color: AppTheme.primaryColor,
@@ -854,9 +862,9 @@ class _HomePageState extends ConsumerState<HomePage>
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Book a Free Site Visit',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).bookFreeVisitTitle,
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
               color: Colors.white,
@@ -864,9 +872,9 @@ class _HomePageState extends ConsumerState<HomePage>
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Pick a colony and a time that works for you — our team confirms your visit. Experience your future plot in person.',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).bookFreeVisitSubtitle,
+            style: const TextStyle(
               fontSize: 12,
               color: AppTheme.slateLight,
               height: 1.4,
@@ -879,9 +887,9 @@ class _HomePageState extends ConsumerState<HomePage>
                 child: ElevatedButton.icon(
                   onPressed: () => context.push('/book-site-visit'),
                   icon: const Icon(Icons.calendar_month_rounded, size: 16),
-                  label: const Text(
-                    'Book Free Visit',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  label: Text(
+                    AppLocalizations.of(context).bookFreeVisitCta,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.goldMetallic,
@@ -898,9 +906,9 @@ class _HomePageState extends ConsumerState<HomePage>
               OutlinedButton.icon(
                 onPressed: () => context.push('/maintenance-dues'),
                 icon: const Icon(Icons.receipt_long_rounded, size: 16, color: Colors.white),
-                label: const Text(
-                  'Maintenance',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
+                label: Text(
+                  AppLocalizations.of(context).maintenance,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
                 ),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.white38),
@@ -1175,13 +1183,13 @@ class _HomePageState extends ConsumerState<HomePage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.build_circle_outlined, size: 20, color: AppTheme.accentColor),
-              SizedBox(width: 8),
+              const Icon(Icons.build_circle_outlined, size: 20, color: AppTheme.accentColor),
+              const SizedBox(width: 8),
               Text(
-                'Tools & Quick Services',
-                style: TextStyle(
+                AppLocalizations.of(context).toolsQuickServices,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.primaryColor,
@@ -1226,7 +1234,7 @@ class _HomePageState extends ConsumerState<HomePage>
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Text(
-                            tool.label,
+                            AppLocalizations.of(context).toolLabel(tool.label),
                             style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -1261,8 +1269,8 @@ class _HomePageState extends ConsumerState<HomePage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppWidgets.sectionHeader(
-            title: 'Featured Colonies',
-            subtitle: 'Explore our premium developments',
+            title: AppLocalizations.of(context).featuredColonies,
+            subtitle: AppLocalizations.of(context).explorePremium,
             onSeeAll: () => context.push('/colonies'),
           ),
           coloniesAsync.when(

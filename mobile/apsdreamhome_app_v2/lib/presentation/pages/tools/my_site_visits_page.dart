@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
 import '../../../core/services/database_helper.dart';
+import '../../../core/services/offline_queue_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -484,6 +485,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(5, (i) {
                   return IconButton(
+                    tooltip: 'Rate ${i + 1} stars',
                     icon: Icon(
                       i < rating ? Icons.star_rounded : Icons.star_border_rounded,
                       color: Colors.amber,
@@ -538,11 +540,26 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
         );
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save feedback: $e'), backgroundColor: Colors.red),
-        );
-      }
+      final queued = await OfflineQueueService().enqueueIfOffline(
+        entityType: 'site_visit_feedback',
+        entityId: visitId.toString(),
+        data: {
+          'visit_id': visitId,
+          'rating': rating,
+          'feedback': feedbackCtrl.text.trim(),
+        },
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            queued
+                ? 'Offline - feedback saved and will be sent automatically.'
+                : 'Could not save feedback: $e',
+          ),
+          backgroundColor: queued ? Colors.orange : Colors.red,
+        ),
+      );
     }
   }
 
@@ -592,7 +609,11 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _fetchVisits),
+          IconButton(
+            tooltip: 'Refresh',
+            icon: const Icon(Icons.refresh),
+            onPressed: _fetchVisits,
+          ),
         ],
       ),
       body: Column(

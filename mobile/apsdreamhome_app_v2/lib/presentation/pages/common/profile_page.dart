@@ -8,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/services/sensitive_action_guard.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
@@ -583,9 +585,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Bank Details',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context).bankDetails,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.textPrimaryLight,
@@ -594,28 +596,28 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               const SizedBox(height: 20),
               _BottomSheetField(
                 controller: bankCtrl,
-                label: 'Bank Name',
+                label: AppLocalizations.of(context).bankName,
                 icon: Icons.account_balance,
               ),
               const SizedBox(height: 12),
               _BottomSheetField(
                 controller: acctCtrl,
                 label: _hasBankDetails
-                    ? 'New Account (blank to keep)'
-                    : 'Account Number',
+                    ? AppLocalizations.of(context).newAccountBlankKeep
+                    : AppLocalizations.of(context).accountNumber,
                 icon: Icons.credit_card,
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 12),
               _BottomSheetField(
                 controller: ifscCtrl,
-                label: 'IFSC Code',
+                label: AppLocalizations.of(context).ifscCode,
                 icon: Icons.code,
               ),
               const SizedBox(height: 12),
               _BottomSheetField(
                 controller: upiCtrl,
-                label: 'UPI ID (optional)',
+                label: AppLocalizations.of(context).upiOptional,
                 icon: Icons.qr_code,
               ),
               const SizedBox(height: 24),
@@ -639,9 +641,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: const Text(
-                    'Save Bank Details',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  child: Text(
+                    AppLocalizations.of(context).saveBankDetails,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -660,6 +662,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }) async {
     if (bankName.isEmpty) {
       _showSnackBar('Bank name is required', isError: true);
+      return;
+    }
+    final confirmed = await SensitiveActionGuard.confirm('save bank details');
+    if (!confirmed) {
+      _showSnackBar('Biometric confirmation failed', isError: true);
       return;
     }
     try {
@@ -730,9 +737,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Address',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context).addressTitle,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.textPrimaryLight,
@@ -741,25 +748,25 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               const SizedBox(height: 20),
               _BottomSheetField(
                 controller: line1Ctrl,
-                label: 'Address Line',
+                label: AppLocalizations.of(context).addressLine,
                 icon: Icons.home_outlined,
               ),
               const SizedBox(height: 12),
               _BottomSheetField(
                 controller: cityCtrl,
-                label: 'City',
+                label: AppLocalizations.of(context).city,
                 icon: Icons.location_city,
               ),
               const SizedBox(height: 12),
               _BottomSheetField(
                 controller: stateCtrl,
-                label: 'State',
+                label: AppLocalizations.of(context).state,
                 icon: Icons.map_outlined,
               ),
               const SizedBox(height: 12),
               _BottomSheetField(
                 controller: pinCtrl,
-                label: 'Pincode',
+                label: AppLocalizations.of(context).pincode,
                 icon: Icons.pin_drop_outlined,
                 keyboardType: TextInputType.number,
               ),
@@ -784,9 +791,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: const Text(
-                    'Save Address',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  child: Text(
+                    AppLocalizations.of(context).saveAddress,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -840,19 +847,19 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.logout, color: AppTheme.errorColor),
-            SizedBox(width: 10),
-            Text('Logout'),
+            const Icon(Icons.logout, color: AppTheme.errorColor),
+            const SizedBox(width: 10),
+            Text(AppLocalizations.of(context).logout),
           ],
         ),
-        content: const Text('Are you sure you want to logout?'),
+        content: Text(AppLocalizations.of(context).logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
-              'Cancel',
+              AppLocalizations.of(context).cancel,
               style: TextStyle(color: Colors.grey.shade600),
             ),
           ),
@@ -870,7 +877,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: const Text('Logout'),
+            child: Text(AppLocalizations.of(context).logout),
           ),
         ],
       ),
@@ -1032,7 +1039,7 @@ class _QuickStatsRow extends StatelessWidget {
         Expanded(
           child: _StatCard(
             icon: Icons.home_work_outlined,
-            label: 'Properties',
+            label: AppLocalizations.of(context).statProperties,
             value: '$properties',
             color: AppTheme.primaryColor,
             onTap: () => context.push('/properties'),
@@ -1042,7 +1049,7 @@ class _QuickStatsRow extends StatelessWidget {
         Expanded(
           child: _StatCard(
             icon: Icons.receipt_long_outlined,
-            label: 'Bookings',
+            label: AppLocalizations.of(context).statBookings,
             value: '$bookings',
             color: AppTheme.successColor,
             onTap: () => context.push('/my-bookings'),
@@ -1052,7 +1059,7 @@ class _QuickStatsRow extends StatelessWidget {
         Expanded(
           child: _StatCard(
             icon: Icons.bookmark_outline,
-            label: 'Saved',
+            label: AppLocalizations.of(context).statSaved,
             value: '$saved',
             color: AppTheme.warningColor,
             onTap: () => context.push('/favorites'),
@@ -1161,17 +1168,17 @@ class _PersonalInfoSection extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.person_outline,
                       size: 20,
                       color: AppTheme.primaryColor,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Personal Information',
-                      style: TextStyle(
+                      AppLocalizations.of(context).personalInformation,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimaryLight,
@@ -1193,20 +1200,20 @@ class _PersonalInfoSection extends StatelessWidget {
             if (isEditing) ...[
               _EditableField(
                 controller: nameController,
-                label: 'Full Name',
+                label: AppLocalizations.of(context).fieldFullName,
                 icon: Icons.person_outline,
               ),
               const SizedBox(height: 12),
               _EditableField(
                 controller: emailController,
-                label: 'Email',
+                label: AppLocalizations.of(context).fieldEmail,
                 icon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 12),
               _EditableField(
                 controller: phoneController,
-                label: 'Phone',
+                label: AppLocalizations.of(context).fieldPhone,
                 icon: Icons.phone_outlined,
                 keyboardType: TextInputType.phone,
               ),
@@ -1223,27 +1230,27 @@ class _PersonalInfoSection extends StatelessWidget {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: const Text(
-                    'Save Changes',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  child: Text(
+                    AppLocalizations.of(context).saveChanges,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
             ] else ...[
               _InfoTile(
                 icon: Icons.person_outline,
-                label: 'Name',
-                value: name.isNotEmpty ? name : 'Not set',
+                label: AppLocalizations.of(context).labelName,
+                value: name.isNotEmpty ? name : AppLocalizations.of(context).notSet,
               ),
               _InfoTile(
                 icon: Icons.email_outlined,
-                label: 'Email',
-                value: email.isNotEmpty ? email : 'Not set',
+                label: AppLocalizations.of(context).fieldEmail,
+                value: email.isNotEmpty ? email : AppLocalizations.of(context).notSet,
               ),
               _InfoTile(
                 icon: Icons.phone_outlined,
-                label: 'Phone',
-                value: phone.isNotEmpty ? phone : 'Not provided',
+                label: AppLocalizations.of(context).fieldPhone,
+                value: phone.isNotEmpty ? phone : AppLocalizations.of(context).notProvided,
               ),
             ],
           ],
@@ -1369,17 +1376,17 @@ class _BankDetailsSection extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.account_balance_outlined,
                       size: 20,
                       color: AppTheme.primaryColor,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Bank Details',
-                      style: TextStyle(
+                      AppLocalizations.of(context).bankDetails,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimaryLight,
@@ -1395,7 +1402,7 @@ class _BankDetailsSection extends StatelessWidget {
                     color: AppTheme.primaryColor,
                   ),
                   label: Text(
-                    hasDetails ? 'Edit' : 'Add',
+                    hasDetails ? AppLocalizations.of(context).editAction : AppLocalizations.of(context).addAction,
                     style: const TextStyle(
                       color: AppTheme.primaryColor,
                       fontWeight: FontWeight.w600,
@@ -1408,23 +1415,23 @@ class _BankDetailsSection extends StatelessWidget {
             if (hasDetails) ...[
               _InfoTile(
                 icon: Icons.account_balance,
-                label: 'Bank Name',
+                label: AppLocalizations.of(context).bankName,
                 value: bankName,
               ),
               _InfoTile(
                 icon: Icons.credit_card,
-                label: 'Account (Last 4)',
+                label: AppLocalizations.of(context).accountLast4,
                 value: accountLast4.isNotEmpty
                     ? '**** $accountLast4'
-                    : 'Not set',
+                    : AppLocalizations.of(context).notSet,
               ),
               _InfoTile(
                 icon: Icons.code,
-                label: 'IFSC',
-                value: ifsc.isNotEmpty ? ifsc : 'Not set',
+                label: AppLocalizations.of(context).ifscCode,
+                value: ifsc.isNotEmpty ? ifsc : AppLocalizations.of(context).notSet,
               ),
               if (upi.isNotEmpty)
-                _InfoTile(icon: Icons.qr_code, label: 'UPI ID', value: upi),
+                _InfoTile(icon: Icons.qr_code, label: AppLocalizations.of(context).upiId, value: upi),
             ] else ...[
               Center(
                 child: Padding(
@@ -1438,7 +1445,7 @@ class _BankDetailsSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'No bank details added',
+                        AppLocalizations.of(context).noBankDetails,
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade500,
@@ -1446,7 +1453,7 @@ class _BankDetailsSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Add bank details for easier payouts',
+                        AppLocalizations.of(context).addBankDetailsHint,
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.shade400,
@@ -1496,17 +1503,17 @@ class _AddressSection extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.location_on_outlined,
                       size: 20,
                       color: AppTheme.primaryColor,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Address',
-                      style: TextStyle(
+                      AppLocalizations.of(context).addressTitle,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimaryLight,
@@ -1522,7 +1529,7 @@ class _AddressSection extends StatelessWidget {
                     color: AppTheme.primaryColor,
                   ),
                   label: Text(
-                    hasAddress ? 'Edit' : 'Add',
+                    hasAddress ? AppLocalizations.of(context).editAction : AppLocalizations.of(context).addAction,
                     style: const TextStyle(
                       color: AppTheme.primaryColor,
                       fontWeight: FontWeight.w600,
@@ -1535,19 +1542,19 @@ class _AddressSection extends StatelessWidget {
             if (hasAddress) ...[
               _InfoTile(
                 icon: Icons.home_outlined,
-                label: 'Address',
-                value: line1.isNotEmpty ? line1 : 'Not set',
+                label: AppLocalizations.of(context).addressTitle,
+                value: line1.isNotEmpty ? line1 : AppLocalizations.of(context).notSet,
               ),
               if (cityState.isNotEmpty)
                 _InfoTile(
                   icon: Icons.location_city,
-                  label: 'City / State',
+                  label: AppLocalizations.of(context).cityState,
                   value: cityState,
                 ),
               if (pincode.isNotEmpty)
                 _InfoTile(
                   icon: Icons.pin_drop_outlined,
-                  label: 'Pincode',
+                  label: AppLocalizations.of(context).pincode,
                   value: pincode,
                 ),
             ] else ...[
@@ -1563,7 +1570,7 @@ class _AddressSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'No address added',
+                        AppLocalizations.of(context).noAddressAdded,
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade500,
@@ -1608,16 +1615,16 @@ class _KycStatusSection extends StatelessWidget {
         : Icons.info_outline;
 
     final statusTitle = isVerified
-        ? 'KYC Verified'
+        ? AppLocalizations.of(context).kycVerified
         : isPending
-        ? 'KYC Under Review'
-        : 'KYC Not Started';
+        ? AppLocalizations.of(context).kycUnderReview
+        : AppLocalizations.of(context).kycNotStarted;
 
     final statusSubtitle = isVerified
-        ? 'Your identity has been verified'
+        ? AppLocalizations.of(context).kycVerifiedHint
         : isPending
-        ? 'Documents are being reviewed'
-        : 'Complete KYC to unlock all features';
+        ? AppLocalizations.of(context).kycUnderReviewHint
+        : AppLocalizations.of(context).kycNotStartedHint;
 
     return Card(
       elevation: 1,
@@ -1627,17 +1634,17 @@ class _KycStatusSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.verified_user_outlined,
                   size: 20,
                   color: AppTheme.primaryColor,
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Text(
-                  'KYC Verification',
-                  style: TextStyle(
+                  AppLocalizations.of(context).kycVerification,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimaryLight,
@@ -1880,7 +1887,7 @@ class _MoreFeaturesSection extends StatelessWidget {
                 children: [
                   _ActionTile(
                     icon: item.icon,
-                    label: item.label,
+                    label: AppLocalizations.of(context).featureLabel(item.label),
                     subtitle: '',
                     color: item.color,
                     showDivider: idx < items.length - 1,
@@ -2018,7 +2025,7 @@ class _ActionTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        label,
+                        AppLocalizations.of(context).featureLabel(label),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -2027,7 +2034,7 @@ class _ActionTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        subtitle,
+                        AppLocalizations.of(context).featureLabel(subtitle),
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.shade500,
@@ -2097,7 +2104,9 @@ class _PartnerToolsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final portalTitle = _isStaffAccount(user) ? 'Staff Portal' : 'Associate Portal';
+    final portalTitle = AppLocalizations.of(context).featureLabel(
+      _isStaffAccount(user) ? 'Staff Portal' : 'Associate Portal',
+    );
     final isAdmin = user?.isAdmin ?? false;
     final u = user;
     final isPartner = u != null && (u.isAgent || u.isAssociate);
@@ -2145,7 +2154,7 @@ class _PartnerToolsSection extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(color: it.color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(8), border: Border.all(color: it.color.withValues(alpha: 0.2))),
-                    child: Row(children: [Icon(it.icon, size: 18, color: it.color), const SizedBox(width: 8), Expanded(child: Text(it.label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: it.color), overflow: TextOverflow.ellipsis))]),
+                    child: Row(children: [Icon(it.icon, size: 18, color: it.color), const SizedBox(width: 8), Expanded(child: Text(AppLocalizations.of(context).featureLabel(it.label), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: it.color), overflow: TextOverflow.ellipsis))]),
                   ),
                 );
               },

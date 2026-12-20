@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/services/offline_queue_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
@@ -111,20 +112,16 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
     setState(() {
       _isCreating = true;
     });
+    final payload = {
+      'subject': _subjectController.text.trim(),
+      'message': _messageController.text.trim(),
+      'category': _selectedCategory,
+      'priority': _selectedPriority,
+    };
     try {
       final api = ref.read(apiServiceProvider);
-      await api.post('/user/support/tickets', data: {
-        'subject': _subjectController.text.trim(),
-        'message': _messageController.text.trim(),
-        'category': _selectedCategory,
-        'priority': _selectedPriority,
-      });
-      _subjectController.clear();
-      _messageController.clear();
-      setState(() {
-        _selectedCategory = 'general';
-        _selectedPriority = 'medium';
-      });
+      await api.post('/user/support/tickets', data: payload);
+      _resetTicketForm();
       await _fetchTickets();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -134,13 +131,33 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
         ),
       );
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to create ticket: $e'),
-          backgroundColor: AppTheme.errorColor,
-        ),
+      // Only queue when the device is actually offline - an online error
+      // might mean the server already created the ticket, and replaying
+      // would duplicate it.
+      final queued = await OfflineQueueService().enqueueIfOffline(
+        entityType: 'support_ticket_create',
+        entityId: DateTime.now().millisecondsSinceEpoch.toString(),
+        data: payload,
       );
+      if (!mounted) return;
+      if (queued) {
+        _resetTicketForm();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Offline - ticket saved and will be sent automatically.',
+            ),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to create ticket: $e'),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -149,6 +166,19 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
       }
     }
   }
+
+  void _resetTicketForm() {
+    _subjectController.clear();
+    _messageController.clear();
+    setState(() {
+      _selectedCategory = 'general';
+      _selectedPriority = 'medium';
+    });
+  }
+
+  /// True when connectivity is definitively absent. Unknown states return
+  /// false (treat as online) so we never queue a request the server may
+  /// have already processed.
 
   Future<void> _fetchTicketDetail(int ticketId) async {
     setState(() {
@@ -199,10 +229,28 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
         );
       }
     } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not send reply: $e'), backgroundColor: Colors.red),
+      final queued = await OfflineQueueService().enqueueIfOffline(
+        entityType: 'support_ticket_reply',
+        entityId: ticketId.toString(),
+        data: {'ticket_id': ticketId, 'message': text},
       );
+      if (!mounted) return;
+      if (queued) {
+        _replyController.clear();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Offline - reply saved and will be sent automatically.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not send reply: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isSendingReply = false);
     }
@@ -226,17 +274,20 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: IconButton(
+          tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.pop(),
         ),
         actions: [
           IconButton(
+            tooltip: 'Refresh',
             icon: const Icon(Icons.refresh_rounded, size: 22),
             onPressed: _fetchTickets,
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'New Ticket',
         onPressed: _showCreateTicketSheet,
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,

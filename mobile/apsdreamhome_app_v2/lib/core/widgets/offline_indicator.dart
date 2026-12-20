@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/legacy.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
+import '../localization/app_localizations.dart';
 import '../services/sync_service.dart';
 
 /// Real pending-sync queue depth (was a hardcoded 0 TODO, so the
@@ -107,7 +108,9 @@ class OfflineIndicator extends ConsumerWidget {
             if (showText) ...[
               const SizedBox(width: 6),
               Text(
-                isOnline ? 'Online' : 'Offline',
+                isOnline
+                    ? AppLocalizations.current.online
+                    : AppLocalizations.current.offline,
                 style: TextStyle(
                   color: isOnline ? Colors.green : Colors.orange,
                   fontSize: 12,
@@ -197,7 +200,10 @@ class SyncIndicator extends ConsumerWidget {
             TextButton.icon(
               onPressed: onSyncPressed,
               icon: const Icon(Icons.sync, size: 16),
-              label: const Text('Sync', style: TextStyle(fontSize: 12)),
+              label: Text(
+                AppLocalizations.current.sync,
+                style: const TextStyle(fontSize: 12),
+              ),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 minimumSize: Size.zero,
@@ -248,7 +254,7 @@ class SyncIndicator extends ConsumerWidget {
               size: 20,
               color: _getSyncColor(syncStatus),
             ),
-            tooltip: 'Sync now',
+            tooltip: AppLocalizations.current.syncNow,
           ),
       ],
     );
@@ -333,17 +339,18 @@ class SyncIndicator extends ConsumerWidget {
   }
 
   String _getStatusText(WidgetRef ref, SyncStatus syncStatus) {
+    final l10n = AppLocalizations.current;
     switch (syncStatus) {
       case SyncStatus.syncing:
-        return 'Syncing...';
+        return l10n.syncing;
       case SyncStatus.success:
-        return 'Synced';
+        return l10n.synced;
       case SyncStatus.error:
-        return 'Sync failed';
+        return l10n.syncFailed;
       case SyncStatus.pending:
-        return 'Pending';
+        return l10n.pendingStatus;
       default:
-        return 'Idle';
+        return l10n.idleStatus;
     }
   }
 
@@ -425,7 +432,7 @@ class CompactSyncIndicator extends ConsumerWidget {
               size: 20,
               color: _getSyncColor(syncStatus),
             ),
-            tooltip: 'Sync now',
+            tooltip: AppLocalizations.current.syncNow,
           ),
       ],
     );
@@ -506,17 +513,18 @@ class CompactSyncIndicator extends ConsumerWidget {
   }
 
   String _getStatusText(WidgetRef ref, SyncStatus syncStatus) {
+    final l10n = AppLocalizations.current;
     switch (syncStatus) {
       case SyncStatus.syncing:
-        return 'Syncing...';
+        return l10n.syncing;
       case SyncStatus.success:
-        return 'Synced';
+        return l10n.synced;
       case SyncStatus.error:
-        return 'Failed';
+        return l10n.syncFailed;
       case SyncStatus.pending:
-        return 'Pending';
+        return l10n.pendingStatus;
       default:
-        return 'Idle';
+        return l10n.idleStatus;
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/deep_link_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -282,7 +283,7 @@ class _NotificationsCenterPageState
       await api.post('/user/notifications/read');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('All notifications marked as read')),
+        SnackBar(content: Text(AppLocalizations.of(context).allMarkedRead)),
       );
     } catch (_) {
       // Server failed: keep local items read, restore server read state.
@@ -362,12 +363,15 @@ class _NotificationsCenterPageState
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
         title: _isSelectionMode
-            ? Text('${_selectedIds.length} selected')
-            : const Text('Notifications'),
+            ? Text(
+                AppLocalizations.of(context).selectedCount(_selectedIds.length),
+              )
+            : Text(AppLocalizations.of(context).notificationsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: _isSelectionMode
             ? IconButton(
+                tooltip: 'Close selection',
                 icon: const Icon(Icons.close_rounded, size: 22),
                 onPressed: () {
                   setState(() {
@@ -377,12 +381,14 @@ class _NotificationsCenterPageState
                 },
               )
             : IconButton(
+                tooltip: 'Back',
                 icon: const Icon(Icons.arrow_back_ios_new, size: 20),
                 onPressed: () => context.pop(),
               ),
         actions: [
           if (_isSelectionMode)
             IconButton(
+              tooltip: 'Delete selected',
               icon: const Icon(Icons.delete_rounded, size: 22),
               onPressed: _deleteSelected,
             )
@@ -390,12 +396,13 @@ class _NotificationsCenterPageState
             if (_unreadCount > 0)
               TextButton(
                 onPressed: _markAllAsRead,
-                child: const Text(
-                  'Read All',
-                  style: TextStyle(color: Colors.white, fontSize: 13),
+                child: Text(
+                  AppLocalizations.of(context).readAll,
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
                 ),
               ),
             IconButton(
+              tooltip: 'Refresh',
               icon: const Icon(Icons.refresh_rounded, size: 22),
               onPressed: _fetchNotifications,
             ),
@@ -455,25 +462,26 @@ class _NotificationsCenterPageState
   }
 
   Widget _buildFilterBar() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       color: Colors.white,
       child: Row(
         children: [
           _buildFilterChip(
-            label: 'All',
+            label: l10n.filterAll,
             count: _notifications.length,
             filter: NotificationFilter.all,
           ),
           const SizedBox(width: 8),
           _buildFilterChip(
-            label: 'Unread',
+            label: l10n.filterUnread,
             count: _unreadCount,
             filter: NotificationFilter.unread,
           ),
           const SizedBox(width: 8),
           _buildFilterChip(
-            label: 'Read',
+            label: l10n.filterRead,
             count: _notifications.length - _unreadCount,
             filter: NotificationFilter.read,
           ),
@@ -495,6 +503,7 @@ class _NotificationsCenterPageState
         });
       },
       child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isActive
@@ -727,20 +736,21 @@ class _NotificationsCenterPageState
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     String message;
     String subMessage;
     switch (_filter) {
       case NotificationFilter.unread:
-        message = 'No unread notifications';
-        subMessage = "You're all caught up!";
+        message = l10n.noUnreadNotifications;
+        subMessage = l10n.allCaughtUp;
         break;
       case NotificationFilter.read:
-        message = 'No read notifications';
-        subMessage = 'Notifications you have read will appear here';
+        message = l10n.noReadNotifications;
+        subMessage = l10n.readWillAppearHere;
         break;
       case NotificationFilter.all:
-        message = 'No notifications yet';
-        subMessage = 'You\'ll receive updates about your activity here';
+        message = l10n.noNotifications;
+        subMessage = l10n.notificationsHint;
         break;
     }
     return Center(
@@ -806,9 +816,9 @@ class _NotificationsCenterPageState
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Something went wrong',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context).somethingWentWrong,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimaryLight,
@@ -816,7 +826,7 @@ class _NotificationsCenterPageState
             ),
             const SizedBox(height: 8),
             Text(
-              'Could not load notifications.\nPlease try again.',
+              AppLocalizations.of(context).couldNotLoadTryAgain,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -828,7 +838,7 @@ class _NotificationsCenterPageState
             ElevatedButton.icon(
               onPressed: _fetchNotifications,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -853,18 +863,19 @@ class _NotificationsCenterPageState
   static Color _getNotificationColor(String type) =>
       styleForType(type).color;
 
-  static String _formatRelativeTime(String dateStr) {
+  String _formatRelativeTime(String dateStr) {
     if (dateStr.isEmpty) return '';
+    final l10n = AppLocalizations.of(context);
     try {
       final date = DateTime.parse(dateStr);
       final now = DateTime.now();
       final diff = now.difference(date);
-      if (diff.inSeconds < 60) return 'Just now';
-      if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-      if (diff.inHours < 24) return '${diff.inHours}h ago';
-      if (diff.inDays < 7) return '${diff.inDays}d ago';
-      if (diff.inDays < 30) return '${(diff.inDays / 7).floor()}w ago';
-      return '${(diff.inDays / 30).floor()}mo ago';
+      if (diff.inSeconds < 60) return l10n.justNow;
+      if (diff.inMinutes < 60) return l10n.minutesAgo(diff.inMinutes);
+      if (diff.inHours < 24) return l10n.hoursAgo(diff.inHours);
+      if (diff.inDays < 7) return '${diff.inDays}d';
+      if (diff.inDays < 30) return '${(diff.inDays / 7).floor()}w';
+      return '${(diff.inDays / 30).floor()}mo';
     } catch (_) {
       return dateStr;
     }

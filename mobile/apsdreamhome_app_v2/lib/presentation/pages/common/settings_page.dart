@@ -1,14 +1,21 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/services/app_lock_service.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/services/sync_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/router/app_router.dart';
@@ -30,6 +37,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _twoFactorEnabled = false;
   bool _biometricEnabled = false;
   bool _appLockEnabled = false;
+  bool _marketingConsent = false;
+  Map<String, dynamic>? _deletionRequest;
+  bool _privacyLoading = true;
   String _appVersion = '2.0.0';
   String _buildNumber = '1';
 
@@ -39,6 +49,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     _loadPreferences();
     _loadAppInfo();
     _loadServerNotificationPrefs();
+    _loadPrivacyStatus();
   }
 
   Future<void> _loadPreferences() async {
@@ -173,6 +184,149 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
+  Future<void> _clearNotificationHistory() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Clear Notification History'),
+        content: const Text(
+          'Removes the saved push notifications from this device. '
+          'Server notifications stay in your account. Continue?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text(
+              'Clear',
+              style: TextStyle(color: AppTheme.errorColor),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await NotificationService().clearAll();
+    _showSnackBar('Notification history cleared');
+  }
+
+  Future<void> _retryPendingSync() async {
+    final requeued = await SyncService().retryFailedItems();
+    final result = await SyncService().performSync();
+    _showSnackBar('$requeued failed item(s) requeued · ${result.message}');
+  }
+
+  // ── DPDP privacy rights ─────────────────────────────────────────────────
+
+  Future<void> _loadPrivacyStatus() async {
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.get('/user/privacy');
+      final data = res['data'] as Map<String, dynamic>? ?? {};
+      if (!mounted) return;
+      setState(() {
+        final consent = data['marketing_consent'];
+        _marketingConsent = consent == 1 || consent == true || consent == '1';
+        _deletionRequest = data['deletion_request'] as Map<String, dynamic>?;
+        _privacyLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _privacyLoading = false);
+    }
+  }
+
+  Future<void> _setMarketingConsent(bool value) async {
+    setState(() => _marketingConsent = value);
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.post(
+        '/user/privacy/marketing',
+        data: {'consent': value ? 1 : 0},
+      );
+      if (res['success'] != true) {
+        throw Exception(res['error'] ?? 'failed');
+      }
+      _showSnackBar(
+        value ? 'Marketing consent granted' : 'Marketing consent withdrawn',
+      );
+    } catch (_) {
+      if (mounted) setState(() => _marketingConsent = !value);
+      _showSnackBar('Could not save consent. Please try again.');
+    }
+  }
+
+  Future<void> _exportMyData() async {
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.get('/user/privacy/export');
+      final data = res['data'] ?? res;
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/my-data.json');
+      await file.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(data),
+      );
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/json')],
+          subject: 'My APS Dream Home data',
+        ),
+      );
+    } catch (_) {
+      _showSnackBar('Could not export your data. Please try again.');
+    }
+  }
+
+  Future<void> _requestDeletion() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Request Account Deletion'),
+        content: const Text(
+          'Your data will be anonymized after a 30-day grace period. '
+          'You can cancel the request any time during that period. Continue?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text(
+              'Request',
+              style: TextStyle(color: AppTheme.errorColor),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.post('/user/privacy/delete-request');
+      _showSnackBar(
+        (res['message'] ?? res['error'] ?? 'Request recorded').toString(),
+      );
+      await _loadPrivacyStatus();
+    } catch (_) {
+      _showSnackBar('Could not record the request. Please try again.');
+    }
+  }
+
+  Future<void> _cancelDeletion() async {
+    try {
+      final api = ref.read(apiServiceProvider);
+      final res = await api.post('/user/privacy/delete-cancel');
+      _showSnackBar((res['message'] ?? res['error'] ?? 'Done').toString());
+      await _loadPrivacyStatus();
+    } catch (_) {
+      _showSnackBar('Could not cancel the request. Please try again.');
+    }
+  }
+
   Future<void> _deleteAccount() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -231,6 +385,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             _buildNotificationsSection(),
             _buildAppearanceSection(),
             _buildPrivacySecuritySection(),
+            _buildPrivacySection(),
             _buildSupportSection(),
             _buildAboutSection(),
             _buildDangerZone(),
@@ -582,6 +737,103 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _clearCache,
               ),
+              const Divider(height: 1, indent: 56),
+              ListTile(
+                leading: const Icon(
+                  Icons.notifications_off_outlined,
+                  color: AppTheme.primaryColor,
+                ),
+                title: const Text('Clear Notification History'),
+                subtitle: const Text(
+                  'Removes saved push notifications from this device',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _clearNotificationHistory,
+              ),
+              const Divider(height: 1, indent: 56),
+              ListTile(
+                leading: const Icon(
+                  Icons.sync_problem_outlined,
+                  color: AppTheme.primaryColor,
+                ),
+                title: const Text('Retry Pending Uploads'),
+                subtitle: const Text('Offline forms waiting to sync'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _retryPendingSync,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  // ─── 5. DPDP Privacy & Consent ────────────────────────────────────────
+  Widget _buildPrivacySection() {
+    final deletion = _deletionRequest;
+    final scheduledFor = deletion?['scheduled_for']?.toString();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader('Privacy & Consent (DPDP)'),
+        Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(
+            children: [
+              SwitchListTile(
+                secondary: const Icon(
+                  Icons.campaign_outlined,
+                  color: AppTheme.primaryColor,
+                ),
+                title: const Text('Marketing Messages'),
+                subtitle: const Text(
+                  'Offers and updates on WhatsApp, SMS or email',
+                ),
+                value: _marketingConsent,
+                onChanged:
+                    _privacyLoading ? null : (val) => _setMarketingConsent(val),
+              ),
+              const Divider(height: 1, indent: 56),
+              ListTile(
+                leading: const Icon(
+                  Icons.download_outlined,
+                  color: AppTheme.primaryColor,
+                ),
+                title: const Text('Download My Data'),
+                subtitle: const Text(
+                  'JSON export of your profile, bookings and consent history',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _exportMyData,
+              ),
+              const Divider(height: 1, indent: 56),
+              if (deletion == null)
+                ListTile(
+                  leading: const Icon(
+                    Icons.delete_forever_outlined,
+                    color: AppTheme.errorColor,
+                  ),
+                  title: const Text('Request Account Deletion'),
+                  subtitle: const Text('30-day grace period, cancelable'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _requestDeletion,
+                )
+              else
+                ListTile(
+                  leading: const Icon(
+                    Icons.restore_from_trash_outlined,
+                    color: AppTheme.primaryColor,
+                  ),
+                  title: const Text('Cancel Deletion Request'),
+                  subtitle: Text(
+                    scheduledFor != null && scheduledFor.isNotEmpty
+                        ? 'Scheduled for $scheduledFor'
+                        : 'Under review by our team',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _cancelDeletion,
+                ),
             ],
           ),
         ),
