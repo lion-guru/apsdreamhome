@@ -226,6 +226,37 @@ $modules = [
                 'starting_price', 'contact_phone', 'contact_email', 'phase', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Colony name', 'type' => 'text', 'required' => true, 'max' => 150],
+                    'district_id' => ['label' => 'District ID', 'type' => 'int', 'required' => true, 'min' => 1, 'help' => 'Districts Board screen se district ID dekhein'],
+                    'city' => ['label' => 'City', 'type' => 'text', 'max' => 100],
+                    'state' => ['label' => 'State', 'type' => 'text', 'max' => 100],
+                    'address' => ['label' => 'Address', 'type' => 'textarea', 'max' => 500],
+                    'pincode' => ['label' => 'Pincode', 'type' => 'text', 'max' => 10],
+                    'contact_phone' => ['label' => 'Contact phone', 'type' => 'text', 'max' => 20],
+                    'contact_email' => ['label' => 'Contact email', 'type' => 'email', 'max' => 150],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 5000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // Descriptive fields only. Pricing, RERA and legal columns are
+            // legal-desk owned and deliberately absent from this form.
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Colony name', 'type' => 'text', 'required' => true, 'max' => 150],
+                    'city' => ['label' => 'City', 'type' => 'text', 'max' => 100],
+                    'state' => ['label' => 'State', 'type' => 'text', 'max' => 100],
+                    'address' => ['label' => 'Address', 'type' => 'textarea', 'max' => 500],
+                    'pincode' => ['label' => 'Pincode', 'type' => 'text', 'max' => 10],
+                    'contact_phone' => ['label' => 'Contact phone', 'type' => 'text', 'max' => 20],
+                    'contact_email' => ['label' => 'Contact email', 'type' => 'email', 'max' => 150],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 5000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
+        ],
         'actions' => [
             // Read-only AI projection (pure compute, no writes).
             'forecast-demand' => [

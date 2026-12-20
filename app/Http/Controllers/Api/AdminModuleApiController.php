@@ -474,8 +474,13 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
             try {
                 $row = $writer->create($table, $pk, $values, (int)$this->tenantId(), $where, $params, $readColumns);
             } catch (\PDOException $e) {
-                if ((int)($e->errorInfo[1] ?? 0) === 1062) {
+                $sqlCode = (int)($e->errorInfo[1] ?? 0);
+                if ($sqlCode === 1062) {
                     $this->jsonResponse(['success' => false, 'error' => 'Duplicate entry - a unique field (e.g. slug) already exists'], 409);
+                    return;
+                }
+                if ($sqlCode === 1452) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Related record does not exist - check the linked ID'], 400);
                     return;
                 }
                 throw $e;
@@ -535,8 +540,13 @@ class AdminModuleApiController extends \App\Http\Controllers\BaseController
             try {
                 $result = $writer->update($table, $pk, $id, $values, $where, $params, $readColumns);
             } catch (\PDOException $e) {
-                if ((int)($e->errorInfo[1] ?? 0) === 1062) {
+                $sqlCode = (int)($e->errorInfo[1] ?? 0);
+                if ($sqlCode === 1062) {
                     $this->jsonResponse(['success' => false, 'error' => 'Duplicate entry - a unique field (e.g. slug) already exists'], 409);
+                    return;
+                }
+                if ($sqlCode === 1452) {
+                    $this->jsonResponse(['success' => false, 'error' => 'Related record does not exist - check the linked ID'], 400);
                     return;
                 }
                 throw $e;

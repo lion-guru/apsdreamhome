@@ -128,6 +128,23 @@ if (isset($registry['marketing-campaigns'])) {
         'type' => 'sms',
     ], 'marketing-campaigns');
 }
+if (isset($registry['colonies'])) {
+    $districtId = (int)$pdo->query('SELECT MIN(id) FROM districts')->fetchColumn();
+    $roundTrip($registry['colonies'], [
+        'name' => 'APS write test colony',
+        'district_id' => $districtId,
+        'city' => 'Gorakhpur',
+    ], 'colonies');
+
+    // Bad FK must surface as PDOException 1452 (the API maps it to 400).
+    $fkCode = 0;
+    try {
+        $writer->create('colonies', 'id', ['name' => 'x', 'district_id' => 999999999], 1, 'tenant_id = ?', [1], ['id']);
+    } catch (\PDOException $e) {
+        $fkCode = (int)($e->errorInfo[1] ?? 0);
+    }
+    check($fkCode === 1452, 'invalid district_id raises FK 1452 (API returns 400, not 500)');
+}
 
 echo "\nResult: {$pass} passed, {$fail} failed\n";
 exit($fail > 0 ? 1 : 0);
