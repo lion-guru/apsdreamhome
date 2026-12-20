@@ -145,6 +145,27 @@ if (isset($registry['colonies'])) {
     }
     check($fkCode === 1452, 'invalid district_id raises FK 1452 (API returns 400, not 500)');
 }
+if (isset($registry['plots'])) {
+    $colonyId = (int)$pdo->query('SELECT MIN(id) FROM colonies')->fetchColumn();
+    $roundTrip($registry['plots'], [
+        'colony_id' => $colonyId,
+        'plot_number' => 'APS-TEST-' . bin2hex(random_bytes(2)),
+        'plot_type' => 'residential',
+        'area_sqft' => '1000.50',
+    ], 'plots');
+}
+
+echo "\n-- decimal field type --\n";
+[$dClean, $dErrors] = $writer->validate(
+    ['area_sqft' => ['label' => 'Area', 'type' => 'decimal', 'min' => 0]],
+    ['area_sqft' => '12.75']
+);
+check($dErrors === [] && $dClean['area_sqft'] === 12.75, 'decimal parses and keeps precision');
+[$dClean, $dErrors] = $writer->validate(
+    ['area_sqft' => ['label' => 'Area', 'type' => 'decimal']],
+    ['area_sqft' => 'abc']
+);
+check(isset($dErrors['area_sqft']), 'decimal rejects non-numeric text');
 
 echo "\nResult: {$pass} passed, {$fail} failed\n";
 exit($fail > 0 ? 1 : 0);

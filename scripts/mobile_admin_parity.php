@@ -193,7 +193,7 @@ foreach ($registry as $slug => $module) {
                         $registryErrors[] = "{$slug}: form field '{$name}' is sensitive";
                     }
                     $type = (string)($field['type'] ?? 'text');
-                    if (!in_array($type, ['text', 'textarea', 'email', 'int', 'select', 'date'], true)) {
+                    if (!in_array($type, ['text', 'textarea', 'email', 'int', 'decimal', 'select', 'date'], true)) {
                         $registryErrors[] = "{$slug}: form field '{$name}' has unsupported type '{$type}'";
                     }
                     if ($type === 'select' && empty($field['options'])) {

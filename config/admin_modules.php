@@ -295,6 +295,30 @@ $modules = [
                 'customer_id', 'booking_date', 'description', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'colony_id' => ['label' => 'Colony ID', 'type' => 'int', 'required' => true, 'min' => 1, 'help' => 'Colonies screen se colony ID dekhein'],
+                    'plot_number' => ['label' => 'Plot number', 'type' => 'text', 'required' => true, 'max' => 50],
+                    'plot_type' => ['label' => 'Plot type', 'type' => 'select', 'options' => ['residential' => 'Residential', 'commercial' => 'Commercial', 'industrial' => 'Industrial', 'mixed' => 'Mixed'], 'default' => 'residential'],
+                    'block' => ['label' => 'Block', 'type' => 'text', 'max' => 20],
+                    'area_sqft' => ['label' => 'Area (sqft)', 'type' => 'decimal', 'min' => 0, 'max' => 10000000],
+                    'facing' => ['label' => 'Facing', 'type' => 'text', 'max' => 20],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['available' => 'Available', 'hold' => 'Hold', 'reserved' => 'Reserved', 'under_construction' => 'Under construction'], 'default' => 'available'],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 2000],
+                ],
+            ],
+            // Descriptive fields only: pricing and booking-linked status changes
+            // stay on the Plots desk.
+            'edit' => [
+                'fields' => [
+                    'block' => ['label' => 'Block', 'type' => 'text', 'max' => 20],
+                    'facing' => ['label' => 'Facing', 'type' => 'text', 'max' => 20],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 2000],
+                    'is_featured' => ['label' => 'Featured', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No']],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Plot status is tied to bookings and payments; changes stay on the Plots desk.',
     ],
