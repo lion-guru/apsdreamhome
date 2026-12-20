@@ -1,6 +1,6 @@
 # Do Not Delete — dynamic-use & paired-change registry
 
-Last updated: 2026-12-15. Purpose: stop accidental deletions of code that
+Last updated: 2026-12-20. Purpose: stop accidental deletions of code that
 looks unused but is reached dynamically or by string. Permanent guards:
 `testing/scan_schema_mismatches.php` (route-target + RBAC↔ENUM checks) and
 `scripts/audit_roles.php` (permission/dead-class reports).
