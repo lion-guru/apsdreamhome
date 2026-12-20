@@ -154,6 +154,12 @@ if (isset($registry['plots'])) {
         'area_sqft' => '1000.50',
     ], 'plots');
 }
+if (isset($registry['projects-manager'])) {
+    $roundTrip($registry['projects-manager'], [
+        'name' => 'APS write test project',
+        'project_type' => 'residential',
+    ], 'projects');
+}
 
 echo "\n-- decimal field type --\n";
 [$dClean, $dErrors] = $writer->validate(

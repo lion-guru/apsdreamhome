@@ -766,6 +766,40 @@ return [
                 'possession_date', 'status', 'progress_pct', 'project_manager', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Project name', 'type' => 'text', 'required' => true, 'max' => 200],
+                    'project_type' => ['label' => 'Type', 'type' => 'select', 'options' => ['residential' => 'Residential', 'commercial' => 'Commercial', 'industrial' => 'Industrial', 'mixed' => 'Mixed'], 'default' => 'residential'],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 5000],
+                    'developer_name' => ['label' => 'Developer name', 'type' => 'text', 'max' => 150],
+                    'developer_contact' => ['label' => 'Developer contact', 'type' => 'text', 'max' => 120],
+                    'developer_email' => ['label' => 'Developer email', 'type' => 'email', 'max' => 150],
+                    'developer_phone' => ['label' => 'Developer phone', 'type' => 'text', 'max' => 20],
+                    'address' => ['label' => 'Address', 'type' => 'textarea', 'max' => 500],
+                    'colony_id' => ['label' => 'Colony ID', 'type' => 'int', 'min' => 1, 'help' => 'Colonies screen se ID (optional)'],
+                    'district_id' => ['label' => 'District ID', 'type' => 'int', 'min' => 1, 'help' => 'Districts Board se ID (optional)'],
+                    'total_area' => ['label' => 'Total area', 'type' => 'decimal', 'min' => 0, 'max' => 1000000000],
+                    'marketing_description' => ['label' => 'Marketing description', 'type' => 'textarea', 'max' => 5000],
+                    'is_featured' => ['label' => 'Featured', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No'], 'default' => '0'],
+                ],
+            ],
+            // Descriptive fields only: status, dates, pricing and legal docs
+            // feed bookings and stay on the Projects desk.
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Project name', 'type' => 'text', 'required' => true, 'max' => 200],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 5000],
+                    'developer_name' => ['label' => 'Developer name', 'type' => 'text', 'max' => 150],
+                    'developer_contact' => ['label' => 'Developer contact', 'type' => 'text', 'max' => 120],
+                    'developer_email' => ['label' => 'Developer email', 'type' => 'email', 'max' => 150],
+                    'developer_phone' => ['label' => 'Developer phone', 'type' => 'text', 'max' => 20],
+                    'address' => ['label' => 'Address', 'type' => 'textarea', 'max' => 500],
+                    'marketing_description' => ['label' => 'Marketing description', 'type' => 'textarea', 'max' => 5000],
+                    'is_featured' => ['label' => 'Featured', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No']],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Project state feeds bookings and pricing; changes stay on the Projects desk.',
     ],
