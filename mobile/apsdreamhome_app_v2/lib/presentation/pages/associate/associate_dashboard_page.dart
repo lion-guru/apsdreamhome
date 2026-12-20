@@ -674,6 +674,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'color': AppTheme.secondaryColor,
       },
       {
+        'icon': Icons.request_page_outlined,
+        'label': 'Salary',
+        'route': '/associate/salary',
+        'color': AppTheme.successColor,
+      },
+      {
         'icon': Icons.calendar_month_outlined,
         'label': 'My Bookings',
         'route': '/associate/bookings',

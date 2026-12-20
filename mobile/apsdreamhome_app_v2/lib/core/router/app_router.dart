@@ -1789,6 +1789,13 @@ isDisclaimer ||
             ),
           ),
           GoRoute(
+            // Same page as the agent portal; /agent/salary accepts the
+            // associate token too (live-verified).
+            path: '/associate/salary',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: AgentSalaryPage()),
+          ),
+          GoRoute(
             path: '/associate/leads',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: LeadsPage()),
