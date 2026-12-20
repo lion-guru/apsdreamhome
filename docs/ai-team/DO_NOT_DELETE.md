@@ -3261,11 +3261,11 @@ zero-includer claim is made for any of the 22 under this entry.
 Registration only — no email content, template or sending behaviour
 touched.
 
-## Registered LIVE view family — `app/views/components/` (16 of 20 files), KEPT in place (2026-12-17)
+## Registered LIVE view family — `app/views/components/` (17 of 21 files), KEPT in place (2026-12-17)
 
 Verified 2026-12-17 by full-tree grep over `app/ routes/ scripts/ config/
 public/ tests/` plus `testing/` and `cron/`: the `components/` family holds
-exactly 20 php files today (14 top-level, 4 `navigation/`, 2 `marketing/`)
+exactly 21 php files today (15 top-level, 4 `navigation/`, 2 `marketing/`)
 and none is registered in this file (basename grep over all 20 here
 returned 0 pre-edit). They load by sibling-view relative `__DIR__`
 includes, not full-path literals; observed includers, each re-read:
@@ -3290,6 +3290,8 @@ header.php:153/:157, active/header.php:40/:135/:138);
 `morning_widget` with `dashboard.php:421` (associate/dashboard.php:421,
 agent/dashboard.php:377) - the remaining navigation/ files mobile_drawer.php
 and desktop_navbar.php load through the same header/footer anchors.
+`emi_statement_card` with `pages/user_emi_tracker.php:90` and
+`admin/emi/show.php:80` (sibling-relative includes, re-read 2026-12-20).
 NOT claimed live by this entry (4 files): `language_switcher.php` (already
 held registration-only at `docs/DEAD_VIEWS_REGISTER.md:118-121`),
 `mobile-table.php`, `mobile-dashboard-card.php` and
@@ -3304,6 +3306,7 @@ never archive or delete any of them outside a steps 3–6 change that
 rewires every includer, and no zero-includer claim is made for any of the
 16 under this entry. Bounded sample: 20 files in the family. Registration
 only — no chatbot, widget or layout behaviour touched.
+Correction 2026-12-20: re-glob shows 21 files (15 top-level); `emi_statement_card` was added to the includer list above with its two include sites; the remaining includers were not re-verified this round.
 
 ## Registered LIVE view family — `app/views/partials/` (3 files), KEPT in place (2026-12-17)
 
