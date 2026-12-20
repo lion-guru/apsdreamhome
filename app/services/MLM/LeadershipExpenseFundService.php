@@ -446,9 +446,11 @@ class LeadershipExpenseFundService
         $monthYear = date('Y-m');
 
         try {
-            // Verify site visit
-            $stmt = $this->db->prepare("SELECT id, status, visitor_name FROM site_visits WHERE id = ? LIMIT 1");
-            $stmt->execute([$siteVisitId]);
+            // Verify site visit - it must belong to the claiming user
+            // (user_id or assigned_to). Bare id let an associate claim
+            // another's visit and block the real owner's claim.
+            $stmt = $this->db->prepare("SELECT id, status, visitor_name FROM site_visits WHERE id = ? AND (user_id = ? OR assigned_to = ?) LIMIT 1");
+            $stmt->execute([$siteVisitId, $userId, $userId]);
             $visit = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$visit) {
