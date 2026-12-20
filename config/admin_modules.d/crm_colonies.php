@@ -232,6 +232,21 @@ return [
                 'is_searchable', 'section', 'order_index', 'is_active', 'created_at', 'updated_at',
             ],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'field_name' => ['label' => 'Field name', 'type' => 'text', 'required' => true, 'max' => 100, 'help' => 'Machine name, e.g. budget_range'],
+                    'field_label' => ['label' => 'Label', 'type' => 'text', 'required' => true, 'max' => 150],
+                    'field_type' => ['label' => 'Type', 'type' => 'select', 'options' => ['text' => 'Text', 'select' => 'Select', 'textarea' => 'Textarea', 'checkbox' => 'Checkbox', 'date' => 'Date', 'number' => 'Number'], 'default' => 'text'],
+                    'options_json' => ['label' => 'Options (JSON for select)', 'type' => 'textarea', 'max' => 5000, 'help' => 'Only for type=select, e.g. {"a":"Option A"}'],
+                    'section' => ['label' => 'Section', 'type' => 'text', 'max' => 50],
+                    'is_required' => ['label' => 'Required', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No'], 'default' => '0'],
+                    'is_searchable' => ['label' => 'Searchable', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No'], 'default' => '0'],
+                    'order_index' => ['label' => 'Order', 'type' => 'int', 'min' => 0, 'max' => 10000, 'default' => 0],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+        ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'is_active', 'options' => ['1' => 'Active']],
             'deactivate' => ['label' => 'Deactivate', 'type' => 'update', 'field' => 'is_active', 'options' => ['0' => 'Inactive'], 'confirm' => true],
@@ -472,6 +487,17 @@ return [
         ],
         'detail' => [
             'columns' => ['id', 'category_name', 'description', 'icon', 'sort_order', 'status', 'created_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'category_name' => ['label' => 'Category name', 'type' => 'text', 'required' => true, 'max' => 100],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 2000],
+                    'icon' => ['label' => 'Icon', 'type' => 'text', 'max' => 50],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000, 'default' => 0],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['active' => 'Active', 'inactive' => 'Inactive'], 'default' => 'active'],
+                ],
+            ],
         ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'status', 'options' => ['active' => 'Active']],
