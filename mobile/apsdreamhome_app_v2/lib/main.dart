@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'dart:async';
 
@@ -66,6 +67,16 @@ void main() async {
 
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+
+    // Initialize Hive once, before any service opens a box (crash reporter,
+    // notification inbox, EMI cache). Without this a box opened from a
+    // background path throws HiveError before StorageService's lazy
+    // fallback can help - the recurring crash seen in app_crash_reports.
+    try {
+      await Hive.initFlutter();
+    } catch (e) {
+      AppLogger.warning('Hive init failed: $e');
+    }
 
     // Initialize crash reporter
     await crashReporter.initialize();
