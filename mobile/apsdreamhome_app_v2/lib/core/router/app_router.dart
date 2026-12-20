@@ -308,6 +308,7 @@ import '../../presentation/pages/customer/solar_subsidy_page.dart';
 // Web Parity Pages (Customer & Associate)
 import '../../presentation/pages/customer/customer_passbook_page.dart';
 import '../../presentation/pages/customer/customer_followups_page.dart';
+import '../../presentation/pages/customer/customer_booking_detail_page.dart';
 import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/common/leaderboard_page.dart';
@@ -945,6 +946,12 @@ isDisclaimer ||
       GoRoute(
         path: '/customer-followups',
         builder: (context, state) => const CustomerFollowupsPage(),
+      ),
+      GoRoute(
+        path: '/booking-detail/:id',
+        builder: (context, state) => CustomerBookingDetailPage(
+          bookingId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
       ),
       GoRoute(
         path: '/customer-passbook',

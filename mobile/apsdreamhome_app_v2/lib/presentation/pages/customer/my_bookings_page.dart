@@ -163,7 +163,12 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage>
         itemCount: filtered.length,
         itemBuilder: (context, index) {
           final booking = filtered[index] as Map<String, dynamic>;
-          return _buildBookingCard(booking);
+          final id = booking['id'];
+          // Tap opens the booking hub (detail, money, registry links).
+          return InkWell(
+            onTap: id == null ? null : () => context.push('/booking-detail/$id'),
+            child: _buildBookingCard(booking),
+          );
         },
       ),
     );
