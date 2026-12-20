@@ -3869,3 +3869,43 @@ any file. Registration only.
 
 See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
 modes resolve to without repointing automation first.
+
+## Registered LIVE view family - `app/views/pages/visits/` (3 files), KEPT in place (2026-12-20)
+
+Verified 2026-12-20 by grep over `app/ routes/ scripts/ config/ public/
+tests/ testing/ cron/`: the family holds exactly 3 php files today
+(`book.php`, `confirm.php`, `my_visits.php`) and none is registered in this
+file (`pages/visits` = 0 pre-edit, as are `my_visits`, `visits/book`,
+`visits/confirm` and `VisitController`). All 3 are live-routed renders by
+`Front\VisitController` (class
+`app/Http/Controllers/Front/VisitController.php:12`, extends
+`BaseController`): `book()` `:23` renders `pages.visits.book` `:37`,
+`confirm()` `:104` renders `pages.visits.confirm` `:112`, `myVisits()`
+`:119` renders `pages.visits.my_visits` `:126` (`store()` `:47`, `cancel()`
+`:133`); routes `routes/web.php:892` GET `/visit/book`, `:893` POST
+`/visit/store`, `:894` GET `/visit/confirm`, `:895` GET
+`/visit/my-visits`, `:896` POST `/visit/cancel` - only these 5 `/visit/`
+registrations exist, no later override. Dispatch goes through
+`HasViewRendering` (`BaseController.php:47` uses the trait; render `:31`,
+dot-normalization `:49`, path build
+`app/Http/Controllers/Traits/HasViewRendering.php:86`, `:87-88`
+file_exists/include) - so full-path `views/pages/visits` = 0 in every tree
+is EXPECTED and does NOT mean unused (a quoted-literal-only grep is not
+proof); dot form 3 (the three render calls), concatenation forms 0,
+internal includes 0 (only HTML `required` attributes at `book.php:135`,
+`:140`, `:145`, plus the word "requirements" in the placeholder at `:152`).
+Caution: the `book.php` basename recurs in 2 view directories (also
+`app/views/admin/plots/book.php`) - always qualify with the `pages/visits/`
+segment; `confirm.php` and `my_visits.php` are unique today.
+`DEAD_VIEWS_REGISTER.md` never sampled this family (its only "visit" text
+is the prose word "Visitor-side" in the live-chat row at line 19); the
+other references are not includers - `pages/user_site_visits.php` is the
+separate customer "My Site Visits" page posting to `/user/site-visits/book`
+and `telecaller/dashboard.php` carries a `$my_visits` data variable. Stale
+archive caution: `_archive/AGENTS_full_2026-12-01.md:9318` lists
+`pages/visits/*.php` among "complete, never-routed features ... superseded
+by SiteVisit flows" - the current routes prove all 3 live, so do not trust
+that archive list. Verdict: all 3 files are LIVE keep-in-place site-visit
+views reached only through variable view dispatch - never archive or delete
+any outside a steps 3-6 change that rewires VisitController, and no
+zero-includer claim is made for any of the 3. Registration only.
