@@ -687,6 +687,13 @@ isDisclaimer ||
     routes: [
       // ─── Splash ───
       GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
+      // Root: several pages navigate "home" with go('/'), which had no route
+      // (go_router error page). Send each user to their own home instead.
+      GoRoute(
+        path: '/',
+        redirect: (context, state) =>
+            defaultRouteForRole(AuthBridge.instance.currentUser.value),
+      ),
 
       // ─── Access denied (role guard landing — honest, never blank) ───
       GoRoute(
