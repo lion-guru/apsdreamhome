@@ -3835,6 +3835,34 @@ delete either outside a steps 3–6 change that rewires
 CustomerGrievanceController, and no zero-includer claim is made for either.
 Registration only.
 
+## Registered LIVE view family — `app/views/pages/marketing/` (3 files), KEPT in place (2026-12-20)
+
+Verified 2026-12-20 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 3 php files
+today (`brochure.php`, `templates.php`, `toolkit.php`) and none is
+registered in this file (`pages/marketing` = 0 pre-edit; the marketing prose
+at lines 965, 1609, 3268, 3298, 3716 belongs to other entries). All 3 are
+live-routed renders by `MarketingToolkitController` (class
+`app/Http/Controllers/Front/MarketingToolkitController.php:11`,
+`index()` `:33`, `templates()` `:430`, `brochure()` `:613`):
+`app/Http/Controllers/Front/MarketingToolkitController.php:51` renders
+toolkit, `app/Http/Controllers/Front/MarketingToolkitController.php:440`
+renders templates, `app/Http/Controllers/Front/MarketingToolkitController.php:633`
+renders brochure; routes `routes/web.php:748`, `routes/web.php:764`,
+`routes/web.php:775`. Dispatch goes through `HasViewRendering`
+(`BaseController.php:47` uses the trait; render `:31`, dot-normalization
+`:49`, path build `app/Http/Controllers/Traits/HasViewRendering.php:86`,
+`:87-88` file_exists/include) - so full-path `views/pages/marketing` = 0
+in every tree is EXPECTED and does NOT mean unused (a quoted-literal-only
+grep is not proof); dot form 0, concatenation forms 0, internal includes 0.
+Caution: the `templates.php` basename recurs in 9 view directories - always
+qualify with the `pages/marketing/` segment. `DEAD_VIEWS_REGISTER.md` never
+sampled this family (its line 151 is the different `marketing/analytics.php`
+candidate). Verdict: all 3 files are LIVE keep-in-place marketing-toolkit
+pages - never archive or delete any outside a steps 3–6 change that
+rewires MarketingToolkitController, and no zero-includer claim is made for
+any file. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
