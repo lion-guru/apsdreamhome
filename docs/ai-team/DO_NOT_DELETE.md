@@ -3780,6 +3780,31 @@ by the variable render - never archive or delete any outside a steps 3–6
 change that rewires ProjectController, and this is explicitly NOT a
 zero-includer claim for any of them. Registration only.
 
+## Registered LIVE view family — `app/views/telecaller/` (5 files), KEPT in place (2026-12-20)
+
+Verified 2026-12-20 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 5 php files
+today (`dashboard.php`, `followup_automation.php`, `performance.php`,
+`recordings.php`, `scripts.php`) and neither this file nor
+DEAD_VIEWS_REGISTER has any telecaller mention (0 pre-edit). Reached ONLY
+by variable render from `TelecallerPortalController` (class at
+`TelecallerPortalController.php:23`, extends BaseController):
+`dashboard()` `:71` renders at `TelecallerPortalController.php:181`,
+`scripts()` `:198` → `:219`, `performance()` `:230` → `:273`,
+`recordings()` `:288` → `:314`, `followupAutomation()` `:573` → `:654`;
+routes `routes/web.php:1744` through `routes/web.php:1752` (dashboard,
+scripts, performance, recordings, followup-automation). Render path
+`HasViewRendering.php:86` (`:31` render, `:49` dot-normalization,
+`:87-88` file_exists/include), so full-path `views/telecaller` = 0
+repo-wide today (a quoted-literal-only grep is NOT proof) and
+concatenation forms `telecaller/' .` / `telecaller/{$` = 0. The family has
+no internal includes (0 observed; only HTML `required` attributes). Note:
+`admin/telecaller/` is a DISTINCT family (admin desk), never covered by
+this entry. Verdict: all 5 files are LIVE keep-in-place telecaller-portal
+views loaded only through variable dispatch - never archive or delete any
+outside a steps 3–6 change that rewires TelecallerPortalController, and no
+zero-includer claim is made for any file. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
