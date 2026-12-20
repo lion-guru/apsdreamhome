@@ -3863,6 +3863,75 @@ pages - never archive or delete any outside a steps 3–6 change that
 rewires MarketingToolkitController, and no zero-includer claim is made for
 any file. Registration only.
 
+## Registered LIVE view family — `app/views/builder_portal/` (3 files), KEPT in place (2026-12-20)
+
+Verified 2026-12-20 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 3 php files
+today (`register.php`, `login.php`, `dashboard.php`) and none is
+registered in this file (`builder_portal` = 0 pre-edit). All 3 are reached
+ONLY by variable dispatch from `Front\BuilderPortalController` (class at
+`app/Http/Controllers/Front/BuilderPortalController.php:24`, namespace at
+`app/Http/Controllers/Front/BuilderPortalController.php:3`, extends
+BaseController): `register()` at
+`app/Http/Controllers/Front/BuilderPortalController.php:70` renders
+`builder_portal/register` at
+`app/Http/Controllers/Front/BuilderPortalController.php:77` (layout
+`layouts/partner` at
+`app/Http/Controllers/Front/BuilderPortalController.php:79`), `login()` at
+`app/Http/Controllers/Front/BuilderPortalController.php:154` renders
+`builder_portal/login` at
+`app/Http/Controllers/Front/BuilderPortalController.php:161` (layout at
+`app/Http/Controllers/Front/BuilderPortalController.php:163`), and
+`dashboard()` at
+`app/Http/Controllers/Front/BuilderPortalController.php:246` renders
+`builder_portal/dashboard` at
+`app/Http/Controllers/Front/BuilderPortalController.php:275` (layout at
+`app/Http/Controllers/Front/BuilderPortalController.php:281`). Routes:
+`routes/web.php:1104` GET `/builder-portal/register` to
+`Front\BuilderPortalController@register`, `routes/web.php:1105` POST to
+`@doRegister`, `routes/web.php:1106` GET `/builder-portal/login` to
+`@login`, `routes/web.php:1107` POST to `@doLogin`,
+`routes/web.php:1108` POST `/builder-portal/logout` to `@logout`,
+`routes/web.php:1109` GET `/builder-portal/dashboard` to `@dashboard`,
+`routes/web.php:1110` POST `/builder-portal/submit-listing` to
+`@submitListing` - all 3 files are live-routed, no split. Dispatch goes
+through `HasViewRendering` (`app/Http/Controllers/BaseController.php:47`
+uses the trait, import at
+`app/Http/Controllers/BaseController.php:20`; `render()` at
+`app/Http/Controllers/Traits/HasViewRendering.php:31`, dot-normalization
+at `app/Http/Controllers/Traits/HasViewRendering.php:49`, path build at
+`app/Http/Controllers/Traits/HasViewRendering.php:86`, `file_exists` at
+`app/Http/Controllers/Traits/HasViewRendering.php:87`, include at
+`app/Http/Controllers/Traits/HasViewRendering.php:88`) - so
+full-path `views/builder_portal` = 0 in every tree is EXPECTED and does
+NOT mean unused (a quoted-literal-only grep is not proof); dot form 0,
+concatenation forms 0, internal includes 0 (only HTML `required`
+attributes at `app/views/builder_portal/register.php:10`,
+`app/views/builder_portal/register.php:14`,
+`app/views/builder_portal/register.php:18`, `app/views/builder_portal/login.php:10`,
+`app/views/builder_portal/login.php:14`,
+`app/views/builder_portal/dashboard.php:33`). Caution: the
+`dashboard.php` and `login.php` basenames recur in dozens of sibling view
+directories - always qualify with the `builder_portal/` segment. Distinct
+family: the top-level `app/views/builder_apply.php` (rendered by
+`Front\BuilderApplyController` at
+`app/Http/Controllers/Front/BuilderApplyController.php:24`, routes
+`routes/web.php:1102-1103`) and any `admin/builder*` views are never
+covered by this entry. Sweep counts: dir segment `builder_portal/` = 3
+in `app/` (the three render calls at
+`app/Http/Controllers/Front/BuilderPortalController.php:77`,
+`app/Http/Controllers/Front/BuilderPortalController.php:161`,
+`app/Http/Controllers/Front/BuilderPortalController.php:275`), 0 in
+every other tree; slash form `views/builder_portal/` = 0 in every tree;
+dot form `builder_portal.` = 0 view renders (3 non-render script-filename mentions in `scripts/migrate_builder_portal.php` comments plus `scripts/setup_production.php:40`); php-suffixed (`builder_portal/register.php`,
+`builder_portal/login.php`, `builder_portal/dashboard.php`) = 0;
+concatenation forms `builder_portal/' .` and `builder_portal/{$` = 0.
+Verdict: all 3 files are LIVE keep-in-place builder-portal views
+reached only through variable view dispatch - never archive or delete
+any outside a steps 3-6 change that rewires
+`app/Http/Controllers/Front/BuilderPortalController.php`, and no
+zero-includer claim is made for any of the 3. Registration only.
+
 ## Registered view family (NOT live-routed) - `app/views/pages/verify/` (2 files), KEPT in place (2026-12-20)
 
 Verified 2026-12-20 by full-tree grep over `app/ routes/ scripts/ config/
