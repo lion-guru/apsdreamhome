@@ -3863,6 +3863,30 @@ pages - never archive or delete any outside a steps 3–6 change that
 rewires MarketingToolkitController, and no zero-includer claim is made for
 any file. Registration only.
 
+## Registered view family (NOT live-routed) - `app/views/pages/verify/` (2 files), KEPT in place (2026-12-20)
+
+Verified 2026-12-20 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 2 php files
+today (`result.php`, `stamp_paper.php`)। `VerifyController` renders them at
+`app/Http/Controllers/Front/VerifyController.php:27` (pages/verify/result)
+and `app/Http/Controllers/Front/VerifyController.php:44`
+(pages/verify/stamp_paper) - but `VerifyController@` has ZERO route
+registrations in `routes/` today (grep = 0)। The archive independently
+records it as an unrouted controller: `_archive/AGENTS_full_2026-12-01.md:1107`
+("reachable only through an unrouted `VerifyController`")। The live verify
+gateway is a DIFFERENT code path: `routes/web.php:388`
+(`/verify/{type}/{ref_no}`) routes to `Front\PublicVerifyController@verify`,
+which renders the distinct `pages/public_verify` (`PublicVerifyController.php:29`),
+and `routes/api.php:1620` (`/api/v2/public-verify/...`) serves
+`verifyJson`, which returns JSON (exit at `:46`, no view)۔ Sweep counts
+2026-12-20: full-path `views/pages/verify` = 0 in every tree (the renders use
+the `pages/verify/` form - a quoted-literal-only grep is NOT proof), dot form
+`pages/verify.` = 0, concatenation `pages/verify/' .` = 0, internal includes
+= 0। Verdict: both files are KEPT in place as rendered-by-code but NOT
+live-routed views - awaiting a route or the dead-view protocol; never
+archive or delete either outside a steps 3-6 change, and no zero-includer
+claim is made for either। Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
