@@ -348,7 +348,7 @@ try {
             $penaltyService = new \App\Services\Accounting\MoneyWorkflowService();
             $penaltyResult  = $penaltyService->applyDailyPenalties();
             if ($penaltyResult['success']) {
-                echo "  âœ… {$penaltyResult['penalties_applied']} installments, ₹" . number_format($penaltyResult['total_penalty'], 2) . PHP_EOL;
+                echo "  âœ… " . (int)($penaltyResult['processed'] ?? 0) . " installments, ₹" . number_format((float)($penaltyResult['total_penalty'] ?? 0), 2) . PHP_EOL;
                 $log['penalties'] = $penaltyResult;
             } else {
                 echo "  ⚖ï¸�  " . ($penaltyResult['error'] ?? 'no overdue installments') . PHP_EOL;

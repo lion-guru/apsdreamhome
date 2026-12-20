@@ -334,28 +334,29 @@ class WalletController extends BaseController
         try {
             $emis = $this->db->fetchAll("
                 SELECT 
-                    es.id,
-                    es.booking_id,
-                    es.emi_number,
-                    es.amount,
-                    (es.amount + COALESCE(es.late_fee, 0) - COALESCE(es.paid_amount, 0)) AS due_amount,
-                    es.due_date,
-                    es.status,
-                    COALESCE(es.late_fee, 0) AS late_fee,
-                    COALESCE(es.paid_amount, 0) AS paid_amount,
+                    s.id,
+                    s.booking_id,
+                    s.installment_no AS emi_number,
+                    s.amount,
+                    (s.amount + COALESCE(s.late_fee, 0) + COALESCE(s.accrued_penalty, 0) - COALESCE(s.paid_amount, 0)) AS due_amount,
+                    s.due_date,
+                    s.status,
+                    COALESCE(s.late_fee, 0) AS late_fee,
+                    COALESCE(s.paid_amount, 0) AS paid_amount,
                     pb.booking_number,
                     pb.customer_name,
                     c.name AS colony_name,
                     p.plot_number,
                     CONCAT(COALESCE(c.name, 'APS Township'), ' - Plot #', COALESCE(p.plot_number, pb.plot_id, 'N/A')) AS property_name
-                FROM emi_schedule es
-                LEFT JOIN plot_bookings pb ON es.booking_id = pb.id
+                FROM booking_payment_schedules s
+                JOIN plot_bookings pb ON pb.id = s.booking_id
                 LEFT JOIN colonies c ON pb.colony_id = c.id
                 LEFT JOIN plots p ON pb.plot_id = p.id
-                WHERE (es.customer_id = ? OR pb.user_id = ? OR pb.customer_id = ?)
-                  AND es.status IN ('pending', 'overdue')
-                ORDER BY es.due_date ASC
-            ", [$userId, $userId, $userId]);
+                WHERE (pb.customer_id = ? OR pb.user_id = ?)
+                  AND s.status IN ('pending', 'overdue', 'partial')
+                  AND s.deleted_at IS NULL
+                ORDER BY s.due_date ASC
+            ", [$userId, $userId]);
         } catch (\Throwable $e) {
             error_log('WalletController emi fetch: ' . $e->getMessage());
         }
@@ -397,12 +398,12 @@ class WalletController extends BaseController
         }
 
         try {
-            // Verify EMI existence and status
+            // Verify EMI existence and status on the canonical ledger
             $emi = $this->db->fetchOne("
-                SELECT es.*, pb.user_id as booking_user_id, pb.customer_id as booking_customer_id
-                FROM emi_schedule es
-                LEFT JOIN plot_bookings pb ON es.booking_id = pb.id
-                WHERE es.id = ? AND es.status IN ('pending', 'overdue')
+                SELECT s.*, pb.user_id as booking_user_id, pb.customer_id as booking_customer_id
+                FROM booking_payment_schedules s
+                JOIN plot_bookings pb ON pb.id = s.booking_id
+                WHERE s.id = ? AND s.status IN ('pending', 'overdue', 'partial') AND s.deleted_at IS NULL
                 LIMIT 1
             ", [$emiId]);
 
@@ -412,9 +413,8 @@ class WalletController extends BaseController
             }
 
             $userRole = $_SESSION['role'] ?? '';
-            $isAuthorized = ($emi['customer_id'] == $userId || 
+            $isAuthorized = ($emi['booking_customer_id'] == $userId || 
                              $emi['booking_user_id'] == $userId || 
-                             $emi['booking_customer_id'] == $userId || 
                              $userRole === 'admin' || 
                              $userRole === 'associate');
 
@@ -423,7 +423,7 @@ class WalletController extends BaseController
                 exit;
             }
 
-            $dueAmount = (float)$emi['amount'] + (float)($emi['late_fee'] ?? 0) - (float)($emi['paid_amount'] ?? 0);
+            $dueAmount = (float)$emi['amount'] + (float)($emi['late_fee'] ?? 0) + (float)($emi['accrued_penalty'] ?? 0) - (float)($emi['paid_amount'] ?? 0);
             if ($amount > ($dueAmount + 0.05)) {
                 echo json_encode([
                     'success' => false, 
@@ -432,70 +432,12 @@ class WalletController extends BaseController
                 exit;
             }
 
-            $this->db->beginTransaction();
-
-            // Lock wallet row to prevent concurrent overdraft / race conditions
-            $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE", [$userId]);
-
-            if (!$wallet || (float)$wallet['points_balance'] < $amount) {
-                $this->db->rollBack();
-                echo json_encode(['success' => false, 'message' => 'Insufficient wallet balance']);
+            $walletService = new \App\Services\WalletService();
+            $result = $walletService->payEmiFromWallet($userId, $emiId, $amount);
+            if (empty($result['success'])) {
+                echo json_encode(['success' => false, 'message' => $result['message'] ?? 'Transfer failed']);
                 exit;
             }
-
-            // Deduct from wallet atomically
-            $newBalance = (float)$wallet['points_balance'] - $amount;
-            $newUsed = (float)$wallet['total_used'] + $amount;
-            $newTransferred = (float)$wallet['total_transferred_to_emi'] + $amount;
-
-            $tid = (int)$this->tenantId();
-            $this->db->query(
-                "UPDATE wallet_points SET points_balance = ?, total_used = ?, total_transferred_to_emi = ?, updated_at = NOW() WHERE user_id = ? AND points_balance >= ?",
-                [$newBalance, $newUsed, $newTransferred, $userId, $amount]
-            );
-
-            // Create transaction record
-            $transactionId = $this->db->insert('wallet_transactions', [
-                'user_id' => $userId,
-                'transaction_type' => 'debit',
-                'transaction_category' => 'emi_transfer',
-                'amount' => $amount,
-                'balance_before' => $wallet['points_balance'],
-                'balance_after' => $newBalance,
-                'description' => "EMI Payment via Wallet - EMI #$emiId",
-                'reference_id' => $emiId,
-                'reference_type' => 'emi',
-                'status' => 'completed',
-                'tenant_id' => $tid > 0 ? $tid : 1,
-                'created_at' => date('Y-m-d H:i:s')
-            ]);
-
-            // Create EMI transfer record (wallet_emi_transfers has no tenant_id)
-            $this->db->insert('wallet_emi_transfers', [
-                'user_id' => $userId,
-                'emi_id' => $emiId,
-                'emi_amount' => (float)$emi['amount'],
-                'wallet_amount_used' => $amount,
-                'transaction_id' => $transactionId,
-                'transfer_status' => 'completed',
-                'transferred_at' => date('Y-m-d H:i:s'),
-                'created_at' => date('Y-m-d H:i:s')
-            ]);
-
-            // Update emi_schedule row with payment
-            $newPaidAmount = (float)($emi['paid_amount'] ?? 0) + $amount;
-            $isFullyPaid = ($newPaidAmount >= (float)$emi['amount']);
-            $newStatus = $isFullyPaid ? 'paid' : 'pending';
-            $paidDate = $isFullyPaid ? date('Y-m-d') : null;
-
-            $this->db->query("
-                UPDATE emi_schedule 
-                SET paid_amount = ?, 
-                    status = ?, 
-                    paid_date = COALESCE(paid_date, ?),
-                    updated_at = NOW() 
-                WHERE id = ?
-            ", [$newPaidAmount, $newStatus, $paidDate, $emiId]);
 
             // Unified Audit Log
             try {
@@ -503,17 +445,17 @@ class WalletController extends BaseController
                     INSERT INTO user_activity_logs_unified (user_id, action, context, ip_address, created_at)
                     VALUES (?, 'wallet_emi_transfer', ?, ?, NOW())
                 ", [$userId, json_encode([
-                    'emi_id' => $emiId,
+                    'schedule_id' => $emiId,
                     'amount' => $amount,
-                    'status' => $newStatus,
+                    'status' => $result['status'] ?? null,
+                    'receipt' => $result['receipt'] ?? null,
                     'remaining' => max(0, $dueAmount - $amount)
                 ]), $_SERVER['REMOTE_ADDR'] ?? '']);
             } catch (\Throwable $e) {}
 
-            $this->db->commit();
             echo json_encode([
-                'success' => true, 
-                'message' => '₹' . number_format($amount, 2) . ' transferred to EMI successfully' . ($isFullyPaid ? ' (EMI Fully Settled)' : '')
+                'success' => true,
+                'message' => '₹' . number_format($amount, 2) . ' transferred to EMI successfully' . (!empty($result['is_fully_paid']) ? ' (EMI Fully Settled)' : '')
             ]);
             exit;
         } catch (\Throwable $e) {

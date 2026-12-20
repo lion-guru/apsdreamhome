@@ -2215,24 +2215,18 @@ class MobilePropertyApiController extends BaseController
                     error_log('submitPropertyInquiry(user) seed message: ' . $e->getMessage());
                 }
             }
-            // Notify the seller (best effort)
-            try {
-                $pushService = new \App\Services\Communication\PushNotificationService();
-                $pushService->sendToUser(
-                    (int)$listing['user_id'],
-                    [
-                        'title' => 'New Property Inquiry',
-                        'body' => "{$name} inquired about your listing: {$listing['name']}",
-                        'data' => [
-                            'type' => 'user_property_inquiry',
-                            'inquiry_id' => (string)$inquiryId,
-                            'listing_id' => (string)$listingId,
-                        ],
-                    ]
-                );
-            } catch (\Throwable $e) {
-                error_log('submitPropertyInquiry(user) push: ' . $e->getMessage());
-            }
+            // Notify the seller (best effort): queue it, never block the API
+            // on FCM/OAuth timeouts.
+            $this->queuePush(
+                (int)$listing['user_id'],
+                'New Property Inquiry',
+                "{$name} inquired about your listing: {$listing['name']}",
+                [
+                    'type' => 'user_property_inquiry',
+                    'inquiry_id' => (string)$inquiryId,
+                    'listing_id' => (string)$listingId,
+                ]
+            );
             echo json_encode(['success' => true, 'message' => 'Inquiry sent to the seller.', 'data' => ['inquiry_id' => (int)$inquiryId]]);
             return;
         }
@@ -2265,27 +2259,42 @@ class MobilePropertyApiController extends BaseController
         $inquiryId = $this->db->query("SELECT LAST_INSERT_ID() as id")->fetch()['id'];
 
         if (!empty($property['owner_id'])) {
-            try {
-                $pushService = new \App\Services\Communication\PushNotificationService();
-                $pushService->sendToUser(
-                    (int)$property['owner_id'],
-                    [
-                        'title' => 'New Property Inquiry',
-                        'body' => "{$name} inquired about {$property['title']}",
-                        'data' => [
-                            'type' => 'property_inquiry',
-                            'inquiry_id' => (string)$inquiryId,
-                            'property_id' => (string)$propertyId,
-                        ],
-                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK'
-                    ]
-                );
-            } catch (\Throwable $e) {
-                error_log('Push notification failed: ' . $e->getMessage());
-            }
+            // Queue the push: a synchronous FCM call can burn ~16s on OAuth
+            // timeouts and push the public API past its client budget.
+            $this->queuePush(
+                (int)$property['owner_id'],
+                'New Property Inquiry',
+                "{$name} inquired about {$property['title']}",
+                [
+                    'type' => 'property_inquiry',
+                    'inquiry_id' => (string)$inquiryId,
+                    'property_id' => (string)$propertyId,
+                ]
+            );
         }
 
         echo json_encode(['success' => true, 'message' => 'Inquiry sent successfully', 'inquiry_id' => $inquiryId]);
+    }
+
+    /**
+     * Queue a best-effort push instead of blocking the request on FCM/OAuth.
+     * The push notification queue cron drains it.
+     */
+    private function queuePush(int $userId, string $title, string $body, array $data = []): void
+    {
+        if ($userId <= 0) {
+            return;
+        }
+        try {
+            $this->db->query(
+                "INSERT INTO push_notification_queue
+                    (tenant_id, user_id, title, body, data, channel, status, priority, scheduled_at, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, 'push', 'pending', 5, NOW(), NOW(), NOW())",
+                [(int)$this->tenantId(), $userId, $title, $body, json_encode($data)]
+            );
+        } catch (\Throwable $e) {
+            error_log('queuePush failed: ' . $e->getMessage());
+        }
     }
 
     public function boostProperty() {
