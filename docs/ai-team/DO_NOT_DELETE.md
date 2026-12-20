@@ -3887,13 +3887,6 @@ live-routed views - awaiting a route or the dead-view protocol; never
 archive or delete either outside a steps 3-6 change, and no zero-includer
 claim is made for either। Registration only.
 
-## Automation-critical accounts
-
-## Automation-critical accounts
-
-See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
-modes resolve to without repointing automation first.
-
 ## Registered LIVE view family - `app/views/pages/visits/` (3 files), KEPT in place (2026-12-20)
 
 Verified 2026-12-20 by grep over `app/ routes/ scripts/ config/ public/
@@ -3933,3 +3926,11 @@ that archive list. Verdict: all 3 files are LIVE keep-in-place site-visit
 views reached only through variable view dispatch - never archive or delete
 any outside a steps 3-6 change that rewires VisitController, and no
 zero-includer claim is made for any of the 3. Registration only.
+
+## Automation-critical accounts
+
+## Automation-critical accounts
+
+See `QA_ACCOUNTS.md` — never delete/deactivate accounts that `test_login`
+modes resolve to without repointing automation first.
+
