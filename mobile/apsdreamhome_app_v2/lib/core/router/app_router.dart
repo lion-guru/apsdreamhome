@@ -1796,6 +1796,18 @@ isDisclaimer ||
                 const NoTransitionPage(child: AgentSalaryPage()),
           ),
           GoRoute(
+            // Shared agent pages - both APIs accept the associate token
+            // (live-verified 200 on /agent/collections and /agent/properties).
+            path: '/associate/collections',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: AgentCollectionPage()),
+          ),
+          GoRoute(
+            path: '/associate/properties',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: AgentPropertiesPage()),
+          ),
+          GoRoute(
             path: '/associate/leads',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: LeadsPage()),
@@ -2150,10 +2162,6 @@ isDisclaimer ||
       ),
       GoRoute(
         path: '/agent-collection',
-        builder: (context, state) => const AgentCollectionPage(),
-      ),
-      GoRoute(
-        path: '/agent/collections',
         builder: (context, state) => const AgentCollectionPage(),
       ),
 
