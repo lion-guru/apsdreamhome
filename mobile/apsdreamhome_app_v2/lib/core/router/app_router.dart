@@ -316,6 +316,7 @@ import '../../presentation/pages/customer/customer_passbook_page.dart';
 import '../../presentation/pages/customer/customer_followups_page.dart';
 import '../../presentation/pages/customer/customer_booking_detail_page.dart';
 import '../../presentation/pages/customer/customer_construction_track_page.dart';
+import '../../presentation/pages/customer/customer_snagging_page.dart';
 import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/common/bank_accounts_page.dart';
@@ -981,6 +982,10 @@ isDisclaimer ||
       GoRoute(
         path: '/construction-track',
         builder: (context, state) => const CustomerConstructionTrackPage(),
+      ),
+      GoRoute(
+        path: '/snagging',
+        builder: (context, state) => const CustomerSnaggingPage(),
       ),
       GoRoute(
         path: '/customer-passbook',

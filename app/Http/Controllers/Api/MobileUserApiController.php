@@ -6134,6 +6134,96 @@ class MobileUserApiController extends BaseController
     }
 
     // ============================================================
+    // Snagging / defect reports (customer)
+    // ============================================================
+    public function getSnagging() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND pb.tenant_id = ?' : '';
+            $params = [$userId];
+            if ($tid > 1) $params[] = $tid;
+            $bookings = $this->db->fetchAll(
+                "SELECT pb.id, pb.booking_number, pl.plot_number, c.name AS colony_name
+                 FROM plot_bookings pb
+                 LEFT JOIN plots pl ON pl.id = pb.plot_id
+                 LEFT JOIN colonies c ON c.id = pl.colony_id
+                 WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+                 ORDER BY pb.created_at DESC LIMIT 50",
+                $params
+            ) ?: [];
+            $ids = array_map(static fn($b) => (int)$b['id'], $bookings);
+            $reports = [];
+            if ($ids) {
+                $in = implode(',', array_fill(0, count($ids), '?'));
+                $reports = $this->db->fetchAll(
+                    "SELECT d.id, d.property_id, d.defect_type, d.description, d.severity, d.status,
+                            d.created_at, d.assigned_at, v.vendor_name AS assigned_vendor_name
+                     FROM defect_reports d
+                     LEFT JOIN vendors v ON v.id = d.assigned_vendor_id
+                     WHERE d.reported_by = ? AND d.property_id IN ({$in})
+                     ORDER BY d.created_at DESC LIMIT 50",
+                    array_merge([$userId], $ids)
+                ) ?: [];
+            }
+            $this->jsonResponse(['success' => true, 'data' => [
+                'bookings' => $bookings,
+                'reports' => $reports,
+            ]]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Get Snagging');
+        }
+    }
+
+    public function submitSnagging() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->jsonError('Invalid request', 400); return; }
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $bookingId = (int)($input['booking_id'] ?? 0);
+            $defectType = trim((string)($input['defect_type'] ?? ''));
+            $description = trim((string)($input['description'] ?? ''));
+            $severity = (string)($input['severity'] ?? 'medium');
+            if (!in_array($severity, ['low', 'medium', 'high', 'critical'], true)) $severity = 'medium';
+            if ($bookingId <= 0 || $defectType === '' || $description === '') {
+                $this->jsonError('Booking, defect type and description are required', 400);
+                return;
+            }
+            // Ownership: the booking must be this customer's.
+            $booking = $this->db->fetchOne(
+                "SELECT id FROM plot_bookings WHERE id = ? AND customer_id = ? AND deleted_at IS NULL LIMIT 1",
+                [$bookingId, $userId]
+            );
+            if (!$booking) { $this->jsonError('Booking not found', 404); return; }
+
+            $this->db->insert('defect_reports', [
+                'property_id' => $bookingId,
+                'reported_by' => $userId,
+                'defect_type' => mb_substr($defectType, 0, 100),
+                'description' => mb_substr($description, 0, 2000),
+                'severity' => $severity,
+                'priority' => $severity,
+                'status' => 'open',
+                'photo_path' => null,
+                'tenant_id' => (int)$this->tenantId(),
+            ]);
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'Defect report submit ho gaya',
+                // Photo upload is multipart-only on the web desk today.
+                'note' => 'Photo attach karna ho to web desk par karein.',
+                'id' => (int)$this->db->lastInsertId(),
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Submit Snagging');
+        }
+    }
+
+    // ============================================================
     // Announcements
     // ============================================================
     public function getAnnouncements() {
