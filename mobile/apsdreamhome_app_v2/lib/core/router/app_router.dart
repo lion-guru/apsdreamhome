@@ -317,6 +317,7 @@ import '../../presentation/pages/customer/customer_followups_page.dart';
 import '../../presentation/pages/customer/customer_booking_detail_page.dart';
 import '../../presentation/pages/customer/customer_construction_track_page.dart';
 import '../../presentation/pages/customer/customer_snagging_page.dart';
+import '../../presentation/pages/customer/customer_transactions_page.dart';
 import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/common/bank_accounts_page.dart';
@@ -954,6 +955,7 @@ isDisclaimer ||
             WalletShortcut(Icons.book_online_outlined, 'Bookings', '/my-bookings'),
             WalletShortcut(Icons.calculate_outlined, 'Prepay', '/prepayment-calculator'),
             WalletShortcut(Icons.account_balance_outlined, 'Bank', '/bank-accounts'),
+            WalletShortcut(Icons.receipt_long_outlined, 'Txns', '/transactions'),
           ],
         ),
       ),
@@ -986,6 +988,10 @@ isDisclaimer ||
       GoRoute(
         path: '/snagging',
         builder: (context, state) => const CustomerSnaggingPage(),
+      ),
+      GoRoute(
+        path: '/transactions',
+        builder: (context, state) => const CustomerTransactionsPage(),
       ),
       GoRoute(
         path: '/customer-passbook',
@@ -1799,6 +1805,7 @@ isDisclaimer ||
                   WalletShortcut(Icons.payments_outlined, 'Payout', '/associate/payout'),
                   WalletShortcut(Icons.request_page_outlined, 'EMI Tracker', '/associate/emi-tracker'),
                   WalletShortcut(Icons.account_balance_outlined, 'Bank', '/bank-accounts'),
+            WalletShortcut(Icons.receipt_long_outlined, 'Txns', '/transactions'),
                 ],
               ),
             ),
