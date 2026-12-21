@@ -92,29 +92,34 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Row(
               children: [
-                for (final metric in _metrics.entries)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(metric.value),
-                      selected: _metric == metric.key,
-                      selectedColor: AppTheme.primaryColor,
-                      labelStyle: TextStyle(
-                        color: _metric == metric.key
-                            ? Colors.white
-                            : Colors.black87,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      onSelected: (_) {
-                        setState(() => _metric = metric.key);
-                        _load();
-                      },
-                    ),
+                Expanded(
+                  child: Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      for (final metric in _metrics.entries)
+                        ChoiceChip(
+                          label: Text(metric.value),
+                          selected: _metric == metric.key,
+                          selectedColor: AppTheme.primaryColor,
+                          labelStyle: TextStyle(
+                            color: _metric == metric.key
+                                ? Colors.white
+                                : Colors.black87,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onSelected: (_) {
+                            setState(() => _metric = metric.key);
+                            _load();
+                          },
+                        ),
+                    ],
                   ),
-                const Spacer(),
+                ),
                 if (snapshotDate.isNotEmpty)
                   Text(snapshotDate.split(' ').first,
-                      style: const TextStyle(fontSize: 10, color: Colors.black45)),
+                      style: const TextStyle(
+                          fontSize: 10, color: Colors.black45)),
               ],
             ),
           ),

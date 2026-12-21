@@ -490,6 +490,9 @@ $router->get('/api/v2/mobile/customer/snagging', 'Api\MobileUserApiController@ge
 $router->post('/api/v2/mobile/customer/snagging', 'Api\MobileUserApiController@submitSnagging')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 // Nominee sheet (read-only; Aadhaar masked, changes go through the legal desk)
 $router->get('/api/v2/mobile/customer/nominee-sheet', 'Api\MobileUserApiController@getNomineeSheet')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Insurance claims (customer policies/claims; submit mirrors the web desk)
+$router->get('/api/v2/mobile/customer/insurance-claims', 'Api\MobileUserApiController@getInsuranceClaims')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/customer/insurance-claims', 'Api\MobileUserApiController@submitInsuranceClaim')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Announcements
 $router->get('/api/v2/mobile/self-service/announcements', 'Api\MobileUserApiController@getAnnouncements')->middleware('App\Http\Middleware\ApiAuthMiddleware');

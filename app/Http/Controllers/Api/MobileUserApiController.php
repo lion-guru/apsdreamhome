@@ -6262,6 +6262,112 @@ class MobileUserApiController extends BaseController
     }
 
     // ============================================================
+    // Insurance claims (customer)
+    // ============================================================
+    private const INSURANCE_CLAIM_TYPES = ['damage', 'theft', 'fire', 'water', 'other'];
+
+    public function getInsuranceClaims() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $pParams = [$userId];
+            if ($tid > 1) $pParams[] = $tid;
+            $policies = $this->db->fetchAll(
+                "SELECT p.id, p.policy_number, p.status, p.start_date, p.end_date, p.sum_insured, pl.plan_name
+                 FROM insurance_policies p
+                 LEFT JOIN insurance_plans pl ON pl.id = p.plan_id
+                 WHERE p.user_id = ?" . ($tid > 1 ? ' AND p.tenant_id = ?' : '') . "
+                 ORDER BY p.created_at DESC LIMIT 20",
+                $pParams
+            ) ?: [];
+            $cParams = [$userId];
+            if ($tid > 1) $cParams[] = $tid;
+            $claims = $this->db->fetchAll(
+                "SELECT c.id, c.claim_type, c.incident_date, c.estimated_loss, c.description,
+                        c.status, c.payout_amount, c.admin_notes, c.created_at, p.policy_number
+                 FROM insurance_claims c
+                 LEFT JOIN insurance_policies p ON p.id = c.policy_id
+                 WHERE c.customer_id = ?" . ($tid > 1 ? ' AND c.tenant_id = ?' : '') . "
+                 ORDER BY c.created_at DESC LIMIT 20",
+                $cParams
+            ) ?: [];
+            $this->jsonResponse(['success' => true, 'data' => [
+                'policies' => $policies,
+                'claims' => $claims,
+            ]]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Get Insurance Claims');
+        }
+    }
+
+    public function submitInsuranceClaim() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->jsonError('Invalid request', 400); return; }
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $policyId = (int)($input['policy_id'] ?? 0);
+            $claimType = (string)($input['claim_type'] ?? '');
+            $incidentDate = trim((string)($input['incident_date'] ?? ''));
+            $estimatedLoss = (float)($input['estimated_loss'] ?? 0);
+            $description = mb_substr(trim((string)($input['description'] ?? '')), 0, 2000);
+
+            if (!in_array($claimType, self::INSURANCE_CLAIM_TYPES, true)) {
+                $this->jsonError('Please choose a claim type.', 400);
+                return;
+            }
+            if ($description === '') {
+                $this->jsonError('Please describe what happened.', 400);
+                return;
+            }
+            $parsedDate = \DateTimeImmutable::createFromFormat('Y-m-d', $incidentDate);
+            if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $incidentDate || $incidentDate > date('Y-m-d')) {
+                $this->jsonError('Incident date must be a valid date not in the future.', 400);
+                return;
+            }
+            if (!is_finite($estimatedLoss) || $estimatedLoss < 0 || $estimatedLoss > 100000000) {
+                $this->jsonError('Estimated loss must be between 0 and 10 crore.', 400);
+                return;
+            }
+            $tid = (int)$this->tenantId();
+            if ($tid <= 0) $tid = 1;
+            $policy = $this->db->fetchOne(
+                "SELECT id, status, start_date, end_date, sum_insured FROM insurance_policies
+                 WHERE id = ? AND user_id = ?" . ($tid > 1 ? ' AND tenant_id = ?' : '') . " LIMIT 1",
+                $tid > 1 ? [$policyId, $userId, $tid] : [$policyId, $userId]
+            );
+            if (!$policy) { $this->jsonError('That policy was not found on your account.', 404); return; }
+            if (!empty($policy['start_date']) && $incidentDate < (string)$policy['start_date']) {
+                $this->jsonError('Incident date is before this policy started.', 400);
+                return;
+            }
+            if (!empty($policy['end_date']) && $incidentDate > (string)$policy['end_date']) {
+                $this->jsonError('Incident date is after this policy ended.', 400);
+                return;
+            }
+            $this->db->insert('insurance_claims', [
+                'tenant_id' => $tid,
+                'policy_id' => (int)$policy['id'],
+                'customer_id' => $userId,
+                'claim_type' => $claimType,
+                'incident_date' => $incidentDate,
+                'estimated_loss' => $estimatedLoss > 0 ? round($estimatedLoss, 2) : null,
+                'description' => $description,
+                'status' => 'pending',
+            ]);
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'Claim filed - the insurance desk will review it. Supporting documents will be asked during review.',
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Submit Insurance Claim');
+        }
+    }
+
+    // ============================================================
     // Announcements
     // ============================================================
     public function getAnnouncements() {

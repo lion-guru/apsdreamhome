@@ -166,6 +166,8 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
                           'Report a defect (snagging)', '/snagging'),
                       _link(context, Icons.badge_outlined, 'Nominee sheet',
                           '/nominee-sheet'),
+                      _link(context, Icons.shield_outlined, 'Insurance claims',
+                          '/insurance-claims'),
                     ],
                   ),
                 ),
