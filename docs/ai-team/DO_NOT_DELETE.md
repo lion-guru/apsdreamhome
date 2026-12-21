@@ -4138,6 +4138,34 @@ archive or delete any outside a steps 3-6 change that rewires their
 controllers, and no zero-includer claim is made for any file.
 Registration only.
 
+## Registered view family (SPLIT verdict) - `app/views/gallery/` (2 files), KEPT in place (2026-12-22)
+
+Verified 2026-12-22 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 2 php files
+today (`index.php`, `project.php`) and no family registration exists here
+(only unrelated `lightgallery.min.css` mentions at `:211` and `:237`).
+Anchors re-read at `app/Http/Controllers/GalleryController.php`:
+`app/Http/Controllers/GalleryController.php:90` renders `gallery/index`,
+`app/Http/Controllers/GalleryController.php:154` renders `gallery/project`,
+and `app/Http/Controllers/GalleryController.php:150` redirects to
+`/gallery`. SPLIT verdict, stated honestly: `project.php` is live-routed
+(`routes/web.php:140` `/gallery/{id}` → `GalleryController@project`);
+`index.php` is keep-in-place because live controller code renders it, NOT
+because a route reaches it - `/gallery` today routes to
+`Front\PageController@gallery` (`routes/web.php:79`), the old
+`$router->get('/gallery', 'GalleryController@index');` survives only in the
+archived twin `routes/web.php.backup:287` (quoted as observed, not live),
+and the `:150` redirect targets that unrouted URL. Dispatch goes through
+`app/Http/Controllers/Traits/HasViewRendering.php:86`, so full-path
+`views/gallery` = 0 repo-wide is EXPECTED and does NOT mean unused (a
+quoted-literal-only grep is not proof). Sweep counts 2026-12-22: bare
+`gallery/` app=18 routes=10 public=62 (generic segment); dot form app=3
+public=33; concatenation `gallery/' .` app=2; full-path `views/gallery` = 0
+in every tree. Distinct family: `admin/gallery/` (3 files) is never
+covered by this entry. Verdict: both files stay in place - `project.php`
+live-routed, `index.php` rendered-but-unrouted - and no zero-includer claim
+is made for either. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
