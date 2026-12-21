@@ -36,7 +36,7 @@ jobs:
       - name: Run PHPStan (if available)
         run: |
           if [ -f vendor/bin/phpstan ]; then
-            vendor/bin/phpstan analyse --memory-limit=512M
+            vendor/bin/phpstan analyse --memory-limit=1G
           else
             echo "PHPStan not installed, skipping"
           fi

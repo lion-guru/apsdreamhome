@@ -229,7 +229,7 @@ Future<bool> _queueDocumentUpload(String path, String type) async {
     final target =
         '${pendingDir.path}/${DateTime.now().millisecondsSinceEpoch}_$fileName';
     await File(path).copy(target);
-    return queue.enqueue(
+    return await queue.enqueue(
       entityType: 'document_upload',
       entityId: DateTime.now().millisecondsSinceEpoch.toString(),
       data: {'file_path': target, 'document_type': type},
