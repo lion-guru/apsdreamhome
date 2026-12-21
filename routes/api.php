@@ -470,6 +470,11 @@ $router->post('/api/v2/mobile/self-service/training/{id}/complete', 'Api\MobileU
 // Asset Assignment
 $router->get('/api/v2/mobile/self-service/assets', 'Api\MobileUserApiController@getAssets')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/self-service/assets/report-issue', 'Api\MobileUserApiController@reportAssetIssue')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Expense claims (own claims only; reuses ExpenseReimbursementService)
+$router->get('/api/v2/mobile/self-service/expenses', 'Api\MobileUserApiController@getExpenseClaims')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/self-service/expense-categories', 'Api\MobileUserApiController@getExpenseCategories')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->get('/api/v2/mobile/self-service/expenses/{id}', 'Api\MobileUserApiController@getExpenseClaimDetail')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/self-service/expenses', 'Api\MobileUserApiController@submitExpenseClaim')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Announcements
 $router->get('/api/v2/mobile/self-service/announcements', 'Api\MobileUserApiController@getAnnouncements')->middleware('App\Http\Middleware\ApiAuthMiddleware');

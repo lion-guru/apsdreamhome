@@ -5883,6 +5883,84 @@ class MobileUserApiController extends BaseController
     }
 
     // ============================================================
+    // Expense claims (employee self-service)
+    // ============================================================
+    public function getExpenseClaims() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $empId = $this->getEmployeeId($GLOBALS['api_user_id'] ?? 0);
+            if ($empId <= 0) {
+                $this->jsonResponse(['success' => true, 'data' => []]);
+                return;
+            }
+            $service = new \App\Services\ExpenseReimbursementService();
+            $this->jsonResponse(['success' => true, 'data' => $service->getEmployeeClaims($empId)]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Get Expense Claims');
+        }
+    }
+
+    public function getExpenseCategories() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $service = new \App\Services\ExpenseReimbursementService();
+            $this->jsonResponse(['success' => true, 'data' => $service->getCategories(['is_active' => 1])]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Get Expense Categories');
+        }
+    }
+
+    public function getExpenseClaimDetail($id) {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $empId = $this->getEmployeeId($GLOBALS['api_user_id'] ?? 0);
+            $service = new \App\Services\ExpenseReimbursementService();
+            $claim = $service->getClaim((int)$id);
+            // Ownership: only the claim's own employee may see it.
+            if (!$claim || (int)($claim['employee_id'] ?? 0) !== $empId) {
+                $this->jsonError('Claim not found', 404);
+                return;
+            }
+            $this->jsonResponse(['success' => true, 'data' => $claim]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Get Expense Claim');
+        }
+    }
+
+    public function submitExpenseClaim() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->jsonError('Invalid request', 400); return; }
+        try {
+            $empId = $this->getEmployeeId($GLOBALS['api_user_id'] ?? 0);
+            if ($empId <= 0) { $this->jsonError('Employee profile required', 403); return; }
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $categoryId = (int)($input['category_id'] ?? 0);
+            $claimDate = trim((string)($input['claim_date'] ?? ''));
+            $items = is_array($input['items'] ?? null) ? $input['items'] : [];
+            if ($categoryId <= 0 || $claimDate === '' || $items === []) {
+                $this->jsonError('category_id, claim_date and at least one item are required', 400);
+                return;
+            }
+            $service = new \App\Services\ExpenseReimbursementService();
+            $result = $service->submitClaim($empId, [
+                'category_id' => $categoryId,
+                'claim_date' => $claimDate,
+                'description' => (string)($input['description'] ?? ''),
+                'items' => $items,
+            ]);
+            $this->jsonResponse($result, ($result['success'] ?? false) ? 200 : 422);
+        } catch (\InvalidArgumentException $e) {
+            $this->jsonError($e->getMessage(), 400);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Submit Expense Claim');
+        }
+    }
+
+    // ============================================================
     // Announcements
     // ============================================================
     public function getAnnouncements() {

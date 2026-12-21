@@ -38,13 +38,19 @@ class SelfServiceGroup {
 const List<SelfServiceGroup> selfServiceGroups = [
   SelfServiceGroup(
     title: 'Money',
-    caption: 'Advances, overtime and leave encashment',
+    caption: 'Advances, expenses, overtime and leave encashment',
     tiles: [
       SelfServiceTile(
         label: 'Advances',
         subtitle: 'Salary advance or loan',
         icon: Icons.savings_outlined,
         route: '/employee/self-service/advances',
+      ),
+      SelfServiceTile(
+        label: 'Expenses',
+        subtitle: 'Claim reimbursements',
+        icon: Icons.receipt_long_outlined,
+        route: '/employee/self-service/expenses',
       ),
       SelfServiceTile(
         label: 'Overtime',

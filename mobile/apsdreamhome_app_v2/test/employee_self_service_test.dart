@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:apsdreamhome_app_v2/core/constants/app_constants.dart';
 import 'package:apsdreamhome_app_v2/data/models/user_model.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/announcements_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/expenses_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/self_service_common.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/self_service_hub_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/tax_regime_page.dart';
@@ -90,6 +91,8 @@ void main() {
         AppConstants.announcementsEndpoint,
         AppConstants.advancesEndpoint,
         AppConstants.advancesApplyEndpoint,
+        AppConstants.expensesEndpoint,
+        AppConstants.expenseCategoriesEndpoint,
         AppConstants.overtimeEndpoint,
         AppConstants.overtimeApplyEndpoint,
         AppConstants.encashmentEndpoint,
@@ -115,7 +118,7 @@ void main() {
           .expand((g) => g.tiles)
           .map((t) => t.route)
           .toList();
-      expect(routes.length, 12);
+      expect(routes.length, 13);
       expect(routes.toSet().length, routes.length);
       for (final route in routes) {
         expect(route, startsWith('/employee/self-service'));
@@ -140,6 +143,7 @@ void main() {
       expect(find.text('Self Service'), findsOneWidget);
       expect(find.text('Money'), findsOneWidget);
       expect(find.text('Advances'), findsOneWidget);
+      expect(find.text('Expenses'), findsOneWidget);
       expect(find.text('Overtime'), findsOneWidget);
       expect(find.text('Encashment'), findsOneWidget);
     });
@@ -252,6 +256,211 @@ void main() {
       expect(find.text('Could not load your tax regime. Please retry.'),
           findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
+    });
+  });
+
+  group('Expenses page', () {
+    const endpoint = AppConstants.expensesEndpoint;
+    const categoriesEndpoint = AppConstants.expenseCategoriesEndpoint;
+
+    const claimsResponse = <String, dynamic>{
+      'success': true,
+      'data': [
+        {
+          'id': 7,
+          'claim_number': 'EXP-20261220-0042',
+          'category_name': 'Travel - Local',
+          'total_amount': 1250.5,
+          'claim_date': '2026-12-19',
+          'description': 'Client visit',
+          'status': 'pending',
+          'submitted_at': '2026-12-19 10:00:00',
+          'created_at': '2026-12-19 10:00:00',
+        },
+        {
+          'id': 8,
+          'claim_number': 'EXP-20261210-0007',
+          'category_name': 'Food & Meals',
+          'total_amount': 400,
+          'claim_date': '2026-12-10',
+          'status': 'approved',
+        },
+      ],
+    };
+
+    const categoriesResponse = <String, dynamic>{
+      'success': true,
+      'data': [
+        {'id': 3, 'name': 'Food & Meals', 'code': 'FOOD'},
+        {'id': 1, 'name': 'Travel - Local', 'code': 'TRAVEL_LOCAL'},
+      ],
+    };
+
+    testWidgets('renders claim rows with number, category, amount and status',
+        (tester) async {
+      final api = FakeSelfServiceApi()..getResponses[endpoint] = claimsResponse;
+      await tester.pumpWidget(wrap(EmployeeExpensesPage(api: api)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('My Claims (2)'), findsOneWidget);
+      expect(find.text('EXP-20261220-0042'), findsOneWidget);
+      expect(find.text('Travel - Local · 19 Dec 2026'), findsOneWidget);
+      expect(find.text('₹1,250.5'), findsOneWidget);
+      expect(find.text('PENDING'), findsOneWidget);
+      expect(find.text('EXP-20261210-0007'), findsOneWidget);
+      expect(find.text('APPROVED'), findsOneWidget);
+    });
+
+    testWidgets('shows the empty state when there are no claims',
+        (tester) async {
+      final api = FakeSelfServiceApi();
+      await tester.pumpWidget(wrap(EmployeeExpensesPage(api: api)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No expense claims'), findsOneWidget);
+      expect(find.text('New Expense Claim'), findsOneWidget);
+    });
+
+    testWidgets('shows an error with Retry, then recovers', (tester) async {
+      final api = FakeSelfServiceApi()..getErrors[endpoint] = Exception('boom');
+      await tester.pumpWidget(wrap(EmployeeExpensesPage(api: api)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Could not load expense claims. Please retry.'),
+          findsOneWidget);
+
+      api.getErrors.clear();
+      api.getResponses[endpoint] = claimsResponse;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('EXP-20261220-0042'), findsOneWidget);
+    });
+
+    testWidgets('opens the detail sheet with items and approval trail',
+        (tester) async {
+      final api = FakeSelfServiceApi()
+        ..getResponses[endpoint] = claimsResponse
+        ..getResponses['$endpoint/7'] = const <String, dynamic>{
+          'success': true,
+          'data': {
+            'id': 7,
+            'claim_number': 'EXP-20261220-0042',
+            'category_name': 'Travel - Local',
+            'total_amount': 1250.5,
+            'claim_date': '2026-12-19',
+            'status': 'pending',
+            'gst_amount': 90,
+            'items': [
+              {
+                'expense_date': '2026-12-18',
+                'description': 'Auto fare',
+                'amount': 250.5,
+                'gst_amount': 0,
+              },
+            ],
+            'workflow': [
+              {
+                'level': 1,
+                'approver_name': 'Manager One',
+                'approver_role': 'manager',
+                'status': 'pending',
+                'comments': 'Awaiting review',
+                'created_at': '2026-12-19 10:05:00',
+              },
+            ],
+          },
+        };
+      await tester.pumpWidget(wrap(EmployeeExpensesPage(api: api)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('EXP-20261220-0042'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Items (1)'), findsOneWidget);
+      expect(find.text('Auto fare'), findsOneWidget);
+      expect(find.text('Approval Trail'), findsOneWidget);
+      expect(find.text('Manager One · Manager'), findsOneWidget);
+      expect(find.text('Awaiting review'), findsOneWidget);
+    });
+
+    testWidgets('submits the claim payload and reloads on success',
+        (tester) async {
+      final api = FakeSelfServiceApi()
+        ..getResponses[categoriesEndpoint] = categoriesResponse
+        ..postResponse = {
+          'success': true,
+          'id': 9,
+          'claim_number': 'EXP-TEST-1',
+          'message': 'Claim submitted',
+        };
+      await tester.pumpWidget(wrap(EmployeeExpensesPage(api: api)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('New Expense Claim'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expense-category')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Food & Meals').last);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+          find.byKey(const Key('expense-claim-description')), 'Team lunch');
+      await tester.enterText(
+          find.byKey(const Key('expense-item-desc-0')), 'Lunch with client');
+      await tester.enterText(
+          find.byKey(const Key('expense-item-amount-0')), '450');
+
+      await tester.ensureVisible(find.text('Submit Claim'));
+      await tester.tap(find.text('Submit Claim'));
+      await tester.pumpAndSettle();
+
+      expect(api.posts, hasLength(1));
+      expect(api.posts.single.$1, endpoint);
+      final body = api.posts.single.$2 as Map<String, dynamic>;
+      expect(body['category_id'], 3);
+      expect(body['claim_date'], isA<String>());
+      expect(body['description'], 'Team lunch');
+      final items = body['items'] as List<dynamic>;
+      expect(items, hasLength(1));
+      final item = items.single as Map<String, dynamic>;
+      expect(item['expense_date'], isA<String>());
+      expect(item['description'], 'Lunch with client');
+      expect(item['amount'], 450.0);
+      expect(find.textContaining('Claim submitted'), findsOneWidget);
+    });
+
+    testWidgets('shows the server error and keeps the form open on rejection',
+        (tester) async {
+      final api = FakeSelfServiceApi()
+        ..getResponses[categoriesEndpoint] = categoriesResponse
+        ..postResponse = {
+          'success': false,
+          'error': 'An overlapping claim already exists',
+        };
+      await tester.pumpWidget(wrap(EmployeeExpensesPage(api: api)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('New Expense Claim'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('expense-category')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Travel - Local').last);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+          find.byKey(const Key('expense-item-desc-0')), 'Cab ride');
+      await tester.enterText(
+          find.byKey(const Key('expense-item-amount-0')), '300');
+
+      await tester.ensureVisible(find.text('Submit Claim'));
+      await tester.tap(find.text('Submit Claim'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('An overlapping claim already exists'), findsOneWidget);
+      expect(find.text('Submit Claim'), findsOneWidget);
     });
   });
 

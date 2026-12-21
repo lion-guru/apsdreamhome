@@ -470,6 +470,10 @@ class AppConstants {
   static const String advancesEndpoint = '/api/v2/mobile/self-service/advances';
   static const String advancesApplyEndpoint = '/api/v2/mobile/self-service/advances/apply';
 
+  // Expense claims (append /{id} for detail)
+  static const String expensesEndpoint = '/api/v2/mobile/self-service/expenses';
+  static const String expenseCategoriesEndpoint = '/api/v2/mobile/self-service/expense-categories';
+
   // Overtime
   static const String overtimeEndpoint = '/api/v2/mobile/self-service/overtime';
   static const String overtimeApplyEndpoint = '/api/v2/mobile/self-service/overtime/apply';
