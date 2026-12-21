@@ -316,6 +316,7 @@ import '../../presentation/pages/customer/customer_booking_detail_page.dart';
 import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/common/bank_accounts_page.dart';
+import '../../presentation/pages/common/two_factor_page.dart';
 import '../../presentation/pages/common/leaderboard_page.dart';
 import '../../presentation/pages/customer/plot_transfers_page.dart';
 import '../../presentation/pages/customer/loan_foreclosure_page.dart';
@@ -969,6 +970,10 @@ isDisclaimer ||
         builder: (context, state) => CustomerBookingDetailPage(
           bookingId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
         ),
+      ),
+      GoRoute(
+        path: '/two-factor',
+        builder: (context, state) => const TwoFactorPage(),
       ),
       GoRoute(
         path: '/customer-passbook',

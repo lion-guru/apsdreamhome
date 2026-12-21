@@ -5969,6 +5969,118 @@ class MobileUserApiController extends BaseController
     }
 
     // ============================================================
+    // Two-factor authentication (TOTP) - same service as the web desk
+    // ============================================================
+    public function getTwoFactorStatus() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $totp = new \App\Services\TotpService($this->db);
+            $enabled = $totp->isEnabled($userId);
+            $data = [
+                'enabled' => $enabled,
+                'backup_codes' => $totp->getBackupCodeStats($userId),
+            ];
+            if (!$enabled) {
+                // The secret is only a proposal; it is activated after the
+                // user proves it with a valid OTP (see enable endpoint).
+                $secret = $totp->generateSecret(20);
+                $user = $this->db->fetchOne("SELECT email FROM users WHERE id = ?", [$userId]);
+                $data['secret'] = $secret;
+                $data['provisioning_uri'] = $totp->provisioningUri($secret, (string)($user['email'] ?? ''));
+            }
+            $this->jsonResponse(['success' => true, 'data' => $data]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Two-Factor Status');
+        }
+    }
+
+    public function enableTwoFactor() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->jsonError('Invalid request', 400); return; }
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $secret = trim((string)($input['secret'] ?? ''));
+            $otp = trim((string)($input['otp'] ?? ''));
+            if ($secret === '' || !preg_match('/^[A-Z2-7]{16,64}$/', $secret) || !preg_match('/^\d{6}$/', $otp)) {
+                $this->jsonError('Valid secret and 6-digit OTP required', 400);
+                return;
+            }
+            $totp = new \App\Services\TotpService($this->db);
+            if ($totp->isEnabled($userId)) {
+                $this->jsonError('2FA already enabled', 400);
+                return;
+            }
+            if (!$totp->verify($secret, $otp)) {
+                $this->jsonError('OTP galat hai - authenticator app ka current code daalein', 400);
+                return;
+            }
+            $totp->enableForUser($userId, $secret);
+            $codes = $totp->generateBackupCodes();
+            $totp->saveBackupCodes($userId, $codes);
+            $this->jsonResponse([
+                'success' => true,
+                'message' => '2FA enabled',
+                // Shown exactly once - the user must save them.
+                'backup_codes' => $codes,
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Enable Two-Factor');
+        }
+    }
+
+    public function disableTwoFactor() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->jsonError('Invalid request', 400); return; }
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $otp = trim((string)($input['otp'] ?? ''));
+            if (!preg_match('/^\d{6}$/', $otp)) { $this->jsonError('6-digit OTP required', 400); return; }
+            $totp = new \App\Services\TotpService($this->db);
+            $secret = $totp->getSecret($userId);
+            if (!$secret || !$totp->isEnabled($userId)) {
+                $this->jsonError('2FA enabled nahi hai', 400);
+                return;
+            }
+            if (!$totp->verify($secret, $otp)) {
+                $this->jsonError('OTP galat hai', 400);
+                return;
+            }
+            $totp->disableForUser($userId);
+            $this->jsonResponse(['success' => true, 'message' => '2FA disabled']);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Disable Two-Factor');
+        }
+    }
+
+    public function getTwoFactorBackupCodes() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $totp = new \App\Services\TotpService($this->db);
+            if (!$totp->isEnabled($userId)) {
+                $this->jsonError('2FA enabled nahi hai', 400);
+                return;
+            }
+            $this->jsonResponse([
+                'success' => true,
+                'data' => [
+                    'codes' => $totp->getBackupCodes($userId),
+                    'used' => $totp->getUsedBackupCodes($userId),
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Two-Factor Backup Codes');
+        }
+    }
+
+    // ============================================================
     // Announcements
     // ============================================================
     public function getAnnouncements() {

@@ -2091,6 +2091,9 @@ class _RegistryPayoutSection extends StatelessWidget {
             _ActionTile(icon: Icons.location_on_outlined, label: 'Site Visits', subtitle: 'Executive dispatch & colony pin', color: AppTheme.successColor, onTap: () => GoRouter.of(context).push(_usesAssociatePortalRoutes(u) ? '/associate/site-visits' : '/agent/site-visits'), showDivider: false)
           else
             const SizedBox.shrink(),
+          const Row(children: [Icon(Icons.shield_outlined, size: 20, color: Color(0xFF7c3aed)), SizedBox(width: 8), Text('Security', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryLight))]),
+          const Divider(height: 20),
+          _ActionTile(icon: Icons.lock_outline, label: 'Two-Factor Authentication', subtitle: 'Authenticator app se extra security', color: const Color(0xFF7c3aed), onTap: () => GoRouter.of(context).push('/two-factor'), showDivider: false),
         ]),
       ),
     );
