@@ -98,13 +98,15 @@ class WalletHubPage extends ConsumerWidget {
               _balanceCard(snap),
               if (shortcuts.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    for (var i = 0; i < shortcuts.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 10),
-                      Expanded(child: _shortcut(context, shortcuts[i])),
-                    ],
-                  ],
+                SizedBox(
+                  height: 72,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: shortcuts.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    itemBuilder: (context, i) =>
+                        SizedBox(width: 96, child: _shortcut(context, shortcuts[i])),
+                  ),
                 ),
               ],
               const SizedBox(height: 20),

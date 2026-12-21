@@ -312,6 +312,7 @@ import '../../presentation/pages/customer/customer_followups_page.dart';
 import '../../presentation/pages/customer/customer_booking_detail_page.dart';
 import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
+import '../../presentation/pages/common/bank_accounts_page.dart';
 import '../../presentation/pages/common/leaderboard_page.dart';
 import '../../presentation/pages/customer/plot_transfers_page.dart';
 import '../../presentation/pages/customer/loan_foreclosure_page.dart';
@@ -944,8 +945,13 @@ isDisclaimer ||
             WalletShortcut(Icons.menu_book_outlined, 'Passbook', '/customer-passbook'),
             WalletShortcut(Icons.book_online_outlined, 'Bookings', '/my-bookings'),
             WalletShortcut(Icons.calculate_outlined, 'Prepay', '/prepayment-calculator'),
+            WalletShortcut(Icons.account_balance_outlined, 'Bank', '/bank-accounts'),
           ],
         ),
+      ),
+      GoRoute(
+        path: '/bank-accounts',
+        builder: (context, state) => const BankAccountsPage(),
       ),
       GoRoute(
         path: '/prepayment-calculator',
@@ -1772,6 +1778,7 @@ isDisclaimer ||
                   WalletShortcut(Icons.account_balance_wallet_outlined, 'Commission', '/associate/commission'),
                   WalletShortcut(Icons.payments_outlined, 'Payout', '/associate/payout'),
                   WalletShortcut(Icons.request_page_outlined, 'EMI Tracker', '/associate/emi-tracker'),
+                  WalletShortcut(Icons.account_balance_outlined, 'Bank', '/bank-accounts'),
                 ],
               ),
             ),

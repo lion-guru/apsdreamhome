@@ -1451,7 +1451,10 @@ class MobileUserApiController extends BaseController
             return;
         }
         try {
-            $accountId = (int)($_POST['account_id'] ?? $_DELETE['account_id'] ?? 0);
+            // JSON clients (the app) send the id in the body or query string -
+            // $_DELETE is never populated by the framework.
+            $input = json_decode((string)file_get_contents('php://input'), true) ?: [];
+            $accountId = (int)($_POST['account_id'] ?? $_GET['account_id'] ?? $input['account_id'] ?? 0);
             if (!$accountId) {
                 http_response_code(400);
                 echo json_encode(['success' => false, 'error' => 'Account ID is required']);
@@ -1459,6 +1462,11 @@ class MobileUserApiController extends BaseController
             }
             $stmt = $this->db->prepare("DELETE FROM user_bank_accounts WHERE user_id = ? AND id = ?");
             $stmt->execute([$userId, $accountId]);
+            if ($stmt->rowCount() < 1) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'error' => 'Account not found']);
+                return;
+            }
             echo json_encode(['success' => true, 'message' => 'Bank account deleted']);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Delete Bank Account API error');
