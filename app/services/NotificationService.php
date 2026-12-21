@@ -1076,9 +1076,6 @@ class NotificationService
     {
         try {
             $emi = $this->db->fetchOne("SELECT id, booking_id, installment_no AS installment_number, due_date, amount, (amount - paid_amount) AS pending_amount FROM booking_payment_schedules WHERE id = ?", [$emiId]);
-            if (!$emi) {
-                $emi = $this->db->fetchOne("SELECT id, booking_id, emi_number AS installment_number, due_date, amount, (amount - paid_amount) AS pending_amount FROM emi_schedule WHERE id = ?", [$emiId]);
-            }
             if (!$emi) return;
 
             $userId = $this->getBookingCustomerUserId((int)$emi['booking_id']);
@@ -1108,9 +1105,6 @@ class NotificationService
     {
         try {
             $emi = $this->db->fetchOne("SELECT id, booking_id, installment_no AS installment_number, due_date, amount, (amount - paid_amount) AS pending_amount FROM booking_payment_schedules WHERE id = ?", [$emiId]);
-            if (!$emi) {
-                $emi = $this->db->fetchOne("SELECT id, booking_id, emi_number AS installment_number, due_date, amount, (amount - paid_amount) AS pending_amount FROM emi_schedule WHERE id = ?", [$emiId]);
-            }
             if (!$emi) return;
 
             $userId = $this->getBookingCustomerUserId((int)$emi['booking_id']);

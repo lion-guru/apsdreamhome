@@ -787,20 +787,10 @@ class MobileUserApiController extends BaseController
                 echo json_encode(['success' => true, 'message' => strtoupper($mode) . ' payment reference recorded. Our accounts team will verify shortly.', 'payment_id' => $row['receipt_id']]);
                 return;
             }
-            $bookingId = (int)($input['booking_id'] ?? 0);
-            $amount = (float)($input['amount'] ?? 0);
-            if (!$bookingId || $amount <= 0) {
-                http_response_code(400);
-                echo json_encode(['success' => false, 'error' => 'User ID, booking ID and valid amount are required']);
-                return;
-            }
-            $result = $this->processEmiPayment($userId, $bookingId, $amount);
-            if (!$result) {
-                http_response_code(404);
-                echo json_encode(['success' => false, 'error' => 'No pending EMI installment found for this booking']);
-                return;
-            }
-            echo json_encode(['success' => true, 'message' => 'EMI payment processed', 'payment_id' => $result]);
+            // Legacy amount-only payment removed with the emi_schedule ledger:
+            // a payment must name the canonical installment.
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => 'emi_id is required']);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'EMI Payment API error');
         }
@@ -1612,61 +1602,10 @@ class MobileUserApiController extends BaseController
         if (!empty($rows)) {
             return $rows;
         }
-        // Legacy fallback: old emi_schedule rows joined to legacy bookings table
-        $bookSql = $bookingId > 0 ? " AND e.booking_id = ?" : "";
-        $params = $bookingId > 0 ? [$userId, $bookingId] : [$userId];
-        $stmt = $this->db->prepare(
-            "SELECT e.id, e.booking_id, e.emi_number, e.due_date, e.amount, e.paid_amount, e.status, e.paid_date,
-                    NULL as property_title, 'emi_schedule' AS source
-             FROM emi_schedule e
-             JOIN plot_bookings b ON e.booking_id = b.id
-             WHERE b.customer_id = ?{$bookSql}
-               AND NOT EXISTS (
-                   SELECT 1 FROM booking_payment_schedules s2
-                   WHERE s2.booking_id = e.booking_id AND s2.installment_no = e.emi_number
-               )
-             ORDER BY e.due_date ASC"
-        );
-        $stmt->execute($params);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    private function processEmiPayment($userId, $bookingId, $amount)
-    {
-        $this->db->beginTransaction();
-        try {
-            $stmt = $this->db->prepare("SELECT e.id, e.amount, e.paid_amount FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.id = ? AND b.customer_id = ? AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1");
-            $stmt->execute([$bookingId, $userId]);
-            $emi = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if (!$emi) {
-                $this->db->rollBack();
-                return false;
-            }
-
-            // Never trust the client-supplied amount: settle at most the due
-            // balance, and only mark the row paid when it is fully covered.
-            $due = max(0.0, (float)$emi['amount'] - (float)($emi['paid_amount'] ?? 0));
-            $pay = min(max(0.0, (float)$amount), $due);
-            if ($due <= 0 || $pay <= 0) {
-                $this->db->rollBack();
-                return false;
-            }
-            $newPaid = (float)($emi['paid_amount'] ?? 0) + $pay;
-            $newStatus = $newPaid >= (float)$emi['amount'] ? 'paid' : 'pending';
-
-            $stmt = $this->db->prepare("UPDATE emi_schedule SET status = ?, paid_amount = ?, paid_date = NOW() WHERE id = ?");
-            $stmt->execute([$newStatus, $newPaid, $emi['id']]);
-
-            $stmt = $this->db->prepare("INSERT INTO payments (booking_id, user_id, amount, payment_type, status, created_at) VALUES (?, ?, ?, 'emi', 'completed', NOW())");
-            $stmt->execute([$bookingId, $userId, $pay]);
-
-            $this->db->commit();
-            return $emi['id'];
-        } catch (\Throwable $e) {
-            $this->db->rollBack();
-            throw $e;
-        }
+        // No canonical rows for this customer. The duplicate emi_schedule
+        // ledger is retired; office-managed schedules are shown read-only on
+        // the web EMI tracker, so the app gets an empty list here.
+        return [];
     }
 
     private function getDashboardData($userId)
@@ -6077,6 +6016,48 @@ class MobileUserApiController extends BaseController
             ]);
         } catch (\Throwable $e) {
             $this->handleApiError($e, 'Two-Factor Backup Codes');
+        }
+    }
+
+    // ============================================================
+    // Performance & goals (employee self-service)
+    // ============================================================
+    public function getEmployeePerformance() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $empId = $this->getEmployeeId($GLOBALS['api_user_id'] ?? 0);
+            if ($empId <= 0) {
+                $this->jsonResponse(['success' => true, 'data' => []]);
+                return;
+            }
+            $service = new \App\Services\PerformanceService();
+            $this->jsonResponse(['success' => true, 'data' => $service->getEmployeeGoals($empId)]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Get Employee Performance');
+        }
+    }
+
+    public function recordPerformanceProgress() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->jsonError('Invalid request', 400); return; }
+        try {
+            $empId = $this->getEmployeeId($GLOBALS['api_user_id'] ?? 0);
+            if ($empId <= 0) { $this->jsonError('Employee profile required', 403); return; }
+            $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+            $goalId = (int)($input['goal_id'] ?? 0);
+            if ($goalId <= 0) { $this->jsonError('goal_id required', 400); return; }
+            $service = new \App\Services\PerformanceService();
+            $result = $service->recordProgress($goalId, [
+                'checkpoint_date' => (string)($input['checkpoint_date'] ?? date('Y-m-d')),
+                'actual_value' => (float)($input['actual_value'] ?? 0),
+                'notes' => mb_substr((string)($input['notes'] ?? ''), 0, 1000),
+                'reviewer_id' => $empId,
+            ]);
+            $this->jsonResponse($result, ($result['success'] ?? false) ? 200 : 422);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Record Performance Progress');
         }
     }
 

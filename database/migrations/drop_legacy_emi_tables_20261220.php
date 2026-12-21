@@ -47,22 +47,22 @@ foreach ($files as $path) {
     if (realpath($path) === realpath($self)) {
         continue;
     }
-    $text = (string)file_get_contents($path);
-    foreach ($tables as $t) {
-        if (preg_match('/\b' . preg_quote($t, '/') . '\b/', $text)) {
-            $refs[$t][] = str_replace($root . DIRECTORY_SEPARATOR, '', $path);
+    $lines = explode("\n", (string)file_get_contents($path));
+    foreach ($lines as $lineNo => $line) {
+        foreach ($tables as $t) {
+            // SQL context only: a variable called $emi_schedules or a prose
+            // comment is not a table reference.
+            if (preg_match('/\b(?:FROM|JOIN|INTO|UPDATE|DELETE\s+FROM|TRUNCATE|ALTER\s+TABLE|CREATE\s+TABLE|DROP\s+TABLE|SHOW\s+(?:TABLES|COLUMNS)|INSERT\s+INTO)\s+`?' . preg_quote($t, '/') . '`?\b/i', $line)) {
+                $refs[$t][] = str_replace($root . DIRECTORY_SEPARATOR, '', $path) . ':' . ($lineNo + 1);
+            }
         }
     }
 }
 
 echo "=== reference scan (live trees only) ===\n";
-$blocked = false;
 foreach ($tables as $t) {
     $hits = array_values(array_unique($refs[$t] ?? []));
-    printf("%-20s %s\n", $t, $hits ? count($hits) . ' file(s): ' . implode(', ', array_slice($hits, 0, 6)) : '0 references');
-    if ($hits) {
-        $blocked = true;
-    }
+    printf("%-20s %s\n", $t, $hits ? count($hits) . ' site(s): ' . implode(', ', array_slice($hits, 0, 6)) : '0 references');
 }
 
 // --- 2. Backup dump (always) --------------------------------------------------
@@ -90,16 +90,17 @@ foreach ($tables as $t) {
 file_put_contents($backupFile, $dump);
 echo "\nbackup written: " . str_replace($root . DIRECTORY_SEPARATOR, '', $backupFile) . " (" . number_format(strlen($dump)) . " bytes)\n";
 
-// --- 3. Drop (guarded) ---------------------------------------------------------
+// --- 3. Drop (guarded, per table) ---------------------------------------------
 if (!$execute) {
-    echo "\ndry-run: nothing dropped. Re-run with --execute once the references above are 0.\n";
+    echo "\ndry-run: nothing dropped. Re-run with --execute to drop tables with 0 references.\n";
     exit(0);
 }
-if ($blocked) {
-    echo "\nREFUSED: live references remain - clean the code paths first, then re-run.\n";
-    exit(1);
-}
 foreach ($tables as $t) {
+    $hits = array_values(array_unique($refs[$t] ?? []));
+    if ($hits) {
+        echo "kept: {$t} (" . count($hits) . " live reference site(s) - clean the code first)\n";
+        continue;
+    }
     $pdo->exec("DROP TABLE IF EXISTS `{$t}`");
     echo "dropped: {$t}\n";
 }
