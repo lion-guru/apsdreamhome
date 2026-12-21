@@ -58,9 +58,12 @@ Phase 1 is implemented with the same mechanics as the company-loan scheme:
 - Verified rollback-only: 60-month ₹12,00,000 plan at 8.5% -> 36 free rows,
   ₹65,377.98 waived, charged interest drops from ₹92,396.72 to ₹9,508.49.
 
-Still to enforce (approved, not yet built): revoking the offer after 3 consecutive
-missed installments, and ending it when registration is done. Both mean rebuilding the
-remaining schedule, so they are a separate explicitly approved step.
+Revocation (phase 2, 2026-12-22): `InterestFreeRevocationService` ends the offer after
+3 consecutive missed installments or once registration is done, by rebuilding the
+remaining unpaid installments with interest (same rows, same due dates, same outstanding
+principal). It refuses - reports, never forces - when an unpaid row has a partial payment
+or a pending payment receipt. It runs as the nightly `cron_emi_offer_revocation.php` task
+(dry-run unless `--live`).
 
 ## 4. EMI desk powers (admin)
 

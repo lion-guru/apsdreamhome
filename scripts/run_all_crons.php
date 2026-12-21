@@ -915,6 +915,7 @@ try {
         $runScriptTask('Payment Reconciliation', 'payment_reconciliation_cron.php', 'dry-unless-live');
         $runScriptTask('Weight Refit Report (read-only)', 'cron_weight_refit.php', 'always');
         $runScriptTask('EMI Dunning (penalties + reminders)', 'cron_emi_dunning.php', 'dry-unless-live');
+$runScriptTask('EMI Offer Revocation (dry-run unless --live)', 'cron_emi_offer_revocation.php', 'dry-unless-live');
         $runScriptTask('AMC Contracts', 'cron_contracts_amc.php', 'dry-unless-live');
         $runScriptTask('Scheduled Reports (email)', 'cron_scheduled_reports.php', 'live-only');
         $runScriptTask('Maintenance Dues Generation', 'cron_maintenance_dues.php', 'live-only');
