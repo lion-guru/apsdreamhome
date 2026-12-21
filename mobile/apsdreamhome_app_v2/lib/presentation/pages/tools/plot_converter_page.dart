@@ -484,20 +484,25 @@ class _PlotConverterPageState extends State<PlotConverterPage>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      item['label']!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimaryLight,
+                    Expanded(
+                      child: Text(
+                        item['label']!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimaryLight,
+                        ),
                       ),
                     ),
-                    Text(
-                      item['value']!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.primaryColor,
-                        fontWeight: FontWeight.w500,
+                    Flexible(
+                      child: Text(
+                        item['value']!,
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.primaryColor,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],

@@ -48,10 +48,12 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
           IconButton(
             onPressed: () => _showFilterDialog(context),
             icon: const Icon(Icons.filter_list),
+            tooltip: 'Filter',
           ),
           IconButton(
             onPressed: () => _refreshProperties(),
             icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
           ),
         ],
       ),
@@ -67,6 +69,7 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
+                        tooltip: 'Clear search',
                         onPressed: () {
                           _searchController.clear();
                           setState(() {});
@@ -153,10 +156,10 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
                   ),
                 );
               },
-              loading: () => const Padding(
-                padding: EdgeInsets.all(AppConstants.defaultPadding),
-                child: Column(
-                  children: [
+              loading: () => Padding(
+                padding: const EdgeInsets.all(AppConstants.defaultPadding),
+                child: ListView(
+                  children: const [
                     ShimmerCard(height: 200),
                     SizedBox(height: 16),
                     ShimmerCard(height: 200),
@@ -178,6 +181,7 @@ class _PropertyListPageState extends ConsumerState<PropertyListPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Add property',
         onPressed: isOnline ? _addProperty : null,
         child: const Icon(Icons.add),
       ),

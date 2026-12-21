@@ -318,9 +318,11 @@ class _EMICalculatorPageState extends ConsumerState<EMICalculatorPage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Loan Amount:',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  const Expanded(
+                    child: Text(
+                      'Loan Amount:',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                   Text(
                     '${AppConstants.currencySymbol}${_formatNumber(_loanAmount)}',

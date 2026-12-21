@@ -539,9 +539,11 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                   children: [
                     Icon(Icons.chat, color: Color(0xFF25D366), size: 18),
                     SizedBox(width: 6),
-                    Text(
-                      'Need urgent booking? WhatsApp +91 9277121112',
-                      style: TextStyle(color: Color(0xFF0B194C), fontWeight: FontWeight.w600, fontSize: 13),
+                    Flexible(
+                      child: Text(
+                        'Need urgent booking? WhatsApp +91 9277121112',
+                        style: TextStyle(color: Color(0xFF0B194C), fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
                     ),
                   ],
                 ),

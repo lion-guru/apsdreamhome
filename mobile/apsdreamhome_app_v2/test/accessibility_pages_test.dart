@@ -58,6 +58,9 @@ import 'package:apsdreamhome_app_v2/presentation/pages/tools/property_tax_page.d
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/colony_detail_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/booking_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/plot_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/colonies_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/plots_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/properties/property_list_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -400,6 +403,9 @@ void main() {
     ('ColonyDetailPage', const ColonyDetailPage(colonyId: '1')),
     ('BookingPage', const BookingPage(plotId: '1')),
     ('PlotDetailPage', const PlotDetailPage(plotId: '1')),
+    ('ColoniesPage', const ColoniesPage()),
+    ('PlotsPage', const PlotsPage()),
+    ('PropertyListPage', const PropertyListPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();
