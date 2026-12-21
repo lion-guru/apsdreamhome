@@ -255,31 +255,39 @@ class WalletService
         $tSql = $tid > 1 ? " AND s.tenant_id = ?" : "";
         $tParams = $tid > 1 ? [$tid] : [];
 
-        $inst = $this->db->fetchOne(
-            "SELECT s.*, pb.customer_id, pb.user_id AS booking_user_id, pb.booking_number
-               FROM booking_payment_schedules s
-               JOIN plot_bookings pb ON pb.id = s.booking_id
-              WHERE s.id = ? AND s.status IN ('pending','overdue','partial') AND s.deleted_at IS NULL" . $tSql,
-            array_merge([$scheduleId], $tParams)
-        );
-        if (!$inst) {
-            return ['success' => false, 'message' => 'EMI record not found or already settled'];
-        }
-
-        $due = round(
-            (float)$inst['amount'] + (float)($inst['late_fee'] ?? 0)
-            + (float)($inst['accrued_penalty'] ?? 0) - (float)($inst['paid_amount'] ?? 0),
-            2
-        );
-        if ($due <= 0) {
-            return ['success' => false, 'message' => 'Nothing is due on this installment'];
-        }
-        if ($amount > $due + 0.05) {
-            return ['success' => false, 'message' => 'Transfer amount cannot exceed remaining due: ₹' . number_format($due, 2)];
-        }
-
         $this->db->beginTransaction();
         try {
+            // Lock the installment first: two concurrent payments must not
+            // both pass the status check and then lose one update.
+            $inst = $this->db->fetchOne(
+                "SELECT s.*, pb.customer_id, pb.user_id AS booking_user_id, pb.booking_number
+                   FROM booking_payment_schedules s
+                   JOIN plot_bookings pb ON pb.id = s.booking_id
+                  WHERE s.id = ? AND s.status IN ('pending','overdue','partial') AND s.deleted_at IS NULL
+                    AND pb.status NOT IN ('cancelled', 'transferred')
+                    AND NOT EXISTS (SELECT 1 FROM emi_plans ep WHERE ep.booking_id = pb.id AND ep.status = 'cancelled')" . $tSql . "
+                  FOR UPDATE",
+                array_merge([$scheduleId], $tParams)
+            );
+            if (!$inst) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'EMI record not found or already settled'];
+            }
+
+            $due = round(
+                (float)$inst['amount'] + (float)($inst['late_fee'] ?? 0)
+                + (float)($inst['accrued_penalty'] ?? 0) - (float)($inst['paid_amount'] ?? 0),
+                2
+            );
+            if ($due <= 0) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Nothing is due on this installment'];
+            }
+            if ($amount > $due + 0.05) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Transfer amount cannot exceed remaining due: ₹' . number_format($due, 2)];
+            }
+
             $wallet = $this->db->fetchOne("SELECT * FROM wallet_points WHERE user_id = ? LIMIT 1 FOR UPDATE", [$userId]);
             if (!$wallet || (float)$wallet['points_balance'] < $amount) {
                 $this->db->rollBack();
@@ -287,13 +295,17 @@ class WalletService
             }
 
             $newBalance = round((float)$wallet['points_balance'] - $amount, 2);
-            $this->db->query(
+            $walletStmt = $this->db->query(
                 "UPDATE wallet_points
                     SET points_balance = ?, total_used = COALESCE(total_used,0) + ?,
                         total_transferred_to_emi = COALESCE(total_transferred_to_emi,0) + ?, updated_at = NOW()
                   WHERE user_id = ? AND points_balance >= ?",
                 [$newBalance, $amount, $amount, $userId, $amount]
             );
+            if ($walletStmt->rowCount() !== 1) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Wallet balance changed - please retry'];
+            }
 
             $walletTxnId = $this->db->insert('wallet_transactions', array_merge([
                 'user_id' => $userId,

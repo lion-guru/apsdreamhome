@@ -562,13 +562,10 @@ class UserController extends BaseController
                 WHERE pb.id = ? AND (pb.customer_id = ?{$phoneSql}{$emailSql})
             ", $params);
 
-            // Auto-link customer_id if unlinked
-            if ($booking && empty($booking['customer_id'])) {
-                try {
-                    $this->db->prepare("UPDATE plot_bookings SET customer_id = ? WHERE id = ? AND customer_id IS NULL")->execute([$userId, $bookingId]);
-                    $booking['customer_id'] = $userId;
-                } catch (\Throwable $linkEx) {}
-            }
+            // NOTE: reading by phone/e-mail is allowed for viewing, but a booking is
+        // never auto-claimed here: profile phone/e-mail are editable without
+        // verification, so linking customer_id on a match would be an IDOR.
+        // Claiming an unlinked booking needs an admin-verified flow.
         } catch (\Throwable $e) {
             error_log("UserController::bookingDetail - " . $e->getMessage());
         }
@@ -2263,10 +2260,10 @@ class UserController extends BaseController
                 // Insert into booking_payment_receipts with status cleared
                 $this->db->prepare("
                     INSERT INTO booking_payment_receipts
-                        (booking_id, receipt_number, amount, payment_mode,
+                        (tenant_id, booking_id, receipt_number, amount, payment_mode,
                          transaction_ref, status, receipt_date, notes, created_at)
-                    VALUES (?, ?, ?, 'wallet', ?, 'cleared', NOW(), 'Token payment debited from customer wallet', NOW())
-                ")->execute([$bookingId, $receiptNumber, $tokenAmount, $wltTxnRef]);
+                    VALUES (?, ?, ?, ?, 'wallet', ?, 'cleared', NOW(), 'Token payment debited from customer wallet', NOW())
+                ")->execute([(int)($booking['tenant_id'] ?? 1), $bookingId, $receiptNumber, $tokenAmount, $wltTxnRef]);
 
                 // Insert into payment_transactions
                 $this->db->prepare("
@@ -2636,6 +2633,8 @@ class UserController extends BaseController
                 FROM booking_payment_schedules ips
                 JOIN plot_bookings pb ON ips.booking_id = pb.id
                 WHERE ips.id = ?
+                  AND pb.status NOT IN ('cancelled', 'transferred')
+                  AND NOT EXISTS (SELECT 1 FROM emi_plans ep WHERE ep.booking_id = pb.id AND ep.status = 'cancelled')
             ", [$instId]);
         } catch (\Throwable $e) {
             error_log("UserController::processInstallmentPayment fetch: " . $e->getMessage());
@@ -2706,19 +2705,19 @@ class UserController extends BaseController
                 // Insert into booking_payment_receipts with status cleared
                 $this->db->prepare("
                     INSERT INTO booking_payment_receipts
-                        (booking_id, installment_id, receipt_number, amount, payment_mode,
+                        (tenant_id, booking_id, installment_id, receipt_number, amount, payment_mode,
                          transaction_ref, status, receipt_date, notes, created_at)
-                    VALUES (?, ?, ?, ?, 'wallet', ?, 'cleared', NOW(), 'Paid from Customer Wallet Balance', NOW())
-                ")->execute([$bookingId, $instId, $receiptNumber, $amountDue, $wltTxnRef]);
+                    VALUES (?, ?, ?, ?, ?, 'wallet', ?, 'cleared', NOW(), 'Paid from Customer Wallet Balance', NOW())
+                ")->execute([(int)($installment['tenant_id'] ?? 1), $bookingId, $instId, $receiptNumber, $amountDue, $wltTxnRef]);
 
                 // Insert into payment_transactions
                 $this->db->prepare("
                     INSERT INTO payment_transactions
-                        (transaction_id, user_id, booking_id, amount, currency, payment_method,
+                        (tenant_id, transaction_id, user_id, booking_id, amount, currency, payment_method,
                          payment_status, gateway_transaction_id, gateway_response, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, 'INR', 'wallet', 'completed', ?, ?, NOW(), NOW())
+                    VALUES (?, ?, ?, ?, ?, 'INR', 'wallet', 'completed', ?, ?, NOW(), NOW())
                 ")->execute([
-                    $receiptNumber, $userId, $bookingId, $amountDue,
+                    (int)($installment['tenant_id'] ?? 1), $receiptNumber, $userId, $bookingId, $amountDue,
                     $wltTxnRef,
                     json_encode([
                         'channel'        => 'customer_wallet',
@@ -2781,6 +2780,11 @@ class UserController extends BaseController
                 $this->json(['success' => false, 'error' => 'Please enter a valid UPI Reference / UTR Number (minimum 6 characters).'], 400);
                 return;
             }
+            $dupUtr = $this->db->fetchOne("SELECT id FROM booking_payment_receipts WHERE transaction_ref = ? LIMIT 1", [$utrNumber]);
+            if ($dupUtr) {
+                $this->json(['success' => false, 'error' => 'This UPI reference was already submitted.'], 409);
+                return;
+            }
 
             try {
                 $this->db->beginTransaction();
@@ -2790,19 +2794,19 @@ class UserController extends BaseController
                 // Insert into booking_payment_receipts with status pending — manual UTR needs verification before clearance
                 $this->db->prepare("
                     INSERT INTO booking_payment_receipts
-                        (booking_id, installment_id, receipt_number, amount, payment_mode,
+                        (tenant_id, booking_id, installment_id, receipt_number, amount, payment_mode,
                          transaction_ref, status, receipt_date, created_at)
-                    VALUES (?, ?, ?, ?, 'upi', ?, 'pending', NOW(), NOW())
-                ")->execute([$bookingId, $instId, $receiptNumber, $amountDue, $utrNumber]);
+                    VALUES (?, ?, ?, ?, ?, 'upi', ?, 'pending', NOW(), NOW())
+                ")->execute([(int)($installment['tenant_id'] ?? 1), $bookingId, $instId, $receiptNumber, $amountDue, $utrNumber]);
 
                 // Insert into payment_transactions
                 $this->db->prepare("
                     INSERT INTO payment_transactions
-                        (transaction_id, user_id, booking_id, amount, currency, payment_method,
+                        (tenant_id, transaction_id, user_id, booking_id, amount, currency, payment_method,
                          payment_status, gateway_transaction_id, gateway_response, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, 'INR', 'upi', 'pending', ?, ?, NOW(), NOW())
+                    VALUES (?, ?, ?, ?, ?, 'INR', 'upi', 'pending', ?, ?, NOW(), NOW())
                 ")->execute([
-                    $receiptNumber, $userId, $bookingId, $amountDue,
+                    (int)($installment['tenant_id'] ?? 1), $receiptNumber, $userId, $bookingId, $amountDue,
                     $utrNumber,
                     json_encode([
                         'channel'    => 'upi_qr_manual',
@@ -2848,6 +2852,12 @@ class UserController extends BaseController
         }
 
         $razorpaySvc = new \App\Services\Gateway\RazorpayService();
+        if (!$razorpaySvc->isConfigured()) {
+            // The signature check would otherwise pass against the hardcoded
+            // fallback secret and credit an installment for free.
+            $this->json(['success' => false, 'error' => 'Online payments are not configured.'], 400);
+            return;
+        }
         if (!$razorpaySvc->verifyPaymentSignature($razorpay_order_id, $razorpay_payment_id, $razorpay_signature)) {
             error_log("UserController::processInstallmentPayment signature mismatch inst #{$instId}");
             $this->json(['success' => false, 'error' => 'Payment signature verification failed.'], 400);
@@ -2855,37 +2865,50 @@ class UserController extends BaseController
         }
 
         // Never trust the posted context twice: a payment id may be submitted
-        // only once, and a known order must belong to this customer + installment.
+        // only once, and the order must exist locally for THIS customer and
+        // THIS installment. A valid signature alone only proves the pair
+        // belongs to some order of this key.
         $dup = $this->db->fetchOne("SELECT id FROM booking_payment_receipts WHERE transaction_ref = ?", [$razorpay_payment_id]);
         if ($dup) {
             $this->json(['success' => false, 'error' => 'This payment was already recorded.'], 409);
             return;
         }
 
-        $settled = $amountDue;
         $orderRow = $this->db->fetchOne("SELECT * FROM payment_orders WHERE order_id = ? AND user_id = ?", [$razorpay_order_id, $userId]);
-        if ($orderRow) {
-            $orderNotes = json_decode((string)($orderRow['notes'] ?? ''), true) ?: [];
-            if ((int)($orderNotes['installment_id'] ?? 0) !== $instId) {
-                $this->json(['success' => false, 'error' => 'Payment order does not belong to this installment.'], 400);
-                return;
-            }
-            $orderAmount = round((float)$orderRow['amount'], 2);
-            if ($orderAmount <= 0) {
-                $this->json(['success' => false, 'error' => 'Invalid payment order amount.'], 400);
-                return;
-            }
-            $settled = $orderAmount;
-        } else {
-            error_log("UserController::processInstallmentPayment no payment_orders row for order {$razorpay_order_id} - using computed due");
+        if (!$orderRow) {
+            $this->json(['success' => false, 'error' => 'Payment order not found for this account.'], 400);
+            return;
         }
-
-        $newPaid = $oldPaid + $settled;
+        if (($orderRow['status'] ?? '') === 'paid') {
+            $this->json(['success' => false, 'error' => 'This payment was already recorded.'], 409);
+            return;
+        }
+        $orderNotes = json_decode((string)($orderRow['notes'] ?? ''), true) ?: [];
+        if ((int)($orderNotes['installment_id'] ?? 0) !== $instId) {
+            $this->json(['success' => false, 'error' => 'Payment order does not belong to this installment.'], 400);
+            return;
+        }
+        $settled = round((float)$orderRow['amount'], 2);
+        if ($settled <= 0) {
+            $this->json(['success' => false, 'error' => 'Invalid payment order amount.'], 400);
+            return;
+        }
 
         try {
             $this->db->beginTransaction();
 
-            $newStatus = ($newPaid >= $emiAmount) ? 'paid' : 'partial';
+            // Lock the row: two concurrent callbacks must not lose one payment.
+            $locked = $this->db->fetchOne(
+                "SELECT id, amount, paid_amount, status FROM booking_payment_schedules WHERE id = ? FOR UPDATE",
+                [$instId]
+            );
+            if (!$locked) {
+                $this->db->rollBack();
+                $this->json(['success' => false, 'error' => 'Installment not found.'], 404);
+                return;
+            }
+            $newPaid = round((float)($locked['paid_amount'] ?? 0) + $settled, 2);
+            $newStatus = ($newPaid >= (float)$locked['amount']) ? 'paid' : 'partial';
             $paidDate = ($newStatus === 'paid') ? date('Y-m-d H:i:s') : null;
 
             $this->db->prepare("
@@ -2899,18 +2922,18 @@ class UserController extends BaseController
 
             $this->db->prepare("
                 INSERT INTO booking_payment_receipts
-                    (booking_id, installment_id, receipt_number, amount, payment_mode,
+                    (tenant_id, booking_id, installment_id, receipt_number, amount, payment_mode,
                      transaction_ref, status, receipt_date, created_at)
-                VALUES (?, ?, ?, ?, 'online', ?, 'cleared', NOW(), NOW())
-            ")->execute([$bookingId, $instId, $receiptNumber, $settled, $razorpay_payment_id]);
+                VALUES (?, ?, ?, ?, ?, 'online', ?, 'cleared', NOW(), NOW())
+            ")->execute([(int)($installment['tenant_id'] ?? 1), $bookingId, $instId, $receiptNumber, $settled, $razorpay_payment_id]);
 
             $this->db->prepare("
                 INSERT INTO payment_transactions
-                    (transaction_id, user_id, booking_id, amount, currency, payment_method,
+                    (tenant_id, transaction_id, user_id, booking_id, amount, currency, payment_method,
                      payment_status, gateway_transaction_id, gateway_response, created_at, updated_at)
-                VALUES (?, ?, ?, ?, 'INR', 'razorpay', 'completed', ?, ?, NOW(), NOW())
+                VALUES (?, ?, ?, ?, ?, 'INR', 'razorpay', 'completed', ?, ?, NOW(), NOW())
             ")->execute([
-                $receiptNumber, $userId, $bookingId, $settled,
+                (int)($installment['tenant_id'] ?? 1), $receiptNumber, $userId, $bookingId, $settled,
                 $razorpay_payment_id,
                 json_encode([
                     'order_id'        => $razorpay_order_id,

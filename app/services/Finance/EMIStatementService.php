@@ -61,6 +61,24 @@ class EMIStatementService
         $policy = $this->policy();
         $schedule = $this->scheduleTotals($bookingId);
         $schedule['rows'] = $this->scheduleRows($bookingId);
+
+        // One allocation rule for both interest figures (pro-rata by paid
+        // fraction) and a clamped outstanding, so the card cannot show a
+        // negative balance or two different "interest paid" numbers.
+        $interestPaid = 0.0;
+        $totalInterest = 0.0;
+        $outstanding = 0.0;
+        foreach ($schedule['rows'] as $r) {
+            $rowAmount = (float)($r['amount'] ?? 0);
+            $rowPaid = (float)($r['paid_amount'] ?? 0);
+            $rowInterest = (float)($r['interest'] ?? 0);
+            $interestPaid += $rowAmount > 0 ? $rowInterest * min(1.0, $rowPaid / $rowAmount) : 0.0;
+            $totalInterest += $rowInterest;
+            $outstanding += max(0.0, $rowAmount - $rowPaid);
+        }
+        $schedule['interest_paid'] = round($interestPaid, 2);
+        $schedule['interest_remaining'] = round(max(0.0, $totalInterest - $interestPaid), 2);
+        $schedule['outstanding'] = round($outstanding, 2);
         $late = $this->latePayment($bookingId, (string)($booking['booking_date'] ?? $booking['created_at'] ?? ''), $policy);
         $offer = $this->interestFreeOffer($bookingId, $policy);
         $registration = $this->registrationRule((string)($booking['status'] ?? ''));
@@ -99,8 +117,8 @@ class EMIStatementService
                     COALESCE(SUM(amount), 0) AS scheduled,
                     COALESCE(SUM(paid_amount), 0) AS paid,
                     COALESCE(SUM(amount - paid_amount), 0) AS outstanding,
-                    COALESCE(SUM(CASE WHEN status = 'overdue' THEN amount - paid_amount ELSE 0 END), 0) AS overdue_amount,
-                    SUM(CASE WHEN status = 'overdue' THEN 1 ELSE 0 END) AS overdue_rows,
+                    COALESCE(SUM(CASE WHEN status <> 'paid' AND due_date < CURDATE() THEN GREATEST(amount - paid_amount, 0) ELSE 0 END), 0) AS overdue_amount,
+                    SUM(CASE WHEN status <> 'paid' AND due_date < CURDATE() THEN 1 ELSE 0 END) AS overdue_rows,
                     SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid_rows,
                     COALESCE(SUM(accrued_penalty), 0) AS recorded_penalty,
                     COALESCE(SUM(CASE WHEN status = 'paid' THEN interest ELSE 0 END), 0) AS interest_paid,
@@ -308,6 +326,8 @@ class EMIStatementService
         $stmt->execute([(int)$loan['id']]);
         $waived = (float)$stmt->fetchColumn();
 
+        $active = (int)($loan['interest_free_active'] ?? 0) === 1 && ($loan['status'] ?? '') === 'active';
+
         return [
             'available' => true,
             'source' => 'company_loan',
@@ -317,11 +337,11 @@ class EMIStatementService
             'interest_rate' => (float)($loan['interest_rate'] ?? 0),
             'tenure_months' => (int)($loan['tenure_months'] ?? 0),
             'interest_free_months' => (int)($loan['interest_free_months'] ?? 0),
-            'active' => (int)($loan['interest_free_active'] ?? 0) === 1 && ($loan['status'] ?? '') === 'active',
+            'active' => $active,
             'waived_interest' => round($waived, 2),
             'amount_paid' => (float)($loan['amount_paid'] ?? 0),
             'balance_amount' => (float)($loan['balance_amount'] ?? 0),
-            'note' => (int)($loan['interest_free_active'] ?? 0) === 1
+            'note' => $active
                 ? 'Interest-free offer active: EMIs during the window are principal-only; interest resumes afterwards.'
                 : 'Interest-free offer not active: interest applies (revoked after consecutive misses or already ended).',
         ];
@@ -386,8 +406,8 @@ class EMIStatementService
     /** @return array<string, mixed> */
     private function policy(): array
     {
-        $stmt = $this->db->prepare("SELECT config_key, config_value FROM service_configs WHERE group_name = 'emi_policy'" . $this->tenantWhere());
-        $stmt->execute($this->tenantParams());
+        $stmt = $this->db->prepare("SELECT config_key, config_value FROM service_configs WHERE group_name = 'emi_policy' AND tenant_id = ?");
+        $stmt->execute([$this->tenantId()]);
         $cfg = [];
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $r) {
             $cfg[(string)$r['config_key']] = $r['config_value'];

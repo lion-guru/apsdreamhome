@@ -775,8 +775,11 @@ class MobileUserApiController extends BaseController
                 $bankName = trim((string)($input['bank_name'] ?? ''));
                 $row = $this->recordManualPayment($userId, $emiId, $mode, $ref, $bankName !== '' ? $bankName : null);
                 if (is_array($row) && !empty($row['error'])) {
-                    http_response_code(500);
-                    echo json_encode(['success' => false, 'error' => 'Payment record failed — please retry, ya team se sampark karein: +91 92771 21112']);
+                    $isDup = ($row['error'] === 'duplicate_reference');
+                    http_response_code($isDup ? 409 : 500);
+                    echo json_encode(['success' => false, 'error' => $isDup
+                        ? 'This transaction reference was already submitted.'
+                        : 'Payment record failed — please retry, ya team se sampark karein: +91 92771 21112']);
                     return;
                 }
                 if (!$row) {
@@ -802,12 +805,19 @@ class MobileUserApiController extends BaseController
             SELECT s.id, s.tenant_id, s.booking_id, s.installment_no, s.amount, s.paid_amount, s.late_fee, s.accrued_penalty
             FROM booking_payment_schedules s
             JOIN plot_bookings pb ON pb.id = s.booking_id
-            WHERE s.id = ? AND pb.customer_id = ?
+            WHERE s.id = ? AND pb.customer_id = ? AND s.status IN ('pending','overdue','partial')
         ");
         $stmt->execute([$emiId, $userId]);
         $s = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$s) {
             return null;
+        }
+
+        // One reference can only be filed once (otherwise repeated UTR
+        // submissions get credited again when accounts clears them).
+        $dup = $this->db->fetchOne("SELECT id FROM booking_payment_receipts WHERE transaction_ref = ? LIMIT 1", [$ref]);
+        if ($dup) {
+            return ['error' => 'duplicate_reference'];
         }
         $amountDue = max(0.0, ((float)$s['amount'] - (float)($s['paid_amount'] ?? 0))
             + (float)($s['late_fee'] ?? 0) + (float)($s['accrued_penalty'] ?? 0));

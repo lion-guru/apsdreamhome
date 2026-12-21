@@ -427,7 +427,7 @@ class BookingLifecycleService
      * @param float  $ratePerAnnum  e.g. 9.5 for 9.5% p.a.
      * @return array  ['success'=>true, 'installments'=>[...], 'summary'=>[...]] | ['success'=>false, 'error']
      */
-    public function generatePaymentSchedule(int $bookingId, int $tenureMonths, float $ratePerAnnum): array
+    public function generatePaymentSchedule(int $bookingId, int $tenureMonths, float $ratePerAnnum, bool $persist = true): array
     {
         try {
             $booking = $this->getBookingById($bookingId);
@@ -494,32 +494,45 @@ class BookingLifecycleService
                 ];
             }
 
-            // Persist: clear any existing unpaid installments first
-            $this->db->prepare("DELETE FROM booking_payment_schedules WHERE booking_id = ? AND status IN ('pending','overdue')")
-                     ->execute([$bookingId]);
+            // Persist: clear any existing unpaid installments first.
+            // $persist = false is a pure preview (GET pages must not mutate).
+            if ($persist) {
+                $this->db->beginTransaction();
+                try {
+                    $this->db->prepare("DELETE FROM booking_payment_schedules WHERE booking_id = ? AND status IN ('pending','overdue')")
+                             ->execute([$bookingId]);
 
-            $bpsCols = "booking_id, installment_no, due_date, amount, principal, interest,
-                        opening_balance, closing_balance, status";
-            $bpsVals = "?, ?, ?, ?, ?, ?, ?, ?, 'pending'";
-            $bpsBaseParamsFn = function ($row) use ($bookingId) {
-                return [$bookingId, $row['installment_no'], $row['due_date'], $row['amount'],
-                        $row['principal'], $row['interest'], $row['opening_balance'], $row['closing_balance']];
-            };
-            $tidBpsIns = $this->tid();
-            if ($tidBpsIns) { $bpsCols .= ", tenant_id"; $bpsVals .= ", ?"; }
-            $ins = $this->db->prepare(
-                "INSERT INTO booking_payment_schedules ($bpsCols) VALUES ($bpsVals)"
-            );
-            foreach ($installments as $row) {
-                $params = $bpsBaseParamsFn($row);
-                if ($tidBpsIns) { $params[] = $tidBpsIns; }
-                $ins->execute($params);
-            }
+                    $bpsCols = "booking_id, installment_no, due_date, amount, principal, interest,
+                                opening_balance, closing_balance, status";
+                    $bpsVals = "?, ?, ?, ?, ?, ?, ?, ?, 'pending'";
+                    $bpsBaseParamsFn = function ($row) use ($bookingId) {
+                        return [$bookingId, $row['installment_no'], $row['due_date'], $row['amount'],
+                                $row['principal'], $row['interest'], $row['opening_balance'], $row['closing_balance']];
+                    };
+                    $tidBpsIns = $this->tid();
+                    if ($tidBpsIns) { $bpsCols .= ", tenant_id"; $bpsVals .= ", ?"; }
+                    $ins = $this->db->prepare(
+                        "INSERT INTO booking_payment_schedules ($bpsCols) VALUES ($bpsVals)"
+                    );
+                    foreach ($installments as $row) {
+                        $params = $bpsBaseParamsFn($row);
+                        if ($tidBpsIns) { $params[] = $tidBpsIns; }
+                        $ins->execute($params);
+                    }
 
-            // Bump booking to emi_active (if not already beyond)
-            $cur = (string)$booking['status'];
-            if (in_array($cur, ['token_paid','agreement_signed'], true)) {
-                $this->setBookingStatus($bookingId, $cur, 'emi_active', null, 'EMI schedule generated');
+                    // Bump booking to emi_active (if not already beyond)
+                    $cur = (string)$booking['status'];
+                    if (in_array($cur, ['token_paid','agreement_signed'], true)) {
+                        $this->setBookingStatus($bookingId, $cur, 'emi_active', null, 'EMI schedule generated');
+                    }
+
+                    $this->db->commit();
+                } catch (\Throwable $e) {
+                    if ($this->db->inTransaction()) {
+                        $this->db->rollBack();
+                    }
+                    throw $e;
+                }
             }
 
             $totalPayable = round(array_sum(array_column($installments, 'amount')), 2);

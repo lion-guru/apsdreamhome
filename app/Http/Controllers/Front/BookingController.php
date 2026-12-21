@@ -569,15 +569,18 @@ class BookingController extends BaseController
         } catch (\Throwable $e) {
             $expected = (string)(getenv('LEEGALITY_WEBHOOK_SECRET') ?: '');
         }
-        if ($expected !== '') {
-            $provided = (string)($_GET['secret'] ?? ($_SERVER['HTTP_X_WEBHOOK_SECRET'] ?? ''));
-            if (!hash_equals($expected, $provided)) {
-                http_response_code(403);
-                echo json_encode(['error' => 'Invalid webhook secret']);
-                return;
-            }
-        } else {
-            error_log('[BookingController::esignWebhook] WARNING: leegality.webhook_secret not configured - unauthenticated callback');
+        if ($expected === '') {
+            // Fail closed: without a secret a document id alone would let any
+            // caller mark an agreement signed.
+            http_response_code(503);
+            echo json_encode(['error' => 'E-sign webhook is not configured']);
+            return;
+        }
+        $provided = (string)($_GET['secret'] ?? ($_SERVER['HTTP_X_WEBHOOK_SECRET'] ?? ''));
+        if (!hash_equals($expected, $provided)) {
+            http_response_code(403);
+            echo json_encode(['error' => 'Invalid webhook secret']);
+            return;
         }
 
         $payload = json_decode(file_get_contents('php://input'), true);

@@ -227,13 +227,13 @@ class DigitalBookingController extends BaseController
         $type = $_GET['type'] ?? 'reducing';
         
         try {
-            $result = $this->bookingService->generatePaymentSchedule($booking['id'], $tenure, $rate);
+            $result = $this->bookingService->generatePaymentSchedule($booking['id'], $tenure, $rate, false);
             
             if (!empty($result['success'])) {
                 $summary = $this->calculateEMISummary($result['installments']);
                 return $this->jsonResponse([
                     'success' => true,
-                    'schedule' => $result['installments'],
+                    'schedule' => $this->withLegacyKeys($result['installments']),
                     'summary' => $summary,
                 ]);
             }
@@ -259,8 +259,10 @@ class DigitalBookingController extends BaseController
             return $this->jsonResponse(['success' => false, 'error' => 'Unauthorized'], 403);
         }
         
-        $tenure = (int)($_POST['tenure'] ?? 60);
-        $rate = (float)($_POST['rate'] ?? 9.5);
+        // Clamp to company policy: the client may choose a tenure, never the rate.
+        $policy = $this->emiPolicy();
+        $tenure = max(1, min($policy['max_tenure'], (int)($_POST['tenure'] ?? 60)));
+        $rate = $policy['rate'];
         $type = $_POST['type'] ?? 'reducing';
         $moratorium = (int)($_POST['moratorium'] ?? 0);
         
@@ -276,12 +278,12 @@ class DigitalBookingController extends BaseController
                     'success' => true,
                     'message' => 'EMI schedule confirmed and agreement generated',
                     'agreement_id' => $agreementId,
-                    'schedule' => $result['installments'],
+                    'schedule' => $this->withLegacyKeys($result['installments']),
                     'summary' => [
-                        'emi' => $result['emi'],
-                        'total_principal' => $result['total_principal'],
-                        'total_interest' => $result['total_interest'],
-                        'total_payable' => $result['total_payable'],
+                        'emi' => $result['summary']['emi'] ?? null,
+                        'total_principal' => $result['summary']['principal'] ?? null,
+                        'total_interest' => $result['summary']['total_interest'] ?? null,
+                        'total_payable' => $result['summary']['total_payable'] ?? null,
                     ],
                 ]);
             }
@@ -291,6 +293,45 @@ class DigitalBookingController extends BaseController
             error_log('[DigitalBookingController::emiConfirm] ' . $e->getMessage());
             return $this->jsonResponse(['success' => false, 'error' => 'Server error'], 500);
         }
+    }
+
+    /**
+     * Company EMI policy values (service_configs group emi_policy).
+     * @return array{rate: float, max_tenure: int}
+     */
+    private function emiPolicy(): array
+    {
+        $cfg = [];
+        try {
+            $tid = (int)$this->tenantId();
+            $stmt = $this->db->prepare("SELECT config_key, config_value FROM service_configs WHERE group_name = 'emi_policy'" . ($tid > 1 ? " AND tenant_id = ?" : ""));
+            $stmt->execute($tid > 1 ? [$tid] : []);
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [] as $r) {
+                $cfg[(string)$r['config_key']] = $r['config_value'];
+            }
+        } catch (\Throwable $e) {
+            error_log('[DigitalBookingController::emiPolicy] ' . $e->getMessage());
+        }
+        return [
+            'rate' => max(0.0, (float)($cfg['default_interest_rate'] ?? 8.5)),
+            'max_tenure' => max(1, (int)($cfg['max_tenure_months'] ?? 120)),
+        ];
+    }
+
+    /**
+     * The digital-booking JS still reads the old row key names.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function withLegacyKeys(array $rows): array
+    {
+        return array_map(static fn($r) => $r + [
+            'principal_amount' => $r['principal'] ?? 0,
+            'interest_amount' => $r['interest'] ?? 0,
+            'total_amount' => $r['amount'] ?? 0,
+            'balance_after' => $r['closing_balance'] ?? 0,
+        ], $rows);
     }
 
     /**
@@ -598,9 +639,9 @@ class DigitalBookingController extends BaseController
         $totalPayable = 0;
         
         foreach ($schedule as $inst) {
-            $totalPrincipal += (float)($inst['principal_amount'] ?? 0);
-            $totalInterest += (float)($inst['interest_amount'] ?? 0);
-            $totalPayable += (float)($inst['total_amount'] ?? 0);
+            $totalPrincipal += (float)($inst['principal'] ?? $inst['principal_amount'] ?? 0);
+            $totalInterest += (float)($inst['interest'] ?? $inst['interest_amount'] ?? 0);
+            $totalPayable += (float)($inst['amount'] ?? $inst['total_amount'] ?? 0);
         }
         
         return [

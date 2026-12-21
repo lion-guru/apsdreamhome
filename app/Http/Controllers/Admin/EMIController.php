@@ -180,6 +180,17 @@ class EMIController extends AdminController
             if ($tid > 1) { $bSql .= " AND pb.tenant_id = ?"; $bParams[] = $tid; }
             $booking = $this->db->fetchRow($bSql, $bParams);
             if (!$booking) return $this->jsonError('Booking not found', 404);
+
+            // Server-side truth: the financeable total comes from the booking,
+            // and the rate is bounded - the form must never decide the receivable.
+            $bookingTotal = (float)(($booking['agreement_value'] ?? 0) ?: ($booking['total_plot_value'] ?? 0));
+            if ($bookingTotal > 0) {
+                $total = $bookingTotal;
+            }
+            if ($total <= 0 || $down >= $total) return $this->jsonError('Invalid plan amounts for this booking', 400);
+            if ($down < $total * $policy['min_down_payment_pct'] / 100) return $this->jsonError('Down payment below company policy minimum (' . $policy['min_down_payment_pct'] . '%)', 400);
+            if ($rate < 0 || $rate > 30) return $this->jsonError('Invalid interest rate', 400);
+
             if ((int)($this->db->fetchRow("SELECT COUNT(*) n FROM emi_plans WHERE booking_id = ?", [$bid])['n'] ?? 0) > 0) {
                 return $this->jsonError('EMI plan already exists for this booking', 400);
             }
@@ -242,15 +253,17 @@ class EMIController extends AdminController
             $payments = [];
             if ($bid > 0) {
                 $sSql = "SELECT s.*, s.installment_no AS installment_number, s.amount AS due_amount
-                         FROM booking_payment_schedules s WHERE s.booking_id = ? ORDER BY s.due_date ASC";
+                         FROM booking_payment_schedules s WHERE s.booking_id = ?";
                 $sParams = [$bid];
                 if ($tid > 1) { $sSql .= " AND s.tenant_id = ?"; $sParams[] = $tid; }
+                $sSql .= " ORDER BY s.due_date ASC";
                 $schedule = $this->db->fetchAll($sSql, $sParams) ?: [];
 
                 $pSql = "SELECT r.*, r.amount AS paid_value, r.receipt_date AS payment_date, r.payment_mode
-                         FROM booking_payment_receipts r WHERE r.booking_id = ? ORDER BY r.receipt_date DESC";
+                         FROM booking_payment_receipts r WHERE r.booking_id = ?";
                 $pParams = [$bid];
                 if ($tid > 1) { $pSql .= " AND r.tenant_id = ?"; $pParams[] = $tid; }
+                $pSql .= " ORDER BY r.receipt_date DESC";
                 $payments = $this->db->fetchAll($pSql, $pParams) ?: [];
             }
             $plan['loan_amount'] = (float)($plan['total_amount'] ?? 0) - (float)($plan['down_payment'] ?? 0);
@@ -317,7 +330,14 @@ class EMIController extends AdminController
             return $this->redirect('admin/emi/' . $pid);
         }
         try {
-            $plan = $this->db->fetchRow("SELECT id, status FROM emi_plans WHERE id = ?", [$pid]);
+            $tid = (int)$this->tenantId();
+            $planSql = "SELECT id, status FROM emi_plans WHERE id = ?";
+            $planParams = [$pid];
+            if ($tid > 1) {
+                $planSql .= " AND tenant_id = ?";
+                $planParams[] = $tid;
+            }
+            $plan = $this->db->fetchRow($planSql, $planParams);
             if (!$plan) {
                 $this->setFlash('error', 'EMI plan not found');
                 return $this->redirect('admin/emi');
@@ -326,7 +346,13 @@ class EMIController extends AdminController
                 $this->setFlash('error', 'EMI plan is already cancelled');
                 return $this->redirect('admin/emi/' . $pid);
             }
-            $this->db->execute("UPDATE emi_plans SET status = 'cancelled', updated_at = NOW() WHERE id = ?", [$pid]);
+            $updSql = "UPDATE emi_plans SET status = 'cancelled', updated_at = NOW() WHERE id = ?";
+            $updParams = [$pid];
+            if ($tid > 1) {
+                $updSql .= " AND tenant_id = ?";
+                $updParams[] = $tid;
+            }
+            $this->db->execute($updSql, $updParams);
             $this->loggingService->logUserActivity($this->getUserId(), 'emi_plan_cancelled', ['emi_plan_id' => $pid]);
             $this->setFlash('success', 'EMI plan cancelled. Payment collection is stopped; history is untouched.');
             return $this->redirect('admin/emi/' . $pid);
@@ -346,31 +372,47 @@ class EMIController extends AdminController
     private function applyEmiPayment(int $planId, int $scheduleId, float $amount, string $method, ?string $ref): array
     {
         $tid = (int)$this->tenantId();
-        $sql = "SELECT s.* FROM booking_payment_schedules s
-                JOIN emi_plans e ON e.booking_id = s.booking_id
-                WHERE s.id = ? AND e.id = ? AND e.status = 'active' AND s.status IN ('pending','partial','overdue') AND s.deleted_at IS NULL";
-        $params = [$scheduleId, $planId];
-        if ($tid > 1) {
-            $sql .= " AND s.tenant_id = ?";
-            $params[] = $tid;
-        }
-        $inst = $this->db->fetchRow($sql, $params);
-        if (!$inst) {
-            return ['success' => false, 'error' => 'Invalid or already paid installment'];
-        }
-
-        $extraSql = "SELECT * FROM booking_payment_schedules
-                     WHERE booking_id = ? AND id <> ? AND status IN ('pending','partial','overdue') AND deleted_at IS NULL";
-        $extraParams = [(int)$inst['booking_id'], $scheduleId];
-        if ($tid > 1) {
-            $extraSql .= " AND tenant_id = ?";
-            $extraParams[] = $tid;
-        }
-        $extraSql .= " ORDER BY due_date ASC, installment_no ASC";
-        $targets = array_merge([$inst], $this->db->fetchAll($extraSql, $extraParams) ?: []);
 
         $this->db->beginTransaction();
         try {
+            $sql = "SELECT s.* FROM booking_payment_schedules s
+                    JOIN emi_plans e ON e.booking_id = s.booking_id
+                    WHERE s.id = ? AND e.id = ? AND e.status = 'active' AND s.status IN ('pending','partial','overdue') AND s.deleted_at IS NULL";
+            $params = [$scheduleId, $planId];
+            if ($tid > 1) {
+                $sql .= " AND s.tenant_id = ?";
+                $params[] = $tid;
+            }
+            $sql .= " FOR UPDATE";
+            $inst = $this->db->fetchRow($sql, $params);
+            if (!$inst) {
+                $this->db->rollBack();
+                return ['success' => false, 'error' => 'Invalid or already paid installment'];
+            }
+
+            // A replayed POST with the same cheque/UTP reference must not
+            // create a second set of receipts.
+            if ($ref !== null && $ref !== '') {
+                $dupRef = $this->db->fetchOne(
+                    "SELECT id FROM booking_payment_receipts WHERE booking_id = ? AND transaction_ref = ? LIMIT 1",
+                    [(int)$inst['booking_id'], $ref]
+                );
+                if ($dupRef) {
+                    $this->db->rollBack();
+                    return ['success' => false, 'error' => 'This transaction reference was already recorded'];
+                }
+            }
+
+            $extraSql = "SELECT * FROM booking_payment_schedules
+                         WHERE booking_id = ? AND id <> ? AND status IN ('pending','partial','overdue') AND deleted_at IS NULL";
+            $extraParams = [(int)$inst['booking_id'], $scheduleId];
+            if ($tid > 1) {
+                $extraSql .= " AND tenant_id = ?";
+                $extraParams[] = $tid;
+            }
+            $extraSql .= " ORDER BY due_date ASC, installment_no ASC FOR UPDATE";
+            $targets = array_merge([$inst], $this->db->fetchAll($extraSql, $extraParams) ?: []);
+
             $remaining = round($amount, 2);
             $applied = 0.0;
             $receipts = [];
