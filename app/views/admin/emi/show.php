@@ -4,17 +4,34 @@ $schedule = $schedule ?? [];
 $payments = $payments ?? [];
 $page_title = $page_title ?? 'EMI Plan Details';
 $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
+$flashSuccess = $this->getFlash('success');
+$flashError = $this->getFlash('error');
 ?>
 <div class="container-fluid py-4">
+        <?php if ($flashSuccess): ?>
+            <div class="alert alert-success alert-dismissible fade show"><?php echo htmlspecialchars((string)$flashSuccess); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        <?php endif; ?>
+        <?php if ($flashError): ?>
+            <div class="alert alert-danger alert-dismissible fade show"><?php echo htmlspecialchars((string)$flashError); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        <?php endif; ?>
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="mb-1">EMI Plan Details</h2>
                 <p class="text-muted mb-0">View payment schedule and history</p>
             </div>
-            <a href="<?php echo e($base); ?>/admin/emi" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left me-2"></i>Back to EMI Plans
-            </a>
+            <div class="d-flex gap-2 flex-wrap">
+                <?php if (!empty($can_cancel)): ?>
+                    <form method="post" action="<?php echo e($base); ?>/admin/emi/<?php echo (int)($emi_plan['id'] ?? 0); ?>/cancel"
+                          onsubmit="return confirm('Cancel this EMI plan? Payment collection stops; history is kept.');" class="d-inline">
+                        <?php echo CSRFProtection::csrfField(); ?>
+                        <button type="submit" class="btn btn-outline-danger"><i class="fas fa-ban me-2"></i>Cancel Plan</button>
+                    </form>
+                <?php endif; ?>
+                <a href="<?php echo e($base); ?>/admin/emi" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to EMI Plans
+                </a>
+            </div>
         </div>
         
         <?php if (!empty($emi_plan)): ?>
@@ -112,7 +129,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    <?php if (in_array($item['status'] ?? '', ['pending', 'overdue', 'partial'], true)): ?>
+                                                    <?php if (in_array($item['status'] ?? '', ['pending', 'overdue', 'partial'], true) && !empty($can_pay)): ?>
                                                         <button class="btn btn-sm btn-primary" onclick="processPayment(<?php echo (int)($item['id'] ?? 0); ?>, <?php echo (float)($item['due_amount'] ?? 0); ?>)">
                                                             <i class="fas fa-money-bill-wave me-1"></i>Pay
                                                         </button>

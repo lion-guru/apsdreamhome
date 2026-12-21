@@ -2887,6 +2887,7 @@ $router->get('/admin/emi/create', 'App\\Http\\Controllers\\Admin\\EMIController@
 $router->post('/admin/emi/store', 'App\\Http\\Controllers\\Admin\\EMIController@store');
 $router->get('/admin/emi/{id}', 'App\\Http\\Controllers\\Admin\\EMIController@show');
 $router->post('/admin/emi/payment/{id}', 'App\\Http\\Controllers\\Admin\\EMIController@processPayment');
+$router->post('/admin/emi/{id}/cancel', 'App\\Http\\Controllers\\Admin\\EMIController@cancel');
 $router->get('/admin/emi/stats', 'App\\Http\\Controllers\\Admin\\EMIController@getStats');
 $router->get('/admin/emi/foreclosure-report', 'App\\Http\\Controllers\\Admin\\EMIController@foreclosureReport');
 $router->get('/admin/emi/statement/{id}', 'App\\Http\\Controllers\\Admin\\EMIController@statementPdf');

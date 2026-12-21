@@ -82,6 +82,7 @@ class EMIStatementService
                 'booking_date' => $booking['booking_date'] ?? $booking['created_at'] ?? null,
             ],
             'schedule' => $schedule,
+            'interest_by_fy' => $this->interestByFinancialYear($schedule['rows']),
             'late' => $late,
             'offer' => $offer,
             'registration' => $registration,
@@ -122,6 +123,46 @@ class EMIStatementService
             'interest_remaining' => (float)($r['interest_remaining'] ?? 0),
             'next_due' => $r['next_due'] ?? null,
         ];
+    }
+
+    /**
+     * Interest actually paid per Indian financial year (Apr-Mar), allocated
+     * pro-rata from each row's paid fraction. Rows without any payment are
+     * skipped; the year comes from paid_date, falling back to due_date.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<string, float>
+     */
+    private function interestByFinancialYear(array $rows): array
+    {
+        $fy = [];
+        foreach ($rows as $r) {
+            $paid = (float)($r['paid_amount'] ?? 0);
+            if ($paid <= 0) {
+                continue;
+            }
+            $amount = (float)($r['amount'] ?? 0);
+            $interest = (float)($r['interest'] ?? 0);
+            if ($amount <= 0 || $interest <= 0) {
+                continue;
+            }
+            $share = min(1.0, $paid / $amount);
+            $interestPaid = round($interest * $share, 2);
+
+            $date = (string)($r['paid_date'] ?: ($r['due_date'] ?? ''));
+            $ts = $date !== '' ? strtotime($date) : false;
+            if (!$ts) {
+                continue;
+            }
+            $year = (int)date('Y', $ts);
+            $month = (int)date('n', $ts);
+            $fyStart = $month >= 4 ? $year : $year - 1;
+            $label = 'FY ' . $fyStart . '-' . substr((string)($fyStart + 1), 2);
+
+            $fy[$label] = round(($fy[$label] ?? 0) + $interestPaid, 2);
+        }
+        ksort($fy);
+        return $fy;
     }
 
     /**

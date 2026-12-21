@@ -67,6 +67,14 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
                         <tr><td>Next due date</td><td class="text-end"><?= !empty($sch['next_due']) ? $e($sch['next_due']) : '—' ?></td></tr>
                     </tbody>
                 </table>
+                <?php if (!empty($s['interest_by_fy']) && is_array($s['interest_by_fy'])): ?>
+                    <div class="small text-muted mt-1">
+                        Interest paid by FY:
+                        <?php foreach ($s['interest_by_fy'] as $fyLabel => $fyAmount): ?>
+                            <span class="badge bg-light text-dark border me-1"><?= $e($fyLabel) ?>: <?= $money($fyAmount) ?></span>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
             <div class="col-md-6">
                 <h6 class="fw-bold"><i class="fas fa-gift me-1"></i>Interest-free offer</h6>

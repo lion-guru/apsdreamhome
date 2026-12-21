@@ -13,7 +13,17 @@ use Exception;
  */
 class EMIController extends AdminController
 {
+    /** Role matrix for EMI money actions (the menu RBAC only checks view). */
+    private const EMI_PAYMENT_ROLES = ['super_admin','admin','cfo','finance_director','finance_manager','finance_head','chartered_accountant','senior_accountant','accountant'];
+    private const EMI_CREATE_ROLES = ['super_admin','admin','cfo','finance_director','finance_manager','finance_head','chartered_accountant','senior_accountant'];
+    private const EMI_CANCEL_ROLES = ['super_admin','admin','finance_director','finance_head'];
+
     private $loggingService;
+
+    private function hasEmiRole(array $roles): bool
+    {
+        return in_array((string)$this->getUserRole(), $roles, true);
+    }
 
     public function __construct()
     {
@@ -128,6 +138,7 @@ class EMIController extends AdminController
         public function store()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request method', 400);
+        if (!$this->hasEmiRole(self::EMI_CREATE_ROLES)) return $this->jsonError('Your role cannot create EMI plans.', 403);
         try {
             $d = $_POST;
             foreach (['booking_id','total_amount','down_payment','tenure_months'] as $f) {
@@ -239,6 +250,8 @@ class EMIController extends AdminController
             return $this->render('admin/emi/show', [
                 'page_title'=>'EMI Plan Details - APS Dream Home','active_page'=>'emi',
                 'emi_plan'=>$plan,'schedule'=>$schedule,'payments'=>$payments,'statement'=>$statement,
+                'can_cancel' => $this->hasEmiRole(self::EMI_CANCEL_ROLES) && ($plan['status'] ?? '') === 'active',
+                'can_pay' => $this->hasEmiRole(self::EMI_PAYMENT_ROLES) && ($plan['status'] ?? '') === 'active',
             ]);
         } catch (\Throwable $e) {
             $this->loggingService->error('EMI Show error: ' . $e->getMessage());
@@ -270,6 +283,42 @@ class EMIController extends AdminController
     }
 
     /**
+     * Cancel (close) an EMI plan. Stops further collection only: schedule
+     * rows and payment history are never deleted. Status can be restored to
+     * active by finance if cancelled by mistake.
+     */
+    public function cancel($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            return $this->jsonError('Invalid request method', 400);
+        }
+        $pid = (int)$id;
+        if (!$this->hasEmiRole(self::EMI_CANCEL_ROLES)) {
+            $this->setFlash('error', 'Your role cannot cancel EMI plans.');
+            return $this->redirect('admin/emi/' . $pid);
+        }
+        try {
+            $plan = $this->db->fetchRow("SELECT id, status FROM emi_plans WHERE id = ?", [$pid]);
+            if (!$plan) {
+                $this->setFlash('error', 'EMI plan not found');
+                return $this->redirect('admin/emi');
+            }
+            if (($plan['status'] ?? '') === 'cancelled') {
+                $this->setFlash('error', 'EMI plan is already cancelled');
+                return $this->redirect('admin/emi/' . $pid);
+            }
+            $this->db->execute("UPDATE emi_plans SET status = 'cancelled', updated_at = NOW() WHERE id = ?", [$pid]);
+            $this->loggingService->logUserActivity($this->getUserId(), 'emi_plan_cancelled', ['emi_plan_id' => $pid]);
+            $this->setFlash('success', 'EMI plan cancelled. Payment collection is stopped; history is untouched.');
+            return $this->redirect('admin/emi/' . $pid);
+        } catch (\Throwable $e) {
+            $this->loggingService->error('EMI cancel error: ' . $e->getMessage());
+            $this->setFlash('error', 'Failed to cancel EMI plan');
+            return $this->redirect('admin/emi/' . $pid);
+        }
+    }
+
+    /**
      * Allocate one payment across a booking's unpaid installments.
      * The selected installment settles first, then the oldest unpaid ones, so an
      * advance payment is never silently parked on a single row.
@@ -280,7 +329,7 @@ class EMIController extends AdminController
         $tid = (int)$this->tenantId();
         $sql = "SELECT s.* FROM booking_payment_schedules s
                 JOIN emi_plans e ON e.booking_id = s.booking_id
-                WHERE s.id = ? AND e.id = ? AND s.status IN ('pending','partial','overdue') AND s.deleted_at IS NULL";
+                WHERE s.id = ? AND e.id = ? AND e.status = 'active' AND s.status IN ('pending','partial','overdue') AND s.deleted_at IS NULL";
         $params = [$scheduleId, $planId];
         if ($tid > 1) {
             $sql .= " AND s.tenant_id = ?";
@@ -357,6 +406,7 @@ class EMIController extends AdminController
         public function processPayment($id)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request method', 400);
+        if (!$this->hasEmiRole(self::EMI_PAYMENT_ROLES)) return $this->jsonError('Your role cannot record EMI payments.', 403);
         try {
             $pid = (int)$id;
             $sid = (int)($_POST['schedule_id'] ?? 0);

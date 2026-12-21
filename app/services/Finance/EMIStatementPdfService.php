@@ -59,6 +59,14 @@ class EMIStatementPdfService
         $this->kv($pdf, 'Interest remaining', $money($sch['interest_remaining'] ?? 0));
         $this->kv($pdf, 'Next due date', (string)($sch['next_due'] ?? '-'));
 
+        $fy = is_array($statement['interest_by_fy'] ?? null) ? $statement['interest_by_fy'] : [];
+        if ($fy) {
+            $this->section($pdf, 'Interest Paid by Financial Year (Apr-Mar)');
+            foreach ($fy as $label => $amt) {
+                $this->kv($pdf, (string)$label, $money($amt));
+            }
+        }
+
         $this->section($pdf, 'Interest-Free Offer');
         if (!empty($off['available'])) {
             $this->kv($pdf, 'Status', !empty($off['active']) ? 'Active' : 'Not active');
