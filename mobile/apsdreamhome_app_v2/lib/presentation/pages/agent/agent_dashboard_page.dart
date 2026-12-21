@@ -383,6 +383,18 @@ class AgentDashboardPage extends ConsumerWidget {
 
     final moreActions = [
       {
+        'icon': Icons.emoji_events_outlined,
+        'label': 'Leaderboard',
+        'route': '/agent/leaderboard',
+        'color': AppTheme.warningColor,
+      },
+      {
+        'icon': Icons.military_tech_outlined,
+        'label': 'Rank',
+        'route': '/agent/rank-progress',
+        'color': AppTheme.secondaryColor,
+      },
+      {
         'icon': Icons.analytics_outlined,
         'label': 'Analytics',
         'route': '/agent/analytics',

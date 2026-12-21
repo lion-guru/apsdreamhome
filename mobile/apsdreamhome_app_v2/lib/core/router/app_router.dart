@@ -2064,6 +2064,10 @@ isDisclaimer ||
         builder: (context, state) => const AgentRankProgressPage(),
       ),
       GoRoute(
+        path: '/agent/leaderboard',
+        builder: (context, state) => const LeaderboardPage(),
+      ),
+      GoRoute(
         path: '/agent/offers',
         builder: (context, state) => const AgentOffersPage(),
       ),
