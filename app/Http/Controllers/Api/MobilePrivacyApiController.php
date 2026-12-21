@@ -30,14 +30,18 @@ class MobilePrivacyApiController extends BaseController
         return (int) ($GLOBALS['api_user_id'] ?? 0);
     }
 
-    private function json(array $payload, int $code = 200): void
+    // NOTE: deliberately NOT named json()/input() - those names already exist
+    // on the parent chain (Controller::json is public, HasInputHandling::input
+    // is protected) and a private override with a different signature is a
+    // compile-time fatal. Unique names keep this controller's exact behavior.
+    private function respondJson(array $payload, int $code = 200): void
     {
         http_response_code($code);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($payload);
     }
 
-    private function input(): array
+    private function readJsonInput(): array
     {
         $raw = json_decode(file_get_contents('php://input'), true);
         return is_array($raw) ? $raw : ($_POST ?: []);
@@ -70,7 +74,7 @@ class MobilePrivacyApiController extends BaseController
     {
         $uid = $this->userId();
         if (!$uid) {
-            $this->json(['success' => false, 'error' => 'Auth required'], 401);
+            $this->respondJson(['success' => false, 'error' => 'Auth required'], 401);
             return;
         }
         try {
@@ -88,7 +92,7 @@ class MobilePrivacyApiController extends BaseController
             } catch (\Throwable $e) {
                 error_log('[MobilePrivacy] deletion status failed: ' . $e->getMessage());
             }
-            $this->json([
+            $this->respondJson([
                 'success' => true,
                 'data' => [
                     'marketing_consent' => isset($profile['marketing_consent'])
@@ -99,7 +103,7 @@ class MobilePrivacyApiController extends BaseController
             ]);
         } catch (\Throwable $e) {
             error_log('[MobilePrivacy] status failed: ' . $e->getMessage());
-            $this->json(['success' => false, 'error' => 'Could not load privacy settings'], 500);
+            $this->respondJson(['success' => false, 'error' => 'Could not load privacy settings'], 500);
         }
     }
 
@@ -108,11 +112,11 @@ class MobilePrivacyApiController extends BaseController
     {
         $uid = $this->userId();
         if (!$uid) {
-            $this->json(['success' => false, 'error' => 'Auth required'], 401);
+            $this->respondJson(['success' => false, 'error' => 'Auth required'], 401);
             return;
         }
         try {
-            $input = $this->input();
+            $input = $this->readJsonInput();
             $grant = !empty($input['consent']) ? 1 : 0;
             $existing = $this->db->fetchOne(
                 'SELECT id FROM customer_profiles WHERE user_id = ? LIMIT 1',
@@ -136,13 +140,13 @@ class MobilePrivacyApiController extends BaseController
                 $grant ? 'granted' : 'withdrawn',
                 'mobile_app'
             );
-            $this->json([
+            $this->respondJson([
                 'success' => true,
                 'data' => ['marketing_consent' => $grant],
             ]);
         } catch (\Throwable $e) {
             error_log('[MobilePrivacy] setMarketing failed: ' . $e->getMessage());
-            $this->json(['success' => false, 'error' => 'Could not save consent'], 500);
+            $this->respondJson(['success' => false, 'error' => 'Could not save consent'], 500);
         }
     }
 
@@ -151,7 +155,7 @@ class MobilePrivacyApiController extends BaseController
     {
         $uid = $this->userId();
         if (!$uid) {
-            $this->json(['success' => false, 'error' => 'Auth required'], 401);
+            $this->respondJson(['success' => false, 'error' => 'Auth required'], 401);
             return;
         }
         try {
@@ -174,7 +178,7 @@ class MobilePrivacyApiController extends BaseController
                 [$uid]
             ) ?: [];
 
-            $this->json([
+            $this->respondJson([
                 'success' => true,
                 'data' => [
                     'exported_at' => date('c'),
@@ -186,7 +190,7 @@ class MobilePrivacyApiController extends BaseController
             ]);
         } catch (\Throwable $e) {
             error_log('[MobilePrivacy] export failed: ' . $e->getMessage());
-            $this->json(['success' => false, 'error' => 'Could not export data'], 500);
+            $this->respondJson(['success' => false, 'error' => 'Could not export data'], 500);
         }
     }
 
@@ -195,7 +199,7 @@ class MobilePrivacyApiController extends BaseController
     {
         $uid = $this->userId();
         if (!$uid) {
-            $this->json(['success' => false, 'error' => 'Auth required'], 401);
+            $this->respondJson(['success' => false, 'error' => 'Auth required'], 401);
             return;
         }
         try {
@@ -214,7 +218,7 @@ class MobilePrivacyApiController extends BaseController
                 $when = !empty($req['scheduled_for'])
                     ? date('d M Y', strtotime((string) $req['scheduled_for']))
                     : null;
-                $this->json([
+                $this->respondJson([
                     'success' => true,
                     'data' => $req,
                     'message' => $when !== null
@@ -223,14 +227,14 @@ class MobilePrivacyApiController extends BaseController
                         : 'Deletion request recorded for manual review by our team.',
                 ]);
             } else {
-                $this->json([
+                $this->respondJson([
                     'success' => false,
                     'error' => (string) ($res['error'] ?? 'Could not record the request'),
                 ], 400);
             }
         } catch (\Throwable $e) {
             error_log('[MobilePrivacy] requestDeletion failed: ' . $e->getMessage());
-            $this->json(['success' => false, 'error' => 'Could not record the request'], 500);
+            $this->respondJson(['success' => false, 'error' => 'Could not record the request'], 500);
         }
     }
 
@@ -239,12 +243,12 @@ class MobilePrivacyApiController extends BaseController
     {
         $uid = $this->userId();
         if (!$uid) {
-            $this->json(['success' => false, 'error' => 'Auth required'], 401);
+            $this->respondJson(['success' => false, 'error' => 'Auth required'], 401);
             return;
         }
         try {
             $res = (new AccountDeletionService())->cancel($uid);
-            $this->json([
+            $this->respondJson([
                 'success' => !empty($res['success']),
                 'message' => !empty($res['success'])
                     ? 'Deletion request cancelled.'
@@ -252,7 +256,7 @@ class MobilePrivacyApiController extends BaseController
             ]);
         } catch (\Throwable $e) {
             error_log('[MobilePrivacy] cancelDeletion failed: ' . $e->getMessage());
-            $this->json(['success' => false, 'error' => 'Could not cancel the request'], 500);
+            $this->respondJson(['success' => false, 'error' => 'Could not cancel the request'], 500);
         }
     }
 }

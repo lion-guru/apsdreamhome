@@ -16,6 +16,9 @@ class CRMService
 
     private $db;
 
+    /** Cached result of the users.reports_to column check (null = not checked yet). */
+    private $hasReportsTo = null;
+
     public function __construct() {
         $this->db = Database::getInstance();
     }
@@ -26,6 +29,25 @@ class CRMService
     private function tid(): ?int
     {
         return TenantScopeService::isolationEnabled() ? TenantScopeService::tenantId() : null;
+    }
+
+    /**
+     * Does the live users table carry a reports_to column?
+     * The manager team scope is only safe when it does; otherwise the
+     * callers fall back to self scope (never widen visibility).
+     */
+    private function hasReportsToColumn(): bool
+    {
+        if ($this->hasReportsTo !== null) return $this->hasReportsTo;
+        try {
+            $this->hasReportsTo = !empty($this->db->fetchAll("SHOW COLUMNS FROM users LIKE 'reports_to'"));
+        } catch (\Throwable $e) {
+            $this->hasReportsTo = false;
+        }
+        if (!$this->hasReportsTo) {
+            error_log('CRMService: users.reports_to missing; manager team scope falls back to self scope');
+        }
+        return $this->hasReportsTo;
     }
 
     /**
@@ -84,7 +106,9 @@ class CRMService
             // Phase 2: Role-based visibility filter
             if ($userId && !in_array($role, ['admin', 'super_admin'])) {
                 if ($role === 'manager') {
-                    $where[] = "l.assigned_to IN (SELECT id FROM users WHERE reports_to = ?)";
+                    $where[] = $this->hasReportsToColumn()
+                        ? "l.assigned_to IN (SELECT id FROM users WHERE reports_to = ?)"
+                        : "l.assigned_to = ?";
                     $params[] = $userId;
                 } else {
                     $where[] = "l.assigned_to = ?";
@@ -2377,7 +2401,9 @@ try {
                     // See everything
                     break;
                 case 'manager':
-                    $leadFilter = 'AND l.assigned_to IN (SELECT id FROM users WHERE reports_to = ?)';
+                    $leadFilter = $this->hasReportsToColumn()
+                        ? 'AND l.assigned_to IN (SELECT id FROM users WHERE reports_to = ?)'
+                        : 'AND l.assigned_to = ?';
                     $leadParams = [$userId];
                     break;
                 case 'employee':
@@ -2485,7 +2511,7 @@ try {
             if ($tid) { $srcWhere .= " AND l.tenant_id = ?"; $srcParams[] = $tid; }
             $data['by_source'] = $this->db->fetchAll(
                 "SELECT source, COUNT(*) as cnt FROM leads l WHERE $srcWhere $leadFilter GROUP BY source ORDER BY cnt DESC",
-                $srcParams
+                array_merge($srcParams, $leadParams)
             ) ?: [];
 
             // 7-day trend
@@ -2496,7 +2522,7 @@ try {
                 "SELECT DATE(l.created_at) as date, COUNT(*) as cnt
                  FROM leads l WHERE $trendWhere $leadFilter
                  GROUP BY DATE(l.created_at) ORDER BY date ASC",
-                $trendParams
+                array_merge($trendParams, $leadParams)
             ) ?: [];
 
             return $data;
