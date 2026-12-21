@@ -4055,6 +4055,34 @@ views reached only through variable view dispatch - never archive or delete
 any outside a steps 3-6 change that rewires VisitController, and no
 zero-includer claim is made for any of the 3. Registration only.
 
+## Registered LIVE view family - `app/views/custom-features/` (3 files), KEPT in place (2026-12-21)
+
+Verified 2026-12-21 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 3 php files
+today (`dashboard.php`, `investment.php`, `neighborhood.php`) and none is
+registered in this file (only an other-entry mention at `:852`). All 3 are
+LIVE via variable dispatch from `CustomFeaturesController` (class
+`app/Http/Controllers/CustomFeaturesController.php:12`):
+`CustomFeaturesController.php:34` renders dashboard,
+`CustomFeaturesController.php:279` renders neighborhood,
+`CustomFeaturesController.php:298` renders investment; routes
+`routes/web.php:3351` (`/admin/custom-features`),
+`routes/web.php:3353` (neighborhood) and `routes/web.php:3355`
+(investment-calculator) through `:3356`। Dispatch goes through
+`HasViewRendering.php:86` path build (`BaseController.php:47` uses the
+trait), so full-path `views/custom-features` = 0 in every tree today is
+EXPECTED and does NOT mean unused (a quoted-literal-only grep is not
+proof)। Sweep counts 2026-12-21: bare `custom-features/` app=10,
+routes=5, config=4, testing=5; dot form `custom-features.` = 0;
+underscore form `custom_features/` = 0; concatenation and variable forms
+= 0; the family has no internal includes (0 observed)। Distinct family:
+`admin/custom-features/` (exists on disk) is the admin sibling page
+family, never covered by this entry। `DEAD_VIEWS_REGISTER.md` never
+sampled this family। Verdict: all 3 files are LIVE keep-in-place
+custom-features views - never archive or delete any outside a steps 3-6
+change that rewires CustomFeaturesController, and no zero-includer claim
+is made for any file। Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
