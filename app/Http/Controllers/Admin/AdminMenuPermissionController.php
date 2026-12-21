@@ -43,11 +43,35 @@ class AdminMenuPermissionController extends AdminController
         
         // Category order for display
         $categoryOrder = ['Executive', 'Management', 'Departmental', 'Team Lead', 'Senior Staff', 'Staff', 'Telecalling', 'MLM', 'Agent', 'Franchise', 'Customer', 'Lead', 'Guest', 'Legacy'];
-        
+
+        // One role at a time: rendering every role x every menu item produced a
+        // ~124 MB page. The selector picks the role (default: first non-super-admin).
+        $allRoles = $roles;
+        $selectedRole = trim((string)($_GET['role'] ?? ''));
+        if ($selectedRole === '' || !isset($allRoles[$selectedRole])) {
+            $selectedRole = '';
+            foreach ($allRoles as $rk => $ri) {
+                if ($rk !== 'super_admin') {
+                    $selectedRole = (string)$rk;
+                    break;
+                }
+            }
+        }
+        if ($selectedRole !== '' && isset($allRoles[$selectedRole])) {
+            $cat = (string)($allRoles[$selectedRole]['category'] ?? 'Other');
+            $rolesByCategory = [$cat => [$selectedRole => $allRoles[$selectedRole]]];
+            // Put the visible category first so the tab/pane gets the active state.
+            $categoryOrder = array_values(array_unique(array_merge([$cat], $categoryOrder)));
+        } else {
+            $rolesByCategory = [];
+        }
+
         $this->render('admin/menu-permissions/index', [
             'menuItems' => $menuItems,
             'rolesByCategory' => $rolesByCategory,
             'categoryOrder' => $categoryOrder,
+            'allRoles' => $allRoles,
+            'selectedRole' => $selectedRole,
         ]);
     }
 

@@ -20,6 +20,20 @@ $active_page = 'menu-permissions';
     </div>
 </div>
 
+<!-- Role selector: the matrix renders one role at a time (all roles at once was a 124 MB page) -->
+<form method="get" action="<?= BASE_URL ?>/admin/menu-permissions" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <label for="roleSelect" class="fw-bold mb-0"><i class="fas fa-user-shield me-1"></i>Role:</label>
+    <select name="role" id="roleSelect" class="form-select w-auto" onchange="this.form.submit()">
+        <?php foreach (($allRoles ?? []) as $rk => $ri): ?>
+            <option value="<?= htmlspecialchars((string)$rk) ?>" <?= (string)$rk === (string)($selectedRole ?? '') ? 'selected' : '' ?>>
+                <?= htmlspecialchars((string)($ri['name'] ?? $rk)) ?> (<?= htmlspecialchars((string)$rk) ?>)
+            </option>
+        <?php endforeach; ?>
+    </select>
+    <noscript><button type="submit" class="btn btn-primary btn-sm">Show</button></noscript>
+    <span class="text-muted small">One role at a time - the full all-roles matrix was a 124 MB page.</span>
+</form>
+
 <!-- Info Alert -->
 <div class="alert alert-info mb-4">
     <i class="fas fa-info-circle me-2"></i>
