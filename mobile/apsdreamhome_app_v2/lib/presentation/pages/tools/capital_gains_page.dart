@@ -224,6 +224,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
                 child: GestureDetector(
                   onTap: () => setState(() => _holdingPeriod = p),
                   child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
@@ -389,6 +390,7 @@ class _CapitalGainsPageState extends State<CapitalGainsPage> {
                 child: GestureDetector(
                   onTap: () => setState(() => _indexationOption = o),
                   child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(

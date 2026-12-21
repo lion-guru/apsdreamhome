@@ -230,6 +230,7 @@ class _ConstructionCostPageState extends State<ConstructionCostPage> {
               return GestureDetector(
                 onTap: () => setState(() => _finishLevel = l),
                 child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,

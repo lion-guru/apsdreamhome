@@ -208,6 +208,7 @@ class _GstCalculatorPageState extends State<GstCalculatorPage> {
                   return GestureDetector(
                     onTap: () => setState(() => _propertyType = t),
                     child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 10,

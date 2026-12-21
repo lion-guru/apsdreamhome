@@ -227,18 +227,22 @@ class _PlotConverterPageState extends State<PlotConverterPage>
                     child: child,
                   );
                 },
-                child: GestureDetector(
-                  onTap: _swapUnits,
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.swap_vert,
-                      color: AppTheme.primaryColor,
-                      size: 28,
+                child: Semantics(
+                  label: 'Swap units',
+                  button: true,
+                  child: GestureDetector(
+                    onTap: _swapUnits,
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.swap_vert,
+                        color: AppTheme.primaryColor,
+                        size: 28,
+                      ),
                     ),
                   ),
                 ),

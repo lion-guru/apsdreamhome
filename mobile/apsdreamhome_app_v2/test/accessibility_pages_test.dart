@@ -45,6 +45,19 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/referral_earning
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/offers_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/property_alerts_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/my_bookings_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/emi_calculator_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/stamp_duty_calculator_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/plot_converter_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/gst_calculator_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/rental_yield_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/home_loan_eligibility_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/investment_calculator_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/construction_cost_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/capital_gains_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/property_tax_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/colony_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/booking_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/plot_detail_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -374,6 +387,19 @@ void main() {
     ('OffersPage', const OffersPage()),
     ('PropertyAlertsPage', const PropertyAlertsPage()),
     ('MyBookingsPage', const MyBookingsPage()),
+    ('EMICalculatorPage', const EMICalculatorPage()),
+    ('StampDutyCalculatorPage', const StampDutyCalculatorPage()),
+    ('PlotConverterPage', const PlotConverterPage()),
+    ('GstCalculatorPage', const GstCalculatorPage()),
+    ('RentalYieldPage', const RentalYieldPage()),
+    ('HomeLoanEligibilityPage', const HomeLoanEligibilityPage()),
+    ('InvestmentCalculatorPage', const InvestmentCalculatorPage()),
+    ('ConstructionCostPage', const ConstructionCostPage()),
+    ('CapitalGainsPage', const CapitalGainsPage()),
+    ('PropertyTaxPage', const PropertyTaxPage()),
+    ('ColonyDetailPage', const ColonyDetailPage(colonyId: '1')),
+    ('BookingPage', const BookingPage(plotId: '1')),
+    ('PlotDetailPage', const PlotDetailPage(plotId: '1')),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();
