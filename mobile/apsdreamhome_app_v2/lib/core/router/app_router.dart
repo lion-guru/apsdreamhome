@@ -213,6 +213,7 @@ import '../../presentation/pages/employee/self_service/advances_page.dart';
 import '../../presentation/pages/employee/self_service/expenses_page.dart';
 import '../../presentation/pages/employee/self_service/overtime_page.dart';
 import '../../presentation/pages/employee/self_service/encashment_page.dart';
+import '../../presentation/pages/employee/self_service/performance_page.dart';
 import '../../presentation/pages/employee/self_service/shift_swaps_page.dart';
 import '../../presentation/pages/employee/self_service/helpdesk_page.dart';
 import '../../presentation/pages/employee/self_service/grievances_page.dart';
@@ -2350,6 +2351,11 @@ isDisclaimer ||
             path: '/employee/self-service/documents',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: DocumentsPage()),
+          ),
+          GoRoute(
+            path: '/employee/self-service/performance',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EmployeePerformancePage()),
           ),
         ],
       ),

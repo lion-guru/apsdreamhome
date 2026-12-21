@@ -106,6 +106,12 @@ const List<SelfServiceGroup> selfServiceGroups = [
         icon: Icons.campaign_outlined,
         route: '/employee/self-service/announcements',
       ),
+      SelfServiceTile(
+        label: 'Performance',
+        subtitle: 'Goals and checkpoints',
+        icon: Icons.track_changes_outlined,
+        route: '/employee/self-service/performance',
+      ),
     ],
   ),
   SelfServiceGroup(

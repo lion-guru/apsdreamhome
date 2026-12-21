@@ -472,6 +472,7 @@ class AppConstants {
 
   // Expense claims (append /{id} for detail)
   static const String expensesEndpoint = '/api/v2/mobile/self-service/expenses';
+  static const String performanceEndpoint = '/self-service/performance';
   static const String expenseCategoriesEndpoint = '/api/v2/mobile/self-service/expense-categories';
 
   // Overtime

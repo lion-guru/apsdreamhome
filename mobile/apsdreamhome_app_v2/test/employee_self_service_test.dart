@@ -7,6 +7,7 @@ import 'package:apsdreamhome_app_v2/core/constants/app_constants.dart';
 import 'package:apsdreamhome_app_v2/data/models/user_model.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/announcements_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/expenses_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/performance_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/self_service_common.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/self_service_hub_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/self_service/tax_regime_page.dart';
@@ -118,7 +119,7 @@ void main() {
           .expand((g) => g.tiles)
           .map((t) => t.route)
           .toList();
-      expect(routes.length, 14);
+      expect(routes.length, 15);
       expect(routes.toSet().length, routes.length);
       for (final route in routes) {
         expect(route, startsWith('/employee/self-service'));
@@ -498,6 +499,52 @@ void main() {
 
     test('no user -> no role group', () {
       expect(SelfServiceHubPage.roleGroupFor(null), isNull);
+    });
+  });
+
+  group('performance page', () {
+    testWidgets('renders goals and posts a checkpoint', (tester) async {
+      final fake = FakeSelfServiceApi()
+        ..getResponses[AppConstants.performanceEndpoint] = {
+          'success': true,
+          'data': [
+            {
+              'id': 9,
+              'title': 'Close 10 deals',
+              'target_value': 10,
+              'actual_value': 4,
+              'target_unit': 'deals',
+              'status': 'in_progress',
+              'start_date': '2026-12-01',
+              'end_date': '2026-12-31',
+            },
+          ],
+        };
+      await tester.pumpWidget(wrap(EmployeePerformancePage(api: fake)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Close 10 deals'), findsOneWidget);
+      expect(find.textContaining('Actual 4 / Target 10 deals'), findsOneWidget);
+      expect(find.textContaining('40%'), findsOneWidget);
+
+      await tester.tap(find.text('Update'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '6');
+      await tester.tap(find.text('Save progress'));
+      await tester.pumpAndSettle();
+
+      final post = fake.posts.single;
+      expect(post.$1, '${AppConstants.performanceEndpoint}/progress');
+      expect((post.$2 as Map)['goal_id'], 9);
+      expect((post.$2 as Map)['actual_value'], 6.0);
+    });
+
+    testWidgets('error state offers retry', (tester) async {
+      final fake = FakeSelfServiceApi()
+        ..getErrors[AppConstants.performanceEndpoint] = Exception('offline');
+      await tester.pumpWidget(wrap(EmployeePerformancePage(api: fake)));
+      await tester.pumpAndSettle();
+      expect(find.text('Retry'), findsOneWidget);
     });
   });
 }
