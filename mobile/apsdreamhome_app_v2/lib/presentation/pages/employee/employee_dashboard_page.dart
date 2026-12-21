@@ -340,35 +340,47 @@ class _EmployeeDashboardPageState extends ConsumerState<EmployeeDashboardPage> {
       {'icon': Icons.fingerprint, 'label': 'Check In', 'color': AppTheme.successColor, 'route': '/employee/check-in'},
       {'icon': Icons.person, 'label': 'Profile', 'color': AppTheme.infoColor, 'route': '/employee/profile'},
       {'icon': Icons.sms_outlined, 'label': 'Quick Send', 'color': const Color(0xFF0D9488), 'route': '/quick-send'},
+      {'icon': Icons.notifications_outlined, 'label': 'Alerts', 'color': const Color(0xFFB45309), 'route': '/notifications'},
     ];
 
-    return Row(
-      children: actions.map((a) {
-        final color = a['color'] as Color;
-        return Expanded(
-          child: GestureDetector(
-            onTap: () => context.push(a['route'] as String),
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  Icon(a['icon'] as IconData, color: color, size: 22),
-                  const SizedBox(height: 6),
-                  Text(
-                    a['label'] as String,
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w500, color: color),
-                  ),
-                ],
+    // Horizontally scrollable: a fixed Row overflowed once there are more than
+    // five actions (same class as the device-reported overflow batch).
+    return SizedBox(
+      height: 84,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: actions.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final a = actions[i];
+          final color = a['color'] as Color;
+          return SizedBox(
+            width: 92,
+            child: GestureDetector(
+              onTap: () => context.push(a['route'] as String),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  children: [
+                    Icon(a['icon'] as IconData, color: color, size: 22),
+                    const SizedBox(height: 6),
+                    Text(
+                      a['label'] as String,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w500, color: color),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      }).toList(),
+          );
+        },
+      ),
     );
   }
 
