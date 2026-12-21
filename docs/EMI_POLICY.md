@@ -45,8 +45,22 @@ This is the interest-free scheme the owner describes:
 
 If the 36-month interest-free promise is meant for **plot booking EMI** too, it is not
 implemented there today - the plot schedule charges amortization interest from month 1.
-That would be a money-logic change (waive interest for the first 36 months, then charge on
-the remaining balance) and needs an explicit owner decision before implementation.
+That would be a money-logic change and needs an explicit owner decision.
+
+### Proposed mechanics (pending owner approval, mirrors the company-loan scheme)
+
+- Applies to company-colony plot bookings that have an EMI plan.
+- The first `interest_free_months` (36) installments carry **zero interest**; each EMI
+  goes fully to principal and the waived interest is recorded, not silently lost.
+- After the window, interest resumes on the remaining principal (reducing balance) and
+  the EMI is re-derived so the plan still closes on its end date.
+- The offer is **revoked after 3 consecutive missed installments**, from then on normal
+  interest applies. Advance payment protects it (installments paid ahead cannot be
+  "missed").
+- Once **registration is done**, the offer no longer applies.
+- Existing schedules would only be rebuilt with per-booking owner sign-off, because
+  they already carry paid installments.
+- Config switch `emi_policy.interest_free_applies_to_plot_emi` stays `0` until approved.
 
 ## 4. EMI desk powers (admin)
 
