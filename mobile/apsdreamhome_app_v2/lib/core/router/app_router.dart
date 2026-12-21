@@ -2325,6 +2325,13 @@ isDisclaimer ||
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: EmployeeForm16Page()),
           ),
+          GoRoute(
+            // Same token-scoped locker page as /documents (works for every
+            // role); kept under the self-service namespace for consistency.
+            path: '/employee/self-service/documents',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: DocumentsPage()),
+          ),
         ],
       ),
 

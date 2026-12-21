@@ -118,7 +118,7 @@ void main() {
           .expand((g) => g.tiles)
           .map((t) => t.route)
           .toList();
-      expect(routes.length, 13);
+      expect(routes.length, 14);
       expect(routes.toSet().length, routes.length);
       for (final route in routes) {
         expect(route, startsWith('/employee/self-service'));

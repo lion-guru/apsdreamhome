@@ -130,6 +130,14 @@ const List<SelfServiceGroup> selfServiceGroups = [
         icon: Icons.description_outlined,
         route: '/employee/self-service/form16',
       ),
+      // Reuses the existing documents locker page (token-scoped, works for
+      // every role - verified with an employee token).
+      SelfServiceTile(
+        label: 'Documents',
+        subtitle: 'Aapke documents locker',
+        icon: Icons.folder_outlined,
+        route: '/employee/self-service/documents',
+      ),
     ],
   ),
 ];
