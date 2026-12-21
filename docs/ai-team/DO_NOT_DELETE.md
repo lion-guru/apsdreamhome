@@ -4123,7 +4123,8 @@ incomplete: full-path `views/mlm/` in `app/` = exactly 1
 (`MLMTreeController.php:220` builds `__DIR__ . '/../../views/mlm/genealogy.php'`,
 included at `:222`, with the distinct `admin/mlm` fallback at `:225`),
 while `view('mlm/` = the other 4 (`MLMDashboardController.php:280`
-network_tree, `:329` commissions, `:396` payouts, `MLMDashboardController.php:512`
+network_tree, `MLMDashboardController.php:329` commissions,
+`MLMDashboardController.php:396` payouts, `MLMDashboardController.php:512`
 register) via `HasViewRendering.php:120` → `:122` → path build
 `HasViewRendering.php:86` (`BaseController.php:47` uses the trait) —
 neither scan alone sees all 5. Routes `routes/web.php:272`-`:278`, `:1469`,
