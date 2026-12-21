@@ -41,26 +41,26 @@ This is the interest-free scheme the owner describes:
   (`AgreementPDFService`), stamp-duty calculation (`stamp_duty_calculations`), and the
   booking receipt.
 
-## 3. Open owner decision
+## 3. Interest-free window on plot booking EMI - APPROVED 2026-12-22
 
-If the 36-month interest-free promise is meant for **plot booking EMI** too, it is not
-implemented there today - the plot schedule charges amortization interest from month 1.
-That would be a money-logic change and needs an explicit owner decision.
+The owner approved applying the 36-month interest-free window to plot booking EMI.
+Phase 1 is implemented with the same mechanics as the company-loan scheme:
 
-### Proposed mechanics (pending owner approval, mirrors the company-loan scheme)
+- `App\Services\Finance\InterestFreeEmiScheduleService` builds the schedule: the first
+  `interest_free_months` installments are principal-only (the waived interest is
+  recorded per row in `booking_payment_schedules.waived_interest`), then the remaining
+  balance is re-amortized over the remaining months.
+- Config switch: `service_configs[emi_policy].plot_emi_interest_free` (default **0/off**).
+  When on, it applies to schedules generated afterwards by the admin EMI desk and the
+  digital-booking flow. Existing schedules are never rebuilt automatically.
+- The statement card and PDF show the interest actually waived when the schedule
+  carries it, and the indicative quote otherwise.
+- Verified rollback-only: 60-month ₹12,00,000 plan at 8.5% -> 36 free rows,
+  ₹65,377.98 waived, charged interest drops from ₹92,396.72 to ₹9,508.49.
 
-- Applies to company-colony plot bookings that have an EMI plan.
-- The first `interest_free_months` (36) installments carry **zero interest**; each EMI
-  goes fully to principal and the waived interest is recorded, not silently lost.
-- After the window, interest resumes on the remaining principal (reducing balance) and
-  the EMI is re-derived so the plan still closes on its end date.
-- The offer is **revoked after 3 consecutive missed installments**, from then on normal
-  interest applies. Advance payment protects it (installments paid ahead cannot be
-  "missed").
-- Once **registration is done**, the offer no longer applies.
-- Existing schedules would only be rebuilt with per-booking owner sign-off, because
-  they already carry paid installments.
-- Config switch `emi_policy.interest_free_applies_to_plot_emi` stays `0` until approved.
+Still to enforce (approved, not yet built): revoking the offer after 3 consecutive
+missed installments, and ending it when registration is done. Both mean rebuilding the
+remaining schedule, so they are a separate explicitly approved step.
 
 ## 4. EMI desk powers (admin)
 

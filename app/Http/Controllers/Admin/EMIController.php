@@ -516,6 +516,40 @@ class EMIController extends AdminController
         $rate    = (float)$plan['interest_rate'] / 12 / 100;
         $start   = $plan['start_date'] ?: date('Y-m-d');
 
+        $insert = function (int $i, string $due, float $opening, float $principal, float $interest, float $waived, float $closing) use ($tenantId, $bookingId): void {
+            $this->db->execute(
+                "INSERT INTO booking_payment_schedules
+                 (tenant_id, booking_id, installment_no, due_date, amount, principal, interest, waived_interest, opening_balance, closing_balance, status, paid_amount, late_fee, accrued_penalty, due_date_year, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, 0, ?, NOW())",
+                [$tenantId, $bookingId, $i, $due, round($principal + $interest, 2), $principal, $interest, $waived, $opening, $closing, (int)date('Y', strtotime($due))]
+            );
+        };
+
+        $offerSvc = new \App\Services\Finance\InterestFreeEmiScheduleService($this->db->getConnection());
+        if ($offerSvc->isEnabled()) {
+            // Owner-approved interest-free scheme: the first N installments are
+            // principal-only, then the remaining balance is re-amortized.
+            $built = $offerSvc->build(
+                $balance,
+                (float)$plan['interest_rate'],
+                $tenureMonths,
+                $offerSvc->policyFreeMonths(),
+                date('Y-m-d', strtotime($start . ' +1 month'))
+            );
+            foreach ($built['rows'] as $row) {
+                $insert(
+                    (int)$row['installment_no'],
+                    (string)$row['due_date'],
+                    (float)$row['opening_balance'],
+                    (float)$row['principal'],
+                    (float)$row['interest'],
+                    (float)$row['waived_interest'],
+                    (float)$row['closing_balance']
+                );
+            }
+            return;
+        }
+
         for ($i = 1; $i <= $tenureMonths; $i++) {
             $opening   = $balance;
             $interest  = round($opening * $rate, 2);
@@ -525,15 +559,8 @@ class EMIController extends AdminController
                 $principal = $opening;
             }
             $balance   = round($opening - $principal, 2);
-            $rowAmount = round($principal + $interest, 2);
             $due       = date('Y-m-d', strtotime($start . " +$i months"));
-
-            $this->db->execute(
-                "INSERT INTO booking_payment_schedules
-                 (tenant_id, booking_id, installment_no, due_date, amount, principal, interest, opening_balance, closing_balance, status, paid_amount, late_fee, accrued_penalty, due_date_year, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, 0, ?, NOW())",
-                [$tenantId, $bookingId, $i, $due, $rowAmount, $principal, $interest, $opening, $balance, (int)date('Y', strtotime($due))]
-            );
+            $insert($i, $due, $opening, $principal, $interest, 0.0, $balance);
         }
     }
     public function calculator()

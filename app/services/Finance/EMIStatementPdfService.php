@@ -76,6 +76,9 @@ class EMIStatementPdfService
             $this->kv($pdf, 'Loan balance', $money($off['balance_amount'] ?? 0));
         }
         $this->note($pdf, (string)($off['note'] ?? ''));
+        if ((float)($off['applied_waived'] ?? 0) > 0) {
+            $this->kv($pdf, 'Interest already waived', $money($off['applied_waived']));
+        }
         if (empty($off['available']) && !empty($off['quote']) && is_array($off['quote'])) {
             $q = $off['quote'];
             $this->kv($pdf, 'Offer quote (indicative)', 'normal EMI ' . $money($q['normal_emi'] ?? 0) . ' -> offer EMI ' . $money($q['offer_emi'] ?? 0));

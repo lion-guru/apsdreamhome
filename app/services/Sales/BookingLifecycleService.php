@@ -471,43 +471,60 @@ class BookingLifecycleService
             $firstDue = date('Y-m-d', strtotime('+1 month'));
             $installments = [];
             $fixedEmi = $emi;
-            for ($i = 1; $i <= $tenureMonths; $i++) {
-                $interest = round($balance * $monthlyRate, 2);
-                $principalComp = round($fixedEmi - $interest, 2);
-                $opening = $balance;
-                $balance = round($balance - $principalComp, 2);
-                $rowAmount = $fixedEmi;
-                if ($i === $tenureMonths) {
-                    // Adjust last installment to close out exactly
-                    $principalComp += $balance;
-                    $rowAmount = $principalComp + $interest;
-                    $balance = 0.0;
+
+            $offerSvc = new \App\Services\Finance\InterestFreeEmiScheduleService($this->db);
+            if ($offerSvc->isEnabled()) {
+                // Owner-approved interest-free scheme: first N installments are
+                // principal-only (waived interest recorded), the rest amortizes.
+                $built = $offerSvc->build($principal, $ratePerAnnum, $tenureMonths, $offerSvc->policyFreeMonths(), $firstDue);
+                $installments = $built['rows'];
+                $fixedEmi = (float)$built['summary']['emi_free_period'];
+            } else {
+                for ($i = 1; $i <= $tenureMonths; $i++) {
+                    $interest = round($balance * $monthlyRate, 2);
+                    $principalComp = round($fixedEmi - $interest, 2);
+                    $opening = $balance;
+                    $balance = round($balance - $principalComp, 2);
+                    $rowAmount = $fixedEmi;
+                    if ($i === $tenureMonths) {
+                        // Adjust last installment to close out exactly
+                        $principalComp += $balance;
+                        $rowAmount = $principalComp + $interest;
+                        $balance = 0.0;
+                    }
+                    $installments[] = [
+                        'installment_no'  => $i,
+                        'due_date'        => date('Y-m-d', strtotime($firstDue . ' + ' . ($i - 1) . ' months')),
+                        'amount'          => $rowAmount,
+                        'principal'       => $principalComp,
+                        'interest'        => $interest,
+                        'waived_interest' => 0.0,
+                        'opening_balance' => $opening,
+                        'closing_balance' => $balance,
+                    ];
                 }
-                $installments[] = [
-                    'installment_no'  => $i,
-                    'due_date'        => date('Y-m-d', strtotime($firstDue . ' + ' . ($i - 1) . ' months')),
-                    'amount'          => $rowAmount,
-                    'principal'       => $principalComp,
-                    'interest'        => $interest,
-                    'opening_balance' => $opening,
-                    'closing_balance' => $balance,
-                ];
             }
 
             // Persist: clear any existing unpaid installments first.
             // $persist = false is a pure preview (GET pages must not mutate).
             if ($persist) {
-                $this->db->beginTransaction();
+                // Join an outer transaction when the caller already has one
+                // (savepoint-less PDO connection), otherwise own the commit.
+                $ownsTxn = !$this->db->inTransaction();
+                if ($ownsTxn) {
+                    $this->db->beginTransaction();
+                }
                 try {
                     $this->db->prepare("DELETE FROM booking_payment_schedules WHERE booking_id = ? AND status IN ('pending','overdue')")
                              ->execute([$bookingId]);
 
-                    $bpsCols = "booking_id, installment_no, due_date, amount, principal, interest,
+                    $bpsCols = "booking_id, installment_no, due_date, amount, principal, interest, waived_interest,
                                 opening_balance, closing_balance, status";
-                    $bpsVals = "?, ?, ?, ?, ?, ?, ?, ?, 'pending'";
+                    $bpsVals = "?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending'";
                     $bpsBaseParamsFn = function ($row) use ($bookingId) {
                         return [$bookingId, $row['installment_no'], $row['due_date'], $row['amount'],
-                                $row['principal'], $row['interest'], $row['opening_balance'], $row['closing_balance']];
+                                $row['principal'], $row['interest'], $row['waived_interest'] ?? 0.0,
+                                $row['opening_balance'], $row['closing_balance']];
                     };
                     $tidBpsIns = $this->tid();
                     if ($tidBpsIns) { $bpsCols .= ", tenant_id"; $bpsVals .= ", ?"; }
@@ -526,9 +543,11 @@ class BookingLifecycleService
                         $this->setBookingStatus($bookingId, $cur, 'emi_active', null, 'EMI schedule generated');
                     }
 
-                    $this->db->commit();
+                    if ($ownsTxn) {
+                        $this->db->commit();
+                    }
                 } catch (\Throwable $e) {
-                    if ($this->db->inTransaction()) {
+                    if ($ownsTxn && $this->db->inTransaction()) {
                         $this->db->rollBack();
                     }
                     throw $e;
@@ -547,6 +566,7 @@ class BookingLifecycleService
                     'emi'            => $fixedEmi,
                     'total_payable'  => $totalPayable,
                     'total_interest' => round($totalPayable - $principal, 2),
+                    'waived_interest'=> round(array_sum(array_column($installments, 'waived_interest')), 2),
                 ],
             ];
         } catch (\Throwable $e) {

@@ -99,6 +99,9 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>
+                <?php if ((float)($off['applied_waived'] ?? 0) > 0): ?>
+                    <div class="small text-success mt-1"><i class="fas fa-check-circle me-1"></i>Interest already waived on this schedule: <strong><?= $money($off['applied_waived']) ?></strong></div>
+                <?php endif; ?>
             </div>
         </div>
 

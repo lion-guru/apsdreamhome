@@ -81,6 +81,7 @@ class EMIStatementService
         $schedule['outstanding'] = round($outstanding, 2);
         $late = $this->latePayment($bookingId, (string)($booking['booking_date'] ?? $booking['created_at'] ?? ''), $policy);
         $offer = $this->interestFreeOffer($bookingId, $policy);
+        $offer['applied_waived'] = $schedule['waived_interest'];
         $registration = $this->registrationRule((string)($booking['status'] ?? ''));
         $cancellation = $this->cancellationEstimate($booking, $schedule['paid']);
 
@@ -121,6 +122,7 @@ class EMIStatementService
                     SUM(CASE WHEN status <> 'paid' AND due_date < CURDATE() THEN 1 ELSE 0 END) AS overdue_rows,
                     SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid_rows,
                     COALESCE(SUM(accrued_penalty), 0) AS recorded_penalty,
+                    COALESCE(SUM(waived_interest), 0) AS waived_interest,
                     COALESCE(SUM(CASE WHEN status = 'paid' THEN interest ELSE 0 END), 0) AS interest_paid,
                     COALESCE(SUM(CASE WHEN status <> 'paid' THEN interest ELSE 0 END), 0) AS interest_remaining,
                     MIN(CASE WHEN status <> 'paid' THEN due_date END) AS next_due
@@ -139,6 +141,7 @@ class EMIStatementService
             'paid_rows' => (int)($r['paid_rows'] ?? 0),
             'interest_paid' => (float)($r['interest_paid'] ?? 0),
             'interest_remaining' => (float)($r['interest_remaining'] ?? 0),
+            'waived_interest' => (float)($r['waived_interest'] ?? 0),
             'next_due' => $r['next_due'] ?? null,
         ];
     }
