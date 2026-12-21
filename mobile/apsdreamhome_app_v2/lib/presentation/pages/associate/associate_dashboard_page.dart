@@ -692,6 +692,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'color': AppTheme.primaryColor,
       },
       {
+        'icon': Icons.people_outline,
+        'label': 'My Customers',
+        'route': '/associate/my-customers',
+        'color': AppTheme.infoColor,
+      },
+      {
         'icon': Icons.calendar_month_outlined,
         'label': 'My Bookings',
         'route': '/associate/bookings',

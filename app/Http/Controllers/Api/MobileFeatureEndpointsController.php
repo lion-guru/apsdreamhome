@@ -1505,6 +1505,34 @@ class MobileFeatureEndpointsController extends BaseController
     // 15. ASSOCIATE OFFICIAL DOCUMENT VAULT
     // =========================================================================
 
+    public function getAssociateCustomers(): void
+    {
+        $userId = $this->requireUserId();
+        $tid = (int)$this->tenantId();
+        try {
+            $tidSql = $tid > 1 ? ' AND u.tenant_id = ?' : '';
+            $params = [$userId, $userId];
+            if ($tid > 1) $params[] = $tid;
+            // Mirrors the web Associate Booking desk query, but with an
+            // explicit allow-list - users.* holds password/token columns.
+            $stmt = $this->pdo->prepare("
+                SELECT u.id, u.name, u.email, u.phone, u.city, u.status, u.created_at,
+                       COUNT(pb.id) AS booking_count
+                FROM users u
+                LEFT JOIN plot_bookings pb ON pb.customer_id = u.id AND pb.associate_id = ?
+                WHERE u.role = 'customer' AND u.referred_by = ?{$tidSql}
+                GROUP BY u.id
+                ORDER BY u.created_at DESC
+                LIMIT 500
+            ");
+            $stmt->execute($params);
+            $this->jsonResponse(['success' => true, 'data' => $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: []]);
+        } catch (\Throwable $e) {
+            error_log('getAssociateCustomers error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to load customers'], 500);
+        }
+    }
+
     public function getAssociateDocuments(): void
     {
         $userId = $this->requireUserId();
