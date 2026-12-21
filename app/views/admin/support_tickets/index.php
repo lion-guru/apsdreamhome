@@ -15,7 +15,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                 <p class="text-muted mb-0">Manage customer support requests</p>
             </div>
             <div>
-                <a href="<?php echo e($base); ?>/admin/support_tickets/create" class="btn btn-primary me-2">
+                <a href="<?php echo e($base); ?>/admin/support-tickets/create" class="btn btn-primary me-2">
                     <i class="fas fa-plus me-2"></i>New Ticket
                 </a>
                 <a href="<?php echo e($base); ?>/admin/dashboard" class="btn btn-outline-secondary">Back</a>
@@ -45,7 +45,6 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <option value="low" <?php echo ($filters['priority'] ?? '') === 'low' ? 'selected' : ''; ?>>Low</option>
                             <option value="medium" <?php echo ($filters['priority'] ?? '') === 'medium' ? 'selected' : ''; ?>>Medium</option>
                             <option value="high" <?php echo ($filters['priority'] ?? '') === 'high' ? 'selected' : ''; ?>>High</option>
-                            <option value="urgent" <?php echo ($filters['priority'] ?? '') === 'urgent' ? 'selected' : ''; ?>>Urgent</option>
                         </select>
                     </div>
                     <div class="col-md-2">
@@ -101,8 +100,8 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                             <?php else: ?>—<?php endif; ?>
                                         </td>
                                         <td data-label="Actions">
-                                            <a href="<?php echo e($base); ?>/admin/support_tickets/show/<?php echo $ticket['id']; ?>" class="btn btn-sm btn-outline-primary">View</a>
-                                            <a href="<?php echo e($base); ?>/admin/support_tickets/edit/<?php echo $ticket['id']; ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                            <a href="<?php echo e($base); ?>/admin/support-tickets/<?php echo $ticket['id']; ?>" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="<?php echo e($base); ?>/admin/support-tickets/<?php echo $ticket['id']; ?>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -125,7 +124,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                     <div class="text-center py-4">
                         <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
                         <p class="text-muted">No tickets found</p>
-                        <a href="<?php echo e($base); ?>/admin/support_tickets/create" class="btn btn-primary">Create First Ticket</a>
+                        <a href="<?php echo e($base); ?>/admin/support-tickets/create" class="btn btn-primary">Create First Ticket</a>
                     </div>
                 <?php endif; ?>
             </div>

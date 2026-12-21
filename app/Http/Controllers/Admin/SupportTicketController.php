@@ -130,15 +130,17 @@ class SupportTicketController extends AdminController
     public function create()
     {
         try {
-            // Get users and users for dropdowns using models
-            $users = \App\Models\User::getCustomers('all', ['id', 'name', 'email']);
-            $users = \App\Models\User::getAgents('active', ['admin', 'support', 'associate'], ['id', 'name', 'email']);
+            // Customers and staff are DIFFERENT pools - never overwrite one
+            // with the other (the old code re-assigned $users, so the Customer
+            // dropdown listed agents only).
+            $customers = \App\Models\User::getCustomers('all', ['id', 'name', 'email']);
+            $staff = \App\Models\User::getAgents('active', ['admin', 'support', 'associate'], ['id', 'name', 'email']);
 
             $data = [
                 'page_title' => 'Create Support Ticket - APS Dream Home',
                 'active_page' => 'support_tickets',
-                'users' => $users,
-                'users' => $users
+                'customers' => $customers,
+                'staff' => $staff,
             ];
 
             return $this->render('admin/support_tickets/create', $data);
@@ -170,10 +172,16 @@ class SupportTicketController extends AdminController
                 }
             }
 
-            // Validate priority
-            $validPriorities = ['low', 'medium', 'high', 'urgent'];
-            if (!in_array($data['priority'], $validPriorities)) {
+            // Validate against the LIVE column enums (support_tickets.priority
+            // is low/medium/high; category has no 'billing' member).
+            $validPriorities = ['low', 'medium', 'high'];
+            if (!in_array($data['priority'], $validPriorities, true)) {
                 return $this->jsonError('Invalid priority level', 400);
+            }
+            $validCategories = ['general', 'payment', 'booking', 'legal', 'technical', 'complaint', 'other'];
+            $category = (string) ($data['category'] ?? 'general');
+            if (!in_array($category, $validCategories, true)) {
+                return $this->jsonError('Invalid category', 400);
             }
 
             // Tenant + referential checks (M3): customer and assignee must
@@ -201,8 +209,9 @@ class SupportTicketController extends AdminController
                 }
             }
 
-            // Generate ticket number
-            $ticketNumber = 'TKT' . date('YmdHis') . rand(1000, 9999);
+            // Generate ticket number - support_tickets.ticket_number is
+            // varchar(20): 'APS' + YmdHis (14) + 3-digit suffix = exactly 20.
+            $ticketNumber = 'APS' . date('YmdHis') . mt_rand(100, 999);
 
             // Insert ticket
             $sql = "INSERT INTO support_tickets 
@@ -217,7 +226,7 @@ class SupportTicketController extends AdminController
                 CoreFunctionsServiceCustom::validateInput($data['subject'], 'string'),
                 CoreFunctionsServiceCustom::validateInput($data['description'], 'string'),
                 $data['priority'],
-                CoreFunctionsServiceCustom::validateInput($data['category'] ?? 'general', 'string'),
+                $category,
                 'open',
                 $assigneeId,
                 \App\Services\SupportTicketService::slaDeadlineFor((string) $data['priority']),
@@ -321,10 +330,13 @@ class SupportTicketController extends AdminController
                 return $this->redirect('admin/support_tickets');
             }
 
-            // Get ticket details
+            // Get ticket details (tenant-scoped like the rest of the desk)
+            $tid = (int) $this->tenantId();
             $sql = "SELECT * FROM support_tickets WHERE id = ?";
+            $ticketParams = [$ticketId];
+            if ($tid > 1) { $sql .= " AND tenant_id = ?"; $ticketParams[] = $tid; }
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([$ticketId]);
+            $stmt->execute($ticketParams);
             $ticket = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$ticket) {
@@ -332,16 +344,15 @@ class SupportTicketController extends AdminController
                 return $this->redirect('admin/support_tickets');
             }
 
-            // Get dropdown options using models
-            $users = \App\Models\User::getCustomers('all', ['id', 'name', 'email']);
-            $users = \App\Models\User::getAgents('active', ['admin', 'support', 'associate'], ['id', 'name', 'email']);
+            $customers = \App\Models\User::getCustomers('all', ['id', 'name', 'email']);
+            $staff = \App\Models\User::getAgents('active', ['admin', 'support', 'associate'], ['id', 'name', 'email']);
 
             $data = [
                 'page_title' => 'Edit Support Ticket - APS Dream Home',
                 'active_page' => 'support_tickets',
                 'ticket' => $ticket,
-                'users' => $users,
-                'users' => $users
+                'customers' => $customers,
+                'staff' => $staff,
             ];
 
             return $this->render('admin/support_tickets/edit', $data);
@@ -357,6 +368,7 @@ class SupportTicketController extends AdminController
      */
     public function update($id)
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonError('Invalid request method', 400);
         }
@@ -369,23 +381,34 @@ class SupportTicketController extends AdminController
 
             $data = $_POST;
 
-            // Check if ticket exists
+            // Check if ticket exists (tenant-scoped like the rest of the desk)
+            $tid = (int) $this->tenantId();
             $sql = "SELECT * FROM support_tickets WHERE id = ?";
+            $ticketParams = [$ticketId];
+            if ($tid > 1) { $sql .= " AND tenant_id = ?"; $ticketParams[] = $tid; }
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([$ticketId]);
+            $stmt->execute($ticketParams);
             $ticket = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$ticket) {
                 return $this->jsonError('Ticket not found', 404);
             }
 
-            // Build update query
+            // Build update query against the REAL columns (user_id / message /
+            // assigned_to - the old names customer_id/description/
+            // assigned_agent_id silently 1054'd every edit).
             $updateFields = [];
             $updateValues = [];
 
-            if (isset($data['customer_id'])) {
-                $updateFields[] = "customer_id = ?";
-                $updateValues[] = (int)$data['customer_id'];
+            if (isset($data['customer_id']) && $data['customer_id'] !== '') {
+                $customerParams = [(int) $data['customer_id']];
+                $customerSql = "SELECT id FROM users WHERE id = ?";
+                if ($tid > 1) { $customerSql .= " AND tenant_id = ?"; $customerParams[] = $tid; }
+                if (!$this->db->fetchOne($customerSql . " LIMIT 1", $customerParams)) {
+                    return $this->jsonError('Customer not found.', 400);
+                }
+                $updateFields[] = "user_id = ?";
+                $updateValues[] = (int) $data['customer_id'];
             }
 
             if (isset($data['subject'])) {
@@ -394,34 +417,46 @@ class SupportTicketController extends AdminController
             }
 
             if (isset($data['description'])) {
-                $updateFields[] = "description = ?";
+                $updateFields[] = "message = ?";
                 $updateValues[] = CoreFunctionsServiceCustom::validateInput($data['description'], 'string');
             }
 
             if (isset($data['priority'])) {
-                $validPriorities = ['low', 'medium', 'high', 'urgent'];
-                if (in_array($data['priority'], $validPriorities)) {
+                $validPriorities = ['low', 'medium', 'high'];
+                if (in_array($data['priority'], $validPriorities, true)) {
                     $updateFields[] = "priority = ?";
                     $updateValues[] = $data['priority'];
                 }
             }
 
             if (isset($data['category'])) {
-                $updateFields[] = "category = ?";
-                $updateValues[] = CoreFunctionsServiceCustom::validateInput($data['category'], 'string');
+                $validCategories = ['general', 'payment', 'booking', 'legal', 'technical', 'complaint', 'other'];
+                if (in_array($data['category'], $validCategories, true)) {
+                    $updateFields[] = "category = ?";
+                    $updateValues[] = $data['category'];
+                }
             }
 
             if (isset($data['status'])) {
-                $validStatuses = ['open', 'in_progress', 'resolved', 'closed'];
-                if (in_array($data['status'], $validStatuses)) {
+                $validStatuses = ['open', 'in_progress', 'waiting_customer', 'resolved', 'closed'];
+                if (in_array($data['status'], $validStatuses, true)) {
                     $updateFields[] = "status = ?";
                     $updateValues[] = $data['status'];
                 }
             }
 
-            if (isset($data['assigned_agent_id'])) {
-                $updateFields[] = "assigned_agent_id = ?";
-                $updateValues[] = !empty($data['assigned_agent_id']) ? (int)$data['assigned_agent_id'] : null;
+            if (array_key_exists('assigned_agent_id', $data)) {
+                $assigneeId = !empty($data['assigned_agent_id']) ? (int) $data['assigned_agent_id'] : null;
+                if ($assigneeId !== null) {
+                    $assigneeParams = [$assigneeId];
+                    $assigneeSql = "SELECT id FROM users WHERE id = ?";
+                    if ($tid > 1) { $assigneeSql .= " AND tenant_id = ?"; $assigneeParams[] = $tid; }
+                    if (!$this->db->fetchOne($assigneeSql . " LIMIT 1", $assigneeParams)) {
+                        return $this->jsonError('Assigned agent not found.', 400);
+                    }
+                }
+                $updateFields[] = "assigned_to = ?";
+                $updateValues[] = $assigneeId;
             }
 
             if (empty($updateFields)) {
@@ -432,6 +467,7 @@ class SupportTicketController extends AdminController
             $updateValues[] = $ticketId;
 
             $sql = "UPDATE support_tickets SET " . implode(', ', $updateFields) . " WHERE id = ?";
+            if ($tid > 1) { $sql .= " AND tenant_id = ?"; $updateValues[] = $tid; }
             $stmt = $this->db->prepare($sql);
             $result = $stmt->execute($updateValues);
 
@@ -460,6 +496,7 @@ class SupportTicketController extends AdminController
      */
     public function destroy($id)
     {
+        $this->requireAdmin();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return $this->jsonError('Invalid request method', 400);
         }
@@ -470,29 +507,35 @@ class SupportTicketController extends AdminController
                 return $this->jsonError('Invalid ticket ID', 400);
             }
 
-            // Check if ticket exists
+            // Check if ticket exists (tenant-scoped)
+            $tid = (int) $this->tenantId();
             $sql = "SELECT * FROM support_tickets WHERE id = ?";
+            $ticketParams = [$ticketId];
+            if ($tid > 1) { $sql .= " AND tenant_id = ?"; $ticketParams[] = $tid; }
             $stmt = $this->db->prepare($sql);
-            $stmt->execute([$ticketId]);
+            $stmt->execute($ticketParams);
             $ticket = $stmt->fetch(\PDO::FETCH_ASSOC);
 
             if (!$ticket) {
                 return $this->jsonError('Ticket not found', 404);
             }
 
-            // Delete ticket and responses
+            // Delete ticket and replies
             $this->db->beginTransaction();
 
             try {
-                // Delete responses first
-                $sql = "DELETE FROM support_ticket_responses WHERE ticket_id = ?";
+                // Replies live in support_ticket_replies (support_ticket_responses
+                // is a legacy shell with no ticket_id column)
+                $sql = "DELETE FROM support_ticket_replies WHERE ticket_id = ?";
                 $stmt = $this->db->prepare($sql);
                 $stmt->execute([$ticketId]);
 
                 // Delete ticket
                 $sql = "DELETE FROM support_tickets WHERE id = ?";
+                $delParams = [$ticketId];
+                if ($tid > 1) { $sql .= " AND tenant_id = ?"; $delParams[] = $tid; }
                 $stmt = $this->db->prepare($sql);
-                $stmt->execute([$ticketId]);
+                $stmt->execute($delParams);
 
                 $this->db->commit();
 

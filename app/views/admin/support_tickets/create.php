@@ -1,6 +1,6 @@
 <?php
-$users = $users ?? [];
-$users = $users ?? [];
+$customers = $customers ?? [];
+$staff = $staff ?? [];
 $page_title = $page_title ?? 'Create Support Ticket';
 $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
 ?>
@@ -23,7 +23,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <label class="form-label">Customer *</label>
                             <select aria-label="Customer id" name="customer_id" class="form-select" required>
                                 <option value="">Select Customer</option>
-                                <?php foreach ($users as $customer): ?>
+                                <?php foreach ($customers as $customer): ?>
                                     <option value="<?php echo $customer['id']; ?>"><?php echo htmlspecialchars($customer['name'] . ' (' . $customer['email'] . ')'); ?></option>
                                 <?php endforeach; ?>
                             </select>
@@ -32,7 +32,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <label class="form-label">Assign To</label>
                             <select aria-label="Assigned agent id" name="assigned_agent_id" class="form-select">
                                 <option value="">Unassigned</option>
-                                <?php foreach ($users as $agent): ?>
+                                <?php foreach ($staff as $agent): ?>
                                     <option value="<?php echo $agent['id']; ?>"><?php echo htmlspecialchars($agent['name'] ?? ''); ?></option>
                                 <?php endforeach; ?>
                             </select>
@@ -49,7 +49,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <select aria-label="Category" name="category" class="form-select">
                                 <option value="general">General</option>
                                 <option value="technical">Technical</option>
-                                <option value="billing">Billing</option>
+                                <option value="payment">Payment</option>
                                 <option value="booking">Booking</option>
                                 <option value="complaint">Complaint</option>
                             </select>
@@ -76,15 +76,11 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                 <input aria-label="Priority" type="radio" name="priority" value="high" class="form-check-input" id="priorityHigh">
                                 <label class="form-check-label" for="priorityHigh"><span class="badge bg-warning">High</span></label>
                             </div>
-                            <div class="form-check">
-                                <input aria-label="Priority" type="radio" name="priority" value="urgent" class="form-check-input" id="priorityUrgent">
-                                <label class="form-check-label" for="priorityUrgent"><span class="badge bg-danger">Urgent</span></label>
-                            </div>
                         </div>
                     </div>
                     
                     <div class="d-flex justify-content-between mt-4">
-                        <a href="<?php echo e($base); ?>/admin/support_tickets" class="btn btn-outline-secondary">Cancel</a>
+                        <a href="<?php echo e($base); ?>/admin/support-tickets" class="btn btn-outline-secondary">Cancel</a>
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save me-2"></i>Create Ticket
                         </button>
@@ -109,7 +105,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             .then(data => {
                 if (data.success) {
                     showToast('Ticket created successfully! Ticket #: ' + data.ticket_number, 'success');
-                    window.location.href = '<?php echo e($base); ?>/admin/support_tickets';
+                    window.location.href = '<?php echo e($base); ?>/admin/support-tickets';
                 } else {
                     showToast(data.message || 'Failed to create ticket', 'danger');
                 }

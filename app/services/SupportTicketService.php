@@ -210,7 +210,7 @@ class SupportTicketService
         return $stmt->execute($params);
     }
 
-    public function assignTicket(int $ticketId, int $staffId): bool
+    public function assignTicket(int $ticketId, ?int $staffId): bool
     {
         $tid = $this->isTenantScoped() ? $this->tenantId() : null;
         $sql = "UPDATE support_tickets SET assigned_to = ? WHERE id = ?";

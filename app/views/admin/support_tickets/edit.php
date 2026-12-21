@@ -1,7 +1,7 @@
 <?php
 $ticket = $ticket ?? [];
-$users = $users ?? [];
-$users = $users ?? [];
+$customers = $customers ?? [];
+$staff = $staff ?? [];
 $page_title = $page_title ?? 'Edit Support Ticket';
 $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
 ?>
@@ -24,8 +24,8 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Customer</label>
                             <select aria-label="Customer id" name="customer_id" class="form-select">
-                                <?php foreach ($users as $customer): ?>
-                                    <option value="<?php echo e($customer['id']); ?>" <?php echo ($ticket['customer_id'] ?? '') == $customer['id'] ? 'selected' : ''; ?>>
+                                <?php foreach ($customers as $customer): ?>
+                                    <option value="<?php echo e($customer['id']); ?>" <?php echo ($ticket['user_id'] ?? '') == $customer['id'] ? 'selected' : ''; ?>>
                                         <?php echo htmlspecialchars($customer['name'] . ' (' . $customer['email'] . ')'); ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -35,8 +35,8 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <label class="form-label">Assigned To</label>
                             <select aria-label="Assigned agent id" name="assigned_agent_id" class="form-select">
                                 <option value="">Unassigned</option>
-                                <?php foreach ($users as $agent): ?>
-                                    <option value="<?php echo e($agent['id']); ?>" <?php echo ($ticket['assigned_agent_id'] ?? '') == $agent['id'] ? 'selected' : ''; ?>>
+                                <?php foreach ($staff as $agent): ?>
+                                    <option value="<?php echo e($agent['id']); ?>" <?php echo ($ticket['assigned_to'] ?? '') == $agent['id'] ? 'selected' : ''; ?>>
                                         <?php echo htmlspecialchars($agent['name'] ?? ''); ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -51,7 +51,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                     
                     <div class="mb-3">
                         <label class="form-label">Description</label>
-                        <textarea aria-label="Description" name="description" class="form-control" rows="4" required><?php echo htmlspecialchars($ticket['description'] ?? ''); ?></textarea>
+                        <textarea aria-label="Description" name="description" class="form-control" rows="4" required><?php echo htmlspecialchars($ticket['message'] ?? ''); ?></textarea>
                     </div>
                     
                     <div class="row">
@@ -60,7 +60,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <select aria-label="Category" name="category" class="form-select">
                                 <option value="general" <?php echo ($ticket['category'] ?? '') === 'general' ? 'selected' : ''; ?>>General</option>
                                 <option value="technical" <?php echo ($ticket['category'] ?? '') === 'technical' ? 'selected' : ''; ?>>Technical</option>
-                                <option value="billing" <?php echo ($ticket['category'] ?? '') === 'billing' ? 'selected' : ''; ?>>Billing</option>
+                                <option value="payment" <?php echo ($ticket['category'] ?? '') === 'payment' ? 'selected' : ''; ?>>Payment</option>
                                 <option value="booking" <?php echo ($ticket['category'] ?? '') === 'booking' ? 'selected' : ''; ?>>Booking</option>
                                 <option value="complaint" <?php echo ($ticket['category'] ?? '') === 'complaint' ? 'selected' : ''; ?>>Complaint</option>
                             </select>
@@ -71,7 +71,6 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                                 <option value="low" <?php echo ($ticket['priority'] ?? '') === 'low' ? 'selected' : ''; ?>>Low</option>
                                 <option value="medium" <?php echo ($ticket['priority'] ?? '') === 'medium' ? 'selected' : ''; ?>>Medium</option>
                                 <option value="high" <?php echo ($ticket['priority'] ?? '') === 'high' ? 'selected' : ''; ?>>High</option>
-                                <option value="urgent" <?php echo ($ticket['priority'] ?? '') === 'urgent' ? 'selected' : ''; ?>>Urgent</option>
                             </select>
                         </div>
                         <div class="col-md-4 mb-3">
@@ -79,6 +78,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                             <select aria-label="Status" name="status" class="form-select">
                                 <option value="open" <?php echo ($ticket['status'] ?? '') === 'open' ? 'selected' : ''; ?>>Open</option>
                                 <option value="in_progress" <?php echo ($ticket['status'] ?? '') === 'in_progress' ? 'selected' : ''; ?>>In Progress</option>
+                                <option value="waiting_customer" <?php echo ($ticket['status'] ?? '') === 'waiting_customer' ? 'selected' : ''; ?>>Waiting Customer</option>
                                 <option value="resolved" <?php echo ($ticket['status'] ?? '') === 'resolved' ? 'selected' : ''; ?>>Resolved</option>
                                 <option value="closed" <?php echo ($ticket['status'] ?? '') === 'closed' ? 'selected' : ''; ?>>Closed</option>
                             </select>
@@ -86,7 +86,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
                     </div>
                     
                     <div class="d-flex justify-content-between mt-4">
-                        <a href="<?php echo e($base); ?>/admin/support_tickets/show/<?php echo $ticket['id']; ?>" class="btn btn-outline-secondary">Cancel</a>
+                        <a href="<?php echo e($base); ?>/admin/support-tickets/<?php echo $ticket['id']; ?>" class="btn btn-outline-secondary">Cancel</a>
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save me-2"></i>Update Ticket
                         </button>
@@ -114,7 +114,7 @@ $base = defined('BASE_URL') ? BASE_URL : '/' . trim(dirname($_SERVER['SCRIPT_NAM
             .then(data => {
                 if (data.success) {
                     showToast('Ticket updated successfully!', 'success');
-                    window.location.href = '<?php echo e($base); ?>/admin/support_tickets/show/<?php echo $ticket['id'] ?? 0; ?>';
+                    window.location.href = '<?php echo e($base); ?>/admin/support-tickets/<?php echo $ticket['id'] ?? 0; ?>';
                 } else {
                     showToast(data.message || 'Failed to update ticket', 'danger');
                 }
