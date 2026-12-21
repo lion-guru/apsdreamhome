@@ -97,12 +97,15 @@ if (strpos($detailView, $testBookingNumber) !== false &&
     exit(1);
 }
 
-// Verify customer_id was auto-linked
+// Verify customer_id was NOT auto-linked.
+// Viewing by phone/e-mail is intentional, but claiming ownership on a match
+// would be an IDOR (profile phone/e-mail are editable without verification):
+// claiming an unlinked booking requires an admin-verified flow.
 $linkedCustId = (int)$db->query("SELECT customer_id FROM plot_bookings WHERE id = {$testBookingId}")->fetchColumn();
-if ($linkedCustId === $customerId) {
-    echo "✅ PASS: Booking customer_id was automatically linked to User #{$customerId}.\n";
+if ($linkedCustId === 0) {
+    echo "✅ PASS: Booking customer_id stayed NULL (view-only phone match; no auto-claim).\n";
 } else {
-    echo "❌ FAILED: customer_id auto-link expected {$customerId}, got {$linkedCustId}\n";
+    echo "❌ FAILED: customer_id was auto-claimed (got {$linkedCustId}) — phone/email match must not mutate ownership.\n";
     $cleanupBooking($testBookingId);
     exit(1);
 }
