@@ -530,6 +530,16 @@ class BookingController extends BaseController
         $agreementPath = (defined('BASE_URL') ? BASE_URL : '')
             . '/uploads/agreements/booking-' . $id . '.pdf';
 
+        // Honest failure when the provider key is absent: without this the
+        // customer only saw a generic 'service unavailable' 500.
+        $leegality = new \App\Services\Esign\LeegalityService();
+        if (!$leegality->isConfigured()) {
+            return $this->jsonResponse([
+                'success' => false,
+                'error' => 'E-sign provider is not configured yet. Please contact the office to sign on paper.',
+            ], 400);
+        }
+
         try {
             $mgr = new ESignManager();
             $result = $mgr->initiateEsign($id, $agreementPath);
