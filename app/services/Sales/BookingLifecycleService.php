@@ -508,6 +508,14 @@ class BookingLifecycleService
             // Persist: clear any existing unpaid installments first.
             // $persist = false is a pure preview (GET pages must not mutate).
             if ($persist) {
+                // One owner per booking schedule: never silently replace the
+                // schedule of an active EMI plan managed from the EMI desk.
+                $existingPlan = $this->db->prepare("SELECT id FROM emi_plans WHERE booking_id = ? AND status = 'active' LIMIT 1");
+                $existingPlan->execute([$bookingId]);
+                if ($existingPlan->fetchColumn()) {
+                    return ['success' => false, 'error' => 'This booking already has an active EMI plan; manage its schedule from the EMI desk.'];
+                }
+
                 // Join an outer transaction when the caller already has one
                 // (savepoint-less PDO connection), otherwise own the commit.
                 $ownsTxn = !$this->db->inTransaction();
