@@ -419,6 +419,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-Token': CSRF_TOKEN,
                 },
                 body: `role=${encodeURIComponent(role)}&menu_item_id=${menuId}&can_view=${document.querySelector(`.perm-check[data-role="${role}"][data-menu-id="${menuId}"][data-perm="can_view"]`)?.checked ? 1 : 0}&can_create=${document.querySelector(`.perm-check[data-role="${role}"][data-menu-id="${menuId}"][data-perm="can_create"]`)?.checked ? 1 : 0}&can_edit=${document.querySelector(`.perm-check[data-role="${role}"][data-menu-id="${menuId}"][data-perm="can_edit"]`)?.checked ? 1 : 0}&can_delete=${document.querySelector(`.perm-check[data-role="${role}"][data-menu-id="${menuId}"][data-perm="can_delete"]`)?.checked ? 1 : 0}`
             })
@@ -599,6 +600,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-Token': CSRF_TOKEN,
                     },
                     body: `user_id=${userId}&menu_item_id=${menuId}&can_view=${canView}&can_create=${canCreate}&can_edit=${canEdit}&can_delete=${canDelete}`
                 })
