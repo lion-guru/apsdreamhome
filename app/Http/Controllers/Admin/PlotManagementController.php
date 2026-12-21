@@ -1247,7 +1247,7 @@ class PlotManagementController extends AdminController
             exit;
         }
 
-        // Canonical bookings live in plot_bookings (emi_schedule.booking_id FKs here).
+        // Canonical bookings live in plot_bookings (the EMI schedule FKs here).
         $bkSql = "SELECT pb.*, COALESCE(pb.customer_name, u.name) AS customer_name,
                          pb.total_plot_value AS total_amount, pb.channel AS booking_type
                   FROM plot_bookings pb
@@ -1287,16 +1287,6 @@ class PlotManagementController extends AdminController
                 } catch (\Throwable $e) {
                     error_log('PlotManagementController@emiSchedule canonical: ' . $e->getMessage());
                     $schedules = [];
-                }
-                // Fallback to legacy emi_schedule where canonical has no rows yet.
-                if (empty($schedules)) {
-                    $legSql = "SELECT s.* FROM emi_schedule s WHERE s.booking_id IN ($ph)";
-                    $legParams = $bookingIds;
-                    if ($tid > 1) { $legSql .= " AND s.tenant_id = ?"; $legParams[] = $tid; }
-                    $legSql .= " ORDER BY s.due_date ASC, s.emi_number ASC";
-                    $stmt = $this->db->prepare($legSql);
-                    $stmt->execute($legParams);
-                    $schedules = $stmt->fetchAll() ?: [];
                 }
 
                 // Plans for the customers who booked this plot (tenant-scoped)
