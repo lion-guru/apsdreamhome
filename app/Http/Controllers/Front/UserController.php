@@ -3611,6 +3611,24 @@ class UserController extends BaseController
             error_log('EMI Tracker error: ' . $e->getMessage());
         }
 
+        // Office-managed EMI schedules (bookings-flow, plot_emi_schedule):
+        // read-only for the customer - payments for these go through the office.
+        $officeSchedules = [];
+        try {
+            $st = $pdo->prepare("
+                SELECT e.id, e.booking_id, e.installment_number, e.due_date, e.amount, e.status,
+                       b.booking_number
+                  FROM plot_emi_schedule e
+                  JOIN bookings b ON b.id = e.booking_id
+                 WHERE b.customer_id = ?
+                 ORDER BY e.due_date ASC
+            ");
+            $st->execute([$userId]);
+            $officeSchedules = $st->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('EMI Tracker office schedule error: ' . $e->getMessage());
+        }
+
         // Read-only statement per booking (same card the admin EMI desk sees).
         $statements = [];
         try {
@@ -3633,6 +3651,7 @@ class UserController extends BaseController
             'installments' => $installments,
             'stats' => $stats,
             'statements' => $statements,
+            'office_schedules' => $officeSchedules,
         ]);
     }
 

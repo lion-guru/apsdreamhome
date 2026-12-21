@@ -92,6 +92,47 @@ $today = date('Y-m-d');
     </div>
 <?php endif; ?>
 
+<!-- Office-managed EMI plan (bookings flow, read-only) -->
+<?php if (!empty($office_schedules)): ?>
+    <div class="aps-cp-card mb-4">
+        <div class="aps-cp-card-header">
+            <h5><i class="fas fa-building me-2 text-primary"></i>Office-Managed EMI Plan</h5>
+        </div>
+        <div class="aps-cp-card-body p-0">
+            <div class="table-responsive">
+                <table class="aps-cp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Booking</th>
+                            <th scope="col">Due Date</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($office_schedules as $idx => $os): ?>
+                            <tr>
+                                <td><?= $idx + 1 ?></td>
+                                <td><?= htmlspecialchars((string)($os['booking_number'] ?? '')) ?></td>
+                                <td><?= !empty($os['due_date']) ? date('d M Y', strtotime((string)$os['due_date'])) : '—' ?></td>
+                                <td class="fw-bold">₹<?= number_format((float)($os['amount'] ?? 0)) ?></td>
+                                <td>
+                                    <span class="badge bg-<?= ($os['status'] ?? '') === 'paid' ? 'success' : (($os['status'] ?? '') === 'overdue' ? 'danger' : 'warning') ?>">
+                                        <?= htmlspecialchars(ucfirst((string)($os['status'] ?? ''))) ?>
+                                    </span>
+                                </td>
+                                <td><small class="text-muted">Payment via office / booking desk</small></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
 <!-- Installment Table -->
 <div class="aps-cp-card">
     <div class="aps-cp-card-header">

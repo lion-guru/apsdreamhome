@@ -293,6 +293,13 @@ public function show($id)
                 'booking'          => $booking,
                 'documents'        => $documents,
                 'payments'         => $payments,
+                // The EMI tab expects emi_amount/balance keys; the canonical
+                // schedule uses amount/closing_balance.
+                'emi_schedules'    => array_map(static function ($row) {
+                    $row['emi_amount'] = (float)($row['amount'] ?? 0);
+                    $row['balance'] = (float)($row['closing_balance'] ?? 0);
+                    return $row;
+                }, $payments),
                 'total_paid'       => $total_paid,
                 'commissions'      => $commissions,
                 'total_commission' => $total_commission
