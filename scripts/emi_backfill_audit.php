@@ -136,7 +136,23 @@ foreach ($bookings as $b) {
     ];
 }
 
-// --- 5. Summary ---------------------------------------------------------------
+// --- 5. Mirror drift: emi_installments vs the canonical schedule -------------
+$mirrorDrift = [];
+foreach ($pdo->query("
+    SELECT ep.id AS plan_id, ep.booking_id,
+           (SELECT COUNT(*) FROM emi_installments ei WHERE ei.emi_plan_id = ep.id) AS mirror_rows,
+           (SELECT COALESCE(SUM(amount),0) FROM emi_installments ei WHERE ei.emi_plan_id = ep.id) AS mirror_amount,
+           (SELECT COUNT(*) FROM booking_payment_schedules s WHERE s.booking_id = ep.booking_id AND s.deleted_at IS NULL) AS canon_rows,
+           (SELECT COALESCE(SUM(amount),0) FROM booking_payment_schedules s WHERE s.booking_id = ep.booking_id AND s.deleted_at IS NULL) AS canon_amount
+      FROM emi_plans ep WHERE ep.booking_id IS NOT NULL ORDER BY ep.id
+") as $row) {
+    if ((int)$row['mirror_rows'] !== (int)$row['canon_rows']
+        || abs((float)$row['mirror_amount'] - (float)$row['canon_amount']) > 0.01) {
+        $mirrorDrift[] = $row;
+    }
+}
+
+// --- 6. Summary ---------------------------------------------------------------
 $needingPlan = array_values(array_filter($report, fn($r) => $r['existing_plans'] === 0));
 $summary = [
     'generated_at'            => date('Y-m-d H:i:s'),
@@ -150,10 +166,11 @@ $summary = [
     'emi_plans_now'           => (int)$pdo->query("SELECT COUNT(*) FROM emi_plans")->fetchColumn(),
     'plans_without_installments' => $plansWithoutInstallments,
     'plans_with_issues'       => count($planIssues),
+    'mirror_drift_plans'      => count($mirrorDrift),
 ];
 
 if ($jsonOut) {
-    echo json_encode(['summary' => $summary, 'plan_issues' => $planIssues, 'bookings' => $report], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), PHP_EOL;
+    echo json_encode(['summary' => $summary, 'plan_issues' => $planIssues, 'mirror_drift' => $mirrorDrift, 'bookings' => $report], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), PHP_EOL;
     exit(0);
 }
 
@@ -173,6 +190,16 @@ foreach ($planIssues as $p) {
     echo "  plan #{$p['id']} booking={$p['booking_id']} installments={$p['installments']} status={$p['status']}: " . implode('; ', $p['issues']) . "\n";
 }
 echo "\n";
+
+echo "\n--- EMI mirror drift (emi_installments vs canonical schedule) ---\n";
+if (!$mirrorDrift) {
+    echo "  none\n";
+} else {
+    foreach ($mirrorDrift as $d) {
+        echo "  plan #{$d['plan_id']} booking {$d['booking_id']}: mirror {$d['mirror_rows']} rows / " . number_format((float)$d['mirror_amount'], 2)
+            . " vs canonical {$d['canon_rows']} rows / " . number_format((float)$d['canon_amount'], 2) . "\n";
+    }
+}
 
 echo "--- Per booking ---\n";
 printf("  %-8s %-6s %-8s %-5s %-8s %-14s %-10s %s\n", 'booking', 'tenant', 'customer', 'rows', 'plans', 'amount', 'due range', 'flags');
