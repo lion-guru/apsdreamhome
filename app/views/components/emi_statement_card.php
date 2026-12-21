@@ -90,6 +90,14 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
                     <div class="small text-muted mt-1"><?= $e($off['note'] ?? '') ?></div>
                 <?php else: ?>
                     <div class="text-muted"><?= $e($off['note'] ?? 'No interest-free offer linked to this booking.') ?></div>
+                    <?php if (!empty($off['quote'])): $q = $off['quote']; ?>
+                        <div class="small mt-2">
+                            <span class="badge bg-info text-dark">Indicative offer</span>
+                            normal EMI <?= $money($q['normal_emi'] ?? 0) ?> → offer EMI <?= $money($q['offer_emi'] ?? 0) ?>
+                            <br>possible savings: <strong class="text-success"><?= $money($q['total_savings'] ?? 0) ?></strong>
+                            (<?= $e($q['savings_percentage'] ?? 0) ?>%)
+                        </div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>

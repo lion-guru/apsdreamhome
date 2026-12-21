@@ -62,7 +62,7 @@ class EMIStatementService
         $schedule = $this->scheduleTotals($bookingId);
         $schedule['rows'] = $this->scheduleRows($bookingId);
         $late = $this->latePayment($bookingId, (string)($booking['booking_date'] ?? $booking['created_at'] ?? ''), $policy);
-        $offer = $this->interestFreeOffer($bookingId);
+        $offer = $this->interestFreeOffer($bookingId, $policy);
         $registration = $this->registrationRule((string)($booking['status'] ?? ''));
         $cancellation = $this->cancellationEstimate($booking, $schedule['paid']);
 
@@ -254,10 +254,13 @@ class EMIStatementService
 
     /**
      * Interest-free offer savings, from the real company loan records only.
+     * When no loan is linked, an indicative quote is computed from the plan
+     * itself and clearly labelled as not granted.
      *
+     * @param array<string, mixed> $policy
      * @return array<string, mixed>
      */
-    private function interestFreeOffer(int $bookingId): array
+    private function interestFreeOffer(int $bookingId, array $policy): array
     {
         $sql = "SELECT id, loan_number, loan_amount, interest_rate, tenure_months,
                        interest_free_months, interest_free_active, amount_paid, balance_amount, status
@@ -269,10 +272,35 @@ class EMIStatementService
         $loan = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$loan) {
+            // Indicative quote only - nothing has been granted for this booking.
+            $quote = null;
+            $plan = $this->db->fetchOne(
+                "SELECT total_amount, down_payment, interest_rate, tenure_months
+                   FROM emi_plans WHERE booking_id = ?" . $this->tenantWhere() . "
+                  ORDER BY id DESC LIMIT 1",
+                $this->tenantParams([$bookingId])
+            );
+            if ($plan) {
+                $loanAmt = (float)$plan['total_amount'] - (float)$plan['down_payment'];
+                $tenure = (int)$plan['tenure_months'];
+                $free = min((int)$policy['interest_free_months'], $tenure);
+                if ($loanAmt > 0 && $tenure > 0 && $free > 0) {
+                    try {
+                        $quote = (new \App\Services\Loan\InterestFreeOfferService())
+                            ->calculateSavings($loanAmt, (float)$plan['interest_rate'], $tenure, $free);
+                    } catch (\Throwable $e) {
+                        error_log('EMIStatementService offer quote: ' . $e->getMessage());
+                    }
+                }
+            }
+
             return [
                 'available' => false,
                 'source' => 'none',
-                'note' => 'Company loan interest-free offer is not linked to this booking.',
+                'quote' => $quote,
+                'note' => $quote
+                    ? 'No company loan linked. Indicative interest-free offer quote on this plan (not granted) - see the savings below.'
+                    : 'Company loan interest-free offer is not linked to this booking.',
             ];
         }
 

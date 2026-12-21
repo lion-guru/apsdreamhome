@@ -76,6 +76,11 @@ class EMIStatementPdfService
             $this->kv($pdf, 'Loan balance', $money($off['balance_amount'] ?? 0));
         }
         $this->note($pdf, (string)($off['note'] ?? ''));
+        if (empty($off['available']) && !empty($off['quote']) && is_array($off['quote'])) {
+            $q = $off['quote'];
+            $this->kv($pdf, 'Offer quote (indicative)', 'normal EMI ' . $money($q['normal_emi'] ?? 0) . ' -> offer EMI ' . $money($q['offer_emi'] ?? 0));
+            $this->kv($pdf, 'Possible savings', $money($q['total_savings'] ?? 0) . ' (' . (string)($q['savings_percentage'] ?? 0) . '%)');
+        }
 
         $this->section($pdf, 'Late-Payment Interest');
         $this->kv($pdf, 'Recorded by system', $money($late['recorded_penalty'] ?? 0));
