@@ -716,6 +716,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'color': AppTheme.successColor,
       },
       {
+        'icon': Icons.call_outlined,
+        'label': 'Recordings',
+        'route': '/associate/call-recordings',
+        'color': AppTheme.secondaryColor,
+      },
+      {
         'icon': Icons.calendar_month_outlined,
         'label': 'My Bookings',
         'route': '/associate/bookings',

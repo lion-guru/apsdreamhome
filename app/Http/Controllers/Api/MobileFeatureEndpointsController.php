@@ -1671,6 +1671,48 @@ class MobileFeatureEndpointsController extends BaseController
         }
     }
 
+    public function getAssociateCallRecordings(): void
+    {
+        $userId = $this->requireUserId();
+        $tid = (int)$this->tenantId();
+        try {
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $stmt = $this->pdo->prepare(
+                "SELECT id, lead_id, file_name, duration, call_type, direction, caller_number,
+                        notes, created_at
+                 FROM call_recordings
+                 WHERE associate_id = ?{$tidSql}
+                 ORDER BY created_at DESC LIMIT 200"
+            );
+            $stmt->execute($tid > 1 ? [$userId, $tid] : [$userId]);
+            $this->jsonResponse(['success' => true, 'data' => $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: []]);
+        } catch (\Throwable $e) {
+            error_log('getAssociateCallRecordings error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to load recordings'], 500);
+        }
+    }
+
+    public function addCallRecordingNote($id): void
+    {
+        $userId = $this->requireUserId();
+        $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+        $note = mb_substr(trim((string)($input['note'] ?? $input['notes'] ?? '')), 0, 1000);
+        if ($note === '') {
+            $this->jsonResponse(['success' => false, 'error' => 'Note required'], 400);
+            return;
+        }
+        // Ownership: only the recording's own associate may annotate it.
+        $stmt = $this->pdo->prepare(
+            'UPDATE call_recordings SET notes = ?, updated_at = NOW() WHERE id = ? AND associate_id = ?'
+        );
+        $stmt->execute([$note, (int)$id, $userId]);
+        if ($stmt->rowCount() < 1) {
+            $this->jsonResponse(['success' => false, 'error' => 'Recording not found'], 404);
+            return;
+        }
+        $this->jsonResponse(['success' => true, 'message' => 'Note saved']);
+    }
+
     public function getAssociateDocuments(): void
     {
         $userId = $this->requireUserId();
