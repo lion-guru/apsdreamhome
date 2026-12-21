@@ -164,6 +164,8 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
                           'Construction progress', '/construction-track'),
                       _link(context, Icons.report_problem_outlined,
                           'Report a defect (snagging)', '/snagging'),
+                      _link(context, Icons.badge_outlined, 'Nominee sheet',
+                          '/nominee-sheet'),
                     ],
                   ),
                 ),

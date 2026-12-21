@@ -488,6 +488,8 @@ $router->get('/api/v2/mobile/customer/construction-track', 'Api\MobileUserApiCon
 // Snagging / defect reports (customer's own bookings)
 $router->get('/api/v2/mobile/customer/snagging', 'Api\MobileUserApiController@getSnagging')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/customer/snagging', 'Api\MobileUserApiController@submitSnagging')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Nominee sheet (read-only; Aadhaar masked, changes go through the legal desk)
+$router->get('/api/v2/mobile/customer/nominee-sheet', 'Api\MobileUserApiController@getNomineeSheet')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Announcements
 $router->get('/api/v2/mobile/self-service/announcements', 'Api\MobileUserApiController@getAnnouncements')->middleware('App\Http\Middleware\ApiAuthMiddleware');

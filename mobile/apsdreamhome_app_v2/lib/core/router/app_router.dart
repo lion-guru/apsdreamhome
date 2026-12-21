@@ -319,6 +319,7 @@ import '../../presentation/pages/customer/customer_construction_track_page.dart'
 import '../../presentation/pages/customer/customer_snagging_page.dart';
 import '../../presentation/pages/customer/customer_transactions_page.dart';
 import '../../presentation/pages/customer/pmay_checker_page.dart';
+import '../../presentation/pages/customer/customer_nominee_sheet_page.dart';
 import '../../presentation/pages/customer/prepayment_calculator_page.dart';
 import '../../presentation/pages/common/wallet_hub_page.dart';
 import '../../presentation/pages/common/bank_accounts_page.dart';
@@ -997,6 +998,10 @@ isDisclaimer ||
       GoRoute(
         path: '/pmay-checker',
         builder: (context, state) => const PmayCheckerPage(),
+      ),
+      GoRoute(
+        path: '/nominee-sheet',
+        builder: (context, state) => const CustomerNomineeSheetPage(),
       ),
       GoRoute(
         path: '/customer-passbook',

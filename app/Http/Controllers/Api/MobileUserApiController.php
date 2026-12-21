@@ -6224,6 +6224,44 @@ class MobileUserApiController extends BaseController
     }
 
     // ============================================================
+    // Nominee sheet (customer)
+    // ============================================================
+    public function getNomineeSheet() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND pb.tenant_id = ?' : '';
+            $params = [$userId];
+            if ($tid > 1) $params[] = $tid;
+            $rows = $this->db->fetchAll(
+                "SELECT pb.id, pb.booking_number, pb.status, pl.plot_number, c.name AS colony_name,
+                        pb.nominee_name, pb.nominee_relation, pb.nominee_dob, pb.nominee_phone,
+                        pb.nominee_aadhaar, pb.guardian_name
+                 FROM plot_bookings pb
+                 LEFT JOIN plots pl ON pl.id = pb.plot_id
+                 LEFT JOIN colonies c ON c.id = pl.colony_id
+                 WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+                 ORDER BY pb.created_at DESC
+                 LIMIT 50",
+                $params
+            ) ?: [];
+            // Aadhaar never leaves the server in full - last 4 only, like KYC.
+            foreach ($rows as &$row) {
+                $aadhaar = preg_replace('/\D/', '', (string)($row['nominee_aadhaar'] ?? ''));
+                $row['nominee_aadhaar'] = $aadhaar === ''
+                    ? null
+                    : 'XXXX XXXX ' . substr($aadhaar, -4);
+            }
+            unset($row);
+            $this->jsonResponse(['success' => true, 'data' => $rows]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Nominee Sheet');
+        }
+    }
+
+    // ============================================================
     // Announcements
     // ============================================================
     public function getAnnouncements() {
