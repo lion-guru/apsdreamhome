@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
@@ -84,9 +86,9 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
           _searches.removeWhere((s) => _getInt(s, 'id') == id);
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Search deleted'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).searchDeleted),
+            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -137,45 +139,46 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Save a Search'),
+          title: Text(AppLocalizations.of(context).saveSearch),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Search name *'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).searchNameLabel),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: entityType,
-                  decoration: const InputDecoration(labelText: 'Search gardens / properties'),
-                  items: const [
-                    DropdownMenuItem(value: 'plots', child: Text('Plots')),
-                    DropdownMenuItem(value: 'properties', child: Text('Properties')),
-                    DropdownMenuItem(value: 'colonies', child: Text('Colonies')),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).searchGardensLabel),
+                  items: [
+                    DropdownMenuItem(value: 'plots', child: Text(AppLocalizations.of(context).toolLabel('Plots'))),
+                    DropdownMenuItem(value: 'properties', child: Text(AppLocalizations.of(context).toolLabel('Properties'))),
+                    DropdownMenuItem(value: 'colonies', child: Text(AppLocalizations.of(context).toolLabel('Colonies'))),
                   ],
                   onChanged: (v) => setDialogState(() => entityType = v ?? 'plots'),
                 ),
                 TextField(
                   controller: keywordCtrl,
-                  decoration: const InputDecoration(
-                      labelText: 'Keyword (optional)', hintText: 'e.g. corner, near airport'),
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).keywordLabel,
+            hintText: AppLocalizations.of(context).keywordHint),
                 ),
                 TextField(
                   controller: locationCtrl,
-                  decoration: const InputDecoration(
-                      labelText: 'Location / colony (optional)'),
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).locationColonyLabel),
                 ),
                 TextField(
                   controller: maxPriceCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                      labelText: 'Max price ₹ (optional)'),
+                  decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).maxPriceLabel),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Email alerts'),
+                  title: Text(AppLocalizations.of(context).emailAlerts),
                   value: emailAlerts,
                   onChanged: (v) => setDialogState(() => emailAlerts = v),
                 ),
@@ -193,8 +196,8 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
                   : () async {
                       final name = nameCtrl.text.trim();
                       if (name.isEmpty) {
-                        ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
-                          content: Text('Search name is required'),
+                        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+                          content: Text(AppLocalizations.of(ctx).searchNameRequired),
                           backgroundColor: AppTheme.errorColor,
                         ));
                         return;
@@ -228,7 +231,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
                           ScaffoldMessenger.of(ctx).showSnackBar(
                             SnackBar(
                               content: Text(res['error']?.toString() ??
-                                  'Could not save search'),
+                                  AppLocalizations.current.couldNotSaveSearch),
                               backgroundColor: AppTheme.errorColor,
                             ),
                           );
@@ -314,7 +317,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Saved Searches'),
+        title: Text(AppLocalizations.of(context).savedSearches),
         centerTitle: true,
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
@@ -456,7 +459,7 @@ class _SavedSearchesPageState extends ConsumerState<SavedSearchesPage> {
             ),
             const SizedBox(height: 28),
             Text(
-              'No saved searches yet',
+              AppLocalizations.of(context).noSavedSearches,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,

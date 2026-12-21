@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -44,14 +45,15 @@ class _InquiryThreadsPageState extends ConsumerState<InquiryThreadsPage> {
         });
       } else {
         setState(() {
-          _error = res['error']?.toString() ?? 'Could not load messages';
+          _error = res['error']?.toString() ??
+              AppLocalizations.current.couldNotLoadMessages;
           _isLoading = false;
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load messages. Pull to retry.';
+        _error = AppLocalizations.current.couldNotLoadMessagesPull;
         _isLoading = false;
       });
     }
@@ -59,14 +61,16 @@ class _InquiryThreadsPageState extends ConsumerState<InquiryThreadsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Messages'),
+        title: Text(l10n.messagesTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _fetch,
           ),
@@ -84,7 +88,7 @@ class _InquiryThreadsPageState extends ConsumerState<InquiryThreadsPage> {
                       children: [
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
-                        ElevatedButton(onPressed: _fetch, child: const Text('Retry')),
+                        ElevatedButton(onPressed: _fetch, child: Text(l10n.retry)),
                       ],
                     ),
                   ),
@@ -99,14 +103,14 @@ class _InquiryThreadsPageState extends ConsumerState<InquiryThreadsPage> {
                             Icon(Icons.chat_bubble_outline_rounded,
                                 size: 56, color: Colors.grey.shade400),
                             const SizedBox(height: 14),
-                            const Text(
-                              'No message threads yet',
-                              style: TextStyle(
+                            Text(
+                              l10n.noMessageThreads,
+                              style: const TextStyle(
                                   fontSize: 16, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Inquiries on your listed properties — and replies to properties you enquired about — will appear here.',
+                              l10n.noMessageThreadsHint,
                               textAlign: TextAlign.center,
                               style: TextStyle(color: Colors.grey.shade600),
                             ),
@@ -122,7 +126,7 @@ class _InquiryThreadsPageState extends ConsumerState<InquiryThreadsPage> {
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) {
                           final t = _threads[index];
-                          final title = (t['title'] ?? t['listing_title'] ?? t['property_title'] ?? 'Property enquiry').toString();
+                          final title = (t['title'] ?? t['listing_title'] ?? t['property_title'] ?? l10n.propertyEnquiry).toString();
                           final other = (t['other_name'] ?? t['inquirer_name'] ?? '').toString();
                           final last = (t['last_message'] ?? t['message'] ?? '').toString();
                           final unread = parseInt(t['unread_count']);
@@ -158,7 +162,7 @@ class _InquiryThreadsPageState extends ConsumerState<InquiryThreadsPage> {
                               subtitle: Padding(
                                 padding: const EdgeInsets.only(top: 3),
                                 child: Text(
-                                  last.isEmpty ? 'No messages yet' : last,
+                                  last.isEmpty ? l10n.noMessagesYet : last,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -264,6 +268,7 @@ class _InquiryThreadDetailPageState
   }
 
   Future<void> _fetch() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _isLoading = true);
     try {
       final api = ApiService();
@@ -280,7 +285,7 @@ class _InquiryThreadDetailPageState
           _canReply = data['other_id'] != null;
           _replyBlockedReason = _canReply
               ? null
-              : 'The other party has no account yet — they will be notified by SMS/WhatsApp.';
+              : l10n.otherPartyNoAccount;
           _isLoading = false;
         });
         _scrollToBottom();
@@ -306,6 +311,7 @@ class _InquiryThreadDetailPageState
   }
 
   Future<void> _send() async {
+    final l10n = AppLocalizations.of(context);
     final text = _controller.text.trim();
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
@@ -322,7 +328,8 @@ class _InquiryThreadDetailPageState
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Could not send message'),
+            content: Text(
+                res['error']?.toString() ?? l10n.couldNotSendMessage),
             backgroundColor: Colors.red,
           ),
         );
@@ -330,7 +337,9 @@ class _InquiryThreadDetailPageState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not send: $e'), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(l10n.couldNotSend(e.toString())),
+              backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -340,6 +349,7 @@ class _InquiryThreadDetailPageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
@@ -362,7 +372,7 @@ class _InquiryThreadDetailPageState
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            'No messages yet. Say hello below.',
+                            l10n.noMessagesSayHello,
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Colors.grey.shade600),
                           ),
@@ -377,8 +387,8 @@ class _InquiryThreadDetailPageState
                           final mine = m['is_mine'] == true;
                           final text = m['message']?.toString() ?? '';
                           final name = mine
-                              ? 'You'
-                              : (m['sender_name']?.toString() ?? 'Other party');
+                              ? l10n.you
+                              : (m['sender_name']?.toString() ?? l10n.otherParty);
                           return Align(
                             alignment: mine
                                 ? Alignment.centerRight
@@ -457,7 +467,7 @@ class _InquiryThreadDetailPageState
                       minLines: 1,
                       maxLines: 4,
                       decoration: InputDecoration(
-                        hintText: 'Type a message…',
+                        hintText: l10n.typeMessageHint,
                         filled: true,
                         fillColor: AppTheme.surfaceColor,
                         border: OutlineInputBorder(
@@ -472,6 +482,7 @@ class _InquiryThreadDetailPageState
                   ),
                   const SizedBox(width: 8),
                   IconButton(
+                    tooltip: l10n.send,
                     onPressed: _sending ? null : _send,
                     style: IconButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,

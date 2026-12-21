@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 
 final notificationPrefsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
@@ -72,7 +73,7 @@ class _NotificationPreferencesPageState extends ConsumerState<NotificationPrefer
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Notification Preferences', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(AppLocalizations.of(context).notificationPreferencesTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
@@ -115,13 +116,13 @@ class _NotificationPreferencesPageState extends ConsumerState<NotificationPrefer
                       child: const Icon(Icons.tune, color: Color(0xFF0B194C), size: 24),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Multi-Channel Alert Center', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0B194C))),
-                          SizedBox(height: 4),
-                          Text('Choose which channel delivers your plot bookings, receipts and registry updates.', style: TextStyle(fontSize: 12, color: Colors.grey, height: 1.3)),
+                          Text(AppLocalizations.of(context).multiChannelAlertCenter, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF0B194C))),
+                          const SizedBox(height: 4),
+                          Text(AppLocalizations.of(context).notificationPreferencesHint, style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.3)),
                         ],
                       ),
                     ),
@@ -213,7 +214,7 @@ class _NotificationPreferencesPageState extends ConsumerState<NotificationPrefer
                   icon: _saving
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                       : const Icon(Icons.save, size: 18),
-                  label: Text(_saving ? 'Saving...' : 'Save All Preferences', style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                  label: Text(_saving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).saveAllPreferences, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
                   onPressed: _saving ? null : _saveAllPrefs,
                 ),
               ),

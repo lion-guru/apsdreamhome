@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../widgets/app_widgets.dart';
@@ -49,11 +51,15 @@ class OffersPage extends ConsumerWidget {
   static String _expiryLabel(dynamic validUntil) {
     final raw = '$validUntil'.trim();
     final days = _daysLeft(validUntil);
-    if (days == null) return raw.isEmpty || raw == 'null' ? 'No expiry date' : 'Valid till $raw';
-    if (days < 0) return 'Expired';
-    if (days == 0) return 'Ends today!';
-    if (days == 1) return 'Ends tomorrow';
-    return 'Ends in $days days';
+    if (days == null) {
+      return raw.isEmpty || raw == 'null'
+          ? AppLocalizations.current.noExpiryDate
+          : AppLocalizations.current.validTill(raw);
+    }
+    if (days < 0) return AppLocalizations.current.expired;
+    if (days == 0) return AppLocalizations.current.endsToday;
+    if (days == 1) return AppLocalizations.current.endsTomorrow;
+    return AppLocalizations.current.endsInDays(days);
   }
 
   @override
@@ -62,7 +68,7 @@ class OffersPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Festive Offers'),
+        title: Text(AppLocalizations.of(context).festiveOffers),
         leading: IconButton(
           tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_rounded),
@@ -82,12 +88,12 @@ class OffersPage extends ConsumerWidget {
         child: offersAsync.when(
           data: (offers) => offers.isEmpty
               ? ListView(
-                  children: const [
+                  children: [
                     Padding(
-                      padding: EdgeInsets.all(48),
+                      padding: const EdgeInsets.all(48),
                       child: Center(
                         child: Text(
-                          'No live festive offers right now -\ncheck back soon.',
+                          AppLocalizations.of(context).noLiveOffers,
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -141,22 +147,22 @@ class _FestivalHeroBanner extends StatelessWidget {
                 color: Colors.white, size: 26),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Festival Special Deals',
-                  style: TextStyle(
+                  AppLocalizations.of(context).festivalSpecialDeals,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
-                  'Share the code with family - concessions apply automatically at booking time',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                  AppLocalizations.of(context).shareCodeHint,
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
                 ),
               ],
             ),
@@ -176,7 +182,7 @@ class _OfferCard extends StatelessWidget {
     Clipboard.setData(ClipboardData(text: code));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Promo code "$code" copied - use it at booking!'),
+        content: Text(AppLocalizations.of(context).promoCodeCopied(code)),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
         action: SnackBarAction(

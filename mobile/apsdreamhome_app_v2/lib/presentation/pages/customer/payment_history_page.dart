@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
@@ -56,7 +57,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _loadError = 'Could not load payment history. Pull to retry.';
+          _loadError = AppLocalizations.current.couldNotLoadPaymentHistory;
         });
       }
     }
@@ -71,9 +72,10 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Payment History'),
+        title: Text(l10n.paymentHistoryTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -93,7 +95,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
                         const SizedBox(height: 12),
                         Text(_loadError!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
-                        ElevatedButton(onPressed: _loadPayments, child: const Text('Retry')),
+                        ElevatedButton(onPressed: _loadPayments, child: Text(l10n.retry)),
                       ],
                     ),
                   ),
@@ -120,7 +122,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'No payments yet',
+                              AppLocalizations.of(context).noPaymentsYet,
                               style: TextStyle(
                                 fontSize: 16,
                                 color: Colors.grey.shade500,
@@ -148,6 +150,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
   }
 
   Widget _buildStatsCards() {
+    final l10n = AppLocalizations.of(context);
     final totalPaid = (_stats['total_paid'] ?? 0);
     final count = (_stats['total_count'] ?? 0);
     final completed = parseInt(_stats['completed']);
@@ -160,7 +163,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
           Expanded(
             child: _statCard(
               icon: Icons.payments_outlined,
-              label: 'Total Paid',
+              label: l10n.totalPaid,
               value: _formatCurrency(totalPaid),
               color: AppTheme.successColor,
             ),
@@ -169,7 +172,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
           Expanded(
             child: _statCard(
               icon: Icons.done_all_outlined,
-              label: 'Completed',
+              label: l10n.statusCompleted,
               value: '$completed/$count',
               color: AppTheme.primaryColor,
             ),
@@ -178,7 +181,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
           Expanded(
             child: _statCard(
               icon: Icons.access_time_outlined,
-              label: 'Pending',
+              label: l10n.pendingStatus,
               value: '$pending',
               color: pending > 0 ? AppTheme.warningColor : Colors.grey.shade400,
             ),
@@ -224,6 +227,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
   }
 
   Widget _buildFilterHeader() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
@@ -235,7 +239,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
           ),
           const SizedBox(width: 6),
           Text(
-            'Payment Transactions',
+            l10n.paymentTransactions,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -244,7 +248,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
           ),
           const Spacer(),
           Text(
-            '${_payments.length} entries',
+            l10n.entriesCount(_payments.length),
             style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
           ),
         ],
@@ -253,6 +257,7 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
   }
 
   Widget _buildPaymentCard(Map<String, dynamic> payment) {
+    final l10n = AppLocalizations.of(context);
     final amount = payment['amount'] ?? 0;
     final status = payment['status']?.toString() ?? '';
     final method = payment['payment_method']?.toString() ?? '';
@@ -362,11 +367,11 @@ class _PaymentHistoryPageState extends ConsumerState<PaymentHistoryPage> {
                 ],
               ),
               const Divider(height: 16),
-              if (bookingNumber.isNotEmpty) _infoRow('Booking', bookingNumber),
-              if (method.isNotEmpty) _infoRow('Method', method),
-              if (transactionId.isNotEmpty) _infoRow('Txn ID', transactionId),
-              if (receipt.isNotEmpty) _infoRow('Receipt', receipt),
-              if (formattedDate.isNotEmpty) _infoRow('Date', formattedDate),
+              if (bookingNumber.isNotEmpty) _infoRow(l10n.labelBooking, bookingNumber),
+              if (method.isNotEmpty) _infoRow(l10n.labelMethod, method),
+              if (transactionId.isNotEmpty) _infoRow(l10n.labelTxnId, transactionId),
+              if (receipt.isNotEmpty) _infoRow(l10n.receiptLabel, receipt),
+              if (formattedDate.isNotEmpty) _infoRow(l10n.labelDate, formattedDate),
             ],
           ),
         ),

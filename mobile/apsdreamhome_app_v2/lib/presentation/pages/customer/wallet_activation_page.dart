@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -34,17 +35,17 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
 
   late final Razorpay _razorpay;
 
-  static const _featureLabels = <String, String>{
-    'emi_payment': 'Pay EMI from Wallet',
-    'referral_earnings_view': 'View Referral Earnings',
-    'withdrawal_request': 'Request Bank Withdrawal',
-    'booking_adjustment': 'Apply Wallet to New Booking',
-    'priority_support': 'Priority Customer Support',
-    'auto_emi_deduction': 'Auto EMI Deduction',
-    'detailed_analytics': 'Detailed Earnings Analytics',
-    'dedicated_manager': 'Dedicated Relationship Manager',
-    'vip_offers': 'Exclusive VIP Offers',
-    'zero_withdrawal_fee': 'Zero Withdrawal Fees',
+  Map<String, String> _featureLabels(AppLocalizations l10n) => {
+    'emi_payment': l10n.walletFeatEmi,
+    'referral_earnings_view': l10n.walletFeatReferral,
+    'withdrawal_request': l10n.walletFeatWithdrawal,
+    'booking_adjustment': l10n.walletFeatBooking,
+    'priority_support': l10n.walletFeatSupport,
+    'auto_emi_deduction': l10n.walletFeatAutoEmi,
+    'detailed_analytics': l10n.walletFeatAnalytics,
+    'dedicated_manager': l10n.walletFeatManager,
+    'vip_offers': l10n.walletFeatVip,
+    'zero_withdrawal_fee': l10n.walletFeatZeroFee,
   };
 
   @override
@@ -97,6 +98,7 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
   }
 
   Future<void> _purchase(Map<String, dynamic> pkg) async {
+    final l10n = AppLocalizations.of(context);
     final packageId = parseInt(pkg['id']);
     if (packageId <= 0 || _purchasingId) return;
     setState(() {
@@ -108,7 +110,8 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
       final res = await api.purchaseWalletActivation(packageId: packageId);
       if (!mounted) return;
       if (res['success'] != true) {
-        throw Exception(res['message']?.toString() ?? 'Failed to start payment');
+        throw Exception(
+            res['message']?.toString() ?? l10n.failedToStartPayment);
       }
       final purchaseId = parseInt(res['purchase_id']);
       final orderId = res['order_id']?.toString() ??
@@ -117,7 +120,7 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
       final keyId = res['key_id']?.toString() ?? '';
       final amount = parseDouble(res['amount']);
       if (purchaseId <= 0 || orderId.isEmpty || keyId.isEmpty || amount <= 0) {
-        throw Exception('Payment order incomplete. Please try again.');
+        throw Exception(l10n.paymentOrderIncomplete);
       }
       _pendingPurchaseId = purchaseId;
       _razorpay.open({
@@ -135,12 +138,13 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
         _purchasingPackageId = null;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Payment failed to start: $e')),
+        SnackBar(content: Text(l10n.paymentFailedToStart(e.toString()))),
       );
     }
   }
 
   Future<void> _onPaymentSuccess(PaymentSuccessResponse resp) async {
+    final l10n = AppLocalizations.of(context);
     final purchaseId = _pendingPurchaseId;
     if (purchaseId == null) return;
     try {
@@ -159,14 +163,14 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
       });
       if (res['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Wallet activated successfully!')),
+          SnackBar(content: Text(l10n.walletActivated)),
         );
         await _fetchData();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-                  'Activation failed: ${res['message'] ?? 'unknown error'}')),
+              content: Text(l10n.activationFailed(
+                  '${res['message'] ?? l10n.unknownError}'))),
         );
       }
     } catch (e) {
@@ -177,13 +181,14 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
         _pendingPurchaseId = null;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Verification failed: $e')),
+        SnackBar(content: Text(l10n.verificationFailed(e.toString()))),
       );
     }
   }
 
   void _onPaymentError(PaymentFailureResponse resp) {
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _purchasingId = false;
       _purchasingPackageId = null;
@@ -191,8 +196,8 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content: Text(
-              'Payment failed: ${resp.message ?? 'cancelled'} (code ${resp.code ?? '-'})')),
+          content: Text(l10n.paymentFailed(
+              resp.message ?? l10n.cancelledLabel, '${resp.code ?? '-'}'))),
     );
   }
 
@@ -200,21 +205,22 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content:
-              Text('External wallet selected: ${resp.walletName ?? ''}')),
+          content: Text(
+              AppLocalizations.of(context).externalWalletSelected(resp.walletName ?? ''))),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Activate Wallet'),
+        title: Text(l10n.activateWallet),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: l10n.back,
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.pop(),
         ),
@@ -258,63 +264,67 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
             children: [
               const Icon(Icons.error_outline, size: 56, color: Colors.red),
               const SizedBox(height: 12),
-              Text(_error ?? 'Something went wrong',
+              Text(_error ?? AppLocalizations.of(context).somethingWentWrong,
                   textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: _fetchData,
-                child: const Text('Retry'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ),
         ),
       );
 
-  Widget _buildHeader() => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF0D47A1),
-              AppTheme.primaryColor,
-              AppTheme.secondaryColor,
-            ],
+  Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF0D47A1),
+            AppTheme.primaryColor,
+            AppTheme.secondaryColor,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primaryColor.withValues(alpha: 0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.primaryColor.withValues(alpha: 0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: const Column(
-          children: [
-            Icon(Icons.account_balance_wallet_rounded,
-                color: Colors.white, size: 44),
-            SizedBox(height: 12),
-            Text(
-              'Unlock Your Wallet',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Pay EMI from wallet, withdraw to bank, adjust on new bookings and track every referral rupee.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, fontSize: 13),
-            ),
-          ],
-        ),
-      );
+        ],
+      ),
+      child: Column(
+        children: [
+          const Icon(Icons.account_balance_wallet_rounded,
+              color: Colors.white, size: 44),
+          const SizedBox(height: 12),
+          Text(
+            l10n.unlockYourWallet,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.unlockWalletHint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildCurrentPlan() {
+    final l10n = AppLocalizations.of(context);
     final pkg = _currentPackage!;
     return Container(
       width: double.infinity,
@@ -334,12 +344,13 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Active: ${pkg['name'] ?? 'Wallet'}',
+                  l10n.activePlan(
+                      pkg['name']?.toString() ?? l10n.walletFallback),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 if ((pkg['activated_at']?.toString() ?? '').isNotEmpty)
                   Text(
-                    'Activated ${pkg['activated_at']}',
+                    l10n.activatedOn('${pkg['activated_at']}'),
                     style: TextStyle(
                         fontSize: 12, color: Colors.grey.shade600),
                   ),
@@ -352,8 +363,9 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
   }
 
   Widget _buildPackageCard(Map<String, dynamic> pkg) {
+    final l10n = AppLocalizations.of(context);
     final id = parseInt(pkg['id']);
-    final name = pkg['name']?.toString() ?? 'Package';
+    final name = pkg['name']?.toString() ?? l10n.packageLabel;
     final slug = pkg['slug']?.toString() ?? '';
     final desc = pkg['description']?.toString() ?? '';
     final price = parseDouble(pkg['price']);
@@ -405,10 +417,10 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
                   topRight: Radius.circular(18),
                 ),
               ),
-              child: const Text(
-                'MOST POPULAR',
+              child: Text(
+                l10n.mostPopular,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                     color: Colors.white,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -439,7 +451,7 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
                           Text(name,
                               style: const TextStyle(
                                   fontWeight: FontWeight.w800, fontSize: 17)),
-                          Text('₹${_inr.format(price)} / year',
+                          Text(l10n.pricePerYear(_inr.format(price)),
                               style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 15,
@@ -456,7 +468,7 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
                           fontSize: 13, color: Colors.grey.shade600)),
                 ],
                 const SizedBox(height: 12),
-                ..._featureLabels.entries.map((e) {
+                ..._featureLabels(l10n).entries.map((e) {
                   final on = features[e.key] == true;
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
@@ -493,7 +505,11 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
                           color: Colors.amber.withValues(alpha: 0.4)),
                     ),
                     child: Text(
-                      'Refer a friend — earn ₹${reward.toStringAsFixed(2)} (${fmtPct(pctL1)}%${pctL2 > 0 ? ' + ${fmtPct(pctL2)}% L2' : ''}) when they activate',
+                      l10n.referralReward(
+                        reward.toStringAsFixed(2),
+                        fmtPct(pctL1),
+                        pctL2 > 0 ? l10n.referralRewardL2(fmtPct(pctL2)) : '',
+                      ),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                           fontSize: 12,
@@ -520,10 +536,10 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
                             ? Icons.check_circle
                             : Icons.lock_open_rounded),
                     label: Text(isOwned
-                        ? 'Already Active'
+                        ? l10n.alreadyActive
                         : isBusy
-                            ? 'Processing...'
-                            : 'Activate for ₹${_inr.format(price)}'),
+                            ? l10n.processing
+                            : l10n.activateFor(_inr.format(price))),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accent,
                       foregroundColor: Colors.white,
@@ -552,14 +568,14 @@ class _WalletActivationPageState extends ConsumerState<WalletActivationPage> {
           border: Border.all(
               color: AppTheme.primaryColor.withValues(alpha: 0.2)),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.info_outline, color: AppTheme.primaryColor),
-            SizedBox(width: 12),
+            const Icon(Icons.info_outline, color: AppTheme.primaryColor),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Wallet activation unlocks EMI payments, withdrawals and referral tracking. Your referrer earns a reward when you activate.',
-                style: TextStyle(fontSize: 12, color: Colors.black87),
+                AppLocalizations.of(context).walletActivationNote,
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
               ),
             ),
           ],

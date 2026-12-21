@@ -30,6 +30,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _referralCodeController = TextEditingController();
 
   bool _isLoading = false;
+  /// DPDP: explicit, unbundled consent before an account is created.
+  bool _consentAccepted = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   String _selectedRole = AppConstants.roleCustomer;
@@ -181,6 +183,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   Future<void> _register() async {
+    if (!_consentAccepted) return;
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
     try {
@@ -663,7 +666,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ],
                 ),
                 child: ElevatedButton(
-                  onPressed: _isLoading ? null : _register,
+                  onPressed: (_isLoading || !_consentAccepted) ? null : _register,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,
@@ -806,13 +809,21 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   Widget _buildTerms() {
-    return const Text(
-      'By registering, you agree to our Terms of Service and Privacy Policy',
-      style: TextStyle(
-        color: Color(0xFF64748B),
-        fontSize: 11,
+    return CheckboxListTile(
+      value: _consentAccepted,
+      onChanged: (val) => setState(() => _consentAccepted = val ?? false),
+      controlAffinity: ListTileControlAffinity.leading,
+      activeColor: AppTheme.primaryColor,
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      title: const Text(
+        'I agree to the Terms of Service and Privacy Policy, and consent to '
+        'my personal data being processed for registration and services.',
+        style: TextStyle(
+          color: Color(0xFF64748B),
+          fontSize: 11,
+        ),
       ),
-      textAlign: TextAlign.center,
     );
   }
 }

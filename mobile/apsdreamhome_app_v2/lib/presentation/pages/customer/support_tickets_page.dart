@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/offline_queue_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -270,7 +271,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Support Tickets'),
+        title: Text(AppLocalizations.of(context).supportTickets),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: IconButton(
@@ -287,7 +288,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'New Ticket',
+        tooltip: AppLocalizations.of(context).newTicket,
         onPressed: _showCreateTicketSheet,
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
@@ -333,19 +334,19 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
       child: Row(
         children: [
           _buildMiniStat(
-            label: 'Total',
+            label: AppLocalizations.of(context).statTotal,
             count: _tickets.length,
             color: AppTheme.infoColor,
           ),
           const SizedBox(width: 12),
           _buildMiniStat(
-            label: 'Open',
+            label: AppLocalizations.of(context).statOpen,
             count: _openCount,
             color: AppTheme.successColor,
           ),
           const SizedBox(width: 12),
           _buildMiniStat(
-            label: 'In Progress',
+            label: AppLocalizations.of(context).statInProgress,
             count: _inProgressCount,
             color: AppTheme.warningColor,
           ),
@@ -401,7 +402,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
           children: TicketStatus.values.map((status) {
             final isActive = _statusFilter == status;
             final label = status == TicketStatus.all
-                ? 'All'
+                ? AppLocalizations.of(context).filterAll
                 : status.name[0].toUpperCase() + status.name.substring(1);
             return Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -987,7 +988,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildLabel('Category'),
+                        _buildLabel(AppLocalizations.of(context).categoryLabel),
                         const SizedBox(height: 8),
                         Container(
                           padding:
@@ -1022,7 +1023,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Priority'),
+                        _buildLabel(AppLocalizations.of(context).priorityLabel),
                         const SizedBox(height: 8),
                         Row(
                           children: _priorities.map((p) {
@@ -1067,7 +1068,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                           }).toList(),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Subject'),
+                        _buildLabel(AppLocalizations.of(context).subjectLabel),
                         const SizedBox(height: 8),
                         TextFormField(
                           controller: _subjectController,
@@ -1100,7 +1101,7 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        _buildLabel('Message'),
+                        _buildLabel(AppLocalizations.of(context).messageLabel),
                         const SizedBox(height: 8),
                         TextFormField(
                           controller: _messageController,
@@ -1213,9 +1214,9 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'No support tickets',
-              style: TextStyle(
+            Text(
+              AppLocalizations.of(context).noSupportTickets,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimaryLight,
@@ -1297,15 +1298,16 @@ class _SupportTicketsPageState extends ConsumerState<SupportTicketsPage> {
   }
 
   static String _formatStatus(String status) {
+    final l10n = AppLocalizations.current;
     switch (status) {
       case 'open':
-        return 'Open';
+        return l10n.statusOpen;
       case 'in_progress':
-        return 'In Progress';
+        return l10n.statusInProgress;
       case 'resolved':
-        return 'Resolved';
+        return l10n.statusResolved;
       case 'closed':
-        return 'Closed';
+        return l10n.statusClosed;
       default:
         return status[0].toUpperCase() + status.substring(1);
     }

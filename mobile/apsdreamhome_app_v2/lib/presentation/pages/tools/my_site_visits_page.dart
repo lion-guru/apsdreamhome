@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/database_helper.dart';
 import '../../../core/services/offline_queue_service.dart';
 import '../../../core/utils/logger.dart';
@@ -605,7 +606,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Site Visits'),
+        title: Text(AppLocalizations.of(context).mySiteVisits),
         backgroundColor: Colors.blue.shade700,
         foregroundColor: Colors.white,
         actions: [
@@ -625,15 +626,15 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildFilterChip('All', 'all'),
+                  _buildFilterChip(AppLocalizations.of(context).filterAll, 'all'),
                   const SizedBox(width: 8),
-                  _buildFilterChip('Scheduled', 'scheduled'),
+                  _buildFilterChip(AppLocalizations.of(context).statusScheduled, 'scheduled'),
                   const SizedBox(width: 8),
-                  _buildFilterChip('Confirmed', 'confirmed'),
+                  _buildFilterChip(AppLocalizations.of(context).statusConfirmed, 'confirmed'),
                   const SizedBox(width: 8),
-                  _buildFilterChip('Completed', 'completed'),
+                  _buildFilterChip(AppLocalizations.of(context).statusCompleted, 'completed'),
                   const SizedBox(width: 8),
-                  _buildFilterChip('Cancelled', 'cancelled'),
+                  _buildFilterChip(AppLocalizations.of(context).statusCancelled, 'cancelled'),
                 ],
               ),
             ),
@@ -654,7 +655,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'No ${_selectedFilter == 'all' ? '' : '$_selectedFilter '}site visits',
+                          AppLocalizations.of(context).noSiteVisits,
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 16,
@@ -664,7 +665,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                         TextButton.icon(
                           onPressed: () => context.pushReplacement('/book-site-visit'),
                           icon: const Icon(Icons.add),
-                          label: const Text('Book a Site Visit'),
+                          label: Text(AppLocalizations.of(context).bookSiteVisit),
                         ),
                       ],
                     ),
@@ -842,7 +843,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                                               ),
                                               const SizedBox(width: 4),
                                               Text(
-                                                'Pending sync',
+                                                AppLocalizations.of(context).pendingSyncLabel,
                                                 style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w600,
@@ -870,8 +871,8 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                                         ),
                                         label: Text(
                                           _checkedInVisits.contains(visitId)
-                                              ? 'Complete'
-                                              : 'Check in',
+                                              ? AppLocalizations.of(context).completeVisit
+                                              : AppLocalizations.of(context).checkIn,
                                         ),
                                         style: TextButton.styleFrom(
                                           foregroundColor:
@@ -884,7 +885,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                                           Icons.event_repeat_rounded,
                                           size: 18,
                                         ),
-                                        label: const Text('Reschedule'),
+                                        label: Text(AppLocalizations.of(context).reschedule),
                                       ),
                                       TextButton.icon(
                                         onPressed: () => _cancelVisit(visitId),
@@ -892,7 +893,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                                           Icons.cancel,
                                           size: 18,
                                         ),
-                                        label: const Text('Cancel'),
+                                        label: Text(AppLocalizations.of(context).cancel),
                                         style: TextButton.styleFrom(
                                           foregroundColor: Colors.red,
                                         ),
@@ -911,7 +912,7 @@ class _MySiteVisitsPageState extends ConsumerState<MySiteVisitsPage> {
                                           Icons.star_border_rounded,
                                           size: 18,
                                         ),
-                                        label: const Text('Rate Visit'),
+                                        label: Text(AppLocalizations.of(context).rateVisit),
                                         style: TextButton.styleFrom(
                                           foregroundColor: Colors.amber.shade800,
                                         ),

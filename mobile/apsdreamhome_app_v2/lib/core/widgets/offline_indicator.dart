@@ -575,17 +575,18 @@ class FloatingSyncButton extends ConsumerWidget {
 
     // Define helper functions first
     String getButtonText(SyncStatus syncStatus) {
+      final l10n = AppLocalizations.current;
       switch (syncStatus) {
         case SyncStatus.syncing:
-          return 'Syncing...';
+          return l10n.syncing;
         case SyncStatus.success:
-          return 'Synced';
+          return l10n.synced;
         case SyncStatus.error:
-          return 'Retry Sync';
+          return l10n.retrySync;
         case SyncStatus.pending:
-          return 'Pending Sync';
+          return l10n.pendingSync;
         default:
-          return 'Sync Now';
+          return l10n.syncNowLabel;
       }
     }
 
@@ -639,7 +640,7 @@ class FloatingSyncButton extends ConsumerWidget {
 
     return FloatingActionButton.extended(
       onPressed: onPressed,
-      tooltip: tooltip ?? 'Sync now',
+      tooltip: tooltip ?? AppLocalizations.current.syncNowLabel,
       icon: buildIcon(syncStatus),
       label: Text(getButtonText(syncStatus)),
       backgroundColor: getBackgroundColor(syncStatus),
@@ -704,7 +705,7 @@ Widget _failedSyncBadge({
   bool compact = false,
 }) {
   return Tooltip(
-    message: 'Failed uploads - tap to retry',
+    message: AppLocalizations.current.failedUploadsTapRetry,
     child: InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () => _retryFailedSync(context, ref),
@@ -752,8 +753,8 @@ Future<void> _retryFailedSync(BuildContext context, WidgetRef ref) async {
     SnackBar(
       content: Text(
         retried == 0
-            ? 'No failed uploads to retry'
-            : 'Retrying $retried failed upload(s)...',
+            ? AppLocalizations.current.noFailedUploads
+            : AppLocalizations.current.retryingUploads(retried),
       ),
     ),
   );

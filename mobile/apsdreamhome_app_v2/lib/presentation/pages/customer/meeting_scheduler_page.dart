@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 
 class MeetingSchedulerPage extends ConsumerStatefulWidget {
@@ -77,8 +79,8 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
   Future<void> _bookMeeting() async {
     if (_selectedTypeId == null || _selectedSlot == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select consultation type and time slot'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).selectTypeAndSlot),
           backgroundColor: Colors.redAccent,
         ),
       );
@@ -111,7 +113,8 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(data['message']?.toString() ?? 'Appointment booked!'),
+            content: Text(data['message']?.toString() ??
+                AppLocalizations.of(context).appointmentBooked),
             backgroundColor: const Color(0xFF0B194C),
           ),
         );
@@ -132,9 +135,9 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text(
-          'Executive Consultation Scheduler',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context).execConsultationScheduler,
+          style: const TextStyle(
             color: Color(0xFFFAF7F0),
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -186,27 +189,27 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
                           ),
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.handshake_rounded,
+                            const Icon(Icons.handshake_rounded,
                                 color: Color(0xFFD4AF37), size: 36),
-                            SizedBox(width: 14),
+                            const SizedBox(width: 14),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'VIP Executive Session',
-                                    style: TextStyle(
+                                    AppLocalizations.of(context).vipExecutiveSession,
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Text(
-                                    'Meet Senior Legal Counsel & Directors at APS Corporate Headquarters.',
-                                    style: TextStyle(
+                                    AppLocalizations.of(context).vipExecutiveSessionHint,
+                                    style: const TextStyle(
                                       color: Colors.white70,
                                       fontSize: 12,
                                     ),
@@ -380,7 +383,7 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
                         controller: _notesCtrl,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          hintText: 'e.g. Inquiring regarding registry procedure for Corner Plot 14',
+                          hintText: AppLocalizations.of(context).meetingNotesHint,
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
@@ -398,9 +401,9 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
                           onPressed: _bookMeeting,
                           icon: const Icon(Icons.check_circle_rounded,
                               color: Colors.white),
-                          label: const Text(
-                            'Confirm Executive Appointment',
-                            style: TextStyle(
+                          label: Text(
+                            AppLocalizations.of(context).confirmExecAppointment,
+                            style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
@@ -419,9 +422,9 @@ class _MeetingSchedulerPageState extends ConsumerState<MeetingSchedulerPage> {
 
                       // Previous meetings
                       if (_meetings.isNotEmpty) ...[
-                        const Text(
-                          'Your Scheduled Consultations',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.of(context).yourScheduledConsultations,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF0B194C),

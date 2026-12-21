@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -66,9 +67,9 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text(
-          'Digital Passbook & Prepay',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context).digitalPassbook,
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: Color(0xFF0B194C),
           ),
@@ -134,12 +135,12 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Plot Passbook Summary',
+                        AppLocalizations.of(context).plotPassbookSummary,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
                           color: Color(0xFF0B194C),
@@ -157,11 +158,11 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                           color: const Color(0xFFD4AF37).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text(
-                          'Verification On Request',
+                        child: Text(
+                          AppLocalizations.of(context).verificationOnRequest,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Color(0xFF8B6B10),
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -195,16 +196,16 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildStatCol(
-                      'Total Plot Value',
+                      AppLocalizations.of(context).totalPlotValue,
                       '₹${totalVal.toStringAsFixed(0)}',
                     ),
                     _buildStatCol(
-                      'Total Paid',
+                      AppLocalizations.of(context).totalPaidLabel,
                       '₹${totalPaid.toStringAsFixed(0)}',
                       color: Colors.green.shade700,
                     ),
                     _buildStatCol(
-                      'Balance Dues',
+                      AppLocalizations.of(context).balanceDues,
                       '₹${balance.toStringAsFixed(0)}',
                       color: Colors.red.shade700,
                     ),
@@ -221,13 +222,13 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.savings_outlined, color: Color(0xFFD4AF37)),
-                    SizedBox(width: 8),
+                    const Icon(Icons.savings_outlined, color: Color(0xFFD4AF37)),
+                    const SizedBox(width: 8),
                     Text(
-                      'Prepayment Savings Simulator',
-                      style: TextStyle(
+                      AppLocalizations.of(context).prepaymentSimulator,
+                      style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                         color: Color(0xFF0B194C),
@@ -237,16 +238,16 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Slide to simulate how much interest & tenure you save by prepaying:',
+                  AppLocalizations.of(context).prepaymentSimulatorHint,
                   style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Prepay Extra Amount:',
-                      style: TextStyle(
+                    Text(
+                      AppLocalizations.of(context).prepayExtraAmount,
+                      style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
                       ),
@@ -295,9 +296,9 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                               color: AppTheme.primaryColor,
                             ),
                           )
-                        : const Text(
-                            'Calculate Savings',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                        : Text(
+                            AppLocalizations.of(context).calculateSavings,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                   ),
                 ),
@@ -326,7 +327,12 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Tenure Saved: ${_simulationResult!['months_saved']} Months',
+                              AppLocalizations.of(context).tenureSaved(
+                                int.tryParse(
+                                      '${_simulationResult!['months_saved']}',
+                                    ) ??
+                                    0,
+                              ),
                               style: TextStyle(
                                 color: Colors.green.shade800,
                                 fontWeight: FontWeight.w600,
@@ -334,7 +340,9 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                               ),
                             ),
                             Text(
-                              'Interest Saved: ₹${_simulationResult!['interest_saved']}',
+                              AppLocalizations.of(context).interestSaved(
+                                '${_simulationResult!['interest_saved']}',
+                              ),
                               style: TextStyle(
                                 color: Colors.green.shade800,
                                 fontWeight: FontWeight.w600,
@@ -368,21 +376,21 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                   size: 36,
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Official Passbook Statement',
-                        style: TextStyle(
+                        AppLocalizations.of(context).officialPassbook,
+                        style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                           color: Color(0xFF0B194C),
                         ),
                       ),
                       Text(
-                        'CA & Bank Verified Ledger with Barcode',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                        AppLocalizations.of(context).caBankVerified,
+                        style: const TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ],
                   ),
@@ -410,9 +418,9 @@ class _CustomerPassbookPageState extends ConsumerState<CustomerPassbookPage> {
                               : null;
                           if (bookingId == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
-                                    'Statement is not available for this booking yet.'),
+                                    AppLocalizations.of(context).statementUnavailable),
                               ),
                             );
                             return;

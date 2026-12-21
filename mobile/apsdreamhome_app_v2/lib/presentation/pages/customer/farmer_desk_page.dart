@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 
 class FarmerDeskPage extends ConsumerStatefulWidget {
@@ -92,15 +94,15 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.agriculture_rounded,
+                        const Icon(Icons.agriculture_rounded,
                             color: Color(0xFFD4AF37), size: 28),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Offer Land Parcel for Acquisition',
-                            style: TextStyle(
+                            AppLocalizations.of(context).offerLandParcel,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF0B194C),
@@ -111,7 +113,7 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Direct settlement with APS Dream Home at maximum market value.',
+                      AppLocalizations.of(context).directSettlementHint,
                       style: TextStyle(
                           fontSize: 12, color: Colors.grey.shade600),
                     ),
@@ -119,8 +121,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                     TextField(
                       controller: khasraCtrl,
                       decoration: InputDecoration(
-                        labelText: 'Khasra / Gata Number *',
-                        hintText: 'e.g. 524/1 & 524/2',
+                        labelText: AppLocalizations.of(context).khasraLabel,
+                        hintText: AppLocalizations.of(context).khasraHint,
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
@@ -136,8 +138,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                             controller: areaCtrl,
                             keyboardType: TextInputType.number,
                             decoration: InputDecoration(
-                              labelText: 'Land Area *',
-                              hintText: 'e.g. 4.5',
+                              labelText: AppLocalizations.of(context).landAreaLabel,
+                              hintText: AppLocalizations.of(context).landAreaHint,
                               filled: true,
                               fillColor: Colors.white,
                               border: OutlineInputBorder(
@@ -174,8 +176,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                     TextField(
                       controller: villageCtrl,
                       decoration: InputDecoration(
-                        labelText: 'Village & Tehsil *',
-                        hintText: 'e.g. Mohaddipur, Tehsil Sadar',
+                        labelText: AppLocalizations.of(context).villageTehsilLabel,
+                        hintText: AppLocalizations.of(context).villageTehsilHint,
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
@@ -187,8 +189,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                       controller: priceCtrl,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: 'Expected Price (₹ Total / Acre)',
-                        hintText: 'e.g. 3500000',
+                        labelText: AppLocalizations.of(context).expectedPriceLabel,
+                        hintText: AppLocalizations.of(context).expectedPriceHint,
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
@@ -199,8 +201,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                     TextField(
                       controller: remarksCtrl,
                       decoration: InputDecoration(
-                        labelText: 'Remarks / Road Width',
-                        hintText: 'e.g. 40-ft pitch road facing, single owner',
+                        labelText: AppLocalizations.of(context).remarksRoadLabel,
+                        hintText: AppLocalizations.of(context).remarksRoadHint,
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
@@ -215,8 +217,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                           if (khasraCtrl.text.trim().isEmpty ||
                               areaCtrl.text.trim().isEmpty) {
                             ScaffoldMessenger.of(ctx).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please enter Khasra number and area'),
+                              SnackBar(
+                                content: Text(AppLocalizations.of(ctx).enterKhasraArea),
                                 backgroundColor: Colors.redAccent,
                               ),
                             );
@@ -237,8 +239,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                         },
                         icon: const Icon(Icons.send_rounded,
                             color: Colors.white),
-                        label: const Text('Submit Land for Inspection',
-                            style: TextStyle(
+                        label: Text(AppLocalizations.of(context).submitLandInspection,
+                            style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white)),
@@ -273,7 +275,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(resData['message']?.toString() ?? 'Submitted!'),
+            content: Text(resData['message']?.toString() ??
+                AppLocalizations.of(context).submitted),
             backgroundColor: const Color(0xFF0B194C),
           ),
         );
@@ -311,9 +314,9 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text(
-          'Farmer & Land Partner Desk',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context).farmerDeskTitle,
+          style: const TextStyle(
             color: Color(0xFFFAF7F0),
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -380,9 +383,9 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
-                                        'Total Land Partnered',
-                                        style: TextStyle(
+                                      Text(
+                                        AppLocalizations.of(context).totalLandPartnered,
+                                        style: const TextStyle(
                                             color: Colors.white70,
                                             fontSize: 12),
                                       ),
@@ -402,8 +405,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                                         _showOfferLandModal(context),
                                     icon: const Icon(Icons.add,
                                         size: 16, color: Color(0xFF0B194C)),
-                                    label: const Text('Offer Land',
-                                        style: TextStyle(
+                                    label: Text(AppLocalizations.of(context).offerLandCta,
+                                        style: const TextStyle(
                                             color: Color(0xFF0B194C),
                                             fontWeight: FontWeight.bold)),
                                     style: ElevatedButton.styleFrom(
@@ -425,8 +428,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        const Text('Compensation Received',
-                                            style: TextStyle(
+                                        Text(AppLocalizations.of(context).compensationReceived,
+                                            style: const TextStyle(
                                                 color: Colors.white70,
                                                 fontSize: 11)),
                                         const SizedBox(height: 2),
@@ -445,8 +448,8 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        const Text('Pending Disbursal',
-                                            style: TextStyle(
+                                        Text(AppLocalizations.of(context).pendingDisbursal,
+                                            style: const TextStyle(
                                                 color: Colors.white70,
                                                 fontSize: 11)),
                                         const SizedBox(height: 2),
@@ -468,9 +471,9 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                         const SizedBox(height: 20),
 
                         // Partnership benefits
-                        const Text(
-                          'Landowner Guarantees',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.of(context).landownerGuarantees,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF0B194C),
@@ -513,9 +516,9 @@ class _FarmerDeskPageState extends ConsumerState<FarmerDeskPage> {
                         const SizedBox(height: 20),
 
                         // Land holdings list
-                        const Text(
-                          'Registered Land Holdings',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.of(context).registeredLandHoldings,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF0B194C),

@@ -61,6 +61,17 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/plot_detail_page
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/colonies_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/plots_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/properties/property_list_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/inquiry_threads_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/home_loan_apply_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/investment_plans_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/news_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/virtual_tour_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/title_protection_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/property_verification_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/property_valuation_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/neighborhood_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/tools/quick_send_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/post_property_page.dart';
 
 /// Accessibility baseline for representative customer pages.
 /// These guidelines catch unlabeled tap targets and targets smaller than
@@ -406,6 +417,17 @@ void main() {
     ('ColoniesPage', const ColoniesPage()),
     ('PlotsPage', const PlotsPage()),
     ('PropertyListPage', const PropertyListPage()),
+    ('InquiryThreadsPage', const InquiryThreadsPage()),
+    ('HomeLoanApplyPage', const HomeLoanApplyPage()),
+    ('InvestmentPlansPage', const InvestmentPlansPage()),
+    ('NewsPage', const NewsPage()),
+    ('VirtualTourPage', const VirtualTourPage()),
+    ('TitleProtectionPage', const TitleProtectionPage()),
+    ('PropertyVerificationPage', const PropertyVerificationPage()),
+    ('PropertyValuationPage', const PropertyValuationPage()),
+    ('NeighborhoodPage', const NeighborhoodPage()),
+    ('QuickSendPage', const QuickSendPage()),
+    ('PostPropertyPage', const PostPropertyPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

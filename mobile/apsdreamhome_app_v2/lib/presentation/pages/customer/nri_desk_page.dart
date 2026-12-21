@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/localization/app_localizations.dart';
+
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -53,12 +55,12 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
         final map = res as Map<String, dynamic>?;
         if (map?['success'] == true) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(map?['message']?.toString() ?? 'Inquiry registered! Our NRI desk will reach out.')),
+            SnackBar(content: Text(map?['message']?.toString() ?? AppLocalizations.of(context).nriInquiryRegistered)),
           );
           _notesCtrl.clear();
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(map?['message']?.toString() ?? 'Inquiry was not saved. Please try again.')),
+            SnackBar(content: Text(map?['message']?.toString() ?? AppLocalizations.of(context).nriInquiryNotSaved)),
           );
         }
       }
@@ -76,7 +78,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('NRI Global Investor Desk', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(AppLocalizations.of(context).nriDeskTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
@@ -115,15 +117,15 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.public, color: Color(0xFFD4AF37), size: 28),
-                  SizedBox(width: 10),
-                  Text('Invest from Anywhere in the World', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                  const Icon(Icons.public, color: Color(0xFFD4AF37), size: 28),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(AppLocalizations.of(context).investAnywhere, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16))),
                 ],
               ),
               const SizedBox(height: 8),
-              const Text('FEMA guidelines permit NRIs/OCIs to buy residential property in India. Our legal desk assists with POA, remittance and registry paperwork.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Text(AppLocalizations.of(context).femaNote, style: const TextStyle(color: Colors.white70, fontSize: 12)),
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
@@ -132,7 +134,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
                 icon: const Icon(Icons.chat),
-                label: const Text('Chat with our NRI Desk', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: Text(AppLocalizations.of(context).chatWithNriDesk, style: const TextStyle(fontWeight: FontWeight.w700)),
                 onPressed: () async {
                   final uri = Uri.parse(whatsappUrl);
                   if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -144,9 +146,9 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
         const SizedBox(height: 20),
 
         // Indicative exchange rates (snapshot served by the backend)
-        const Text('Indicative Exchange Rates', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
+        Text(AppLocalizations.of(context).indicativeExchangeRates, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
         const SizedBox(height: 4),
-        const Text('Snapshot rates for guidance — the rate confirmed by your bank at remittance applies.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+        Text(AppLocalizations.of(context).ratesSnapshotHint, style: const TextStyle(fontSize: 11, color: Colors.grey)),
         const SizedBox(height: 10),
         SizedBox(
           height: 90,
@@ -182,7 +184,7 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Remote Registry via Power of Attorney (POA)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
+              Text(AppLocalizations.of(context).remoteRegistryPoa, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
               const SizedBox(height: 10),
               _buildStep('1', 'Select Your Plot online via 3D Virtual Tour & CAD layout.'),
               _buildStep('2', 'Embassy Attestation: Download POA draft and get attested by Indian Embassy / Consulate.'),
@@ -200,18 +202,18 @@ class _NriDeskPageState extends ConsumerState<NriDeskPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Request Priority NRI Video Consultation', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
+              Text(AppLocalizations.of(context).requestPriorityConsult, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF0B194C))),
               const SizedBox(height: 6),
-              const Text('Schedule a 1-on-1 video call with our NRI desk team.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              Text(AppLocalizations.of(context).requestPriorityConsultHint, style: const TextStyle(color: Colors.grey, fontSize: 12)),
               const SizedBox(height: 12),
               TextField(
                 controller: _countryCtrl,
-                decoration: InputDecoration(labelText: 'Country of Residence', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).countryOfResidence, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: _passportCtrl,
-                decoration: InputDecoration(labelText: 'Passport / OCI Number (Optional)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).passportOci, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
               ),
               const SizedBox(height: 10),
               TextField(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/theme/app_theme.dart';
@@ -85,9 +86,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           _allFavorites.removeWhere((f) => _getInt(f, 'id') == id);
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Removed from favorites'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).removedFromFavorites),
+            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -173,7 +174,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('My Favorites'),
+        title: Text(AppLocalizations.of(context).myFavorites),
         centerTitle: true,
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
@@ -223,7 +224,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             ),
             const SizedBox(height: 24),
             Text(
-              'Sign in to view favorites',
+              AppLocalizations.of(context).signInToViewFavorites,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
@@ -232,7 +233,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Save your favorite properties and access them from any device',
+              AppLocalizations.of(context).favoritesSignInHint,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -250,9 +251,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
-                'Sign In',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              child: Text(
+                AppLocalizations.of(context).signIn,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -478,7 +479,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             ),
             const SizedBox(height: 28),
             Text(
-              'No favorites yet',
+              AppLocalizations.of(context).noFavoritesYet,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -487,7 +488,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Tap the heart icon on any property\nto save it here for quick access',
+              AppLocalizations.of(context).favoritesEmptyHint,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -499,7 +500,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             ElevatedButton.icon(
               onPressed: () => context.push('/'),
               icon: const Icon(Icons.explore_outlined),
-              label: const Text('Browse Properties'),
+              label: Text(AppLocalizations.of(context).browseProperties),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -598,7 +599,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                   ),
                 ),
                 child: Text(
-                  filter,
+                  filter == 'All'
+                      ? AppLocalizations.of(context).filterAll
+                      : AppLocalizations.of(context).toolLabel(filter),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -621,7 +624,11 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           Icon(Icons.filter_list_off, size: 48, color: Colors.grey.shade300),
           const SizedBox(height: 12),
           Text(
-            'No ${_selectedFilter.toLowerCase()} in favorites',
+            AppLocalizations.of(context).noFavoritesIn(
+              _selectedFilter == 'All'
+                  ? AppLocalizations.of(context).filterAll
+                  : AppLocalizations.of(context).toolLabel(_selectedFilter),
+            ),
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
@@ -636,7 +643,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
   Widget _buildFavoriteCard(Map<String, dynamic> favorite) {
     final id = _getInt(favorite, 'id');
     final propertyId = _getInt(favorite, 'property_id');
-    final title = _getString(favorite, 'title', 'Untitled Property');
+    final title = _getString(favorite, 'title', AppLocalizations.current.untitledProperty);
     final type = _getString(favorite, 'type', _getString(favorite, 'property_type', 'plot'));
     final price = _getDouble(favorite, 'price');
     final size = _getDouble(favorite, 'size');

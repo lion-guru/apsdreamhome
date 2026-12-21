@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../core/utils/parse_helpers.dart';
@@ -99,9 +100,10 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
   }
 
   Future<void> _share() async {
+    final l10n = AppLocalizations.of(context);
     final msg = _shareUrl.isNotEmpty
-        ? 'Join APS Dream Home using my referral code $_referralCode!\n$_shareUrl'
-        : 'Join APS Dream Home using my referral code $_referralCode!';
+        ? l10n.shareMessageWithLink(_referralCode, _shareUrl)
+        : l10n.shareMessage(_referralCode);
     try {
       await SharePlus.instance.share(ShareParams(text: msg));
     } catch (_) {}
@@ -112,27 +114,28 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
     await Clipboard.setData(ClipboardData(text: link));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Referral link copied to clipboard')),
+      SnackBar(content: Text(AppLocalizations.of(context).referralLinkCopied)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('Referral Earnings'),
+        title: Text(l10n.referralEarningsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: l10n.back,
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => context.pop(),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.wallet_rounded),
-            tooltip: 'Activate Wallet',
+            tooltip: l10n.activateWallet,
             onPressed: () => context.push('/wallet-activation'),
           ),
         ],
@@ -178,19 +181,21 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
             children: [
               const Icon(Icons.error_outline, size: 56, color: Colors.red),
               const SizedBox(height: 12),
-              Text(_error ?? 'Something went wrong',
+              Text(_error ?? AppLocalizations.of(context).somethingWentWrong,
                   textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: _fetchAll,
-                child: const Text('Retry'),
+                child: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ),
         ),
       );
 
-  Widget _buildShareCard() => Container(
+  Widget _buildShareCard() {
+    final l10n = AppLocalizations.of(context);
+    return Container(
         width: double.infinity,
         padding:
             const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
@@ -215,9 +220,9 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
         ),
         child: Column(
           children: [
-            const Text(
-              'YOUR REFERRAL CODE',
-              style: TextStyle(
+            Text(
+              l10n.yourReferralCode,
+              style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
@@ -249,7 +254,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
                   child: ElevatedButton.icon(
                     onPressed: _share,
                     icon: const Icon(Icons.share_rounded, size: 18),
-                    label: const Text('Share'),
+                    label: Text(l10n.share),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
                       foregroundColor: const Color(0xFFB45309),
@@ -266,7 +271,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
                   child: OutlinedButton.icon(
                     onPressed: _copyLink,
                     icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Copy Link'),
+                    label: Text(l10n.copyLink),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
                       side: const BorderSide(color: Colors.white),
@@ -283,30 +288,32 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
           ],
         ),
       );
+  }
 
   Widget _buildSummaryGrid() {
+    final l10n = AppLocalizations.of(context);
     final cards = [
       {
-        'label': 'Total Referrals',
+        'label': l10n.totalReferrals,
         'value': '${_summary['total_referrals'] ?? 0}',
         'icon': Icons.people_rounded,
         'color': Colors.amber.shade800,
       },
       {
-        'label': 'Active (Booked)',
+        'label': l10n.activeBooked,
         'value': '${_summary['active_referrals'] ?? 0}',
         'icon': Icons.verified_user_rounded,
         'color': Colors.green,
       },
       {
-        'label': 'Total Earned',
+        'label': l10n.totalEarned,
         'value':
             '₹${_inr.format(parseDouble(_summary['total_earned']))}',
         'icon': Icons.savings_rounded,
         'color': Colors.blue,
       },
       {
-        'label': 'This Month',
+        'label': l10n.thisMonth,
         'value':
             '₹${_inr.format(parseDouble(_summary['this_month']))}',
         'icon': Icons.calendar_month_rounded,
@@ -373,7 +380,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
           child: ElevatedButton.icon(
             onPressed: _showWithdrawDialog,
             icon: const Icon(Icons.account_balance_wallet_outlined, size: 18),
-            label: const Text('Withdraw Earnings'),
+            label: Text(l10n.withdrawEarnings),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryColor,
               foregroundColor: Colors.white,
@@ -389,28 +396,29 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
   }
 
   Future<void> _showWithdrawDialog() async {
+    final l10n = AppLocalizations.of(context);
     final amountCtrl = TextEditingController();
     final totalEarned = parseDouble(_summary['total_earned']);
     final done = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Withdraw referral earnings'),
+        title: Text(l10n.withdrawTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Total earned so far: ₹${_inr.format(totalEarned)}'),
+            Text(l10n.totalEarnedSoFar(_inr.format(totalEarned))),
             const SizedBox(height: 4),
-            const Text(
-              'Minimum ₹100. Approved earnings se utna hi nikal sakta hai jitna available hai — server balance verify karega.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+            Text(
+              l10n.withdrawHint,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: amountCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Amount (₹)',
+              decoration: InputDecoration(
+                labelText: l10n.amountRupeesLabel,
                 prefixText: '₹ ',
               ),
             ),
@@ -419,10 +427,10 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+              child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Request Withdrawal'),
+            child: Text(l10n.requestWithdrawal),
           ),
         ],
       ),
@@ -430,8 +438,8 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
     if (done != true || !mounted) return;
     final amount = double.tryParse(amountCtrl.text.trim()) ?? 0;
     if (amount < 100) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Minimum withdrawal is ₹100'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.minWithdrawal),
         backgroundColor: Colors.red,
       ));
       return;
@@ -446,7 +454,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(res['message']?.toString() ??
-                'Withdrawal request submitted. Finance will process it to your bank account.'),
+                l10n.withdrawalSubmitted),
             backgroundColor: Colors.green,
           ),
         );
@@ -454,7 +462,8 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(res['error']?.toString() ?? 'Could not submit request'),
+            content: Text(
+                res['error']?.toString() ?? l10n.couldNotSubmitRequest),
             backgroundColor: Colors.red,
           ),
         );
@@ -462,7 +471,9 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not submit: $e'), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(l10n.couldNotSubmit(e.toString())),
+              backgroundColor: Colors.red),
         );
       }
     }
@@ -485,24 +496,25 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.pie_chart_rounded,
+                const Icon(Icons.pie_chart_rounded,
                     color: AppTheme.primaryColor, size: 20),
-                SizedBox(width: 8),
-                Text('Earnings by Source',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                const SizedBox(width: 8),
+                Text(AppLocalizations.of(context).earningsBySource,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 15)),
               ],
             ),
             const SizedBox(height: 12),
             if (_byType.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Center(
-                    child: Text('No referral earnings yet.\nStart sharing your code!',
+                    child: Text(
+                        AppLocalizations.of(context).noReferralEarnings,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 13, color: Colors.grey))),
               )
             else
@@ -536,7 +548,9 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13)),
-                            Text('$count earning${count == 1 ? '' : 's'}',
+                            Text(
+                                AppLocalizations.of(context)
+                                    .earningsCount(count),
                                 style: TextStyle(
                                     fontSize: 11,
                                     color: Colors.grey.shade600)),
@@ -573,23 +587,24 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.history_rounded,
+                const Icon(Icons.history_rounded,
                     color: AppTheme.primaryColor, size: 20),
-                SizedBox(width: 8),
-                Text('Recent Activity',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                const SizedBox(width: 8),
+                Text(AppLocalizations.of(context).recentActivity,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 15)),
               ],
             ),
             const SizedBox(height: 12),
             if (_recent.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Center(
-                    child: Text('No recent referral activity',
-                        style: TextStyle(
+                    child: Text(
+                        AppLocalizations.of(context).noRecentActivity,
+                        style: const TextStyle(
                             fontSize: 13, color: Colors.grey))),
               )
             else
@@ -665,6 +680,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
       );
 
   Widget _buildLeaderboard() {
+    final l10n = AppLocalizations.of(context);
     final myRank = parseInt(_myRank['rank']);
     return Container(
       width: double.infinity,
@@ -688,8 +704,8 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
               const Icon(Icons.emoji_events_rounded,
                   color: Colors.amber, size: 20),
               const SizedBox(width: 8),
-              const Text('Leaderboard',
-                  style: TextStyle(
+              Text(l10n.leaderboard,
+                  style: const TextStyle(
                       fontWeight: FontWeight.w700, fontSize: 15)),
               const Spacer(),
               if (myRank > 0)
@@ -702,7 +718,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'My Rank #$myRank',
+                    l10n.myRank(myRank),
                     style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -713,14 +729,14 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
           ),
           const SizedBox(height: 12),
           if (_leaderboard.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                   // Leaderboard is live data (referral dashboard) — empty
                   // means nobody is ranked yet, not "coming soon".
-                  child: Text('No rankings yet — refer friends to appear here.',
-                      style:
-                          TextStyle(fontSize: 13, color: Colors.grey))),
+                  child: Text(l10n.noRankings,
+                      style: const TextStyle(
+                          fontSize: 13, color: Colors.grey))),
             )
           else
             ..._leaderboard.take(5).map((e) {
@@ -741,7 +757,7 @@ class _ReferralEarningsPageState extends ConsumerState<ReferralEarningsPage> {
                                 const TextStyle(fontSize: 16))),
                     Expanded(
                       child: Text(
-                        e['name']?.toString() ?? 'User',
+                        e['name']?.toString() ?? l10n.userLabel,
                         style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 13),

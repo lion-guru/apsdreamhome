@@ -422,6 +422,7 @@ class _NewsPageState extends State<NewsPage> {
           suffixIcon: _query.isEmpty
               ? null
               : IconButton(
+                  tooltip: 'Clear search',
                   icon: const Icon(Icons.clear, size: 18),
                   onPressed: () {
                     _searchController.clear();
@@ -443,14 +444,18 @@ class _NewsPageState extends State<NewsPage> {
   Widget _buildTabBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          _buildTab('News', 0),
-          const SizedBox(width: 8),
-          _buildTab('Company', 1),
-          const SizedBox(width: 8),
-          _buildTab('Regulatory', 2),
-        ],
+      // Scrollable so longer labels (Hindi) or narrow phones never overflow.
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _buildTab('News', 0),
+            const SizedBox(width: 8),
+            _buildTab('Company', 1),
+            const SizedBox(width: 8),
+            _buildTab('Regulatory', 2),
+          ],
+        ),
       ),
     );
   }
@@ -460,6 +465,7 @@ class _NewsPageState extends State<NewsPage> {
     return GestureDetector(
       onTap: () => setState(() => _selectedTab = index),
       child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
