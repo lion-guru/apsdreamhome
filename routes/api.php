@@ -483,6 +483,8 @@ $router->get('/api/v2/mobile/user/two-factor/backup-codes', 'Api\MobileUserApiCo
 // Performance & goals (employee self-service)
 $router->get('/api/v2/mobile/self-service/performance', 'Api\MobileUserApiController@getEmployeePerformance')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/self-service/performance/progress', 'Api\MobileUserApiController@recordPerformanceProgress')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Construction tracking (customer's booked plots)
+$router->get('/api/v2/mobile/customer/construction-track', 'Api\MobileUserApiController@getConstructionTrack')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Announcements
 $router->get('/api/v2/mobile/self-service/announcements', 'Api\MobileUserApiController@getAnnouncements')->middleware('App\Http\Middleware\ApiAuthMiddleware');

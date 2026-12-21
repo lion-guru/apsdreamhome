@@ -160,6 +160,8 @@ class _CustomerBookingDetailPageState extends State<CustomerBookingDetailPage> {
                           '/customer-passbook'),
                       _link(context, Icons.receipt_long_outlined, 'Receipts / Documents',
                           '/documents'),
+                      _link(context, Icons.engineering_outlined,
+                          'Construction progress', '/construction-track'),
                     ],
                   ),
                 ),

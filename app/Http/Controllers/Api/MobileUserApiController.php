@@ -6062,6 +6062,78 @@ class MobileUserApiController extends BaseController
     }
 
     // ============================================================
+    // Construction tracking (customer)
+    // ============================================================
+    public function getConstructionTrack() {
+        $this->setCorsHeaders();
+        $this->requireAuth();
+        try {
+            $userId = (int)($GLOBALS['api_user_id'] ?? 0);
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND pb.tenant_id = ?' : '';
+            $params = [$userId];
+            if ($tid > 1) $params[] = $tid;
+            $bookings = $this->db->fetchAll(
+                "SELECT pb.id, pb.booking_number, pb.status, pb.plot_id, pl.plot_number, pl.colony_id, c.name AS colony_name
+                 FROM plot_bookings pb
+                 LEFT JOIN plots pl ON pl.id = pb.plot_id
+                 LEFT JOIN colonies c ON c.id = pl.colony_id
+                 WHERE pb.customer_id = ? AND pb.deleted_at IS NULL{$tidSql}
+                 ORDER BY pb.created_at DESC
+                 LIMIT 20",
+                $params
+            ) ?: [];
+
+            $plotIds = [];
+            $colonyIds = [];
+            foreach ($bookings as $b) {
+                if ((int)($b['plot_id'] ?? 0) > 0) $plotIds[] = (int)$b['plot_id'];
+                if ((int)($b['colony_id'] ?? 0) > 0) $colonyIds[] = (int)$b['colony_id'];
+            }
+            $rows = [];
+            if ($plotIds || $colonyIds) {
+                $conditions = [];
+                $cpParams = [];
+                if ($plotIds) {
+                    $conditions[] = 'cp.plot_id IN (' . implode(',', array_fill(0, count($plotIds), '?')) . ')';
+                    $cpParams = array_merge($cpParams, array_values(array_unique($plotIds)));
+                }
+                if ($colonyIds) {
+                    $conditions[] = 'cp.colony_id IN (' . implode(',', array_fill(0, count($colonyIds), '?')) . ')';
+                    $cpParams = array_merge($cpParams, array_values(array_unique($colonyIds)));
+                }
+                $rows = $this->db->fetchAll(
+                    "SELECT cp.id, cp.plot_id, cp.colony_id, cp.stage, cp.progress_pct, cp.status,
+                            cp.expected_completion, cp.notes
+                     FROM construction_progress cp
+                     WHERE (" . implode(' OR ', $conditions) . ")
+                     ORDER BY cp.created_at ASC",
+                    $cpParams
+                ) ?: [];
+            }
+
+            // Group stages onto each booking (plot match first, then colony).
+            foreach ($bookings as &$booking) {
+                $plotId = (int)($booking['plot_id'] ?? 0);
+                $colonyId = (int)($booking['colony_id'] ?? 0);
+                $stages = [];
+                foreach ($rows as $row) {
+                    if (($plotId > 0 && (int)$row['plot_id'] === $plotId)
+                        || ($colonyId > 0 && (int)$row['colony_id'] === $colonyId)) {
+                        $stages[] = $row;
+                    }
+                }
+                $booking['stages'] = $stages;
+            }
+            unset($booking);
+
+            $this->jsonResponse(['success' => true, 'data' => $bookings]);
+        } catch (\Throwable $e) {
+            $this->handleApiError($e, 'Construction Track');
+        }
+    }
+
+    // ============================================================
     // Announcements
     // ============================================================
     public function getAnnouncements() {
