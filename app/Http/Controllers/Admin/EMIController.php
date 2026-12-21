@@ -13,16 +13,35 @@ use Exception;
  */
 class EMIController extends AdminController
 {
-    /** Role matrix for EMI money actions (the menu RBAC only checks view). */
-    private const EMI_PAYMENT_ROLES = ['super_admin','admin','cfo','finance_director','finance_manager','finance_head','chartered_accountant','senior_accountant','accountant'];
-    private const EMI_CREATE_ROLES = ['super_admin','admin','cfo','finance_director','finance_manager','finance_head','chartered_accountant','senior_accountant'];
-    private const EMI_CANCEL_ROLES = ['super_admin','admin','finance_director','finance_head'];
-
     private $loggingService;
 
-    private function hasEmiRole(array $roles): bool
+    /**
+     * DB-driven EMI desk powers: reads the can_* flags of the /admin/emi menu
+     * grant for the current role (menu #597). super_admin/admin always pass.
+     * This replaces a hardcoded role list, so grants are editable from the
+     * admin menu-permissions UI.
+     */
+    private function canDoEmiAction(string $action): bool
     {
-        return in_array((string)$this->getUserRole(), $roles, true);
+        $role = (string)$this->getUserRole();
+        if (in_array($role, ['super_admin', 'admin'], true)) {
+            return true;
+        }
+        $col = match ($action) {
+            'create' => 'can_create',
+            'edit' => 'can_edit',
+            'delete' => 'can_delete',
+            default => 'can_view',
+        };
+        $row = $this->db->fetchOne(
+            "SELECT rp.{$col} AS allowed
+               FROM admin_role_menu_permissions rp
+               JOIN admin_menu_items mi ON mi.id = rp.menu_item_id
+              WHERE rp.role = ? AND mi.url = '/admin/emi' AND mi.is_active = 1
+              LIMIT 1",
+            [$role]
+        );
+        return (int)($row['allowed'] ?? 0) === 1;
     }
 
     public function __construct()
@@ -138,7 +157,7 @@ class EMIController extends AdminController
         public function store()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request method', 400);
-        if (!$this->hasEmiRole(self::EMI_CREATE_ROLES)) return $this->jsonError('Your role cannot create EMI plans.', 403);
+        if (!$this->canDoEmiAction('create')) return $this->jsonError('Your role cannot create EMI plans.', 403);
         try {
             $d = $_POST;
             foreach (['booking_id','total_amount','down_payment','tenure_months'] as $f) {
@@ -250,8 +269,8 @@ class EMIController extends AdminController
             return $this->render('admin/emi/show', [
                 'page_title'=>'EMI Plan Details - APS Dream Home','active_page'=>'emi',
                 'emi_plan'=>$plan,'schedule'=>$schedule,'payments'=>$payments,'statement'=>$statement,
-                'can_cancel' => $this->hasEmiRole(self::EMI_CANCEL_ROLES) && ($plan['status'] ?? '') === 'active',
-                'can_pay' => $this->hasEmiRole(self::EMI_PAYMENT_ROLES) && ($plan['status'] ?? '') === 'active',
+                'can_cancel' => $this->canDoEmiAction('delete') && ($plan['status'] ?? '') === 'active',
+                'can_pay' => $this->canDoEmiAction('edit') && ($plan['status'] ?? '') === 'active',
             ]);
         } catch (\Throwable $e) {
             $this->loggingService->error('EMI Show error: ' . $e->getMessage());
@@ -293,7 +312,7 @@ class EMIController extends AdminController
             return $this->jsonError('Invalid request method', 400);
         }
         $pid = (int)$id;
-        if (!$this->hasEmiRole(self::EMI_CANCEL_ROLES)) {
+        if (!$this->canDoEmiAction('delete')) {
             $this->setFlash('error', 'Your role cannot cancel EMI plans.');
             return $this->redirect('admin/emi/' . $pid);
         }
@@ -406,7 +425,7 @@ class EMIController extends AdminController
         public function processPayment($id)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') return $this->jsonError('Invalid request method', 400);
-        if (!$this->hasEmiRole(self::EMI_PAYMENT_ROLES)) return $this->jsonError('Your role cannot record EMI payments.', 403);
+        if (!$this->canDoEmiAction('edit')) return $this->jsonError('Your role cannot record EMI payments.', 403);
         try {
             $pid = (int)$id;
             $sid = (int)($_POST['schedule_id'] ?? 0);
