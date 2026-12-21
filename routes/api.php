@@ -642,6 +642,8 @@ $router->get('/api/v2/mobile/associate/my-customers', 'Api\MobileFeatureEndpoint
 // Call recordings (own recordings only; playback/download stay on the web desk)
 $router->get('/api/v2/mobile/associate/call-recordings', 'Api\MobileFeatureEndpointsController@getAssociateCallRecordings')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/associate/call-recordings/{id}/note', 'Api\MobileFeatureEndpointsController@addCallRecordingNote')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Workflow automation rules (read-only; the builder stays on the web desk)
+$router->get('/api/v2/mobile/associate/workflows', 'Api\MobileFeatureEndpointsController@getAssociateWorkflows')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 // Career rank rewards (read + claim; the claim workflow is the same service as web)
 $router->get('/api/v2/mobile/associate/rewards', 'Api\MobileFeatureEndpointsController@getAssociateRewards')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/associate/rewards/{id}/claim', 'Api\MobileFeatureEndpointsController@claimAssociateReward')->middleware('App\Http\Middleware\ApiAuthMiddleware');

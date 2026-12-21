@@ -1713,6 +1713,25 @@ class MobileFeatureEndpointsController extends BaseController
         $this->jsonResponse(['success' => true, 'message' => 'Note saved']);
     }
 
+    public function getAssociateWorkflows(): void
+    {
+        $userId = $this->requireUserId();
+        $tid = (int)$this->tenantId();
+        try {
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $stmt = $this->pdo->prepare(
+                "SELECT id, name, `trigger`, `action`, is_active, created_at, updated_at
+                 FROM workflow_rules WHERE user_id = ?{$tidSql}
+                 ORDER BY id DESC LIMIT 100"
+            );
+            $stmt->execute($tid > 1 ? [$userId, $tid] : [$userId]);
+            $this->jsonResponse(['success' => true, 'data' => $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: []]);
+        } catch (\Throwable $e) {
+            error_log('getAssociateWorkflows error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to load workflows'], 500);
+        }
+    }
+
     public function getAssociateDocuments(): void
     {
         $userId = $this->requireUserId();
