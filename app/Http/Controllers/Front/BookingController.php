@@ -559,6 +559,27 @@ class BookingController extends BaseController
     {
         // CSRF is skipped for /webhook/ paths in routes/router.php
 
+        // Shared-secret check: register the callback URL with Leegality as
+        // /webhook/esign?secret=<value> and store the same value in
+        // service_configs[leegality].webhook_secret. A document id alone must
+        // never be enough to mark an agreement as signed.
+        $expected = '';
+        try {
+            $expected = (string)\App\Services\ServiceConfigService::getInstance()->get('leegality', 'webhook_secret', '');
+        } catch (\Throwable $e) {
+            $expected = (string)(getenv('LEEGALITY_WEBHOOK_SECRET') ?: '');
+        }
+        if ($expected !== '') {
+            $provided = (string)($_GET['secret'] ?? ($_SERVER['HTTP_X_WEBHOOK_SECRET'] ?? ''));
+            if (!hash_equals($expected, $provided)) {
+                http_response_code(403);
+                echo json_encode(['error' => 'Invalid webhook secret']);
+                return;
+            }
+        } else {
+            error_log('[BookingController::esignWebhook] WARNING: leegality.webhook_secret not configured - unauthenticated callback');
+        }
+
         $payload = json_decode(file_get_contents('php://input'), true);
         if (!$payload) {
             http_response_code(400);
