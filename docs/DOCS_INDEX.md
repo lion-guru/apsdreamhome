@@ -64,6 +64,7 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `mobile-app-roadmap.md` | [`mobile-app-roadmap.md`](mobile-app-roadmap.md) | Exists - mobile app roadmap: offline mode, role readiness and freelancer opportunities - planning document captured 2026-11-18 (its own header); re-verify before acting - point-in-time |
 | `CREDENTIALS_RUNBOOK.md` | [`CREDENTIALS_RUNBOOK.md`](CREDENTIALS_RUNBOOK.md) | Exists - credentials exposure record + rotation runbook (2026-11-14): AWS S3/Twilio values leaked into git history and migrated configs; code-side work done, but **rotation at both providers was still required** - owner-gated action, re-verify current state before acting |
 | `PROJECT_HANDOVER.md` | [`PROJECT_HANDOVER.md`](PROJECT_HANDOVER.md) | Exists - project handover snapshot (Version 2.0, dated 2026-08-06): its header claims `Production Ready (95% Complete)` but that is a point-in-time claim - per DOC_STATUS.md it is a plans/status snapshot, re-verify against current code before acting |
+| `BHULEKH_SYSTEM.md` | [`BHULEKH_SYSTEM.md`](BHULEKH_SYSTEM.md) | Exists - Bhulekh fetch system record (2026-12-05): the `/admin/bhulekh` land-records desk (routes/land.php:24-30), its honesty rules for fetched land data and re-verify-before-acting notes |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 
