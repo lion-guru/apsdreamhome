@@ -63,3 +63,10 @@ The web is the full system (4900 routes) and already has the phased audits
 - Play Console AAB upload + production deploy.
 - RERA colony numbers, EMI backfill.
 - Which web-session work starts first (suggest: B.5 API cluster, since mobile is waiting on it).
+
+## Progress update - built since this register was written (2026-12-19 -> 21)
+- **Employee**: self-service hub + 15 desks - announcements, advances, overtime, encashment, shift swaps, helpdesk, grievances, training, assets, tax regime, investment declaration, Form 16, expenses, documents, performance. Quick actions are overflow-safe and link Alerts.
+- **Associate/agent**: wallet hub, bank accounts, my customers, career rewards, commission disputes, allowances, salary, collections, properties, follow-ups, leaderboard, rank progress.
+- **Customer**: wallet hub, prepayment calculator, follow-up inbox, booking detail hub + cancel booking, construction tracking, snagging, nominee sheet, insurance claims, marketplace transactions, PMAY checker, 2FA setup.
+- **Agent**: leaderboard + rank shortcuts.
+- Each item shipped with live API probes where read-only and widget tests; see the commit log for the exact endpoints.
