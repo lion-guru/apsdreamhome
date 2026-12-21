@@ -79,6 +79,12 @@ class ToolsHubPage extends StatelessWidget {
           Icons.compare_arrows_rounded,
           '/sip-vs-realestate',
         ),
+        _ToolItem(
+          'PMAY Subsidy Checker',
+          'Indicative income band + documents',
+          Icons.home_rounded,
+          '/pmay-checker',
+        ),
       ],
     ),
     _ToolCategory(

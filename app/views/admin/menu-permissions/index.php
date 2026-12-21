@@ -14,9 +14,6 @@ $active_page = 'menu-permissions';
         <button type="button" class="btn btn-outline-secondary me-2" id="btnCollapseAll">
             <i class="fas fa-compress-alt"></i> Collapse All
         </button>
-        <button type="button" class="btn btn-success" id="btnSaveAll">
-            <i class="fas fa-save"></i> Save All Changes
-        </button>
     </div>
 </div>
 

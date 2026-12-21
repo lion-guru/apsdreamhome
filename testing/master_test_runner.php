@@ -37,6 +37,7 @@ $suites = [
         'Tenant Scoping'           => 'php testing/unit/test_tenant_scoping.php',
         'Rate Limit Path Tiers'    => 'php testing/unit/test_rate_limit_path.php',
         'EMI Statement Math'       => 'php testing/unit/test_emi_statement_math.php',
+        'EMI Desk Permissions'     => 'php testing/unit/test_emi_permissions.php',
     ],
     'Integration & E2E Workflows' => [
         'Business Workflow & DB Probe' => 'php testing/workflow_probe.php',
