@@ -542,8 +542,8 @@ class AIChatbotController extends BaseController
         $pendingEmi = 0.0;
         foreach ([
             "SELECT COALESCE(SUM(s.amount - COALESCE(s.paid_amount,0)),0) FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND (pb.tenant_id = ? OR pb.tenant_id IS NULL) AND s.status IN ('pending','overdue')",
-            "SELECT COALESCE(SUM(e.amount - COALESCE(e.paid_amount,0)),0) FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND e.status = 'pending'",
-            "SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM emi_schedule e2 WHERE e2.booking_id = b.id)",
+            "SELECT COALESCE(SUM(e.amount),0) FROM plot_emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND e.status IN ('pending','overdue')",
+            "SELECT COALESCE(SUM(b.total_amount - COALESCE(b.amount,0)),0) FROM bookings b WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND b.status IN ('confirmed','pending') AND b.payment_status <> 'paid' AND COALESCE(b.total_amount,0) > COALESCE(b.amount,0) AND NOT EXISTS (SELECT 1 FROM plot_emi_schedule e2 WHERE e2.booking_id = b.id)",
         ] as $sql) {
             $pendingEmi += (float) ($fetchOne($sql) ?: 0);
         }
@@ -552,7 +552,7 @@ class AIChatbotController extends BaseController
         $nextDueAmt = 0.0;
         foreach ([
             "SELECT s.due_date AS d, (s.amount - COALESCE(s.paid_amount,0)) AS due FROM booking_payment_schedules s JOIN plot_bookings pb ON pb.id = s.booking_id WHERE pb.customer_id = ? AND (pb.tenant_id = ? OR pb.tenant_id IS NULL) AND s.status IN ('pending','overdue') ORDER BY s.due_date ASC LIMIT 1",
-            "SELECT e.due_date AS d, (e.amount - COALESCE(e.paid_amount,0)) AS due FROM emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1",
+            "SELECT e.due_date AS d, e.amount AS due FROM plot_emi_schedule e JOIN bookings b ON e.booking_id = b.id WHERE b.customer_id = ? AND (b.tenant_id = ? OR b.tenant_id IS NULL) AND e.status = 'pending' ORDER BY e.due_date ASC LIMIT 1",
         ] as $sql) {
             if ($nextDue !== null) {
                 break;
