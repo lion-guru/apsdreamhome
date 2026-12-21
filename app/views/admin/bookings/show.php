@@ -82,6 +82,11 @@ $extraHead = '<style>
     </div>
 </div>
 
+<?php if (!empty($statement)): ?>
+    <?php $emiStatementPdfUrl = BASE_URL . '/admin/emi/statement/' . (int)($statement['booking']['id'] ?? 0); ?>
+    <?php include __DIR__ . '/../../components/emi_statement_card.php'; ?>
+<?php endif; ?>
+
 <!-- 360° Quick Actions Bar -->
 <div class="card aps-cp-card mb-4" style="border-left: 4px solid #198754;">
     <div class="card-body aps-cp-card-body">

@@ -209,6 +209,11 @@ $payPct = $totalVal > 0 ? round(($total_paid / $totalVal) * 100) : 0;
             </div>
         </div>
 
+        <?php if (!empty($statement)): ?>
+            <?php $emiStatementPdfUrl = BASE_URL . '/user/emi-statement/' . (int)($statement['booking']['id'] ?? 0); ?>
+            <?php include __DIR__ . '/../../components/emi_statement_card.php'; ?>
+        <?php endif; ?>
+
         <?php if (!empty($history)): ?>
         <div class="aps-cp-card mb-4">
             <div class="aps-cp-card-header">

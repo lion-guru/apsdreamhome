@@ -638,6 +638,13 @@ class UserController extends BaseController
             $totalPaid += (float)($p['paid_amount'] ?? 0);
         }
 
+        $statement = null;
+        try {
+            $statement = (new \App\Services\Finance\EMIStatementService())->forBooking($bookingId);
+        } catch (\Throwable $e) {
+            error_log('UserController::bookingDetail statement - ' . $e->getMessage());
+        }
+
         $this->layout = 'layouts/customer';
         $this->render('pages/user/booking_detail', [
             'page_title' => 'Booking ' . htmlspecialchars($booking['booking_number'] ?? '') . ' - APS Dream Home',
@@ -648,6 +655,7 @@ class UserController extends BaseController
             'documents' => $documents,
             'history' => $history,
             'total_paid' => $totalPaid,
+            'statement' => $statement,
         ]);
     }
 

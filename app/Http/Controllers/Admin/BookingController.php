@@ -289,10 +289,16 @@ public function show($id)
                 $documents = $dStmt->fetchAll(\PDO::FETCH_ASSOC);
             } catch (\Throwable $e) { error_log('BookingController::show documents error: ' . $e->getMessage()); }
 
+            $statement = null;
+            try {
+                $statement = (new \App\Services\Finance\EMIStatementService())->forBooking((int)$id);
+            } catch (\Throwable $e) { error_log('BookingController::show statement error: ' . $e->getMessage()); }
+
             return $this->render('admin/bookings/show', [
                 'booking'          => $booking,
                 'documents'        => $documents,
                 'payments'         => $payments,
+                'statement'        => $statement,
                 // The EMI tab expects emi_amount/balance keys; the canonical
                 // schedule uses amount/closing_balance.
                 'emi_schedules'    => array_map(static function ($row) {
