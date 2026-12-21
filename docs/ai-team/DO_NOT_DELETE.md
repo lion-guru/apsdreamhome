@@ -4083,6 +4083,35 @@ custom-features views - never archive or delete any outside a steps 3-6
 change that rewires CustomFeaturesController, and no zero-includer claim
 is made for any file। Registration only.
 
+## Registered LIVE view family - `app/views/farmer_portal/` (8 files), KEPT in place (2026-12-21)
+
+Verified 2026-12-21 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 8 php files
+today (`dashboard.php`, `land_holdings.php`, `payments.php`, `agreements.php`,
+`profile.php`, `login.php`, `land_holding_form.php`, `purchase_form.php`)
+and none is registered as a family in this file (the mentions at `:3576`
+are shared/-prose inside another entry and `:3984` is the farmers_admin
+"Distinct family" note - the latter is a distinct already-registered
+family). All 8 are LIVE via variable/`__DIR__` dispatch re-read today:
+`FarmerDashboardController.php:53` (dashboard), `:79` (land_holdings),
+`:93` (payments), `:107` (agreements), `FarmerDashboardController.php:168`
+(profile); `FarmerController.php:156` (land_holding_form, from
+`addLandHolding()` `:148`) and `FarmerController.php:240` (purchase_form,
+from `addPurchase()` `:232`); `FarmerAuthController.php:45` builds the
+`views/farmer_portal/login.php` path explicitly. Routes:
+`routes/web.php:1632` (farmer login) and `routes/web.php:1635` (dashboard) through
+`:1641`; farmer-admin form routes `routes/web.php:3474` and `:3476`.
+Dispatch otherwise goes through `HasViewRendering.php:86` path build.
+Sweep counts 2026-12-21: bare segment `farmer_portal/` app=8 (exactly the
+live references), all other trees 0; full-path `views/farmer_portal/`
+app=1 (only the login literal - a full-path-only scan would miss the other
+7); dot form 0; concatenation forms 0. Internal includes: exactly 1
+(`profile.php:31` includes `shared/profile_photo_upload.php`, itself
+registered live under A207). Verdict: all 8 files are LIVE keep-in-place
+farmer-portal views - never archive or delete any outside a steps 3-6
+change that rewires their controllers, and no zero-includer claim is made
+for any file. Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
