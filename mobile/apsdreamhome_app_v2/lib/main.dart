@@ -35,12 +35,20 @@ void main() async {
     if (msg.contains('_dependents.isEmpty')) {
       return;
     }
+    // Include Flutter's own widget-location info so layout errors (RenderFlex
+    // overflow, invisible ListTile ink, ...) are actionable. error_context is a
+    // 255-char DB column, so collapse whitespace and truncate.
+    final ctx = details.context?.toString() ?? '';
+    final info = details.informationCollector?.call().map((n) => n.toString()).join(' ') ?? '';
+    final combined = ('FlutterError.onError | $ctx $info').replaceAll(RegExp(r'\s+'), ' ').trim();
+    final errorContext = combined.length > 250 ? combined.substring(0, 250) : combined;
+
     // Report crash to backend (best-effort, never block)
     crashReporter.reportCrash(
       errorMessage: details.exception.toString(),
       errorType: details.exception.runtimeType.toString(),
       stackTrace: details.stack?.toString(),
-      errorContext: 'FlutterError.onError',
+      errorContext: errorContext,
     );
     originalOnError?.call(details);
   };
