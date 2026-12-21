@@ -108,7 +108,7 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
                 <table class="table table-sm mb-0">
                     <tbody>
                         <tr><td>Recorded by system</td><td class="text-end text-danger"><?= $money($late['recorded_penalty'] ?? 0) ?></td></tr>
-                        <tr><td>Policy estimate</td><td class="text-end"><?= $money($late['estimated_penalty'] ?? 0) ?></td></tr>
+                        <tr><td>Indicative estimate</td><td class="text-end"><?= $money($late['estimated_penalty'] ?? 0) ?></td></tr>
                         <tr><td>Rows inside waiver window</td><td class="text-end"><?= (int)($late['rows_in_waiver_window'] ?? 0) ?></td></tr>
                         <tr><td>Waiver valid till</td><td class="text-end"><?= !empty($late['waiver_until']) ? $e($late['waiver_until']) : '—' ?></td></tr>
                     </tbody>
@@ -116,6 +116,7 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
                 <div class="small text-muted mt-1">
                     <?= (int)($late['grace_days'] ?? 5) ?>-day grace, then <?= $e($late['penalty_rate_pa'] ?? 18) ?>% p.a.
                     Waiver window = <?= (int)($late['interest_free_months'] ?? 36) ?> months from booking (penalty waiver; EMI interest is separate).
+                    The accounts engine applies the deed's own rules, so the recorded figure may differ.
                 </div>
             </div>
             <div class="col-md-6">

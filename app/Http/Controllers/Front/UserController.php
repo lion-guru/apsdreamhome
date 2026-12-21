@@ -2246,7 +2246,7 @@ class UserController extends BaseController
                     return;
                 }
 
-                $receiptNumber = 'APS-WLT-' . date('Ymd') . '-' . str_pad((string)mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+                $receiptNumber = 'APS-WLT-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -8));
                 $wltTxnRef = 'WLT-TKN-' . strtoupper(substr(uniqid(), -8));
 
                 // Update booking status
@@ -2699,7 +2699,7 @@ class UserController extends BaseController
                     WHERE id = ?
                 ")->execute([$newPaid, $newStatus, $paidDate, $instId]);
 
-                $receiptNumber = 'APS-WLT-' . date('Ymd') . '-' . str_pad((string)mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+                $receiptNumber = 'APS-WLT-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -8));
                 $wltTxnRef = 'WLT-EMI-' . strtoupper(substr(uniqid(), -8));
 
                 // Insert into booking_payment_receipts with status cleared
@@ -2789,7 +2789,7 @@ class UserController extends BaseController
             try {
                 $this->db->beginTransaction();
 
-                $receiptNumber = 'APS-UPI-' . date('Ymd') . '-' . str_pad((string)mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+                $receiptNumber = 'APS-UPI-' . date('Ymd') . '-' . $instId . '-' . strtoupper(substr(uniqid(), -6));
 
                 // Insert into booking_payment_receipts with status pending — manual UTR needs verification before clearance
                 $this->db->prepare("
@@ -2918,7 +2918,7 @@ class UserController extends BaseController
                 WHERE id = ?
             ")->execute([$newPaid, $newStatus, $paidDate, $instId]);
 
-            $receiptNumber = 'APS-RCP-' . date('Ymd') . '-' . str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            $receiptNumber = 'APS-RCP-' . date('Ymd') . '-' . $instId . '-' . strtoupper(substr(uniqid(), -6));
 
             $this->db->prepare("
                 INSERT INTO booking_payment_receipts

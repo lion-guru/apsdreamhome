@@ -84,7 +84,7 @@ class EMIStatementPdfService
 
         $this->section($pdf, 'Late-Payment Interest');
         $this->kv($pdf, 'Recorded by system', $money($late['recorded_penalty'] ?? 0));
-        $this->kv($pdf, 'Policy estimate', $money($late['estimated_penalty'] ?? 0));
+        $this->kv($pdf, 'Indicative estimate', $money($late['estimated_penalty'] ?? 0));
         $this->kv($pdf, 'Grace period', (int)($late['grace_days'] ?? 5) . ' days, then ' . (string)($late['penalty_rate_pa'] ?? 18) . '% p.a.');
         $this->kv($pdf, 'Waiver window', (int)($late['interest_free_months'] ?? 36) . ' months from booking (valid till ' . (string)($late['waiver_until'] ?? '-') . ')');
         $this->kv($pdf, 'Overdue rows in waiver window', (string)(int)($late['rows_in_waiver_window'] ?? 0));

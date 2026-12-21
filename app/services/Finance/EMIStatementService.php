@@ -44,7 +44,7 @@ class EMIStatementService
             "SELECT pb.id, pb.booking_number, pb.tenant_id, pb.customer_id, pb.customer_name,
                     pb.total_plot_value, pb.agreement_value, pb.booking_amount, pb.status,
                     pb.booking_date, pb.created_at,
-                    p.plot_number, p.block, c.name AS colony_name,
+                    p.plot_number, p.block, p.total_price AS plot_total_price, c.name AS colony_name,
                     u.name AS customer_user_name, u.phone AS customer_phone
                FROM plot_bookings pb
           LEFT JOIN plots p ON p.id = pb.plot_id
@@ -370,7 +370,11 @@ class EMIStatementService
      */
     private function cancellationEstimate(array $booking, float $paidFromSchedule): array
     {
-        $plotPrice = (float)($booking['agreement_value'] ?? 0) ?: (float)($booking['total_plot_value'] ?? 0);
+        // Mirrors admin/sales/cancel-form.php precedence exactly so the
+        // customer's estimate matches what the desk computes.
+        $plotPrice = (float)($booking['plot_total_price'] ?? 0)
+            ?: (float)($booking['total_plot_value'] ?? 0)
+            ?: (float)($booking['agreement_value'] ?? 0);
         $paid = $paidFromSchedule > 0 ? $paidFromSchedule : (float)($booking['booking_amount'] ?? 0);
         $dateStr = (string)($booking['booking_date'] ?? '') !== '' ? (string)$booking['booking_date'] : (string)($booking['created_at'] ?? '');
         $ts = $dateStr !== '' ? strtotime(substr($dateStr, 0, 10)) : 0;
