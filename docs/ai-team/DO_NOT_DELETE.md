@@ -4112,6 +4112,31 @@ farmer-portal views - never archive or delete any outside a steps 3-6
 change that rewires their controllers, and no zero-includer claim is made
 for any file. Registration only.
 
+## Registered LIVE view family - `app/views/mlm/` (5 files), KEPT in place (2026-12-21)
+
+Verified 2026-12-21 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 5 php files
+today (`commissions.php`, `genealogy.php`, `network_tree.php`, `payouts.php`,
+`register.php`) and no family registration exists in this file (the only
+mention is inside another entry at `:665`). Why two scans are each
+incomplete: full-path `views/mlm/` in `app/` = exactly 1
+(`MLMTreeController.php:220` builds `__DIR__ . '/../../views/mlm/genealogy.php'`,
+included at `:222`, with the distinct `admin/mlm` fallback at `:225`),
+while `view('mlm/` = the other 4 (`MLMDashboardController.php:280`
+network_tree, `:329` commissions, `:396` payouts, `MLMDashboardController.php:512`
+register) via `HasViewRendering.php:120` → `:122` → path build
+`HasViewRendering.php:86` (`BaseController.php:47` uses the trait) —
+neither scan alone sees all 5. Routes `routes/web.php:272`-`:278`, `:1469`,
+`:1566`, `:1568`. Sweep counts 2026-12-21: `mlm/` app=150 routes=95
+config=21 public=496 testing=19 (generic segment, mostly unrelated
+MLM/asset strings); full-path `views/mlm/` app=1; `view('mlm/` app=4;
+concatenation `mlm/' .` = 0; no internal includes. Distinct sibling
+family: `app/views/admin/mlm/` (20 files) is never covered by this entry.
+Verdict: all 5 files are LIVE keep-in-place MLM portal views - never
+archive or delete any outside a steps 3-6 change that rewires their
+controllers, and no zero-includer claim is made for any file.
+Registration only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
