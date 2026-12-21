@@ -1638,6 +1638,39 @@ class MobileFeatureEndpointsController extends BaseController
         }
     }
 
+    public function getAssociateAllowances(): void
+    {
+        $userId = $this->requireUserId();
+        try {
+            $service = new \App\Services\MLM\LeadershipExpenseFundService();
+            $rankStmt = $this->pdo->prepare('SELECT mlm_rank FROM users WHERE id = ? LIMIT 1');
+            $rankStmt->execute([$userId]);
+            $rank = (string)($rankStmt->fetchColumn() ?: 'Ass.');
+            $officeEval = $service->evaluateOfficeSupport($userId, $rank);
+            $claims = $service->getUserAllowances($userId);
+
+            $stmt = $this->pdo->prepare(
+                "SELECT sv.id, sv.visit_date, sv.status, sv.colony_id,
+                        (SELECT COUNT(*) FROM mlm_leader_allowances WHERE site_visit_id = sv.id) AS already_claimed
+                 FROM site_visits sv
+                 WHERE (sv.user_id = ? OR sv.assigned_to = ?)
+                 ORDER BY sv.created_at DESC LIMIT 20"
+            );
+            $stmt->execute([$userId, $userId]);
+            $visits = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+            $this->jsonResponse(['success' => true, 'data' => [
+                'rank' => $rank,
+                'office' => $officeEval,
+                'claims' => $claims,
+                'site_visits' => $visits,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('getAssociateAllowances error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to load allowances'], 500);
+        }
+    }
+
     public function getAssociateDocuments(): void
     {
         $userId = $this->requireUserId();

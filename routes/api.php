@@ -635,6 +635,8 @@ $router->post('/api/v2/mobile/associate/rewards/{id}/claim', 'Api\MobileFeatureE
 // Commission disputes (list + raise; admin resolves on the web desk)
 $router->get('/api/v2/mobile/associate/commission-disputes', 'Api\MobileFeatureEndpointsController@getAssociateCommissionDisputes')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/associate/commission-disputes', 'Api\MobileFeatureEndpointsController@raiseAssociateCommissionDispute')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Leadership & site-visit allowances (read-only; claims stay on the web desk)
+$router->get('/api/v2/mobile/associate/allowances', 'Api\MobileFeatureEndpointsController@getAssociateAllowances')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Associate web-parity: my customers' locker documents (read-only), legal
 // consent status/accept, complaints assigned to me (read-only v1)

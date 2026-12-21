@@ -710,6 +710,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'color': AppTheme.errorColor,
       },
       {
+        'icon': Icons.currency_rupee,
+        'label': 'Allowances',
+        'route': '/associate/allowances',
+        'color': AppTheme.successColor,
+      },
+      {
         'icon': Icons.calendar_month_outlined,
         'label': 'My Bookings',
         'route': '/associate/bookings',
