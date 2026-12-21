@@ -161,6 +161,7 @@ import '../../presentation/pages/payment/payment_page.dart';
 import '../../presentation/pages/associate/associate_dashboard_page.dart';
 import '../../presentation/pages/associate/associate_my_customers_page.dart';
 import '../../presentation/pages/associate/associate_rewards_page.dart';
+import '../../presentation/pages/associate/associate_commission_disputes_page.dart';
 import '../../presentation/pages/associate/leads_page.dart';
 import '../../presentation/pages/customer/booking_page.dart';
 import '../../presentation/pages/associate/offline_booking_page.dart';
@@ -1801,6 +1802,12 @@ isDisclaimer ||
             path: '/associate/rewards',
             pageBuilder: (context, state) => const NoTransitionPage(
               child: AssociateRewardsPage(),
+            ),
+          ),
+          GoRoute(
+            path: '/associate/commission-disputes',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: AssociateCommissionDisputesPage(),
             ),
           ),
           GoRoute(

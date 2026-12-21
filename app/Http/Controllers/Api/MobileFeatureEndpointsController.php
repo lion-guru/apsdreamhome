@@ -1567,6 +1567,77 @@ class MobileFeatureEndpointsController extends BaseController
         }
     }
 
+    public function getAssociateCommissionDisputes(): void
+    {
+        $userId = $this->requireUserId();
+        $tid = (int)$this->tenantId();
+        try {
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $stmt = $this->pdo->prepare(
+                "SELECT id, title, description, amount_claimed, status, resolution_note, created_at
+                 FROM commission_disputes WHERE raised_by = ?{$tidSql}
+                 ORDER BY created_at DESC LIMIT 50"
+            );
+            $stmt->execute(array_merge([$userId], $tid > 1 ? [$tid] : []));
+            $disputes = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+
+            $timeline = [];
+            if ($disputes !== []) {
+                $ids = implode(',', array_map(static fn($d) => (int)$d['id'], $disputes));
+                $timeline = $this->pdo->query(
+                    "SELECT dispute_id, action, description, performed_by, created_at
+                     FROM commission_dispute_timeline
+                     WHERE dispute_id IN ({$ids}) AND action LIKE 'commission:%'
+                     ORDER BY created_at ASC LIMIT 200"
+                )->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+            }
+            $this->jsonResponse(['success' => true, 'data' => [
+                'disputes' => $disputes,
+                'timeline' => $timeline,
+            ]]);
+        } catch (\Throwable $e) {
+            error_log('getAssociateCommissionDisputes error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to load disputes'], 500);
+        }
+    }
+
+    public function raiseAssociateCommissionDispute(): void
+    {
+        $userId = $this->requireUserId();
+        $tid = (int)$this->tenantId();
+        $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+        try {
+            $title = trim((string)($input['title'] ?? ''));
+            $description = trim((string)($input['description'] ?? ''));
+            $amount = $input['amount_claimed'] ?? '';
+            if ($title === '' || $description === '') {
+                $this->jsonResponse(['success' => false, 'error' => 'Title and description are required'], 400);
+                return;
+            }
+            $stmt = $this->pdo->prepare(
+                "INSERT INTO commission_disputes
+                    (tenant_id, raised_by, ledger_id, title, description, amount_claimed, status, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, 'open', NOW())"
+            );
+            $stmt->execute([
+                $tid,
+                $userId,
+                (int)($input['ledger_id'] ?? 0) > 0 ? (int)$input['ledger_id'] : null,
+                mb_substr($title, 0, 200),
+                mb_substr($description, 0, 2000),
+                $amount === '' ? null : max(0.0, (float)$amount),
+            ]);
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'Dispute raise ho gaya - admin review karega',
+                'id' => (int)$this->pdo->lastInsertId(),
+            ]);
+        } catch (\Throwable $e) {
+            error_log('raiseAssociateCommissionDispute error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to raise dispute'], 500);
+        }
+    }
+
     public function getAssociateDocuments(): void
     {
         $userId = $this->requireUserId();

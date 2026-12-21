@@ -624,6 +624,9 @@ $router->get('/api/v2/mobile/associate/my-customers', 'Api\MobileFeatureEndpoint
 // Career rank rewards (read + claim; the claim workflow is the same service as web)
 $router->get('/api/v2/mobile/associate/rewards', 'Api\MobileFeatureEndpointsController@getAssociateRewards')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 $router->post('/api/v2/mobile/associate/rewards/{id}/claim', 'Api\MobileFeatureEndpointsController@claimAssociateReward')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Commission disputes (list + raise; admin resolves on the web desk)
+$router->get('/api/v2/mobile/associate/commission-disputes', 'Api\MobileFeatureEndpointsController@getAssociateCommissionDisputes')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/associate/commission-disputes', 'Api\MobileFeatureEndpointsController@raiseAssociateCommissionDispute')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Associate web-parity: my customers' locker documents (read-only), legal
 // consent status/accept, complaints assigned to me (read-only v1)

@@ -704,6 +704,12 @@ class AssociateDashboardPage extends ConsumerWidget {
         'color': AppTheme.warningColor,
       },
       {
+        'icon': Icons.handshake_outlined,
+        'label': 'Disputes',
+        'route': '/associate/commission-disputes',
+        'color': AppTheme.errorColor,
+      },
+      {
         'icon': Icons.calendar_month_outlined,
         'label': 'My Bookings',
         'route': '/associate/bookings',
