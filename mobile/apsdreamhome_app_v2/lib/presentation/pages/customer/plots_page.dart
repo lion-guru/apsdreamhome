@@ -46,8 +46,10 @@ class _PlotsPageState extends ConsumerState<PlotsPage> {
 
     return GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+      child: Wrap(
+        alignment: WrapAlignment.spaceAround,
+        spacing: 12,
+        runSpacing: 6,
         children: items.map((item) {
           return Row(
             mainAxisSize: MainAxisSize.min,

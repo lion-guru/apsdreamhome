@@ -316,9 +316,11 @@ class _BookSiteVisitPageState extends State<BookSiteVisitPage> {
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2)),
                           const SizedBox(width: 10),
-                          Text(AppLocalizations.of(context).coloniesLoading,
-                              style: const TextStyle(
-                                  fontSize: 14, color: Color(0xFF0B194C))),
+                          Flexible(
+                            child: Text(AppLocalizations.of(context).coloniesLoading,
+                                style: const TextStyle(
+                                    fontSize: 14, color: Color(0xFF0B194C))),
+                          ),
                         ],
                       ),
                     )

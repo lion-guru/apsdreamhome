@@ -48,7 +48,20 @@ implemented there today - the plot schedule charges amortization interest from m
 That would be a money-logic change (waive interest for the first 36 months, then charge on
 the remaining balance) and needs an explicit owner decision before implementation.
 
-## 4. Ledger map (which table is canonical)
+## 4. EMI desk powers (admin)
+
+- `Admin\EMIController::canDoEmiAction()` reads the role's grant on the `/admin/emi`
+  menu item (#597): `can_create` = create plans, `can_edit` = record payments,
+  `can_delete` = cancel plans. `super_admin` and `admin` always pass.
+- Grants are edited at `/admin/menu-permissions` (one role at a time).
+- A cancelled plan can no longer take payments; cancelling never deletes schedule
+  rows or payment history.
+- When the desk records a payment: the selected installment is settled first, then
+  the oldest unpaid ones (one receipt per installment). An amount larger than the
+  booking's outstanding is rejected with no partial write, and `paid_date` is set
+  only when an installment is fully paid.
+
+## 5. Ledger map (which table is canonical)
 
 | Table | Role |
 |---|---|

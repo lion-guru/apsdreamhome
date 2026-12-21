@@ -385,8 +385,11 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                 const SizedBox(height: 12),
                 Divider(color: Colors.grey.withValues(alpha: 0.15), height: 1),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Text(
                       catLabel,

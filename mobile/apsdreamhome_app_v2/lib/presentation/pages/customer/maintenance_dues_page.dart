@@ -241,9 +241,11 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Maintenance Invoices',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0B194C)),
+              const Expanded(
+                child: Text(
+                  'Maintenance Invoices',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0B194C)),
+                ),
               ),
               Text(
                 '${dues.length} records',
@@ -304,35 +306,39 @@ class _MaintenanceDuesPageState extends ConsumerState<MaintenanceDuesPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: isPaid ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                  isPaid ? Icons.verified : Icons.receipt_long,
-                                  color: isPaid ? const Color(0xFF10B981) : const Color(0xFFD97706),
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Period: $billMonth',
-                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C)),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: isPaid ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
-                                  Text(
-                                    '$colony • Plot $plotNo',
-                                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                  child: Icon(
+                                    isPaid ? Icons.verified : Icons.receipt_long,
+                                    color: isPaid ? const Color(0xFF10B981) : const Color(0xFFD97706),
+                                    size: 20,
                                   ),
-                                ],
-                              ),
-                            ],
+                                ),
+                                const SizedBox(width: 10),
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Period: $billMonth',
+                                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF0B194C)),
+                                      ),
+                                      Text(
+                                        '$colony • Plot $plotNo',
+                                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

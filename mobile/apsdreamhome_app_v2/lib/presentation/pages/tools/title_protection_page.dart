@@ -95,9 +95,11 @@ class TitleProtectionPage extends StatelessWidget {
                 size: 20,
               ),
               const SizedBox(width: 8),
-              const Text(
-                'What is Title Protection?',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              const Expanded(
+                child: Text(
+                  'What is Title Protection?',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
               ),
             ],
           ),
@@ -384,11 +386,13 @@ class TitleProtectionPage extends StatelessWidget {
                         children: [
                           Icon(Icons.check_rounded, color: color, size: 18),
                           const SizedBox(width: 8),
-                          Text(
-                            f,
-                            style: TextStyle(
-                              color: Colors.grey.shade700,
-                              fontSize: 13,
+                          Expanded(
+                            child: Text(
+                              f,
+                              style: TextStyle(
+                                color: Colors.grey.shade700,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                         ],

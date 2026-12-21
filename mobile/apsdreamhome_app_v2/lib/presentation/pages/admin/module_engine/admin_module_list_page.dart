@@ -549,8 +549,9 @@ class _AdminModuleListPageState extends State<AdminModuleListPage> {
   Widget _pager(AdminModuleListResult result) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           OutlinedButton(
             onPressed: !_loading && result.page > 1
