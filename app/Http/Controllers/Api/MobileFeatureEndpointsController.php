@@ -1533,6 +1533,40 @@ class MobileFeatureEndpointsController extends BaseController
         }
     }
 
+    public function getAssociateRewards(): void
+    {
+        $userId = $this->requireUserId();
+        try {
+            $service = new \App\Services\MLM\CareerRewardService();
+            $this->jsonResponse([
+                'success' => true,
+                'data' => $service->getAssociateRewardDashboard($userId),
+            ]);
+        } catch (\Throwable $e) {
+            error_log('getAssociateRewards error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to load rewards'], 500);
+        }
+    }
+
+    public function claimAssociateReward($rewardId): void
+    {
+        $userId = $this->requireUserId();
+        $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+        try {
+            $service = new \App\Services\MLM\CareerRewardService();
+            $res = $service->claimReward($userId, (int)$rewardId, [
+                'delivery_type' => mb_substr(trim((string)($input['delivery_type'] ?? 'physical_handover')), 0, 40),
+                'shipping_address' => mb_substr(trim((string)($input['shipping_address'] ?? '')), 0, 500),
+                'contact_phone' => mb_substr(trim((string)($input['contact_phone'] ?? '')), 0, 20),
+                'notes' => mb_substr(trim((string)($input['notes'] ?? '')), 0, 500),
+            ]);
+            $this->jsonResponse($res, ($res['success'] ?? false) ? 200 : 422);
+        } catch (\Throwable $e) {
+            error_log('claimAssociateReward error: ' . $e->getMessage());
+            $this->jsonResponse(['success' => false, 'error' => 'Failed to claim reward'], 500);
+        }
+    }
+
     public function getAssociateDocuments(): void
     {
         $userId = $this->requireUserId();

@@ -160,6 +160,7 @@ import '../../presentation/pages/payment/payment_page.dart';
 // Associate
 import '../../presentation/pages/associate/associate_dashboard_page.dart';
 import '../../presentation/pages/associate/associate_my_customers_page.dart';
+import '../../presentation/pages/associate/associate_rewards_page.dart';
 import '../../presentation/pages/associate/leads_page.dart';
 import '../../presentation/pages/customer/booking_page.dart';
 import '../../presentation/pages/associate/offline_booking_page.dart';
@@ -1794,6 +1795,12 @@ isDisclaimer ||
             path: '/associate/my-customers',
             pageBuilder: (context, state) => const NoTransitionPage(
               child: AssociateMyCustomersPage(),
+            ),
+          ),
+          GoRoute(
+            path: '/associate/rewards',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: AssociateRewardsPage(),
             ),
           ),
           GoRoute(

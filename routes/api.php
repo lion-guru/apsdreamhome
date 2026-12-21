@@ -621,6 +621,9 @@ $router->post('/api/v2/mobile/associate/advances/apply', 'Api\MobileFeatureEndpo
 $router->get('/api/v2/mobile/associate/documents', 'Api\MobileFeatureEndpointsController@getAssociateDocuments');
 // Associate's own customer book (allow-listed columns, tenant + associate scoped)
 $router->get('/api/v2/mobile/associate/my-customers', 'Api\MobileFeatureEndpointsController@getAssociateCustomers')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+// Career rank rewards (read + claim; the claim workflow is the same service as web)
+$router->get('/api/v2/mobile/associate/rewards', 'Api\MobileFeatureEndpointsController@getAssociateRewards')->middleware('App\Http\Middleware\ApiAuthMiddleware');
+$router->post('/api/v2/mobile/associate/rewards/{id}/claim', 'Api\MobileFeatureEndpointsController@claimAssociateReward')->middleware('App\Http\Middleware\ApiAuthMiddleware');
 
 // Associate web-parity: my customers' locker documents (read-only), legal
 // consent status/accept, complaints assigned to me (read-only v1)
