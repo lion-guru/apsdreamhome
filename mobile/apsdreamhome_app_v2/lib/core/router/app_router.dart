@@ -2082,6 +2082,17 @@ isDisclaimer ||
         builder: (context, state) => const LeaderboardPage(),
       ),
       GoRoute(
+        path: '/agent/wallet',
+        builder: (context, state) => const WalletHubPage(
+          title: 'Agent Wallet',
+          shortcuts: [
+            WalletShortcut(Icons.monetization_on_outlined, 'Earnings', '/agent/commissions'),
+            WalletShortcut(Icons.account_balance_outlined, 'Bank', '/bank-accounts'),
+            WalletShortcut(Icons.receipt_long_outlined, 'Txns', '/transactions'),
+          ],
+        ),
+      ),
+      GoRoute(
         path: '/agent/offers',
         builder: (context, state) => const AgentOffersPage(),
       ),

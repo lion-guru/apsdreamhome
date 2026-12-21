@@ -389,6 +389,12 @@ class AgentDashboardPage extends ConsumerWidget {
         'color': AppTheme.warningColor,
       },
       {
+        'icon': Icons.account_balance_wallet_outlined,
+        'label': 'Wallet',
+        'route': '/agent/wallet',
+        'color': AppTheme.successColor,
+      },
+      {
         'icon': Icons.military_tech_outlined,
         'label': 'Rank',
         'route': '/agent/rank-progress',
