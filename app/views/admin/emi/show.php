@@ -233,12 +233,24 @@ $flashError = $this->getFlash('error');
     
     
     <script>
-        const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
-        
+        // The layout loads Bootstrap's bundle after this inline block, so the
+        // modal must be resolved lazily: a top-level `new bootstrap.Modal()`
+        // threw ReferenceError and killed processPayment/submitPayment.
+        function paymentModalInstance() {
+            const el = document.getElementById('paymentModal');
+            if (!el || !window.bootstrap || !window.bootstrap.Modal) return null;
+            return bootstrap.Modal.getOrCreateInstance(el);
+        }
+
         function processPayment(scheduleId, amount) {
             document.getElementById('scheduleId').value = scheduleId;
             document.getElementById('paymentAmount').value = amount;
-            paymentModal.show();
+            const modal = paymentModalInstance();
+            if (modal) {
+                modal.show();
+            } else {
+                alert('Payment dialog is unavailable on this page load. Please reload and try again.');
+            }
         }
         
         function submitPayment() {
@@ -267,7 +279,7 @@ $flashError = $this->getFlash('error');
                 showToast('An error occurred', 'danger');
             }).finally(() => hideLoader());
             
-            paymentModal.hide();
+            paymentModalInstance()?.hide();
         }
     </script>
 
