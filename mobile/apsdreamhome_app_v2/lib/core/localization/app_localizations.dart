@@ -1737,6 +1737,151 @@ class AppLocalizations {
   String get townUtilEmptyTitle => _t('townUtilEmptyTitle');
   String get townUtilEmptyHint => _t('townUtilEmptyHint');
 
+  // Shared labels (owner listing, post property, AI suggestions)
+  String get bedroomLabel => _t('bedroomLabel');
+  String get bathroomLabel => _t('bathroomLabel');
+  String get furnishedLabel => _t('furnishedLabel');
+  String get furnishingUnfurnished => _t('furnishingUnfurnished');
+  String get furnishingSemi => _t('furnishingSemi');
+  String get furnishingFully => _t('furnishingFully');
+  String exampleValue(String value) =>
+      _t('exampleValue').replaceFirst('{v}', value);
+  String daysAgoShort(int days) =>
+      _t('daysAgoShort').replaceFirst('{n}', '$days');
+  String hoursAgoShort(int hours) =>
+      _t('hoursAgoShort').replaceFirst('{n}', '$hours');
+  String minutesAgoShort(int minutes) =>
+      _t('minutesAgoShort').replaceFirst('{n}', '$minutes');
+
+  // Owner property detail page
+  String get ownerPropTitle => _t('ownerPropTitle');
+  String get ownerPropAskAi => _t('ownerPropAskAi');
+  String ownerPropListingHash(String id) =>
+      _t('ownerPropListingHash').replaceFirst('{n}', id);
+  String ownerPropInquiryPrefill(String title) =>
+      _t('ownerPropInquiryPrefill').replaceFirst('{t}', title);
+  String get ownerPropDefaultBuyerName => _t('ownerPropDefaultBuyerName');
+  String get ownerPropInquirySent => _t('ownerPropInquirySent');
+  String get ownerPropCouldNotSendInquiry =>
+      _t('ownerPropCouldNotSendInquiry');
+  String get ownerPropInquiryFailed => _t('ownerPropInquiryFailed');
+  String get ownerPropNotFoundTitle => _t('ownerPropNotFoundTitle');
+  String get ownerPropNotFoundHint => _t('ownerPropNotFoundHint');
+  String get ownerPropBackToListings => _t('ownerPropBackToListings');
+  String get ownerPropUrgentBadge => _t('ownerPropUrgentBadge');
+  String get ownerPropFeaturedBadge => _t('ownerPropFeaturedBadge');
+  String get ownerPropOwnerPrice => _t('ownerPropOwnerPrice');
+  String get ownerPropDirectFromOwner => _t('ownerPropDirectFromOwner');
+  String ownerPropSellerPhone(String phone) =>
+      _t('ownerPropSellerPhone').replaceFirst('{p}', phone);
+  String get ownerPropContactUnlocked => _t('ownerPropContactUnlocked');
+  String get ownerPropSendInquiryTitle => _t('ownerPropSendInquiryTitle');
+  String get ownerPropSendInquiryHint => _t('ownerPropSendInquiryHint');
+  String get ownerPropYourPhone => _t('ownerPropYourPhone');
+  String get ownerPropValidPhone => _t('ownerPropValidPhone');
+  String get ownerPropYourMessage => _t('ownerPropYourMessage');
+  String get ownerPropShortMessage => _t('ownerPropShortMessage');
+  String get ownerPropSending => _t('ownerPropSending');
+  String get ownerPropSendInquiry => _t('ownerPropSendInquiry');
+  String get ownerPropAboutProperty => _t('ownerPropAboutProperty');
+  String get ownerPropCityFallback => _t('ownerPropCityFallback');
+
+  // Post property page
+  String get postPropertyTitle => _t('postPropertyTitle');
+  String get postPropertyEditTitle => _t('postPropertyEditTitle');
+  String get postPropSectionDetails => _t('postPropSectionDetails');
+  String get postPropSectionTypePrice => _t('postPropSectionTypePrice');
+  String get postPropSectionLocationSize =>
+      _t('postPropSectionLocationSize');
+  String get postPropSectionPhotos => _t('postPropSectionPhotos');
+  String get postPropTitleLabel => _t('postPropTitleLabel');
+  String get postPropTitleHint => _t('postPropTitleHint');
+  String get postPropTitleRequired => _t('postPropTitleRequired');
+  String get postPropDescHint => _t('postPropDescHint');
+  String get postPropDescRequired => _t('postPropDescRequired');
+  String get postPropPropertyType => _t('postPropPropertyType');
+  String get postPropListingLabel => _t('postPropListingLabel');
+  String get postPropPriceLabel => _t('postPropPriceLabel');
+  String get postPropPriceRequired => _t('postPropPriceRequired');
+  String get postPropValidPrice => _t('postPropValidPrice');
+  String get postPropLocationHint => _t('postPropLocationHint');
+  String get postPropLocationRequired => _t('postPropLocationRequired');
+  String get postPropAreaSqft => _t('postPropAreaSqft');
+  String get postPropFurnishing => _t('postPropFurnishing');
+  String postPropPhotosSelected(int count) =>
+      _t('postPropPhotosSelected').replaceFirst('{n}', '$count');
+  String get postPropAddPhotos => _t('postPropAddPhotos');
+  String get postPropAddMorePhotos => _t('postPropAddMorePhotos');
+  String get postPropSaveChanges => _t('postPropSaveChanges');
+  String get postPropSubmit => _t('postPropSubmit');
+  String get postPropSubmitted => _t('postPropSubmitted');
+  String get postPropSubmitFailed => _t('postPropSubmitFailed');
+  String postPropErrorWith(String error) =>
+      _t('postPropErrorWith').replaceFirst('{e}', error);
+  String get postPropTypeFarmhouse => _t('postPropTypeFarmhouse');
+  String get postPropTypeCommercial => _t('postPropTypeCommercial');
+  String get postPropSell => _t('postPropSell');
+  String get postPropRent => _t('postPropRent');
+
+  // User AI suggestions page
+  String get aiSugTitle => _t('aiSugTitle');
+  String get aiSugEmptyTitle => _t('aiSugEmptyTitle');
+  String get aiSugEmptyHint => _t('aiSugEmptyHint');
+  String get aiSugDetailsUnavailable => _t('aiSugDetailsUnavailable');
+
+  // User inquiries page
+  String get inqTitle => _t('inqTitle');
+  String get inqMarkAllRead => _t('inqMarkAllRead');
+  String get inqBuyerSellerMessages => _t('inqBuyerSellerMessages');
+  String inqLoadFailed(String error) =>
+      _t('inqLoadFailed').replaceFirst('{e}', error);
+  String get inqNewBadge => _t('inqNewBadge');
+  String get inqEmptyTitle => _t('inqEmptyTitle');
+  String get inqEmptyHint => _t('inqEmptyHint');
+
+  // User network page
+  String get netTitle => _t('netTitle');
+  String get netOverview => _t('netOverview');
+  String get netDirectReferrals => _t('netDirectReferrals');
+  String get netYourReferralCode => _t('netYourReferralCode');
+  String get netReferralCodeHint => _t('netReferralCodeHint');
+  String get netCopyCode => _t('netCopyCode');
+  String get netReferralCodeCopied => _t('netReferralCodeCopied');
+  String get netShareOnWhatsapp => _t('netShareOnWhatsapp');
+  String netShareMessage(String code) => _t('netShareMessage')
+      .replaceFirst('{c}', code)
+      .replaceFirst('{c}', code);
+  String get netNoCodeYet => _t('netNoCodeYet');
+  String netCodeReady(String code) =>
+      _t('netCodeReady').replaceFirst('{c}', code);
+  String get netCreateCodeFailed => _t('netCreateCodeFailed');
+  String netCreateCodeError(String error) =>
+      _t('netCreateCodeError').replaceFirst('{e}', error);
+  String get netCreating => _t('netCreating');
+  String get netCreateMyCode => _t('netCreateMyCode');
+  String get netAskOnWhatsapp => _t('netAskOnWhatsapp');
+  String get netWhatsappQuestion => _t('netWhatsappQuestion');
+  String get netCurrentRank => _t('netCurrentRank');
+  String netNextRank(String rank) =>
+      _t('netNextRank').replaceFirst('{r}', rank);
+  String netProgressToRank(String rank) =>
+      _t('netProgressToRank').replaceFirst('{r}', rank);
+  String netPercentComplete(String pct) =>
+      _t('netPercentComplete').replaceFirst('{n}', pct);
+  String get netTotalTeam => _t('netTotalTeam');
+  String get netActiveMembers => _t('netActiveMembers');
+  String get netTeamBusiness => _t('netTeamBusiness');
+  String get netTeamBusinessVolume => _t('netTeamBusinessVolume');
+  String get netDownlineHint => _t('netDownlineHint');
+  String netDirectReferralsCount(int count) =>
+      _t('netDirectReferralsCount').replaceFirst('{n}', '$count');
+  String netActiveCount(int count) =>
+      _t('netActiveCount').replaceFirst('{n}', '$count');
+  String get netNoReferralsYet => _t('netNoReferralsYet');
+  String get netShareCodeToBuild => _t('netShareCodeToBuild');
+  String netJoined(String date) =>
+      _t('netJoined').replaceFirst('{d}', date);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -3391,6 +3536,132 @@ class AppLocalizations {
       'townUtilEmptyTitle': 'No readings logged yet',
       'townUtilEmptyHint':
           'Logs are entered from the web admin desk. They will appear here automatically.',
+      // Shared labels (owner listing, post property, AI suggestions)
+      'bedroomLabel': 'Bedrooms',
+      'bathroomLabel': 'Bathrooms',
+      'furnishedLabel': 'Furnished',
+      'furnishingUnfurnished': 'Unfurnished',
+      'furnishingSemi': 'Semi-Furnished',
+      'furnishingFully': 'Fully-Furnished',
+      'exampleValue': 'e.g. {v}',
+      'daysAgoShort': '{n}d ago',
+      'hoursAgoShort': '{n}h ago',
+      'minutesAgoShort': '{n}m ago',
+      // Owner property detail page
+      'ownerPropTitle': 'Owner Listing',
+      'ownerPropAskAi': 'Ask AI about this listing',
+      'ownerPropListingHash': 'Listing #{n}',
+      'ownerPropInquiryPrefill':
+          'Namaste! I am interested in your listing "{t}". Please share full details.',
+      'ownerPropDefaultBuyerName': 'Interested Buyer',
+      'ownerPropInquirySent':
+          'Inquiry sent! The seller will get in touch with you soon.',
+      'ownerPropCouldNotSendInquiry': 'Could not send inquiry',
+      'ownerPropInquiryFailed': 'Inquiry failed. Please try again.',
+      'ownerPropNotFoundTitle': 'Listing not available',
+      'ownerPropNotFoundHint':
+          'It may be pending verification or already sold.',
+      'ownerPropBackToListings': 'Back to listings',
+      'ownerPropUrgentBadge': 'URGENT',
+      'ownerPropFeaturedBadge': 'FEATURED',
+      'ownerPropOwnerPrice': 'Owner price',
+      'ownerPropDirectFromOwner': 'Direct from owner',
+      'ownerPropSellerPhone':
+          'Seller phone: {p}. Contact unlocked after inquiry.',
+      'ownerPropContactUnlocked': 'Contact unlocked after inquiry.',
+      'ownerPropSendInquiryTitle': 'Send Inquiry to Seller',
+      'ownerPropSendInquiryHint':
+          'The seller gets a push notification and will reach out to you.',
+      'ownerPropYourPhone': 'Your phone',
+      'ownerPropValidPhone': 'Enter a valid phone number',
+      'ownerPropYourMessage': 'Your message',
+      'ownerPropShortMessage': 'Write a short message',
+      'ownerPropSending': 'Sending...',
+      'ownerPropSendInquiry': 'Send Inquiry',
+      'ownerPropAboutProperty': 'About this property',
+      'ownerPropCityFallback': 'Gorakhpur',
+      // Post property page
+      'postPropertyTitle': 'Post Property',
+      'postPropertyEditTitle': 'Edit Listing',
+      'postPropSectionDetails': 'Property Details',
+      'postPropSectionTypePrice': 'Type & Price',
+      'postPropSectionLocationSize': 'Location & Size',
+      'postPropSectionPhotos': 'Photos',
+      'postPropTitleLabel': 'Property Title',
+      'postPropTitleHint': 'e.g. 3 BHK House in Suryoday Heights',
+      'postPropTitleRequired': 'Title is required',
+      'postPropDescHint': 'Describe your property...',
+      'postPropDescRequired': 'Description is required',
+      'postPropPropertyType': 'Property Type',
+      'postPropListingLabel': 'Listing',
+      'postPropPriceLabel': 'Price (₹)',
+      'postPropPriceRequired': 'Price is required',
+      'postPropValidPrice': 'Enter valid price',
+      'postPropLocationHint': 'e.g. Suryoday Heights, Gorakhpur',
+      'postPropLocationRequired': 'Location is required',
+      'postPropAreaSqft': 'Area (sqft)',
+      'postPropFurnishing': 'Furnishing',
+      'postPropPhotosSelected': '{n}/10 photos selected',
+      'postPropAddPhotos': 'Add Photos',
+      'postPropAddMorePhotos': 'Add More Photos',
+      'postPropSaveChanges': 'Save Changes',
+      'postPropSubmit': 'Submit Property',
+      'postPropSubmitted': 'Property submitted successfully!',
+      'postPropSubmitFailed': 'Submission failed. Please try again.',
+      'postPropErrorWith': 'Error: {e}',
+      'postPropTypeFarmhouse': 'Farmhouse',
+      'postPropTypeCommercial': 'Commercial',
+      'postPropSell': 'Sell',
+      'postPropRent': 'Rent',
+      // User AI suggestions page
+      'aiSugTitle': 'AI Suggestions',
+      'aiSugEmptyTitle': 'No AI Suggestions Yet',
+      'aiSugEmptyHint':
+          'As you browse properties, our AI will generate personalized suggestions for you.',
+      'aiSugDetailsUnavailable': 'Details are unavailable for this suggestion',
+      // User inquiries page
+      'inqTitle': 'My Inquiries',
+      'inqMarkAllRead': 'Mark all read',
+      'inqBuyerSellerMessages': 'Buyer-seller messages',
+      'inqLoadFailed': 'Failed to load inquiries: {e}',
+      'inqNewBadge': 'NEW',
+      'inqEmptyTitle': 'No Inquiries Yet',
+      'inqEmptyHint': 'Your property inquiries will appear here',
+      // User network page
+      'netTitle': 'My Network',
+      'netOverview': 'Overview',
+      'netDirectReferrals': 'Direct Referrals',
+      'netYourReferralCode': 'Your Referral Code',
+      'netReferralCodeHint':
+          'Friends joining with your code credit you as referrer',
+      'netCopyCode': 'Copy code',
+      'netReferralCodeCopied': 'Referral code copied',
+      'netShareOnWhatsapp': 'Share on WhatsApp',
+      'netShareMessage':
+          'Namaste! Join APS Dream Home with my referral code {c} and explore Gorakhpur plots. Code: {c}',
+      'netNoCodeYet':
+          'No referral code yet. Create yours instantly below — you can start sharing right away.',
+      'netCodeReady': 'Your referral code is ready: {c}',
+      'netCreateCodeFailed': 'Could not create code. Try again.',
+      'netCreateCodeError': 'Could not create code: {e}',
+      'netCreating': 'Creating…',
+      'netCreateMyCode': 'Create my code',
+      'netAskOnWhatsapp': 'Ya WhatsApp par poochho',
+      'netWhatsappQuestion': 'Hi, I have a question about my referral code.',
+      'netCurrentRank': 'Current Rank',
+      'netNextRank': 'Next: {r}',
+      'netProgressToRank': 'Progress to {r}',
+      'netPercentComplete': '{n}% Complete',
+      'netTotalTeam': 'Total Team',
+      'netActiveMembers': 'Active Members',
+      'netTeamBusiness': 'Team Business',
+      'netTeamBusinessVolume': 'Team Business Volume',
+      'netDownlineHint': 'Total business generated by your downline',
+      'netDirectReferralsCount': 'Direct Referrals ({n})',
+      'netActiveCount': '{n} Active',
+      'netNoReferralsYet': 'No Direct Referrals Yet',
+      'netShareCodeToBuild': 'Share your referral code to build your team',
+      'netJoined': 'Joined: {d}',
     },
     'hi': {
       'navHome': 'होम',
@@ -4913,6 +5184,130 @@ class AppLocalizations {
       'townUtilEmptyTitle': 'अभी कोई रीडिंग दर्ज नहीं',
       'townUtilEmptyHint':
           'लॉग वेब एडमिन डेस्क से भरे जाते हैं। वे यहाँ अपने आप दिखेंगे।',
+      // Shared labels (owner listing, post property, AI suggestions)
+      'bedroomLabel': 'बेडरूम',
+      'bathroomLabel': 'बाथरूम',
+      'furnishedLabel': 'फर्निश्ड',
+      'furnishingUnfurnished': 'अनफर्निश्ड',
+      'furnishingSemi': 'सेमी-फर्निश्ड',
+      'furnishingFully': 'फुली फर्निश्ड',
+      'exampleValue': 'जैसे {v}',
+      'daysAgoShort': '{n} दिन पहले',
+      'hoursAgoShort': '{n} घंटे पहले',
+      'minutesAgoShort': '{n} मिनट पहले',
+      // Owner property detail page
+      'ownerPropTitle': 'मालिक की लिस्टिंग',
+      'ownerPropAskAi': 'इस लिस्टिंग के बारे में AI से पूछें',
+      'ownerPropListingHash': 'लिस्टिंग #{n}',
+      'ownerPropInquiryPrefill':
+          'नमस्ते! मुझे आपकी लिस्टिंग "{t}" में रुचि है। कृपया पूरी जानकारी भेजें।',
+      'ownerPropDefaultBuyerName': 'इच्छुक खरीदार',
+      'ownerPropInquirySent': 'पूछताछ भेज दी गई! विक्रेता जल्द आपसे संपर्क करेंगे।',
+      'ownerPropCouldNotSendInquiry': 'पूछताछ नहीं भेजी जा सकी',
+      'ownerPropInquiryFailed': 'पूछताछ फेल हुई। दोबारा कोशिश करें।',
+      'ownerPropNotFoundTitle': 'लिस्टिंग उपलब्ध नहीं',
+      'ownerPropNotFoundHint':
+          'यह वेरिफिकेशन में हो सकती है या बिक चुकी हो सकती है।',
+      'ownerPropBackToListings': 'लिस्टिंग्स पर वापस',
+      'ownerPropUrgentBadge': 'तत्काल',
+      'ownerPropFeaturedBadge': 'फीचर्ड',
+      'ownerPropOwnerPrice': 'मालिक की कीमत',
+      'ownerPropDirectFromOwner': 'सीधे मालिक से',
+      'ownerPropSellerPhone':
+          'विक्रेता का फ़ोन: {p}। पूछताछ के बाद संपर्क अनलॉक होगा।',
+      'ownerPropContactUnlocked': 'पूछताछ के बाद संपर्क अनलॉक होगा।',
+      'ownerPropSendInquiryTitle': 'विक्रेता को पूछताछ भेजें',
+      'ownerPropSendInquiryHint':
+          'विक्रेता को नोटिफिकेशन जाएगा और वे आपसे संपर्क करेंगे।',
+      'ownerPropYourPhone': 'आपका फ़ोन',
+      'ownerPropValidPhone': 'सही फ़ोन नंबर दर्ज करें',
+      'ownerPropYourMessage': 'आपका संदेश',
+      'ownerPropShortMessage': 'छोटा संदेश लिखें',
+      'ownerPropSending': 'भेजा जा रहा है...',
+      'ownerPropSendInquiry': 'पूछताछ भेजें',
+      'ownerPropAboutProperty': 'इस प्रॉपर्टी के बारे में',
+      'ownerPropCityFallback': 'गोरखपुर',
+      // Post property page
+      'postPropertyTitle': 'प्रॉपर्टी पोस्ट करें',
+      'postPropertyEditTitle': 'लिस्टिंग एडिट करें',
+      'postPropSectionDetails': 'प्रॉपर्टी की जानकारी',
+      'postPropSectionTypePrice': 'टाइप और कीमत',
+      'postPropSectionLocationSize': 'जगह और साइज़',
+      'postPropSectionPhotos': 'फोटो',
+      'postPropTitleLabel': 'प्रॉपर्टी का नाम',
+      'postPropTitleHint': 'जैसे सूर्योदय हाइट्स में 3 BHK मकान',
+      'postPropTitleRequired': 'नाम ज़रूरी है',
+      'postPropDescHint': 'अपनी प्रॉपर्टी के बारे में लिखें...',
+      'postPropDescRequired': 'विवरण ज़रूरी है',
+      'postPropPropertyType': 'प्रॉपर्टी टाइप',
+      'postPropListingLabel': 'लिस्टिंग',
+      'postPropPriceLabel': 'कीमत (₹)',
+      'postPropPriceRequired': 'कीमत ज़रूरी है',
+      'postPropValidPrice': 'सही कीमत दर्ज करें',
+      'postPropLocationHint': 'जैसे सूर्योदय हाइट्स, गोरखपुर',
+      'postPropLocationRequired': 'जगह ज़रूरी है',
+      'postPropAreaSqft': 'क्षेत्रफल (sqft)',
+      'postPropFurnishing': 'फर्निशिंग',
+      'postPropPhotosSelected': '{n}/10 फोटो चुनी गईं',
+      'postPropAddPhotos': 'फोटो जोड़ें',
+      'postPropAddMorePhotos': 'और फोटो जोड़ें',
+      'postPropSaveChanges': 'बदलाव सेव करें',
+      'postPropSubmit': 'प्रॉपर्टी सबमिट करें',
+      'postPropSubmitted': 'प्रॉपर्टी सबमिट हो गई!',
+      'postPropSubmitFailed': 'सबमिट नहीं हो सका। दोबारा कोशिश करें।',
+      'postPropErrorWith': 'गड़बड़ी: {e}',
+      'postPropTypeFarmhouse': 'फार्महाउस',
+      'postPropTypeCommercial': 'कमर्शियल',
+      'postPropSell': 'बिक्री',
+      'postPropRent': 'किराया',
+      // User AI suggestions page
+      'aiSugTitle': 'AI सुझाव',
+      'aiSugEmptyTitle': 'अभी कोई AI सुझाव नहीं',
+      'aiSugEmptyHint':
+          'जैसे-जैसे आप प्रॉपर्टी देखेंगे, हमारा AI आपके लिए नए सुझाव बनाएगा।',
+      'aiSugDetailsUnavailable': 'इस सुझाव की जानकारी उपलब्ध नहीं',
+      // User inquiries page
+      'inqTitle': 'मेरी पूछताछ',
+      'inqMarkAllRead': 'सभी पढ़ी हुई करें',
+      'inqBuyerSellerMessages': 'खरीदार-विक्रेता मैसेज',
+      'inqLoadFailed': 'पूछताछ लोड नहीं हो सकीं: {e}',
+      'inqNewBadge': 'नया',
+      'inqEmptyTitle': 'अभी कोई पूछताछ नहीं',
+      'inqEmptyHint': 'आपकी प्रॉपर्टी पूछताछ यहाँ दिखेगी',
+      // User network page
+      'netTitle': 'मेरा नेटवर्क',
+      'netOverview': 'ओवरव्यू',
+      'netDirectReferrals': 'सीधे रेफरल',
+      'netYourReferralCode': 'आपका रेफरल कोड',
+      'netReferralCodeHint': 'आपके कोड से जुड़ने वाले दोस्त आपको रेफरर के रूप में जोड़ते हैं',
+      'netCopyCode': 'कोड कॉपी करें',
+      'netReferralCodeCopied': 'रेफरल कोड कॉपी हो गया',
+      'netShareOnWhatsapp': 'WhatsApp पर शेयर करें',
+      'netShareMessage':
+          'नमस्ते! मेरे रेफरल कोड {c} के साथ APS Dream Home से जुड़ें और गोरखपुर के प्लॉट देखें। कोड: {c}',
+      'netNoCodeYet':
+          'अभी कोई रेफरल कोड नहीं। नीचे एक क्लिक में अपना कोड बनाएँ — फिर तुरंत शेयर करें।',
+      'netCodeReady': 'आपका रेफरल कोड तैयार है: {c}',
+      'netCreateCodeFailed': 'कोड नहीं बन सका। दोबारा कोशिश करें।',
+      'netCreateCodeError': 'कोड नहीं बन सका: {e}',
+      'netCreating': 'बन रहा है…',
+      'netCreateMyCode': 'मेरा कोड बनाएँ',
+      'netAskOnWhatsapp': 'हाँ, WhatsApp पर पूछें',
+      'netWhatsappQuestion': 'नमस्ते, मेरे रेफरल कोड के बारे में एक सवाल है।',
+      'netCurrentRank': 'मौजूदा रैंक',
+      'netNextRank': 'अगला: {r}',
+      'netProgressToRank': '{r} तक प्रगति',
+      'netPercentComplete': '{n}% पूरा',
+      'netTotalTeam': 'कुल टीम',
+      'netActiveMembers': 'सक्रिय सदस्य',
+      'netTeamBusiness': 'टीम बिज़नेस',
+      'netTeamBusinessVolume': 'टीम बिज़नेस वॉल्यूम',
+      'netDownlineHint': 'आपकी डाउनलाइन से हुआ कुल बिज़नेस',
+      'netDirectReferralsCount': 'सीधे रेफरल ({n})',
+      'netActiveCount': '{n} सक्रिय',
+      'netNoReferralsYet': 'अभी कोई सीधा रेफरल नहीं',
+      'netShareCodeToBuild': 'टीम बनाने के लिए अपना रेफरल कोड शेयर करें',
+      'netJoined': 'जुड़े: {d}',
     },
   };
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -74,12 +75,13 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: l10n.back,
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
             style: IconButton.styleFrom(
@@ -96,7 +98,7 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
                 colors: [Colors.white, Color(0xFFE1BEE7)],
               ).createShader(bounds),
               child: Text(
-                'AI Suggestions',
+                l10n.aiSugTitle,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -124,11 +126,12 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
   }
 
   Widget _buildSuggestionCard(Map<String, dynamic> s) {
+    final l10n = AppLocalizations.of(context);
     final type = s['type']?.toString() ?? 'general';
     final title = s['title']?.toString() ?? '';
     final description = s['description']?.toString() ?? '';
     final priority = s['priority']?.toString() ?? 'medium';
-    final actionText = s['action_text']?.toString() ?? 'View';
+    final actionText = s['action_text']?.toString() ?? l10n.viewAction;
     final actionUrl = s['action_url']?.toString() ?? '';
     // Backend sends action_url like /properties/{plotId} for plot picks.
     final plotIdMatch = RegExp(r'/(\d+)$').firstMatch(actionUrl);
@@ -167,11 +170,11 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
         final dt = DateTime.parse(createdAt);
         final diff = DateTime.now().difference(dt);
         if (diff.inDays > 0) {
-          timeAgo = '${diff.inDays}d ago';
+          timeAgo = l10n.daysAgoShort(diff.inDays);
         } else if (diff.inHours > 0) {
-          timeAgo = '${diff.inHours}h ago';
+          timeAgo = l10n.hoursAgoShort(diff.inHours);
         } else {
-          timeAgo = '${diff.inMinutes}m ago';
+          timeAgo = l10n.minutesAgoShort(diff.inMinutes);
         }
       } catch (_) {
         timeAgo = '';
@@ -257,7 +260,7 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
                     context.push('/plot-detail/$plotId');
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Details are unavailable for this suggestion')),
+                      SnackBar(content: Text(l10n.aiSugDetailsUnavailable)),
                     );
                   }
                 },
@@ -276,6 +279,7 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -283,12 +287,12 @@ class _UserAISuggestionsPageState extends ConsumerState<UserAISuggestionsPage> {
           Icon(Icons.psychology_rounded, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
-            'No AI Suggestions Yet',
+            l10n.aiSugEmptyTitle,
             style: TextStyle(color: Colors.grey.shade400, fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Text(
-            'As you browse properties, our AI will generate personalized suggestions for you.',
+            l10n.aiSugEmptyHint,
             style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
             textAlign: TextAlign.center,
           ),

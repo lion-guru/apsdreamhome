@@ -33,6 +33,7 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/prepayment_calcu
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/user_network_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/registry_appointments_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/owner_property_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/property/property_detail_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/documents_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/language_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/support_tickets_page.dart';
@@ -553,6 +554,10 @@ void main() {
     ('UserNetworkPage', const UserNetworkPage()),
     ('RegistryAppointmentsPage', const RegistryAppointmentsPage()),
     ('OwnerPropertyDetailPage', const OwnerPropertyDetailPage(listingId: 1)),
+    // PaymentPage: excluded - it updates a Riverpod provider during build
+    // (pre-existing), which throws in the test harness. Needs a code fix in
+    // the page before it can join this baseline.
+    ('PropertyDetailPage', const PropertyDetailPage(propertyId: '1')),
     ('KYCStatusPage', const KYCStatusPage()),
     ('BookingConfirmationPage',
         const BookingConfirmationPage(bookingId: '1')),

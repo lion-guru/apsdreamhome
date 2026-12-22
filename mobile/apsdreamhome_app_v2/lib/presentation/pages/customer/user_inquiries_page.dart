@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/services/api_service.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -65,7 +66,7 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to load inquiries: $e'),
+            content: Text(AppLocalizations.current.inqLoadFailed(e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -98,12 +99,13 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Back',
+            tooltip: l10n.back,
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
             style: IconButton.styleFrom(
@@ -120,7 +122,7 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
                 colors: [Colors.white, Color(0xFFE1BEE7)],
               ).createShader(bounds),
               child: Text(
-                'My Inquiries',
+                l10n.inqTitle,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -130,12 +132,12 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
           ),
           if (_hasUnread)
             IconButton(
-              tooltip: 'Mark all read',
+              tooltip: l10n.inqMarkAllRead,
               onPressed: _markAllRead,
               icon: const Icon(Icons.done_all_rounded, color: Colors.white),
             ),
           IconButton(
-            tooltip: 'Buyer-seller messages',
+            tooltip: l10n.inqBuyerSellerMessages,
             onPressed: () => context.push('/inquiry-threads'),
             icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
           ),
@@ -145,12 +147,13 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
   }
 
   Widget _buildFilterTabs() {
+    final l10n = AppLocalizations.of(context);
     final filters = [
-      {'key': 'all', 'label': 'All'},
-      {'key': 'new', 'label': 'New'},
-      {'key': 'contacted', 'label': 'Contacted'},
-      {'key': 'pending', 'label': 'Pending'},
-      {'key': 'completed', 'label': 'Completed'},
+      {'key': 'all', 'label': l10n.filterAll},
+      {'key': 'new', 'label': l10n.stageNew},
+      {'key': 'contacted', 'label': l10n.stageContacted},
+      {'key': 'pending', 'label': l10n.pendingStatus},
+      {'key': 'completed', 'label': l10n.statusCompleted},
     ];
 
     return Container(
@@ -274,9 +277,9 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
                     color: AppTheme.accentColor,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
-                    'NEW',
-                    style: TextStyle(
+                  child: Text(
+                    AppLocalizations.of(context).inqNewBadge,
+                    style: const TextStyle(
                       color: AppTheme.primaryColor,
                       fontSize: 9,
                       fontWeight: FontWeight.w800,
@@ -335,6 +338,7 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -342,19 +346,19 @@ class _UserInquiriesPageState extends ConsumerState<UserInquiriesPage> {
           Icon(Icons.inbox_outlined, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
-            'No Inquiries Yet',
+            l10n.inqEmptyTitle,
             style: TextStyle(color: Colors.grey.shade400, fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Text(
-            'Your property inquiries will appear here',
+            l10n.inqEmptyHint,
             style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.search_rounded, size: 18),
-            label: const Text('Browse Properties'),
+            label: Text(l10n.browseProperties),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.accentColor,
               foregroundColor: AppTheme.primaryColor,

@@ -58,9 +58,15 @@ land partner desk, passbook, allotment acceptance, booking + confirmation,
 customer dashboard, colony detail, KYC status + verification, agreement
 detail, bookings list/detail, nominee sheet, insurance claims, investments,
 journey, transactions, demand letters, EMI schedule, follow-ups, snagging,
-construction tracking, plot transfers.
+construction tracking, plot transfers, colonies and plot detail, registry
+appointments and appointment slip, township grievances/operations/utility
+detail, owner property detail, post property, AI suggestions, inquiries,
+network, PMAY checker, prepayment calculator, property alerts, referral,
+solar subsidy.
 
-Everything else is still English and should be migrated screen by screen.
+All 70 customer pages are now routed through `AppLocalizations`. Other
+areas (admin, employee, telecaller, associate-only screens) are still
+English and should be migrated screen by screen.
 
 ## Testing
 

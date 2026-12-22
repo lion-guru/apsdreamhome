@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 
 class PostPropertyPage extends ConsumerStatefulWidget {
@@ -166,7 +167,8 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
       if (result['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text((result['message'] as String?) ?? 'Property submitted successfully!'),
+            content: Text((result['message'] as String?) ??
+                AppLocalizations.current.postPropSubmitted),
             backgroundColor: AppTheme.successColor,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -176,7 +178,8 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text((result['message'] as String?) ?? 'Submission failed. Please try again.'),
+            content: Text((result['message'] as String?) ??
+                AppLocalizations.current.postPropSubmitFailed),
             backgroundColor: AppTheme.errorColor,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -187,7 +190,7 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error: $e'),
+          content: Text(AppLocalizations.current.postPropErrorWith(e.toString())),
           backgroundColor: AppTheme.errorColor,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -200,9 +203,12 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.listing != null ? 'Edit Listing' : 'Post Property'),
+        title: Text(widget.listing != null
+            ? l10n.postPropertyEditTitle
+            : l10n.postPropertyTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -214,71 +220,71 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionTitle('Property Details'),
+              _buildSectionTitle(l10n.postPropSectionDetails),
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _titleController,
-                label: 'Property Title',
-                hint: 'e.g. 3 BHK House in Suryoday Heights',
+                label: l10n.postPropTitleLabel,
+                hint: l10n.postPropTitleHint,
                 icon: Icons.title,
-                validator: (v) => v == null || v.trim().isEmpty ? 'Title is required' : null,
+                validator: (v) => v == null || v.trim().isEmpty ? l10n.postPropTitleRequired : null,
               ),
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _descriptionController,
-                label: 'Description',
-                hint: 'Describe your property...',
+                label: l10n.descriptionLabel,
+                hint: l10n.postPropDescHint,
                 icon: Icons.description,
                 maxLines: 3,
-                validator: (v) => v == null || v.trim().isEmpty ? 'Description is required' : null,
+                validator: (v) => v == null || v.trim().isEmpty ? l10n.postPropDescRequired : null,
               ),
               const SizedBox(height: 20),
 
-              _buildSectionTitle('Type & Price'),
+              _buildSectionTitle(l10n.postPropSectionTypePrice),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _buildDropdown('Property Type', _propertyType, _propertyTypes, (v) => setState(() => _propertyType = v!))),
+                  Expanded(child: _buildDropdown(l10n.postPropPropertyType, _propertyType, _propertyTypes, (v) => setState(() => _propertyType = v!))),
                   const SizedBox(width: 12),
-                  Expanded(child: _buildDropdown('Listing', _listingType, _listingTypes, (v) => setState(() => _listingType = v!))),
+                  Expanded(child: _buildDropdown(l10n.postPropListingLabel, _listingType, _listingTypes, (v) => setState(() => _listingType = v!))),
                 ],
               ),
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _priceController,
-                label: 'Price (₹)',
-                hint: 'e.g. 2500000',
+                label: l10n.postPropPriceLabel,
+                hint: l10n.exampleValue('2500000'),
                 icon: Icons.currency_rupee,
                 keyboardType: TextInputType.number,
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Price is required';
-                  if (int.tryParse(v.trim()) == null) return 'Enter valid price';
+                  if (v == null || v.trim().isEmpty) return l10n.postPropPriceRequired;
+                  if (int.tryParse(v.trim()) == null) return l10n.postPropValidPrice;
                   return null;
                 },
               ),
               const SizedBox(height: 20),
 
-              _buildSectionTitle('Location & Size'),
+              _buildSectionTitle(l10n.postPropSectionLocationSize),
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _locationController,
-                label: 'Location',
-                hint: 'e.g. Suryoday Heights, Gorakhpur',
+                label: l10n.locationLabel,
+                hint: l10n.postPropLocationHint,
                 icon: Icons.location_on,
-                validator: (v) => v == null || v.trim().isEmpty ? 'Location is required' : null,
+                validator: (v) => v == null || v.trim().isEmpty ? l10n.postPropLocationRequired : null,
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(child: _buildTextField(
                     controller: _areaController,
-                    label: 'Area (sqft)',
-                    hint: 'e.g. 1200',
+                    label: l10n.postPropAreaSqft,
+                    hint: l10n.exampleValue('1200'),
                     icon: Icons.square_foot,
                     keyboardType: TextInputType.number,
                   )),
                   const SizedBox(width: 12),
-                  Expanded(child: _buildDropdown('Furnishing', _furnishing, _furnishingTypes, (v) => setState(() => _furnishing = v!))),
+                  Expanded(child: _buildDropdown(l10n.postPropFurnishing, _furnishing, _furnishingTypes, (v) => setState(() => _furnishing = v!))),
                 ],
               ),
               const SizedBox(height: 12),
@@ -287,16 +293,16 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
                   children: [
                     Expanded(child: _buildTextField(
                       controller: _bedroomsController,
-                      label: 'Bedrooms',
-                      hint: 'e.g. 3',
+                      label: l10n.bedroomLabel,
+                      hint: l10n.exampleValue('3'),
                       icon: Icons.bed,
                       keyboardType: TextInputType.number,
                     )),
                     const SizedBox(width: 12),
                     Expanded(child: _buildTextField(
                       controller: _bathroomsController,
-                      label: 'Bathrooms',
-                      hint: 'e.g. 2',
+                      label: l10n.bathroomLabel,
+                      hint: l10n.exampleValue('2'),
                       icon: Icons.bathroom,
                       keyboardType: TextInputType.number,
                     )),
@@ -306,7 +312,7 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
               ],
               const SizedBox(height: 8),
 
-              _buildSectionTitle('Photos'),
+              _buildSectionTitle(l10n.postPropSectionPhotos),
               const SizedBox(height: 12),
               _buildImagePicker(),
               const SizedBox(height: 24),
@@ -381,8 +387,42 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
-      items: items.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+      items: items
+          .map((t) => DropdownMenuItem(value: t, child: Text(_optionLabel(t))))
+          .toList(),
     );
+  }
+
+  /// Localized display text for a dropdown option. The option's English
+  /// value stays the submitted value - only the label is translated.
+  String _optionLabel(String value) {
+    final l10n = AppLocalizations.of(context);
+    switch (value) {
+      case 'Plot':
+        return l10n.plotLabel;
+      case 'House':
+        return l10n.typeHouse;
+      case 'Flat':
+        return l10n.typeFlat;
+      case 'Shop':
+        return l10n.typeShop;
+      case 'Farmhouse':
+        return l10n.postPropTypeFarmhouse;
+      case 'Commercial':
+        return l10n.postPropTypeCommercial;
+      case 'Sell':
+        return l10n.postPropSell;
+      case 'Rent':
+        return l10n.postPropRent;
+      case 'Unfurnished':
+        return l10n.furnishingUnfurnished;
+      case 'Semi-Furnished':
+        return l10n.furnishingSemi;
+      case 'Fully-Furnished':
+        return l10n.furnishingFully;
+      default:
+        return value;
+    }
   }
 
   Widget _buildImagePicker() {
@@ -426,14 +466,20 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
             ),
           ),
           const SizedBox(height: 8),
-          Text('${_selectedImages.length}/10 photos selected', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+          Text(
+            AppLocalizations.of(context)
+                .postPropPhotosSelected(_selectedImages.length),
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          ),
           const SizedBox(height: 8),
         ],
         OutlinedButton.icon(
           onPressed: _selectedImages.length >= 10 ? null : _pickImages,
           icon: const Icon(Icons.camera_alt, color: AppTheme.primaryColor),
           label: Text(
-            _selectedImages.isEmpty ? 'Add Photos' : 'Add More Photos',
+            _selectedImages.isEmpty
+                ? AppLocalizations.of(context).postPropAddPhotos
+                : AppLocalizations.of(context).postPropAddMorePhotos,
             style: const TextStyle(color: AppTheme.primaryColor),
           ),
           style: OutlinedButton.styleFrom(
@@ -465,7 +511,9 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
                 child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
               )
             : Text(
-                widget.listing != null ? 'Save Changes' : 'Submit Property',
+                widget.listing != null
+                    ? AppLocalizations.of(context).postPropSaveChanges
+                    : AppLocalizations.of(context).postPropSubmit,
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
       ),

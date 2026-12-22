@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/theme/app_theme.dart';
@@ -90,6 +91,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
       child: Row(
@@ -112,7 +114,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                 colors: [Colors.white, Color(0xFFE1BEE7)],
               ).createShader(bounds),
               child: Text(
-                'My Network',
+                l10n.netTitle,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -126,6 +128,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildTabBar() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       height: 50,
       margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -145,7 +148,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text(
-                  'Overview',
+                  l10n.netOverview,
                   style: TextStyle(
                     color: _currentTab == 0 ? AppTheme.accentColor : AppTheme.textSecondaryLight,
                     fontWeight: _currentTab == 0 ? FontWeight.w600 : FontWeight.normal,
@@ -169,7 +172,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text(
-                  'Direct Referrals',
+                  l10n.netDirectReferrals,
                   style: TextStyle(
                     color: _currentTab == 1 ? AppTheme.accentColor : AppTheme.textSecondaryLight,
                     fontWeight: _currentTab == 1 ? FontWeight.w600 : FontWeight.normal,
@@ -207,6 +210,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildReferralCodeCard() {
+    final l10n = AppLocalizations.of(context);
     final code = (_networkData!['referral_code'] ?? '').toString().trim();
     final hasCode = code.isNotEmpty;
     return GlassCard(
@@ -229,17 +233,18 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                     color: AppTheme.successColor, size: 24),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Your Referral Code',
-                        style: TextStyle(
+                    Text(l10n.netYourReferralCode,
+                        style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 15)),
-                    Text('Friends joining with your code credit you as referrer',
-                        style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    Text(l10n.netReferralCodeHint,
+                        style: const TextStyle(
+                            color: Colors.white54, fontSize: 12)),
                   ],
                 ),
               ),
@@ -266,12 +271,12 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                             letterSpacing: 2)),
                   ),
                   IconButton(
-                    tooltip: 'Copy code',
+                    tooltip: l10n.netCopyCode,
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: code));
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Referral code copied')),
+                          SnackBar(content: Text(l10n.netReferralCodeCopied)),
                         );
                       }
                     },
@@ -285,15 +290,15 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () async {
-                  final text = Uri.encodeComponent(
-                      'Namaste! Join APS Dream Home with my referral code $code and explore Gorakhpur plots. Code: $code');
+                  final text =
+                      Uri.encodeComponent(l10n.netShareMessage(code));
                   final uri = Uri.parse('https://wa.me/?text=$text');
                   if (await canLaunchUrl(uri)) {
                     await launchUrl(uri, mode: LaunchMode.externalApplication);
                   }
                 },
                 icon: const Icon(Icons.share_rounded),
-                label: const Text('Share on WhatsApp'),
+                label: Text(l10n.netShareOnWhatsapp),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF25D366),
                   foregroundColor: Colors.white,
@@ -301,9 +306,10 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
               ),
             ),
           ] else ...[
-            const Text(
-              'No referral code yet. Create yours instantly below — you can start sharing right away.',
-              style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+            Text(
+              l10n.netNoCodeYet,
+              style: const TextStyle(
+                  color: Colors.white70, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -324,8 +330,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                                     .toString();
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
-                                    'Your referral code is ready: $code'),
+                                content: Text(l10n.netCodeReady(code)),
                                 backgroundColor: Colors.green,
                               ),
                             );
@@ -334,7 +339,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(res['error']?.toString() ??
-                                    'Could not create code. Try again.'),
+                                    l10n.netCreateCodeFailed),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -343,7 +348,8 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                           if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                  content: Text('Could not create code: $e'),
+                                  content:
+                                      Text(l10n.netCreateCodeError(e.toString())),
                                   backgroundColor: Colors.red),
                             );
                           }
@@ -360,7 +366,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                         child: CircularProgressIndicator(
                             color: Colors.white, strokeWidth: 2))
                     : const Icon(Icons.card_giftcard_rounded),
-                label: Text(_creatingCode ? 'Creating…' : 'Create my code'),
+                label: Text(_creatingCode ? l10n.netCreating : l10n.netCreateMyCode),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF25D366),
                   foregroundColor: Colors.white,
@@ -372,13 +378,13 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
               child: TextButton(
                 onPressed: () async {
                   final uri = Uri.parse(
-                      'https://wa.me/91${AppConstants.supportPhone}?text=${Uri.encodeComponent('Hi, I have a question about my referral code.')}');
+                      'https://wa.me/91${AppConstants.supportPhone}?text=${Uri.encodeComponent(l10n.netWhatsappQuestion)}');
                   if (await canLaunchUrl(uri)) {
                     await launchUrl(uri, mode: LaunchMode.externalApplication);
                   }
                 },
-                child: const Text('Ya WhatsApp par poochho',
-                    style: TextStyle(color: Colors.white54)),
+                child: Text(l10n.netAskOnWhatsapp,
+                    style: const TextStyle(color: Colors.white54)),
               ),
             ),
           ],
@@ -388,6 +394,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildRankCard() {
+    final l10n = AppLocalizations.of(context);
     final rank = _networkData!['my_rank']?.toString() ?? 'Associate';
     final nextRank = _networkData!['next_rank']?.toString() ?? 'Sr. Associate';
     final progress = parseDouble(_networkData!['rank_progress']);
@@ -416,7 +423,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Current Rank',
+                      l10n.netCurrentRank,
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
                     ),
                     Text(
@@ -433,7 +440,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Next: $nextRank',
+                  l10n.netNextRank(nextRank),
                   style: const TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600, fontSize: 12),
                 ),
               ),
@@ -441,7 +448,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
           ),
           const SizedBox(height: 20),
           Text(
-            'Progress to $nextRank',
+            l10n.netProgressToRank(nextRank),
             style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
           ),
           const SizedBox(height: 8),
@@ -456,7 +463,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${(progress * 100).toInt()}% Complete',
+            l10n.netPercentComplete('${(progress * 100).toInt()}'),
             style: const TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600, fontSize: 12),
           ),
         ],
@@ -465,11 +472,12 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildStatsGrid() {
+    final l10n = AppLocalizations.of(context);
     final stats = [
-      {'label': 'Total Team', 'value': _networkData!['total_team']?.toString() ?? '0', 'icon': Icons.people_rounded, 'color': const Color(0xFF2196F3)},
-      {'label': 'Direct Referrals', 'value': _networkData!['direct_referrals']?.toString() ?? '0', 'icon': Icons.person_add_rounded, 'color': const Color(0xFF4CAF50)},
-      {'label': 'Active Members', 'value': _networkData!['active_members']?.toString() ?? '0', 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF66BB6A)},
-      {'label': 'Team Business', 'value': _formatCurrency(parseNum(_networkData!['team_business_volume'])), 'icon': Icons.trending_up_rounded, 'color': const Color(0xFFFF9800)},
+      {'label': l10n.netTotalTeam, 'value': _networkData!['total_team']?.toString() ?? '0', 'icon': Icons.people_rounded, 'color': const Color(0xFF2196F3)},
+      {'label': l10n.netDirectReferrals, 'value': _networkData!['direct_referrals']?.toString() ?? '0', 'icon': Icons.person_add_rounded, 'color': const Color(0xFF4CAF50)},
+      {'label': l10n.netActiveMembers, 'value': _networkData!['active_members']?.toString() ?? '0', 'icon': Icons.check_circle_rounded, 'color': const Color(0xFF66BB6A)},
+      {'label': l10n.netTeamBusiness, 'value': _formatCurrency(parseNum(_networkData!['team_business_volume'])), 'icon': Icons.trending_up_rounded, 'color': const Color(0xFFFF9800)},
     ];
 
     return GridView.builder(
@@ -520,6 +528,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildTeamVolumeCard() {
+    final l10n = AppLocalizations.of(context);
     final volume = parseNum(_networkData!['team_business_volume']);
     return GlassCard(
       padding: const EdgeInsets.all(20),
@@ -540,9 +549,9 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                 child: const Icon(Icons.attach_money_rounded, color: Color(0xFFFF9800), size: 22),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'Team Business Volume',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
+              Text(
+                l10n.netTeamBusinessVolume,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
               ),
             ],
           ),
@@ -553,7 +562,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Total business generated by your downline',
+            l10n.netDownlineHint,
             style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
           ),
         ],
@@ -562,6 +571,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildReferralsTab() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Padding(
@@ -569,12 +579,12 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
           child: Row(
             children: [
               Text(
-                'Direct Referrals (${_directReferrals.length})',
+                l10n.netDirectReferralsCount(_directReferrals.length),
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 16),
               ),
               const Spacer(),
               Text(
-                '${_directReferrals.where((r) => r['status'] == 'active').length} Active',
+                l10n.netActiveCount(_directReferrals.where((r) => r['status'] == 'active').length),
                 style: const TextStyle(color: AppTheme.successColor, fontWeight: FontWeight.w500, fontSize: 13),
               ),
             ],
@@ -589,12 +599,12 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                       Icon(Icons.people_outline_rounded, size: 64, color: Colors.grey.shade400),
                       const SizedBox(height: 16),
                       Text(
-                        'No Direct Referrals Yet',
+                        l10n.netNoReferralsYet,
                         style: TextStyle(color: Colors.grey.shade400, fontSize: 18, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Share your referral code to build your team',
+                        l10n.netShareCodeToBuild,
                         style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
                       ),
                     ],
@@ -617,6 +627,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
   }
 
   Widget _buildReferralCard(Map<String, dynamic> ref) {
+    final l10n = AppLocalizations.of(context);
     final name = ref['name']?.toString() ?? '';
     final rank = ref['rank']?.toString() ?? 'Associate';
     final joinDate = ref['join_date']?.toString() ?? '';
@@ -665,7 +676,7 @@ class _UserNetworkPageState extends ConsumerState<UserNetworkPage> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Joined: ${_formatDate(joinDate)}',
+                      l10n.netJoined(_formatDate(joinDate)),
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10),
                     ),
                   ],

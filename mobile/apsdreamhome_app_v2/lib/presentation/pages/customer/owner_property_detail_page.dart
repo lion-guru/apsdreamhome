@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../widgets/app_widgets.dart';
 import '../../../data/services/property_listing_service.dart';
@@ -52,7 +53,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
         _loading = false;
       });
       _messageController.text =
-          'Namaste! I am interested in your listing "${l?.title ?? ''}". Please share full details.';
+          AppLocalizations.current.ownerPropInquiryPrefill(l?.title ?? '');
       _phoneController.text = user?.phone ?? '';
     }
   }
@@ -67,7 +68,8 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
         propertyId: widget.listingId,
         listingType: 'user',
         listingId: widget.listingId,
-        name: user?.name ?? 'Interested Buyer',
+        name: user?.name ??
+            AppLocalizations.current.ownerPropDefaultBuyerName,
         phone: _phoneController.text.trim(),
         message: _messageController.text.trim(),
       );
@@ -77,31 +79,34 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
       AppWidgets.showSuccessSnackBar(
         context,
         ok
-            ? 'Inquiry sent! The seller will get in touch with you soon.'
-            : (res['error']?.toString() ?? 'Could not send inquiry'),
+            ? AppLocalizations.current.ownerPropInquirySent
+            : (res['error']?.toString() ??
+                AppLocalizations.current.ownerPropCouldNotSendInquiry),
       );
       if (ok && mounted) context.pop();
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      AppWidgets.showErrorSnackBar(context, 'Inquiry failed. Please try again.');
+      AppWidgets.showErrorSnackBar(
+          context, AppLocalizations.current.ownerPropInquiryFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final listing = _listing;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Owner Listing'),
+        title: Text(l10n.ownerPropTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
           if (_listing != null)
             IconButton(
               icon: const Icon(Icons.auto_awesome),
-              tooltip: 'Ask AI about this listing',
+              tooltip: l10n.ownerPropAskAi,
               onPressed: () {
                 Navigator.push(
                   context,
@@ -111,7 +116,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
                       contextId: widget.listingId,
                       contextLabel: _listing!.title.isNotEmpty
                           ? _listing!.title
-                          : 'Listing #${widget.listingId}',
+                          : l10n.ownerPropListingHash('${widget.listingId}'),
                     ),
                   ),
                 );
@@ -134,7 +139,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
                     const SizedBox(height: 16),
                     if (listing.description.isNotEmpty) ...[
                       Text(
-                        'About this property',
+                        l10n.ownerPropAboutProperty,
                         style: Theme.of(context)
                             .textTheme
                             .titleMedium
@@ -157,6 +162,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
   }
 
   Widget _buildNotFound(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -165,19 +171,19 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
           children: [
             const Icon(Icons.home_work_outlined, size: 72, color: Colors.grey),
             const SizedBox(height: 16),
-            const Text(
-              'Listing not available',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            Text(
+              l10n.ownerPropNotFoundTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'It may be pending verification or already sold.',
+            Text(
+              l10n.ownerPropNotFoundHint,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () => context.pop(),
-              child: const Text('Back to listings'),
+              child: Text(l10n.ownerPropBackToListings),
             ),
           ],
         ),
@@ -186,6 +192,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
   }
 
   Widget _buildHero(PropertyListing listing) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       height: 190,
       decoration: BoxDecoration(
@@ -228,10 +235,11 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
             child: Row(
               children: [
                 if (listing.isUrgent)
-                  _miniBadge('URGENT', const Color(0xFFE11D48)),
+                  _miniBadge(l10n.ownerPropUrgentBadge, const Color(0xFFE11D48)),
                 const SizedBox(width: 6),
                 if (listing.isFeatured)
-                  _miniBadge('FEATURED', const Color(0xFF16A34A)),
+                  _miniBadge(
+                      l10n.ownerPropFeaturedBadge, const Color(0xFF16A34A)),
               ],
             ),
           ),
@@ -259,6 +267,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
   }
 
   Widget _buildHeadlinePrice(PropertyListing listing) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -282,7 +291,9 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      listing.location.isNotEmpty ? listing.location : 'Gorakhpur',
+                      listing.location.isNotEmpty
+                          ? listing.location
+                          : l10n.ownerPropCityFallback,
                       style: const TextStyle(color: Colors.grey),
                     ),
                   ),
@@ -303,9 +314,9 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
                 color: Color(0xFF0B194C),
               ),
             ),
-            const Text(
-              'Owner price',
-              style: TextStyle(fontSize: 11, color: Colors.grey),
+            Text(
+              l10n.ownerPropOwnerPrice,
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
             ),
           ],
         ),
@@ -314,11 +325,12 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
   }
 
   Widget _buildSpecGrid(PropertyListing listing) {
+    final l10n = AppLocalizations.of(context);
     final specs = <Map<String, dynamic>>[
-      {'icon': Icons.straighten_outlined, 'label': 'Area', 'value': listing.formattedArea},
-      {'icon': Icons.bed_outlined, 'label': 'Bedrooms', 'value': listing.bedrooms != null && listing.bedrooms! > 0 ? '${listing.bedrooms}' : '-'},
-      {'icon': Icons.bathtub_outlined, 'label': 'Bathrooms', 'value': listing.bathrooms != null && listing.bathrooms! > 0 ? '${listing.bathrooms}' : '-'},
-      {'icon': Icons.chair_outlined, 'label': 'Furnished', 'value': listing.furnished ?? 'Unfurnished'},
+      {'icon': Icons.straighten_outlined, 'label': l10n.areaLabel, 'value': listing.formattedArea},
+      {'icon': Icons.bed_outlined, 'label': l10n.bedroomLabel, 'value': listing.bedrooms != null && listing.bedrooms! > 0 ? '${listing.bedrooms}' : '-'},
+      {'icon': Icons.bathtub_outlined, 'label': l10n.bathroomLabel, 'value': listing.bathrooms != null && listing.bathrooms! > 0 ? '${listing.bathrooms}' : '-'},
+      {'icon': Icons.chair_outlined, 'label': l10n.furnishedLabel, 'value': listing.furnished ?? l10n.furnishingUnfurnished},
     ];
 
     return Wrap(
@@ -360,6 +372,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
   }
 
   Widget _buildSellerCallout(PropertyListing listing) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -375,14 +388,14 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Direct from owner',
-                  style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
+                Text(
+                  l10n.ownerPropDirectFromOwner,
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
                 ),
                 Text(
                   listing.maskedPhone != null
-                      ? 'Seller phone: ${listing.maskedPhone}. Contact unlocked after inquiry.'
-                      : 'Contact unlocked after inquiry.',
+                      ? l10n.ownerPropSellerPhone(listing.maskedPhone!)
+                      : l10n.ownerPropContactUnlocked,
                   style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
               ],
@@ -394,6 +407,7 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
   }
 
   Widget _buildInquiryForm(PropertyListing listing) {
+    final l10n = AppLocalizations.of(context);
     return Form(
       key: _formKey,
       child: Container(
@@ -406,27 +420,27 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Send Inquiry to Seller',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            Text(
+              l10n.ownerPropSendInquiryTitle,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'The seller gets a push notification and will reach out to you.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+            Text(
+              l10n.ownerPropSendInquiryHint,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(
-                labelText: 'Your phone',
+                labelText: l10n.ownerPropYourPhone,
                 prefixIcon: const Icon(Icons.phone_outlined),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               validator: (v) {
                 final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                if (digits.length < 10) return 'Enter a valid phone number';
+                if (digits.length < 10) return l10n.ownerPropValidPhone;
                 return null;
               },
             ),
@@ -436,12 +450,13 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
               minLines: 3,
               maxLines: 5,
               decoration: InputDecoration(
-                labelText: 'Your message',
+                labelText: l10n.ownerPropYourMessage,
                 prefixIcon: const Icon(Icons.message_outlined),
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              validator: (v) => (v ?? '').trim().isEmpty ? 'Write a short message' : null,
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ? l10n.ownerPropShortMessage : null,
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -455,7 +470,9 @@ class _OwnerPropertyDetailPageState extends ConsumerState<OwnerPropertyDetailPag
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.send_outlined),
-                label: Text(_submitting ? 'Sending...' : 'Send Inquiry'),
+                label: Text(_submitting
+                    ? l10n.ownerPropSending
+                    : l10n.ownerPropSendInquiry),
               ),
             ),
           ],
