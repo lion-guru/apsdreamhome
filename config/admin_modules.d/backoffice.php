@@ -416,6 +416,30 @@ return [
         'detail' => [
             'columns' => ['id', 'category_id', 'title', 'content', 'tags', 'sort_order', 'is_active', 'created_by', 'created_at', 'updated_at'],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'category_id' => ['label' => 'Category ID', 'type' => 'int', 'min' => 1, 'help' => 'Document Categories screen se category ID dekhein'],
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 200],
+                    'content' => ['label' => 'Clause text', 'type' => 'textarea', 'required' => true, 'max' => 20000],
+                    'tags' => ['label' => 'Tags', 'type' => 'text', 'max' => 500, 'help' => 'Comma-separated tags'],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000, 'default' => 0],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            // Edit: required flags omitted on purpose - an omitted field is
+            // left unchanged, so a partial edit never fails on NOT NULL columns.
+            'edit' => [
+                'fields' => [
+                    'category_id' => ['label' => 'Category ID', 'type' => 'int', 'min' => 1],
+                    'title' => ['label' => 'Title', 'type' => 'text', 'max' => 200],
+                    'content' => ['label' => 'Clause text', 'type' => 'textarea', 'max' => 20000],
+                    'tags' => ['label' => 'Tags', 'type' => 'text', 'max' => 500],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
+        ],
         'actions' => [],
         'read_only_reason' => 'Clause text is legal-desk owned.',
     ],
@@ -437,6 +461,34 @@ return [
             'columns' => [
                 'id', 'category_id', 'name', 'description', 'merge_fields', 'version', 'status',
                 'is_customer_facing', 'language', 'created_by', 'created_at', 'updated_at',
+            ],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'category_id' => ['label' => 'Category ID', 'type' => 'int', 'min' => 1, 'help' => 'Document Categories screen se category ID dekhein'],
+                    'name' => ['label' => 'Template name', 'type' => 'text', 'required' => true, 'max' => 200],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'content' => ['label' => 'Template body', 'type' => 'textarea', 'required' => true, 'max' => 20000],
+                    'merge_fields' => ['label' => 'Merge fields', 'type' => 'textarea', 'max' => 20000, 'help' => 'Placeholders the template expects, e.g. {{customer_name}}'],
+                    'version' => ['label' => 'Version', 'type' => 'int', 'min' => 1, 'max' => 100000, 'default' => 1],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['draft' => 'Draft', 'active' => 'Active', 'archived' => 'Archived'], 'default' => 'draft'],
+                    'is_customer_facing' => ['label' => 'Customer facing', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No'], 'default' => '0'],
+                    'language' => ['label' => 'Language', 'type' => 'select', 'options' => ['en' => 'English', 'hi' => 'Hindi'], 'default' => 'en'],
+                ],
+            ],
+            'edit' => [
+                'fields' => [
+                    'category_id' => ['label' => 'Category ID', 'type' => 'int', 'min' => 1],
+                    'name' => ['label' => 'Template name', 'type' => 'text', 'max' => 200],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'content' => ['label' => 'Template body', 'type' => 'textarea', 'max' => 20000],
+                    'merge_fields' => ['label' => 'Merge fields', 'type' => 'textarea', 'max' => 20000],
+                    'version' => ['label' => 'Version', 'type' => 'int', 'min' => 1, 'max' => 100000],
+                    'status' => ['label' => 'Status', 'type' => 'select', 'options' => ['draft' => 'Draft', 'active' => 'Active', 'archived' => 'Archived']],
+                    'is_customer_facing' => ['label' => 'Customer facing', 'type' => 'select', 'options' => ['1' => 'Yes', '0' => 'No']],
+                    'language' => ['label' => 'Language', 'type' => 'select', 'options' => ['en' => 'English', 'hi' => 'Hindi']],
+                ],
             ],
         ],
         'actions' => [],
@@ -701,6 +753,16 @@ return [
         'detail' => [
             'columns' => ['id', 'title', 'description', 'image_url', 'active', 'created_at', 'updated_at'],
         ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'image_url' => ['label' => 'Image URL', 'type' => 'text', 'max' => 500],
+                    'active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+        ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'active', 'options' => ['1' => 'Active']],
             'deactivate' => ['label' => 'Deactivate', 'type' => 'update', 'field' => 'active', 'options' => ['0' => 'Inactive']],
@@ -812,6 +874,26 @@ return [
         ],
         'detail' => [
             'columns' => ['id', 'title', 'content', 'category', 'status', 'views', 'created_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 20000],
+                    'category' => ['label' => 'Category', 'type' => 'text', 'max' => 100, 'default' => 'Getting Started'],
+                    // varchar(20), not an enum: free text capped at the column
+                    // size; the web desk uses draft / published.
+                    'status' => ['label' => 'Status', 'type' => 'text', 'max' => 20, 'default' => 'draft', 'help' => 'draft / published'],
+                ],
+            ],
+            'edit' => [
+                'fields' => [
+                    'title' => ['label' => 'Title', 'type' => 'text', 'max' => 255],
+                    'content' => ['label' => 'Content', 'type' => 'textarea', 'max' => 20000],
+                    'category' => ['label' => 'Category', 'type' => 'text', 'max' => 100],
+                    'status' => ['label' => 'Status', 'type' => 'text', 'max' => 20, 'help' => 'draft / published'],
+                ],
+            ],
         ],
         'actions' => [],
         'read_only_reason' => 'Article authoring is a rich-text workflow on the web desk.',
@@ -1090,6 +1172,30 @@ return [
         ],
         'detail' => [
             'columns' => ['id', 'name', 'slug', 'description', 'icon', 'parent_id', 'sort_order', 'is_active', 'created_at', 'updated_at'],
+        ],
+        'form' => [
+            'create' => [
+                'fields' => [
+                    'name' => ['label' => 'Category name', 'type' => 'text', 'required' => true, 'max' => 255],
+                    'slug' => ['label' => 'Slug', 'type' => 'text', 'required' => true, 'max' => 255, 'help' => 'URL ke liye unique slug (e.g. plumbers)'],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'icon' => ['label' => 'Icon class', 'type' => 'text', 'max' => 100, 'default' => 'fas fa-building'],
+                    'parent_id' => ['label' => 'Parent category ID', 'type' => 'int', 'min' => 1, 'help' => 'Kisi doosri category ke andar rakhna ho to uski ID'],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000, 'default' => 0],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive'], 'default' => '1'],
+                ],
+            ],
+            'edit' => [
+                'fields' => [
+                    'name' => ['label' => 'Category name', 'type' => 'text', 'max' => 255],
+                    'slug' => ['label' => 'Slug', 'type' => 'text', 'max' => 255],
+                    'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000],
+                    'icon' => ['label' => 'Icon class', 'type' => 'text', 'max' => 100],
+                    'parent_id' => ['label' => 'Parent category ID', 'type' => 'int', 'min' => 1],
+                    'sort_order' => ['label' => 'Sort order', 'type' => 'int', 'min' => 0, 'max' => 100000],
+                    'is_active' => ['label' => 'Active', 'type' => 'select', 'options' => ['1' => 'Active', '0' => 'Inactive']],
+                ],
+            ],
         ],
         'actions' => [
             'activate' => ['label' => 'Activate', 'type' => 'update', 'field' => 'is_active', 'options' => ['1' => 'Active']],
