@@ -363,6 +363,7 @@ class _PostPropertyPageState extends ConsumerState<PostPropertyPage> {
 
   Widget _buildDropdown(String label, String value, List<String> items, void Function(String?) onChanged) {
     return DropdownButtonFormField<String>(
+      isExpanded: true,
       initialValue: value,
       onChanged: onChanged,
       decoration: InputDecoration(

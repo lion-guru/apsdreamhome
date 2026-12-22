@@ -305,8 +305,10 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
             ],
           ),
           const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          Wrap(
+            alignment: WrapAlignment.spaceAround,
+            spacing: 12,
+            runSpacing: 8,
             children: [
               _buildAIFeature(Icons.trending_up, '87%', 'Accuracy'),
               _buildAIFeature(Icons.update, 'Real-time', 'Data'),
@@ -354,6 +356,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
 
             // City Selection
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _selectedCity,
               decoration: InputDecoration(
                 labelText: _loadingRates ? 'Loading rates...' : 'City',
@@ -416,6 +419,7 @@ class _PropertyValuationPageState extends State<PropertyValuationPage> {
 
             // Location Type
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _selectedLocation,
               decoration: InputDecoration(
                 labelText: 'Location Type',

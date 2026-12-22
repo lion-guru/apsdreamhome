@@ -324,9 +324,11 @@ class PropertyVerificationPage extends StatelessWidget {
                 children: [
                   Icon(Icons.check_rounded, size: 16, color: color),
                   const SizedBox(width: 8),
-                  Text(
-                    f,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                  Expanded(
+                    child: Text(
+                      f,
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                    ),
                   ),
                 ],
               ),
