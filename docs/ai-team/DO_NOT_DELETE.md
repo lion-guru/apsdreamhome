@@ -4260,6 +4260,28 @@ archive or delete it outside a steps 3-6 change that rewires
 LanguageController's renderView path, and this is explicitly not a
 zero-includer claim. Registration only।
 
+## Registered LIVE view family - `app/views/pwa/` (1 file), KEPT in place (2026-12-22)
+
+Verified 2026-12-22: `app/views/pwa/` holds exactly 1 php file today
+(`install_prompt.php`) and no family registration exists in this file (grep
+`pwa` in this file returns 0 matches). It is reached only through a variable
+include: `App\Http\Controllers\Tech\PWAController::installPrompt()` at
+`app/Http/Controllers/Tech/PWAController.php:646` (method `installPrompt()`
+at `:646-651`) calls `$this->render('pwa/install_prompt')` at
+`app/Http/Controllers/Tech/PWAController.php:650`, and the `render()` path
+build at `app/Http/Controllers/Traits/HasViewRendering.php:86`
+(`app/Http/Controllers/Traits/HasViewRendering.php:87` file_exists, `app/Http/Controllers/Traits/HasViewRendering.php:88` include) - so
+full-path `views/pwa/` returns 0 in every
+live tree today (a quoted-literal-only grep is NOT proof). There is no
+route registration for `installPrompt` (grep `installPrompt` in `routes/`
+returns 0). Sweep counts 2026-12-22: full-path `views/pwa/` = 0 in every
+tree; bare `pwa/` = 2 (the `PWAController.php:650` render string plus an
+unrelated `app/views/layouts/base.php:165` manifest href); dot form = 0;
+php-suffixed = 0; concatenation = 0. Verdict: `install_prompt.php` is LIVE
+keep-in-place - never archive or delete it outside a steps 3-6 change that
+rewires PWAController's render path, and this is explicitly not a
+zero-includer claim. Registration only。
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts

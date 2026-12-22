@@ -70,6 +70,7 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `ROUTER_REPLACEMENT_PLAN.md` | [`ROUTER_REPLACEMENT_PLAN.md`](ROUTER_REPLACEMENT_PLAN.md) | Exists - router replacement assessment (final verdict): keep the custom router, add OpenAPI annotations + spec generation instead (2026 capture); re-verify before acting |
 | `COLONY_PIPELINE_WORKFLOW.md` | [`COLONY_PIPELINE_WORKFLOW.md`](COLONY_PIPELINE_WORKFLOW.md) | Exists - Colony Development Pipeline complete workflow documentation (7-stage sequence: land acquisition to sales-ready, overview + stages); re-verify against current code before acting |
 | `UNIFIED_API_MASTER_DOCUMENTATION.md` | [`UNIFIED_API_MASTER_DOCUMENTATION.md`](UNIFIED_API_MASTER_DOCUMENTATION.md) | Exists - older/partial API master documentation (Web and Mobile REST endpoints, JWT Bearer plus X-Tenant-ID header format); docs/DOC_STATUS.md:41 already lists it as an older/partial API view alongside the canonical docs/API.md - historical reference only, do not assume it is current; check routes before trusting any endpoint in it |
+| `RBAC_ECOSYSTEM.md` | [`RBAC_ECOSYSTEM.md`](RBAC_ECOSYSTEM.md) | Exists - single reference for who sees what in the mobile app and how a new post gets its menu (roles, portals, staff cards, data scope, 2026-12-07 owner-confirmed direction) |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 
