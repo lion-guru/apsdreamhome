@@ -133,17 +133,23 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
                     </tbody>
                 </table>
                 <div class="small text-muted mt-1">
-                    Booking/holding amount <?= $money($can['non_refundable_booking_amount'] ?? 0) ?> is non-refundable (standard token ₹51,000). <?= $e($can['note'] ?? '') ?>
+                    Non-refundable token <?= $money($can['non_refundable_token'] ?? 0) ?>
+                    (booking amount paid <?= $money($can['booking_amount_paid'] ?? 0) ?>). <?= $e($can['note'] ?? '') ?>
                 </div>
                 <div class="small text-muted mt-1">
-                    Slab by booking age: &le;1y <strong>25%</strong> &middot; 1-2y <strong>20%</strong> &middot; 2-3y <strong>15%</strong> &middot; 3-5y <strong>10%</strong> &middot; &gt;5y <strong>5%</strong> (on plot consideration; refund = paid &minus; deduction, minimum 0).
+                    Slab by booking age:
+                    <?php foreach (($can['slab_table'] ?? []) as $tier): ?>
+                        <span class="me-1"><?= $e($tier[0] ?? '') ?>: <strong><?= (int)($tier[1] ?? 0) ?>%</strong></span>
+                    <?php endforeach; ?>
+                    (on plot consideration; refund = paid &minus; deduction, minimum 0)
                 </div>
             </div>
         </div>
 
         <div class="alert alert-light border small mb-0 mt-3">
             <i class="fas fa-info-circle me-1"></i>
-            Registration status: <strong><?= $e($reg['status'] ?? 'unknown') ?></strong>. <?= $e($reg['note'] ?? '') ?>
+            Registration status: <strong><?= $e($reg['status'] ?? 'unknown') ?></strong>.
+            Stage: <strong><?= $e($b['stage'] ?? ($b['status'] ?? 'unknown')) ?></strong>. <?= $e($reg['note'] ?? '') ?>
             All figures are calculated from the live schedule; the late charge estimate is per company policy,
             the recorded figure is what the system has actually applied. Cancellation is an estimate only.
         </div>

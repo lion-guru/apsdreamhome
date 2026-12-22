@@ -95,6 +95,7 @@ class EMIStatementService
                 'plot' => trim((string)($booking['plot_number'] ?? '') . ' ' . (string)($booking['block'] ?? '')),
                 'colony' => $booking['colony_name'] ?? null,
                 'status' => $booking['status'] ?? null,
+                'stage' => $this->stageLabel((string)($booking['status'] ?? '')),
                 'total_plot_value' => (float)($booking['total_plot_value'] ?? 0),
                 'agreement_value' => (float)($booking['agreement_value'] ?? 0),
                 'booking_amount' => (float)($booking['booking_amount'] ?? 0),
@@ -350,6 +351,24 @@ class EMIStatementService
         ];
     }
 
+    /** Human label for the booking stage (hold vs booked). */
+    private function stageLabel(string $status): string
+    {
+        return match ($status) {
+            'token_paid' => 'Hold - token paid',
+            'pending' => 'Pending approval',
+            'agreement_signed' => 'Booked - agreement signed',
+            'emi_active' => 'Booked - EMI active',
+            'partially_paid' => 'Booked - partly paid',
+            'fully_paid' => 'Fully paid',
+            'registration_done' => 'Registered',
+            'cancelled' => 'Cancelled',
+            'defaulted' => 'Defaulted',
+            'transferred' => 'Transferred',
+            default => ucfirst(str_replace('_', ' ', $status !== '' ? $status : 'unknown')),
+        };
+    }
+
     /** @return array<string, mixed> */
     private function registrationRule(string $status): array
     {
@@ -398,6 +417,17 @@ class EMIStatementService
         $deduction = round($plotPrice * $pct / 100, 2);
         $refund = max(0.0, round($paid - $deduction, 2));
 
+        // The token is the non-refundable part (standard Rs 51,000 or the
+        // configured value); a higher amount paid at booking is part of the
+        // plot price, not an extra non-refundable charge.
+        $tokenStandard = 51000.0;
+        try {
+            $tokenStandard = (float)\App\Services\ServiceConfigService::getVal('booking', 'token_amount', 51000);
+        } catch (\Throwable $e) {
+            error_log('EMIStatementService token config: ' . $e->getMessage());
+        }
+        $bookingAmountPaid = (float)($booking['booking_amount'] ?? 0);
+
         return [
             'days_since_booking' => $days,
             'slab_pct' => $pct,
@@ -405,8 +435,16 @@ class EMIStatementService
             'paid_to_date' => $paid,
             'deduction' => $deduction,
             'refund_estimate' => $refund,
-            'non_refundable_booking_amount' => (float)($booking['booking_amount'] ?? 0),
-            'note' => 'Estimate only (deed slab on consideration). The booking/holding amount is non-refundable per the Master Deed (standard token Rs 51,000 or as configured); any higher booking amount is adjusted against the plot price. Final settlement is approved by the management.',
+            'non_refundable_token' => round($tokenStandard > 0 ? $tokenStandard : $bookingAmountPaid, 2),
+            'booking_amount_paid' => round($bookingAmountPaid, 2),
+            'slab_table' => [
+                ['Within 1 year', 25],
+                ['1 - 2 years', 20],
+                ['2 - 3 years', 15],
+                ['3 - 5 years', 10],
+                ['More than 5 years', 5],
+            ],
+            'note' => 'Estimate only (deed slab on consideration). The booking token is non-refundable; a higher amount paid at booking is adjusted against the plot price. Final settlement is approved by the management.',
         ];
     }
 

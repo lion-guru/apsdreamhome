@@ -47,6 +47,7 @@ class EMIStatementPdfService
         $this->kv($pdf, 'Plot', trim((string)($b['plot'] ?? '')) . ' ' . (string)($b['colony'] ?? ''));
         $this->kv($pdf, 'Booking date', (string)($b['booking_date'] ?? '-'));
         $this->kv($pdf, 'Booking status', (string)($b['status'] ?? '-'));
+        $this->kv($pdf, 'Stage', (string)($b['stage'] ?? ($b['status'] ?? '-')));
         $this->kv($pdf, 'Total plot value', $money($b['total_plot_value'] ?? 0));
         $this->kv($pdf, 'Agreement value', $money($b['agreement_value'] ?? 0));
 
@@ -103,7 +104,11 @@ class EMIStatementPdfService
         $this->kv($pdf, 'Deduction', $money($can['deduction'] ?? 0));
         $this->kv($pdf, 'Paid to date', $money($can['paid_to_date'] ?? 0));
         $this->kv($pdf, 'Estimated refund', $money($can['refund_estimate'] ?? 0));
-        $this->kv($pdf, 'Non-refundable booking amount', $money($can['non_refundable_booking_amount'] ?? 0));
+        $this->kv($pdf, 'Non-refundable token', $money($can['non_refundable_token'] ?? 0));
+        $this->kv($pdf, 'Booking amount paid', $money($can['booking_amount_paid'] ?? 0));
+        foreach (($can['slab_table'] ?? []) as $tier) {
+            $this->kv($pdf, 'Slab - ' . (string)($tier[0] ?? ''), (int)($tier[1] ?? 0) . '%');
+        }
 
         $rows = is_array($sch['rows'] ?? null) ? $sch['rows'] : [];
         if ($rows) {
