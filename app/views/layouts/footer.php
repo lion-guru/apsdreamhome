@@ -111,6 +111,7 @@ try {
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/" class="text-light text-decoration-none"><?= __('home') ?></a></li>
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/offers" class="text-light text-decoration-none"><i class="fas fa-gift text-warning me-1"></i><?= __('festive_offers', 'Festive Offers & Deals') ?></a></li>
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/properties" class="text-light text-decoration-none"><?= __('properties') ?></a></li>
+                    <li class="mb-2"><a href="<?php echo BASE_URL; ?>/rent" class="text-light text-decoration-none"><i class="fas fa-key me-1"></i>Rentals</a></li>
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/company/projects" class="text-light text-decoration-none"><?= __('projects') ?></a></li>
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/about" class="text-light text-decoration-none"><?= __('about_us') ?></a></li>
                     <li class="mb-2"><a href="<?php echo BASE_URL; ?>/contact" class="text-light text-decoration-none"><?= __('contact_us') ?></a></li>

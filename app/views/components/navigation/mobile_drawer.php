@@ -148,6 +148,10 @@
             <!-- Quick Actions -->
             <div class="p-3 border-top">
                 <div class="d-grid gap-2">
+                    <a href="<?php echo BASE_URL; ?>/rent"
+                       class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-key me-2"></i>Rentals
+                    </a>
                     <a href="<?php echo BASE_URL; ?>/tools-hub"
                        class="btn btn-outline-primary btn-sm">
                         <i class="fas fa-flask me-2"></i><?php echo __('Tools Hub'); ?>

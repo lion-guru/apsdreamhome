@@ -48,3 +48,8 @@ AI agents **can**:
 
 2026-12-04 — created by agentic loop. 8 of 9 items pending owner decision; item 8 is seeded as test data.
 2026-12-22 — agent note (no owner decision changed): item 4 recorded as resolved in dev on the owner's 2026-12-19 delegation; item 7 partially verified from the Windows Task Scheduler.
+2026-12-22 — agent note (open decisions raised by the rental + monetization build; nothing here is approved yet):
+- **Rental income policy**: `rental_commission_percent` value (0 = unset), whether tenants can pay rent online (Razorpay), owner payout cadence, GST/TDS treatment on commercial rent.
+- **Monetization policy**: activation package prices, ad revenue-share % and minimum payout, ad pricing model (flat/CPM/CPC), refund window and whether referral commission is clawed back, whether ID activation is mandatory before posting, and whether the legacy free listing-upgrade path is revoked or kept as admin comp.
+- **Public honesty (D-074)**: `/legal/documents` shows hardcoded "Verified" credential cards incl. RERA Approval with no backing documents and NULL colony RERA numbers; legal wording needs owner/legal approval.
+Reference: `docs/DEFECT_REGISTER.md` D-074 and this session's rental/income build notes.
