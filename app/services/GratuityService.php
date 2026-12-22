@@ -128,7 +128,7 @@ class GratuityService
     public function getAllEligibility(): array
     {
         $employees = $this->fetchAll("
-            SELECT ep.legacy_id AS id, ep.employee_code, u.name, ep.designation, ep.department, ep.joining_date,
+            SELECT COALESCE(ep.legacy_id, ep.user_id, ep.id) AS id, ep.employee_code, u.name, ep.designation, ep.department, ep.joining_date,
                    ss.basic_salary
             FROM employee_profiles ep
             LEFT JOIN users u ON u.id = ep.user_id
@@ -139,7 +139,10 @@ class GratuityService
 
         $results = [];
         foreach ($employees as $emp) {
-            $calc = $this->calculateGratuity($emp['id']);
+            // COALESCE above keeps this non-null; skip defensive leftovers so
+            // the int-typed calculateGratuity can never get null (was a 500).
+            if ((int)($emp['id'] ?? 0) <= 0) { continue; }
+            $calc = $this->calculateGratuity((int)$emp['id']);
             $results[] = [
                 'employee_id' => $emp['id'],
                 'employee_code' => $emp['employee_code'],

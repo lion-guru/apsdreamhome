@@ -79,5 +79,13 @@ if (!$withBookings) {
     assert_true(is_array($json['data'] ?? null), 'getConstructionTrack returns a data list');
 }
 
+echo "\n-- gratuity liability report (null legacy_id regression) --\n";
+try {
+    $report = (new \App\Services\GratuityService())->getLiabilityReport();
+    assert_true(is_array($report), 'getLiabilityReport returns an array without a TypeError');
+} catch (\Throwable $e) {
+    assert_true(false, 'getLiabilityReport threw ' . get_class($e) . ': ' . $e->getMessage());
+}
+
 echo "\nResult: {$pass} passed, {$fail} failed\n";
 exit($fail > 0 ? 1 : 0);
