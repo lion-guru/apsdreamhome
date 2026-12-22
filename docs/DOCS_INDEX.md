@@ -67,6 +67,7 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `BHULEKH_SYSTEM.md` | [`BHULEKH_SYSTEM.md`](BHULEKH_SYSTEM.md) | Exists - Bhulekh fetch system record (2026-12-05): the `/admin/bhulekh` land-records desk (routes/land.php:24-30), its honesty rules for fetched land data and re-verify-before-acting notes |
 | `PERFORMANCE.md` | [`PERFORMANCE.md`](PERFORMANCE.md) | Exists - performance & load testing record: baseline metrics captured 2026-06-05 on a dev box (testing/load harness) - numbers are point-in-time, re-measure before acting |
 | `LAND_DOCUMENT_INTAKE_SYSTEM.md` | [`LAND_DOCUMENT_INTAKE_SYSTEM.md`](LAND_DOCUMENT_INTAKE_SYSTEM.md) | Exists - land document intake design capture (2026-12-09): honest existing-pieces status (probed 2026-12-09) and the proposed pipeline; design only - re-verify against current code before acting |
+| `ROUTER_REPLACEMENT_PLAN.md` | [`ROUTER_REPLACEMENT_PLAN.md`](ROUTER_REPLACEMENT_PLAN.md) | Exists - router replacement assessment (final verdict): keep the custom router, add OpenAPI annotations + spec generation instead (2026 capture); re-verify before acting |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 
