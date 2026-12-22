@@ -139,6 +139,27 @@ class _CRMPageState extends ConsumerState<CRMPage>
     }
   }
 
+  /// Create a lead from the app (the CRM page was read/act-only before).
+  Future<void> _createLead() async {
+    final payload = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _NewLeadSheet(),
+    );
+    if (payload == null || !mounted) return;
+    final lead = await _crm.createLead(payload);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(lead == null
+            ? 'Lead create nahi hua'
+            : 'Lead create ho gaya: ${payload['name']}'),
+        backgroundColor: lead == null ? Colors.red : const Color(0xFF15803D),
+      ),
+    );
+    if (lead != null) await _loadLeads();
+  }
+
   Future<void> _moveLead(int leadId, String newStage) async {
     final ok = await _crm.moveLeadToStage(leadId, newStage);
     if (!mounted) return;
@@ -634,6 +655,11 @@ class _CRMPageState extends ConsumerState<CRMPage>
                 ),
               ),
               const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'New lead',
+                onPressed: _createLead,
+                icon: const Icon(Icons.person_add_alt_1),
+              ),
               PopupMenuButton<String>(
                 icon: Badge(
                   isLabelVisible: _filterSource != null || _filterPriority != null || _filterCategory != null,
@@ -1706,6 +1732,121 @@ class _LeadDetailSheetState extends State<_LeadDetailSheet> {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
       child: Text(text, style: TextStyle(fontSize: 10, color: color)),
+    );
+  }
+}
+
+/// New-lead form. Owns its controllers so they are disposed only after the
+/// sheet route is gone.
+class _NewLeadSheet extends StatefulWidget {
+  const _NewLeadSheet();
+
+  @override
+  State<_NewLeadSheet> createState() => _NewLeadSheetState();
+}
+
+class _NewLeadSheetState extends State<_NewLeadSheet> {
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _email = TextEditingController();
+  final _notes = TextEditingController();
+  String _source = 'mobile_app';
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _email.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('New Lead',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(
+                  labelText: 'Name *', isDense: true, border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                  labelText: 'Phone', isDense: true, border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                  labelText: 'Email', isDense: true, border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _source,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                  labelText: 'Source', isDense: true, border: OutlineInputBorder()),
+              items: const [
+                DropdownMenuItem(value: 'mobile_app', child: Text('Mobile app')),
+                DropdownMenuItem(value: 'website', child: Text('Website')),
+                DropdownMenuItem(value: 'whatsapp', child: Text('WhatsApp')),
+                DropdownMenuItem(value: 'call', child: Text('Call')),
+                DropdownMenuItem(value: 'walk_in', child: Text('Walk-in')),
+                DropdownMenuItem(value: 'reference', child: Text('Reference')),
+              ],
+              onChanged: (v) => setState(() => _source = v ?? 'mobile_app'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _notes,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                  labelText: 'Notes', isDense: true, border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  if (_name.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Name zaroori hai'),
+                          backgroundColor: Colors.red),
+                    );
+                    return;
+                  }
+                  Navigator.of(context).pop(<String, dynamic>{
+                    'name': _name.text.trim(),
+                    'source': _source,
+                    if (_phone.text.trim().isNotEmpty) 'phone': _phone.text.trim(),
+                    if (_email.text.trim().isNotEmpty) 'email': _email.text.trim(),
+                    if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
+                  });
+                },
+                child: const Text('Create lead'),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
