@@ -44,7 +44,7 @@ class SiteVisitController extends BaseController
         try {
             $db = \App\Core\Database\Database::getInstance();
             $tidSql = TenantContext::getId() > 1 ? " AND sv.tenant_id = ?" : "";
-            $params = [$userId];
+            $params = [$userId, $userId];
             if (TenantContext::getId() > 1) $params[] = TenantContext::getId();
 
             $tab = $_GET['tab'] ?? 'upcoming';
@@ -65,7 +65,7 @@ class SiteVisitController extends BaseController
                 LEFT JOIN colonies c ON c.id = sv.colony_id
                 LEFT JOIN users u ON u.id = sv.user_id
                 LEFT JOIN leads l ON l.id = sv.lead_id
-                WHERE sv.agent_id = ?{$tidSql}
+                WHERE (sv.agent_id = ? OR sv.assigned_to = ?){$tidSql}
                 ORDER BY sv.visit_date DESC, sv.visit_time DESC
             ", $params) ?: [];
 
