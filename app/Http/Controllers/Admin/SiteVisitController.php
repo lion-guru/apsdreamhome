@@ -88,6 +88,20 @@ class SiteVisitController extends AdminController
             error_log('Admin siteVisits error: ' . $e->getMessage());
         }
 
+        // One query for every visit on this page (no N+1): step history.
+        $visitEvents = [];
+        try {
+            if (!empty($visits)) {
+                $visitEvents = \App\Services\CRM\SiteVisitDispatchService::eventsForVisits(
+                    $pdo,
+                    (int) $this->tenantId(),
+                    array_column($visits, 'id')
+                );
+            }
+        } catch (\Throwable $e) {
+            error_log('Admin siteVisits events error: ' . $e->getMessage());
+        }
+
         // Executives for the "Assign Executive & Cab" modal (staff, not customers).
         $executives = [];
         try {
@@ -106,6 +120,7 @@ class SiteVisitController extends AdminController
             'page_title' => 'Site Visits Management',
             'currentPage' => $currentPage,
             'visits' => $visits,
+            'visit_events' => $visitEvents,
             'stats' => $stats,
             'active_tab' => $tab,
             'search' => $search,
@@ -131,8 +146,23 @@ class SiteVisitController extends AdminController
 
         try {
             list($tSql, $tParams) = $this->tenantWhere();
+            $prevStatus = null;
+            $pStmt = $pdo->prepare("SELECT status FROM site_visits WHERE id = ? $tSql LIMIT 1");
+            $pStmt->execute(array_merge([$id], $tParams));
+            $prevStatus = $pStmt->fetchColumn();
             $st = $pdo->prepare("UPDATE site_visits SET status = ? WHERE id = ? $tSql");
             $st->execute(array_merge([$status, $id], $tParams));
+            if ($prevStatus !== false && $st->rowCount() > 0) {
+                \App\Services\CRM\SiteVisitDispatchService::logEvent(
+                    $pdo,
+                    (int) $this->tenantId(),
+                    (int) $id,
+                    'status_changed',
+                    'from=' . ($prevStatus !== null ? $prevStatus : '-') . ' to=' . $status,
+                    'admin',
+                    (int) ($_SESSION['admin_id'] ?? 0)
+                );
+            }
             echo json_encode(['ok' => true]);
         } catch (\Throwable $e) {
             echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
@@ -217,6 +247,15 @@ class SiteVisitController extends AdminController
 
         $dispatch = $this->loadVisitForDispatch($pdo, $id, $tid);
         $result = $this->dispatchVisitWhatsApp($dispatch, $cabAssigned, $pickupTime);
+        \App\Services\CRM\SiteVisitDispatchService::logEvent(
+            $pdo,
+            $tid,
+            $id,
+            'assigned',
+            'executive_id=' . $executiveId . ' status=confirmed cab=' . ($cabAssigned !== '' ? 'yes' : 'no'),
+            'admin',
+            (int) ($_SESSION['admin_id'] ?? 0)
+        );
         $result['success'] = true;
         $result['message'] = 'Executive assigned & visit confirmed.';
         echo json_encode($result);
@@ -250,6 +289,16 @@ class SiteVisitController extends AdminController
             return;
         }
         $result = $this->dispatchVisitWhatsApp($dispatch, (string)($dispatch['cab_details'] ?? ''), (string)($dispatch['pickup_time'] ?? ''));
+        \App\Services\CRM\SiteVisitDispatchService::logEvent(
+            $pdo,
+            $tid,
+            $id,
+            'pin_sent',
+            'whatsapp_customer=' . (!empty($result['whatsapp_customer_url']) ? 1 : 0)
+                . ' whatsapp_exec=' . (!empty($result['whatsapp_exec_url']) ? 1 : 0),
+            'admin',
+            (int) ($_SESSION['admin_id'] ?? 0)
+        );
         $result['success'] = true;
         echo json_encode($result);
     }
@@ -335,6 +384,16 @@ class SiteVisitController extends AdminController
         if (in_array($outcome, ['interested', 'token_booked'], true)) {
             $opportunityId = $this->createVisitOpportunity($pdo, $visit, $outcome, $plotPref, $budgetFb, $tid);
         }
+
+        \App\Services\CRM\SiteVisitDispatchService::logEvent(
+            $pdo,
+            $tid,
+            $id,
+            'outcome',
+            'value=' . $outcome . ($opportunityId > 0 ? ' opportunity_id=' . $opportunityId : ''),
+            'admin',
+            (int) ($_SESSION['admin_id'] ?? 0)
+        );
 
         echo json_encode([
             'success' => true,

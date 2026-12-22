@@ -122,6 +122,35 @@ class SiteVisitFrontController extends PageController
                     error_log('[SiteVisitFrontController fleet] ' . $e->getMessage());
                 }
             }
+            try {
+                $actorType = !empty($_SESSION['admin_id']) ? 'admin' : 'customer';
+                $actorId = (int) (!empty($_SESSION['admin_id']) ? $_SESSION['admin_id'] : ($_SESSION['user_id'] ?? 0));
+                $pdo = Database::getInstance()->getConnection();
+                $tid = (int) ($visit['tenant_id'] ?? 1);
+                $distDetail = $distKm !== null ? sprintf('distance_km=%.2f', $distKm) : 'distance_km=-';
+                \App\Services\CRM\SiteVisitDispatchService::logEvent(
+                    $pdo,
+                    $tid,
+                    $id,
+                    'checked_in',
+                    'verified=' . ($verified ? 1 : 0) . ' ' . $distDetail,
+                    $actorType,
+                    $actorId
+                );
+                if ($verified) {
+                    \App\Services\CRM\SiteVisitDispatchService::logEvent(
+                        $pdo,
+                        $tid,
+                        $id,
+                        'completed',
+                        'via=geo_checkin ' . $distDetail,
+                        $actorType,
+                        $actorId
+                    );
+                }
+            } catch (\Throwable $e) {
+                error_log('[SiteVisitFrontController events] ' . $e->getMessage());
+            }
             $_SESSION['flash_success'] = $verified
                 ? sprintf('Verified visit — %.2f km from site. Marked completed.', $distKm)
                 : 'Coordinates recorded, but outside the 1 km site radius — NOT verified.';

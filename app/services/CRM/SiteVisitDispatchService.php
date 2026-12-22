@@ -30,6 +30,75 @@ class SiteVisitDispatchService
     }
 
     /**
+     * Best-effort step history row (site_visit_events). The notes column is
+     * editable by admins; this table is the durable trace. Logging must never
+     * break the flow it observes - every failure goes to error_log only.
+     */
+    public static function logEvent(
+        PDO $pdo,
+        int $tenantId,
+        int $visitId,
+        string $eventType,
+        ?string $details = null,
+        ?string $actorType = null,
+        ?int $actorId = null
+    ): void {
+        if ($visitId <= 0) {
+            return;
+        }
+        try {
+            $stmt = $pdo->prepare(
+                "INSERT INTO site_visit_events (tenant_id, site_visit_id, event_type, actor_type, actor_id, details, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, NOW())"
+            );
+            $stmt->execute([
+                $tenantId > 0 ? $tenantId : 1,
+                $visitId,
+                mb_substr($eventType, 0, 50),
+                $actorType !== null ? mb_substr($actorType, 0, 20) : null,
+                $actorId !== null && $actorId > 0 ? $actorId : null,
+                $details,
+            ]);
+        } catch (\Throwable $e) {
+            error_log('site-visit event log failed (' . $eventType . ' #' . $visitId . '): ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * One query for a whole page of visits, grouped by visit id.
+     *
+     * @param int[] $visitIds
+     * @return array<int, array<int, array{event_type: string, details: ?string, created_at: string}>>
+     */
+    public static function eventsForVisits(PDO $pdo, int $tenantId, array $visitIds): array
+    {
+        $visitIds = array_values(array_unique(array_filter(
+            array_map('intval', $visitIds),
+            static fn (int $v): bool => $v > 0
+        )));
+        if (empty($visitIds)) {
+            return [];
+        }
+        $placeholders = implode(',', array_fill(0, count($visitIds), '?'));
+        $stmt = $pdo->prepare(
+            "SELECT site_visit_id, event_type, details, created_at
+             FROM site_visit_events
+             WHERE tenant_id = ? AND site_visit_id IN ({$placeholders})
+             ORDER BY created_at ASC, id ASC"
+        );
+        $stmt->execute(array_merge([$tenantId > 0 ? $tenantId : 1], $visitIds));
+        $out = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $out[(int) $row['site_visit_id']][] = [
+                'event_type' => (string) $row['event_type'],
+                'details' => $row['details'] !== null ? (string) $row['details'] : null,
+                'created_at' => (string) $row['created_at'],
+            ];
+        }
+        return $out;
+    }
+
+    /**
      * Least-loaded active telecaller today (site_visits assigned today,
      * scheduled/confirmed), falling back to associates, then null
      * (admin manual-assign queue).
@@ -85,6 +154,26 @@ class SiteVisitDispatchService
     ): array {
         $result = ['task_id' => null, 'admin_notified' => 0, 'assignee_notified' => false, 'customer_notified' => false];
 
+        self::logEvent(
+            $this->pdo,
+            $tid,
+            $visitId,
+            'requested',
+            'date=' . $visitDate . ' time=' . ($visitTime !== '' ? $visitTime : '-'),
+            'customer',
+            $bookerId
+        );
+        if ($assignee !== null) {
+            self::logEvent(
+                $this->pdo,
+                $tid,
+                $visitId,
+                'auto_assigned',
+                'executive_id=' . $assignee['user_id'] . ' role=' . $assignee['role'],
+                'system'
+            );
+        }
+
         // Task on assign: the executive's work queue (crm_tasks) gets
         // a 'visit' task due on the visit date, so the reminder sweep
         // and task lists surface it - not just the notification bell.
@@ -116,6 +205,7 @@ class SiteVisitDispatchService
             );
             $stmt->execute([$tid, $visitorName . ' booked a site visit on ' . $visitDate . '.', $visitId, $tid]);
             $result['admin_notified'] = $stmt->rowCount();
+            self::logEvent($this->pdo, $tid, $visitId, 'admin_notified', 'recipients=' . $result['admin_notified'], 'system');
         } catch (\Throwable $e) {
             error_log('site-visit admin notify failed: ' . $e->getMessage());
         }
@@ -129,6 +219,7 @@ class SiteVisitDispatchService
                 );
                 $stmt->execute([$tid, $assignee['user_id'], $visitorName . ' - ' . $visitDate . '. Open your site-visits queue to coordinate.', $visitId, $url]);
                 $result['assignee_notified'] = true;
+                self::logEvent($this->pdo, $tid, $visitId, 'executive_notified', 'user_id=' . $assignee['user_id'], 'system');
             } catch (\Throwable $e) {
                 error_log('site-visit assignee notify failed: ' . $e->getMessage());
             }
@@ -142,9 +233,30 @@ class SiteVisitDispatchService
                 );
                 $stmt->execute([$tid, $bookerId, 'Your free site visit on ' . $visitDate . ' is scheduled. Our executive will contact you for pickup coordination.', $visitId]);
                 $result['customer_notified'] = true;
+                self::logEvent($this->pdo, $tid, $visitId, 'customer_notified', 'user_id=' . $bookerId, 'system');
             } catch (\Throwable $e) {
                 error_log('site-visit customer notify failed: ' . $e->getMessage());
             }
+        }
+
+        // Email is sent best-effort by the booking controller (UserController)
+        // after dispatch; record the queue decision here, not delivery.
+        if ($bookerId) {
+            try {
+                $emailStmt = $this->pdo->prepare('SELECT email FROM users WHERE id = ? LIMIT 1');
+                $emailStmt->execute([$bookerId]);
+                $email = trim((string) $emailStmt->fetchColumn());
+                if ($email !== '') {
+                    self::logEvent($this->pdo, $tid, $visitId, 'email_queued', 'user_id=' . $bookerId . ' best_effort=1', 'system');
+                } else {
+                    self::logEvent($this->pdo, $tid, $visitId, 'email_skipped', 'reason=no_email_on_file', 'system');
+                }
+            } catch (\Throwable $e) {
+                self::logEvent($this->pdo, $tid, $visitId, 'email_skipped', 'reason=lookup_failed', 'system');
+                error_log('site-visit email event failed: ' . $e->getMessage());
+            }
+        } else {
+            self::logEvent($this->pdo, $tid, $visitId, 'email_skipped', 'reason=no_booker', 'system');
         }
 
         return $result;

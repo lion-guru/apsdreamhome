@@ -6,6 +6,23 @@ $stats = $stats ?? ['total'=>0,'upcoming'=>0,'completed'=>0];
 $colonies = $colonies ?? [];
 $owner_visits = $owner_visits ?? [];
 $today = date('Y-m-d');
+
+// Real step history (site_visit_events) for the customer's own visits - one
+// query for the whole page, no N+1. The notes trace above stays as-is.
+$sveMap = [];
+try {
+    if (!empty($visits)) {
+        $pdo = \App\Core\Database\Database::getInstance()->getConnection();
+        $tid = (int) \App\Core\Middleware\TenantContext::getId();
+        $sveMap = \App\Services\CRM\SiteVisitDispatchService::eventsForVisits(
+            $pdo,
+            $tid > 0 ? $tid : 1,
+            array_column($visits, 'id')
+        );
+    }
+} catch (\Throwable $e) {
+    error_log('user_site_visits events: ' . $e->getMessage());
+}
 $success = $_SESSION['flash_success'] ?? null;
 $error = $_SESSION['flash_error'] ?? null;
 unset($_SESSION['flash_success'], $_SESSION['flash_error']);
@@ -109,6 +126,21 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                             </div>
                             <?php if (!empty($v['notes'])): ?>
                                 <div ><?= htmlspecialchars($v['notes'] ?? '') ?></div>
+                            <?php endif; ?>
+                            <?php $evs = $sveMap[(int)$v['id']] ?? []; ?>
+                            <?php if (!empty($evs)): ?>
+                                <details class="small text-muted mt-1">
+                                    <summary>Activity history (<?= count($evs) ?>)</summary>
+                                    <ul class="list-unstyled mt-1 mb-0 ps-1">
+                                        <?php foreach ($evs as $ev): ?>
+                                            <li class="mb-1">
+                                                <span class="badge bg-light text-dark"><?= htmlspecialchars($ev['event_type']) ?></span>
+                                                <?php if (!empty($ev['details'])): ?><?= htmlspecialchars($ev['details']) ?><?php endif; ?>
+                                                <span class="text-muted">· <?= date('d M H:i', strtotime($ev['created_at'])) ?></span>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </details>
                             <?php endif; ?>
                         </div>
                     </div>

@@ -29421,6 +29421,28 @@ CREATE TABLE `site_visit_drips` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `site_visit_events`
+--
+
+DROP TABLE IF EXISTS `site_visit_events`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `site_visit_events` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `site_visit_id` bigint(20) unsigned NOT NULL,
+  `event_type` varchar(50) NOT NULL,
+  `actor_type` varchar(20) DEFAULT NULL,
+  `actor_id` bigint(20) unsigned DEFAULT NULL,
+  `details` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_sve_visit` (`tenant_id`,`site_visit_id`,`created_at`),
+  KEY `idx_sve_type` (`event_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `site_visit_requests`
 --
 

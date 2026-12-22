@@ -19,6 +19,7 @@ $statusMap = [
     'no_show' => ['color'=>'danger','icon'=>'fa-user-slash'],
 ];
 $executives = $executives ?? [];
+$visit_events = $visit_events ?? [];
 ?>
 
 <div class="container-fluid px-4 py-3">
@@ -98,6 +99,21 @@ $executives = $executives ?? [];
                                         <br><details class="small text-muted">
                                             <summary title="<?= htmlspecialchars($v['notes'] ?? '') ?>"><?= htmlspecialchars(mb_substr($v['notes'] ?? '', 0, 50)) ?><?= mb_strlen($v['notes'] ?? '') > 50 ? '...' : '' ?></summary>
                                             <div class="mt-1"><?= nl2br(htmlspecialchars($v['notes'] ?? '')) ?></div>
+                                        </details>
+                                    <?php endif; ?>
+                                    <?php $evs = $visit_events[(int)$v['id']] ?? []; ?>
+                                    <?php if (!empty($evs)): ?>
+                                        <br><details class="small text-muted">
+                                            <summary>Activity history (<?= count($evs) ?>)</summary>
+                                            <ul class="list-unstyled mt-1 mb-0 ps-1">
+                                                <?php foreach ($evs as $ev): ?>
+                                                    <li class="mb-1">
+                                                        <span class="badge bg-light text-dark"><?= htmlspecialchars($ev['event_type']) ?></span>
+                                                        <?php if (!empty($ev['details'])): ?><?= htmlspecialchars($ev['details']) ?><?php endif; ?>
+                                                        <span class="text-muted">· <?= date('d M H:i', strtotime($ev['created_at'])) ?></span>
+                                                    </li>
+                                                <?php endforeach; ?>
+                                            </ul>
                                         </details>
                                     <?php endif; ?>
                                 </td>
