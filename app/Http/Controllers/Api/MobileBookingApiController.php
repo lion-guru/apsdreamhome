@@ -1012,31 +1012,26 @@ private function getUserSiteVisits($userId, ?string $status = null)
     }
 
     /**
-     * Least-loaded active telecaller today (fallback associate, then
-     * null = admin manual-assign queue). Returns [user_id, role]|null.
+     * Assignee for a mobile booking, delegated to the ONE assigner:
+     * SiteVisitDispatchService::pickAssignee() (weighted score, tenant-scoped).
+     * Kept as a thin tuple adapter because this controller's notification
+     * helper consumes [user_id, role].
+     *
+     * @return array{0: int, 1: string}|null
      */
     private function pickVisitAssigneeForBooking(int $tid): ?array
     {
-        foreach ([['telecaller', 'telecalling_executive'], ['associate']] as $roles) {
-            $placeholders = implode(',', array_fill(0, count($roles), '?'));
-            $stmt = $this->db->prepare(
-                "SELECT u.id, u.role, COUNT(sv.id) AS load_today
-                 FROM users u
-                 LEFT JOIN site_visits sv
-                   ON sv.assigned_to = u.id AND sv.tenant_id = ?
-                  AND DATE(sv.visit_date) = CURDATE()
-                  AND sv.status IN ('scheduled', 'confirmed')
-                 WHERE u.tenant_id = ? AND u.status = 'active' AND u.role IN ({$placeholders})
-                 GROUP BY u.id, u.role
-                 ORDER BY load_today ASC, u.id ASC LIMIT 1"
-            );
-            $stmt->execute(array_merge([$tid, $tid], $roles));
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($row) {
-                return [(int) $row['id'], (string) $row['role']];
+        try {
+            $pdo = $this->db->getConnection();
+            if (!$pdo instanceof \PDO) {
+                return null;
             }
+            $pick = (new \App\Services\CRM\SiteVisitDispatchService($pdo))->pickAssignee($tid);
+        } catch (\Throwable $e) {
+            error_log('mobile booking visit assignee pick failed: ' . $e->getMessage());
+            return null;
         }
-        return null;
+        return $pick !== null ? [$pick['user_id'], $pick['role']] : null;
     }
 
     private function notifyBookedSiteVisit(int $tid, int $visitId, string $visitorName, string $visitDate, ?array $assignee, int $bookerId, ?int $leadId = null, string $visitTime = ''): void

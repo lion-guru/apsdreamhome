@@ -77,6 +77,9 @@
  *        day, signal-gated; dry-run unless --live)
  *    61. SMS Queue Processor (dry unless --live; drains pending sms_queue
  *        via SmsService::processQueue; Twilio/MSG91/log fallback, bounded 50/run)
+ *    64. Site Visit SLA Escalation (unassigned open visits waiting >30 min ->
+ *        one in-app admin bell per visit per 12h + sla_escalated event;
+ *        in-app only, no customer contact, no money; dry-run unless --live)
  *
  *   MONTHLY (1st of each month):
  *     7. Royalty Pool Distribution (2% →' qualified site managers)
@@ -232,6 +235,7 @@ if ($statusOnly || $dryRun) {
         echo "   62. Account Deletion Executor (dry-run unless --live)" . PHP_EOL;
         echo "   63. Lead Auto-Assignment Sweep (dry-run unless --live)" . PHP_EOL;
         echo "   61. SMS Queue Processor (dry unless --live; drains sms_queue, bounded 50/run)" . PHP_EOL;
+        echo "   64. Site Visit SLA Escalation (unassigned >30 min -> admin bell; dry-run unless --live)" . PHP_EOL;
     }
     if (in_array($mode, ['monthly', 'all'])) {
         echo "  MONTHLY:" . PHP_EOL;
@@ -1088,6 +1092,31 @@ $runScriptTask('EMI Offer Revocation (dry-run unless --live)', 'cron_emi_offer_r
         } catch (\Throwable $e) {
             echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
             $errors[] = 'sms_queue_processor: ' . $e->getMessage();
+        }
+        echo PHP_EOL;
+
+        // 64. SITE VISIT SLA ESCALATION (operational only). Unassigned open
+        //     visits waiting past the SLA window get lost in the desk list:
+        //     one in-app admin bell per visit per 12h + a sla_escalated event
+        //     row (the event table is the suppression ledger, no schema
+        //     change). In-app only - no WhatsApp/SMS/call, no money.
+        //     Dry-run unless --live, like every notifying task here.
+        $taskNum++;
+        echo "===============================================================" . PHP_EOL;
+        echo "{$taskNum}  Site Visit SLA Escalation (unassigned >30 min)" . PHP_EOL;
+        echo "===============================================================" . PHP_EOL;
+        try {
+            $slaLive = in_array('--live', $argv, true);
+            $slaSvc = new \App\Services\CRM\SiteVisitDispatchService($pdo);
+            $sla = $slaSvc->escalateStaleUnassigned($tenantId, \App\Services\CRM\SiteVisitDispatchService::SLA_MINUTES, !$slaLive);
+            $log['site_visit_sla'] = $sla;
+            echo ($slaLive ? "  [OK] " : "  [INFO] ")
+                . "site-visit SLA: found {$sla['found']}, escalated {$sla['escalated']}, "
+                . "already-recent {$sla['already_recent']}, admins notified {$sla['admins_notified']}"
+                . ($slaLive ? '' : ' (dry-run - pass --live to notify)') . PHP_EOL;
+        } catch (\Throwable $e) {
+            echo "  [FAIL] " . $e->getMessage() . PHP_EOL;
+            $errors[] = 'site_visit_sla: ' . $e->getMessage();
         }
         echo PHP_EOL;
     }

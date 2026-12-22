@@ -116,11 +116,20 @@ class SiteVisitController extends AdminController
             error_log('Admin siteVisits executives error: ' . $e->getMessage());
         }
 
+        // Unassigned visits older than the SLA window - surfaced as a badge.
+        $needsAttention = 0;
+        try {
+            $needsAttention = (new \App\Services\CRM\SiteVisitDispatchService($pdo))->needsAttentionCount((int) $this->tenantId());
+        } catch (\Throwable $e) {
+            error_log('Admin siteVisits needsAttention error: ' . $e->getMessage());
+        }
+
         $this->render('admin/site_visits/index', [
             'page_title' => 'Site Visits Management',
             'currentPage' => $currentPage,
             'visits' => $visits,
             'visit_events' => $visitEvents,
+            'needs_attention' => $needsAttention,
             'stats' => $stats,
             'active_tab' => $tab,
             'search' => $search,
@@ -138,7 +147,10 @@ class SiteVisitController extends AdminController
         $pdo = $db->getConnection();
 
         $status = $_POST['status'] ?? '';
-        $valid = ['scheduled','completed','cancelled','rescheduled','no_show'];
+        // Must match the statuses the desk select offers. Outcome values
+        // (interested/token_booked/not_interested) stay on the outcome form,
+        // which creates the CRM opportunity side effects.
+        $valid = ['scheduled','confirmed','in_progress','completed','cancelled','rescheduled','no_show'];
         if (!in_array($status, $valid)) {
             echo json_encode(['ok' => false, 'error' => 'Invalid status']);
             return;

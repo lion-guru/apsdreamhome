@@ -28,6 +28,11 @@ $visit_events = $visit_events ?? [];
             <h4 class="mb-1"><i class="fas fa-map-marker-alt text-primary me-2"></i>Site Visits Management</h4>
             <small class="text-muted">View and manage all property site visits</small>
         </div>
+        <?php if ((int)($needs_attention ?? 0) > 0): ?>
+            <span class="badge bg-danger fs-6" title="Unassigned visits older than the 30-minute SLA">
+                <i class="fas fa-exclamation-triangle me-1"></i><?= (int)$needs_attention ?> need attention
+            </span>
+        <?php endif; ?>
     </div>
 
     <!-- Stats -->
@@ -138,8 +143,8 @@ $visit_events = $visit_events ?? [];
                                 </td>
                                 <td data-label="Status">
                                     <select class="form-select form-select-sm status-select" data-id="<?= $v['id'] ?>" >
-                                        <?php foreach ($statusMap as $sKey => $sInfo): ?>
-                                            <option value="<?= $sKey ?>" <?= $v['status'] === $sKey ? 'selected' : '' ?>><?= ucfirst($sKey) ?></option>
+                                        <?php foreach (['scheduled','confirmed','in_progress','rescheduled','completed','no_show','cancelled'] as $sKey): ?>
+                                            <option value="<?= $sKey ?>" <?= $v['status'] === $sKey ? 'selected' : '' ?>><?= ucfirst(str_replace('_', ' ', $sKey)) ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </td>
