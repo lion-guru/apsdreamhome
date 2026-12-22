@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -23,7 +24,7 @@ class AgentMyTeamPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -39,6 +40,7 @@ class AgentMyTeamPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
+    final l10n = AppLocalizations.of(context);
     final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
     final teamAsync = ref.watch(_agentMyTeamProvider(userId));
 
@@ -70,8 +72,8 @@ class AgentMyTeamPage extends ConsumerWidget {
           ),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'Team Members',
-              subtitle: 'Your direct downline network',
+              title: l10n.agentTeamMembersTitle,
+              subtitle: l10n.agentTeamMembersSubtitle,
               onSeeAll: () {},
             ),
           ),
@@ -103,6 +105,7 @@ class AgentMyTeamPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -130,14 +133,14 @@ class AgentMyTeamPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'My Team',
+                    l10n.agentDashMyTeam,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   Text(
-                    'Your downline network members',
+                    l10n.agentTeamAppBarSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
@@ -152,6 +155,7 @@ class AgentMyTeamPage extends ConsumerWidget {
   }
 
   Widget _buildStatsRow(BuildContext context, int total, int active, int inactive) {
+    final l10n = AppLocalizations.of(context);
     Widget card(String label, String value, IconData icon, Color color) {
       return Expanded(
         child: Container(
@@ -184,10 +188,10 @@ class AgentMyTeamPage extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
       child: Row(
         children: [
-          card('Total', '$total', Icons.people_rounded, AppTheme.primaryColor),
-          card('Active', '$active', Icons.check_circle_rounded,
+          card(l10n.statTotal, '$total', Icons.people_rounded, AppTheme.primaryColor),
+          card(l10n.activeLabel, '$active', Icons.check_circle_rounded,
               AppTheme.successColor),
-          card('Inactive', '$inactive', Icons.pause_circle_rounded,
+          card(l10n.assocTeamInactiveStatus, '$inactive', Icons.pause_circle_rounded,
               AppTheme.warningColor),
         ],
       ),
@@ -195,6 +199,7 @@ class AgentMyTeamPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -218,7 +223,7 @@ class AgentMyTeamPage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'No Team Members Yet',
+              l10n.agentTeamEmptyTitle,
               style: AppTheme.headlineMedium.copyWith(
                 color: Colors.grey[800],
                 fontWeight: FontWeight.w700,
@@ -226,7 +231,7 @@ class AgentMyTeamPage extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Members who join with your referral will appear here',
+              l10n.agentTeamEmptyHint,
               style: TextStyle(color: Colors.grey[600], fontSize: 15),
               textAlign: TextAlign.center,
             ),
@@ -234,7 +239,7 @@ class AgentMyTeamPage extends ConsumerWidget {
             ElevatedButton.icon(
               onPressed: () => context.go('/referral'),
               icon: const Icon(Icons.share_rounded),
-              label: const Text('Share Referral Code'),
+              label: Text(l10n.toolLabel('Share Referral Code')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -265,12 +270,13 @@ class AgentMyTeamPage extends ConsumerWidget {
   }
 
   Widget _buildMemberCard(BuildContext context, Map<String, dynamic> member) {
-    final name = member['name']?.toString() ?? 'Unknown';
+    final l10n = AppLocalizations.of(context);
+    final name = member['name']?.toString() ?? l10n.assocTeamUnknownMember;
     final email = member['email']?.toString() ?? '';
     final phone = member['phone']?.toString() ?? '';
     final rank = member['current_rank']?.toString() ??
         member['rank']?.toString() ??
-        'Associate';
+        l10n.roleAssociate;
     final joinedAt = member['created_at']?.toString() ?? '';
     final status = member['status']?.toString() ?? 'active';
 

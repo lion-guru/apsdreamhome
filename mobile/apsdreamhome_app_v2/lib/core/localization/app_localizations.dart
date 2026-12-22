@@ -2949,6 +2949,84 @@ class AppLocalizations {
   String get agentVisitLoadFailed => _t('agentVisitLoadFailed');
   String get agentVisitFallbackName => _t('agentVisitFallbackName');
 
+  // Agent portal - field collections page
+  String get agentCollLoadFailed => _t('agentCollLoadFailed');
+  String get agentCollTitle => _t('agentCollTitle');
+  String get agentCollNew => _t('agentCollNew');
+  String get agentCollRecordTitle => _t('agentCollRecordTitle');
+  String get agentCollCustomerName => _t('agentCollCustomerName');
+  String get agentCollCustomerPhone => _t('agentCollCustomerPhone');
+  String get agentCollAmount => _t('agentCollAmount');
+  String get agentCollModeCash => _t('agentCollModeCash');
+  String get agentCollModeCheque => _t('agentCollModeCheque');
+  String get agentCollModeDd => _t('agentCollModeDd');
+  String get agentCollChequeNumber => _t('agentCollChequeNumber');
+  String get agentCollRemarks => _t('agentCollRemarks');
+  String get agentCollNameAmountRequired => _t('agentCollNameAmountRequired');
+  String get agentCollLogged => _t('agentCollLogged');
+  String get agentCollRejected => _t('agentCollRejected');
+  String get agentCollLogAction => _t('agentCollLogAction');
+  String get agentCollToday => _t('agentCollToday');
+  String get agentCollPendingAudit => _t('agentCollPendingAudit');
+  String get agentCollRecent => _t('agentCollRecent');
+  String get agentCollEmptyTitle => _t('agentCollEmptyTitle');
+  String get agentCollEmptyHint => _t('agentCollEmptyHint');
+  String agentCollPhone(String phone) =>
+      _t('agentCollPhone').replaceFirst('{p}', phone);
+  String agentCollReceipt(String receipt) =>
+      _t('agentCollReceipt').replaceFirst('{r}', receipt);
+
+  // Agent portal - follow-ups page
+  String get agentFuSubtitle => _t('agentFuSubtitle');
+  String get agentFuAppBarSubtitle => _t('agentFuAppBarSubtitle');
+  String get agentFuDueToday => _t('agentFuDueToday');
+  String get agentFuEmptyTitle => _t('agentFuEmptyTitle');
+  String get agentFuEmptyHint => _t('agentFuEmptyHint');
+  String get agentFuLeadFallback => _t('agentFuLeadFallback');
+  String agentFuScheduled(String date) =>
+      _t('agentFuScheduled').replaceFirst('{d}', date);
+  String get agentFuViewLead => _t('agentFuViewLead');
+  String get agentFuMarkDone => _t('agentFuMarkDone');
+  String get agentFuInvalidId => _t('agentFuInvalidId');
+  String agentFuMarkedDone(String name) =>
+      _t('agentFuMarkedDone').replaceFirst('{n}', name);
+  String agentFuMarkDoneFailed(String error) =>
+      _t('agentFuMarkDoneFailed').replaceFirst('{e}', error);
+  String get agentFuRescheduleHelp => _t('agentFuRescheduleHelp');
+  String get agentFuTimeHelp => _t('agentFuTimeHelp');
+  String agentFuRescheduled(String when) =>
+      _t('agentFuRescheduled').replaceFirst('{d}', when);
+  String agentFuRescheduleFailed(String error) =>
+      _t('agentFuRescheduleFailed').replaceFirst('{e}', error);
+
+  // Agent portal - lead detail page
+  String get agentLeadDetailTitle => _t('agentLeadDetailTitle');
+  String agentLeadLoadFailedWith(String error) =>
+      _t('agentLeadLoadFailedWith').replaceFirst('{e}', error);
+  String get agentLeadNotFound => _t('agentLeadNotFound');
+  String get agentLeadLocationInterest => _t('agentLeadLocationInterest');
+  String get agentLeadPropertyInterest => _t('agentLeadPropertyInterest');
+  String get agentLeadScore => _t('agentLeadScore');
+  String get agentLeadAssignedTo => _t('agentLeadAssignedTo');
+  String get agentLeadNextFollowUp => _t('agentLeadNextFollowUp');
+  String get agentLeadCreated => _t('agentLeadCreated');
+
+  // Agent portal - my team page
+  String get agentTeamMembersTitle => _t('agentTeamMembersTitle');
+  String get agentTeamMembersSubtitle => _t('agentTeamMembersSubtitle');
+  String get agentTeamAppBarSubtitle => _t('agentTeamAppBarSubtitle');
+  String get agentTeamEmptyTitle => _t('agentTeamEmptyTitle');
+  String get agentTeamEmptyHint => _t('agentTeamEmptyHint');
+
+  // Agent portal - properties page
+  String get agentPropTitle => _t('agentPropTitle');
+  String get agentPropListings => _t('agentPropListings');
+  String get agentPropSubtitle => _t('agentPropSubtitle');
+  String get agentPropEmptyTitle => _t('agentPropEmptyTitle');
+  String get agentPropEmptyHint => _t('agentPropEmptyHint');
+  String get agentPropNoDetailsPage => _t('agentPropNoDetailsPage');
+  String get agentPropEditViaWeb => _t('agentPropEditViaWeb');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -5586,6 +5664,75 @@ class AppLocalizations {
       'agentVisitSendPinFailed': 'Send pin failed: {e}',
       'agentVisitLoadFailed': 'Failed to load site visits',
       'agentVisitFallbackName': 'Site Visit',
+      // Agent portal - field collections page
+      'agentCollLoadFailed': 'Could not load collections.',
+      'agentCollTitle': 'Field Collections Desk',
+      'agentCollNew': 'New Collection',
+      'agentCollRecordTitle': 'Record Field Collection',
+      'agentCollCustomerName': 'Customer Full Name *',
+      'agentCollCustomerPhone': 'Customer Mobile Number *',
+      'agentCollAmount': 'Collection Amount (₹) *',
+      'agentCollModeCash': 'Cash in Hand',
+      'agentCollModeCheque': 'Bank Cheque',
+      'agentCollModeDd': 'Demand Draft (DD)',
+      'agentCollChequeNumber': 'Cheque / DD Number *',
+      'agentCollRemarks': 'Plot / Colony / Remarks',
+      'agentCollNameAmountRequired':
+          'Please enter valid customer name and amount',
+      'agentCollLogged': 'Collection logged successfully!',
+      'agentCollRejected': 'Collection was rejected by the server',
+      'agentCollLogAction': 'Log Collection',
+      'agentCollToday': "Today's Field Collection",
+      'agentCollPendingAudit': 'Pending H.O. Audit',
+      'agentCollRecent': 'Recent Collections History',
+      'agentCollEmptyTitle': 'No collections recorded today',
+      'agentCollEmptyHint':
+          'Record cash or cheque collections from customers to generate official receipts.',
+      'agentCollPhone': 'Phone: {p}',
+      'agentCollReceipt': 'Receipt: {r}',
+      // Agent portal - follow-ups page
+      'agentFuSubtitle': 'Manage your lead follow-ups',
+      'agentFuAppBarSubtitle': 'Track and manage your follow-ups',
+      'agentFuDueToday': 'Due Today',
+      'agentFuEmptyTitle': 'No Follow-ups Yet',
+      'agentFuEmptyHint': 'Your follow-ups will appear here',
+      'agentFuLeadFallback': 'lead',
+      'agentFuScheduled': 'Scheduled: {d}',
+      'agentFuViewLead': 'View Lead',
+      'agentFuMarkDone': 'Mark Done',
+      'agentFuInvalidId': 'Invalid follow-up id',
+      'agentFuMarkedDone': 'Follow-up marked done for {n}',
+      'agentFuMarkDoneFailed': 'Mark done failed: {e}',
+      'agentFuRescheduleHelp': 'Reschedule follow-up',
+      'agentFuTimeHelp': 'Follow-up time',
+      'agentFuRescheduled': 'Follow-up rescheduled to {d}',
+      'agentFuRescheduleFailed': 'Reschedule failed: {e}',
+      // Agent portal - lead detail page
+      'agentLeadDetailTitle': 'Lead Details',
+      'agentLeadLoadFailedWith': 'Could not load this lead. {e}',
+      'agentLeadNotFound': 'Lead not found or no longer accessible.',
+      'agentLeadLocationInterest': 'Location interest',
+      'agentLeadPropertyInterest': 'Property interest',
+      'agentLeadScore': 'Lead score',
+      'agentLeadAssignedTo': 'Assigned to',
+      'agentLeadNextFollowUp': 'Next follow-up',
+      'agentLeadCreated': 'Created',
+      // Agent portal - my team page
+      'agentTeamMembersTitle': 'Team Members',
+      'agentTeamMembersSubtitle': 'Your direct downline network',
+      'agentTeamAppBarSubtitle': 'Your downline network members',
+      'agentTeamEmptyTitle': 'No Team Members Yet',
+      'agentTeamEmptyHint':
+          'Members who join with your referral will appear here',
+      // Agent portal - properties page
+      'agentPropTitle': 'My Properties',
+      'agentPropListings': 'My Listings',
+      'agentPropSubtitle': 'Manage your property listings',
+      'agentPropEmptyTitle': 'No Properties Yet',
+      'agentPropEmptyHint': 'Your property listings will appear here',
+      'agentPropNoDetailsPage': 'This listing has no details page yet',
+      'agentPropEditViaWeb':
+          'Editing listings is available in the web admin panel',
     },
     'hi': {
       'navHome': 'होम',
@@ -8082,6 +8229,72 @@ class AppLocalizations {
       'agentVisitSendPinFailed': 'पिन भेजने में विफल: {e}',
       'agentVisitLoadFailed': 'साइट विज़िट लोड नहीं हो सकीं',
       'agentVisitFallbackName': 'साइट विज़िट',
+      // Agent portal - field collections page
+      'agentCollLoadFailed': 'कलेक्शन लोड नहीं हो सके।',
+      'agentCollTitle': 'फील्ड कलेक्शन डेस्क',
+      'agentCollNew': 'नया कलेक्शन',
+      'agentCollRecordTitle': 'फील्ड कलेक्शन दर्ज करें',
+      'agentCollCustomerName': 'ग्राहक का पूरा नाम *',
+      'agentCollCustomerPhone': 'ग्राहक का मोबाइल नंबर *',
+      'agentCollAmount': 'कलेक्शन राशि (₹) *',
+      'agentCollModeCash': 'हाथ में नकद',
+      'agentCollModeCheque': 'बैंक चेक',
+      'agentCollModeDd': 'डिमांड ड्राफ्ट (DD)',
+      'agentCollChequeNumber': 'चेक / DD नंबर *',
+      'agentCollRemarks': 'प्लॉट / कॉलोनी / टिप्पणी',
+      'agentCollNameAmountRequired': 'कृपया ग्राहक का सही नाम और राशि भरें',
+      'agentCollLogged': 'कलेक्शन दर्ज हो गया!',
+      'agentCollRejected': 'सर्वर ने कलेक्शन अस्वीकार कर दिया',
+      'agentCollLogAction': 'कलेक्शन दर्ज करें',
+      'agentCollToday': 'आज का फील्ड कलेक्शन',
+      'agentCollPendingAudit': 'H.O. ऑडिट बाकी',
+      'agentCollRecent': 'हाल का कलेक्शन इतिहास',
+      'agentCollEmptyTitle': 'आज कोई कलेक्शन दर्ज नहीं',
+      'agentCollEmptyHint':
+          'ग्राहकों से नकद या चेक कलेक्शन दर्ज करें ताकि आधिकारिक रसीद बने।',
+      'agentCollPhone': 'फोन: {p}',
+      'agentCollReceipt': 'रसीद: {r}',
+      // Agent portal - follow-ups page
+      'agentFuSubtitle': 'अपनी लीड फॉलो-अप संभालें',
+      'agentFuAppBarSubtitle': 'अपने फॉलो-अप देखें और संभालें',
+      'agentFuDueToday': 'आज देय',
+      'agentFuEmptyTitle': 'अभी कोई फॉलो-अप नहीं',
+      'agentFuEmptyHint': 'आपके फॉलो-अप यहाँ दिखेंगे',
+      'agentFuLeadFallback': 'लीड',
+      'agentFuScheduled': 'तय समय: {d}',
+      'agentFuViewLead': 'लीड देखें',
+      'agentFuMarkDone': 'पूरा करें',
+      'agentFuInvalidId': 'फॉलो-अप ID सही नहीं है',
+      'agentFuMarkedDone': '{n} का फॉलो-अप पूरा हो गया',
+      'agentFuMarkDoneFailed': 'पूरा नहीं हो सका: {e}',
+      'agentFuRescheduleHelp': 'फॉलो-अप रीशेड्यूल करें',
+      'agentFuTimeHelp': 'फॉलो-अप का समय',
+      'agentFuRescheduled': 'फॉलो-अप {d} पर रीशेड्यूल हो गया',
+      'agentFuRescheduleFailed': 'रीशेड्यूल नहीं हो सका: {e}',
+      // Agent portal - lead detail page
+      'agentLeadDetailTitle': 'लीड विवरण',
+      'agentLeadLoadFailedWith': 'यह लीड लोड नहीं हो सकी। {e}',
+      'agentLeadNotFound': 'लीड नहीं मिली या अब उपलब्ध नहीं है।',
+      'agentLeadLocationInterest': 'लोकेशन में रुचि',
+      'agentLeadPropertyInterest': 'प्रॉपर्टी में रुचि',
+      'agentLeadScore': 'लीड स्कोर',
+      'agentLeadAssignedTo': 'असाइन किया गया',
+      'agentLeadNextFollowUp': 'अगला फॉलो-अप',
+      'agentLeadCreated': 'बनाया गया',
+      // Agent portal - my team page
+      'agentTeamMembersTitle': 'टीम मेंबर्स',
+      'agentTeamMembersSubtitle': 'आपका सीधा डाउनलाइन नेटवर्क',
+      'agentTeamAppBarSubtitle': 'आपके डाउनलाइन नेटवर्क के सदस्य',
+      'agentTeamEmptyTitle': 'अभी कोई टीम मेंबर नहीं',
+      'agentTeamEmptyHint': 'जो सदस्य आपके रेफरल से जुड़ेंगे वे यहाँ दिखेंगे',
+      // Agent portal - properties page
+      'agentPropTitle': 'मेरी प्रॉपर्टी',
+      'agentPropListings': 'मेरी लिस्टिंग',
+      'agentPropSubtitle': 'अपनी प्रॉपर्टी लिस्टिंग संभालें',
+      'agentPropEmptyTitle': 'अभी कोई प्रॉपर्टी नहीं',
+      'agentPropEmptyHint': 'आपकी प्रॉपर्टी लिस्टिंग यहाँ दिखेंगी',
+      'agentPropNoDetailsPage': 'इस लिस्टिंग का डिटेल पेज अभी नहीं है',
+      'agentPropEditViaWeb': 'लिस्टिंग एडिट करना वेब एडमिन पैनल में उपलब्ध है',
     },
   };
 }

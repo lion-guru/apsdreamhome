@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -15,7 +16,9 @@ final agentCollectionsProvider = FutureProvider<Map<String, dynamic>>((ref) asyn
   }
   // No fabricated zero summary on failure (previously rendered ₹0 +
   // 'no collections today' when the load actually failed).
-  throw Exception((res['error'] ?? res['message'] ?? 'Could not load collections.').toString());
+  throw Exception(
+      (res['error'] ?? res['message'] ?? AppLocalizations.current.agentCollLoadFailed)
+          .toString());
 });
 
 class AgentCollectionPage extends ConsumerStatefulWidget {
@@ -27,6 +30,7 @@ class AgentCollectionPage extends ConsumerStatefulWidget {
 
 class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
   void _openCollectionModal(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     final amountCtrl = TextEditingController();
@@ -50,35 +54,35 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Record Field Collection', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: Color(0xFF0B194C))),
+                    Text(l10n.agentCollRecordTitle, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: Color(0xFF0B194C))),
                     IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(modalCtx)),
                   ],
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: nameCtrl,
-                  decoration: InputDecoration(labelText: 'Customer Full Name *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  decoration: InputDecoration(labelText: l10n.agentCollCustomerName, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: phoneCtrl,
                   keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(labelText: 'Customer Mobile Number *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  decoration: InputDecoration(labelText: l10n.agentCollCustomerPhone, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: amountCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: 'Collection Amount (₹) *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  decoration: InputDecoration(labelText: l10n.agentCollAmount, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   initialValue: paymentMode,
-                  decoration: InputDecoration(labelText: 'Payment Mode', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
-                  items: const [
-                    DropdownMenuItem(value: 'cash', child: Text('Cash in Hand')),
-                    DropdownMenuItem(value: 'cheque', child: Text('Bank Cheque')),
-                    DropdownMenuItem(value: 'dd', child: Text('Demand Draft (DD)')),
+                  decoration: InputDecoration(labelText: l10n.paymentModeLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  items: [
+                    DropdownMenuItem(value: 'cash', child: Text(l10n.agentCollModeCash)),
+                    DropdownMenuItem(value: 'cheque', child: Text(l10n.agentCollModeCheque)),
+                    DropdownMenuItem(value: 'dd', child: Text(l10n.agentCollModeDd)),
                   ],
                   onChanged: (val) {
                     if (val != null) setModalState(() => paymentMode = val);
@@ -88,13 +92,13 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                   const SizedBox(height: 10),
                   TextField(
                     controller: chequeCtrl,
-                    decoration: InputDecoration(labelText: 'Cheque / DD Number *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                    decoration: InputDecoration(labelText: l10n.agentCollChequeNumber, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                   ),
                 ],
                 const SizedBox(height: 10),
                 TextField(
                   controller: remarksCtrl,
-                  decoration: InputDecoration(labelText: 'Plot / Colony / Remarks', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+                  decoration: InputDecoration(labelText: l10n.agentCollRemarks, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
@@ -109,7 +113,7 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                     onPressed: () async {
                       final amount = double.tryParse(amountCtrl.text.trim()) ?? 0.0;
                       if (nameCtrl.text.trim().isEmpty || amount <= 0) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter valid customer name and amount')));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.agentCollNameAmountRequired)));
                         return;
                       }
                       Navigator.pop(modalCtx);
@@ -125,21 +129,21 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                         });
                         if (!context.mounted) return;
                         if ((res as Map<String, dynamic>?)?['success'] == true) {
-                          final msg = (res['message'] ?? 'Collection logged successfully!').toString();
+                          final msg = (res['message'] ?? l10n.agentCollLogged).toString();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(msg)),
                           );
                           ref.invalidate(agentCollectionsProvider);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? 'Collection was rejected by the server').toString())),
+                            SnackBar(content: Text(((res as Map<String, dynamic>?)?['error'] ?? (res as Map<String, dynamic>?)?['message'] ?? l10n.agentCollRejected).toString())),
                           );
                         }
                       } catch (e) {
-                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorWith('$e'))));
                       }
                     },
-                    child: const Text('Log Collection', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(l10n.agentCollLogAction, style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 )
               ],
@@ -152,18 +156,19 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colAsync = ref.watch(agentCollectionsProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Field Collections Desk', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.agentCollTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(agentCollectionsProvider),
           ),
@@ -173,18 +178,19 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
         backgroundColor: const Color(0xFF0B194C),
         foregroundColor: const Color(0xFFD4AF37),
         icon: const Icon(Icons.add),
-        label: const Text('New Collection', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: Text(l10n.agentCollNew, style: const TextStyle(fontWeight: FontWeight.w700)),
         onPressed: () => _openCollectionModal(context),
       ),
       body: colAsync.when(
         data: (data) => _buildBody(context, data),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(l10n.errorWith('$e'))),
       ),
     );
   }
 
   Widget _buildBody(BuildContext context, Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     final today = double.tryParse('${data['today_collected'] ?? ''}') ?? 0.0;
     final pendingCount = data['pending_verification_count'] ?? 0;
     final collections = (data['recent_collections'] as List<dynamic>?) ?? [];
@@ -203,7 +209,7 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text("Today's Field Collection", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                    Text(l10n.agentCollToday, style: const TextStyle(color: Colors.grey, fontSize: 12)),
                     const SizedBox(height: 4),
                     Text('₹${today.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF0B194C), fontSize: 24)),
                   ],
@@ -214,7 +220,7 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                   child: Column(
                     children: [
                       Text('$pendingCount', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.orange.shade800, fontSize: 16)),
-                      Text('Pending H.O. Audit', style: TextStyle(color: Colors.orange.shade800, fontSize: 10)),
+                      Text(l10n.agentCollPendingAudit, style: TextStyle(color: Colors.orange.shade800, fontSize: 10)),
                     ],
                   ),
                 ),
@@ -224,7 +230,7 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
           const SizedBox(height: 20),
 
           // Recent Collections Header
-          const Text('Recent Collections History', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF0B194C))),
+          Text(l10n.agentCollRecent, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Color(0xFF0B194C))),
           const SizedBox(height: 12),
 
           if (collections.isEmpty)
@@ -235,9 +241,9 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                 children: [
                   Icon(Icons.receipt_long, size: 48, color: Colors.grey.shade400),
                   const SizedBox(height: 12),
-                  const Text('No collections recorded today', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF0B194C))),
+                  Text(l10n.agentCollEmptyTitle, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF0B194C))),
                   const SizedBox(height: 6),
-                  const Text('Record cash or cheque collections from customers to generate official receipts.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 12)),
+                  Text(l10n.agentCollEmptyHint, textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey, fontSize: 12)),
                 ],
               ),
             )
@@ -257,9 +263,9 @@ class _AgentCollectionPageState extends ConsumerState<AgentCollectionPage> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(c['customer_name']?.toString() ?? 'Customer', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C), fontSize: 14)),
-                        Text('Phone: ${c['customer_phone'] ?? '-'}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-                        Text('Receipt: ${c['receipt_number'] ?? '-'}', style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                        Text(c['customer_name']?.toString() ?? l10n.customerFallback, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C), fontSize: 14)),
+                        Text(l10n.agentCollPhone('${c['customer_phone'] ?? '-'}'), style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                        Text(l10n.agentCollReceipt('${c['receipt_number'] ?? '-'}'), style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
                       ],
                     ),
                     Column(

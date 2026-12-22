@@ -214,20 +214,20 @@ class _TeamPageState extends State<TeamPage>
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          GestureDetector(
-            onTap: () => context.pop(),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              tooltip: 'Back',
+              onPressed: () => context.pop(),
+              icon: const Icon(
+                Icons.arrow_back,
+                color: AppTheme.primaryColor,
+                size: 22,
+              ),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.arrow_back,
-                  color: AppTheme.primaryColor,
-                  size: 22,
                 ),
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/crm_models.dart';
 import '../../../data/services/crm_service.dart';
@@ -30,9 +31,10 @@ class _AgentLeadDetailPageState extends State<AgentLeadDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lead Details'),
+        title: Text(l10n.agentLeadDetailTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -51,7 +53,7 @@ class _AgentLeadDetailPageState extends State<AgentLeadDetailPage> {
                   children: [
                     const Icon(Icons.error_outline, size: 48, color: Colors.red),
                     const SizedBox(height: 12),
-                    Text('Could not load this lead. ${snapshot.error}'),
+                    Text(l10n.agentLeadLoadFailedWith('${snapshot.error}')),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: () {
@@ -59,7 +61,7 @@ class _AgentLeadDetailPageState extends State<AgentLeadDetailPage> {
                           _future = _crm.getLeadDetail(widget.leadId);
                         });
                       },
-                      child: const Text('Retry'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),
@@ -68,35 +70,36 @@ class _AgentLeadDetailPageState extends State<AgentLeadDetailPage> {
           }
           final lead = snapshot.data;
           if (lead == null) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('Lead not found or no longer accessible.'),
+                padding: const EdgeInsets.all(24),
+                child: Text(l10n.agentLeadNotFound),
               ),
             );
           }
-          return _buildDetail(lead);
+          return _buildDetail(context, lead);
         },
       ),
     );
   }
 
-  Widget _buildDetail(CRMLead lead) {
+  Widget _buildDetail(BuildContext context, CRMLead lead) {
+    final l10n = AppLocalizations.of(context);
     String fmtDate(DateTime? d) =>
         d == null ? '—' : '${d.day}/${d.month}/${d.year}';
     final rows = <MapEntry<String, String>>[
-      MapEntry('Status', lead.status ?? '—'),
-      MapEntry('Source', lead.source ?? '—'),
-      MapEntry('Priority', lead.priority ?? '—'),
-      MapEntry('Phone', (lead.phone != null && lead.phone!.isNotEmpty) ? lead.phone! : '—'),
-      MapEntry('Email', (lead.email != null && lead.email!.isNotEmpty) ? lead.email! : '—'),
-      MapEntry('Budget', lead.budgetRange ?? '—'),
-      MapEntry('Location interest', lead.locationPreference ?? '—'),
-      MapEntry('Property interest', lead.propertyInterest ?? '—'),
-      MapEntry('Lead score', lead.leadScore != null ? '${lead.leadScore}' : '—'),
-      MapEntry('Assigned to', lead.assignedToName ?? '—'),
-      MapEntry('Next follow-up', fmtDate(lead.nextFollowupDate)),
-      MapEntry('Created', fmtDate(lead.createdAt)),
+      MapEntry(l10n.statusLabel, lead.status ?? '—'),
+      MapEntry(l10n.agentCrmSource, lead.source ?? '—'),
+      MapEntry(l10n.priorityLabel, lead.priority ?? '—'),
+      MapEntry(l10n.fieldPhone, (lead.phone != null && lead.phone!.isNotEmpty) ? lead.phone! : '—'),
+      MapEntry(l10n.fieldEmail, (lead.email != null && lead.email!.isNotEmpty) ? lead.email! : '—'),
+      MapEntry(l10n.assocLeadBudget, lead.budgetRange ?? '—'),
+      MapEntry(l10n.agentLeadLocationInterest, lead.locationPreference ?? '—'),
+      MapEntry(l10n.agentLeadPropertyInterest, lead.propertyInterest ?? '—'),
+      MapEntry(l10n.agentLeadScore, lead.leadScore != null ? '${lead.leadScore}' : '—'),
+      MapEntry(l10n.agentLeadAssignedTo, lead.assignedToName ?? '—'),
+      MapEntry(l10n.agentLeadNextFollowUp, fmtDate(lead.nextFollowupDate)),
+      MapEntry(l10n.agentLeadCreated, fmtDate(lead.createdAt)),
     ];
     return ListView(
       padding: const EdgeInsets.all(16),

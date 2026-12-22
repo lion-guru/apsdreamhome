@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -27,7 +28,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -43,6 +44,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
+    final l10n = AppLocalizations.of(context);
     final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
     final followUpsAsync = ref.watch(_agentFollowUpsProvider(userId));
 
@@ -58,8 +60,8 @@ class AgentFollowUpsPage extends ConsumerWidget {
           SliverToBoxAdapter(child: _buildFilterChips(context)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'Follow-ups',
-              subtitle: 'Manage your lead follow-ups',
+              title: l10n.agentCrmFollowUps,
+              subtitle: l10n.agentFuSubtitle,
               onSeeAll: () {},
             ),
           ),
@@ -90,6 +92,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -120,14 +123,14 @@ class AgentFollowUpsPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Follow-ups',
+                    l10n.agentCrmFollowUps,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
-                    'Track and manage your follow-ups',
+                    l10n.agentFuAppBarSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.8),
                     ),
@@ -142,7 +145,14 @@ class AgentFollowUpsPage extends ConsumerWidget {
   }
 
   Widget _buildFilterChips(BuildContext context) {
-    final filters = ['All', 'Overdue', 'Due Today', 'Upcoming', 'Completed'];
+    final l10n = AppLocalizations.of(context);
+    final filters = [
+      l10n.filterAll,
+      l10n.overdueShort,
+      l10n.agentFuDueToday,
+      l10n.assocEmiUpcoming,
+      l10n.statusCompleted,
+    ];
     return Container(
       height: 50,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -168,6 +178,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -190,7 +201,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'No Follow-ups Yet',
+              l10n.agentFuEmptyTitle,
               style: AppTheme.headlineMedium.copyWith(
                 color: Colors.grey[800],
                 fontWeight: FontWeight.w700,
@@ -198,7 +209,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your follow-ups will appear here',
+              l10n.agentFuEmptyHint,
               style: TextStyle(color: Colors.grey[600], fontSize: 16),
               textAlign: TextAlign.center,
             ),
@@ -225,10 +236,13 @@ class AgentFollowUpsPage extends ConsumerWidget {
 
   Widget _buildFollowUpCard(BuildContext context, WidgetRef ref,
       Map<String, dynamic> followUp, int userId) {
-    final leadName = followUp['lead_name']?.toString() ?? 'Unknown Lead';
+    final l10n = AppLocalizations.of(context);
+    final leadName = followUp['lead_name']?.toString() ?? l10n.agentVisitUnknownLead;
     final leadPhone = followUp['lead_phone']?.toString() ?? '';
     final scheduledAt = followUp['scheduled_at']?.toString() ?? '';
-    final type = followUp['type_label']?.toString() ?? followUp['type']?.toString() ?? 'Call';
+    final rawType =
+        followUp['type_label']?.toString() ?? followUp['type']?.toString() ?? '';
+    final type = rawType.isEmpty ? 'Call' : rawType;
     final status = followUp['status']?.toString() ?? 'pending';
     final notes = followUp['notes']?.toString() ?? '';
     final leadId = followUp['lead_id']?.toString() ?? '';
@@ -240,8 +254,9 @@ class AgentFollowUpsPage extends ConsumerWidget {
     final statusColor = status == 'completed'
         ? AppTheme.successColor
         : (isOverdue ? Colors.red : AppTheme.warningColor);
-    final statusLabel =
-        status == 'completed' ? 'Completed' : (isOverdue ? 'Overdue' : 'Pending');
+    final statusLabel = status == 'completed'
+        ? l10n.statusCompleted
+        : (isOverdue ? l10n.overdueShort : l10n.pendingStatus);
     final statusIcon = status == 'completed'
         ? Icons.check_circle_rounded
         : (isOverdue ? Icons.warning_rounded : Icons.schedule_rounded);
@@ -313,7 +328,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
                         Icon(typeIcon, color: typeColor, size: 14),
                         const SizedBox(width: 6),
                         Text(
-                          type,
+                          rawType.isEmpty ? l10n.callLabel : type,
                           style: TextStyle(
                             color: typeColor,
                             fontWeight: FontWeight.w600,
@@ -369,7 +384,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Scheduled: ${_formatDateTime(scheduledAt)}',
+                  l10n.agentFuScheduled(_formatDateTime(scheduledAt)),
                   style: TextStyle(
                     color: isOverdue ? Colors.red : Colors.grey[600],
                     fontSize: 13,
@@ -418,7 +433,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => context.push('$leadRoutePrefix/leads/$leadId'),
                       icon: const Icon(Icons.person_rounded, size: 16),
-                      label: const Text('View Lead'),
+                      label: Text(l10n.agentFuViewLead),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppTheme.primaryColor,
                         side: BorderSide(
@@ -446,7 +461,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
                         onPressed: () => _markCompleted(context, ref, followUp, userId),
                         icon: const Icon(Icons.check_circle_rounded,
                             size: 16, color: AppTheme.primaryColor),
-                        label: const Text('Mark Done'),
+                        label: Text(l10n.agentFuMarkDone),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
@@ -464,7 +479,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _reschedule(context, ref, followUp, userId),
                     icon: const Icon(Icons.schedule_rounded, size: 16),
-                    label: const Text('Reschedule'),
+                    label: Text(l10n.reschedule),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.infoColor,
                       side:
@@ -493,10 +508,11 @@ class AgentFollowUpsPage extends ConsumerWidget {
 
   void _markCompleted(
       BuildContext context, WidgetRef ref, Map<String, dynamic> followUp, int userId) async {
+    final l10n = AppLocalizations.of(context);
     final id = int.tryParse('${followUp['id'] ?? ''}') ?? 0;
     if (id <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid follow-up id')),
+        SnackBar(content: Text(l10n.agentFuInvalidId)),
       );
       return;
     }
@@ -509,7 +525,8 @@ class AgentFollowUpsPage extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Follow-up marked done for ${followUp['lead_name'] ?? 'lead'}'),
+          content: Text(l10n.agentFuMarkedDone(
+              '${followUp['lead_name'] ?? l10n.agentFuLeadFallback}')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -517,17 +534,18 @@ class AgentFollowUpsPage extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Mark done failed: $e')),
+        SnackBar(content: Text(l10n.agentFuMarkDoneFailed('$e'))),
       );
     }
   }
 
   void _reschedule(
       BuildContext context, WidgetRef ref, Map<String, dynamic> followUp, int userId) async {
+    final l10n = AppLocalizations.of(context);
     final id = int.tryParse('${followUp['id'] ?? ''}') ?? 0;
     if (id <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid follow-up id')),
+        SnackBar(content: Text(l10n.agentFuInvalidId)),
       );
       return;
     }
@@ -537,13 +555,13 @@ class AgentFollowUpsPage extends ConsumerWidget {
       initialDate: now.add(const Duration(days: 1)),
       firstDate: now,
       lastDate: now.add(const Duration(days: 365)),
-      helpText: 'Reschedule follow-up',
+      helpText: l10n.agentFuRescheduleHelp,
     );
     if (pickedDate == null || !context.mounted) return;
     final timePart = await showTimePicker(
       context: context,
       initialTime: const TimeOfDay(hour: 11, minute: 0),
-      helpText: 'Follow-up time',
+      helpText: l10n.agentFuTimeHelp,
     );
     if (!context.mounted) return;
 
@@ -566,7 +584,8 @@ class AgentFollowUpsPage extends ConsumerWidget {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Follow-up rescheduled to $dueDate${dueTime != null ? ' $dueTime' : ''}'),
+          content: Text(
+              l10n.agentFuRescheduled('$dueDate${dueTime != null ? ' $dueTime' : ''}')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -574,7 +593,7 @@ class AgentFollowUpsPage extends ConsumerWidget {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Reschedule failed: $e')),
+        SnackBar(content: Text(l10n.agentFuRescheduleFailed('$e'))),
       );
     }
   }

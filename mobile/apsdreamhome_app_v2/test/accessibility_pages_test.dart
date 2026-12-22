@@ -58,6 +58,16 @@ import 'package:apsdreamhome_app_v2/presentation/pages/common/contact_page.dart'
 import 'package:apsdreamhome_app_v2/presentation/pages/common/faq_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/vastu_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/common/gallery_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/privacy_policy_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/terms_conditions_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/disclaimer_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/cancellation_policy_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/how_it_works_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/about_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/blog_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/careers_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/projects_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/common/team_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/book_site_visit_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/customer_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/kyc_status_page.dart';
@@ -652,6 +662,16 @@ void main() {
     ('FaqPage', const FaqPage()),
     ('VastuPage', const VastuPage()),
     ('GalleryPage', const GalleryPage()),
+    ('PrivacyPolicyPage', const PrivacyPolicyPage()),
+    ('TermsConditionsPage', const TermsConditionsPage()),
+    ('DisclaimerPage', const DisclaimerPage()),
+    ('CancellationPolicyPage', const CancellationPolicyPage()),
+    ('HowItWorksPage', const HowItWorksPage()),
+    ('AboutPage', const AboutPage()),
+    ('BlogPage', const BlogPage()),
+    ('CareersPage', const CareersPage()),
+    ('ProjectsPage', const ProjectsPage()),
+    ('TeamPage', const TeamPage()),
   ]) {
     testWidgets('$name meets tap-target guidelines', (tester) async {
       final handle = tester.ensureSemantics();

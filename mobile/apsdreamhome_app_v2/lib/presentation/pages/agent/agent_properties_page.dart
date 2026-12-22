@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/parse_helpers.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -24,7 +25,7 @@ class AgentPropertiesPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: AppLocalizations.of(context).agentUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -40,6 +41,7 @@ class AgentPropertiesPage extends ConsumerWidget {
   }
 
   Widget _buildBody(BuildContext context, WidgetRef ref, dynamic user) {
+    final l10n = AppLocalizations.of(context);
     final userId = parseInt(user is Map ? (user['id'] ?? user['userId']) : user.id);
     final propertiesAsync = ref.watch(_agentPropertiesProvider(userId));
 
@@ -55,8 +57,8 @@ class AgentPropertiesPage extends ConsumerWidget {
           SliverToBoxAdapter(child: _buildFilterChips(context)),
           SliverToBoxAdapter(
             child: AppWidgets.sectionHeader(
-              title: 'My Listings',
-              subtitle: 'Manage your property listings',
+              title: l10n.agentPropListings,
+              subtitle: l10n.agentPropSubtitle,
               onSeeAll: () {},
             ),
           ),
@@ -89,6 +91,7 @@ class AgentPropertiesPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -119,14 +122,14 @@ class AgentPropertiesPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'My Properties',
+                    l10n.agentPropTitle,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
                   ),
                   Text(
-                    'Manage your property listings',
+                    l10n.agentPropSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),
@@ -141,7 +144,13 @@ class AgentPropertiesPage extends ConsumerWidget {
   }
 
   Widget _buildFilterChips(BuildContext context) {
-    final filters = ['All', 'Available', 'Booked', 'Sold'];
+    final l10n = AppLocalizations.of(context);
+    final filters = [
+      l10n.filterAll,
+      l10n.availableLabel,
+      l10n.bookedLabel,
+      l10n.soldLabel,
+    ];
     return Container(
       height: 50,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -167,6 +176,7 @@ class AgentPropertiesPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -189,7 +199,7 @@ class AgentPropertiesPage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'No Properties Yet',
+              l10n.agentPropEmptyTitle,
               style: AppTheme.headlineMedium.copyWith(
                 color: Colors.grey[800],
                 fontWeight: FontWeight.w700,
@@ -197,7 +207,7 @@ class AgentPropertiesPage extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your property listings will appear here',
+              l10n.agentPropEmptyHint,
               style: TextStyle(color: Colors.grey[600], fontSize: 16),
               textAlign: TextAlign.center,
             ),
@@ -222,7 +232,8 @@ class AgentPropertiesPage extends ConsumerWidget {
   }
 
   Widget _buildPropertyCard(BuildContext context, Map<String, dynamic> property) {
-    final title = property['title']?.toString() ?? 'Untitled Property';
+    final l10n = AppLocalizations.of(context);
+    final title = property['title']?.toString() ?? l10n.untitledProperty;
     final location = property['location']?.toString() ??
         property['city']?.toString() ??
         '';
@@ -370,7 +381,7 @@ class AgentPropertiesPage extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _viewDetails(context, property),
                     icon: const Icon(Icons.visibility_rounded, size: 16),
-                    label: const Text('View'),
+                    label: Text(l10n.viewAction),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primaryColor,
                       side: BorderSide(
@@ -388,7 +399,7 @@ class AgentPropertiesPage extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _editProperty(context, property),
                     icon: const Icon(Icons.edit_rounded, size: 16),
-                    label: const Text('Edit'),
+                    label: Text(l10n.editAction),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.infoColor,
                       side: BorderSide(
@@ -406,7 +417,7 @@ class AgentPropertiesPage extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _shareProperty(context, property),
                     icon: const Icon(Icons.share_rounded, size: 16),
-                    label: const Text('Share'),
+                    label: Text(l10n.share),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.successColor,
                       side: BorderSide(
@@ -438,7 +449,7 @@ class AgentPropertiesPage extends ConsumerWidget {
     final id = property['id']?.toString() ?? '';
     if (id.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This listing has no details page yet')),
+        SnackBar(content: Text(AppLocalizations.of(context).agentPropNoDetailsPage)),
       );
       return;
     }
@@ -449,12 +460,12 @@ class AgentPropertiesPage extends ConsumerWidget {
     // No agent property-update endpoint exists yet — say so honestly
     // instead of silently doing nothing (previous empty handler).
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Editing listings is available in the web admin panel')),
+      SnackBar(content: Text(AppLocalizations.of(context).agentPropEditViaWeb)),
     );
   }
 
   void _shareProperty(BuildContext context, Map<String, dynamic> property) {
-    final title = (property['title'] ?? 'Property').toString();
+    final title = (property['title'] ?? AppLocalizations.of(context).propertyLabel).toString();
     final price = _formatPrice(property['price']?.toString() ?? '');
     final location = (property['location'] ?? '').toString();
     final buffer = StringBuffer(title);
