@@ -31,7 +31,7 @@ class AiHubController extends AdminController
         try {
             [$tSql, $tParams] = $this->tenantWhere();
             $empRow = $this->db->fetchOne("SELECT SUM(status='active') AS a, SUM(status='paused') AS p FROM ai_employees WHERE 1=1{$tSql}", $tParams);
-            $taskRow = $this->db->fetchOne("SELECT COUNT(*) AS n FROM ai_employee_tasks WHERE status IN ('pending','claimed')");
+            $taskRow = $this->db->fetchOne("SELECT COUNT(*) AS n FROM ai_employee_tasks WHERE status IN ('pending','claimed'){$tSql}", $tParams);
             $empCounts = ['active' => (int)($empRow['a'] ?? 0), 'paused' => (int)($empRow['p'] ?? 0), 'pending_tasks' => (int)($taskRow['n'] ?? 0)];
         } catch (\Throwable $e) {
             error_log('AiHub: employee counts failed: ' . $e->getMessage());

@@ -169,8 +169,15 @@ function getFinancialData($db)
 {
     $financial = [];
 
-    // Cash in hand
-    $row = $db->fetch("SELECT SUM(current_balance) as total FROM chart_of_accounts WHERE account_code = '1110'");
+    // Cash in hand (tenant-scoped: the company tenant keeps the all-rows view)
+    $dashTid = class_exists('\App\Core\Middleware\TenantContext')
+        ? (int)\App\Core\Middleware\TenantContext::getId()
+        : 1;
+    $coaTenantSql = $dashTid > 1 ? ' AND tenant_id = ?' : '';
+    $row = $db->fetch(
+        "SELECT SUM(current_balance) as total FROM chart_of_accounts WHERE account_code = '1110'{$coaTenantSql}",
+        $dashTid > 1 ? [$dashTid] : []
+    );
     $financial['cash_in_hand'] = $row['total'] ?? 0;
 
     // Bank balance
