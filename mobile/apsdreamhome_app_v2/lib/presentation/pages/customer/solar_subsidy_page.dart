@@ -458,12 +458,14 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
               const Icon(Icons.bolt_outlined,
                   color: AppTheme.accentColor, size: 22),
               const SizedBox(width: 8),
-              Text(
-                '${r.capacityKw.toStringAsFixed(1)} kW system recommended',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                  color: AppTheme.primaryColor,
+              Expanded(
+                child: Text(
+                  '${r.capacityKw.toStringAsFixed(1)} kW system recommended',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                    color: AppTheme.primaryColor,
+                  ),
                 ),
               ),
             ],
@@ -525,12 +527,15 @@ class _SolarSubsidyPageState extends State<SolarSubsidyPage> {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-              color: strong ? AppTheme.successColor : AppTheme.primaryColor,
-              fontSize: strong ? 15 : 13,
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+                color: strong ? AppTheme.successColor : AppTheme.primaryColor,
+                fontSize: strong ? 15 : 13,
+              ),
             ),
           ),
         ],
