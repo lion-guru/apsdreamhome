@@ -44,7 +44,7 @@
  *     in the live database (honest empty state);
  *   - tables without tenant_id (since migrated, 2026-12-22): /admin/ivr-flows
  *     (ivr_flows, ivr_flow_steps), /admin/ai-employee (ai_employees);
- *     ai_employee_tasks is still unscoped;
+ *     ai_employee_tasks migrated 2026-12-22;
  *   - /admin/ai-calling/auto-dialer : operational console over the same
  *     ai_calling_schedule queue already registered as ai-calling-schedule,
  *     with call-placing actions;

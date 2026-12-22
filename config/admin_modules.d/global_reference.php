@@ -6,9 +6,10 @@
  * platform-config tables that hold no per-tenant rows, no money balances, no
  * PII and no secrets. Such modules are READ-ONLY by design (no actions, no
  * create/edit forms). Tables that hold a tenant's operational or financial
- * rows but lack `tenant_id` (chart_of_accounts, messenger_messages - the
- * township logs and ivr_flows were migrated on 2026-12-22) are deliberately
- * NOT exposed - they need a tenant_id migration plus an insert-path audit.
+ * rows but lack `tenant_id` (messenger_messages - the queue table; the
+ * township logs, ivr_flows, chart_of_accounts and ai_employee_tasks were
+ * migrated on 2026-12-22) are deliberately NOT exposed - they need a
+ * tenant_id migration plus an insert-path audit.
  */
 return [
     'locations-states' => [
