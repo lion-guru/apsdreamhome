@@ -60,7 +60,7 @@ class BookingController extends BaseController
                 JOIN plots pl ON pl.id = pb.plot_id
                 LEFT JOIN users u ON u.id = pb.customer_id
                 JOIN colonies col ON col.id = pl.colony_id
-                WHERE (pb.associate_id = ? OR pb.associate_id IS NULL){$tidSql}
+                WHERE pb.associate_id = ?{$tidSql}
                 ORDER BY pb.created_at DESC
             ", $params) ?: [];
 
@@ -137,10 +137,23 @@ class BookingController extends BaseController
         try {
             $db = \App\Core\Database\Database::getInstance();
             $tidSql = TenantContext::getId() > 1 ? " AND tenant_id = ?" : "";
-            $params = [$id, $userId];
-            if (TenantContext::getId() > 1) $params[] = TenantContext::getId();
+            $custParams = [$id];
+            if (TenantContext::getId() > 1) $custParams[] = TenantContext::getId();
 
-            $customer = $db->fetchOne("SELECT * FROM users WHERE id = ? AND role = 'customer' AND associate_id = ?{$tidSql} LIMIT 1", $params);
+            $customer = $db->fetchOne("SELECT * FROM users WHERE id = ? AND role = 'customer'{$tidSql} LIMIT 1", $custParams);
+
+            // Ownership: referred by this associate, or a booking assigned to
+            // them. (users has no associate_id column - the old check always
+            // failed and the page rendered blank.)
+            if ($customer) {
+                $owns = (int)($customer['referred_by'] ?? 0) === (int)$userId;
+                if (!$owns) {
+                    $owns = (bool)$db->fetchOne("SELECT id FROM plot_bookings WHERE customer_id = ? AND associate_id = ? LIMIT 1", [$id, $userId]);
+                }
+                if (!$owns) {
+                    $customer = null;
+                }
+            }
 
             if (!$customer) {
                 $_SESSION['error'] = 'Customer not found or access denied';
@@ -161,11 +174,24 @@ class BookingController extends BaseController
             $this->applyDataScope($custBookingsQuery, $custBookingsParams, 'plot_bookings', 'pb.associate_id');
             $bookings = $db->fetchAll($custBookingsQuery, $custBookingsParams) ?: [];
 
+            // Payment schedule + receipts for this customer's bookings (the
+            // view reads them; they were simply never passed).
+            $payments = [];
+            $receipts = [];
+            $bookingIds = array_values(array_filter(array_column($bookings, 'id')));
+            if ($bookingIds) {
+                $ph = implode(',', array_fill(0, count($bookingIds), '?'));
+                $payments = $db->fetchAll("SELECT * FROM booking_payment_schedules WHERE booking_id IN ($ph) ORDER BY due_date ASC", $bookingIds) ?: [];
+                $receipts = $db->fetchAll("SELECT * FROM booking_payment_receipts WHERE booking_id IN ($ph) ORDER BY receipt_date DESC, id DESC", $bookingIds) ?: [];
+            }
+
             $this->render('associate/customer_detail', [
                 'page_title' => 'Customer Detail - Associate Portal',
                 'page_description' => 'View customer details',
                 'customer' => $customer,
                 'bookings' => $bookings,
+                'payments' => $payments,
+                'receipts' => $receipts,
             ], 'layouts/associate');
         } catch (\Throwable $e) {
             error_log('AssociateBookingController::customerDetail error: ' . $e->getMessage());
@@ -277,7 +303,7 @@ class BookingController extends BaseController
                 LEFT JOIN users u ON u.id = pb.customer_id
                 JOIN plots pl ON pl.id = pb.plot_id
                 JOIN colonies col ON col.id = pl.colony_id
-                WHERE pb.id = ? AND (pb.associate_id = ? OR pb.associate_id IS NULL){$tidSql} LIMIT 1
+                WHERE pb.id = ? AND pb.associate_id = ?{$tidSql} LIMIT 1
             ", $params);
 
             if (!$booking) {
