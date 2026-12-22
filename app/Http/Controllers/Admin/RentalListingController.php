@@ -278,13 +278,69 @@ class RentalListingController extends AdminController
         $tid = (int) $this->tenantId();
         $rows = $this->fetchIncomeRows($tid);
         $rate = $this->commissionRate();
+        $summary = $this->summarizeIncome($rows, $rate);
+
+        // Current-month collection status across approved listings.
+        $approvedListings = [];
+        try {
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $approvedListings = $this->db->fetchAll(
+                "SELECT id, title, expected_rent FROM rental_listings WHERE status = 'approved'{$tidSql} ORDER BY title",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::income approved listings: ' . $e->getMessage());
+        }
+        $month = date('Y-m');
+        $collectedThisMonth = 0.0;
+        foreach ($summary['by_month'] as $monthRow) {
+            if (($monthRow['month'] ?? '') === $month) {
+                $collectedThisMonth = (float) $monthRow['total'];
+            }
+        }
 
         return $this->render('admin/rental_listings/income', [
             'page_title' => 'Rental Income Register',
-            'summary' => $this->summarizeIncome($rows, $rate),
+            'summary' => $summary,
             'commission_rate' => $rate,
             'payments' => $rows,
+            'current_month' => $month,
+            'collected_this_month' => $collectedThisMonth,
+            'approved_listings_count' => count($approvedListings),
+            'due_this_month' => $this->listingsWithoutPaymentForMonth($approvedListings, $rows, $month),
         ]);
+    }
+
+    /**
+     * Approved listings with no rent recorded for the given YYYY-MM month.
+     * A payment counts when its period label or paid date starts with it.
+     *
+     * @param array<int, array<string, mixed>> $listings
+     * @param array<int, array<string, mixed>> $payments
+     * @return array<int, array{id:int, title:string, expected_rent:float}>
+     */
+    private function listingsWithoutPaymentForMonth(array $listings, array $payments, string $month): array
+    {
+        $paid = [];
+        foreach ($payments as $payment) {
+            $period = (string) ($payment['period_label'] ?? '');
+            $paidDate = (string) ($payment['paid_date'] ?? '');
+            if (($period !== '' && strpos($period, $month) === 0) || ($paidDate !== '' && strpos($paidDate, $month) === 0)) {
+                $paid[(int) ($payment['listing_id'] ?? 0)] = true;
+            }
+        }
+        $due = [];
+        foreach ($listings as $listing) {
+            $id = (int) ($listing['id'] ?? 0);
+            if ($id > 0 && !isset($paid[$id])) {
+                $due[] = [
+                    'id' => $id,
+                    'title' => (string) ($listing['title'] ?? ('Listing #' . $id)),
+                    'expected_rent' => (float) ($listing['expected_rent'] ?? 0),
+                ];
+            }
+        }
+        return $due;
     }
 
     /**

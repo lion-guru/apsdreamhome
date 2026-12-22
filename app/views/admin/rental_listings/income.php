@@ -59,6 +59,32 @@ $byOwner = $summary['by_owner'] ?? [];
         </div>
     </div>
 
+    <?php
+    $dueThisMonth = $due_this_month ?? [];
+    $approvedCount = (int) ($approved_listings_count ?? 0);
+    $recordedCount = max(0, $approvedCount - count($dueThisMonth));
+    ?>
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body py-2">
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                <span class="fw-semibold"><i class="fas fa-calendar-day me-1 text-primary"></i>This month (<?= $esc($current_month ?? '') ?>)</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle"><?= $money($collected_this_month ?? 0) ?> collected</span>
+                <span class="badge bg-<?= count($dueThisMonth) ? 'warning' : 'success' ?>-subtle text-<?= count($dueThisMonth) ? 'warning' : 'success' ?> border">
+                    <?= $recordedCount ?> of <?= $approvedCount ?> approved listings have rent recorded
+                </span>
+            </div>
+            <?php if (!empty($dueThisMonth)): ?>
+                <div class="small mt-2 text-muted">No rent recorded this month for:
+                    <?php foreach ($dueThisMonth as $dueListing): ?>
+                        <span class="badge bg-light text-dark border me-1 mb-1">
+                            <?= $esc($dueListing['title']) ?> · <?= $money($dueListing['expected_rent']) ?>/mo
+                        </span>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
     <div class="row g-3 mb-3">
         <div class="col-6 col-md-4 col-xl">
             <div class="card border-0 shadow-sm h-100"><div class="card-body">
