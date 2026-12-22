@@ -251,4 +251,44 @@ $statusMap = [
         <?php endif; ?>
         <?php endforeach; ?>
     <?php endif; ?>
+
+    <h5 class="mt-5 mb-3"><i class="fas fa-home text-primary me-2"></i>Visits on My Listed Properties</h5>
+    <?php $ownerVisits = $owner_visits ?? []; ?>
+    <?php if (empty($ownerVisits)): ?>
+        <div class="text-center py-4 text-muted">
+            <i class="fas fa-home fa-2x mb-2"></i>
+            <p class="mb-0">No visits on your listed properties yet.</p>
+        </div>
+    <?php else: ?>
+        <?php foreach ($ownerVisits as $ov):
+            $ovStatus = $ov['status'] ?? 'scheduled';
+            $ovMeta = $statusMap[$ovStatus] ?? $statusMap['scheduled'];
+        ?>
+        <div class="visit-card">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <div class="visitor-name">
+                        <i class="fas <?= $ovMeta['icon'] ?> text-<?= $ovMeta['color'] ?> me-1"></i>
+                        <?= htmlspecialchars($ov['visitor_name'] ?? 'Valued Visitor') ?>
+                        <?php if (!empty($ov['visitor_phone'])): ?>
+                            <span class="visit-meta ms-2"><i class="fas fa-phone me-1"></i><?= htmlspecialchars($ov['visitor_phone']) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="visit-meta mt-1">
+                        <?php if (!empty($ov['visit_date'])): ?>
+                            <i class="fas fa-calendar me-1"></i><?= date('D, d M Y', strtotime($ov['visit_date'])) ?>
+                            <?php if (!empty($ov['visit_time'])): ?>&nbsp;&bull;&nbsp;<i class="fas fa-clock me-1"></i><?= date('h:i A', strtotime($ov['visit_time'])) ?><?php endif; ?>
+                        <?php endif; ?>
+                        <?php if (!empty($ov['colony_name'])): ?>&nbsp;&bull;&nbsp;<i class="fas fa-building me-1"></i><?= htmlspecialchars($ov['colony_name']) ?><?php endif; ?>
+                        <?php if (!empty($ov['plot_number'])): ?>&nbsp;&bull;&nbsp;<i class="fas fa-th me-1"></i>Plot <?= htmlspecialchars($ov['plot_number']) ?><?php endif; ?>
+                    </div>
+                    <?php if (!empty($ov['notes'])): ?>
+                        <div class="visit-meta mt-1"><?= htmlspecialchars(mb_substr($ov['notes'], 0, 160)) ?></div>
+                    <?php endif; ?>
+                </div>
+                <span class="badge bg-<?= $ovMeta['color'] ?>"><?= htmlspecialchars($ovMeta['label']) ?></span>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    <?php endif; ?>
 </div>

@@ -81,17 +81,24 @@ class ServiceController extends PageController
                 (string)($input['message'] ?? ''),
             ])));
             $stmt = $this->db->prepare(
-                "INSERT INTO contact_submissions (name, email, phone, subject, message, status, tenant_id, created_at)
-                 VALUES (?, ?, ?, ?, ?, 'new', ?, NOW())"
+                "INSERT INTO inquiries (name, email, phone, subject, message, type, status, tenant_id, created_at)
+                 VALUES (?, ?, ?, 'Construction inquiry', ?, 'general', 'new', ?, NOW())"
             );
             $stmt->execute([
                 $name,
                 trim((string)($input['email'] ?? '')),
                 $phone,
-                'Construction inquiry',
                 $detail,
                 $this->tenantId(),
             ]);
+            try {
+                $inqId = (int)$this->db->lastInsertId();
+                $notifService = new \App\Services\NotificationService($this->db);
+                $notifService->notify('inquiry', "New construction inquiry from {$name} ({$phone}).", null, "/admin/inquiries/view/{$inqId}", "New Construction Inquiry: {$name}");
+                \App\Core\Cache::delete('admin_notify_inquiries_pending');
+            } catch (\Throwable $ne) {
+                error_log('Construction inquiry notify error: ' . $ne->getMessage());
+            }
         } catch (\Throwable $e) {
             error_log('constructionInquiry failed: ' . $e->getMessage());
             if ($isJson) {

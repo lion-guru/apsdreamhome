@@ -17,6 +17,9 @@ $typeLabels = [
     <div class="mb-4">
         <h4 class="mb-1"><i class="fas fa-key me-2 text-primary"></i>Rental Listings</h4>
         <p class="text-muted mb-0">Owner-submitted listings for desk approval, with a manual rent-payment register. Record-keeping only — no lease or tenancy agreement is generated from here; agreements stay offline with legal review.</p>
+        <div class="mt-2">
+            <a class="btn btn-outline-primary btn-sm" href="<?= $esc($base) ?>/admin/rental-listings/income"><i class="fas fa-coins me-1"></i>Rent income</a>
+        </div>
     </div>
 
     <?php if ($flashSuccess): ?>
@@ -65,7 +68,7 @@ $typeLabels = [
         <?php if (!empty($r['payments'])): ?>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0 aps-mcards">
-                    <thead><tr><th scope="col">Period</th><th scope="col">Amount</th><th scope="col">Paid date</th><th scope="col">Mode</th><th scope="col">Payer</th><th scope="col">Notes</th></tr></thead>
+                    <thead><tr><th scope="col">Period</th><th scope="col">Amount</th><th scope="col">Paid date</th><th scope="col">Mode</th><th scope="col">Payer</th><th scope="col">Notes</th><th scope="col">Receipt</th></tr></thead>
                     <tbody>
                     <?php foreach ($r['payments'] as $p): ?>
                         <tr>
@@ -75,6 +78,7 @@ $typeLabels = [
                             <td data-label="Mode"><?= $esc($p['mode'] ?? 'not stated') ?></td>
                             <td data-label="Payer"><?= $esc($p['customer_name'] ?? '') ?> (#<?= (int) ($p['customer_id'] ?? 0) ?>)</td>
                             <td data-label="Notes"><?= $esc($p['notes'] ?? '—') ?></td>
+                            <td data-label="Receipt"><a class="btn btn-outline-secondary btn-sm" href="<?= $esc($base) ?>/admin/rental-listings/payments/<?= (int) $p['id'] ?>/receipt" target="_blank" rel="noopener"><i class="fas fa-receipt me-1"></i>Print</a></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

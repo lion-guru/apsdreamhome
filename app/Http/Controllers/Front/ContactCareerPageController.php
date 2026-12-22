@@ -130,14 +130,13 @@ class ContactCareerPageController extends BaseController
                         (string)($raw['message'] ?? ''),
                     ])));
                     $stmt = $this->db->prepare(
-                        "INSERT INTO contact_submissions (name, email, phone, subject, message, status, tenant_id, created_at)
-                         VALUES (?, ?, ?, ?, ?, 'new', ?, NOW())"
+                        "INSERT INTO inquiries (name, email, phone, subject, message, type, status, tenant_id, created_at)
+                         VALUES (?, ?, ?, 'Interior design inquiry', ?, 'general', 'new', ?, NOW())"
                     );
                     $stmt->execute([
                         $name,
                         trim((string)($raw['email'] ?? '')),
                         $phone,
-                        'Interior design inquiry',
                         $detail,
                         $this->tenantId(),
                     ]);

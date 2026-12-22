@@ -91,6 +91,58 @@ class RentalListingController extends BaseController
         ]);
     }
 
+    public function paymentReceipt($paymentId)
+    {
+        $this->requireCustomerLogin();
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        $userId = (int) $_SESSION['user_id'];
+        $db = Database::getInstance();
+
+        $payment = null;
+        try {
+            // Visible to the payer or to the listing owner only.
+            $payment = $db->fetchOne(
+                "SELECT p.id, p.listing_id, p.customer_id, p.period_label, p.amount, p.paid_date, p.mode,
+                        p.notes, p.created_at,
+                        r.title AS listing_title, r.city AS listing_city, r.property_type,
+                        u.name AS payer_name, u.phone AS payer_phone,
+                        o.name AS owner_name,
+                        rb.name AS recorded_by_name
+                 FROM rental_payments p
+                 LEFT JOIN rental_listings r ON r.id = p.listing_id
+                 LEFT JOIN users u ON u.id = p.customer_id
+                 LEFT JOIN users o ON o.id = r.owner_id
+                 LEFT JOIN users rb ON rb.id = p.recorded_by
+                 WHERE p.id = ? AND p.tenant_id = ? AND (p.customer_id = ? OR r.owner_id = ?)
+                 LIMIT 1",
+                [(int) $paymentId, $tid, $userId, $userId]
+            );
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::paymentReceipt: ' . $e->getMessage());
+        }
+
+        if (!$payment) {
+            http_response_code(404);
+            echo 'Receipt not found.';
+            exit;
+        }
+
+        $paidDate = (string) ($payment['paid_date'] ?? '');
+        $stamp = $paidDate !== '' ? date('Ymd', strtotime($paidDate)) : date('Ymd');
+        $payment['receipt_no'] = sprintf('RR-T%d-%s-%06d', $tid, $stamp, (int) $payment['id']);
+
+        $this->view('admin/rental_listings/receipt', [
+            'page_title' => 'Rent Receipt ' . $payment['receipt_no'],
+            'payment' => $payment,
+            'backUrl' => (defined('BASE_URL') ? BASE_URL : '') . '/user/rental-listing',
+            'backLabel' => 'Back to my rental listings',
+        ]);
+    }
+
     public function submit()
     {
         $this->requireCustomerLogin();

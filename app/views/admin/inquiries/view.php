@@ -59,6 +59,9 @@ $assignedUser = $assignedUser ?? null;
                 <h5 class="mb-0">Message</h5>
             </div>
             <div class="card-body aps-cp-card-body">
+                <?php if (!empty($inquiry['subject'])): ?>
+                    <div class="mb-2"><span class="text-muted small">Subject:</span> <strong><?php echo e($inquiry['subject']); ?></strong></div>
+                <?php endif; ?>
                 <pre class="mb-0"><?php echo htmlspecialchars($inquiry['message'] ?? ''); ?></pre>
             </div>
         </div>

@@ -7,7 +7,7 @@ $seo = isset($seo) && is_array($seo) ? $seo : [];
 $baseUrlPrefix = defined('BASE_URL') ? BASE_URL : '';
 
 $currentFilters = [];
-foreach (['q','type','listing','location','min_price','max_price','bedrooms','bathrooms','furnished','year_built','area_min','area_max','sort'] as $k) {
+foreach (['q','type','listing','location','min_price','max_price','bedrooms','bathrooms','furnished','year_built','area_min','area_max','sort','price','budget'] as $k) {
     $currentFilters[$k] = $_GET[$k] ?? '';
 }
 $hasActiveFilters = false;
@@ -189,7 +189,7 @@ $meta_keywords = 'real estate, properties, plots, flats, villas, farmhouses, ' .
                         <label for="type" class="form-label"><?= __('filter_type') ?></label>
                         <select aria-label="Type" class="form-select" id="type" name="type">
                             <option value=""><?= __('all') ?></option>
-                            <?php foreach (['plot','house','flat','shop','farmhouse','villa','land'] as $t): ?>
+                            <?php foreach (['plot','land','house','flat','villa','shop','commercial','farmhouse'] as $t): ?>
                                 <option value="<?= e($t ?? '') ?>" <?= ($_GET['type'] ?? '') === $t ? 'selected' : ''; ?>><?= ucfirst($t) ?></option>
                             <?php endforeach; ?>
                         </select>
@@ -295,6 +295,9 @@ $meta_keywords = 'real estate, properties, plots, flats, villas, farmhouses, ' .
         <div class="col-12">
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <span class="fw-semibold text-success me-2"><i class="fas fa-compass me-1"></i><?= __('also_explore') ?></span>
+                <a href="<?= BASE_URL ?>/rent" class="btn btn-sm px-3">
+                    <i class="fas fa-key me-1"></i>Rentals
+                </a>
                 <a href="<?= BASE_URL ?>/plots" class="btn btn-sm px-3">
                     <i class="fas fa-vector-square me-1"></i>Plots
                 </a>

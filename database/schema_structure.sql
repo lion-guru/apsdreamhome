@@ -28476,6 +28476,7 @@ CREATE TABLE `site_visits` (
   `plot_id` int(11) DEFAULT NULL,
   `site_id` int(11) DEFAULT NULL,
   `user_id` bigint(20) unsigned DEFAULT NULL,
+  `owner_id` bigint(20) unsigned DEFAULT NULL,
   `lead_id` int(11) DEFAULT NULL,
   `colony_id` int(11) DEFAULT NULL,
   `assigned_to` int(11) DEFAULT NULL,
@@ -28516,6 +28517,7 @@ CREATE TABLE `site_visits` (
   KEY `idx_sv_status_date` (`status`,`visit_date`),
   KEY `idx_sv_assigned_status` (`assigned_to`,`status`),
   KEY `idx_site_visits_user_status` (`user_id`,`status`),
+  KEY `idx_sv_owner` (`tenant_id`,`owner_id`),
   CONSTRAINT `fk_site_visits_plot_id` FOREIGN KEY (`plot_id`) REFERENCES `plots` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_site_visits_site_id` FOREIGN KEY (`site_id`) REFERENCES `sites` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_site_visits_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE

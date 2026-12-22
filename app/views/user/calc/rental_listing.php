@@ -84,7 +84,7 @@ $typeLabels = [
                         <?php if (!empty($r['payments'])): ?>
                             <div class="table-responsive mt-1">
                                 <table class="table table-sm align-middle mb-0">
-                                    <thead><tr><th scope="col">Period</th><th scope="col">Amount</th><th scope="col">Paid date</th><th scope="col">Mode</th><th scope="col">Notes</th></tr></thead>
+                                    <thead><tr><th scope="col">Period</th><th scope="col">Amount</th><th scope="col">Paid date</th><th scope="col">Mode</th><th scope="col">Notes</th><th scope="col">Receipt</th></tr></thead>
                                     <tbody>
                                     <?php foreach ($r['payments'] as $p): ?>
                                         <tr>
@@ -93,6 +93,7 @@ $typeLabels = [
                                             <td><?= htmlspecialchars((string) ($p['paid_date'] ?? '')) ?></td>
                                             <td><?= htmlspecialchars((string) ($p['mode'] ?? 'not stated')) ?></td>
                                             <td><?= htmlspecialchars((string) ($p['notes'] ?? '—')) ?></td>
+                                            <td><a class="btn btn-outline-secondary btn-sm" href="<?= BASE_URL ?>/user/rental-listing/payments/<?= (int) $p['id'] ?>/receipt" target="_blank" rel="noopener"><i class="fas fa-receipt me-1"></i>Print</a></td>
                                         </tr>
                                     <?php endforeach; ?>
                                     </tbody>

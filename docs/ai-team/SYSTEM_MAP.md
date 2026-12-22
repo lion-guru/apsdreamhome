@@ -32,6 +32,8 @@
 | `coordinator` | inherits session | only `docs/ai-team/BACKLOG.md` | decides the next safe task from evidence (`/next-task`) |
 | `legal` | inherits session | No | read-only legal document review / gap tracking; never approves or publishes legal text |
 
+Harness built-ins (not project files, do not re-create): `explore` (read-only search), `general` (multi-step work) subagents; the `plan` skill.
+
 ## 4. Commands
 `team`, `team-plan`, `team-review`, `team-security`, `team-test` (paid model) · `local-gate` (PC / free, optional) · `next-task` (coordinator only, backlog-only).
 
@@ -50,6 +52,7 @@
 ## 6. MCP servers (direct file access, no model needed)
 - `browse` — Chrome browser automation via MCP
 - `filesystem` — read/write project files directly; model never needs file contents pasted into chat
+- `agent-browser` CLI (global npm) — headless Chromium for AI probes: open/snapshot/click/screenshot, device emulation (`set device "iPhone 12"`), one named `--session` per task. Use the in-app `browser` namespace instead when the person should watch the tab.
 
 
 ## 7. Known findings (deep audit 2026-12-01, read-only)

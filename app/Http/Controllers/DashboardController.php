@@ -411,12 +411,17 @@ class DashboardController extends BaseController
                 exit;
             }
 
-            $userId = $_SESSION['user_id'];
+            $userId = (int)($_SESSION['user_id'] ?? 0);
             $propertyId = $this->sanitizeInput($_POST['property_id'] ?? '');
             $name = $this->sanitizeInput($_POST['name'] ?? '');
             $email = $this->sanitizeInput($_POST['email'] ?? '');
             $phone = $this->sanitizeInput($_POST['phone'] ?? '');
             $message = $this->sanitizeInput($_POST['message'] ?? '');
+
+            if ($userId <= 0) {
+                echo json_encode(['success' => false, 'message' => 'Please log in to send an inquiry']);
+                exit;
+            }
 
             // Validation
             if (empty($propertyId) || empty($name) || empty($email) || empty($phone) || empty($message)) {
@@ -429,7 +434,23 @@ class DashboardController extends BaseController
                 exit;
             }
 
-            // Submit inquiry (simplified for demo)
+            // Persist into the admin inquiry inbox (this used to echo success
+            // without saving anything).
+            $db = \App\Core\Database\Database::getInstance();
+            $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            $db->execute(
+                "INSERT INTO inquiries (tenant_id, user_id, name, email, phone, subject, message, property_id, type, status, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'property', 'new', NOW())",
+                [$tid > 0 ? $tid : 1, $userId, $name, $email, $phone, 'Property inquiry', $message, (int)$propertyId]
+            );
+            $inquiryId = (int)$db->lastInsertId();
+            try {
+                $notifService = new \App\Services\NotificationService($db);
+                $notifService->notify('inquiry', "New property inquiry from {$name} ({$phone}).", null, "/admin/inquiries/view/{$inquiryId}", "New Property Inquiry: {$name}");
+                \App\Core\Cache::delete('admin_notify_inquiries_pending');
+            } catch (\Throwable $ne) {
+                error_log('[DashboardController::submitInquiry notify] ' . $ne->getMessage());
+            }
             echo json_encode(['success' => true, 'message' => 'Inquiry submitted successfully!']);
             exit;
         } catch (Exception $e) {

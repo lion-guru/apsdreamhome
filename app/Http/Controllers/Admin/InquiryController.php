@@ -25,6 +25,13 @@ class InquiryController extends AdminController
         $where = "WHERE 1=1";
         $params = [];
 
+        // Tenant isolation: the desk must never list another tenant's inquiries.
+        $tid = (int)$this->tenantId();
+        if ($tid > 1) {
+            $where .= " AND tenant_id = ?";
+            $params[] = $tid;
+        }
+
         if ($search) {
             $where .= " AND (name LIKE ? OR email LIKE ? OR phone LIKE ? OR message LIKE ?)";
             $s = '%' . $search . '%';
@@ -75,8 +82,10 @@ class InquiryController extends AdminController
     private function getCountByStatus($status)
     {
         try {
-            $stmt = $this->db->prepare("SELECT COUNT(*) as cnt FROM inquiries WHERE status = ?");
-            $stmt->execute([$status]);
+            $tid = (int)$this->tenantId();
+            $tidSql = $tid > 1 ? ' AND tenant_id = ?' : '';
+            $stmt = $this->db->prepare("SELECT COUNT(*) as cnt FROM inquiries WHERE status = ?" . $tidSql);
+            $stmt->execute($tid > 1 ? [$status, $tid] : [$status]);
             return $stmt->fetch()['cnt'];
         } catch (\Throwable $e) {
             return 0;
@@ -90,8 +99,9 @@ class InquiryController extends AdminController
             return;
         }
 
-        $stmt = $this->db->prepare("SELECT * FROM inquiries WHERE id = ?");
-        $stmt->execute([$id]);
+        list($tSql, $tParams) = $this->tenantWhere();
+        $stmt = $this->db->prepare("SELECT * FROM inquiries WHERE id = ?" . $tSql);
+        $stmt->execute(array_merge([$id], $tParams));
         $inquiry = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         if (!$inquiry) {
@@ -100,22 +110,13 @@ class InquiryController extends AdminController
             return;
         }
 
-        // Mark as read
+        // Mark as read (metadata only). Business status changes are POST-only:
+        // a GET must never move a lead through the pipeline.
         try {
-            $this->db->prepare("UPDATE inquiries SET is_read = 1 WHERE id = ?")->execute([$id]);
+            $this->db->prepare("UPDATE inquiries SET is_read = 1 WHERE id = ?" . $tSql)->execute(array_merge([$id], $tParams));
             \App\Core\Cache::delete('admin_notify_inquiries_pending');
             \App\Core\Cache::delete('admin_notify_inquiries_today');
         } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
-
-        // Mark as contacted if new
-        if ($inquiry['status'] === 'new') {
-            try {
-                list($tSql, $tParams) = $this->tenantWhere();
-                $updateStmt = $this->db->prepare("UPDATE inquiries SET status = 'contacted', updated_at = NOW() WHERE id = ? $tSql");
-                $updateStmt->execute(array_merge([$id], $tParams));
-                $inquiry['status'] = 'contacted';
-            } catch (\Throwable $e) { error_log('InquiryController view status update: ' . $e->getMessage()); }
-        }
 
         // Fetch assigned staff member info
         $assignedUser = null;
@@ -127,10 +128,15 @@ class InquiryController extends AdminController
             } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
         }
 
-        // Fetch active staff list for assignment dropdown
+        // Fetch active staff list for assignment dropdown (own tenant only)
         $staffList = [];
         try {
-            $staffList = $this->db->query("SELECT id, name, role FROM users WHERE role IN ('employee', 'agent', 'telecaller', 'manager', 'admin') ORDER BY name ASC")->fetchAll(\PDO::FETCH_ASSOC);
+            $staffTid = (int)$this->tenantId();
+            $staffSql = "SELECT id, name, role FROM users WHERE role IN ('employee', 'agent', 'telecaller', 'manager', 'admin')"
+                . ($staffTid > 1 ? ' AND tenant_id = ?' : '') . " ORDER BY name ASC";
+            $staffStmt = $this->db->prepare($staffSql);
+            $staffStmt->execute($staffTid > 1 ? [$staffTid] : []);
+            $staffList = $staffStmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (\Throwable $e) { error_log('[' . __CLASS__ . ']: ' . $e->getMessage()); }
 
         $data = [
@@ -155,13 +161,14 @@ class InquiryController extends AdminController
             }
 
             try {
-                $stmt = $this->db->prepare("SELECT name, phone, message FROM inquiries WHERE id = ?");
-                $stmt->execute([$id]);
+                list($tSql, $tParams) = $this->tenantWhere();
+                $stmt = $this->db->prepare("SELECT name, phone, message FROM inquiries WHERE id = ?" . $tSql);
+                $stmt->execute(array_merge([$id], $tParams));
                 $inquiry = $stmt->fetch(\PDO::FETCH_ASSOC);
 
                 if ($inquiry) {
-                    $updateStmt = $this->db->prepare("UPDATE inquiries SET assigned_to = ?, status = 'in_progress', updated_at = NOW() WHERE id = ?");
-                    $updateStmt->execute([$assignedTo, $id]);
+                    $updateStmt = $this->db->prepare("UPDATE inquiries SET assigned_to = ?, status = 'in_progress', updated_at = NOW() WHERE id = ?" . $tSql);
+                    $updateStmt->execute(array_merge([$assignedTo, $id], $tParams));
 
                     // Determine appropriate portal destination URL based on staff role
                     $uStmt = $this->db->prepare("SELECT role FROM users WHERE id = ?");

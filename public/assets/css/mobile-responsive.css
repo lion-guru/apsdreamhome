@@ -677,6 +677,12 @@
   .vbw {
     left: 18px !important;
   }
+
+  /* Back-to-top FAB must clear the fixed bottom nav (65px) instead of
+     sitting on top of its icons (was bottom:20px → y 802..844 at 390px). */
+  .back-to-top {
+    bottom: calc(65px + env(safe-area-inset-bottom) + 16px) !important;
+  }
 }
 
 /* ============================================

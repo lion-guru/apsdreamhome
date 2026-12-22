@@ -220,6 +220,297 @@ class RentalListingController extends AdminController
     }
 
     /**
+     * Printable rent-payment receipt for one manual register entry.
+     * Register only: it documents a recorded payment; no money moves here.
+     */
+    public function paymentReceipt($paymentId)
+    {
+        $this->requireAdmin();
+        $tid = (int) $this->tenantId();
+
+        $payment = null;
+        try {
+            $payment = $this->db->fetchOne(
+                "SELECT p.id, p.listing_id, p.customer_id, p.period_label, p.amount, p.paid_date, p.mode,
+                        p.notes, p.created_at,
+                        r.title AS listing_title, r.city AS listing_city, r.property_type,
+                        u.name AS payer_name, u.phone AS payer_phone,
+                        o.name AS owner_name,
+                        rb.name AS recorded_by_name
+                 FROM rental_payments p
+                 LEFT JOIN rental_listings r ON r.id = p.listing_id
+                 LEFT JOIN users u ON u.id = p.customer_id
+                 LEFT JOIN users o ON o.id = r.owner_id
+                 LEFT JOIN users rb ON rb.id = p.recorded_by
+                 WHERE p.id = ? AND p.tenant_id = ?
+                 LIMIT 1",
+                [(int) $paymentId, $tid]
+            );
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::paymentReceipt: ' . $e->getMessage());
+        }
+
+        if (!$payment) {
+            http_response_code(404);
+            echo 'Payment not found.';
+            exit;
+        }
+
+        $paidDate = (string) ($payment['paid_date'] ?? '');
+        $stamp = $paidDate !== '' ? date('Ymd', strtotime($paidDate)) : date('Ymd');
+        $payment['receipt_no'] = sprintf('RR-T%d-%s-%06d', $tid, $stamp, (int) $payment['id']);
+
+        $this->view('admin/rental_listings/receipt', [
+            'page_title' => 'Rent Receipt ' . $payment['receipt_no'],
+            'payment' => $payment,
+        ]);
+    }
+
+    /**
+     * Rent income register (read-only): collected totals, per-month and
+     * per-listing breakdowns, and commission/owner-payout figures when a
+     * commission rate is configured in Settings (`rental_commission_percent`).
+     * Nothing here moves money or generates a payout.
+     */
+    public function income()
+    {
+        $this->requireAdmin();
+        $tid = (int) $this->tenantId();
+        $rows = $this->fetchIncomeRows($tid);
+        $rate = $this->commissionRate();
+
+        return $this->render('admin/rental_listings/income', [
+            'page_title' => 'Rental Income Register',
+            'summary' => $this->summarizeIncome($rows, $rate),
+            'commission_rate' => $rate,
+            'payments' => $rows,
+        ]);
+    }
+
+    /**
+     * Save or clear the rental commission rate (owner/admin setting).
+     * Stored in the global settings table as `rental_commission_percent`.
+     * This only configures a figure used by the read-only income register -
+     * it never moves money.
+     */
+    public function setCommissionRate()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $raw = isset($_POST['clear']) ? '' : trim((string) ($_POST['rate'] ?? ''));
+        $key = 'rental_commission_percent';
+
+        try {
+            if ($raw === '') {
+                $this->db->execute("DELETE FROM settings WHERE `key` = ?", [$key]);
+                $this->setFlash('success', 'Commission rate cleared.');
+                $this->redirect('/admin/rental-listings/income');
+                return;
+            }
+            if (!is_numeric($raw) || (float) $raw <= 0 || (float) $raw > 100) {
+                $this->setFlash('error', 'Commission rate must be a number greater than 0 and up to 100.');
+                $this->redirect('/admin/rental-listings/income');
+                return;
+            }
+            $rate = number_format(round((float) $raw, 2), 2, '.', '');
+            $existing = $this->db->fetchOne("SELECT id FROM settings WHERE `key` = ? ORDER BY id LIMIT 1", [$key]);
+            if ($existing) {
+                $this->db->execute("UPDATE settings SET value = ? WHERE id = ?", [$rate, (int) $existing['id']]);
+            } else {
+                $this->db->execute("INSERT INTO settings (`key`, `value`) VALUES (?, ?)", [$key, $rate]);
+            }
+            $this->setFlash('success', 'Commission rate saved: ' . $rate . '%.');
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::setCommissionRate: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not save the commission rate.');
+        }
+        $this->redirect('/admin/rental-listings/income');
+    }
+
+    /**
+     * CSV export of the same rent income register (no HTML).
+     */
+    public function incomeExport()
+    {
+        $this->requireAdmin();
+        $tid = (int) $this->tenantId();
+        $rows = $this->fetchIncomeRows($tid);
+        $rate = $this->commissionRate();
+        $summary = $this->summarizeIncome($rows, $rate);
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="rental-income-' . date('Y-m-d') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fputs($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Rental Income Register (read-only)', date('d M Y, h:i A')]);
+        fputcsv($out, ['Commission rate', $rate === null ? 'not configured' : $rate . '%']);
+        fputcsv($out, ['Note', 'Recording a payment does not move money; no payout is generated.']);
+        fputcsv($out, []);
+        fputcsv($out, ['Metric', 'Value']);
+        fputcsv($out, ['Collected (Rs)', number_format((float) $summary['total_collected'], 2, '.', '')]);
+        fputcsv($out, ['Payments', (int) $summary['payment_count']]);
+        fputcsv($out, ['Listings', (int) $summary['distinct_listings']]);
+        fputcsv($out, ['Commission (Rs)', $summary['commission'] === null ? 'not configured' : number_format((float) $summary['commission'], 2, '.', '')]);
+        fputcsv($out, ['Owner payout (Rs)', $summary['owner_payout'] === null ? 'not configured' : number_format((float) $summary['owner_payout'], 2, '.', '')]);
+        fputcsv($out, []);
+        fputcsv($out, ['Month', 'Payments', 'Collected (Rs)']);
+        foreach ($summary['by_month'] as $monthRow) {
+            fputcsv($out, [$monthRow['month'], (int) $monthRow['count'], number_format((float) $monthRow['total'], 2, '.', '')]);
+        }
+        fputcsv($out, []);
+        fputcsv($out, ['Listing ID', 'Listing', 'Payments', 'Collected (Rs)', 'Last paid date']);
+        foreach ($summary['by_listing'] as $listingRow) {
+            fputcsv($out, [
+                (int) $listingRow['listing_id'],
+                $listingRow['title'],
+                (int) $listingRow['count'],
+                number_format((float) $listingRow['total'], 2, '.', ''),
+                $listingRow['last_paid_date'] ?? '',
+            ]);
+        }
+        fputcsv($out, []);
+        fputcsv($out, ['Payment ID', 'Listing', 'Period', 'Amount (Rs)', 'Paid date', 'Mode', 'Notes']);
+        foreach ($rows as $payment) {
+            fputcsv($out, [
+                (int) ($payment['id'] ?? 0),
+                (string) ($payment['listing_title'] ?? ''),
+                (string) ($payment['period_label'] ?? ''),
+                number_format((float) ($payment['amount'] ?? 0), 2, '.', ''),
+                (string) ($payment['paid_date'] ?? ''),
+                (string) ($payment['mode'] ?? ''),
+                (string) ($payment['notes'] ?? ''),
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
+
+    /**
+     * Tenant-scoped rent payments with their listing title (newest first).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function fetchIncomeRows(int $tid): array
+    {
+        try {
+            $tidSql = $tid > 1 ? ' AND p.tenant_id = ?' : '';
+            return $this->db->fetchAll(
+                "SELECT p.id, p.listing_id, p.customer_id, p.period_label, p.amount, p.paid_date, p.mode, p.notes, p.created_at,
+                        r.title AS listing_title
+                 FROM rental_payments p
+                 LEFT JOIN rental_listings r ON r.id = p.listing_id
+                 WHERE 1 = 1{$tidSql}
+                 ORDER BY p.paid_date DESC, p.id DESC",
+                $tid > 1 ? [$tid] : []
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::fetchIncomeRows: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * Commission rate from the global settings table (key/value, no tenant_id).
+     * Null when unset, non-numeric or outside 0-100 exclusive of 0: the UI must
+     * then say "not configured" instead of pretending a 0% commission exists.
+     */
+    private function commissionRate(): ?float
+    {
+        try {
+            $row = $this->db->fetch("SELECT `value` FROM settings WHERE `key` = 'rental_commission_percent' LIMIT 1");
+            if (!$row || !array_key_exists('value', $row) || !is_numeric($row['value'])) {
+                return null;
+            }
+            $rate = (float) $row['value'];
+            if (!is_finite($rate) || $rate <= 0 || $rate > 100) {
+                return null;
+            }
+            return $rate;
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::commissionRate: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Pure summary of rent-payment rows (no DB access, unit-testable).
+     *
+     * Commission/owner payout are null when no rate is configured; they are
+     * an estimate over the recorded register only, never a real payout.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<string, mixed>
+     */
+    private function summarizeIncome(array $rows, ?float $rate): array
+    {
+        $total = 0.0;
+        $count = 0;
+        $byListing = [];
+        $byMonth = [];
+
+        foreach ($rows as $row) {
+            $amount = (float) ($row['amount'] ?? 0);
+            if (!is_finite($amount)) {
+                continue;
+            }
+            $total += $amount;
+            $count++;
+
+            $listingId = (int) ($row['listing_id'] ?? 0);
+            $paidDate = (string) ($row['paid_date'] ?? '');
+            $title = trim((string) ($row['listing_title'] ?? ''));
+            if (!isset($byListing[$listingId])) {
+                $byListing[$listingId] = [
+                    'listing_id' => $listingId,
+                    'title' => $title !== '' ? $title : 'Listing #' . $listingId,
+                    'count' => 0,
+                    'total' => 0.0,
+                    'last_paid_date' => null,
+                ];
+            }
+            $byListing[$listingId]['count']++;
+            $byListing[$listingId]['total'] += $amount;
+            if ($paidDate !== '' && ($byListing[$listingId]['last_paid_date'] === null || $paidDate > $byListing[$listingId]['last_paid_date'])) {
+                $byListing[$listingId]['last_paid_date'] = $paidDate;
+            }
+
+            $month = preg_match('/^(\d{4}-\d{2})/', $paidDate, $m) ? $m[1] : 'Unknown';
+            if (!isset($byMonth[$month])) {
+                $byMonth[$month] = ['month' => $month, 'count' => 0, 'total' => 0.0];
+            }
+            $byMonth[$month]['count']++;
+            $byMonth[$month]['total'] += $amount;
+        }
+
+        $total = round($total, 2);
+        foreach ($byListing as &$listing) {
+            $listing['total'] = round($listing['total'], 2);
+        }
+        unset($listing);
+        foreach ($byMonth as &$monthRow) {
+            $monthRow['total'] = round($monthRow['total'], 2);
+        }
+        unset($monthRow);
+
+        uasort($byListing, static fn (array $a, array $b): int => $b['total'] <=> $a['total']);
+        uasort($byMonth, static fn (array $a, array $b): int => strcmp($b['month'], $a['month']));
+
+        $commission = $rate === null ? null : round($total * $rate / 100, 2);
+        $payout = $commission === null ? null : round($total - $commission, 2);
+
+        return [
+            'total_collected' => $total,
+            'payment_count' => $count,
+            'distinct_listings' => count($byListing),
+            'commission' => $commission,
+            'owner_payout' => $payout,
+            'by_listing' => array_values($byListing),
+            'by_month' => array_values($byMonth),
+        ];
+    }
+
+    /**
      * Attach each listing's recorded payments (grouped by listing_id).
      *
      * @param array<int, array<string, mixed>> $rows

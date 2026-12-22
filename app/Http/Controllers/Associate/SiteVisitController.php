@@ -69,6 +69,29 @@ class SiteVisitController extends BaseController
                 ORDER BY sv.visit_date DESC, sv.visit_time DESC
             ", $params) ?: [];
 
+            // Visits booked against marketplace listings this associate owns.
+            $ownerVisits = [];
+            try {
+                $oTidSql = $tid > 1 ? " AND sv.tenant_id = ?" : "";
+                $oParams = [$userId];
+                if ($tid > 1) $oParams[] = $tid;
+                $ownerVisits = $db->fetchAll("
+                    SELECT sv.*,
+                           COALESCE(NULLIF(sv.visitor_name, ''), u.name, 'Valued Visitor') as visitor_name,
+                           COALESCE(NULLIF(sv.visitor_phone, ''), u.phone, '') as visitor_phone,
+                           c.name as colony_name,
+                           pl.plot_number
+                    FROM site_visits sv
+                    LEFT JOIN plots pl ON pl.id = sv.plot_id
+                    LEFT JOIN colonies c ON c.id = sv.colony_id
+                    LEFT JOIN users u ON u.id = sv.user_id
+                    WHERE sv.owner_id = ?{$oTidSql}
+                    ORDER BY sv.visit_date DESC, sv.visit_time DESC
+                ", $oParams) ?: [];
+            } catch (\Throwable $e) {
+                error_log('AssociateSiteVisitController owner visits error: ' . $e->getMessage());
+            }
+
             // 2. Compute accurate stats across all visits
             $stats = [
                 'total' => count($allVisits),
@@ -135,6 +158,7 @@ class SiteVisitController extends BaseController
                 'page_description' => 'Manage site visits',
                 'visits' => $filteredVisits,
                 'site_visits' => $filteredVisits,
+                'owner_visits' => $ownerVisits,
                 'stats' => $stats,
                 'active_tab' => $tab,
                 'status' => $status,
@@ -146,6 +170,7 @@ class SiteVisitController extends BaseController
                 'page_description' => 'Manage site visits',
                 'visits' => [],
                 'site_visits' => [],
+                'owner_visits' => [],
                 'stats' => ['total'=>0,'today'=>0,'upcoming'=>0,'completed'=>0,'cancelled'=>0,'overdue'=>0],
                 'active_tab' => 'upcoming',
                 'status' => '',

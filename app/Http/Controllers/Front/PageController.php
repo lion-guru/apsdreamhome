@@ -960,22 +960,33 @@ private function getPlans()
         try {
             $db = \App\Core\Database\Database::getInstance();
             // NOTE: inquiries uses `type` (not inquiry_type) and has no
-            // `source` column.
+            // `source` column. `type` is ENUM(property,project,general) -
+            // 'meeting' is not a valid value and made this insert fail.
+            $postedBy = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
             $db->insert('inquiries', [
                 'tenant_id'    => \App\Core\Middleware\TenantContext::getId(),
                 'name'         => $name,
                 'email'        => $email,
                 'phone'        => $phone,
+                'subject'      => 'Meeting request',
                 'message'      => trim('Meeting request - preferred: ' . ($date ?: '-') . ' ' . ($time ?: '-') . "\n" . $message),
-                'type'         => 'meeting',
+                'type'         => 'general',
                 'status'       => 'new',
                 'is_read'      => 0,
                 'priority'     => 'medium',
-                'posted_by'    => $uid,
-                'posted_by_type' => 'customer',
+                'posted_by'    => $postedBy,
+                'posted_by_type' => $postedBy !== null ? 'customer' : null,
                 'created_at'   => date('Y-m-d H:i:s'),
                 'updated_at'   => date('Y-m-d H:i:s'),
             ]);
+            $meetingInquiryId = (int)$db->lastInsertId();
+            try {
+                $notifService = new \App\Services\NotificationService($db);
+                $notifService->notify('inquiry', "New meeting request from {$name} ({$phone}).", null, "/admin/inquiries/view/{$meetingInquiryId}", "New Meeting Request: {$name}");
+                \App\Core\Cache::delete('admin_notify_inquiries_pending');
+            } catch (\Throwable $ne) {
+                error_log('[PageController::handleScheduleMeeting notify] ' . $ne->getMessage());
+            }
             $_SESSION['success'] = 'Meeting request received. We will call you back shortly.';
         } catch (\Throwable $e) {
             error_log('[PageController::handleScheduleMeeting] ' . $e->getMessage());

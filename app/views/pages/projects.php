@@ -75,6 +75,15 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
 <!-- Projects Grid -->
 <section class="py-5" id="projects-container">
     <div class="container">
+        <?php $location = $location ?? ''; ?>
+        <?php if ($location !== ''): ?>
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                    <i class="fas fa-map-marker-alt me-1"></i>Showing projects &amp; colonies in <?= e(ucfirst($location)) ?>
+                </span>
+                <a href="<?= BASE_URL ?>/projects" class="small text-decoration-none">Clear location</a>
+            </div>
+        <?php endif; ?>
         <?php if (!empty($projects)): ?>
             <div class="row">
                 <?php foreach ($projects as $project):

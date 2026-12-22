@@ -151,7 +151,9 @@ class PlotIndexController extends PlotBaseController
         $sql = "SELECT p.* FROM plots p WHERE $where ORDER BY p.block, $orderBy LIMIT $perPage OFFSET $offset";
         $plots = $this->db->fetchAll($sql, $params) ?: [];
 
-        // Filter options: ONE distinct query, derived in PHP
+        // Filter options: ONE distinct query, derived in PHP.
+        // DISTINCT is over (dimension_label, block) pairs, so the same block
+        // repeats for every dimension it has - dedupe by value here.
         $tidPlots = $tid > 1 ? ' AND tenant_id = ?' : '';
         $tidPlotParam = $tid > 1 ? [$tid] : [];
         $filterRows = $this->db->fetchAll(
@@ -161,11 +163,13 @@ class PlotIndexController extends PlotBaseController
         $dimensions = [];
         $blocks = [];
         foreach ($filterRows as $fr) {
-            if (!empty($fr['dimension_label'])) $dimensions[] = ['dimension_label' => $fr['dimension_label']];
-            if (!empty($fr['block'])) $blocks[] = ['block' => $fr['block']];
+            if (!empty($fr['dimension_label'])) $dimensions[$fr['dimension_label']] = ['dimension_label' => $fr['dimension_label']];
+            if (!empty($fr['block'])) $blocks[$fr['block']] = ['block' => $fr['block']];
         }
-        usort($dimensions, fn($a, $b) => strcmp($a['dimension_label'], $b['dimension_label']));
-        usort($blocks, fn($a, $b) => strcmp($a['block'], $b['block']));
+        ksort($dimensions);
+        ksort($blocks);
+        $dimensions = array_values($dimensions);
+        $blocks = array_values($blocks);
 
         // Stats (single aggregate query)
         $stats = $this->db->fetchRow("

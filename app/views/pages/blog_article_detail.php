@@ -29,7 +29,17 @@
                 <?php endif; ?>
             </p>
             <div class="blog-content fs-5 lh-lg">
-                <?= nl2br(htmlspecialchars($post['content'] ?? '')) ?>
+                <?php
+                // Trust boundary: content is authored HTML (admin textarea), but the
+                // mobile API also lets any logged-in user submit it, so it is untrusted.
+                // HTML goes through the allowlist sanitizer; plain text keeps its newlines.
+                $__raw = (string) ($post['content'] ?? '');
+                if (!preg_match('/<[a-z!\/][^>]*>/i', $__raw)) {
+                    echo nl2br(htmlspecialchars($__raw, ENT_QUOTES, 'UTF-8'));
+                } else {
+                    echo \App\Helpers\SafeHtml::sanitize($__raw);
+                }
+                ?>
             </div>
 
             <!-- Comments Section -->

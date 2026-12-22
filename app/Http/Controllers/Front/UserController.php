@@ -3830,6 +3830,30 @@ class UserController extends BaseController
             error_log('mySiteVisits error: ' . $e->getMessage());
         }
 
+        // Visits booked against properties this customer listed on the marketplace.
+        $ownerVisits = [];
+        try {
+            $tenantId = (int) \App\Core\Middleware\TenantContext::getId();
+            if ($tenantId <= 0) {
+                $tenantId = 1;
+            }
+            $st = $pdo->prepare("
+                SELECT sv.*, c.name as colony_name, p.plot_number,
+                       COALESCE(NULLIF(sv.visitor_name, ''), u.name, 'Valued Visitor') as visitor_display_name,
+                       COALESCE(NULLIF(sv.visitor_phone, ''), u.phone, '') as visitor_display_phone
+                FROM site_visits sv
+                LEFT JOIN colonies c ON c.id = sv.colony_id
+                LEFT JOIN plots p ON p.id = sv.plot_id
+                LEFT JOIN users u ON u.id = sv.user_id
+                WHERE sv.owner_id = ? AND sv.tenant_id = ?
+                ORDER BY sv.visit_date DESC, sv.visit_time DESC
+            ");
+            $st->execute([$userId, $tenantId]);
+            $ownerVisits = $st->fetchAll(\PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            error_log('mySiteVisits owner visits error: ' . $e->getMessage());
+        }
+
         // Get colonies for booking form
         $colonies = [];
         try {
@@ -3843,6 +3867,7 @@ class UserController extends BaseController
             'visits' => $visits,
             'stats' => $stats,
             'colonies' => $colonies,
+            'owner_visits' => $ownerVisits,
         ]);
     }
 

@@ -664,6 +664,25 @@ body.page-home main {
   padding-top: 0;
 }
 
+/* Below xl the visible header is the fixed .mobile-top-bar (56px tall).
+   --header-height tracks header.premium-header's own box, which is ~1px
+   there because the bar is position:fixed inside it — so content would
+   start under the bar. Offset <main> explicitly instead. Scoped below xl
+   so the desktop hero-under-transparent-header design is untouched. */
+@media (max-width: 1199.98px) {
+  /* body > main: the layout's own <main>. Some views render a nested
+     <main> inside it (home.php does) which must not be offset twice. */
+  body > main,
+  body.page-home > main {
+    padding-top: 56px;
+  }
+  /* In-page anchors (#section links, accordions) must not land under
+     the fixed 56px mobile bar. */
+  html {
+    scroll-padding-top: 68px;
+  }
+}
+
 /* ── QUICK SEARCH TYPEAHEAD ──────────────────────────────────── */
 .quick-search-form {
   position: relative;
@@ -1346,5 +1365,53 @@ body.page-home main {
     min-width: 100% !important;
     max-width: 100% !important;
     padding: 8px 0 !important;
+  }
+}
+
+/* ============================================================
+   MOBILE OVERFLOW GUARD (public pages)
+   Bootstrap rows pull out by half their gutter using negative
+   margins. A g-5 row pulls 24px each side, more than the 12px
+   container padding, so at 390px it rendered x=-12..402 and
+   clipped card content ("Infrastructure" title at x=395).
+   ============================================================ */
+@media (max-width: 767.98px) {
+  /* Clamp 5-level horizontal gutters to the standard 24px on phones. */
+  main .row.g-5,
+  main .row.gx-5 {
+    --bs-gutter-x: 1.5rem;
+  }
+
+  /* Hero containers that zero out horizontal padding (the colony detail
+     page sets `padding: 44px 0`) let even a default row bleed off-screen.
+     Restore Bootstrap's standard 12px gutter padding; vertical padding
+     (top/bottom) is untouched, and full-bleed hero backgrounds live on
+     the section, not this container. */
+  main .container.hero-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* Home "construction" service cards: a 56px icon + 16px gap + a 103px
+     unbreakable title overflow the 143px card content box, so "Infrastructure"
+     was clipped by the card. Shrink the icon/gap and let the text column
+     shrink so the title fits. */
+  main .service-card.p-3 .d-flex.gap-3 {
+    gap: 8px !important;
+  }
+  main .service-card.p-3 .d-flex.gap-3 > .service-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+  }
+  main .service-card.p-3 .d-flex.gap-3 > .service-icon i {
+    font-size: 0.95rem;
+  }
+  main .service-card.p-3 .d-flex.gap-3 > div:last-child {
+    min-width: 0;
+  }
+  main .service-card.p-3 .d-flex.gap-3 .fw-bold {
+    font-size: 0.9rem !important;
+    line-height: 1.2;
   }
 }

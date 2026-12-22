@@ -7,6 +7,8 @@ $page = $page ?? 1;
 $totalPages = $totalPages ?? 1;
 $stats = $stats ?? ['total' => 0, 'min_price' => 0, 'max_price' => 0, 'avg_price' => 0];
 $filters = $filters ?? [];
+$direct_listings = $direct_listings ?? [];
+$is_logged_in = $is_logged_in ?? !empty($_SESSION['user_id']);
 if (!isset($sc)) { $sc = function($k, $d='') { return $GLOBALS['_site_settings_cache'][$k] ?? $d; }; }
 $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')) ?: '919277121112';
 ?>
@@ -47,6 +49,15 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
 .rent-card .prop-actions .btn{border-radius:10px;font-size:0.78rem;padding:6px 14px;font-weight:600;transition:all 0.2s}
 .rent-card .btn-interest{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none}
 .rent-card .btn-interest:hover{background:linear-gradient(135deg,#764ba2,#667eea);transform:translateY(-1px)}
+.rent-card .btn-details{border:1.5px solid #667eea;color:#667eea;background:#fff}
+.rent-card .btn-details:hover{background:rgba(102,126,234,0.08);color:#4c5bd4}
+
+.direct-listing-card{background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,0.06);padding:20px;height:100%;display:flex;flex-direction:column;transition:all 0.3s}
+.direct-listing-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,0.1)}
+.direct-listing-card .dl-price{font-size:1.15rem;font-weight:800;color:#667eea;line-height:1}
+.direct-listing-card .dl-price small{font-size:0.7rem;font-weight:500;color:#94a3b8}
+.direct-listing-card .btn-view{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:10px;font-size:0.78rem;font-weight:600;padding:6px 14px}
+.direct-listing-card .btn-view:hover{background:linear-gradient(135deg,#764ba2,#667eea);color:#fff}
 
 .rent-pagination{display:flex;justify-content:center;gap:6px;margin-top:32px;margin-bottom:40px}
 .rent-pagination .page-btn{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1.5px solid #e2e8f0;background:#fff;color:#475569;font-weight:600;font-size:0.88rem;text-decoration:none;transition:all 0.2s}
@@ -131,6 +142,15 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
                     <?php endfor; ?>
                 </select>
             </div>
+            <div class="col-md-2">
+                <label class="form-label">Furnishing</label>
+                <select aria-label="Furnishing" class="form-select" name="furnished">
+                    <option value="">Any</option>
+                    <?php foreach (['unfurnished', 'semi-furnished', 'furnished'] as $f): ?>
+                        <option value="<?= $f ?>" <?= ($filters['furnished'] ?? '') === $f ? 'selected' : '' ?>><?= ucfirst(str_replace('-', ' ', $f)) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
             <div class="col-md-1">
                 <label class="form-label">Min &#8377;</label>
                 <input aria-label="Min price" type="number" class="form-control" name="min_price" placeholder="0" value="<?= (int)($filters['min_price'] ?? 0) ?: '' ?>">
@@ -153,8 +173,8 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
             <i class="fas fa-home me-2"></i>
             <?= number_format($total) ?> Rental <?= $total === 1 ? 'Property' : 'Properties' ?> Found
         </h5>
-        <a href="<?= BASE_URL ?>/list-property" class="btn btn-sm">
-            <i class="fas fa-plus me-1"></i>List Your Property
+        <a href="<?= BASE_URL ?><?= $is_logged_in ? '/user/rental-listing' : '/login' ?>" class="btn btn-sm">
+            <i class="fas fa-plus me-1"></i>List Your Rental
         </a>
     </div>
 
@@ -237,7 +257,10 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
                                     &#8377;<?= number_format($propPrice) ?>
                                     <small>/month</small>
                                 </div>
-                                <div class="prop-actions">
+                                <div class="prop-actions d-flex gap-2">
+                                    <a href="<?= BASE_URL ?>/listing/<?= (int)($property['id'] ?? 0) ?>" class="btn btn-details">
+                                        <i class="fas fa-eye me-1"></i>View details
+                                    </a>
                                     <button class="btn btn-interest"
                                             data-id="<?= $property['id'] ?? '' ?>"
                                             data-name="<?= htmlspecialchars($propTitle ?? '') ?>"
@@ -296,13 +319,59 @@ $phoneRaw = preg_replace('/[^0-9]/', '', $sc('contact_whatsapp', '919277121112')
     <?php endif; ?>
 </div>
 
+<!-- Direct owner listings (desk-verified rental_listings) -->
+<?php if (!empty($direct_listings)): ?>
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">
+            <i class="fas fa-building me-2"></i>Direct owner listings
+            <small class="text-muted fw-normal">(desk-verified)</small>
+        </h5>
+        <span class="badge bg-light text-dark border"><?= count($direct_listings) ?> shown</span>
+    </div>
+    <div class="row g-4">
+        <?php foreach ($direct_listings as $dl): ?>
+            <?php $dlDesc = trim((string)($dl['description'] ?? '')); ?>
+            <div class="col-md-6 col-lg-4">
+                <div class="direct-listing-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                        <h6 class="fw-bold mb-0"><?= htmlspecialchars((string)($dl['title'] ?? 'Rental Listing')) ?></h6>
+                        <span class="badge bg-primary text-uppercase"><?= htmlspecialchars((string)($dl['property_type'] ?? '')) ?></span>
+                    </div>
+                    <div class="text-muted small mb-2">
+                        <i class="fas fa-map-marker-alt me-1"></i><?= htmlspecialchars((string)($dl['city'] ?? '')) ?>
+                    </div>
+                    <?php if ($dlDesc !== ''): ?>
+                        <p class="small text-muted mb-3"><?= htmlspecialchars(mb_substr($dlDesc, 0, 120)) ?><?= mb_strlen($dlDesc) > 120 ? '…' : '' ?></p>
+                    <?php endif; ?>
+                    <?php if (!empty($dl['area_sqft'])): ?>
+                        <div class="small text-muted mb-3">
+                            <i class="fas fa-vector-square me-1"></i><?= number_format((float)$dl['area_sqft']) ?> sqft
+                        </div>
+                    <?php endif; ?>
+                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <div class="dl-price">
+                            &#8377;<?= number_format((float)($dl['expected_rent'] ?? 0)) ?>
+                            <small>/month</small>
+                        </div>
+                        <a href="<?= BASE_URL ?>/rent/listing/<?= (int)($dl['id'] ?? 0) ?>" class="btn btn-view">
+                            View details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
+
 <!-- CTA Section -->
 <section class="py-5 mt-4">
     <div class="container text-center">
         <h3 class="fw-bold mb-3">Have a Property to Rent Out?</h3>
         <p class="text-muted mb-4">List your property for free and reach thousands of potential tenants</p>
-        <a href="<?= BASE_URL ?>/list-property" class="btn btn-lg px-5">
-            <i class="fas fa-plus-circle me-2"></i>List Property for Free
+        <a href="<?= BASE_URL ?><?= $is_logged_in ? '/user/rental-listing' : '/login' ?>" class="btn btn-lg px-5">
+            <i class="fas fa-plus-circle me-2"></i>List your rental property
         </a>
     </div>
 </section>

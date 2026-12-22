@@ -311,20 +311,36 @@ class ContentPageController extends BaseController
     {
         $documents = [];
         $categories = [];
-        $selectedCategory = '';
-        $searchQuery = '';
+        // The gallery form (q + category) was rendered but never read, so every
+        // filter silently showed the same list. document_type is the closest
+        // stored column to the UI category.
+        $selectedCategory = trim((string)($_GET['category'] ?? ''));
+        $searchQuery = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 120);
 
         try {
             $tid = TenantContext::getId();
-            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
-            $params = $tid > 1 ? [$tid] : [];
+            $where = "verification_status IN ('verified','pending')";
+            $params = [];
+            if ($tid > 1) {
+                $where .= " AND tenant_id = ?";
+                $params[] = $tid;
+            }
+            if ($selectedCategory !== '') {
+                $where .= " AND document_type = ?";
+                $params[] = $selectedCategory;
+            }
+            if ($searchQuery !== '') {
+                $where .= " AND (document_type LIKE ? OR document_number LIKE ? OR issued_by LIKE ?)";
+                $like = '%' . $searchQuery . '%';
+                array_push($params, $like, $like, $like);
+            }
 
             $documents = $this->db->fetchAll("
                 SELECT id, tenant_id, entity_type, document_type, document_number,
                        issued_by, issue_date, expiry_date, verification_status,
                        uploaded_on, url, type
                 FROM documents
-                WHERE verification_status IN ('verified','pending'){$tidSql}
+                WHERE {$where}
                 ORDER BY uploaded_on DESC
             ", $params) ?: [];
         } catch (\Throwable $e) {
@@ -332,12 +348,14 @@ class ContentPageController extends BaseController
         }
 
         try {
+            $tid = TenantContext::getId();
+            $tidSql = $tid > 1 ? " AND tenant_id = ?" : "";
             $categories = $this->db->fetchAll("
                 SELECT DISTINCT document_type AS category
                 FROM documents
-                WHERE document_type IS NOT NULL AND document_type != ''
+                WHERE document_type IS NOT NULL AND document_type != ''{$tidSql}
                 ORDER BY document_type
-            ") ?: [];
+            ", $tid > 1 ? [$tid] : []) ?: [];
         } catch (\Throwable $e) {
             error_log("documentGallery categories query error: " . $e->getMessage());
         }

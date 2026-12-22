@@ -2054,6 +2054,10 @@ class MobileUserApiController extends BaseController
             $stmt->execute([$slug]);
             $post = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$post) { http_response_code(404); echo json_encode(['success'=>false,'error'=>'Not found']); return; }
+            // Same trust boundary as the web article view: content is stored
+            // HTML and may originate from any logged-in user via the mobile
+            // submit endpoint, so never ship it raw to clients.
+            $post['content'] = \App\Helpers\SafeHtml::sanitize((string)($post['content'] ?? ''));
             if (!empty($post['featured_image'])) {
                 $post['featured_image'] = (defined('BASE_URL') ? BASE_URL : '') . '/' . ltrim($post['featured_image'], '/');
             }

@@ -1112,12 +1112,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             }).then(function(res) {
-                if (feedback) feedback.innerHTML = '<div class="alert alert-success mt-3 mb-0"><i class="fas fa-check-circle me-1"></i> धन्यवाद! आपकी फ्री साइट विजिट का अनुरोध प्राप्त हो गया है। हमारी टीम 2 घंटे के भीतर आपसे संपर्क करेगी।</div>';
-                svForm.reset();
-                if (submitBtn) submitBtn.style.display = 'none';
+                return res.json();
+            }).then(function(data) {
+                if (data && data.success) {
+                    if (feedback) feedback.innerHTML = '<div class="alert alert-success mt-3 mb-0"><i class="fas fa-check-circle me-1"></i> धन्यवाद! आपकी फ्री साइट विजिट का अनुरोध प्राप्त हो गया है। हमारी टीम 2 घंटे के भीतर आपसे संपर्क करेगी।</div>';
+                    svForm.reset();
+                    if (submitBtn) submitBtn.style.display = 'none';
+                } else {
+                    if (feedback) feedback.innerHTML = '<div class="alert alert-danger mt-3 mb-0"><i class="fas fa-exclamation-circle me-1"></i> ' + ((data && data.message) || 'कृपया सभी आवश्यक फ़ील्ड भरें।') + '</div>';
+                    if (submitBtn) submitBtn.disabled = false;
+                }
             }).catch(function(err) {
-                if (feedback) feedback.innerHTML = '<div class="alert alert-success mt-3 mb-0"><i class="fas fa-check-circle me-1"></i> धन्यवाद! आपकी फ्री साइट विजिट का अनुरोध दर्ज हो गया है।</div>';
-                if (submitBtn) submitBtn.style.display = 'none';
+                if (feedback) feedback.innerHTML = '<div class="alert alert-danger mt-3 mb-0"><i class="fas fa-exclamation-circle me-1"></i> नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।</div>';
+                if (submitBtn) submitBtn.disabled = false;
             });
         });
     }

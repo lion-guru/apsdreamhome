@@ -4,6 +4,7 @@ $current_page = 'site-visits';
 $visits = $visits ?? [];
 $stats = $stats ?? ['total'=>0,'upcoming'=>0,'completed'=>0];
 $colonies = $colonies ?? [];
+$owner_visits = $owner_visits ?? [];
 $today = date('Y-m-d');
 $success = $_SESSION['flash_success'] ?? null;
 $error = $_SESSION['flash_error'] ?? null;
@@ -112,6 +113,51 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
                         </div>
                     </div>
                     <span class="badge bg-<?= $color ?>"><?= ucfirst($v['status']) ?></span>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
+</div>
+
+<!-- Visits on the customer's own marketplace listings -->
+<div class="aps-cp-card mt-4">
+    <div class="aps-cp-card-header">
+        <h5><i class="fas fa-home me-2 text-warning"></i>Visits on My Listed Properties</h5>
+    </div>
+    <div class="aps-cp-card-body p-0">
+        <?php if (empty($owner_visits)): ?>
+            <div class="aps-cp-empty">
+                <div class="aps-cp-empty-icon"><i class="fas fa-home"></i></div>
+                <h5>No visits on your listings yet</h5>
+                <p>When a visitor books a site visit for a property you listed, it will appear here.</p>
+            </div>
+        <?php else: ?>
+            <?php foreach ($owner_visits as $ov):
+                $ovStatus = $ov['status'] ?? 'scheduled';
+                $ovColors = ['scheduled' => 'primary', 'rescheduled' => 'warning', 'completed' => 'success', 'cancelled' => 'secondary', 'confirmed' => 'info'];
+                $ovColor = $ovColors[$ovStatus] ?? 'secondary';
+            ?>
+            <div class="p-3 border-bottom">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <strong><i class="fas fa-user me-1"></i><?= htmlspecialchars($ov['visitor_display_name'] ?? 'Valued Visitor') ?></strong>
+                        <?php if (!empty($ov['visitor_display_phone'])): ?>
+                            <span class="text-muted ms-2"><?= htmlspecialchars($ov['visitor_display_phone']) ?></span>
+                        <?php endif; ?>
+                        <div class="text-muted">
+                            <?php if (!empty($ov['visit_date'])): ?>
+                                <i class="fas fa-calendar me-1"></i><?= date('D, d M Y', strtotime($ov['visit_date'])) ?>
+                                <?php if (!empty($ov['visit_time'])): ?> at <?= date('h:i A', strtotime($ov['visit_time'])) ?><?php endif; ?>
+                            <?php endif; ?>
+                            <?php if (!empty($ov['colony_name'])): ?> | <i class="fas fa-building me-1"></i><?= htmlspecialchars($ov['colony_name']) ?><?php endif; ?>
+                            <?php if (!empty($ov['plot_number'])): ?> | Plot #<?= htmlspecialchars($ov['plot_number']) ?><?php endif; ?>
+                        </div>
+                        <?php if (!empty($ov['notes'])): ?>
+                            <div class="small text-muted mt-1"><?= htmlspecialchars($ov['notes']) ?></div>
+                        <?php endif; ?>
+                    </div>
+                    <span class="badge bg-<?= $ovColor ?>"><?= ucfirst(htmlspecialchars($ovStatus)) ?></span>
                 </div>
             </div>
             <?php endforeach; ?>

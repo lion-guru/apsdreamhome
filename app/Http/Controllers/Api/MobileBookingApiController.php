@@ -1107,13 +1107,16 @@ private function getUserSiteVisits($userId, ?string $status = null)
             error_log('site-visit dispatch pre-assign failed: ' . $e->getMessage());
         }
 
+        $ownerId = $this->resolveListingOwnerId((int)$data['property_id'], $tid);
+
         $stmt = $this->db->prepare(
-            "INSERT INTO site_visits (tenant_id, property_id, user_id, lead_id, assigned_to, visitor_name, visitor_phone, visit_date, visit_time, status, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', NOW())"
+            "INSERT INTO site_visits (tenant_id, property_id, owner_id, user_id, lead_id, assigned_to, visitor_name, visitor_phone, visit_date, visit_time, status, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', NOW())"
         );
         $stmt->execute([
             $tid,
             (int)$data['property_id'],
+            $ownerId,
             (int)$data['customer_id'],
             $leadId,
             $assignee[0] ?? null,
@@ -1124,6 +1127,20 @@ private function getUserSiteVisits($userId, ?string $status = null)
         ]);
         $visitId = (int)$this->db->lastInsertId();
 
+        if ($ownerId !== null) {
+            try {
+                (new \App\Services\NotificationService($this->db))->notify(
+                    'site_visit',
+                    'New site visit request for your listing on ' . (string)$data['date'] . ' by ' . (string)$data['name'] . '.',
+                    $ownerId,
+                    '/user/site-visits',
+                    'New Site Visit on Your Listing'
+                );
+            } catch (\Throwable $e) {
+                error_log('site-visit owner notify failed: ' . $e->getMessage());
+            }
+        }
+
         try {
             $this->notifyBookedSiteVisit($tid, $visitId, (string)$data['name'], (string)$data['date'], $assignee, (int)$data['customer_id'], $leadId, (string)$data['slot']);
         } catch (\Throwable $e) {
@@ -1131,5 +1148,27 @@ private function getUserSiteVisits($userId, ?string $status = null)
         }
 
         return $visitId;
+    }
+
+    /**
+     * Resolve the marketplace listing owner for a visit's property_id.
+     * Company colony visits have no user_properties row and stay NULL.
+     */
+    private function resolveListingOwnerId(int $propertyId, int $tenantId): ?int
+    {
+        if ($propertyId <= 0) {
+            return null;
+        }
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT user_id FROM user_properties WHERE id = ? AND tenant_id = ? AND user_id IS NOT NULL LIMIT 1"
+            );
+            $stmt->execute([$propertyId, $tenantId]);
+            $ownerId = $stmt->fetchColumn();
+            return ($ownerId !== false && (int)$ownerId > 0) ? (int)$ownerId : null;
+        } catch (\Throwable $e) {
+            error_log('site-visit owner resolve failed: ' . $e->getMessage());
+            return null;
+        }
     }
 }

@@ -32,9 +32,9 @@ class PropertyPageController extends BaseController
         $locations = [];
 
         // Filter form (pages/properties.php) — every control is honored here.
-        // No listing_type/furnished columns exist on `properties` (features is
-        // free text), so rent/furnished selections match no company rows;
-        // rentals live on /resell (user_properties.listing_type).
+        // `properties.type` is free text (live data: land/commercial), so the
+        // friendly UI options are mapped onto the stored vocabulary below.
+        // Rentals have their own marketplace page at /rent.
         $q = trim((string)($_GET['q'] ?? ''));
         $type = strtolower(trim((string)($_GET['type'] ?? '')));
         $listing = strtolower(trim((string)($_GET['listing'] ?? '')));
@@ -47,6 +47,9 @@ class PropertyPageController extends BaseController
         $maxPrice = trim((string)($_GET['max_price'] ?? ''));
         $areaMin = trim((string)($_GET['area_min'] ?? ''));
         $areaMax = trim((string)($_GET['area_max'] ?? ''));
+        $priceChip = trim((string)($_GET['price'] ?? ''));
+        // Home hero search sends `budget` (under_5l … above_50l) instead of min/max.
+        $budget = strtolower(trim((string)($_GET['budget'] ?? '')));
 
         $where = ["p.status = 'active'", "p.deleted_at IS NULL"];
         $params = [];
@@ -58,16 +61,78 @@ class PropertyPageController extends BaseController
             $where[] = "(p.title LIKE ? OR p.location LIKE ? OR p.city LIKE ?)";
             $params[] = "%{$q}%"; $params[] = "%{$q}%"; $params[] = "%{$q}%";
         }
-        if (in_array($type, ['plot', 'house', 'flat', 'shop', 'farmhouse', 'villa', 'land'], true)) {
-            $where[] = "LOWER(p.type) = ?"; $params[] = $type;
+        if (in_array($type, ['plot', 'house', 'flat', 'shop', 'farmhouse', 'villa', 'land', 'commercial', 'residential'], true)) {
+            // Map friendly UI options onto the stored free-text vocabulary
+            // (live data: `land` for plots, `commercial` for shops/offices).
+            $typeGroups = [
+                'plot' => ['land', 'plot', 'residential plot'],
+                'land' => ['land', 'plot', 'residential plot'],
+                'house' => ['house', 'residential', 'villa', 'flat', 'apartment'],
+                'flat' => ['flat', 'apartment', 'residential'],
+                'villa' => ['villa', 'house', 'residential'],
+                'shop' => ['commercial', 'shop', 'office'],
+                'commercial' => ['commercial', 'shop', 'office'],
+                'farmhouse' => ['farmhouse', 'agricultural'],
+                // Home hero's "Residential" option: plots are residential plots too.
+                'residential' => ['land', 'plot', 'residential plot', 'house', 'residential', 'flat', 'apartment', 'villa'],
+            ];
+            // Every allowed $type above is a key of $typeGroups.
+            $tokens = $typeGroups[$type];
+            $where[] = 'LOWER(p.type) IN (' . implode(',', array_fill(0, count($tokens), '?')) . ')';
+            foreach ($tokens as $token) { $params[] = $token; }
         }
-        if ($listing === 'rent') { $where[] = "1 = 0"; }
-        if ($location !== '') { $where[] = "p.city = ?"; $params[] = $location; }
+        // Rentals have their own marketplace at /rent (user_properties + desk listings).
+        if ($listing === 'rent') {
+            $this->redirect('/rent');
+            return;
+        }
+        if ($location === 'Other') {
+            // Home hero's "Other" option = any city outside the curated list.
+            $knownCities = ['Gorakhpur', 'Lucknow', 'Kushinagar', 'Varanasi', 'Ayodhya'];
+            $placeholders = implode(',', array_fill(0, count($knownCities), '?'));
+            $where[] = "(p.city IS NULL OR p.city NOT IN ({$placeholders}))";
+            foreach ($knownCities as $city) { $params[] = $city; }
+        } elseif ($location !== '') {
+            $where[] = "p.city = ?";
+            $params[] = $location;
+        }
         if ($bedrooms > 0) { $where[] = "p.bedrooms >= ?"; $params[] = $bedrooms; }
         if ($bathrooms > 0) { $where[] = "p.bathrooms >= ?"; $params[] = $bathrooms; }
-        if ($furnished !== '') { $where[] = "1 = 0"; }
+        if ($furnished !== '') {
+            // No dedicated column: `features` is free text from the listing form.
+            $furnishedMap = [
+                'unfurnished' => '%unfurnished%',
+                'semi-furnished' => '%semi%furnish%',
+                'fully-furnished' => '%furnish%',
+            ];
+            if (isset($furnishedMap[$furnished])) {
+                $where[] = "p.features LIKE ?";
+                $params[] = $furnishedMap[$furnished];
+            }
+        }
+        // Quick price chips from the nav/footer (?price=0-50 in lakh, ?price=100+).
+        if ($priceChip !== '' && !is_numeric($minPrice) && !is_numeric($maxPrice) && preg_match('/^(\d+)(?:-(\d+))?(\+)?$/', $priceChip, $m)) {
+            $minPrice = (string)((float)$m[1] * 100000);
+            if (!empty($m[2])) { $maxPrice = (string)((float)$m[2] * 100000); }
+        }
+        // Home hero budget buckets (only when no explicit min/max/price chip).
+        $budgetMaxExclusive = false;
+        if ($budget !== '' && !is_numeric($minPrice) && !is_numeric($maxPrice)) {
+            $budgetMap = [
+                'under_5l' => [null, 500000],
+                '5_10l' => [500000, 1000000],
+                '10_20l' => [1000000, 2000000],
+                '20_50l' => [2000000, 5000000],
+                'above_50l' => [5000000, null],
+            ];
+            if (isset($budgetMap[$budget])) {
+                [$bucketMin, $bucketMax] = $budgetMap[$budget];
+                if ($bucketMin !== null) { $minPrice = (string)$bucketMin; }
+                if ($bucketMax !== null) { $maxPrice = (string)$bucketMax; $budgetMaxExclusive = true; }
+            }
+        }
         if (is_numeric($minPrice)) { $where[] = "p.price >= ?"; $params[] = (float)$minPrice; }
-        if (is_numeric($maxPrice)) { $where[] = "p.price <= ?"; $params[] = (float)$maxPrice; }
+        if (is_numeric($maxPrice)) { $where[] = 'p.price ' . ($budgetMaxExclusive ? '<' : '<=') . ' ?'; $params[] = (float)$maxPrice; }
         if (is_numeric($areaMin)) { $where[] = "p.area_sqft >= ?"; $params[] = (float)$areaMin; }
         if (is_numeric($areaMax)) { $where[] = "p.area_sqft <= ?"; $params[] = (float)$areaMax; }
 
@@ -367,11 +432,22 @@ class PropertyPageController extends BaseController
             'bedrooms' => (int)($_GET['bedrooms'] ?? 0),
             'min_price' => (int)($_GET['min_price'] ?? 0),
             'max_price' => (int)($_GET['max_price'] ?? 0),
+            'furnished' => trim($_GET['furnished'] ?? ''),
         ];
+
+        $directListings = [];
 
         try {
             $where = "WHERE listing_type = 'rent' AND status IN ('verified','approved')";
             $params = [];
+
+            // Same tenant pattern as properties()/plots(): scope when a tenant
+            // is resolved, never a hardcoded tenant id.
+            $tid = (int)TenantContext::getId();
+            if ($tid > 1) {
+                $where .= " AND tenant_id = ?";
+                $params[] = $tid;
+            }
 
             if ($filters['q']) {
                 $where .= " AND (name LIKE ? OR description LIKE ? OR location LIKE ?)";
@@ -398,6 +474,10 @@ class PropertyPageController extends BaseController
                 $where .= " AND price <= ?";
                 $params[] = $filters['max_price'];
             }
+            if (in_array($filters['furnished'], ['unfurnished', 'semi-furnished', 'furnished'], true)) {
+                $where .= " AND furnished = ?";
+                $params[] = $filters['furnished'];
+            }
 
             $countStmt = $this->db->prepare("SELECT COUNT(*) FROM user_properties {$where}");
             $countStmt->execute($params);
@@ -407,13 +487,36 @@ class PropertyPageController extends BaseController
             $stmt->execute($params);
             $properties = $stmt->fetchAll(\PDO::FETCH_ASSOC) ?: [];
 
-            $statsStmt = $this->db->query("SELECT COUNT(*) as total, MIN(price) as min_price, MAX(price) as max_price, AVG(price) as avg_price FROM user_properties WHERE listing_type = 'rent' AND status IN ('verified','approved')");
+            // Stats cover every rental surface on this page: verified
+            // user_properties rentals plus desk-approved direct listings.
+            $statsSql = "SELECT COUNT(*) as total, MIN(price) as min_price, MAX(price) as max_price, AVG(price) as avg_price FROM (
+                SELECT price FROM user_properties WHERE listing_type = 'rent' AND status IN ('verified','approved')" . ($tid > 1 ? " AND tenant_id = ?" : "") . "
+                UNION ALL
+                SELECT expected_rent AS price FROM rental_listings WHERE status = 'approved'" . ($tid > 1 ? " AND tenant_id = ?" : "") . "
+            ) rent_union";
+            $statsParams = $tid > 1 ? [$tid, $tid] : [];
+            $statsStmt = $this->db->prepare($statsSql);
+            $statsStmt->execute($statsParams);
             $stats = $statsStmt->fetch(\PDO::FETCH_ASSOC) ?: ['total' => 0, 'min_price' => 0, 'max_price' => 0, 'avg_price' => 0];
+
+            // Desk-approved direct owner listings (rental_listings) have no
+            // public surface of their own on this page without this section.
+            $directSql = "SELECT id, title, city, property_type, area_sqft, expected_rent, description, created_at
+                          FROM rental_listings
+                          WHERE status = 'approved'";
+            $directParams = [];
+            if ($tid > 1) {
+                $directSql .= " AND tenant_id = ?";
+                $directParams[] = $tid;
+            }
+            $directSql .= " ORDER BY created_at DESC LIMIT 12";
+            $directListings = $this->db->fetchAll($directSql, $directParams) ?: [];
         } catch (\Throwable $e) {
             error_log("rentProperty error: " . $e->getMessage());
             $total = 0;
             $properties = [];
             $stats = ['total' => 0, 'min_price' => 0, 'max_price' => 0, 'avg_price' => 0];
+            $directListings = [];
         }
 
         $this->render('pages/rent', [
@@ -425,7 +528,164 @@ class PropertyPageController extends BaseController
             'totalPages' => max(1, (int)ceil($total / $perPage)),
             'stats' => $stats,
             'filters' => $filters,
+            'direct_listings' => $directListings,
+            'is_logged_in' => !empty($_SESSION['user_id']),
         ]);
+    }
+
+    /**
+     * Public detail page for a desk-approved direct owner rental listing.
+     * Only approved rows of the resolved tenant are visible; anything else
+     * is a friendly 404 (never a stack trace, never owner PII).
+     */
+    public function rentalListingDetail($id)
+    {
+        $listing = $this->findApprovedRentalListing((int)$id);
+
+        if (!$listing) {
+            $this->renderError(
+                'Rental listing not found',
+                'This rental listing may have been removed, is awaiting desk verification, or is not available on this site.',
+                404
+            );
+            return;
+        }
+
+        $this->render('pages/rent_listing_detail', [
+            'page_title' => $listing['title'] . ' - Rent - APS Dream Home',
+            'page_description' => mb_substr(trim((string)($listing['description'] ?? '')), 0, 160) ?: 'Rental property listing.',
+            'listing' => $listing,
+            'is_logged_in' => !empty($_SESSION['user_id']),
+        ]);
+    }
+
+    /**
+     * Enquiry POST for a direct owner rental listing. Logged-in customers
+     * file a rental_enquiries row for the desk; anonymous visitors are
+     * captured as a general `inquiries` lead instead of being lost.
+     * CSRF is validated for both paths.
+     */
+    public function rentalListingEnquire($id)
+    {
+        $id = (int)$id;
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            $this->redirect('/rent/listing/' . $id);
+            return;
+        }
+
+        $this->validateCsrfOrFail();
+
+        $listing = $this->findApprovedRentalListing($id);
+        if (!$listing) {
+            $this->setFlash('error', 'This rental listing is no longer available.');
+            $this->redirect('/rent');
+            return;
+        }
+
+        $message = mb_substr(trim((string)($_POST['message'] ?? '')), 0, 500);
+
+        if (empty($_SESSION['user_id'])) {
+            // Anonymous visitor: no customer account, so the desk-tracked
+            // rental_enquiries table (customer_id NOT NULL) cannot hold it.
+            // File it as a normal inquiry lead with the listing reference.
+            $name = mb_substr(trim((string)($_POST['name'] ?? '')), 0, 255);
+            $phone = mb_substr(trim((string)($_POST['phone'] ?? '')), 0, 50);
+            $email = mb_substr(trim((string)($_POST['email'] ?? '')), 0, 255);
+
+            if ($name === '' || $phone === '') {
+                $this->setFlash('error', 'Please enter your name and phone number.');
+                $this->redirect('/rent/listing/' . $id);
+                return;
+            }
+            if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->setFlash('error', 'Please enter a valid email address (or leave it blank).');
+                $this->redirect('/rent/listing/' . $id);
+                return;
+            }
+
+            $rent = $listing['expected_rent'] !== null ? '₹' . number_format((float)$listing['expected_rent']) . '/month' : 'not stated';
+            $subject = mb_substr('Rental enquiry: Listing #' . $id . ' - ' . (string)$listing['title'], 0, 255);
+            $body = ($message !== '' ? $message . "\n\n" : '')
+                . 'Listing #' . $id . ': ' . (string)$listing['title'] . "\n"
+                . 'City: ' . (string)$listing['city'] . "\n"
+                . 'Type: ' . (string)$listing['property_type'] . "\n"
+                . 'Rent: ' . $rent . "\n"
+                . 'Source: /rent/listing/' . $id;
+
+            try {
+                $tid = (int)TenantContext::getId();
+                $this->db->execute(
+                    "INSERT INTO inquiries (name, email, phone, subject, message, type, status, tenant_id, created_at)
+                     VALUES (?, ?, ?, ?, ?, 'property', 'new', ?, NOW())",
+                    [$name, $email, $phone, $subject, $body, $tid > 0 ? $tid : 1]
+                );
+                try {
+                    $inqId = (int)$this->db->lastInsertId();
+                    $notifService = new \App\Services\NotificationService($this->db);
+                    $notifService->notify('inquiry', "New rental enquiry from {$name} ({$phone}) for listing #{$id}.", null, "/admin/inquiries/view/{$inqId}", "New Rental Enquiry: {$name}");
+                    \App\Core\Cache::delete('admin_notify_inquiries_pending');
+                } catch (\Throwable $ne) {
+                    error_log('Rental enquiry notify error: ' . $ne->getMessage());
+                }
+                $this->setFlash('success', 'Enquiry sent. Our rental desk will contact you about this property.');
+            } catch (\Throwable $e) {
+                error_log('rentalListingEnquire (anonymous) error: ' . $e->getMessage());
+                $this->setFlash('error', 'Could not submit the enquiry. Please try again.');
+            }
+            $this->redirect('/rent/listing/' . $id);
+            return;
+        }
+
+        $notes = 'Listing #' . $id . ': ' . (string)$listing['title'];
+        if ($message !== '') {
+            $notes .= ' - ' . $message;
+        }
+
+        try {
+            $this->db->insert('rental_enquiries', [
+                'tenant_id' => (int)TenantContext::getId(),
+                'customer_id' => (int)$_SESSION['user_id'],
+                'city' => (string)$listing['city'],
+                'property_type' => (string)$listing['property_type'],
+                'budget_monthly' => $listing['expected_rent'] !== null ? (float)$listing['expected_rent'] : null,
+                'preferred_from' => date('Y-m-d'),
+                'notes' => $notes,
+                'status' => 'pending',
+            ]);
+            $this->setFlash('success', 'Enquiry sent. Our rental desk will contact you about this property.');
+        } catch (\Throwable $e) {
+            error_log('rentalListingEnquire error: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not submit the enquiry. Please try again.');
+        }
+
+        $this->redirect('/rent/listing/' . $id);
+    }
+
+    /**
+     * Load one approved direct rental listing, tenant-scoped.
+     */
+    private function findApprovedRentalListing(int $id): ?array
+    {
+        if ($id <= 0) {
+            return null;
+        }
+        try {
+            $tid = (int)TenantContext::getId();
+            $sql = "SELECT id, title, city, property_type, area_sqft, expected_rent, description, created_at
+                    FROM rental_listings
+                    WHERE id = ? AND status = 'approved'";
+            $params = [$id];
+            if ($tid > 1) {
+                $sql .= " AND tenant_id = ?";
+                $params[] = $tid;
+            }
+            $sql .= " LIMIT 1";
+            $row = $this->db->fetchOne($sql, $params);
+            return $row ?: null;
+        } catch (\Throwable $e) {
+            error_log('findApprovedRentalListing error: ' . $e->getMessage());
+            return null;
+        }
     }
 
     public function investProperty()
@@ -1254,7 +1514,19 @@ class PropertyPageController extends BaseController
 
     public function projects()
     {
+        $location = trim((string)($_GET['location'] ?? ''));
         try {
+            // Mega-menu links send ?location=<city>; honour it against the
+            // project's own district/state and its linked colony's district
+            // (project rows can carry a stale district - Braj Radha Nagri's
+            // project says Lucknow while its colony is in Gorakhpur).
+            $locSql = '';
+            $locParams = [];
+            if ($location !== '') {
+                $locSql = ' AND (d.name LIKE ? OR s.name LIKE ? OR cd.name LIKE ?)';
+                $like = '%' . $location . '%';
+                $locParams = [$like, $like, $like];
+            }
             // Live plot counters per colony - the projects table's own
             // total_plots/available_plots are denormalized and drift (Braj
             // card said 40/35 while the colony section below said 172+/173).
@@ -1268,8 +1540,10 @@ class PropertyPageController extends BaseController
                  LEFT JOIN colonies c ON p.colony_id = c.id
                  LEFT JOIN districts d ON p.district_id = d.id
                  LEFT JOIN states s ON d.state_id = s.id
-                 WHERE p.status != 'cancelled'
-                 ORDER BY p.is_featured DESC, p.created_at DESC"
+                 LEFT JOIN districts cd ON c.district_id = cd.id
+                 WHERE p.status != 'cancelled'{$locSql}
+                 ORDER BY p.is_featured DESC, p.created_at DESC",
+                $locParams
             );
             $projects = [];
             foreach ($rows as $row) {
@@ -1326,6 +1600,12 @@ class PropertyPageController extends BaseController
 
         $activeColonies = [];
         try {
+            $colonyLocSql = '';
+            $colonyLocParams = [];
+            if ($location !== '') {
+                $colonyLocSql = ' AND d.name LIKE ?';
+                $colonyLocParams = ['%' . $location . '%'];
+            }
             $activeColonies = $this->db->fetchAll("
                 SELECT c.id, c.name, c.slug, c.description, c.image_path, d.name AS district_name,
                        COUNT(CASE WHEN pl.status = 'available' AND pl.is_active = 1 THEN 1 END) AS available_plots,
@@ -1333,10 +1613,10 @@ class PropertyPageController extends BaseController
                 FROM colonies c
                 LEFT JOIN districts d ON c.district_id = d.id
                 LEFT JOIN plots pl ON pl.colony_id = c.id
-                WHERE c.is_active = 1
+                WHERE c.is_active = 1{$colonyLocSql}
                 GROUP BY c.id, c.name, c.slug, c.description, c.image_path, d.name
                 ORDER BY available_plots DESC, c.id ASC
-            ") ?: [];
+            ", $colonyLocParams) ?: [];
         } catch (\Throwable $e) {
             error_log('Projects active colonies error: ' . $e->getMessage());
         }
@@ -1362,6 +1642,7 @@ class PropertyPageController extends BaseController
             'page_description' => 'Explore our residential and commercial real estate projects.',
             'projects' => $projects,
             'project_stats' => $stats,
+            'location' => $location,
         ]);
     }
 
