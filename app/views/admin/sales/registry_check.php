@@ -6,6 +6,17 @@ $eligibility  = $eligibility ?? ['eligible' => false, 'reasons' => [], 'overdue_
 $csrf_token   = $csrf_token ?? '';
 $base         = defined('BASE_URL') ? BASE_URL : '';
 $isEligible   = $eligibility['eligible'] ?? false;
+// RegistryNocService returns failed_checks; older views expected reasons.
+$reasons      = $eligibility['failed_checks'] ?? $eligibility['reasons'] ?? [];
+$exceptions   = $exceptions ?? [];
+$clearance    = $clearance ?? ['allowed' => false, 'via' => 'blocked', 'reasons' => [], 'exception' => null];
+$canApprove   = $canApprove ?? false;
+$pendingExc   = null;
+foreach ($exceptions as $x) {
+    if (($x['status'] ?? '') === 'pending') { $pendingExc = $x; break; }
+}
+$approvedExc  = $clearance['exception'] ?? null;
+$clearanceVia = (string)($clearance['via'] ?? 'blocked');
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -89,7 +100,7 @@ $isEligible   = $eligibility['eligible'] ?? false;
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (empty($eligibility['reasons'] ?? [])): ?>
+                        <?php if (empty($reasons)): ?>
                         <tr>
                             <td colspan="2" class="text-center py-5">
                                 <i class="fas fa-check-circle fa-3x text-muted mb-3"></i>
@@ -98,7 +109,7 @@ $isEligible   = $eligibility['eligible'] ?? false;
                             </td>
                         </tr>
                         <?php else: ?>
-                        <?php foreach (($eligibility['reasons'] ?? []) as $i => $reason): ?>
+                        <?php foreach ($reasons as $i => $reason): ?>
                             <tr>
                                 <td><?= $i + 1 ?></td>
                                 <td>
@@ -135,6 +146,86 @@ $isEligible   = $eligibility['eligible'] ?? false;
                         </div>
                     </div>
                 <?php endif; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+<!-- Registration exception (owner approval) -->
+<div class="aps-cp-card mb-4">
+    <div class="aps-cp-card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-balance-scale me-2"></i>Pre-payment Registration Exception</span>
+        <span class="badge bg-<?= $clearanceVia === 'eligible' ? 'success' : ($clearanceVia === 'exception' ? 'info' : 'secondary') ?>">
+            <?= $clearanceVia === 'eligible' ? 'Eligible' : ($clearanceVia === 'exception' ? 'Approved exception' : 'Not allowed') ?>
+        </span>
+    </div>
+    <div class="aps-cp-card-body">
+        <p class="text-muted small mb-3">
+            Registration is normally blocked until the booking is fully paid. An exception may be approved by
+            admin / C-suite / director and is recorded with approver, role, reason and use. It overrides only
+            payment blockers - documents, KYC, dues and plot clearance still block.
+        </p>
+
+        <?php if ($approvedExc): ?>
+            <div class="alert alert-info mb-3">
+                <strong>Approved exception #<?= (int)$approvedExc['id'] ?></strong>
+                &middot; approver user #<?= (int)($approvedExc['approved_by'] ?? 0) ?>
+                (<?= htmlspecialchars((string)($approvedExc['approver_role'] ?? '')) ?>)
+                on <?= htmlspecialchars((string)($approvedExc['approved_at'] ?? '')) ?>
+                <br>Reason: <?= htmlspecialchars((string)($approvedExc['reason'] ?? '')) ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($pendingExc): ?>
+            <div class="alert alert-warning">
+                <strong>Pending request #<?= (int)$pendingExc['id'] ?></strong>
+                by <?= htmlspecialchars((string)($pendingExc['requester_name'] ?? ('user #' . (int)$pendingExc['requested_by']))) ?>
+                (<?= htmlspecialchars((string)($pendingExc['requested_role'] ?? '')) ?>):
+                <?= htmlspecialchars((string)$pendingExc['reason']) ?>
+            </div>
+            <?php if ($canApprove): ?>
+                <div class="d-flex gap-2 flex-wrap">
+                    <form method="post" action="<?= $base ?>/admin/sales/bookings/<?= (int)($booking['id'] ?? 0) ?>/registry-exception/approve">
+                        <?= \CSRFProtection::csrfField() ?>
+                        <input type="hidden" name="exception_id" value="<?= (int)$pendingExc['id'] ?>">
+                        <button class="btn btn-success btn-sm"><i class="fas fa-check me-1"></i>Approve</button>
+                    </form>
+                    <form method="post" action="<?= $base ?>/admin/sales/bookings/<?= (int)($booking['id'] ?? 0) ?>/registry-exception/reject" class="d-inline-flex gap-1">
+                        <?= \CSRFProtection::csrfField() ?>
+                        <input type="hidden" name="exception_id" value="<?= (int)$pendingExc['id'] ?>">
+                        <input type="text" name="rejection_reason" class="form-control form-control-sm" placeholder="Rejection reason" required>
+                        <button class="btn btn-outline-danger btn-sm">Reject</button>
+                    </form>
+                </div>
+            <?php endif; ?>
+        <?php elseif (!$isEligible && !$approvedExc): ?>
+            <form method="post" action="<?= $base ?>/admin/sales/bookings/<?= (int)($booking['id'] ?? 0) ?>/registry-exception/request">
+                <?= \CSRFProtection::csrfField() ?>
+                <label class="form-label small fw-bold" for="exceptionReason">Reason for the exception request</label>
+                <textarea id="exceptionReason" name="reason" class="form-control mb-2" rows="2" minlength="10" required
+                          placeholder="Why is registration needed before full payment?"></textarea>
+                <button class="btn btn-outline-primary btn-sm"><i class="fas fa-paper-plane me-1"></i>Request exception</button>
+            </form>
+        <?php endif; ?>
+
+        <?php if (!empty($exceptions)): ?>
+            <div class="table-responsive mt-3">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr><th scope="col">#</th><th scope="col">Status</th><th scope="col">Requested</th><th scope="col">Approved</th><th scope="col">Reason</th></tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($exceptions as $x): ?>
+                            <tr>
+                                <td><?= (int)$x['id'] ?></td>
+                                <td><span class="badge bg-<?= ['pending' => 'warning', 'approved' => 'info', 'used' => 'success', 'rejected' => 'danger'][$x['status']] ?? 'secondary' ?>"><?= htmlspecialchars((string)$x['status']) ?></span></td>
+                                <td class="small"><?= htmlspecialchars((string)($x['requester_name'] ?? '')) ?><br><?= htmlspecialchars((string)$x['created_at']) ?></td>
+                                <td class="small"><?= htmlspecialchars((string)($x['approver_name'] ?? '')) ?><br><?= htmlspecialchars((string)($x['approved_at'] ?? '')) ?></td>
+                                <td class="small"><?= htmlspecialchars((string)$x['reason']) ?><?= !empty($x['rejection_reason']) ? '<br><em>Rejected: ' . htmlspecialchars((string)$x['rejection_reason']) . '</em>' : '' ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
         <?php endif; ?>
     </div>

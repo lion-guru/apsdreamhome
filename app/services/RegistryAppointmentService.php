@@ -144,8 +144,23 @@ class RegistryAppointmentService
     /**
      * Complete registry execution with registered deed number & document upload.
      */
-    public function completeRegistration(int $id, string $deedNumber, ?string $deedFile = null): array
+    public function completeRegistration(int $id, string $deedNumber, ?string $deedFile = null, int $performedBy = 0): array
     {
+        // Fetch booking ID first: registration cannot complete while unpaid
+        // unless an authorised exception is recorded.
+        $bSt = $this->pdo->prepare("SELECT booking_id FROM registry_appointments WHERE id = ?");
+        $bSt->execute([$id]);
+        $bookingId = (int)$bSt->fetchColumn();
+
+        $excSvc = new \App\Services\Legal\RegistrationExceptionService($this->pdo);
+        if ($bookingId > 0) {
+            $clearance = $excSvc->clearance($bookingId);
+            if (empty($clearance['allowed'])) {
+                $msg = 'Registration blocked - payment is not complete and no approved exception exists (' . implode(', ', $clearance['reasons']) . ').';
+                return ['success' => false, 'error' => $msg, 'message' => $msg];
+            }
+        }
+
         $st = $this->pdo->prepare(
             "UPDATE registry_appointments
              SET deed_registration_number = ?,
@@ -156,15 +171,11 @@ class RegistryAppointmentService
         );
         $st->execute([trim($deedNumber), $deedFile, $id]);
 
-        // Fetch booking ID to update plot booking status
-        $bSt = $this->pdo->prepare("SELECT booking_id FROM registry_appointments WHERE id = ?");
-        $bSt->execute([$id]);
-        $bookingId = (int)$bSt->fetchColumn();
-
         if ($bookingId > 0) {
             $this->pdo->prepare(
                 "UPDATE plot_bookings SET status = 'registration_done', updated_at = NOW() WHERE id = ?"
             )->execute([$bookingId]);
+            $excSvc->consume($bookingId, $performedBy);
         }
 
         return ['success' => true, 'message' => "Registration deed #{$deedNumber} recorded and marked completed."];

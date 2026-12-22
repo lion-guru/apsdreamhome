@@ -43,9 +43,22 @@ class RegistryNocService
             return ['eligible' => false, 'error' => 'Booking not found'];
         }
 
+        // total_paid is not a plot_bookings column (the old code read it and
+        // always got null, so payment_complete could never pass). Use the
+        // credited schedule total - the same figure the customer statement uses.
+        $totalPaid = 0.0;
+        try {
+            $paidStmt = $this->db->prepare("SELECT COALESCE(SUM(paid_amount),0) FROM booking_payment_schedules WHERE booking_id = ? AND deleted_at IS NULL");
+            $paidStmt->execute([$bookingId]);
+            $totalPaid = (float)$paidStmt->fetchColumn();
+        } catch (\Throwable $e) {
+            error_log('RegistryNocService::checkRegistryEligibility paid query: ' . $e->getMessage());
+        }
+        $agreementValue = (float)($booking['agreement_value'] ?? 0);
+
         $checks = [
-            'booking_status'       => $booking['status'] === 'fully_paid',
-            'payment_complete'     => (float)$booking['total_paid'] >= (float)$booking['agreement_value'],
+            'booking_status'       => in_array($booking['status'], ['fully_paid', 'registration_done'], true),
+            'payment_complete'     => $agreementValue > 0 && $totalPaid >= $agreementValue,
             'documents_submitted'  => $this->checkDocumentsSubmitted($bookingId),
             'no_dues'              => $this->checkNoDues($bookingId),
             'customer_kyc'         => $this->checkCustomerKyc($booking['customer_id']),

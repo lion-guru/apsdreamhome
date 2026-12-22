@@ -1042,6 +1042,7 @@ $router->get('/admin/workflow-designer', 'App\\Http\\Controllers\\Admin\\AdminWo
 $router->get('/admin/workflow-scheduler', 'Admin\\NewFeaturesController@agentTasks');
 $router->get('/user/complaints', 'Front\\UserController@myTickets');
 $router->post('/user/complaints', 'Front\\UserController@createTicket');
+$router->get('/user/document-esign', 'Front\\UserController@myDocumentEsign');
 $router->get('/user/document-upload', 'Front\\CustomerInsightsController@documentLocker');
 $router->post('/user/document-upload', 'Front\\CustomerInsightsController@uploadDocument');
 $router->get('/user/rental-listing', 'Front\\RentalListingController@myListings');
@@ -3635,6 +3636,12 @@ $router->get('/admin/sales/bookings/{id}/registry-check',
 'App\\Http\\Controllers\\Admin\\BookingLifecycleController@registryCheck');
 $router->post('/admin/sales/bookings/{id}/generate-noc',        
 'App\\Http\\Controllers\\Admin\\BookingLifecycleController@generateNoc');
+$router->post('/admin/sales/bookings/{id}/registry-exception/request',
+'App\\Http\\Controllers\\Admin\\BookingLifecycleController@requestRegistryException');
+$router->post('/admin/sales/bookings/{id}/registry-exception/approve',
+'App\\Http\\Controllers\\Admin\\BookingLifecycleController@approveRegistryException');
+$router->post('/admin/sales/bookings/{id}/registry-exception/reject',
+'App\\Http\\Controllers\\Admin\\BookingLifecycleController@rejectRegistryException');
 $router->get('/admin/sales/bookings/{id}/registry-stepper',       
 'App\\Http\\Controllers\\Admin\\BookingLifecycleController@registryStepper');
 $router->post('/admin/sales/bookings/{id}/registry-milestone/{stage}',

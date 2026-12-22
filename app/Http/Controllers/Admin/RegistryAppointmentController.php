@@ -92,7 +92,7 @@ class RegistryAppointmentController extends AdminController
             }
         }
 
-        $res = $this->regService->completeRegistration((int)$id, $deedNumber, $deedFile);
+        $res = $this->regService->completeRegistration((int)$id, $deedNumber, $deedFile, $this->getUserId());
         $this->setFlash($res['success'] ? 'success' : 'error', $res['message']);
 
         return $this->redirect("/admin/registry-appointments/{$id}");

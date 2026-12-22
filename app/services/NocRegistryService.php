@@ -338,6 +338,16 @@ class NocRegistryService
             return ['success' => false, 'error' => "Cannot transition from '{$reg['status']}' to '{$newStatus}'"];
         }
 
+        // Completing the registry needs full payment or an authorised exception.
+        $excSvc = null;
+        if ($newStatus === 'completed') {
+            $excSvc = new \App\Services\Legal\RegistrationExceptionService($pdo);
+            $clearance = $excSvc->clearance((int)($reg['booking_id'] ?? 0));
+            if (empty($clearance['allowed'])) {
+                return ['success' => false, 'error' => 'Registration blocked - payment is not complete and no approved exception exists (' . implode(', ', $clearance['reasons']) . ')'];
+            }
+        }
+
         $updates = ['status' => $newStatus];
         if ($notes) $updates['notes'] = $notes;
         if ($regNo) $updates['registration_no'] = $regNo;
@@ -360,6 +370,7 @@ class NocRegistryService
         // If completed, update booking status
         if ($newStatus === 'completed') {
             $pdo->prepare("UPDATE plot_bookings SET status = 'registration_done' WHERE id = ?" . ($tid > 1 ? " AND tenant_id = ?" : ""))->execute($tid > 1 ? [$reg['booking_id'], $tid] : [$reg['booking_id']]);
+            $excSvc->consume((int)($reg['booking_id'] ?? 0), 0);
         }
 
         // Dispatch journey stage notifications on key transitions

@@ -1429,7 +1429,67 @@ class BookingLifecycleController extends AdminController
             'page_heading' => 'Registry / NOC — ' . htmlspecialchars((string)($booking['booking_number'] ?? '')),
             'booking'      => $booking,
             'eligibility'  => $eligibility,
+            'exceptions'   => (new \App\Services\Legal\RegistrationExceptionService())->history($id),
+            'clearance'    => (new \App\Services\Legal\RegistrationExceptionService())->clearance($id),
+            'canApprove'   => in_array((string)$this->getUserRole(), \App\Services\Legal\RegistrationExceptionService::APPROVER_ROLES, true),
         ]);
+    }
+
+    /**
+     * Request a pre-payment registration exception (recorded, needs approval).
+     */
+    public function requestRegistryException($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $bookingId = (int)$id;
+
+        $elig = (new \App\Services\Accounting\MoneyWorkflowService())->checkRegistryEligibility($bookingId);
+        $b = $elig['booking'] ?? [];
+        $pending = max(0.0, (float)($b['agreement_value'] ?? 0) - (float)($b['total_paid'] ?? 0));
+
+        $res = (new \App\Services\Legal\RegistrationExceptionService())->request(
+            $bookingId,
+            (int)$this->getUserId(),
+            (string)$this->getUserRole(),
+            (string)($_POST['reason'] ?? ''),
+            $pending
+        );
+        $this->setFlash(!empty($res['success']) ? 'success' : 'error', !empty($res['success'])
+            ? 'Exception request created - awaiting approval.'
+            : (string)($res['error'] ?? 'Could not create the request'));
+        return $this->redirect('/admin/sales/bookings/' . $bookingId . '/registry-check');
+    }
+
+    public function approveRegistryException($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $res = (new \App\Services\Legal\RegistrationExceptionService())->approve(
+            (int)($_POST['exception_id'] ?? 0),
+            (int)$this->getUserId(),
+            (string)$this->getUserRole()
+        );
+        $this->setFlash(!empty($res['success']) ? 'success' : 'error', !empty($res['success'])
+            ? 'Exception approved - registration is now allowed for this booking.'
+            : (string)($res['error'] ?? 'Could not approve'));
+        return $this->redirect('/admin/sales/bookings/' . (int)$id . '/registry-check');
+    }
+
+    public function rejectRegistryException($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+        $res = (new \App\Services\Legal\RegistrationExceptionService())->reject(
+            (int)($_POST['exception_id'] ?? 0),
+            (int)$this->getUserId(),
+            (string)$this->getUserRole(),
+            (string)($_POST['rejection_reason'] ?? '')
+        );
+        $this->setFlash(!empty($res['success']) ? 'success' : 'error', !empty($res['success'])
+            ? 'Exception rejected.'
+            : (string)($res['error'] ?? 'Could not reject'));
+        return $this->redirect('/admin/sales/bookings/' . (int)$id . '/registry-check');
     }
 
     /* =========================================================
