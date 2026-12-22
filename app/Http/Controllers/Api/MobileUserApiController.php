@@ -6110,9 +6110,13 @@ class MobileUserApiController extends BaseController
             $plotIds = [];
             $colonyIds = [];
             foreach ($bookings as $b) {
-                if ((int)($b['plot_id'] ?? 0) > 0) $plotIds[] = (int)$b['plot_id'];
-                if ((int)($b['colony_id'] ?? 0) > 0) $colonyIds[] = (int)$b['colony_id'];
+                if ((int)($b['plot_id'] ?? 0) > 0) $plotIds[(int)$b['plot_id']] = (int)$b['plot_id'];
+                if ((int)($b['colony_id'] ?? 0) > 0) $colonyIds[(int)$b['colony_id']] = (int)$b['colony_id'];
             }
+            // Deduplicate BEFORE building the IN(...) placeholders: duplicates
+            // used to make placeholder count != bound param count (HY093).
+            $plotIds = array_values($plotIds);
+            $colonyIds = array_values($colonyIds);
             $rows = [];
             if ($plotIds || $colonyIds) {
                 $conditions = [];

@@ -648,7 +648,7 @@ class DigitalBookingController extends BaseController
             'total_principal'   => $totalPrincipal,
             'total_interest'    => $totalInterest,
             'total_payable'     => $totalPayable,
-            'monthly_emi'       => count($schedule) > 0 ? round($totalPayable / count($schedule), 2) : 0,
+            'monthly_emi'       => count($schedule) > 0 ? round((float)($schedule[0]['amount'] ?? ($totalPayable / count($schedule))), 2) : 0,
             'installment_count' => count($schedule),
         ];
     }
