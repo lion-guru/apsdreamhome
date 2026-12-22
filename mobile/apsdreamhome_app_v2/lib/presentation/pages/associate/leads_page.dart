@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/repositories/lead_repository.dart';
 import '../../../data/repositories/auth_repository.dart';
 import '../../../data/models/lead_model.dart';
@@ -67,19 +68,20 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   @override
   Widget build(BuildContext context) {
     ref.watch(currentUserProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
         title: _isSearching
             ? TextField(
                 controller: _searchController,
-                decoration: const InputDecoration(
-                  hintText: 'Search leads...',
+                decoration: InputDecoration(
+                  hintText: l10n.assocLeadSearchHint,
                   border: InputBorder.none,
                 ),
                 onChanged: (value) => setState(() {}),
               )
-            : const Text('My Leads'),
+            : Text(l10n.assocLeadTitle),
         actions: [
           IconButton(
             onPressed: () {
@@ -96,26 +98,26 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
           ),
           IconButton(
             onPressed: _showImportDialog,
-            tooltip: 'Import leads (CSV)',
+            tooltip: l10n.assocLeadImportTooltip,
             icon: const Icon(Icons.upload_file_rounded),
           ),
           IconButton(
             onPressed: _exportLeads,
-            tooltip: 'Export leads (CSV)',
+            tooltip: l10n.assocLeadExportTooltip,
             icon: const Icon(Icons.download_rounded),
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: const [
-            Tab(text: 'All'),
-            Tab(text: 'New'),
-            Tab(text: 'Contacted'),
-            Tab(text: 'Interested'),
-            Tab(text: 'Visited'),
-            Tab(text: 'Closed'),
-            Tab(text: 'Lost'),
+          tabs: [
+            Tab(text: _statusLabel('all')),
+            Tab(text: _statusLabel('new')),
+            Tab(text: _statusLabel('contacted')),
+            Tab(text: _statusLabel('interested')),
+            Tab(text: _statusLabel('visited')),
+            Tab(text: _statusLabel('closed')),
+            Tab(text: _statusLabel('lost')),
           ],
         ),
       ),
@@ -187,7 +189,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                 final isSelected = _getSelectedFilter(index, option);
 
                 return FilterChip(
-                  label: Text(option.toUpperCase()),
+                  label: Text(_filterLabel(index, option).toUpperCase()),
                   selected: isSelected,
                   onSelected: (selected) {
                     setState(() {
@@ -240,6 +242,81 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
     }
   }
 
+  /// Display label for a filter-chip option. The option value itself stays
+  /// the raw API code - only the chip text is localized.
+  String _filterLabel(int filterIndex, String option) {
+    switch (filterIndex) {
+      case 0:
+        return _statusLabel(option);
+      case 1:
+        return _sourceLabel(option);
+      case 2:
+        return _priorityLabel(option);
+      default:
+        return option;
+    }
+  }
+
+  String _statusLabel(String status) {
+    final l10n = AppLocalizations.current;
+    switch (status.toLowerCase()) {
+      case 'all':
+        return l10n.filterAll;
+      case 'new':
+        return l10n.assocLeadNew;
+      case 'contacted':
+        return l10n.assocLeadContacted;
+      case 'interested':
+        return l10n.assocLeadInterested;
+      case 'visited':
+        return l10n.assocLeadVisited;
+      case 'closed':
+        return l10n.assocLeadClosed;
+      case 'lost':
+        return l10n.assocLeadLost;
+      default:
+        return status;
+    }
+  }
+
+  String _sourceLabel(String source) {
+    final l10n = AppLocalizations.current;
+    switch (source.toLowerCase()) {
+      case 'all':
+        return l10n.filterAll;
+      case 'website':
+        return l10n.assocSourceWebsite;
+      case 'phone':
+        return l10n.assocSourcePhone;
+      case 'email':
+        return l10n.assocSourceEmail;
+      case 'referral':
+        return l10n.assocSourceReferral;
+      case 'social':
+        return l10n.assocSourceSocial;
+      case 'campaign':
+        return l10n.assocSourceCampaign;
+      default:
+        return source;
+    }
+  }
+
+  String _priorityLabel(String priority) {
+    final l10n = AppLocalizations.current;
+    switch (priority.toLowerCase()) {
+      case 'all':
+        return l10n.filterAll;
+      case 'high':
+        return l10n.assocPriorityHigh;
+      case 'medium':
+        return l10n.assocPriorityMedium;
+      case 'low':
+        return l10n.assocPriorityLow;
+      default:
+        return priority;
+    }
+  }
+
   Widget _buildLeadsList(String status) {
     final filters = {
       'status': status == 'all' ? null : status,
@@ -266,6 +343,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
             ),
             data: (leads) {
               if (leads.isEmpty) {
+                final l10n = AppLocalizations.of(context);
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -277,7 +355,9 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        status == 'all' ? 'No leads yet' : 'No $status leads',
+                        status == 'all'
+                            ? l10n.assocLeadNoLeadsYet
+                            : l10n.assocLeadNoStatusLeads(status),
                         style: TextStyle(
                           fontSize: 18,
                           color: Colors.grey.shade600,
@@ -287,8 +367,8 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                       const SizedBox(height: 8),
                       Text(
                         status == 'all'
-                            ? 'New leads will appear here'
-                            : 'Try adjusting your filters',
+                            ? l10n.assocLeadNewAppearHere
+                            : l10n.assocLeadTryAdjustFilters,
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade500,
@@ -315,6 +395,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   }
 
   Widget _buildLeadCard(LeadModel lead) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
@@ -387,7 +468,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        'Interested in: ${lead.interestedIn}',
+                        l10n.assocLeadInterestedIn(lead.interestedIn ?? ''),
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade600,
@@ -406,14 +487,14 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Budget',
+                        l10n.assocLeadBudget,
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.shade500,
                         ),
                       ),
                       Text(
-                        lead.displayBudget ?? 'Not specified',
+                        lead.displayBudget ?? l10n.assocLeadNotSpecified,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -427,7 +508,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Priority',
+                        l10n.priorityLabel,
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.shade500,
@@ -445,7 +526,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
               Row(
                 children: [
                   Text(
-                    'Created ${_getFormattedDate(lead.createdAt)}',
+                    l10n.assocLeadCreated(_getFormattedDate(lead.createdAt)),
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                   ),
                   const Spacer(),
@@ -466,7 +547,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                         onPressed: () => _showEditLeadSheet(lead),
                         icon: const Icon(Icons.edit, size: 20),
                         color: Colors.orange,
-                        tooltip: 'Edit lead',
+                        tooltip: l10n.assocLeadEditTooltip,
                       ),
                     ],
                   ),
@@ -481,37 +562,30 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
 
   Widget _buildStatusBadge(String status) {
     Color color;
-    String text;
 
     switch (status.toLowerCase()) {
       case 'new':
         color = Colors.blue;
-        text = 'New';
         break;
       case 'contacted':
         color = Colors.orange;
-        text = 'Contacted';
         break;
       case 'interested':
         color = Colors.purple;
-        text = 'Interested';
         break;
       case 'visited':
         color = Colors.indigo;
-        text = 'Visited';
         break;
       case 'closed':
         color = Colors.green;
-        text = 'Closed';
         break;
       case 'lost':
         color = Colors.red;
-        text = 'Lost';
         break;
       default:
         color = Colors.grey;
-        text = status;
     }
+    final text = _statusLabel(status);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -556,7 +630,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
-        priority.toUpperCase(),
+        _priorityLabel(priority).toUpperCase(),
         style: TextStyle(
           fontSize: 10,
           color: color,
@@ -567,39 +641,41 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   }
 
   String _getFormattedDate(DateTime? date) {
-    if (date == null) return 'recently';
+    final l10n = AppLocalizations.current;
+    if (date == null) return l10n.timeRecently;
 
     final now = DateTime.now();
     final difference = now.difference(date);
 
     if (difference.inDays == 0) {
-      return 'today';
+      return l10n.timeTodayLower;
     } else if (difference.inDays == 1) {
-      return 'yesterday';
+      return l10n.timeYesterdayLower;
     } else if (difference.inDays < 7) {
-      return '${difference.inDays} days ago';
+      return l10n.timeDaysAgo(difference.inDays);
     } else if (difference.inDays < 30) {
-      return '${(difference.inDays / 7).floor()} weeks ago';
+      return l10n.timeWeeksAgo((difference.inDays / 7).floor());
     } else {
-      return '${(difference.inDays / 30).floor()} months ago';
+      return l10n.timeMonthsAgo((difference.inDays / 30).floor());
     }
   }
 
   // ── Import (paste CSV: name,phone,email per line) ──
   void _showImportDialog() {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Import Leads'),
+        title: Text(l10n.assocLeadImportTitle),
         content: SizedBox(
           width: double.maxFinite,
           child: TextField(
             controller: controller,
             maxLines: 8,
-            decoration: const InputDecoration(
-              hintText: 'Paste CSV lines:\nName, Phone, Email\nRajesh, 9876543210, r@mail.com',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              hintText: l10n.assocLeadImportHint,
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
           ),
@@ -607,7 +683,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -637,12 +713,15 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
               }
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Imported $ok lead(s), skipped $skip')),
+                  SnackBar(
+                    content:
+                        Text(l10n.assocLeadImportedSummary(ok, skip)),
+                  ),
                 );
                 ref.invalidate(currentUserProvider);
               }
             },
-            child: const Text('Import'),
+            child: Text(l10n.assocLeadImportAction),
           ),
         ],
       ),
@@ -651,13 +730,14 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
 
   // ── Export (CSV share) ──
   Future<void> _exportLeads() async {
+    final l10n = AppLocalizations.of(context);
     final uid = ref.read(currentUserProvider).value?.id.toString() ?? '';
     if (uid.isEmpty) return;
     final leads = await LeadService().getLeadsForAssociate(uid);
     if (leads.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No leads to export')),
+          SnackBar(content: Text(l10n.assocLeadNoLeadsToExport)),
         );
       }
       return;
@@ -666,7 +746,10 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
     for (final l in leads) {
       buf.writeln('${_csvCell(l.name)},${_csvCell(l.phone)},${_csvCell(l.email)},${_csvCell(l.status)},${_csvCell(l.source)}');
     }
-    await SharePlus.instance.share(ShareParams(text: buf.toString(), subject: 'Leads export (${leads.length})'));
+    await SharePlus.instance.share(ShareParams(
+      text: buf.toString(),
+      subject: l10n.assocLeadExportSubject(leads.length),
+    ));
   }
 
   String _csvCell(dynamic v) {
@@ -675,6 +758,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   }
 
   void _showFilterOptions() {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -706,9 +790,10 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                 const SizedBox(height: 20),
 
                 // Title
-                const Text(
-                  'Filter Leads',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.assocLeadFilterTitle,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 24),
@@ -718,9 +803,9 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                     controller: scrollController,
                     children: [
                       // Status Filter
-                      const Text(
-                        'Status',
-                        style: TextStyle(
+                      Text(
+                        l10n.statusLabel,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -731,7 +816,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                         children: _statuses
                             .map(
                               (status) => FilterChip(
-                                label: Text(status.toUpperCase()),
+                                label: Text(_statusLabel(status).toUpperCase()),
                                 selected: _selectedStatus == status,
                                 onSelected: (selected) {
                                   setModalState(() {
@@ -749,9 +834,9 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                       const SizedBox(height: 24),
 
                       // Source Filter
-                      const Text(
-                        'Source',
-                        style: TextStyle(
+                      Text(
+                        l10n.assocLeadSource,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -762,7 +847,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                         children: _sources
                             .map(
                               (source) => FilterChip(
-                                label: Text(source.toUpperCase()),
+                                label: Text(_sourceLabel(source).toUpperCase()),
                                 selected: _selectedSource == source,
                                 onSelected: (selected) {
                                   setModalState(() {
@@ -780,9 +865,9 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                       const SizedBox(height: 24),
 
                       // Priority Filter
-                      const Text(
-                        'Priority',
-                        style: TextStyle(
+                      Text(
+                        l10n.priorityLabel,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -793,7 +878,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                         children: _priorities
                             .map(
                               (priority) => FilterChip(
-                                label: Text(priority.toUpperCase()),
+                                label: Text(_priorityLabel(priority).toUpperCase()),
                                 selected: _selectedPriority == priority,
                                 onSelected: (selected) {
                                   setModalState(() {
@@ -824,7 +909,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                             backgroundColor: Colors.blue,
                             foregroundColor: Colors.white,
                           ),
-                          child: const Text('Apply Filters'),
+                          child: Text(l10n.assocLeadApplyFilters),
                         ),
                       ),
                     ],
@@ -841,7 +926,8 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   void _callLead(String phone) {
     final number = phone.trim();
     if (number.isEmpty) {
-      AppWidgets.showErrorSnackBar(context, 'No phone number on this lead');
+      AppWidgets.showErrorSnackBar(
+          context, AppLocalizations.of(context).assocLeadNoPhone);
       return;
     }
     launchUrl(Uri(scheme: 'tel', path: number));
@@ -850,13 +936,16 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   void _emailLead(String email) {
     final address = email.trim();
     if (address.isEmpty) {
-      AppWidgets.showErrorSnackBar(context, 'No email on this lead');
+      AppWidgets.showErrorSnackBar(
+          context, AppLocalizations.of(context).assocLeadNoEmail);
       return;
     }
     launchUrl(Uri(
       scheme: 'mailto',
       path: address,
-      queryParameters: {'subject': 'APS Dream Home — regarding your enquiry'},
+      queryParameters: {
+        'subject': AppLocalizations.of(context).assocLeadMailSubject,
+      },
     ));
   }
 
@@ -874,6 +963,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
   }
 
   void _showEditLeadSheet(Lead lead) {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController(text: lead.name);
     final phoneCtrl = TextEditingController(text: lead.phone);
     final emailCtrl = TextEditingController(text: lead.email ?? '');
@@ -933,8 +1023,8 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                 navigator.pop();
                 messenger.showSnackBar(SnackBar(
                   content: Text(result == 'saved'
-                      ? 'Lead updated'
-                      : 'Saved on this device — will sync when you are back online'),
+                      ? l10n.assocLeadUpdated
+                      : l10n.assocLeadSavedOffline),
                   backgroundColor: result == 'saved' ? AppTheme.successColor : AppTheme.warningColor,
                 ));
                 _invalidateLeadLists(lead);
@@ -942,7 +1032,7 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
               } catch (e) {
                 setSheetState(() => saving = false);
                 messenger.showSnackBar(SnackBar(
-                  content: Text('Could not save: $e'),
+                  content: Text(l10n.assocLeadCouldNotSave('$e')),
                   backgroundColor: AppTheme.errorColor,
                 ));
               }
@@ -963,25 +1053,25 @@ class _LeadsPageState extends ConsumerState<LeadsPage>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('Edit Lead', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(l10n.assocLeadEditTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 16),
-                        field(nameCtrl, 'Name *', Icons.person,
-                            validator: (v) => (v == null || v.trim().isEmpty) ? 'Name is required' : null),
-                        field(phoneCtrl, 'Phone *', Icons.phone,
+                        field(nameCtrl, l10n.assocLeadNameRequired, Icons.person,
+                            validator: (v) => (v == null || v.trim().isEmpty) ? l10n.assocLeadNameRequiredMsg : null),
+                        field(phoneCtrl, l10n.assocLeadPhoneRequired, Icons.phone,
                             keyboard: TextInputType.phone,
-                            validator: (v) => (v == null || v.trim().length < 10) ? 'Enter a valid phone number' : null),
-                        field(emailCtrl, 'Email', Icons.email,
+                            validator: (v) => (v == null || v.trim().length < 10) ? l10n.assocLeadValidPhoneMsg : null),
+                        field(emailCtrl, l10n.fieldEmail, Icons.email,
                             keyboard: TextInputType.emailAddress,
-                            validator: (v) => (v != null && v.trim().isNotEmpty && !v.contains('@')) ? 'Enter a valid email' : null),
-                        field(sourceCtrl, 'Source', Icons.source),
-                        field(interestCtrl, 'Property interest', Icons.home),
-                        field(locationCtrl, 'Preferred location', Icons.location_on),
-                        field(addressCtrl, 'Address', Icons.place),
-                        field(budgetMinCtrl, 'Budget min (₹)', Icons.currency_rupee, keyboard: TextInputType.number),
-                        field(budgetMaxCtrl, 'Budget max (₹)', Icons.currency_rupee, keyboard: TextInputType.number),
+                            validator: (v) => (v != null && v.trim().isNotEmpty && !v.contains('@')) ? l10n.assocLeadValidEmailMsg : null),
+                        field(sourceCtrl, l10n.assocLeadSource, Icons.source),
+                        field(interestCtrl, l10n.assocLeadPropertyInterest, Icons.home),
+                        field(locationCtrl, l10n.assocLeadPreferredLocation, Icons.location_on),
+                        field(addressCtrl, l10n.addressTitle, Icons.place),
+                        field(budgetMinCtrl, l10n.assocLeadBudgetMin, Icons.currency_rupee, keyboard: TextInputType.number),
+                        field(budgetMaxCtrl, l10n.assocLeadBudgetMax, Icons.currency_rupee, keyboard: TextInputType.number),
                         ElevatedButton(
                           onPressed: saving ? null : submit,
-                          child: Text(saving ? 'Saving…' : 'Save changes'),
+                          child: Text(saving ? l10n.assocLeadSaving : l10n.assocLeadSaveChanges),
                         ),
                       ],
                     ),

@@ -64,9 +64,11 @@ detail, owner property detail, post property, AI suggestions, inquiries,
 network, PMAY checker, prepayment calculator, property alerts, referral,
 solar subsidy.
 
-All 70 customer pages are now routed through `AppLocalizations`. Other
-areas (admin, employee, telecaller, associate-only screens) are still
-English and should be migrated screen by screen.
+All 70 customer pages are now routed through `AppLocalizations`, and the
+auth flow (login, register, forgot password, splash) is localized too. The
+associate portal has started (dashboard, leads, team, commission, payout);
+admin, employee and telecaller screens are still English and should be
+migrated screen by screen.
 
 ## Testing
 

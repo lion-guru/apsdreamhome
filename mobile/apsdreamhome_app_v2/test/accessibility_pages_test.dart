@@ -35,6 +35,9 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/registry_appoint
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/owner_property_detail_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/payment/payment_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/property/property_detail_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_rewards_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_complaints_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/associate/marketing_hub_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/documents_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/language_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/support_tickets_page.dart';
@@ -565,6 +568,9 @@ void main() {
       ),
     ),
     ('PropertyDetailPage', const PropertyDetailPage(propertyId: '1')),
+    ('AssociateRewardsPage', const AssociateRewardsPage()),
+    ('AssociateComplaintsPage', const AssociateComplaintsPage()),
+    ('MarketingHubPage', const MarketingHubPage()),
     ('KYCStatusPage', const KYCStatusPage()),
     ('BookingConfirmationPage',
         const BookingConfirmationPage(bookingId: '1')),

@@ -1998,6 +1998,225 @@ class AppLocalizations {
   String get passwordResetSuccessBody => _t('passwordResetSuccessBody');
   String get loginAction => _t('loginAction');
 
+  // Associate portal - shared
+  String get assocStartMakingSales => _t('assocStartMakingSales');
+  String get assocChangeSponsor => _t('assocChangeSponsor');
+  String get timeTodayLower => _t('timeTodayLower');
+  String get timeYesterdayLower => _t('timeYesterdayLower');
+  String get timeRecently => _t('timeRecently');
+  String timeDaysAgo(int days) =>
+      _t('timeDaysAgo').replaceFirst('{n}', '$days');
+  String timeWeeksAgo(int weeks) =>
+      _t('timeWeeksAgo').replaceFirst('{n}', '$weeks');
+  String timeMonthsAgo(int months) =>
+      _t('timeMonthsAgo').replaceFirst('{n}', '$months');
+
+  // Associate portal - commission page
+  String get assocCommTitle => _t('assocCommTitle');
+  String get assocCommNoCommissionsYet => _t('assocCommNoCommissionsYet');
+  String get assocCommNotes => _t('assocCommNotes');
+
+  // Associate portal - payout page
+  String get assocPayTitle => _t('assocPayTitle');
+  String get assocPayRequestPayout => _t('assocPayRequestPayout');
+  String assocPayEarningsLoadFailed(String e) =>
+      _t('assocPayEarningsLoadFailed').replaceFirst('{e}', e);
+  String get assocPayEarningsOverview => _t('assocPayEarningsOverview');
+  String get assocPayPendingPayout => _t('assocPayPendingPayout');
+  String get assocPayPaidOut => _t('assocPayPaidOut');
+  String get assocPayProcessingFilter => _t('assocPayProcessingFilter');
+  String get assocPayNoEarningsYet => _t('assocPayNoEarningsYet');
+  String assocPayNoFilteredPayouts(String filter) =>
+      _t('assocPayNoFilteredPayouts').replaceFirst('{f}', filter);
+  String get assocPayTypeDirectSale => _t('assocPayTypeDirectSale');
+  String get assocPayTypeTeamBonus => _t('assocPayTypeTeamBonus');
+  String get assocPayTypePerformanceBonus =>
+      _t('assocPayTypePerformanceBonus');
+  String get assocPayTypeMilestone => _t('assocPayTypeMilestone');
+  String get assocPayTypeClawback => _t('assocPayTypeClawback');
+  String assocPayRefLine(String ref) =>
+      _t('assocPayRefLine').replaceFirst('{r}', ref);
+
+  // Associate portal - my team page
+  String get assocTeamTitle => _t('assocTeamTitle');
+  String get assocTeamYourSponsor => _t('assocTeamYourSponsor');
+  String get assocTeamCompanyBadge => _t('assocTeamCompanyBadge');
+  String get assocTeamInactiveBadge => _t('assocTeamInactiveBadge');
+  String get assocTeamTotalTeam => _t('assocTeamTotalTeam');
+  String get assocTeamTotalSales => _t('assocTeamTotalSales');
+  String get assocTeamSearchHint => _t('assocTeamSearchHint');
+  String get assocTeamUnknownMember => _t('assocTeamUnknownMember');
+  String get assocTeamInactiveStatus => _t('assocTeamInactiveStatus');
+  String get assocTeamDownline => _t('assocTeamDownline');
+  String assocTeamMembersCount(int n) =>
+      _t('assocTeamMembersCount').replaceFirst('{n}', '$n');
+  String get assocTeamJoined => _t('assocTeamJoined');
+  String get assocTeamNotAvailable => _t('assocTeamNotAvailable');
+  String get assocTeamCallMember => _t('assocTeamCallMember');
+  String get assocTeamNoMatchingMembers => _t('assocTeamNoMatchingMembers');
+  String get assocTeamNoMembersYet => _t('assocTeamNoMembersYet');
+  String get assocTeamTryDifferentSearch => _t('assocTeamTryDifferentSearch');
+  String get assocTeamStartReferring => _t('assocTeamStartReferring');
+
+  // Associate portal - leads page
+  String get assocLeadTitle => _t('assocLeadTitle');
+  String get assocLeadSearchHint => _t('assocLeadSearchHint');
+  String get assocLeadImportTooltip => _t('assocLeadImportTooltip');
+  String get assocLeadExportTooltip => _t('assocLeadExportTooltip');
+  String get assocLeadNew => _t('assocLeadNew');
+  String get assocLeadContacted => _t('assocLeadContacted');
+  String get assocLeadInterested => _t('assocLeadInterested');
+  String get assocLeadVisited => _t('assocLeadVisited');
+  String get assocLeadClosed => _t('assocLeadClosed');
+  String get assocLeadLost => _t('assocLeadLost');
+  String get assocLeadNoLeadsYet => _t('assocLeadNoLeadsYet');
+  String assocLeadNoStatusLeads(String status) =>
+      _t('assocLeadNoStatusLeads').replaceFirst('{s}', status);
+  String get assocLeadNewAppearHere => _t('assocLeadNewAppearHere');
+  String get assocLeadTryAdjustFilters => _t('assocLeadTryAdjustFilters');
+  String assocLeadInterestedIn(String value) =>
+      _t('assocLeadInterestedIn').replaceFirst('{v}', value);
+  String get assocLeadBudget => _t('assocLeadBudget');
+  String get assocLeadNotSpecified => _t('assocLeadNotSpecified');
+  String assocLeadCreated(String date) =>
+      _t('assocLeadCreated').replaceFirst('{d}', date);
+  String get assocLeadEditTooltip => _t('assocLeadEditTooltip');
+  String get assocLeadFilterTitle => _t('assocLeadFilterTitle');
+  String get assocLeadSource => _t('assocLeadSource');
+  String get assocLeadApplyFilters => _t('assocLeadApplyFilters');
+  String get assocLeadImportTitle => _t('assocLeadImportTitle');
+  String get assocLeadImportHint => _t('assocLeadImportHint');
+  String get assocLeadImportAction => _t('assocLeadImportAction');
+  String assocLeadImportedSummary(int ok, int skipped) => _t(
+    'assocLeadImportedSummary',
+  ).replaceFirst('{ok}', '$ok').replaceFirst('{skip}', '$skipped');
+  String get assocLeadNoLeadsToExport => _t('assocLeadNoLeadsToExport');
+  String assocLeadExportSubject(int n) =>
+      _t('assocLeadExportSubject').replaceFirst('{n}', '$n');
+  String get assocLeadNoPhone => _t('assocLeadNoPhone');
+  String get assocLeadNoEmail => _t('assocLeadNoEmail');
+  String get assocLeadMailSubject => _t('assocLeadMailSubject');
+  String get assocLeadEditTitle => _t('assocLeadEditTitle');
+  String get assocLeadNameRequired => _t('assocLeadNameRequired');
+  String get assocLeadPhoneRequired => _t('assocLeadPhoneRequired');
+  String get assocLeadPropertyInterest => _t('assocLeadPropertyInterest');
+  String get assocLeadPreferredLocation => _t('assocLeadPreferredLocation');
+  String get assocLeadBudgetMin => _t('assocLeadBudgetMin');
+  String get assocLeadBudgetMax => _t('assocLeadBudgetMax');
+  String get assocLeadNameRequiredMsg => _t('assocLeadNameRequiredMsg');
+  String get assocLeadValidPhoneMsg => _t('assocLeadValidPhoneMsg');
+  String get assocLeadValidEmailMsg => _t('assocLeadValidEmailMsg');
+  String get assocLeadSaving => _t('assocLeadSaving');
+  String get assocLeadSaveChanges => _t('assocLeadSaveChanges');
+  String get assocLeadUpdated => _t('assocLeadUpdated');
+  String get assocLeadSavedOffline => _t('assocLeadSavedOffline');
+  String assocLeadCouldNotSave(String e) =>
+      _t('assocLeadCouldNotSave').replaceFirst('{e}', e);
+  String get assocPriorityHigh => _t('assocPriorityHigh');
+  String get assocPriorityMedium => _t('assocPriorityMedium');
+  String get assocPriorityLow => _t('assocPriorityLow');
+  String get assocSourceWebsite => _t('assocSourceWebsite');
+  String get assocSourcePhone => _t('assocSourcePhone');
+  String get assocSourceEmail => _t('assocSourceEmail');
+  String get assocSourceReferral => _t('assocSourceReferral');
+  String get assocSourceSocial => _t('assocSourceSocial');
+  String get assocSourceCampaign => _t('assocSourceCampaign');
+
+  // Associate portal - dashboard
+  String get assocDashUserNotFound => _t('assocDashUserNotFound');
+  String get assocDashConsentLoadFailed => _t('assocDashConsentLoadFailed');
+  String get assocDashRecentCommissions => _t('assocDashRecentCommissions');
+  String get assocDashNoCommissionsYet => _t('assocDashNoCommissionsYet');
+  String get assocDashCommissionsLoadFailed =>
+      _t('assocDashCommissionsLoadFailed');
+  String get assocDashYourReferralCode => _t('assocDashYourReferralCode');
+  String get assocDashNotIssuedYet => _t('assocDashNotIssuedYet');
+  String get assocDashReferralNotIssuedMsg =>
+      _t('assocDashReferralNotIssuedMsg');
+  String get assocDashReferralCopied => _t('assocDashReferralCopied');
+  String get assocDashCopy => _t('assocDashCopy');
+  String get assocDashTotalEarnings => _t('assocDashTotalEarnings');
+  String get assocDashPendingBalance => _t('assocDashPendingBalance');
+  String get assocDashTotalReferrals => _t('assocDashTotalReferrals');
+  String get assocDashQuickActions => _t('assocDashQuickActions');
+  String get assocDashCommissionFallback =>
+      _t('assocDashCommissionFallback');
+  String assocDashRankLine(String rank) =>
+      _t('assocDashRankLine').replaceFirst('{r}', rank);
+  String get assocDashMlmInactive => _t('assocDashMlmInactive');
+  String get assocDashCongratulations => _t('assocDashCongratulations');
+  String assocDashHighestRank(String rank) =>
+      _t('assocDashHighestRank').replaceFirst('{r}', rank);
+  String assocDashRankSummary(
+    String commission,
+    String directs,
+    String sales,
+    String nextRank,
+  ) => _t('assocDashRankSummary')
+      .replaceFirst('{c}', commission)
+      .replaceFirst('{d}', directs)
+      .replaceFirst('{s}', sales)
+      .replaceFirst('{next}', nextRank);
+  String get assocDashLoadRankData => _t('assocDashLoadRankData');
+  String get assocDashGenealogy => _t('assocDashGenealogy');
+  String get assocDashCommissions => _t('assocDashCommissions');
+  String get assocDashPayouts => _t('assocDashPayouts');
+  String get assocDashMyWallet => _t('assocDashMyWallet');
+  String get assocDashFollowups => _t('assocDashFollowups');
+  String get assocDashLeaderboard => _t('assocDashLeaderboard');
+  String get assocDashRankProgress => _t('assocDashRankProgress');
+  String get assocDashSalary => _t('assocDashSalary');
+  String get assocDashCollections => _t('assocDashCollections');
+  String get assocDashProperties => _t('assocDashProperties');
+  String get assocDashMyCustomers => _t('assocDashMyCustomers');
+  String get assocDashRewards => _t('assocDashRewards');
+  String get assocDashDisputes => _t('assocDashDisputes');
+  String get assocDashAllowances => _t('assocDashAllowances');
+  String get assocDashRecordings => _t('assocDashRecordings');
+  String get assocDashWorkflows => _t('assocDashWorkflows');
+  String get assocDashMyBookings => _t('assocDashMyBookings');
+  String get assocDashEmiTracker => _t('assocDashEmiTracker');
+  String get assocDashMarketingFlyers => _t('assocDashMarketingFlyers');
+  String get assocDashOffers => _t('assocDashOffers');
+  String get assocDashAiDashboard => _t('assocDashAiDashboard');
+  String get assocDashQuickSend => _t('assocDashQuickSend');
+  String get assocDashSiteVisits => _t('assocDashSiteVisits');
+  String get assocDashCustomerDocs => _t('assocDashCustomerDocs');
+  String get assocDashComplaints => _t('assocDashComplaints');
+  String get assocDashIdCard => _t('assocDashIdCard');
+  String get assocDashPosters => _t('assocDashPosters');
+  String get assocDashBonanza => _t('assocDashBonanza');
+  String get assocDashTdsDesk => _t('assocDashTdsDesk');
+  String get assocDashAdvances => _t('assocDashAdvances');
+  String get assocDashDocuments => _t('assocDashDocuments');
+
+  // Associate portal - Code of Conduct consent dialog
+  String get assocConsentTitle => _t('assocConsentTitle');
+  String get assocConsentFirstTimeNotice =>
+      _t('assocConsentFirstTimeNotice');
+  String get assocConsentParties => _t('assocConsentParties');
+  String get assocConsentObligations => _t('assocConsentObligations');
+  String get assocConsentOb1 => _t('assocConsentOb1');
+  String get assocConsentOb2 => _t('assocConsentOb2');
+  String get assocConsentOb3 => _t('assocConsentOb3');
+  String get assocConsentOb4 => _t('assocConsentOb4');
+  String get assocConsentOb5 => _t('assocConsentOb5');
+  String get assocConsentOb6 => _t('assocConsentOb6');
+  String get assocConsentOb7 => _t('assocConsentOb7');
+  String get assocConsentOb8 => _t('assocConsentOb8');
+  String get assocConsentOb9 => _t('assocConsentOb9');
+  String get assocConsentOb10 => _t('assocConsentOb10');
+  String get assocConsentBreach => _t('assocConsentBreach');
+  String get assocConsentBreach1 => _t('assocConsentBreach1');
+  String get assocConsentBreach2 => _t('assocConsentBreach2');
+  String get assocConsentBreach3 => _t('assocConsentBreach3');
+  String get assocConsentBreach4 => _t('assocConsentBreach4');
+  String get assocConsentAgreeText => _t('assocConsentAgreeText');
+  String get assocConsentDecline => _t('assocConsentDecline');
+  String get assocConsentAccept => _t('assocConsentAccept');
+  String get assocConsentCheckRequired => _t('assocConsentCheckRequired');
+  String get assocConsentRecordFailed => _t('assocConsentRecordFailed');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -3899,6 +4118,204 @@ class AppLocalizations {
       'passwordResetSuccessBody':
           'Your password has been successfully reset.\nYou can now login with your new password.',
       'loginAction': 'Login',
+      // Associate portal
+      'assocStartMakingSales': 'Start making sales to earn commissions',
+      'assocChangeSponsor': 'Change Sponsor',
+      'timeTodayLower': 'today',
+      'timeYesterdayLower': 'yesterday',
+      'timeRecently': 'recently',
+      'timeDaysAgo': '{n} days ago',
+      'timeWeeksAgo': '{n} weeks ago',
+      'timeMonthsAgo': '{n} months ago',
+      'assocCommTitle': 'My Commission',
+      'assocCommNoCommissionsYet': 'No commissions yet',
+      'assocCommNotes': 'Notes',
+      'assocPayTitle': 'My Earnings',
+      'assocPayRequestPayout': 'Request Payout',
+      'assocPayEarningsLoadFailed': 'Failed to load earnings: {e}',
+      'assocPayEarningsOverview': 'Earnings Overview',
+      'assocPayPendingPayout': 'Pending Payout',
+      'assocPayPaidOut': 'Paid Out',
+      'assocPayProcessingFilter': 'Processing',
+      'assocPayNoEarningsYet': 'No earnings yet',
+      'assocPayNoFilteredPayouts': 'No {f} payouts found',
+      'assocPayTypeDirectSale': 'Direct Sale Commission',
+      'assocPayTypeTeamBonus': 'Team Bonus',
+      'assocPayTypePerformanceBonus': 'Performance Bonus',
+      'assocPayTypeMilestone': 'Milestone Reward',
+      'assocPayTypeClawback': 'Clawback',
+      'assocPayRefLine': 'Ref: {r}',
+      'assocTeamTitle': 'My Team',
+      'assocTeamYourSponsor': 'TUMHARA SPONSOR',
+      'assocTeamCompanyBadge': 'COMPANY',
+      'assocTeamInactiveBadge': 'INACTIVE',
+      'assocTeamTotalTeam': 'Total Team',
+      'assocTeamTotalSales': 'Total Sales',
+      'assocTeamSearchHint': 'Search team members...',
+      'assocTeamUnknownMember': 'Unknown',
+      'assocTeamInactiveStatus': 'Inactive',
+      'assocTeamDownline': 'Downline',
+      'assocTeamMembersCount': '{n} members',
+      'assocTeamJoined': 'Joined',
+      'assocTeamNotAvailable': 'Not available',
+      'assocTeamCallMember': 'Call Member',
+      'assocTeamNoMatchingMembers': 'No matching members',
+      'assocTeamNoMembersYet': 'No team members yet',
+      'assocTeamTryDifferentSearch': 'Try a different search term',
+      'assocTeamStartReferring':
+          'Start referring people to build your team',
+      'assocLeadTitle': 'My Leads',
+      'assocLeadSearchHint': 'Search leads...',
+      'assocLeadImportTooltip': 'Import leads (CSV)',
+      'assocLeadExportTooltip': 'Export leads (CSV)',
+      'assocLeadNew': 'New',
+      'assocLeadContacted': 'Contacted',
+      'assocLeadInterested': 'Interested',
+      'assocLeadVisited': 'Visited',
+      'assocLeadClosed': 'Closed',
+      'assocLeadLost': 'Lost',
+      'assocLeadNoLeadsYet': 'No leads yet',
+      'assocLeadNoStatusLeads': 'No {s} leads',
+      'assocLeadNewAppearHere': 'New leads will appear here',
+      'assocLeadTryAdjustFilters': 'Try adjusting your filters',
+      'assocLeadInterestedIn': 'Interested in: {v}',
+      'assocLeadBudget': 'Budget',
+      'assocLeadNotSpecified': 'Not specified',
+      'assocLeadCreated': 'Created {d}',
+      'assocLeadEditTooltip': 'Edit lead',
+      'assocLeadFilterTitle': 'Filter Leads',
+      'assocLeadSource': 'Source',
+      'assocLeadApplyFilters': 'Apply Filters',
+      'assocLeadImportTitle': 'Import Leads',
+      'assocLeadImportHint':
+          'Paste CSV lines:\nName, Phone, Email\nRajesh, 9876543210, r@mail.com',
+      'assocLeadImportAction': 'Import',
+      'assocLeadImportedSummary': 'Imported {ok} lead(s), skipped {skip}',
+      'assocLeadNoLeadsToExport': 'No leads to export',
+      'assocLeadExportSubject': 'Leads export ({n})',
+      'assocLeadNoPhone': 'No phone number on this lead',
+      'assocLeadNoEmail': 'No email on this lead',
+      'assocLeadMailSubject': 'APS Dream Home — regarding your enquiry',
+      'assocLeadEditTitle': 'Edit Lead',
+      'assocLeadNameRequired': 'Name *',
+      'assocLeadPhoneRequired': 'Phone *',
+      'assocLeadPropertyInterest': 'Property interest',
+      'assocLeadPreferredLocation': 'Preferred location',
+      'assocLeadBudgetMin': 'Budget min (₹)',
+      'assocLeadBudgetMax': 'Budget max (₹)',
+      'assocLeadNameRequiredMsg': 'Name is required',
+      'assocLeadValidPhoneMsg': 'Enter a valid phone number',
+      'assocLeadValidEmailMsg': 'Enter a valid email',
+      'assocLeadSaving': 'Saving…',
+      'assocLeadSaveChanges': 'Save changes',
+      'assocLeadUpdated': 'Lead updated',
+      'assocLeadSavedOffline':
+          'Saved on this device — will sync when you are back online',
+      'assocLeadCouldNotSave': 'Could not save: {e}',
+      'assocPriorityHigh': 'High',
+      'assocPriorityMedium': 'Medium',
+      'assocPriorityLow': 'Low',
+      'assocSourceWebsite': 'Website',
+      'assocSourcePhone': 'Phone',
+      'assocSourceEmail': 'Email',
+      'assocSourceReferral': 'Referral',
+      'assocSourceSocial': 'Social',
+      'assocSourceCampaign': 'Campaign',
+      'assocDashUserNotFound': 'User not found',
+      'assocDashConsentLoadFailed': 'Could not load consent status.',
+      'assocDashRecentCommissions': 'Recent Commissions',
+      'assocDashNoCommissionsYet': 'No Commissions Yet',
+      'assocDashCommissionsLoadFailed': 'Failed to load commissions',
+      'assocDashYourReferralCode': 'Your Referral Code',
+      'assocDashNotIssuedYet': 'Not issued yet',
+      'assocDashReferralNotIssuedMsg':
+          'Your referral code has not been issued yet. Please ask your admin to enable referrals for your account.',
+      'assocDashReferralCopied': 'Referral code copied!',
+      'assocDashCopy': 'Copy',
+      'assocDashTotalEarnings': 'Total Earnings',
+      'assocDashPendingBalance': 'Pending (Balance)',
+      'assocDashTotalReferrals': 'Total Referrals',
+      'assocDashQuickActions': 'Quick Actions',
+      'assocDashCommissionFallback': 'Commission',
+      'assocDashRankLine': 'Rank: {r}',
+      'assocDashMlmInactive':
+          'MLM program profile is not activated yet — referrals and commissions start once your profile is created by the team.',
+      'assocDashCongratulations': 'Congratulations!',
+      'assocDashHighestRank': 'You have reached the highest rank - {r}!',
+      'assocDashRankSummary':
+          '₹{c} commission earned • {d} directs • ₹{s} sales to reach {next}',
+      'assocDashLoadRankData': 'Load your rank data to see progress',
+      'assocDashGenealogy': 'Genealogy',
+      'assocDashCommissions': 'Commissions',
+      'assocDashPayouts': 'Payouts',
+      'assocDashMyWallet': 'My Wallet',
+      'assocDashFollowups': 'Follow-ups',
+      'assocDashLeaderboard': 'Leaderboard',
+      'assocDashRankProgress': 'Rank Progress',
+      'assocDashSalary': 'Salary',
+      'assocDashCollections': 'Collections',
+      'assocDashProperties': 'Properties',
+      'assocDashMyCustomers': 'My Customers',
+      'assocDashRewards': 'Rewards',
+      'assocDashDisputes': 'Disputes',
+      'assocDashAllowances': 'Allowances',
+      'assocDashRecordings': 'Recordings',
+      'assocDashWorkflows': 'Workflows',
+      'assocDashMyBookings': 'My Bookings',
+      'assocDashEmiTracker': 'EMI Tracker',
+      'assocDashMarketingFlyers': 'Marketing Flyers',
+      'assocDashOffers': 'Offers',
+      'assocDashAiDashboard': 'AI Dashboard',
+      'assocDashQuickSend': 'Quick Send',
+      'assocDashSiteVisits': 'Site Visits',
+      'assocDashCustomerDocs': 'Customer Docs',
+      'assocDashComplaints': 'Complaints',
+      'assocDashIdCard': 'ID Card',
+      'assocDashPosters': 'Posters',
+      'assocDashBonanza': 'Bonanza',
+      'assocDashTdsDesk': 'TDS Desk',
+      'assocDashAdvances': 'Advances',
+      'assocDashDocuments': 'Documents',
+      'assocConsentTitle': 'Associate Code of Conduct',
+      'assocConsentFirstTimeNotice':
+          'First-Time Login Required: You must read and accept this Code of Conduct before accessing the Associate Portal. This constitutes a legally binding digital agreement under the Indian Information Technology Act, 2000.',
+      'assocConsentParties':
+          'Parties: APS Dream Home (Company) aur aap (Associate).',
+      'assocConsentObligations': 'Associate Obligations',
+      'assocConsentOb1':
+          'Professional Conduct: saare dealings professional, ethical aur lawful tareeke se karein.',
+      'assocConsentOb2':
+          'Fiduciary Duty: company aur client dono ke best interest me kaam karein; har material fact disclose karein.',
+      'assocConsentOb3':
+          'Anti-Bribery: koi bribe, kickback ya improper inducement na dein, na lein.',
+      'assocConsentOb4':
+          'Confidentiality: company ki proprietary information, client data aur pricing strategies confidential rakhein.',
+      'assocConsentOb5':
+          'Data Protection: client personal data DPDP Act, 2023 ke hisaab se handle karein; bina permission kisi third party ko share na karein.',
+      'assocConsentOb6':
+          'Marketing Compliance: saara marketing RERA ke hisaab se karein; koi misleading ya false claim nahi.',
+      'assocConsentOb7':
+          'Commission Structure: Tripartite Master Deed ke hisaab se; deviation sirf company ki written approval se.',
+      'assocConsentOb8':
+          'Compliance with Laws: RERA, Indian Contract Act 1872, Transfer of Property Act 1882 aur Stamp Act 1899 follow karein.',
+      'assocConsentOb9':
+          'No Unauthorized Representations: company ki taraf se bina prior written approval koi commitment na karein.',
+      'assocConsentOb10':
+          'Termination: dono taraf se 30 din written notice; outstanding commissions settlement policy ke hisaab se settle honge.',
+      'assocConsentBreach': 'Breach Consequences',
+      'assocConsentBreach1': 'Account turant suspend ho sakta hai',
+      'assocConsentBreach2': 'Pending commissions forfeit ho sakte hain',
+      'assocConsentBreach3': 'Association terminate ho sakti hai',
+      'assocConsentBreach4':
+          'Losses ki recovery ke liye legal action ho sakta hai',
+      'assocConsentAgreeText':
+          'I, the Associate, have carefully read, understood, and agree to be legally bound by all terms and conditions of this Associate Code of Conduct, the Tripartite Master Deed, and all Company policies referenced herein.',
+      'assocConsentDecline': 'I Decline',
+      'assocConsentAccept': 'I Accept the Code of Conduct',
+      'assocConsentCheckRequired':
+          'You must check this box to confirm acceptance of the Code of Conduct.',
+      'assocConsentRecordFailed':
+          'Failed to record acceptance. Please try again.',
     },
     'hi': {
       'navHome': 'होम',
@@ -5662,6 +6079,203 @@ class AppLocalizations {
       'passwordResetSuccessBody':
           'आपका पासवर्ड सफलतापूर्वक रीसेट हो गया।\nअब नए पासवर्ड से लॉगिन करें।',
       'loginAction': 'लॉगिन',
+      // Associate portal
+      'assocStartMakingSales': 'कमीशन कमाने के लिए बिक्री शुरू करें',
+      'assocChangeSponsor': 'स्पॉन्सर बदलें',
+      'timeTodayLower': 'आज',
+      'timeYesterdayLower': 'कल',
+      'timeRecently': 'हाल ही में',
+      'timeDaysAgo': '{n} दिन पहले',
+      'timeWeeksAgo': '{n} हफ़्ते पहले',
+      'timeMonthsAgo': '{n} महीने पहले',
+      'assocCommTitle': 'मेरा कमीशन',
+      'assocCommNoCommissionsYet': 'अभी कोई कमीशन नहीं',
+      'assocCommNotes': 'नोट्स',
+      'assocPayTitle': 'मेरी कमाई',
+      'assocPayRequestPayout': 'पेआउट का अनुरोध करें',
+      'assocPayEarningsLoadFailed': 'कमाई लोड नहीं हुई: {e}',
+      'assocPayEarningsOverview': 'कमाई का सारांश',
+      'assocPayPendingPayout': 'बाकी पेआउट',
+      'assocPayPaidOut': 'भुगतान हो चुका',
+      'assocPayProcessingFilter': 'प्रोसेस हो रहा है',
+      'assocPayNoEarningsYet': 'अभी कोई कमाई नहीं',
+      'assocPayNoFilteredPayouts': 'कोई {f} पेआउट नहीं मिला',
+      'assocPayTypeDirectSale': 'डायरेक्ट सेल कमीशन',
+      'assocPayTypeTeamBonus': 'टीम बोनस',
+      'assocPayTypePerformanceBonus': 'परफ़ॉर्मेंस बोनस',
+      'assocPayTypeMilestone': 'माइलस्टोन रिवॉर्ड',
+      'assocPayTypeClawback': 'क्लॉबैक',
+      'assocPayRefLine': 'रेफ़: {r}',
+      'assocTeamTitle': 'मेरी टीम',
+      'assocTeamYourSponsor': 'आपका स्पॉन्सर',
+      'assocTeamCompanyBadge': 'कंपनी',
+      'assocTeamInactiveBadge': 'निष्क्रिय',
+      'assocTeamTotalTeam': 'कुल टीम',
+      'assocTeamTotalSales': 'कुल बिक्री',
+      'assocTeamSearchHint': 'टीम मेंबर खोजें...',
+      'assocTeamUnknownMember': 'अज्ञात',
+      'assocTeamInactiveStatus': 'निष्क्रिय',
+      'assocTeamDownline': 'डाउनलाइन',
+      'assocTeamMembersCount': '{n} मेंबर',
+      'assocTeamJoined': 'जुड़े',
+      'assocTeamNotAvailable': 'उपलब्ध नहीं',
+      'assocTeamCallMember': 'मेंबर को कॉल करें',
+      'assocTeamNoMatchingMembers': 'कोई मेंबर नहीं मिला',
+      'assocTeamNoMembersYet': 'अभी कोई टीम मेंबर नहीं',
+      'assocTeamTryDifferentSearch': 'कोई दूसरा शब्द खोजें',
+      'assocTeamStartReferring':
+          'टीम बनाने के लिए लोगों को रेफर करना शुरू करें',
+      'assocLeadTitle': 'मेरी लीड्स',
+      'assocLeadSearchHint': 'लीड्स खोजें...',
+      'assocLeadImportTooltip': 'लीड्स इम्पोर्ट करें (CSV)',
+      'assocLeadExportTooltip': 'लीड्स एक्सपोर्ट करें (CSV)',
+      'assocLeadNew': 'नई',
+      'assocLeadContacted': 'संपर्क हुआ',
+      'assocLeadInterested': 'रुचि है',
+      'assocLeadVisited': 'विज़िट की',
+      'assocLeadClosed': 'क्लोज़्ड',
+      'assocLeadLost': 'लॉस्ट',
+      'assocLeadNoLeadsYet': 'अभी कोई लीड नहीं',
+      'assocLeadNoStatusLeads': 'कोई {s} लीड नहीं',
+      'assocLeadNewAppearHere': 'नई लीड्स यहाँ दिखेंगी',
+      'assocLeadTryAdjustFilters': 'फ़िल्टर बदलकर देखें',
+      'assocLeadInterestedIn': 'रुचि: {v}',
+      'assocLeadBudget': 'बजट',
+      'assocLeadNotSpecified': 'नहीं बताया',
+      'assocLeadCreated': 'बनाई गई {d}',
+      'assocLeadEditTooltip': 'लीड एडिट करें',
+      'assocLeadFilterTitle': 'लीड्स फ़िल्टर करें',
+      'assocLeadSource': 'स्रोत',
+      'assocLeadApplyFilters': 'फ़िल्टर लगाएँ',
+      'assocLeadImportTitle': 'लीड्स इम्पोर्ट करें',
+      'assocLeadImportHint':
+          'CSV लाइनें पेस्ट करें:\nName, Phone, Email\nRajesh, 9876543210, r@mail.com',
+      'assocLeadImportAction': 'इम्पोर्ट',
+      'assocLeadImportedSummary': '{ok} लीड इम्पोर्ट हुईं, {skip} छोड़ी गईं',
+      'assocLeadNoLeadsToExport': 'एक्सपोर्ट करने के लिए कोई लीड नहीं',
+      'assocLeadExportSubject': 'लीड्स एक्सपोर्ट ({n})',
+      'assocLeadNoPhone': 'इस लीड का फोन नंबर नहीं है',
+      'assocLeadNoEmail': 'इस लीड का ईमेल नहीं है',
+      'assocLeadMailSubject': 'APS Dream Home — आपकी पूछताछ के संबंध में',
+      'assocLeadEditTitle': 'लीड एडिट करें',
+      'assocLeadNameRequired': 'नाम *',
+      'assocLeadPhoneRequired': 'फ़ोन *',
+      'assocLeadPropertyInterest': 'प्रॉपर्टी में रुचि',
+      'assocLeadPreferredLocation': 'पसंदीदा जगह',
+      'assocLeadBudgetMin': 'बजट न्यूनतम (₹)',
+      'assocLeadBudgetMax': 'बजट अधिकतम (₹)',
+      'assocLeadNameRequiredMsg': 'नाम ज़रूरी है',
+      'assocLeadValidPhoneMsg': 'सही फोन नंबर डालें',
+      'assocLeadValidEmailMsg': 'सही ईमेल डालें',
+      'assocLeadSaving': 'सेव हो रहा है…',
+      'assocLeadSaveChanges': 'बदलाव सेव करें',
+      'assocLeadUpdated': 'लीड अपडेट हुई',
+      'assocLeadSavedOffline':
+          'इस डिवाइस पर सेव हुआ — ऑनलाइन होने पर सिंक होगा',
+      'assocLeadCouldNotSave': 'सेव नहीं हो सका: {e}',
+      'assocPriorityHigh': 'उच्च',
+      'assocPriorityMedium': 'मध्यम',
+      'assocPriorityLow': 'निम्न',
+      'assocSourceWebsite': 'वेबसाइट',
+      'assocSourcePhone': 'फ़ोन',
+      'assocSourceEmail': 'ईमेल',
+      'assocSourceReferral': 'रेफरल',
+      'assocSourceSocial': 'सोशल',
+      'assocSourceCampaign': 'कैंपेन',
+      'assocDashUserNotFound': 'यूज़र नहीं मिला',
+      'assocDashConsentLoadFailed': 'सहमति की स्थिति लोड नहीं हुई।',
+      'assocDashRecentCommissions': 'हाल के कमीशन',
+      'assocDashNoCommissionsYet': 'अभी कोई कमीशन नहीं',
+      'assocDashCommissionsLoadFailed': 'कमीशन लोड नहीं हुए',
+      'assocDashYourReferralCode': 'आपका रेफरल कोड',
+      'assocDashNotIssuedYet': 'अभी जारी नहीं हुआ',
+      'assocDashReferralNotIssuedMsg':
+          'आपका रेफरल कोड अभी जारी नहीं हुआ है। अपने एडमिन से कहें कि आपके अकाउंट के लिए रेफरल चालू करें।',
+      'assocDashReferralCopied': 'रेफरल कोड कॉपी हो गया!',
+      'assocDashCopy': 'कॉपी',
+      'assocDashTotalEarnings': 'कुल कमाई',
+      'assocDashPendingBalance': 'बाकी (बैलेंस)',
+      'assocDashTotalReferrals': 'कुल रेफरल',
+      'assocDashQuickActions': 'त्वरित काम',
+      'assocDashCommissionFallback': 'कमीशन',
+      'assocDashRankLine': 'रैंक: {r}',
+      'assocDashMlmInactive':
+          'MLM प्रोग्राम प्रोफ़ाइल अभी चालू नहीं हुई है — टीम द्वारा प्रोफ़ाइल बनते ही रेफरल और कमीशन शुरू होंगे।',
+      'assocDashCongratulations': 'बधाई हो!',
+      'assocDashHighestRank': 'आप सबसे ऊँचे रैंक पर पहुँच गए हैं - {r}!',
+      'assocDashRankSummary':
+          '₹{c} कमीशन कमाया • {d} डायरेक्ट • {next} तक पहुँचने के लिए ₹{s} बिक्री',
+      'assocDashLoadRankData': 'प्रगति देखने के लिए रैंक डेटा लोड करें',
+      'assocDashGenealogy': 'जीनियोलॉजी',
+      'assocDashCommissions': 'कमीशन',
+      'assocDashPayouts': 'पेआउट',
+      'assocDashMyWallet': 'मेरा वॉलेट',
+      'assocDashFollowups': 'फ़ॉलो-अप',
+      'assocDashLeaderboard': 'लीडरबोर्ड',
+      'assocDashRankProgress': 'रैंक प्रगति',
+      'assocDashSalary': 'सैलरी',
+      'assocDashCollections': 'कलेक्शन',
+      'assocDashProperties': 'प्रॉपर्टी',
+      'assocDashMyCustomers': 'मेरे कस्टमर',
+      'assocDashRewards': 'रिवॉर्ड्स',
+      'assocDashDisputes': 'विवाद',
+      'assocDashAllowances': 'भत्ते',
+      'assocDashRecordings': 'रिकॉर्डिंग्स',
+      'assocDashWorkflows': 'वर्कफ़्लो',
+      'assocDashMyBookings': 'मेरी बुकिंग',
+      'assocDashEmiTracker': 'EMI ट्रैकर',
+      'assocDashMarketingFlyers': 'मार्केटिंग फ़्लायर',
+      'assocDashOffers': 'ऑफर',
+      'assocDashAiDashboard': 'AI डैशबोर्ड',
+      'assocDashQuickSend': 'क्विक सेंड',
+      'assocDashSiteVisits': 'साइट विज़िट',
+      'assocDashCustomerDocs': 'कस्टमर डॉक्स',
+      'assocDashComplaints': 'शिकायतें',
+      'assocDashIdCard': 'ID कार्ड',
+      'assocDashPosters': 'पोस्टर',
+      'assocDashBonanza': 'बोनांज़ा',
+      'assocDashTdsDesk': 'TDS डेस्क',
+      'assocDashAdvances': 'एडवांस',
+      'assocDashDocuments': 'दस्तावेज़',
+      'assocConsentTitle': 'एसोसिएट आचार संहिता',
+      'assocConsentFirstTimeNotice':
+          'पहला लॉगिन ज़रूरी: एसोसिएट पोर्टल इस्तेमाल करने से पहले आपको यह आचार संहिता पढ़कर स्वीकार करनी होगी। भारतीय सूचना प्रौद्योगिकी अधिनियम, 2000 के तहत यह कानूनी रूप से बाध्यकारी डिजिटल समझौता है।',
+      'assocConsentParties':
+          'पक्षकार: APS Dream Home (कंपनी) और आप (एसोसिएट)।',
+      'assocConsentObligations': 'एसोसिएट के दायित्व',
+      'assocConsentOb1':
+          'प्रोफेशनल आचरण: सभी लेन-देन पेशेवर, नैतिक और कानूनी तरीके से करें।',
+      'assocConsentOb2':
+          'फिड्यूशियरी कर्तव्य: कंपनी और क्लाइंट दोनों के सर्वोत्तम हित में काम करें; हर महत्वपूर्ण तथ्य बताएँ।',
+      'assocConsentOb3':
+          'भ्रष्टाचार-विरोधी: कोई रिश्वत, किकबैक या अनुचित लाभ न दें, न लें।',
+      'assocConsentOb4':
+          'गोपनीयता: कंपनी की प्रोप्राइटरी जानकारी, क्लाइंट डेटा और प्राइसिंग रणनीतियाँ गोपनीय रखें।',
+      'assocConsentOb5':
+          'डेटा सुरक्षा: क्लाइंट का व्यक्तिगत डेटा DPDP अधिनियम, 2023 के अनुसार संभालें; बिना अनुमति किसी थर्ड पार्टी से साझा न करें।',
+      'assocConsentOb6':
+          'मार्केटिंग अनुपालन: सारी मार्केटिंग RERA के अनुसार करें; कोई भ्रामक या झूठा दावा न करें।',
+      'assocConsentOb7':
+          'कमीशन संरचना: त्रिपक्षीय मास्टर डीड के अनुसार; बदलाव सिर्फ कंपनी की लिखित मंज़ूरी से।',
+      'assocConsentOb8':
+          'कानूनों का पालन: RERA, भारतीय अनुबंध अधिनियम 1872, संपत्ति हस्तांतरण अधिनियम 1882 और स्टाम्प अधिनियम 1899 का पालन करें।',
+      'assocConsentOb9':
+          'बिना मंज़ूरी के कोई वचन नहीं: कंपनी की ओर से पूर्व लिखित मंज़ूरी के बिना कोई प्रतिबद्धता न करें।',
+      'assocConsentOb10':
+          'समाप्ति: दोनों पक्षों से 30 दिन की लिखित सूचना; बकाया कमीशन सेटलमेंट पॉलिसी के अनुसार निपटाए जाएँगे।',
+      'assocConsentBreach': 'उल्लंघन के परिणाम',
+      'assocConsentBreach1': 'अकाउंट तुरंत सस्पेंड हो सकता है',
+      'assocConsentBreach2': 'बकाया कमीशन ज़ब्त हो सकते हैं',
+      'assocConsentBreach3': 'एसोसिएशन समाप्त हो सकती है',
+      'assocConsentBreach4':
+          'नुकसान की वसूली के लिए कानूनी कार्रवाई हो सकती है',
+      'assocConsentAgreeText':
+          'मैं, एसोसिएट, ने इस एसोसिएट आचार संहिता, त्रिपक्षीय मास्टर डीड और यहाँ उल्लिखित सभी कंपनी पॉलिसियों के सभी नियम और शर्तें ध्यान से पढ़ी, समझी हैं और उनसे कानूनी रूप से बाध्य होने पर सहमत हूँ।',
+      'assocConsentDecline': 'मैं असहमत हूँ',
+      'assocConsentAccept': 'मैं आचार संहिता स्वीकार करता/करती हूँ',
+      'assocConsentCheckRequired':
+          'आचार संहिता स्वीकार करने के लिए यह बॉक्स चेक करना ज़रूरी है।',
+      'assocConsentRecordFailed': 'स्वीकृति दर्ज नहीं हो सकी। फिर कोशिश करें।',
     },
   };
 }

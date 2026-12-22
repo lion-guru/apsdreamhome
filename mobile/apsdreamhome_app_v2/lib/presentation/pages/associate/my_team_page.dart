@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/repositories/mlm_repository.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -46,7 +47,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('My Team'),
+        title: Text(AppLocalizations.of(context).assocTeamTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         centerTitle: true,
@@ -122,6 +123,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   }
 
   Widget _buildSponsorCard() {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(_mySponsorProvider);
     return async.when(
       data: (sponsor) {
@@ -147,8 +149,8 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('TUMHARA SPONSOR',
-                        style: TextStyle(
+                    Text(l10n.assocTeamYourSponsor,
+                        style: const TextStyle(
                             fontSize: 10,
                             letterSpacing: 1.1,
                             color: Colors.black54,
@@ -167,8 +169,8 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                     color: const Color(0xFF0B194C),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text('COMPANY',
-                      style: TextStyle(
+                  child: Text(l10n.assocTeamCompanyBadge,
+                      style: const TextStyle(
                           fontSize: 10,
                           color: Colors.white,
                           fontWeight: FontWeight.w700)),
@@ -182,15 +184,15 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                     color: const Color(0xFFFEE2E2),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text('INACTIVE',
-                      style: TextStyle(
+                  child: Text(l10n.assocTeamInactiveBadge,
+                      style: const TextStyle(
                           fontSize: 10,
                           color: Color(0xFF991B1B),
                           fontWeight: FontWeight.w700)),
                 ),
               IconButton(
                 icon: const Icon(Icons.swap_horiz, color: Color(0xFFB45309)),
-                tooltip: 'Change Sponsor',
+                tooltip: l10n.assocChangeSponsor,
                 onPressed: () => context.push('/change-sponsor'),
               ),
             ],
@@ -203,6 +205,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   }
 
   Widget _buildStatsHeader(Map<String, dynamic> stats) {
+    final l10n = AppLocalizations.of(context);
     // Server (PHP) marshals whole-number stats as JSON ints — never cast blindly.
     final totalRaw = stats['total_team_size'] ?? stats['total'] ?? 0;
     final activeRaw = stats['active_members'] ?? stats['active'] ?? 0;
@@ -216,21 +219,21 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
       child: Row(
         children: [
           _buildStatCard(
-            label: 'Total Team',
+            label: l10n.assocTeamTotalTeam,
             value: '$total',
             icon: Icons.people_outline,
             color: AppTheme.primaryColor,
           ),
           const SizedBox(width: 8),
           _buildStatCard(
-            label: 'Active',
+            label: l10n.activeLabel,
             value: '$active',
             icon: Icons.person_add_alt_1,
             color: AppTheme.successColor,
           ),
           const SizedBox(width: 8),
           _buildStatCard(
-            label: 'Total Sales',
+            label: l10n.assocTeamTotalSales,
             value: _formatCurrency(totalSales),
             icon: Icons.trending_up,
             color: AppTheme.accentColor,
@@ -297,7 +300,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
       child: TextField(
         onChanged: (v) => setState(() => _searchQuery = v),
         decoration: InputDecoration(
-          hintText: 'Search team members...',
+          hintText: AppLocalizations.of(context).assocTeamSearchHint,
           prefixIcon: const Icon(Icons.search, color: AppTheme.primaryColor),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
@@ -332,7 +335,8 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   }
 
   Widget _buildTeamCard(Map<String, dynamic> member) {
-    final name = member['name']?.toString() ?? 'Unknown';
+    final l10n = AppLocalizations.of(context);
+    final name = member['name']?.toString() ?? l10n.assocTeamUnknownMember;
     final email = member['email']?.toString() ?? '';
     // Backend member rows carry `level`, not `rank`; sales/status keys
     // may be absent entirely — render them only when actually present
@@ -414,7 +418,9 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            isActive ? 'Active' : 'Inactive',
+                            isActive
+                                ? l10n.activeLabel
+                                : l10n.assocTeamInactiveStatus,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -494,7 +500,8 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   }
 
   void _showDetailSheet(Map<String, dynamic> member) {
-    final name = member['name']?.toString() ?? 'Unknown';
+    final l10n = AppLocalizations.of(context);
+    final name = member['name']?.toString() ?? l10n.assocTeamUnknownMember;
     final email = member['email']?.toString() ?? '';
     final phone =
         member['phone']?.toString() ?? member['mobile']?.toString() ?? '';
@@ -595,36 +602,41 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                   const SizedBox(height: 20),
                   _detailRow(
                     Icons.email_outlined,
-                    'Email',
-                    email.isNotEmpty ? email : 'Not available',
+                    l10n.fieldEmail,
+                    email.isNotEmpty ? email : l10n.assocTeamNotAvailable,
                   ),
                   _detailRow(
                     Icons.phone_outlined,
-                    'Phone',
-                    phone.isNotEmpty ? phone : 'Not available',
+                    l10n.fieldPhone,
+                    phone.isNotEmpty ? phone : l10n.assocTeamNotAvailable,
                   ),
                   _detailRow(
                     Icons.attach_money,
-                    'Total Sales',
-                    hasSales ? '₹${_formatCurrency(sales)}' : 'Not available',
+                    l10n.assocTeamTotalSales,
+                    hasSales
+                        ? '₹${_formatCurrency(sales)}'
+                        : l10n.assocTeamNotAvailable,
                   ),
                   _detailRow(
                     Icons.group_outlined,
-                    'Downline',
-                    '$downlineCount members',
+                    l10n.assocTeamDownline,
+                    l10n.assocTeamMembersCount(
+                        _parseDouble(downlineCount).toInt()),
                   ),
                   if (joinDate.isNotEmpty)
                     _detailRow(
                       Icons.calendar_today_outlined,
-                      'Joined',
+                      l10n.assocTeamJoined,
                       _formatJoinDate(joinDate),
                     ),
                   _detailRow(
                     Icons.circle,
-                    'Status',
+                    l10n.statusLabel,
                     !hasStatus
-                        ? 'Not available'
-                        : (isActive ? 'Active' : 'Inactive'),
+                        ? l10n.assocTeamNotAvailable
+                        : (isActive
+                            ? l10n.activeLabel
+                            : l10n.assocTeamInactiveStatus),
                     valueColor: !hasStatus
                         ? Colors.grey
                         : (isActive ? AppTheme.successColor : Colors.red),
@@ -643,7 +655,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
                           }
                         },
                         icon: const Icon(Icons.phone, size: 18),
-                        label: const Text('Call Member'),
+                        label: Text(l10n.assocTeamCallMember),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryColor,
                           foregroundColor: Colors.white,
@@ -700,6 +712,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -721,8 +734,8 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
             const SizedBox(height: 24),
             Text(
               _searchQuery.isNotEmpty
-                  ? 'No matching members'
-                  : 'No team members yet',
+                  ? l10n.assocTeamNoMatchingMembers
+                  : l10n.assocTeamNoMembersYet,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -732,8 +745,8 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
             const SizedBox(height: 8),
             Text(
               _searchQuery.isNotEmpty
-                  ? 'Try a different search term'
-                  : 'Start referring people to build your team',
+                  ? l10n.assocTeamTryDifferentSearch
+                  : l10n.assocTeamStartReferring,
               style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
               textAlign: TextAlign.center,
             ),
@@ -765,7 +778,7 @@ class _MyTeamPageState extends ConsumerState<MyTeamPage> {
             ElevatedButton.icon(
               onPressed: () => ref.refresh(myTeamProvider),
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(AppLocalizations.of(context).retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,

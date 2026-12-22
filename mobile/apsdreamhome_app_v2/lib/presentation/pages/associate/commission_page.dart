@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../data/repositories/mlm_repository.dart';
 import '../../widgets/app_widgets.dart';
 
@@ -11,10 +12,11 @@ class CommissionPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final commissionsAsync = ref.watch(commissionsProvider(null));
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Commission'),
+        title: Text(l10n.assocCommTitle),
         actions: [
           IconButton(
             onPressed: () { ref.refresh(commissionsProvider(null)); }, // ignore: unused_result
@@ -39,7 +41,7 @@ class CommissionPage extends ConsumerWidget {
                     Icon(Icons.attach_money, size: 80, color: Colors.grey.shade300),
                     const SizedBox(height: 16),
                     Text(
-                      'No commissions yet',
+                      l10n.assocCommNoCommissionsYet,
                       style: TextStyle(
                         fontSize: 18,
                         color: Colors.grey.shade600,
@@ -48,7 +50,7 @@ class CommissionPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Start earning by closing deals',
+                      l10n.assocStartMakingSales,
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey.shade500,
@@ -74,6 +76,7 @@ class CommissionPage extends ConsumerWidget {
   }
 
   Widget _buildCommissionCard(Commission commission) {
+    final l10n = AppLocalizations.current;
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
@@ -138,7 +141,7 @@ class CommissionPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Amount',
+                      l10n.amountLabel,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade500,
@@ -159,7 +162,7 @@ class CommissionPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'Date',
+                      l10n.labelDate,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade500,
@@ -180,7 +183,7 @@ class CommissionPage extends ConsumerWidget {
             if (commission.notes != null && commission.notes!.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                'Notes',
+                l10n.assocCommNotes,
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey.shade500,
@@ -217,19 +220,20 @@ class CommissionPage extends ConsumerWidget {
   }
 
   String _getFormattedDate(DateTime date) {
+    final l10n = AppLocalizations.current;
     final now = DateTime.now();
     final difference = now.difference(date);
     
     if (difference.inDays == 0) {
-      return 'today';
+      return l10n.timeTodayLower;
     } else if (difference.inDays == 1) {
-      return 'yesterday';
+      return l10n.timeYesterdayLower;
     } else if (difference.inDays < 7) {
-      return '${difference.inDays} days ago';
+      return l10n.timeDaysAgo(difference.inDays);
     } else if (difference.inDays < 30) {
-      return '${(difference.inDays / 7).floor()} weeks ago';
+      return l10n.timeWeeksAgo((difference.inDays / 7).floor());
     } else {
-      return '${(difference.inDays / 30).floor()} months ago';
+      return l10n.timeMonthsAgo((difference.inDays / 30).floor());
     }
   }
 }

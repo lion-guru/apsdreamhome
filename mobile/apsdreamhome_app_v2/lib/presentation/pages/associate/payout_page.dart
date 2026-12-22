@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../widgets/payout_request_dialog.dart';
 
 import '../../../data/repositories/kyc_repository_provider.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/parse_helpers.dart';
 
@@ -79,7 +80,8 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _error = 'Failed to load earnings: $e');
+        setState(() => _error =
+            AppLocalizations.current.assocPayEarningsLoadFailed('$e'));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -115,10 +117,11 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.surfaceColor,
       appBar: AppBar(
-        title: const Text('My Earnings'),
+        title: Text(l10n.assocPayTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
         centerTitle: true,
@@ -129,7 +132,7 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
           ),
           IconButton(
             icon: const Icon(Icons.payments_outlined),
-            tooltip: 'Request Payout',
+            tooltip: l10n.assocPayRequestPayout,
             onPressed: () async {
               await showDialog<void>(
                 context: context,
@@ -171,6 +174,7 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
   }
 
   Widget _buildSummaryCard() {
+    final l10n = AppLocalizations.of(context);
     final totalEarned = _parseDouble(_summary['total_earned']);
     final pending = _parseDouble(_summary['pending']);
     final paid = _parseDouble(_summary['paid']);
@@ -207,9 +211,9 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
                 child: const Icon(Icons.account_balance_wallet, color: Colors.white, size: 22),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'Earnings Overview',
-                style: TextStyle(
+              Text(
+                l10n.assocPayEarningsOverview,
+                style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -227,21 +231,21 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Total Earned',
-            style: TextStyle(color: Colors.white60, fontSize: 13),
+          Text(
+            l10n.totalEarned,
+            style: const TextStyle(color: Colors.white60, fontSize: 13),
           ),
           const SizedBox(height: 20),
           Row(
             children: [
               _buildSummarySub(
-                label: 'Pending Payout',
+                label: l10n.assocPayPendingPayout,
                 value: '₹${_formatCurrency(pending)}',
                 color: const Color(0xFFFFD54F),
               ),
               const SizedBox(width: 16),
               _buildSummarySub(
-                label: 'Paid Out',
+                label: l10n.assocPayPaidOut,
                 value: '₹${_formatCurrency(paid)}',
                 color: const Color(0xFF81C784),
               ),
@@ -287,11 +291,12 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
   }
 
   Widget _buildFilterChips() {
+    final l10n = AppLocalizations.of(context);
     final filters = [
-      {'label': 'All', 'value': 'all'},
-      {'label': 'Paid', 'value': 'paid'},
-      {'label': 'Pending', 'value': 'pending'},
-      {'label': 'Processing', 'value': 'processing'},
+      {'label': l10n.filterAll, 'value': 'all'},
+      {'label': l10n.paidShort, 'value': 'paid'},
+      {'label': l10n.pendingStatus, 'value': 'pending'},
+      {'label': l10n.assocPayProcessingFilter, 'value': 'processing'},
     ];
 
     return SizedBox(
@@ -332,6 +337,7 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
   }
 
   Widget _buildPayoutCard(Map<String, dynamic> payout) {
+    final l10n = AppLocalizations.of(context);
     final amount = _parseDouble(payout['amount'] ?? payout['commission_amount'] ?? 0);
     final status = (payout['status']?.toString() ?? 'pending').toLowerCase();
     final type = (payout['type'] ?? payout['commission_type'] ?? 'commission').toString();
@@ -414,7 +420,7 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
                     ],
                     if (reference.isNotEmpty)
                       Text(
-                        'Ref: $reference',
+                        l10n.assocPayRefLine(reference),
                         style: TextStyle(fontSize: 11, color: Colors.grey.shade400),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -439,6 +445,7 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
   }
 
   Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -458,9 +465,9 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'No earnings yet',
-              style: TextStyle(
+            Text(
+              l10n.assocPayNoEarningsYet,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: Colors.grey,
@@ -469,8 +476,8 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
             const SizedBox(height: 8),
             Text(
               _activeFilter != 'all'
-                  ? 'No $_activeFilter payouts found'
-                  : 'Start making sales to earn commissions',
+                  ? l10n.assocPayNoFilteredPayouts(_activeFilter)
+                  : l10n.assocStartMakingSales,
               style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
               textAlign: TextAlign.center,
             ),
@@ -481,6 +488,7 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
   }
 
   Widget _buildError() {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(40),
@@ -498,7 +506,7 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
             ElevatedButton.icon(
               onPressed: _loadAll,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(l10n.retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -611,17 +619,18 @@ class _PayoutPageState extends ConsumerState<PayoutPage> {
   }
 
   String _formatType(String type) {
+    final l10n = AppLocalizations.current;
     switch (type.toLowerCase()) {
       case 'direct_sale':
-        return 'Direct Sale Commission';
+        return l10n.assocPayTypeDirectSale;
       case 'team_bonus':
-        return 'Team Bonus';
+        return l10n.assocPayTypeTeamBonus;
       case 'performance_bonus':
-        return 'Performance Bonus';
+        return l10n.assocPayTypePerformanceBonus;
       case 'milestone':
-        return 'Milestone Reward';
+        return l10n.assocPayTypeMilestone;
       case 'clawback':
-        return 'Clawback';
+        return l10n.assocPayTypeClawback;
       default:
         return type[0].toUpperCase() + type.substring(1);
     }

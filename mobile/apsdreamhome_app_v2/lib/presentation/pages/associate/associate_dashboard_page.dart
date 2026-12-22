@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/utils/responsive_helper.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/repositories/mlm_repository.dart';
@@ -23,7 +24,8 @@ final legalConsentStatusProvider =
   if (res['success'] == true && res['data'] is Map) {
     return Map<String, dynamic>.from(res['data'] as Map);
   }
-  throw Exception(res['error']?.toString() ?? 'Could not load consent status.');
+  throw Exception(res['error']?.toString() ??
+      AppLocalizations.current.assocDashConsentLoadFailed);
 });
 
 bool _legalConsentDialogShown = false;
@@ -33,6 +35,7 @@ class AssociateDashboardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final userAsync = ref.watch(currentUserDataProvider);
 
     return Scaffold(
@@ -40,7 +43,7 @@ class AssociateDashboardPage extends ConsumerWidget {
         data: (user) {
           if (user == null) {
             return AppWidgets.errorWidget(
-              message: 'User not found',
+              message: l10n.assocDashUserNotFound,
               onRetry: () => ref.refresh(currentUserDataProvider),
             );
           }
@@ -128,7 +131,7 @@ class AssociateDashboardPage extends ConsumerWidget {
                 // Recent Commissions Header
                 SliverToBoxAdapter(
                   child: AppWidgets.sectionHeader(
-                    title: 'Recent Commissions',
+                    title: l10n.assocDashRecentCommissions,
                     onSeeAll: () => context.push('/associate/commission'),
                   ),
                 ),
@@ -141,8 +144,8 @@ class AssociateDashboardPage extends ConsumerWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: AppWidgets.emptyState(
-                            title: 'No Commissions Yet',
-                            subtitle: 'Start making sales to earn commissions',
+                            title: l10n.assocDashNoCommissionsYet,
+                            subtitle: l10n.assocStartMakingSales,
                             icon: Icons.account_balance_wallet_outlined,
                           ),
                         ),
@@ -179,7 +182,7 @@ class AssociateDashboardPage extends ConsumerWidget {
                   ),
                   error: (error, stack) => SliverToBoxAdapter(
                     child: AppWidgets.errorWidget(
-                      message: 'Failed to load commissions',
+                      message: l10n.assocDashCommissionsLoadFailed,
                       onRetry: () => ref.refresh(commissionsProvider(null)),
                     ),
                   ),
@@ -201,6 +204,7 @@ class AssociateDashboardPage extends ConsumerWidget {
   }
 
   Widget _buildAppBar(BuildContext context, User user) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -315,9 +319,10 @@ class AssociateDashboardPage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Your Referral Code',
-                          style: TextStyle(color: Colors.white70, fontSize: 12),
+                        Text(
+                          l10n.assocDashYourReferralCode,
+                          style: const TextStyle(
+                              color: Colors.white70, fontSize: 12),
                         ),
                         Text(
                           // Honest empty state (was a fake APSXXXXXX
@@ -325,7 +330,7 @@ class AssociateDashboardPage extends ConsumerWidget {
                           (user.referralCode != null &&
                                   user.referralCode!.isNotEmpty)
                               ? user.referralCode!
-                              : 'Not issued yet',
+                              : l10n.assocDashNotIssuedYet,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -342,7 +347,7 @@ class AssociateDashboardPage extends ConsumerWidget {
                       if (code == null || code.isEmpty) {
                         AppWidgets.showSuccessSnackBar(
                           context,
-                          'Your referral code has not been issued yet. Please ask your admin to enable referrals for your account.',
+                          l10n.assocDashReferralNotIssuedMsg,
                         );
                         return;
                       }
@@ -350,12 +355,12 @@ class AssociateDashboardPage extends ConsumerWidget {
                       if (context.mounted) {
                         AppWidgets.showSuccessSnackBar(
                           context,
-                          'Referral code copied!',
+                          l10n.assocDashReferralCopied,
                         );
                       }
                     },
                     icon: const Icon(Icons.copy, size: 16),
-                    label: const Text('Copy'),
+                    label: Text(l10n.assocDashCopy),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
                       foregroundColor: AppTheme.primaryColor,
@@ -375,27 +380,28 @@ class AssociateDashboardPage extends ConsumerWidget {
   }
 
   Widget _buildStatsCards(BuildContext context, MlmSummary summary) {
+    final l10n = AppLocalizations.of(context);
     final stats = [
       {
-        'title': 'Total Earnings',
+        'title': l10n.assocDashTotalEarnings,
         'amount': summary.totalEarnings,
         'icon': Icons.account_balance_wallet_outlined,
         'color': AppTheme.primaryColor,
       },
       {
-        'title': 'Pending (Balance)',
+        'title': l10n.assocDashPendingBalance,
         'amount': summary.currentBalance,
         'icon': Icons.pending_actions_outlined,
         'color': AppTheme.warningColor,
       },
       {
-        'title': 'Paid Out',
+        'title': l10n.assocPayPaidOut,
         'amount': summary.paidOut,
         'icon': Icons.check_circle_outline,
         'color': AppTheme.successColor,
       },
       {
-        'title': 'Total Referrals',
+        'title': l10n.assocDashTotalReferrals,
         'count': summary.totalReferrals,
         'icon': Icons.trending_up,
         'color': AppTheme.accentColor,
@@ -477,6 +483,7 @@ class AssociateDashboardPage extends ConsumerWidget {
   }
 
   void _showLegalConsentDialog(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     var checked = false;
     String? errorText;
     showDialog<void>(
@@ -484,8 +491,9 @@ class AssociateDashboardPage extends ConsumerWidget {
       barrierDismissible: false,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setDialogState) => AlertDialog(
-          title: const Text('Associate Code of Conduct',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+          title: Text(l10n.assocConsentTitle,
+              style: const TextStyle(
+                  fontWeight: FontWeight.w700, fontSize: 17)),
           content: SizedBox(
             width: double.maxFinite,
             child: SingleChildScrollView(
@@ -502,31 +510,30 @@ class AssociateDashboardPage extends ConsumerWidget {
                           left: BorderSide(
                               color: Colors.amber.shade700, width: 4)),
                     ),
-                    child: const Text(
-                      'First-Time Login Required: You must read and accept this Code of Conduct before accessing the Associate Portal. This constitutes a legally binding digital agreement under the Indian Information Technology Act, 2000.',
-                      style: TextStyle(fontSize: 13, height: 1.5),
+                    child: Text(
+                      l10n.assocConsentFirstTimeNotice,
+                      style: const TextStyle(fontSize: 13, height: 1.5),
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                      'Parties: APS Dream Home (Company) aur aap (Associate).',
-                      style: TextStyle(fontSize: 13, height: 1.5)),
+                  Text(l10n.assocConsentParties,
+                      style: const TextStyle(fontSize: 13, height: 1.5)),
                   const SizedBox(height: 12),
-                  const Text('Associate Obligations',
-                      style:
-                          TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                  Text(l10n.assocConsentObligations,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
                   const SizedBox(height: 6),
                   ...[
-                    'Professional Conduct: saare dealings professional, ethical aur lawful tareeke se karein.',
-                    'Fiduciary Duty: company aur client dono ke best interest me kaam karein; har material fact disclose karein.',
-                    'Anti-Bribery: koi bribe, kickback ya improper inducement na dein, na lein.',
-                    'Confidentiality: company ki proprietary information, client data aur pricing strategies confidential rakhein.',
-                    'Data Protection: client personal data DPDP Act, 2023 ke hisaab se handle karein; bina permission kisi third party ko share na karein.',
-                    'Marketing Compliance: saara marketing RERA ke hisaab se karein; koi misleading ya false claim nahi.',
-                    'Commission Structure: Tripartite Master Deed ke hisaab se; deviation sirf company ki written approval se.',
-                    'Compliance with Laws: RERA, Indian Contract Act 1872, Transfer of Property Act 1882 aur Stamp Act 1899 follow karein.',
-                    'No Unauthorized Representations: company ki taraf se bina prior written approval koi commitment na karein.',
-                    'Termination: dono taraf se 30 din written notice; outstanding commissions settlement policy ke hisaab se settle honge.',
+                    l10n.assocConsentOb1,
+                    l10n.assocConsentOb2,
+                    l10n.assocConsentOb3,
+                    l10n.assocConsentOb4,
+                    l10n.assocConsentOb5,
+                    l10n.assocConsentOb6,
+                    l10n.assocConsentOb7,
+                    l10n.assocConsentOb8,
+                    l10n.assocConsentOb9,
+                    l10n.assocConsentOb10,
                   ]
                       .map((s) => Padding(
                             padding: const EdgeInsets.only(bottom: 6),
@@ -535,15 +542,15 @@ class AssociateDashboardPage extends ConsumerWidget {
                                     fontSize: 13, height: 1.45)),
                           )),
                   const SizedBox(height: 10),
-                  const Text('Breach Consequences',
-                      style:
-                          TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                  Text(l10n.assocConsentBreach,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
                   const SizedBox(height: 6),
                   ...[
-                    'Account turant suspend ho sakta hai',
-                    'Pending commissions forfeit ho sakte hain',
-                    'Association terminate ho sakti hai',
-                    'Losses ki recovery ke liye legal action ho sakta hai',
+                    l10n.assocConsentBreach1,
+                    l10n.assocConsentBreach2,
+                    l10n.assocConsentBreach3,
+                    l10n.assocConsentBreach4,
                   ]
                       .map((s) => Padding(
                             padding: const EdgeInsets.only(bottom: 6),
@@ -558,9 +565,9 @@ class AssociateDashboardPage extends ConsumerWidget {
                       checked = v ?? false;
                       errorText = null;
                     }),
-                    title: const Text(
-                      'I, the Associate, have carefully read, understood, and agree to be legally bound by all terms and conditions of this Associate Code of Conduct, the Tripartite Master Deed, and all Company policies referenced herein.',
-                      style: TextStyle(fontSize: 13, height: 1.5),
+                    title: Text(
+                      l10n.assocConsentAgreeText,
+                      style: const TextStyle(fontSize: 13, height: 1.5),
                     ),
                     controlAffinity: ListTileControlAffinity.leading,
                     contentPadding: EdgeInsets.zero,
@@ -583,13 +590,13 @@ class AssociateDashboardPage extends ConsumerWidget {
                 if (context.mounted) context.go('/login');
               },
               style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: const Text('I Decline'),
+              child: Text(l10n.assocConsentDecline),
             ),
             ElevatedButton(
               onPressed: () async {
                 if (!checked) {
                   setDialogState(() => errorText =
-                      'You must check this box to confirm acceptance of the Code of Conduct.');
+                      l10n.assocConsentCheckRequired);
                   return;
                 }
                 try {
@@ -605,17 +612,17 @@ class AssociateDashboardPage extends ConsumerWidget {
                     Navigator.pop(dialogCtx);
                   } else {
                     setDialogState(() => errorText =
-                        (res['error'] ?? res['message'] ?? 'Failed to record acceptance. Please try again.')
+                        (res['error'] ?? res['message'] ?? l10n.assocConsentRecordFailed)
                             .toString());
                   }
                 } catch (e) {
                   if (dialogCtx.mounted) {
-                    setDialogState(() => errorText =
-                        'Failed to record acceptance. Please try again.');
+                    setDialogState(() =>
+                        errorText = l10n.assocConsentRecordFailed);
                   }
                 }
               },
-              child: const Text('I Accept the Code of Conduct'),
+              child: Text(l10n.assocConsentAccept),
             ),
           ],
         ),
@@ -624,6 +631,7 @@ class AssociateDashboardPage extends ConsumerWidget {
   }
 
   Widget _buildQuickActions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final actions = [
       {
         'icon': Icons.people_outline,
@@ -831,7 +839,7 @@ class AssociateDashboardPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quick Actions',
+            l10n.assocDashQuickActions,
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -863,7 +871,7 @@ class AssociateDashboardPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      action['label'] as String,
+                      _quickActionLabel(l10n, action['label'] as String),
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -879,6 +887,81 @@ class AssociateDashboardPage extends ConsumerWidget {
     );
   }
 
+  /// Maps the quick-action English label (kept as data in the actions list)
+  /// to its localized text. Unknown labels fall back to the English source.
+  String _quickActionLabel(AppLocalizations l10n, String english) {
+    switch (english) {
+      case 'My Team':
+        return l10n.assocTeamTitle;
+      case 'Genealogy':
+        return l10n.assocDashGenealogy;
+      case 'Commissions':
+        return l10n.assocDashCommissions;
+      case 'Payouts':
+        return l10n.assocDashPayouts;
+      case 'My Wallet':
+        return l10n.assocDashMyWallet;
+      case 'Follow-ups':
+        return l10n.assocDashFollowups;
+      case 'Leaderboard':
+        return l10n.assocDashLeaderboard;
+      case 'Rank Progress':
+        return l10n.assocDashRankProgress;
+      case 'Salary':
+        return l10n.assocDashSalary;
+      case 'Collections':
+        return l10n.assocDashCollections;
+      case 'Properties':
+        return l10n.assocDashProperties;
+      case 'My Customers':
+        return l10n.assocDashMyCustomers;
+      case 'Rewards':
+        return l10n.assocDashRewards;
+      case 'Disputes':
+        return l10n.assocDashDisputes;
+      case 'Allowances':
+        return l10n.assocDashAllowances;
+      case 'Recordings':
+        return l10n.assocDashRecordings;
+      case 'Workflows':
+        return l10n.assocDashWorkflows;
+      case 'My Bookings':
+        return l10n.assocDashMyBookings;
+      case 'EMI Tracker':
+        return l10n.assocDashEmiTracker;
+      case 'Marketing Flyers':
+        return l10n.assocDashMarketingFlyers;
+      case 'Offers':
+        return l10n.assocDashOffers;
+      case 'AI Dashboard':
+        return l10n.assocDashAiDashboard;
+      case 'Quick Send':
+        return l10n.assocDashQuickSend;
+      case 'Site Visits':
+        return l10n.assocDashSiteVisits;
+      case 'Customer Docs':
+        return l10n.assocDashCustomerDocs;
+      case 'Complaints':
+        return l10n.assocDashComplaints;
+      case 'ID Card':
+        return l10n.assocDashIdCard;
+      case 'Posters':
+        return l10n.assocDashPosters;
+      case 'Bonanza':
+        return l10n.assocDashBonanza;
+      case 'TDS Desk':
+        return l10n.assocDashTdsDesk;
+      case 'Advances':
+        return l10n.assocDashAdvances;
+      case 'Documents':
+        return l10n.assocDashDocuments;
+      case 'Change Sponsor':
+        return l10n.assocChangeSponsor;
+      default:
+        return english;
+    }
+  }
+
   Widget _buildRecentCommissionsFromAPI(
     BuildContext context,
     List<Commission> commissions,
@@ -892,7 +975,7 @@ class AssociateDashboardPage extends ConsumerWidget {
         final commission = commissions[index];
         final typeLabel = commission.type.isNotEmpty
             ? commission.type
-            : 'Commission';
+            : AppLocalizations.of(context).assocDashCommissionFallback;
         final dateLabel = _formatDate(commission.date);
 
         return AppWidgets.customCard(
@@ -959,11 +1042,12 @@ class AssociateDashboardPage extends ConsumerWidget {
   }
 
   String _formatDate(DateTime date) {
+    final l10n = AppLocalizations.current;
     final now = DateTime.now();
     final diff = now.difference(date);
-    if (diff.inDays == 0) return 'Today';
-    if (diff.inDays == 1) return 'Yesterday';
-    if (diff.inDays < 7) return '${diff.inDays} days ago';
+    if (diff.inDays == 0) return l10n.todayLabel;
+    if (diff.inDays == 1) return l10n.yesterday;
+    if (diff.inDays < 7) return l10n.timeDaysAgo(diff.inDays);
     return '${date.day}/${date.month}/${date.year}';
   }
 
@@ -982,6 +1066,7 @@ class AssociateDashboardPage extends ConsumerWidget {
     BuildContext context,
     Map<String, dynamic> rankData,
   ) {
+    final l10n = AppLocalizations.of(context);
     final currentRank = rankData['current_rank'] as String? ?? 'Associate';
     final nextRank = rankData['next_rank'] as String?;
     final overallProgress =
@@ -1005,7 +1090,7 @@ class AssociateDashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              'Rank: $currentRank',
+              l10n.assocDashRankLine(currentRank),
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
@@ -1013,7 +1098,7 @@ class AssociateDashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'MLM program profile is not activated yet — referrals and commissions start once your profile is created by the team.',
+              l10n.assocDashMlmInactive,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
             ),
@@ -1033,14 +1118,14 @@ class AssociateDashboardPage extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Congratulations!',
+              l10n.assocDashCongratulations,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
-              'You have reached the highest rank - $currentRank!',
+              l10n.assocDashHighestRank(currentRank),
               textAlign: TextAlign.center,
             ),
           ],
@@ -1056,7 +1141,7 @@ class AssociateDashboardPage extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Rank Progress',
+                l10n.assocDashRankProgress,
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -1114,7 +1199,12 @@ class AssociateDashboardPage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            '₹${_formatCurrency(totalCommission)} commission earned • $directCount directs • ₹${_formatCurrency(salesRemaining)} sales to reach $nextRank',
+            l10n.assocDashRankSummary(
+              _formatCurrency(totalCommission),
+              '$directCount',
+              _formatCurrency(salesRemaining),
+              nextRank,
+            ),
             style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
         ],
@@ -1123,6 +1213,7 @@ class AssociateDashboardPage extends ConsumerWidget {
   }
 
   Widget _buildRankProgressFallback(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AppWidgets.customCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1131,7 +1222,7 @@ class AssociateDashboardPage extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Rank Progress',
+                l10n.assocDashRankProgress,
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -1169,7 +1260,7 @@ class AssociateDashboardPage extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Load your rank data to see progress',
+            l10n.assocDashLoadRankData,
             style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
           ),
         ],
