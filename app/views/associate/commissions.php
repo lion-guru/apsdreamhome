@@ -11,6 +11,8 @@ $date_to = $date_to ?? '';
 $current_page_no = $current_page_no ?? 1;
 $total_pages = $total_pages ?? 1;
 $pagination_url = $pagination_url ?? BASE_URL . '/associate/commissions?';
+$clawback_count = $clawback_count ?? 0;
+$clawback_amount = $clawback_amount ?? 0;
 
 $typeLabels = [
     'direct_sale' => ['label' => __('assoc_comm_type_direct_sale', [], 'Direct Sale'), 'icon' => 'fa-handshake', 'color' => 'primary'],
@@ -37,6 +39,18 @@ $typeLabels = [
             <i class="fas fa-arrow-right me-1"></i><?php echo __('assoc_comm_request_withdrawal', [], 'Request Withdrawal'); ?>
         </a>
     </div>
+
+    <?php if ((int)$clawback_count > 0): ?>
+        <div class="alert alert-danger d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+            <div>
+                <i class="fas fa-arrow-trend-down me-2"></i>
+                <strong>-₹<?php echo number_format(abs((float)$clawback_amount)); ?></strong>
+                <?php echo __('assoc_comm_clawback', [], 'clawed back'); ?>
+                (<?php echo (int)$clawback_count; ?> <?php echo __('assoc_comm_entries', [], 'entries'); ?>)
+            </div>
+            <small class="text-muted"><?php echo __('assoc_comm_clawback_note', [], 'Deductions from cancelled or defaulted bookings appear in the ledger below.'); ?></small>
+        </div>
+    <?php endif; ?>
 
     <?php if (!empty($projection) && ($projection['month_count'] ?? 0) > 0): ?>
     <div class="alert alert-light border mb-4">

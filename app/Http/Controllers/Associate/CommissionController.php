@@ -126,6 +126,19 @@ class CommissionController extends BaseController
                 'two_more_est' => $monthCount > 0 ? round(($monthSum / $monthCount) * 2, 2) : 0,
             ];
 
+            // Clawbacks (negative ledger entries) - shown so an associate sees
+            // deductions and risk, not just earnings.
+            $clawback = [];
+            try {
+                $cbStmt = $db->prepare("SELECT COUNT(*) AS c, COALESCE(SUM(amount),0) AS s
+                                          FROM mlm_commission_ledger
+                                         WHERE beneficiary_user_id = ? AND amount < 0" . $tidSql);
+                $cbStmt->execute($params);
+                $clawback = $cbStmt->fetch(\PDO::FETCH_ASSOC) ?: [];
+            } catch (\Throwable $e) {
+                error_log('AssociateCommissionController clawback: ' . $e->getMessage());
+            }
+
             $this->render('associate/commissions', [
                 'page_title' => 'Commissions - Associate Portal',
                 'page_description' => 'Track your commissions',
@@ -139,6 +152,8 @@ class CommissionController extends BaseController
                 'total_earned' => (float)($summary['approved'] ?? 0) + (float)($summary['paid'] ?? 0),
                 'total_pending' => (float)($summary['pending'] ?? 0),
                 'breakdown' => $breakdown,
+                'clawback_count' => (int)($clawback['c'] ?? 0),
+                'clawback_amount' => (float)($clawback['s'] ?? 0),
             ], 'layouts/associate');
         } catch (\Throwable $e) {
             error_log('AssociateCommissionController error: ' . $e->getMessage());
