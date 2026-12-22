@@ -9,6 +9,30 @@ class TownshipWaterService
 {
     private PDO $db;
 
+    /**
+     * Tenant predicate (pilot for the tenant_id rollout): a real tenant is
+     * always scoped, the company tenant (1) keeps its all-rows view - the
+     * app-wide convention.
+     *
+     * @return array{0: string, 1: array<int, mixed>}
+     */
+    private function tenantWhere(string $alias = ''): array
+    {
+        $tid = 0;
+        if (class_exists('\App\Core\Middleware\TenantContext')) {
+            try {
+                $tid = (int)\App\Core\Middleware\TenantContext::getId();
+            } catch (\Throwable $e) {
+                $tid = 0;
+            }
+        }
+        if ($tid <= 1) {
+            return ['', []];
+        }
+        $prefix = $alias !== '' ? $alias . '.' : '';
+        return [" AND {$prefix}tenant_id = ?", [$tid]];
+    }
+
     public function __construct(?PDO $db = null)
     {
         $this->db = $db ?: Database::getInstance()->getConnection();
@@ -20,6 +44,7 @@ class TownshipWaterService
         $this->db->exec("
             CREATE TABLE IF NOT EXISTS township_water_logs (
                 id INT AUTO_INCREMENT PRIMARY KEY,
+                tenant_id INT UNSIGNED NOT NULL DEFAULT 1,
                 colony_id INT NOT NULL,
                 log_date DATE NOT NULL,
                 shift ENUM('morning', 'afternoon', 'evening', 'night') DEFAULT 'morning',
@@ -40,7 +65,8 @@ class TownshipWaterService
                 remarks TEXT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                INDEX idx_colony_date (colony_id, log_date)
+                INDEX idx_colony_date (colony_id, log_date),
+                INDEX idx_tenant (tenant_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         ");
     }
@@ -83,15 +109,19 @@ class TownshipWaterService
         $pumpHealth = $data['pump_health'] ?? 'optimal';
         $remarks = trim($data['remarks'] ?? '');
 
+        $tenantParams = $this->tenantWhere()[1];
+        $tenantId = $tenantParams !== [] ? (int)$tenantParams[0] : 1;
+
         $stmt = $this->db->prepare("
             INSERT INTO township_water_logs (
-                colony_id, log_date, shift, pump_number, pump_start_time, pump_stop_time,
+                tenant_id, colony_id, log_date, shift, pump_number, pump_start_time, pump_stop_time,
                 run_hours, power_units_kwh, water_pumped_kl, oht_level_pct, tds_ppm, ph_level,
                 chlorine_dose_gm, line_pressure_bar, operator_name, operator_phone, pump_health, remarks
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
 
         $stmt->execute([
+            $tenantId,
             $colonyId, $logDate, $shift, $pumpNumber, $startTime, $stopTime,
             $runHours, $powerUnits, $waterPumpedKl, $ohtLevel, $tds, $ph,
             $chlorineDose, $linePressure, $operatorName, $operatorPhone, $pumpHealth, $remarks
@@ -139,6 +169,7 @@ class TownshipWaterService
     public function getTodaySummary(): array
     {
         $today = date('Y-m-d');
+        [$tSql, $tParams] = $this->tenantWhere();
         $stmt = $this->db->prepare("
             SELECT 
                 COUNT(*) as total_logs,
@@ -149,9 +180,9 @@ class TownshipWaterService
                 COALESCE(AVG(ph_level), 0) as avg_ph,
                 SUM(CASE WHEN pump_health != 'optimal' THEN 1 ELSE 0 END) as alerts_count
             FROM township_water_logs
-            WHERE log_date = ?
+            WHERE log_date = ?{$tSql}
         ");
-        $stmt->execute([$today]);
+        $stmt->execute(array_merge([$today], $tParams));
         $summary = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $summary['total_water_kl'] = round((float)($summary['total_water_kl'] ?? 0), 2);
@@ -165,14 +196,16 @@ class TownshipWaterService
 
     public function getLogs(?int $colonyId = null, int $limit = 50): array
     {
+        [$tSql, $tParams] = $this->tenantWhere('w');
         $sql = "
             SELECT w.*, c.name as colony_name 
             FROM township_water_logs w
             LEFT JOIN colonies c ON w.colony_id = c.id
+            WHERE 1=1{$tSql}
         ";
-        $params = [];
+        $params = array_merge([], $tParams);
         if ($colonyId && $colonyId > 0) {
-            $sql .= " WHERE w.colony_id = ? ";
+            $sql .= " AND w.colony_id = ? ";
             $params[] = $colonyId;
         }
         $sql .= " ORDER BY w.log_date DESC, w.id DESC LIMIT " . (int)$limit;
@@ -184,13 +217,14 @@ class TownshipWaterService
 
     public function getLogById(int $id): ?array
     {
+        [$tSql, $tParams] = $this->tenantWhere('w');
         $stmt = $this->db->prepare("
             SELECT w.*, c.name as colony_name 
             FROM township_water_logs w
             LEFT JOIN colonies c ON w.colony_id = c.id
-            WHERE w.id = ?
+            WHERE w.id = ?{$tSql}
         ");
-        $stmt->execute([$id]);
+        $stmt->execute(array_merge([$id], $tParams));
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
     }
