@@ -284,6 +284,7 @@ class _BulkOperationsPageState extends ConsumerState<BulkOperationsPage> {
         title: const Text('Bulk Operations'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [

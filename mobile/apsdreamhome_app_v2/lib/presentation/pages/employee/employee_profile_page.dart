@@ -129,18 +129,24 @@ class EmployeeProfilePage extends ConsumerWidget {
   Widget _buildOption(IconData icon, String label, VoidCallback onTap) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: Icon(icon, color: AppTheme.primaryColor, size: 20),
-        title: Text(label, style: const TextStyle(fontSize: 14)),
-        trailing: Icon(
-          Icons.chevron_right,
-          color: Colors.grey.shade400,
-          size: 20,
+      // ListTile needs a Material ancestor for its ink; the page can be
+      // hosted outside a Scaffold, so provide one here.
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: ListTile(
+          leading: Icon(icon, color: AppTheme.primaryColor, size: 20),
+          title: Text(label, style: const TextStyle(fontSize: 14)),
+          trailing: Icon(
+            Icons.chevron_right,
+            color: Colors.grey.shade400,
+            size: 20,
+          ),
+          onTap: onTap,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          tileColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14),
         ),
-        onTap: onTap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        tileColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
       ),
     );
   }

@@ -2395,6 +2395,194 @@ class AppLocalizations {
       _t('assocIdCodeLine').replaceFirst('{code}', code);
   String get assocIdNonTransferable => _t('assocIdNonTransferable');
 
+  // Associate portal - bonanza contests
+  String get assocBonLoadFailed => _t('assocBonLoadFailed');
+  String get assocBonTitle => _t('assocBonTitle');
+  String get assocBonActiveRaces => _t('assocBonActiveRaces');
+  String get assocBonHeaderHint => _t('assocBonHeaderHint');
+  String get assocBonMyProgress => _t('assocBonMyProgress');
+  String get assocBonNoRaces => _t('assocBonNoRaces');
+  String get assocBonRaceFallback => _t('assocBonRaceFallback');
+  String assocBonDaysLeft(String n) =>
+      _t('assocBonDaysLeft').replaceFirst('{n}', n);
+  String assocBonPrize(String p) => _t('assocBonPrize').replaceFirst('{p}', p);
+  String assocBonAchievedPlots(String c, String t) => _t('assocBonAchievedPlots')
+      .replaceFirst('{c}', c)
+      .replaceFirst('{t}', t);
+  String assocBonPercentCompleted(String n) =>
+      _t('assocBonPercentCompleted').replaceFirst('{n}', n);
+  String get assocBonLeaderboard => _t('assocBonLeaderboard');
+  String get assocBonNoLeaderboardData => _t('assocBonNoLeaderboardData');
+  String assocBonCity(String c) => _t('assocBonCity').replaceFirst('{c}', c);
+  String assocBonPlots(String n) => _t('assocBonPlots').replaceFirst('{n}', n);
+  String assocBonEarned(String amt) =>
+      _t('assocBonEarned').replaceFirst('{amt}', amt);
+
+  // Associate portal - company offers page
+  String get assocOffersTitle => _t('assocOffersTitle');
+  String get assocOffersNoLive => _t('assocOffersNoLive');
+  String get assocAchievedLabel => _t('assocAchievedLabel');
+  String assocOffersReward(String r) =>
+      _t('assocOffersReward').replaceFirst('{r}', r);
+  String assocOffersCommissionBoost(String v) =>
+      _t('assocOffersCommissionBoost').replaceFirst('{v}', v);
+  String assocOffersGift(String v) =>
+      _t('assocOffersGift').replaceFirst('{v}', v);
+  String assocOffersBonus(String amt) =>
+      _t('assocOffersBonus').replaceFirst('{amt}', amt);
+  String assocOffersValid(String s, String e) =>
+      _t('assocOffersValid').replaceFirst('{s}', s).replaceFirst('{e}', e);
+  String get assocOffersYourProgress => _t('assocOffersYourProgress');
+  String assocOffersBookingsProgress(String v, String t) =>
+      _t('assocOffersBookingsProgress')
+          .replaceFirst('{v}', v)
+          .replaceFirst('{t}', t);
+  String assocOffersAmountProgress(String v, String t) =>
+      _t('assocOffersAmountProgress')
+          .replaceFirst('{v}', v)
+          .replaceFirst('{t}', t);
+  String get assocOffersPromoHeading => _t('assocOffersPromoHeading');
+  String get assocOffersFestivalFallback =>
+      _t('assocOffersFestivalFallback');
+  String assocOffersCodeCopied(String c) =>
+      _t('assocOffersCodeCopied').replaceFirst('{c}', c);
+  String assocOffersShareText(
+    String festival,
+    String code,
+    String discount,
+    String minimum,
+  ) =>
+      _t('assocOffersShareText')
+          .replaceFirst('{f}', festival)
+          .replaceFirst('{c}', code)
+          .replaceFirst('{d}', discount)
+          .replaceFirst('{min}', minimum);
+  String assocOffersMinBooking(String amt) =>
+      _t('assocOffersMinBooking').replaceFirst('{amt}', amt);
+  String assocOffersDiscFlat(String v) =>
+      _t('assocOffersDiscFlat').replaceFirst('{v}', v);
+  String assocOffersDiscPerSqft(String v) =>
+      _t('assocOffersDiscPerSqft').replaceFirst('{v}', v);
+  String assocOffersDiscCashback(String v) =>
+      _t('assocOffersDiscCashback').replaceFirst('{v}', v);
+  String get assocOffersDiscGift => _t('assocOffersDiscGift');
+  String assocOffersDiscPercent(String v) =>
+      _t('assocOffersDiscPercent').replaceFirst('{v}', v);
+
+  // Associate portal - career rewards page
+  String get assocRewardsLoadFailedFallback =>
+      _t('assocRewardsLoadFailedFallback');
+  String get assocRewardsRewardFallback => _t('assocRewardsRewardFallback');
+  String get assocRewardsClaimSubmitted => _t('assocRewardsClaimSubmitted');
+  String get assocRewardsClaimFailed => _t('assocRewardsClaimFailed');
+  String get assocRewardsTitle => _t('assocRewardsTitle');
+  String get assocRewardsEmpty => _t('assocRewardsEmpty');
+  String get assocRewardsMilestones => _t('assocRewardsMilestones');
+  String get assocRewardsOverview => _t('assocRewardsOverview');
+  String get assocRewardsClaimed => _t('assocRewardsClaimed');
+  String get assocRewardsDelivered => _t('assocRewardsDelivered');
+  String assocRewardsNext(String r) =>
+      _t('assocRewardsNext').replaceFirst('{r}', r);
+  String get assocRewardsClaimAction => _t('assocRewardsClaimAction');
+  String assocRewardsValueTarget(String amt, String n) =>
+      _t('assocRewardsValueTarget')
+          .replaceFirst('{amt}', amt)
+          .replaceFirst('{n}', n);
+  String assocRewardsClaimTitle(String n) =>
+      _t('assocRewardsClaimTitle').replaceFirst('{n}', n);
+  String get assocRewardsDeliveryLabel => _t('assocRewardsDeliveryLabel');
+  String get assocRewardsDeliveryOffice => _t('assocRewardsDeliveryOffice');
+  String get assocRewardsDeliveryCourier => _t('assocRewardsDeliveryCourier');
+  String get assocRewardsContactPhone => _t('assocRewardsContactPhone');
+  String get assocRewardsShippingAddress => _t('assocRewardsShippingAddress');
+  String get assocRewardsCourierAddressRequired =>
+      _t('assocRewardsCourierAddressRequired');
+  String get assocRewardsSubmitClaim => _t('assocRewardsSubmitClaim');
+
+  // Associate portal - genealogy page
+  String assocGenInviteMessage(String c) =>
+      _t('assocGenInviteMessage').replaceAll('{c}', c);
+  String get assocGenInviteTooltip => _t('assocGenInviteTooltip');
+  String get assocGenShowAllLevels => _t('assocGenShowAllLevels');
+  String assocGenShowLevels(int n) =>
+      _t('assocGenShowLevels').replaceFirst('{n}', '$n');
+  String get assocGenStartNetwork => _t('assocGenStartNetwork');
+  String get assocGenPreparingInvite => _t('assocGenPreparingInvite');
+  String get assocGenInviteMembers => _t('assocGenInviteMembers');
+  String get assocGenDirectMembers => _t('assocGenDirectMembers');
+  String get assocGenTotalCommission => _t('assocGenTotalCommission');
+  String assocGenJoinedOn(String d) =>
+      _t('assocGenJoinedOn').replaceFirst('{d}', d);
+
+  // Associate portal - change sponsor page
+  String get assocSponsorLoadFailedFallback =>
+      _t('assocSponsorLoadFailedFallback');
+  String get assocSponsorCatWrongCode => _t('assocSponsorCatWrongCode');
+  String get assocSponsorCatMentorLeft => _t('assocSponsorCatMentorLeft');
+  String get assocSponsorCatMentorInactive =>
+      _t('assocSponsorCatMentorInactive');
+  String get assocSponsorCatMentorUnavailable =>
+      _t('assocSponsorCatMentorUnavailable');
+  String get assocSponsorCatCityChange => _t('assocSponsorCatCityChange');
+  String get assocSponsorCatReassignment =>
+      _t('assocSponsorCatReassignment');
+  String get assocSponsorCatOther => _t('assocSponsorCatOther');
+  String get assocSponsorChecking => _t('assocSponsorChecking');
+  String assocSponsorCodeOwner(String name, String? meta) =>
+      _t('assocSponsorCodeOwner')
+          .replaceFirst('{name}', name)
+          .replaceFirst('{meta}', meta == null ? '' : ' ($meta)');
+  String get assocSponsorCodeInvalid => _t('assocSponsorCodeInvalid');
+  String get assocSponsorEnterCode => _t('assocSponsorEnterCode');
+  String get assocSponsorSelectCategory => _t('assocSponsorSelectCategory');
+  String assocSponsorReasonMin(int n) =>
+      _t('assocSponsorReasonMin').replaceFirst('{n}', '$n');
+  String get assocSponsorRequestSubmitted =>
+      _t('assocSponsorRequestSubmitted');
+  String get assocSponsorRequestFailed => _t('assocSponsorRequestFailed');
+  String assocSponsorRequestFailedWith(String e) =>
+      _t('assocSponsorRequestFailedWith').replaceFirst('{e}', e);
+  String get assocSponsorCancelled => _t('assocSponsorCancelled');
+  String get assocSponsorCancelFailed => _t('assocSponsorCancelFailed');
+  String assocSponsorCancelFailedWith(String e) =>
+      _t('assocSponsorCancelFailedWith').replaceFirst('{e}', e);
+  String get assocSponsorInfo => _t('assocSponsorInfo');
+  String get assocSponsorEarningsRule => _t('assocSponsorEarningsRule');
+  String get assocSponsorRequestHistory => _t('assocSponsorRequestHistory');
+  String get assocSponsorNoRequests => _t('assocSponsorNoRequests');
+  String get assocSponsorNoneAssigned => _t('assocSponsorNoneAssigned');
+  String get assocSponsorCompanyBadge => _t('assocSponsorCompanyBadge');
+  String get assocSponsorInactiveWarning =>
+      _t('assocSponsorInactiveWarning');
+  String get assocSponsorPendingTitle => _t('assocSponsorPendingTitle');
+  String assocSponsorPendingCode(String c) =>
+      _t('assocSponsorPendingCode').replaceFirst('{c}', c);
+  String assocSponsorPendingCategory(String c) =>
+      _t('assocSponsorPendingCategory').replaceFirst('{c}', c);
+  String assocSponsorPendingReason(String r) =>
+      _t('assocSponsorPendingReason').replaceFirst('{r}', r);
+  String assocSponsorPendingSubmitted(String d) =>
+      _t('assocSponsorPendingSubmitted').replaceFirst('{d}', d);
+  String get assocSponsorCancelling => _t('assocSponsorCancelling');
+  String get assocSponsorCancelRequest => _t('assocSponsorCancelRequest');
+  String get assocSponsorNewRequest => _t('assocSponsorNewRequest');
+  String get assocSponsorCodeLabel => _t('assocSponsorCodeLabel');
+  String get assocSponsorCodeHint => _t('assocSponsorCodeHint');
+  String get assocSponsorCategoryLabel => _t('assocSponsorCategoryLabel');
+  String get assocSponsorReasonLabel => _t('assocSponsorReasonLabel');
+  String assocSponsorReasonHint(int n) =>
+      _t('assocSponsorReasonHint').replaceFirst('{n}', '$n');
+  String assocSponsorReasonHelperShort(String len, String min) =>
+      _t('assocSponsorReasonHelperShort')
+          .replaceFirst('{len}', len)
+          .replaceFirst('{min}', min);
+  String assocSponsorReasonHelperOk(String len) =>
+      _t('assocSponsorReasonHelperOk').replaceFirst('{len}', len);
+  String get assocSponsorSending => _t('assocSponsorSending');
+  String get assocSponsorSubmit => _t('assocSponsorSubmit');
+  String assocSponsorAdminNote(String n) =>
+      _t('assocSponsorAdminNote').replaceFirst('{n}', n);
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -4614,6 +4802,143 @@ class AppLocalizations {
       'assocIdCodeLine': 'Code: {code}',
       'assocIdNonTransferable':
           'Strictly non-transferable. Misuse is a punishable legal offense.',
+      // Bonanza contests
+      'assocBonLoadFailed': 'Could not load bonanza races.',
+      'assocBonTitle': 'Bonanza Contests & Leaderboard',
+      'assocBonActiveRaces': 'Active Bonanza Races 2026',
+      'assocBonHeaderHint':
+          'Your progress toward active bonanza targets, based on your actual bookings.',
+      'assocBonMyProgress': 'My Bonanza Target Progress',
+      'assocBonNoRaces':
+          'Abhi koi active bonanza race nahi hai. Nayi race announce hote hi yahan dikhegi.',
+      'assocBonRaceFallback': 'Bonanza Contest',
+      'assocBonDaysLeft': '{n} Days Left',
+      'assocBonPrize': '🎁 Prize: {p}',
+      'assocBonAchievedPlots': 'Achieved: {c} / {t} Plots',
+      'assocBonPercentCompleted': '{n}% Completed',
+      'assocBonLeaderboard': '🏆 Top 5 Associate Sales Leaderboard',
+      'assocBonNoLeaderboardData':
+          'Abhi leaderboard ke liye koi booking data nahi hai.',
+      'assocBonCity': 'City: {c}',
+      'assocBonPlots': '{n} Plots',
+      'assocBonEarned': '₹{amt} earned',
+      // Company offers page
+      'assocOffersTitle': 'Company Offers',
+      'assocOffersNoLive': 'No live offers right now ΓÇö check back soon.',
+      'assocAchievedLabel': 'Achieved',
+      'assocOffersReward': 'Reward: {r}',
+      'assocOffersCommissionBoost': '+{v} % commission',
+      'assocOffersGift': 'Gift: {v}',
+      'assocOffersBonus': 'Γé╣{amt} bonus',
+      'assocOffersValid': 'Valid {s} ΓåÆ {e}',
+      'assocOffersYourProgress': 'Your progress',
+      'assocOffersBookingsProgress': '{v} / {t} bookings',
+      'assocOffersAmountProgress': 'Γé╣{v} / Γé╣{t}',
+      'assocOffersPromoHeading': 'CUSTOMER PROMO CODES - Share & Earn',
+      'assocOffersFestivalFallback': 'Festival Special',
+      'assocOffersCodeCopied': 'Code {c} copied',
+      'assocOffersShareText':
+          '🎁 APS Dream Homes - {f}\n\nUse code {c} to save ({d}) on your plot booking at any APS township.\n{min}Offers: https://apsdreamhome.com/offers',
+      'assocOffersMinBooking': 'Min booking ₹{amt}. ',
+      'assocOffersDiscFlat': '₹{v} OFF',
+      'assocOffersDiscPerSqft': '₹{v}/sqft',
+      'assocOffersDiscCashback': '₹{v} cashback',
+      'assocOffersDiscGift': 'Gift with booking',
+      'assocOffersDiscPercent': '{v}% OFF',
+      // Career rewards page
+      'assocRewardsLoadFailedFallback': 'Rewards load nahi hue',
+      'assocRewardsRewardFallback': 'Reward',
+      'assocRewardsClaimSubmitted': 'Claim submit ho gaya',
+      'assocRewardsClaimFailed': 'Claim nahi hua',
+      'assocRewardsTitle': 'Career Rewards',
+      'assocRewardsEmpty':
+          'Abhi koi reward milestone nahi hai.\nRank badhne par rewards unlock honge.',
+      'assocRewardsMilestones': 'Reward Milestones',
+      'assocRewardsOverview': 'Rewards Overview',
+      'assocRewardsClaimed': 'Claimed',
+      'assocRewardsDelivered': 'Delivered',
+      'assocRewardsNext': 'Next: {r}',
+      'assocRewardsClaimAction': 'Claim',
+      'assocRewardsValueTarget': '₹{amt} value · volume target {n}',
+      'assocRewardsClaimTitle': 'Claim: {n}',
+      'assocRewardsDeliveryLabel': 'Delivery',
+      'assocRewardsDeliveryOffice': 'Office handover',
+      'assocRewardsDeliveryCourier': 'Courier',
+      'assocRewardsContactPhone': 'Contact phone',
+      'assocRewardsShippingAddress': 'Shipping address *',
+      'assocRewardsCourierAddressRequired':
+          'Courier ke liye address zaroori hai',
+      'assocRewardsSubmitClaim': 'Submit claim',
+      // Genealogy page
+      'assocGenInviteMessage':
+          'Join APS Dream Home using my referral code {c} and become part of my team!\nhttps://apsdreamhome.com/ref/{c}\nRegister with code: {c}',
+      'assocGenInviteTooltip': 'Invite members',
+      'assocGenShowAllLevels': 'Show All Levels',
+      'assocGenShowLevels': 'Show {n} Levels',
+      'assocGenStartNetwork': 'Start building your network',
+      'assocGenPreparingInvite': 'Preparing invite…',
+      'assocGenInviteMembers': 'Invite Members',
+      'assocGenDirectMembers': 'Direct Members',
+      'assocGenTotalCommission': 'Total Commission',
+      'assocGenJoinedOn': 'Joined {d}',
+      // Change sponsor page
+      'assocSponsorLoadFailedFallback': 'Sponsor details load nahi hui.',
+      'assocSponsorCatWrongCode':
+          'Galat code lag gaya tha (registration correction)',
+      'assocSponsorCatMentorLeft': 'Sponsor company chhod chuka hai',
+      'assocSponsorCatMentorInactive':
+          'Sponsor inactive hai / support nahi milta',
+      'assocSponsorCatMentorUnavailable':
+          'Sponsor lambe samay se unavailable hai',
+      'assocSponsorCatCityChange': 'Kaam ka project / sheher badal gaya',
+      'assocSponsorCatReassignment': 'Company / admin ne reassignment kiya',
+      'assocSponsorCatOther': 'Other (reason me detail likhein)',
+      'assocSponsorChecking': 'Sponsor code check ho raha hai...',
+      'assocSponsorCodeOwner': 'Ye code inka hai: {name}{meta}',
+      'assocSponsorCodeInvalid':
+          'Ye code kisi active sponsor ka nahi mila — code check karke sahi code daalein.',
+      'assocSponsorEnterCode': 'Naya sponsor code daalein',
+      'assocSponsorSelectCategory': 'Category select karein',
+      'assocSponsorReasonMin':
+          'Reason kam se kam {n} characters likhein',
+      'assocSponsorRequestSubmitted':
+          'Request submit ho gayi — admin approval ke baad hi sponsor badlega',
+      'assocSponsorRequestFailed': 'Request submit nahi hui',
+      'assocSponsorRequestFailedWith': 'Request submit nahi hui: {e}',
+      'assocSponsorCancelled': 'Request cancel ho gayi',
+      'assocSponsorCancelFailed': 'Cancel nahi hua',
+      'assocSponsorCancelFailedWith': 'Cancel nahi hua: {e}',
+      'assocSponsorInfo':
+          'Sponsor khud se nahi badalta. Reason ke saath request bhejo — admin approve karega tabhi change hoga, aur tumhari poori team saath move hogi. Dusro ki team todne ke liye ye rasta band hai.',
+      'assocSponsorEarningsRule':
+          'Kamayi ka rule: transfer approve hone ke baad tumhari team ke future commissions naye sponsor ke under calculate honge. Pehle ke earned commissions aur calculations waise hi rahenge — history kabhi nahi badalta.',
+      'assocSponsorRequestHistory': 'Request History',
+      'assocSponsorNoRequests':
+          'Abhi tak koi sponsor change request nahi hai.',
+      'assocSponsorNoneAssigned': 'Abhi koi sponsor assign nahi hai.',
+      'assocSponsorCompanyBadge': 'COMPANY SPONSOR',
+      'assocSponsorInactiveWarning':
+          'Aapke sponsor ka account ab active nahi hai. Neeche naye sponsor ka code daal kar transfer request bhejein — admin approve karega to aap naye sponsor ke under aa jayenge.',
+      'assocSponsorPendingTitle': 'Request pending hai',
+      'assocSponsorPendingCode': 'Naya sponsor code: {c}',
+      'assocSponsorPendingCategory': 'Category: {c}',
+      'assocSponsorPendingReason': 'Reason: {r}',
+      'assocSponsorPendingSubmitted': 'Submitted: {d}',
+      'assocSponsorCancelling': 'Cancel ho raha hai...',
+      'assocSponsorCancelRequest': 'Request Cancel Karein',
+      'assocSponsorNewRequest': 'Nayi Request',
+      'assocSponsorCodeLabel': 'Naya Sponsor Code *',
+      'assocSponsorCodeHint': 'Jis sponsor ke under jana hai uska code',
+      'assocSponsorCategoryLabel': 'Category *',
+      'assocSponsorReasonLabel': 'Reason *',
+      'assocSponsorReasonHint':
+          'Saaf likhein sponsor kyun badalna hai (kam se kam {n} characters)',
+      'assocSponsorReasonHelperShort':
+          '{len} / {min} characters — aur {min} - {len} characters aur likhein',
+      'assocSponsorReasonHelperOk': '{len} characters — theek hai',
+      'assocSponsorSending': 'Bhej raha hai...',
+      'assocSponsorSubmit': 'Change Request Bhejein',
+      'assocSponsorAdminNote': 'Admin note: {n}',
     },
     'hi': {
       'navHome': 'होम',
@@ -6694,6 +7019,140 @@ class AppLocalizations {
       'assocIdCodeLine': 'कोड: {code}',
       'assocIdNonTransferable':
           'पूरी तरह अहस्तांतरणीय। दुरुपयोग दंडनीय कानूनी अपराध है।',
+      // Bonanza contests
+      'assocBonLoadFailed': 'बोनांज़ा रेस लोड नहीं हो सकीं।',
+      'assocBonTitle': 'बोनांज़ा कॉन्टेस्ट और लीडरबोर्ड',
+      'assocBonActiveRaces': 'सक्रिय बोनांज़ा रेस 2026',
+      'assocBonHeaderHint':
+          'आपकी असली बुकिंग के आधार पर सक्रिय बोनांज़ा टारगेट की आपकी प्रगति।',
+      'assocBonMyProgress': 'मेरे बोनांज़ा टारगेट की प्रगति',
+      'assocBonNoRaces':
+          'अभी कोई सक्रिय बोनांज़ा रेस नहीं है। नई रेस घोषित होते ही यहाँ दिखेगी।',
+      'assocBonRaceFallback': 'बोनांज़ा कॉन्टेस्ट',
+      'assocBonDaysLeft': '{n} दिन बाकी',
+      'assocBonPrize': '🎁 इनाम: {p}',
+      'assocBonAchievedPlots': 'हासिल: {c} / {t} प्लॉट',
+      'assocBonPercentCompleted': '{n}% पूरा',
+      'assocBonLeaderboard': '🏆 टॉप 5 एसोसिएट सेल्स लीडरबोर्ड',
+      'assocBonNoLeaderboardData':
+          'अभी लीडरबोर्ड के लिए कोई बुकिंग डेटा नहीं है।',
+      'assocBonCity': 'शहर: {c}',
+      'assocBonPlots': '{n} प्लॉट',
+      'assocBonEarned': '₹{amt} कमाए',
+      // Company offers page
+      'assocOffersTitle': 'कंपनी ऑफर',
+      'assocOffersNoLive': 'अभी कोई लाइव ऑफर नहीं है — जल्द फिर देखें।',
+      'assocAchievedLabel': 'हासिल',
+      'assocOffersReward': 'इनाम: {r}',
+      'assocOffersCommissionBoost': '+{v}% कमीशन',
+      'assocOffersGift': 'गिफ्ट: {v}',
+      'assocOffersBonus': '₹{amt} बोनस',
+      'assocOffersValid': 'मान्य {s} → {e}',
+      'assocOffersYourProgress': 'आपकी प्रगति',
+      'assocOffersBookingsProgress': '{v} / {t} बुकिंग',
+      'assocOffersAmountProgress': '₹{v} / ₹{t}',
+      'assocOffersPromoHeading': 'कस्टमर प्रोमो कोड - शेयर करें और कमाएँ',
+      'assocOffersFestivalFallback': 'त्योहार स्पेशल',
+      'assocOffersCodeCopied': 'कोड {c} कॉपी हो गया',
+      'assocOffersShareText':
+          '🎁 APS Dream Homes - {f}\n\nकिसी भी APS टाउनशिप में प्लॉट बुकिंग पर ({d}) बचाने के लिए कोड {c} इस्तेमाल करें।\n{min}ऑफर: https://apsdreamhome.com/offers',
+      'assocOffersMinBooking': 'न्यूनतम बुकिंग ₹{amt}. ',
+      'assocOffersDiscFlat': '₹{v} की छूट',
+      'assocOffersDiscPerSqft': '₹{v}/sqft',
+      'assocOffersDiscCashback': '₹{v} कैशबैक',
+      'assocOffersDiscGift': 'बुकिंग पर गिफ्ट',
+      'assocOffersDiscPercent': '{v}% की छूट',
+      // Career rewards page
+      'assocRewardsLoadFailedFallback': 'रिवॉर्ड्स लोड नहीं हुए',
+      'assocRewardsRewardFallback': 'रिवॉर्ड',
+      'assocRewardsClaimSubmitted': 'क्लेम सबमिट हो गया',
+      'assocRewardsClaimFailed': 'क्लेम नहीं हुआ',
+      'assocRewardsTitle': 'करियर रिवॉर्ड्स',
+      'assocRewardsEmpty':
+          'अभी कोई रिवॉर्ड माइलस्टोन नहीं है।\nरैंक बढ़ने पर रिवॉर्ड्स अनलॉक होंगे।',
+      'assocRewardsMilestones': 'रिवॉर्ड माइलस्टोन',
+      'assocRewardsOverview': 'रिवॉर्ड्स का सारांश',
+      'assocRewardsClaimed': 'क्लेम किया',
+      'assocRewardsDelivered': 'डिलीवर हुआ',
+      'assocRewardsNext': 'अगला: {r}',
+      'assocRewardsClaimAction': 'क्लेम करें',
+      'assocRewardsValueTarget': '₹{amt} मूल्य · वॉल्यूम टारगेट {n}',
+      'assocRewardsClaimTitle': 'क्लेम: {n}',
+      'assocRewardsDeliveryLabel': 'डिलीवरी',
+      'assocRewardsDeliveryOffice': 'ऑफ़िस से लें',
+      'assocRewardsDeliveryCourier': 'कूरियर',
+      'assocRewardsContactPhone': 'संपर्क फ़ोन',
+      'assocRewardsShippingAddress': 'शिपिंग पता *',
+      'assocRewardsCourierAddressRequired': 'कूरियर के लिए पता ज़रूरी है',
+      'assocRewardsSubmitClaim': 'क्लेम सबमिट करें',
+      // Genealogy page
+      'assocGenInviteMessage':
+          'मेरे रेफरल कोड {c} से APS Dream Home जॉइन करें और मेरी टीम का हिस्सा बनें!\nhttps://apsdreamhome.com/ref/{c}\nकोड के साथ रजिस्टर करें: {c}',
+      'assocGenInviteTooltip': 'मेंबर इनवाइट करें',
+      'assocGenShowAllLevels': 'सभी लेवल दिखाएँ',
+      'assocGenShowLevels': '{n} लेवल दिखाएँ',
+      'assocGenStartNetwork': 'अपना नेटवर्क बनाना शुरू करें',
+      'assocGenPreparingInvite': 'इनवाइट तैयार हो रहा है…',
+      'assocGenInviteMembers': 'मेंबर इनवाइट करें',
+      'assocGenDirectMembers': 'डायरेक्ट मेंबर',
+      'assocGenTotalCommission': 'कुल कमीशन',
+      'assocGenJoinedOn': '{d} को जुड़े',
+      // Change sponsor page
+      'assocSponsorLoadFailedFallback': 'स्पॉन्सर की जानकारी लोड नहीं हुई।',
+      'assocSponsorCatWrongCode': 'गलत कोड लग गया था (रजिस्ट्रेशन सुधार)',
+      'assocSponsorCatMentorLeft': 'स्पॉन्सर कंपनी छोड़ चुका है',
+      'assocSponsorCatMentorInactive':
+          'स्पॉन्सर निष्क्रिय है / सपोर्ट नहीं मिलता',
+      'assocSponsorCatMentorUnavailable':
+          'स्पॉन्सर लंबे समय से उपलब्ध नहीं है',
+      'assocSponsorCatCityChange': 'काम का प्रोजेक्ट / शहर बदल गया',
+      'assocSponsorCatReassignment': 'कंपनी / एडमिन ने रीअसाइनमेंट किया',
+      'assocSponsorCatOther': 'अन्य (कारण में विवरण लिखें)',
+      'assocSponsorChecking': 'स्पॉन्सर कोड चेक हो रहा है...',
+      'assocSponsorCodeOwner': 'यह कोड इनका है: {name}{meta}',
+      'assocSponsorCodeInvalid':
+          'यह कोड किसी सक्रिय स्पॉन्सर का नहीं मिला — कोड जाँचकर सही कोड डालें।',
+      'assocSponsorEnterCode': 'नया स्पॉन्सर कोड डालें',
+      'assocSponsorSelectCategory': 'कैटेगरी चुनें',
+      'assocSponsorReasonMin': 'कारण कम से कम {n} अक्षर लिखें',
+      'assocSponsorRequestSubmitted':
+          'अनुरोध सबमिट हो गया — एडमिन मंज़ूरी के बाद ही स्पॉन्सर बदलेगा',
+      'assocSponsorRequestFailed': 'अनुरोध सबमिट नहीं हुआ',
+      'assocSponsorRequestFailedWith': 'अनुरोध सबमिट नहीं हुआ: {e}',
+      'assocSponsorCancelled': 'अनुरोध कैंसल हो गया',
+      'assocSponsorCancelFailed': 'कैंसल नहीं हुआ',
+      'assocSponsorCancelFailedWith': 'कैंसल नहीं हुआ: {e}',
+      'assocSponsorInfo':
+          'स्पॉन्सर अपने आप नहीं बदलता। कारण के साथ अनुरोध भेजें — एडमिन मंज़ूरी देगा तभी बदलाव होगा, और आपकी पूरी टीम साथ जाएगी। दूसरों की टीम तोड़ने के लिए यह रास्ता बंद है।',
+      'assocSponsorEarningsRule':
+          'कमाई का नियम: ट्रांसफर मंज़ूर होने के बाद आपकी टीम के भविष्य के कमीशन नए स्पॉन्सर के अंतर्गत गिने जाएँगे। पहले कमाए गए कमीशन और गणनाएँ वैसी ही रहेंगी — इतिहास कभी नहीं बदलता।',
+      'assocSponsorRequestHistory': 'अनुरोध इतिहास',
+      'assocSponsorNoRequests':
+          'अभी तक कोई स्पॉन्सर बदलाव अनुरोध नहीं है।',
+      'assocSponsorNoneAssigned': 'अभी कोई स्पॉन्सर असाइन नहीं है।',
+      'assocSponsorCompanyBadge': 'कंपनी स्पॉन्सर',
+      'assocSponsorInactiveWarning':
+          'आपके स्पॉन्सर का अकाउंट अब सक्रिय नहीं है। नीचे नए स्पॉन्सर का कोड डालकर ट्रांसफर अनुरोध भेजें — एडमिन मंज़ूर करेगा तो आप नए स्पॉन्सर के अंतर्गत आ जाएँगे।',
+      'assocSponsorPendingTitle': 'अनुरोध लंबित है',
+      'assocSponsorPendingCode': 'नया स्पॉन्सर कोड: {c}',
+      'assocSponsorPendingCategory': 'कैटेगरी: {c}',
+      'assocSponsorPendingReason': 'कारण: {r}',
+      'assocSponsorPendingSubmitted': 'सबमिट: {d}',
+      'assocSponsorCancelling': 'कैंसल हो रहा है...',
+      'assocSponsorCancelRequest': 'अनुरोध कैंसल करें',
+      'assocSponsorNewRequest': 'नया अनुरोध',
+      'assocSponsorCodeLabel': 'नया स्पॉन्सर कोड *',
+      'assocSponsorCodeHint': 'जिस स्पॉन्सर के अंतर्गत जाना है उसका कोड',
+      'assocSponsorCategoryLabel': 'कैटेगरी *',
+      'assocSponsorReasonLabel': 'कारण *',
+      'assocSponsorReasonHint':
+          'साफ़ लिखें स्पॉन्सर क्यों बदलना है (कम से कम {n} अक्षर)',
+      'assocSponsorReasonHelperShort':
+          '{len} / {min} अक्षर — और {min} - {len} अक्षर लिखें',
+      'assocSponsorReasonHelperOk': '{len} अक्षर — ठीक है',
+      'assocSponsorSending': 'भेजा जा रहा है...',
+      'assocSponsorSubmit': 'बदलाव अनुरोध भेजें',
+      'assocSponsorAdminNote': 'एडमिन नोट: {n}',
     },
   };
 }

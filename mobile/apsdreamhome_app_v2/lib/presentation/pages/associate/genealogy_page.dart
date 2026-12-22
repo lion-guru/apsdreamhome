@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../../data/repositories/mlm_repository.dart';
@@ -54,19 +55,16 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
     }
     if (!mounted) return;
     setState(() => _inviting = false);
+    final l10n = AppLocalizations.of(context);
     if (code.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'Your referral code has not been issued yet. Please ask your admin to enable referrals for your account.'),
+        SnackBar(
+          content: Text(l10n.assocDashReferralNotIssuedMsg),
         ),
       );
       return;
     }
-    final message = 'Join APS Dream Home using my referral code $code '
-        'and become part of my team!\n'
-        'https://apsdreamhome.com/ref/$code\n'
-        'Register with code: $code';
+    final message = l10n.assocGenInviteMessage(code);
     try {
       await SharePlus.instance.share(ShareParams(text: message));
       final api = ref.read(apiServiceProvider);
@@ -78,16 +76,17 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final genealogyAsync = ref.watch(genealogyTreeProvider(_selectedDepth));
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Team'),
+        title: Text(l10n.assocTeamTitle),
         actions: [
           IconButton(
             onPressed: _inviting ? null : _inviteMembers,
             icon: const Icon(Icons.person_add_alt_1),
-            tooltip: 'Invite members',
+            tooltip: l10n.assocGenInviteTooltip,
           ),
           IconButton(
             onPressed: () => ref.refresh(genealogyTreeProvider(_selectedDepth)),
@@ -99,21 +98,21 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
               ref.invalidate(genealogyTreeProvider);
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: null,
-                child: Text('Show All Levels'),
+                child: Text(l10n.assocGenShowAllLevels),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 3,
-                child: Text('Show 3 Levels'),
+                child: Text(l10n.assocGenShowLevels(3)),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 5,
-                child: Text('Show 5 Levels'),
+                child: Text(l10n.assocGenShowLevels(5)),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 7,
-                child: Text('Show 7 Levels'),
+                child: Text(l10n.assocGenShowLevels(7)),
               ),
             ],
             child: Padding(
@@ -122,7 +121,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    _selectedDepth == null ? 'All' : '$_selectedDepth',
+                    _selectedDepth == null ? l10n.filterAll : '$_selectedDepth',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                   const Icon(Icons.arrow_drop_down),
@@ -154,7 +153,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
                     Icon(Icons.people_outline, size: 80, color: Colors.grey.shade300),
                     const SizedBox(height: 16),
                     Text(
-                      'No team members yet',
+                      l10n.assocTeamNoMembersYet,
                       style: TextStyle(
                         fontSize: 18,
                         color: Colors.grey.shade600,
@@ -163,7 +162,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Start building your network',
+                      l10n.assocGenStartNetwork,
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey.shade500,
@@ -172,7 +171,9 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: _inviting ? null : _inviteMembers,
-                      child: Text(_inviting ? 'Preparing invite…' : 'Invite Members'),
+                      child: Text(_inviting
+                          ? l10n.assocGenPreparingInvite
+                          : l10n.assocGenInviteMembers),
                     ),
                   ],
                 ),
@@ -194,6 +195,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
   }
 
   Widget _buildMemberCard(GenealogyNode member) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
@@ -257,7 +259,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
               children: [
                 Expanded(
                   child: _buildStatCard(
-                    'Direct Members',
+                    l10n.assocGenDirectMembers,
                     member.directCount.toString(),
                     Icons.people,
                     Colors.blue,
@@ -266,7 +268,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildStatCard(
-                    'Total Team',
+                    l10n.assocTeamTotalTeam,
                     member.totalCount.toString(),
                     Icons.groups,
                     Colors.green,
@@ -282,7 +284,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
               children: [
                 Expanded(
                   child: _buildStatCard(
-                    'Total Commission',
+                    l10n.assocGenTotalCommission,
                     '₹${member.totalCommission.toStringAsFixed(2)}',
                     Icons.trending_up,
                     Colors.purple,
@@ -291,7 +293,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildStatCard(
-                    'This Month',
+                    l10n.thisMonth,
                     '₹${member.monthlyCommission.toStringAsFixed(2)}',
                     Icons.show_chart,
                     Colors.orange,
@@ -303,7 +305,7 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
             if (member.joinedAt != null) ...[
               const SizedBox(height: 12),
               Text(
-                'Joined ${_getFormattedDate(member.joinedAt)}',
+                l10n.assocGenJoinedOn(_getFormattedDate(member.joinedAt)),
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey.shade500,
@@ -355,21 +357,22 @@ class _GenealogyPageState extends ConsumerState<GenealogyPage> {
   }
 
   String _getFormattedDate(DateTime? date) {
-    if (date == null) return 'recently';
+    final l10n = AppLocalizations.of(context);
+    if (date == null) return l10n.timeRecently;
     
     final now = DateTime.now();
     final difference = now.difference(date);
     
     if (difference.inDays == 0) {
-      return 'today';
+      return l10n.timeTodayLower;
     } else if (difference.inDays == 1) {
-      return 'yesterday';
+      return l10n.timeYesterdayLower;
     } else if (difference.inDays < 7) {
-      return '${difference.inDays} days ago';
+      return l10n.timeDaysAgo(difference.inDays);
     } else if (difference.inDays < 30) {
-      return '${(difference.inDays / 7).floor()} weeks ago';
+      return l10n.timeWeeksAgo((difference.inDays / 7).floor());
     } else {
-      return '${(difference.inDays / 30).floor()} months ago';
+      return l10n.timeMonthsAgo((difference.inDays / 30).floor());
     }
   }
 }

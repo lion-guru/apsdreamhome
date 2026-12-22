@@ -158,6 +158,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage>
         title: const Text('Message Templates'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [

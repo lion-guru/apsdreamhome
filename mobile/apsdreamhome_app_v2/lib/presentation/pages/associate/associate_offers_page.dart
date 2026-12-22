@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/kyc_repository_provider.dart';
 import '../../widgets/app_widgets.dart';
@@ -19,10 +20,11 @@ class AssociateOffersPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final offersAsync = ref.watch(_associateOffersProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Company Offers'),
+        title: Text(l10n.assocOffersTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => context.pop(),
@@ -45,11 +47,11 @@ class AssociateOffersPage extends ConsumerWidget {
               child: offersAsync.when(
           data: (offers) => offers.isEmpty
               ? ListView(
-                  children: const [
+                  children: [
                     Padding(
-                      padding: EdgeInsets.all(48),
+                      padding: const EdgeInsets.all(48),
                       child: Center(
-                          child: Text('No live offers right now ΓÇö check back soon.')),
+                          child: Text(l10n.assocOffersNoLive)),
                     ),
                   ],
                 )
@@ -78,6 +80,7 @@ class _OfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final target = double.tryParse('${offer['criteria_value'] ?? 0}') ?? 0;
     final progress = offer['progress'] as Map? ?? {};
     final val = double.tryParse('${progress['value'] ?? 0}') ?? 0;
@@ -86,10 +89,12 @@ class _OfferCard extends StatelessWidget {
     final achieved = offer['achieved'] == true;
     final rewardType = '${offer['reward_type'] ?? ''}';
     final rewardText = rewardType == 'commission_boost_pct'
-        ? '+${offer['reward_value']} % commission'
+        ? l10n.assocOffersCommissionBoost('${offer['reward_value']}')
         : rewardType == 'gift'
-            ? 'Gift: ${offer['reward_value']}'
-            : 'Γé╣${_inr.format(double.tryParse('${offer['reward_value'] ?? 0}') ?? 0)} bonus';
+            ? l10n.assocOffersGift('${offer['reward_value']}')
+            : l10n.assocOffersBonus(
+                _inr.format(
+                    double.tryParse('${offer['reward_value'] ?? 0}') ?? 0));
 
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -115,8 +120,8 @@ class _OfferCard extends StatelessWidget {
                       color: Colors.green,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text('Achieved',
-                        style: TextStyle(color: Colors.white, fontSize: 12)),
+                    child: Text(l10n.assocAchievedLabel,
+                        style: const TextStyle(color: Colors.white, fontSize: 12)),
                   ),
               ],
             ),
@@ -127,22 +132,25 @@ class _OfferCard extends StatelessWidget {
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
               ),
             const SizedBox(height: 8),
-            Text('Reward: $rewardText',
+            Text(l10n.assocOffersReward(rewardText),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             Text(
-              'Valid ${offer['starts_at'] ?? ''} ΓåÆ ${offer['ends_at'] ?? ''}',
+              l10n.assocOffersValid(
+                  '${offer['starts_at'] ?? ''}', '${offer['ends_at'] ?? ''}'),
               style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
             ),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Your progress',
-                    style: TextStyle(fontSize: 12)),
+                Text(l10n.assocOffersYourProgress,
+                    style: const TextStyle(fontSize: 12)),
                 Text(
                   isCount
-                      ? '${val.toInt()} / ${target.toInt()} bookings'
-                      : 'Γé╣${_inr.format(val)} / Γé╣${_inr.format(target)}',
+                      ? l10n.assocOffersBookingsProgress(
+                          '${val.toInt()}', '${target.toInt()}')
+                      : l10n.assocOffersAmountProgress(
+                          _inr.format(val), _inr.format(target)),
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.bold),
                 ),
@@ -203,7 +211,7 @@ class _CustomerPromoSection extends ConsumerWidget {
                       size: 16, color: AppTheme.secondaryColor),
                   const SizedBox(width: 6),
                   Text(
-                    'CUSTOMER PROMO CODES - Share & Earn',
+                    AppLocalizations.of(context).assocOffersPromoHeading,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.8,
@@ -245,37 +253,44 @@ class _PromoShareCard extends StatelessWidget {
   const _PromoShareCard({required this.offer});
 
   static String _discountText(Map<String, dynamic> o) {
+    final l10n = AppLocalizations.current;
     final type = '${o['discount_type'] ?? 'percentage'}';
     final value = double.tryParse('${o['discount_value'] ?? ''}') ?? 0.0;
     final pct = double.tryParse('${o['discount_percentage'] ?? ''}') ?? 0.0;
     switch (type) {
       case 'flat_amount':
-        return '₹${value.toStringAsFixed(0)} OFF';
+        return l10n.assocOffersDiscFlat(value.toStringAsFixed(0));
       case 'per_sqft':
-        return '₹${value.toStringAsFixed(0)}/sqft';
+        return l10n.assocOffersDiscPerSqft(value.toStringAsFixed(0));
       case 'cashback_wallet':
-        return '₹${value.toStringAsFixed(0)} cashback';
+        return l10n.assocOffersDiscCashback(value.toStringAsFixed(0));
       case 'gift_item':
-        return 'Gift with booking';
+        return l10n.assocOffersDiscGift;
       case 'percentage':
       default:
         final v = pct > 0 ? pct : value;
-        return '${v.toStringAsFixed(0)}% OFF';
+        return l10n.assocOffersDiscPercent(v.toStringAsFixed(0));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final code = '${offer['promo_code'] ?? ''}'.trim();
     final discount = _discountText(offer);
-    final festival = '${offer['festival_name'] ?? 'Festival Special'}'.trim();
+    final festival =
+        '${offer['festival_name'] ?? l10n.assocOffersFestivalFallback}'.trim();
     final minBooking =
         double.tryParse('${offer['min_booking_amount'] ?? ''}') ?? 0.0;
 
-    final shareText = '🎁 APS Dream Homes - $festival\n\n'
-        'Use code $code to save ($discount) on your plot booking at any APS township.\n'
-        '${minBooking > 0 ? 'Min booking ₹${minBooking.toStringAsFixed(0)}. ' : ''}'
-        'Offers: https://apsdreamhome.com/offers';
+    final shareText = l10n.assocOffersShareText(
+      festival,
+      code,
+      discount,
+      minBooking > 0
+          ? l10n.assocOffersMinBooking(minBooking.toStringAsFixed(0))
+          : '',
+    );
 
     return Container(
       width: 240,
@@ -339,7 +354,7 @@ class _PromoShareCard extends StatelessWidget {
                   Clipboard.setData(ClipboardData(text: code));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Code $code copied'),
+                      content: Text(l10n.assocOffersCodeCopied(code)),
                       duration: const Duration(milliseconds: 1500),
                       behavior: SnackBarBehavior.floating,
                     ),

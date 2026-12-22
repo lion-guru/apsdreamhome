@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -23,8 +24,8 @@ final sponsorChangeProvider = FutureProvider<Map<String, dynamic>>((ref) async {
 
   final currentRes = await api.get('/api/v2/mobile/sponsor-change/current');
   if (currentRes['success'] != true) {
-    throw Exception(
-        currentRes['error']?.toString() ?? 'Sponsor details load nahi hui.');
+    throw Exception(currentRes['error']?.toString() ??
+        AppLocalizations.current.assocSponsorLoadFailedFallback);
   }
   final current = currentRes['data'] is Map
       ? Map<String, dynamic>.from(currentRes['data'] as Map)
@@ -41,15 +42,18 @@ final sponsorChangeProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   return {'current': current, 'requests': requests};
 });
 
-const _fallbackCategories = <String, String>{
-  'wrong_code_at_registration': 'Galat code lag gaya tha (registration correction)',
-  'mentor_left_company': 'Sponsor company chhod chuka hai',
-  'mentor_inactive_no_support': 'Sponsor inactive hai / support nahi milta',
-  'mentor_unavailable': 'Sponsor lambe samay se unavailable hai',
-  'project_city_change': 'Kaam ka project / sheher badal gaya',
-  'company_reassignment': 'Company / admin ne reassignment kiya',
-  'other': 'Other (reason me detail likhein)',
-};
+Map<String, String> get _fallbackCategories {
+  final l10n = AppLocalizations.current;
+  return {
+    'wrong_code_at_registration': l10n.assocSponsorCatWrongCode,
+    'mentor_left_company': l10n.assocSponsorCatMentorLeft,
+    'mentor_inactive_no_support': l10n.assocSponsorCatMentorInactive,
+    'mentor_unavailable': l10n.assocSponsorCatMentorUnavailable,
+    'project_city_change': l10n.assocSponsorCatCityChange,
+    'company_reassignment': l10n.assocSponsorCatReassignment,
+    'other': l10n.assocSponsorCatOther,
+  };
+}
 
 class ChangeSponsorPage extends ConsumerStatefulWidget {
   const ChangeSponsorPage({super.key});
@@ -132,20 +136,21 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
   }
 
   Widget? _sponsorLookupLine() {
+    final l10n = AppLocalizations.of(context);
     if (_codeController.text.trim().length < 4) return null;
     if (_sponsorLooking) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 8),
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
         child: Row(
           children: [
-            SizedBox(
+            const SizedBox(
               width: 14,
               height: 14,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 8),
-            Text('Sponsor code check ho raha hai...',
-                style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            const SizedBox(width: 8),
+            Text(l10n.assocSponsorChecking,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
           ],
         ),
       );
@@ -160,7 +165,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Ye code inka hai: $_sponsorName${_sponsorMeta != null ? ' ($_sponsorMeta)' : ''}',
+                l10n.assocSponsorCodeOwner(_sponsorName!, _sponsorMeta),
                 style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF15803D),
@@ -172,17 +177,17 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
       );
     }
     if (_sponsorInvalid) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 8),
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.error_outline, color: Color(0xFFB91C1C), size: 16),
-            SizedBox(width: 6),
+            const Icon(Icons.error_outline, color: Color(0xFFB91C1C), size: 16),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Ye code kisi active sponsor ka nahi mila — code check karke sahi code daalein.',
-                style: TextStyle(
+                l10n.assocSponsorCodeInvalid,
+                style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFFB91C1C),
                     fontWeight: FontWeight.w600),
@@ -204,18 +209,19 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.current;
     final code = _codeController.text.trim().toUpperCase();
     final reason = _reasonController.text.trim();
     if (code.isEmpty) {
-      _snack('Naya sponsor code daalein', red: true);
+      _snack(l10n.assocSponsorEnterCode, red: true);
       return;
     }
     if (_category == null) {
-      _snack('Category select karein', red: true);
+      _snack(l10n.assocSponsorSelectCategory, red: true);
       return;
     }
     if (reason.length < 20) {
-      _snack('Reason kam se kam 20 characters likhein', red: true);
+      _snack(l10n.assocSponsorReasonMin(20), red: true);
       return;
     }
     setState(() => _submitting = true);
@@ -229,21 +235,24 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
       });
       if (!mounted) return;
       if (res['success'] == true) {
-        _snack('Request submit ho gayi — admin approval ke baad hi sponsor badlega');
+        _snack(l10n.assocSponsorRequestSubmitted);
         _codeController.clear();
         _reasonController.clear();
         ref.invalidate(sponsorChangeProvider);
       } else {
-        _snack(res['error']?.toString() ?? 'Request submit nahi hui', red: true);
+        _snack(
+            res['error']?.toString() ?? l10n.assocSponsorRequestFailed,
+            red: true);
       }
     } catch (e) {
-      if (mounted) _snack('Request submit nahi hui: $e', red: true);
+      if (mounted) _snack(l10n.assocSponsorRequestFailedWith('$e'), red: true);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
   Future<void> _cancel(int id) async {
+    final l10n = AppLocalizations.current;
     setState(() => _cancelling = true);
     try {
       final api = ApiService();
@@ -252,13 +261,14 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
           await api.post('/api/v2/mobile/sponsor-change/requests/$id/cancel');
       if (!mounted) return;
       if (res['success'] == true) {
-        _snack('Request cancel ho gayi');
+        _snack(l10n.assocSponsorCancelled);
         ref.invalidate(sponsorChangeProvider);
       } else {
-        _snack(res['error']?.toString() ?? 'Cancel nahi hua', red: true);
+        _snack(res['error']?.toString() ?? l10n.assocSponsorCancelFailed,
+            red: true);
       }
     } catch (e) {
-      if (mounted) _snack('Cancel nahi hua: $e', red: true);
+      if (mounted) _snack(l10n.assocSponsorCancelFailedWith('$e'), red: true);
     } finally {
       if (mounted) setState(() => _cancelling = false);
     }
@@ -277,12 +287,13 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(sponsorChangeProvider);
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Change Sponsor',
-            style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.assocChangeSponsor,
+            style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
@@ -300,7 +311,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => ref.invalidate(sponsorChangeProvider),
-                  child: const Text('Retry'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -311,6 +322,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
   }
 
   Widget _buildBody(Map<String, dynamic> data) {
+    final l10n = AppLocalizations.of(context);
     final current = (data['current'] as Map?)?.cast<String, dynamic>() ?? {};
     final sponsor = current['current_sponsor'] is Map
         ? (current['current_sponsor'] as Map).cast<String, dynamic>()
@@ -342,36 +354,36 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFBFDBFE)),
           ),
-          child: const Row(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline, color: Color(0xFF2563EB), size: 20),
-              SizedBox(width: 10),
+              const Icon(Icons.info_outline, color: Color(0xFF2563EB), size: 20),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Sponsor khud se nahi badalta. Reason ke saath request bhejo — admin approve karega tabhi change hoga, aur tumhari poori team saath move hogi. Dusro ki team todne ke liye ye rasta band hai.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF1E3A5F)),
+                  l10n.assocSponsorInfo,
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF1E3A5F)),
                 ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        const Padding(
-          padding: EdgeInsets.only(bottom: 12),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
           child: Text(
-            'Kamayi ka rule: transfer approve hone ke baad tumhari team ke future commissions naye sponsor ke under calculate honge. Pehle ke earned commissions aur calculations waise hi rahenge — history kabhi nahi badalta.',
-            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            l10n.assocSponsorEarningsRule,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
           ),
         ),
         if (pending != null) _pendingCard(pending) else _requestForm(categories, minChars),
         const SizedBox(height: 20),
-        const Text('Request History',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        Text(l10n.assocSponsorRequestHistory,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         const SizedBox(height: 8),
         if (requests.isEmpty)
-          const Text('Abhi tak koi sponsor change request nahi hai.',
-              style: TextStyle(color: Colors.black54))
+          Text(l10n.assocSponsorNoRequests,
+              style: const TextStyle(color: Colors.black54))
         else
           ...requests.map(_historyTile),
       ],
@@ -379,6 +391,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
   }
 
   Widget _currentSponsorCard(Map<String, dynamic>? sponsor) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -389,12 +402,12 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('TUMHARA SPONSOR',
-              style: TextStyle(fontSize: 11, letterSpacing: 1.1, color: Colors.black54, fontWeight: FontWeight.w700)),
+          Text(l10n.assocTeamYourSponsor,
+              style: const TextStyle(fontSize: 11, letterSpacing: 1.1, color: Colors.black54, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           if (sponsor == null)
-            const Text('Abhi koi sponsor assign nahi hai.',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))
+            Text(l10n.assocSponsorNoneAssigned,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))
           else ...[
             Row(
               children: [
@@ -411,13 +424,13 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
                       color: const Color(0xFF0B194C),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text('COMPANY SPONSOR',
-                        style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w700)),
+                    child: Text(l10n.assocSponsorCompanyBadge,
+                        style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w700)),
                   ),
               ],
             ),
             const SizedBox(height: 4),
-            Text('Code: ${sponsor['code']?.toString() ?? '-'}',
+            Text(l10n.assocIdCodeLine(sponsor['code']?.toString() ?? '-'),
                 style: const TextStyle(color: Colors.black54)),
             if ((sponsor['status']?.toString() ?? '') != '' &&
                 sponsor['status']?.toString() != 'active') ...[
@@ -429,16 +442,16 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFFFECACA)),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.warning_amber,
+                    const Icon(Icons.warning_amber,
                         color: Color(0xFFB91C1C), size: 18),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Aapke sponsor ka account ab active nahi hai. Neeche naye sponsor ka code daal kar transfer request bhejein — admin approve karega to aap naye sponsor ke under aa jayenge.',
-                        style: TextStyle(
+                        l10n.assocSponsorInactiveWarning,
+                        style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF991B1B),
                             fontWeight: FontWeight.w600),
@@ -455,6 +468,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
   }
 
   Widget _pendingCard(Map<String, dynamic> pending) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -465,25 +479,25 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.hourglass_top, color: Color(0xFFB45309), size: 20),
-              SizedBox(width: 8),
-              Text('Request pending hai',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF92400E))),
+              const Icon(Icons.hourglass_top, color: Color(0xFFB45309), size: 20),
+              const SizedBox(width: 8),
+              Text(l10n.assocSponsorPendingTitle,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF92400E))),
             ],
           ),
           const SizedBox(height: 8),
-          Text('Naya sponsor code: ${pending['to_sponsor_code']?.toString() ?? '-'}'),
-          Text('Category: ${pending['category_label']?.toString() ?? pending['category']?.toString() ?? ''}'),
-          Text('Reason: ${pending['reason']?.toString() ?? ''}'),
-          Text('Submitted: ${_shortDate(pending['created_at'])}',
+          Text(l10n.assocSponsorPendingCode(pending['to_sponsor_code']?.toString() ?? '-')),
+          Text(l10n.assocSponsorPendingCategory(pending['category_label']?.toString() ?? pending['category']?.toString() ?? '')),
+          Text(l10n.assocSponsorPendingReason(pending['reason']?.toString() ?? '')),
+          Text(l10n.assocSponsorPendingSubmitted(_shortDate(pending['created_at'])),
               style: const TextStyle(color: Colors.black54)),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: _cancelling ? null : () => _cancel((pending['id'] as num?)?.toInt() ?? 0),
             icon: const Icon(Icons.close, size: 18),
-            label: Text(_cancelling ? 'Cancel ho raha hai...' : 'Request Cancel Karein'),
+            label: Text(_cancelling ? l10n.assocSponsorCancelling : l10n.assocSponsorCancelRequest),
           ),
         ],
       ),
@@ -491,6 +505,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
   }
 
   Widget _requestForm(Map<String, String> categories, int minChars) {
+    final l10n = AppLocalizations.of(context);
     final reasonLen = _reasonController.text.trim().length;
     return Container(
       padding: const EdgeInsets.all(16),
@@ -502,18 +517,18 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Nayi Request',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+          Text(l10n.assocSponsorNewRequest,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
           const SizedBox(height: 12),
           TextField(
             controller: _codeController,
             textCapitalization: TextCapitalization.characters,
             onChanged: _onSponsorCodeChanged,
-            decoration: const InputDecoration(
-              labelText: 'Naya Sponsor Code *',
-              hintText: 'Jis sponsor ke under jana hai uska code',
-              prefixIcon: Icon(Icons.card_giftcard_outlined),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.assocSponsorCodeLabel,
+              hintText: l10n.assocSponsorCodeHint,
+              prefixIcon: const Icon(Icons.card_giftcard_outlined),
+              border: const OutlineInputBorder(),
             ),
           ),
           if (_sponsorLookupLine() != null) _sponsorLookupLine()!,
@@ -521,13 +536,13 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
           DropdownButtonFormField<String>(
             initialValue: _category,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Category *',
-              prefixIcon: Icon(Icons.category_outlined),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.assocSponsorCategoryLabel,
+              prefixIcon: const Icon(Icons.category_outlined),
+              border: const OutlineInputBorder(),
             ),
-            hint: const Text(
-              'Category select karein',
+            hint: Text(
+              l10n.assocSponsorSelectCategory,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -549,14 +564,14 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
             maxLines: 4,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              labelText: 'Reason *',
-              hintText: 'Saaf likhein sponsor kyun badalna hai (kam se kam $minChars characters)',
+              labelText: l10n.assocSponsorReasonLabel,
+              hintText: l10n.assocSponsorReasonHint(minChars),
               alignLabelWithHint: true,
               prefixIcon: const Icon(Icons.edit_note_outlined),
               border: const OutlineInputBorder(),
               helperText: reasonLen < minChars
-                  ? '$reasonLen / $minChars characters — aur $minChars - $reasonLen characters aur likhein'
-                  : '$reasonLen characters — theek hai',
+                  ? l10n.assocSponsorReasonHelperShort('$reasonLen', '$minChars')
+                  : l10n.assocSponsorReasonHelperOk('$reasonLen'),
             ),
           ),
           const SizedBox(height: 14),
@@ -565,7 +580,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
             child: ElevatedButton.icon(
               onPressed: _submitting ? null : _submit,
               icon: const Icon(Icons.swap_horiz, color: Colors.white),
-              label: Text(_submitting ? 'Bhej raha hai...' : 'Change Request Bhejein',
+              label: Text(_submitting ? l10n.assocSponsorSending : l10n.assocSponsorSubmit,
                   style: const TextStyle(color: Colors.white)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF0B194C),
@@ -579,6 +594,7 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
   }
 
   Widget _historyTile(Map<String, dynamic> r) {
+    final l10n = AppLocalizations.of(context);
     final status = r['status']?.toString() ?? '';
     final (Color bg, Color fg) = switch (status) {
       'approved' => (const Color(0xFFDCFCE7), const Color(0xFF166534)),
@@ -621,7 +637,8 @@ class _ChangeSponsorPageState extends ConsumerState<ChangeSponsorPage> {
           if (note.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('Admin note: $note', style: const TextStyle(fontSize: 12)),
+              child: Text(l10n.assocSponsorAdminNote(note),
+                  style: const TextStyle(fontSize: 12)),
             ),
         ],
       ),

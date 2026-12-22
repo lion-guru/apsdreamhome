@@ -196,21 +196,26 @@ class _EmployeeTasksPageState extends ConsumerState<EmployeeTasksPage> {
     final isSelected = _filter == value;
     return GestureDetector(
       onTap: () => setState(() => _filter = value),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryColor : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppTheme.primaryColor : Colors.grey.shade300,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        // Keep the pill compact but give the tap target the 48dp minimum.
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: isSelected ? AppTheme.primaryColor : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isSelected ? AppTheme.primaryColor : Colors.grey.shade300,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(fontFamily: 'Inter', 
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: isSelected ? Colors.white : Colors.grey.shade700,
+          child: Text(
+            label,
+            style: TextStyle(fontFamily: 'Inter', 
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: isSelected ? Colors.white : Colors.grey.shade700,
+            ),
           ),
         ),
       ),

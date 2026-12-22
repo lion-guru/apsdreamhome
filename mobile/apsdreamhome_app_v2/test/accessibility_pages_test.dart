@@ -57,7 +57,12 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/booking_confirma
 import 'package:apsdreamhome_app_v2/presentation/pages/associate/associate_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/agent/agent_dashboard_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_tasks_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_crm_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/employee/employee_profile_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/telecaller_dashboard_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/templates_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/telecaller/bulk_operations_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/favorites_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/saved_searches_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/emi_schedule_page.dart';
@@ -504,7 +509,12 @@ void main() {
     ('AssociateDashboardPage', const AssociateDashboardPage()),
     ('AgentDashboardPage', const AgentDashboardPage()),
     ('EmployeeDashboardPage', const EmployeeDashboardPage()),
+    ('EmployeeTasksPage', const EmployeeTasksPage()),
+    ('EmployeeCRMPage', const EmployeeCRMPage()),
+    ('EmployeeProfilePage', const EmployeeProfilePage()),
     ('TelecallerDashboardPage', const TelecallerDashboardPage()),
+    ('TemplatesPage', const TemplatesPage()),
+    ('BulkOperationsPage', const BulkOperationsPage()),
     ('FavoritesPage', const FavoritesPage()),
     ('SavedSearchesPage', const SavedSearchesPage()),
     ('EmiSchedulePage', const EmiSchedulePage()),

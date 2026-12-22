@@ -1019,7 +1019,7 @@ class _EmployeeCRMPageState extends ConsumerState<EmployeeCRMPage>
         ...List.generate(
           4,
           (_) => Container(
-            height: 140,
+            height: 144,
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(

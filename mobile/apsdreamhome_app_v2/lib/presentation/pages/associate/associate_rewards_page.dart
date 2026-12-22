@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -46,7 +47,8 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
       final res = await _api.load();
       if (!mounted) return;
       if (res['success'] != true || res['data'] is! Map) {
-        throw Exception(res['error']?.toString() ?? 'Rewards load nahi hue');
+        throw Exception(res['error']?.toString() ??
+            AppLocalizations.current.assocRewardsLoadFailedFallback);
       }
       final data = Map<String, dynamic>.from(res['data'] as Map);
       setState(() {
@@ -80,6 +82,7 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
   }
 
   Future<void> _claim(Map<String, dynamic> reward) async {
+    final l10n = AppLocalizations.current;
     final record = _record(reward);
     final id = (record['id'] as num?)?.toInt() ?? 0;
     if (id <= 0) return;
@@ -87,7 +90,8 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
       context: context,
       isScrollControlled: true,
       builder: (_) => _ClaimSheet(
-        rewardName: reward['reward_name']?.toString() ?? 'Reward',
+        rewardName:
+            reward['reward_name']?.toString() ?? l10n.assocRewardsRewardFallback,
         defaultPhone: '',
       ),
     );
@@ -100,7 +104,9 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(res['message']?.toString() ??
-              (ok ? 'Claim submit ho gaya' : 'Claim nahi hua')),
+              (ok
+                  ? l10n.assocRewardsClaimSubmitted
+                  : l10n.assocRewardsClaimFailed)),
           backgroundColor: ok ? const Color(0xFF15803D) : Colors.red,
         ),
       );
@@ -119,7 +125,7 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Career Rewards'),
+        title: Text(AppLocalizations.of(context).assocRewardsTitle),
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -131,30 +137,32 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
   }
 
   Widget _body() {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return ListView(
         children: [
           const SizedBox(height: 100),
-          Center(child: Text('Error: $_error')),
+          Center(child: Text(l10n.errorWith('$_error'))),
           const SizedBox(height: 12),
           Center(
-            child: ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            child: ElevatedButton(onPressed: _load, child: Text(l10n.retry)),
           ),
         ],
       );
     }
     if (_rewards.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Icon(Icons.emoji_events_outlined, size: 56, color: Colors.black26),
-          SizedBox(height: 12),
+        children: [
+          const SizedBox(height: 100),
+          const Icon(Icons.emoji_events_outlined,
+              size: 56, color: Colors.black26),
+          const SizedBox(height: 12),
           Center(
             child: Text(
-              'Abhi koi reward milestone nahi hai.\nRank badhne par rewards unlock honge.',
+              l10n.assocRewardsEmpty,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54, fontSize: 12),
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ),
         ],
@@ -165,8 +173,9 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
       children: [
         _statsCard(),
         const SizedBox(height: 12),
-        const Text('Reward Milestones',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        Text(l10n.assocRewardsMilestones,
+            style: const TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         for (final reward in _rewards) _rewardCard(reward),
       ],
@@ -174,6 +183,7 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
   }
 
   Widget _statsCard() {
+    final l10n = AppLocalizations.of(context);
     Widget cell(String label, String value, Color color) => Expanded(
           child: Column(
             children: [
@@ -196,22 +206,25 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Rewards Overview',
-              style: TextStyle(
+          Text(l10n.assocRewardsOverview,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Row(
             children: [
-              cell('Achieved', '${_stats['total_achieved'] ?? 0}', Colors.white),
-              cell('Claimed', '${_stats['total_claimed'] ?? 0}', Colors.white),
-              cell('Delivered', '${_stats['total_delivered'] ?? 0}', Colors.white),
+              cell(l10n.assocAchievedLabel,
+                  '${_stats['total_achieved'] ?? 0}', Colors.white),
+              cell(l10n.assocRewardsClaimed,
+                  '${_stats['total_claimed'] ?? 0}', Colors.white),
+              cell(l10n.assocRewardsDelivered,
+                  '${_stats['total_delivered'] ?? 0}', Colors.white),
             ],
           ),
           if ((_stats['next_reward']?.toString() ?? '').isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text('Next: ${_stats['next_reward']}',
+            Text(l10n.assocRewardsNext('${_stats['next_reward']}'),
                 style: const TextStyle(color: Colors.white70, fontSize: 11)),
           ],
         ],
@@ -220,6 +233,7 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
   }
 
   Widget _rewardCard(Map<String, dynamic> reward) {
+    final l10n = AppLocalizations.of(context);
     final record = _record(reward);
     final status = (record['status'] ?? reward['status'] ?? 'locked').toString();
     final progress =
@@ -246,7 +260,8 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
             children: [
               Expanded(
                 child: Text(
-                  reward['reward_name']?.toString() ?? 'Reward',
+                  reward['reward_name']?.toString() ??
+                      l10n.assocRewardsRewardFallback,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -285,7 +300,11 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
             children: [
               Expanded(
                 child: Text(
-                  '₹${(reward['reward_value'] as num?)?.toStringAsFixed(0) ?? '0'} value · volume target ${reward['volume_target'] ?? 0}',
+                  l10n.assocRewardsValueTarget(
+                    (reward['reward_value'] as num?)?.toStringAsFixed(0) ??
+                        '0',
+                    (reward['volume_target'] ?? 0).toString(),
+                  ),
                   style: const TextStyle(fontSize: 10, color: Colors.black45),
                 ),
               ),
@@ -306,7 +325,8 @@ class _AssociateRewardsPageState extends State<AssociateRewardsPage> {
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Claim', style: TextStyle(fontSize: 11)),
+                      : Text(l10n.assocRewardsClaimAction,
+                          style: const TextStyle(fontSize: 11)),
                 ),
             ],
           ),
@@ -347,6 +367,7 @@ class _ClaimSheetState extends State<_ClaimSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final needsAddress = _delivery == 'courier';
     return Padding(
       padding: EdgeInsets.only(
@@ -359,7 +380,7 @@ class _ClaimSheetState extends State<_ClaimSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Claim: ${widget.rewardName}',
+          Text(l10n.assocRewardsClaimTitle(widget.rewardName),
               style:
                   const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
@@ -367,11 +388,14 @@ class _ClaimSheetState extends State<_ClaimSheet> {
             initialValue: _delivery,
             isExpanded: true,
             decoration:
-                const InputDecoration(labelText: 'Delivery', isDense: true, border: OutlineInputBorder()),
-            items: const [
+                InputDecoration(labelText: l10n.assocRewardsDeliveryLabel, isDense: true, border: const OutlineInputBorder()),
+            items: [
               DropdownMenuItem(
-                  value: 'physical_handover', child: Text('Office handover')),
-              DropdownMenuItem(value: 'courier', child: Text('Courier')),
+                  value: 'physical_handover',
+                  child: Text(l10n.assocRewardsDeliveryOffice)),
+              DropdownMenuItem(
+                  value: 'courier',
+                  child: Text(l10n.assocRewardsDeliveryCourier)),
             ],
             onChanged: (v) => setState(() => _delivery = v ?? 'physical_handover'),
           ),
@@ -379,24 +403,24 @@ class _ClaimSheetState extends State<_ClaimSheet> {
           TextField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-                labelText: 'Contact phone', isDense: true, border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: l10n.assocRewardsContactPhone, isDense: true, border: const OutlineInputBorder()),
           ),
           if (needsAddress) ...[
             const SizedBox(height: 10),
             TextField(
               controller: _address,
               maxLines: 2,
-              decoration: const InputDecoration(
-                  labelText: 'Shipping address *', isDense: true, border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: l10n.assocRewardsShippingAddress, isDense: true, border: const OutlineInputBorder()),
             ),
           ],
           const SizedBox(height: 10),
           TextField(
             controller: _notes,
             maxLines: 2,
-            decoration: const InputDecoration(
-                labelText: 'Notes (optional)', isDense: true, border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: l10n.notesOptional, isDense: true, border: const OutlineInputBorder()),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -405,8 +429,9 @@ class _ClaimSheetState extends State<_ClaimSheet> {
               onPressed: () {
                 if (needsAddress && _address.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('Courier ke liye address zaroori hai'),
+                    SnackBar(
+                        content:
+                            Text(l10n.assocRewardsCourierAddressRequired),
                         backgroundColor: Colors.red),
                   );
                   return;
@@ -418,7 +443,7 @@ class _ClaimSheetState extends State<_ClaimSheet> {
                   'notes': _notes.text.trim(),
                 });
               },
-              child: const Text('Submit claim'),
+              child: Text(l10n.assocRewardsSubmitClaim),
             ),
           ),
         ],
