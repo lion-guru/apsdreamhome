@@ -2645,8 +2645,17 @@ class MobileUserApiController extends BaseController
                 return;
             }
 
+            // Signature must be verified before anything is activated: the
+            // old code activated a purchase for any posted payment ids.
+            $gateway = new \App\Services\Gateway\RazorpayService();
+            if (!$gateway->verifyPaymentSignature($razorpayOrderId, $razorpayPaymentId, $razorpaySignature)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Payment verification failed']);
+                return;
+            }
+
             $service = new \App\Services\WalletActivationService();
-            $result = $service->activatePurchase($purchaseId, $userId);
+            $result = $service->activatePurchase($purchaseId, $userId, $razorpayOrderId, $razorpayPaymentId);
 
             echo json_encode($result);
         } catch (\Throwable $e) {

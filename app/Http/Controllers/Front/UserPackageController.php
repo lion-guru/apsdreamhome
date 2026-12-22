@@ -77,10 +77,21 @@ class UserPackageController extends BaseController
 
     public function purchase()
     {
-        $this->requireCustomerLogin();
+        if (session_status() === PHP_SESSION_NONE) { @session_start(); }
+
+        // This endpoint performs a COMP grant: it inserts a completed
+        // user_packages row and upgrades the listing with no gateway call.
+        // It used to be open to any logged-in customer, who could boost
+        // their own listing for free. Only admin-panel roles may comp now;
+        // a paid path must verify the Razorpay signature (and order amount)
+        // before calling grantPackage().
+        if (!$this->isAdmin()) {
+            $this->setFlash('error', 'This action requires an admin comp or a completed payment.');
+            $this->redirect('/user/properties');
+            return;
+        }
+
         $this->validateCsrfOrFail();
-        $user = $this->getUser();
-        $userId = (int)$user['id'];
         $propertyId = (int)($_POST['property_id'] ?? 0);
         $packageId = (int)($_POST['package_id'] ?? 0);
 
@@ -91,11 +102,23 @@ class UserPackageController extends BaseController
         }
 
         $prop = $this->db->fetch(
-            "SELECT * FROM user_properties WHERE id = ? AND email = ? AND status = 'approved'",
-            [$propertyId, $user['email']]
+            "SELECT * FROM user_properties WHERE id = ? AND status = 'approved'",
+            [$propertyId]
         );
         if (!$prop) {
             $this->setFlash('error', 'Property not found');
+            $this->redirect('/user/properties');
+            return;
+        }
+
+        // Target owner of the comp is the property's owner.
+        $userId = (int)($prop['user_id'] ?? 0);
+        if ($userId <= 0 && !empty($prop['email'])) {
+            $owner = $this->db->fetch("SELECT id FROM users WHERE email = ? LIMIT 1", [$prop['email']]);
+            $userId = (int)($owner['id'] ?? 0);
+        }
+        if ($userId <= 0) {
+            $this->setFlash('error', 'Property owner not found');
             $this->redirect('/user/properties');
             return;
         }
@@ -120,11 +143,23 @@ class UserPackageController extends BaseController
             return;
         }
 
+        $this->grantPackage($userId, $propertyId, $pkg);
+
+        $this->setFlash('success', 'Package granted. Listing is now boosted.');
+        $this->redirect('/user/properties');
+    }
+
+    /**
+     * Apply a package to a listing. Call only after authorization: an admin
+     * comp, or a verified gateway payment.
+     */
+    private function grantPackage(int $userId, int $propertyId, array $pkg): void
+    {
         $expiresAt = date('Y-m-d H:i:s', strtotime('+' . (int)$pkg['duration_days'] . ' days'));
 
         $this->db->execute(
             "INSERT INTO user_packages (user_id, property_id, package_id, amount_paid, payment_status, expiry_date, start_date, created_at) VALUES (?, ?, ?, ?, 'completed', ?, NOW(), NOW())",
-            [$userId, $propertyId, $packageId, (float)$pkg['price'], $expiresAt]
+            [$userId, $propertyId, $pkg['id'], (float)$pkg['price'], $expiresAt]
         );
 
         $features = json_decode($pkg['features'] ?? '[]', true);
@@ -145,8 +180,5 @@ class UserPackageController extends BaseController
                 [$expiresAt, $propertyId]
             );
         }
-
-        $this->setFlash('success', 'Package activated! Your listing is now boosted.');
-        $this->redirect('/user/properties');
     }
 }

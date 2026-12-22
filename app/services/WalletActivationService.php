@@ -187,22 +187,38 @@ class WalletActivationService
         }
     }
 
-    public function activatePurchase(int $purchaseId, int $userId): array
+    /**
+     * Activate a pending wallet purchase after the caller has verified the
+     * Razorpay signature for $verifiedOrderId.
+     *
+     * $verifiedOrderId is mandatory and must equal the purchase's payment_ref:
+     * the signature only proves the *order* was paid for, so without this
+     * binding a cheap order could activate an expensive purchase.
+     *
+     * Idempotent: a second call (or a concurrent one) sees status='completed'
+     * and returns without touching the wallet or referral commission.
+     */
+    public function activatePurchase(int $purchaseId, int $userId, ?string $verifiedOrderId = null, ?string $verifiedPaymentId = null): array
     {
         $tid = $this->tenantId();
+        $purchaseTenantWhere = $tid > 1 ? " AND wap.tenant_id = ?" : "";
         $tenantWhere = $tid > 1 ? " AND tenant_id = ?" : "";
         $tenantParams = $tid > 1 ? [$tid] : [];
+
+        if ($verifiedOrderId === null || trim($verifiedOrderId) === '') {
+            return ['success' => false, 'message' => 'Verified payment order required'];
+        }
 
         try {
             $this->db->beginTransaction();
 
-            // Get purchase with package
-            $params = array_merge([$purchaseId], $tenantParams);
+            // Get purchase with package, locked so two concurrent verifies
+            // cannot both read status='pending'.
             $stmt = $this->db->prepare(
                 "SELECT wap.*, wapk.price, wapk.referral_pct_l1, wapk.referral_pct_l2, wapk.features, wapk.name AS package_name
                  FROM wallet_activation_purchases wap
                  JOIN wallet_activation_packages wapk ON wap.package_id = wapk.id
-                 WHERE wap.id = ? AND wap.user_id = ?" . $tenantWhere . " LIMIT 1"
+                 WHERE wap.id = ? AND wap.user_id = ?" . $purchaseTenantWhere . " LIMIT 1 FOR UPDATE"
             );
             $params = array_merge([$purchaseId, $userId], $tenantParams);
             $stmt->execute($params);
@@ -218,11 +234,63 @@ class WalletActivationService
                 return ['success' => false, 'message' => 'Already activated'];
             }
 
-            // Update purchase status
-            $this->db->query(
-                "UPDATE wallet_activation_purchases SET status = 'completed', activated_at = NOW() WHERE id = ?",
+            if ($purchase['status'] !== 'pending') {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Purchase is not pending'];
+            }
+
+            // The verified order must be THIS purchase's order.
+            if (empty($purchase['payment_ref']) || !hash_equals((string)$purchase['payment_ref'], $verifiedOrderId)) {
+                $this->db->rollBack();
+                error_log("WalletActivationService::activatePurchase order mismatch: purchase #{$purchaseId} ref=" . ($purchase['payment_ref'] ?? 'NULL') . " verified={$verifiedOrderId}");
+                return ['success' => false, 'message' => 'Payment order does not match this purchase'];
+            }
+
+            // Defense in depth: when real gateway data is reachable, confirm
+            // the payment amount equals the package price and is captured.
+            if ($verifiedPaymentId !== null && $verifiedPaymentId !== '') {
+                $gateway = new \App\Services\Gateway\RazorpayService();
+                if ($gateway->isConfigured() && !$gateway->isTestMode()) {
+                    $payment = $gateway->fetchPayment($verifiedPaymentId);
+                    if (!empty($payment['success'])) {
+                        $pdata = $payment['data'] ?? [];
+                        $expectedPaise = (int)round(((float)$purchase['price']) * 100);
+                        $actualPaise = (int)($pdata['amount'] ?? -1);
+                        $paymentStatus = (string)($pdata['status'] ?? '');
+                        $orderMatches = empty($pdata['order_id']) || $pdata['order_id'] === $verifiedOrderId;
+                        if ($actualPaise !== $expectedPaise || $paymentStatus !== 'captured' || !$orderMatches) {
+                            $this->db->rollBack();
+                            error_log("WalletActivationService::activatePurchase gateway mismatch: purchase #{$purchaseId} expected={$expectedPaise} actual={$actualPaise} status={$paymentStatus}");
+                            return ['success' => false, 'message' => 'Payment amount or status could not be verified'];
+                        }
+                    } else {
+                        // Gateway unreachable: the HMAC signature already binds
+                        // order|payment, so log and continue rather than leave
+                        // a genuinely paid customer unactivated.
+                        error_log("WalletActivationService::activatePurchase fetchPayment failed for {$verifiedPaymentId}: " . ($payment['error'] ?? 'unknown'));
+                    }
+                }
+            }
+
+            // Atomic transition: only a pending row can be completed once.
+            $updated = $this->db->query(
+                "UPDATE wallet_activation_purchases SET status = 'completed', activated_at = NOW() WHERE id = ? AND status = 'pending'",
                 [$purchaseId]
-            );
+            )->rowCount();
+
+            if ($updated !== 1) {
+                $this->db->rollBack();
+                return ['success' => false, 'message' => 'Already activated'];
+            }
+
+            // Ensure wallet exists first: the activation UPDATE below only
+            // touches an existing wallet_points row.
+            try {
+                $walletService = new WalletService();
+                $walletService->ensureWallet($userId);
+            } catch (\Throwable $e) {
+                error_log("Wallet ensure failed: " . $e->getMessage());
+            }
 
             // Update user's wallet_points
             $features = json_decode($purchase['features'] ?? '{}', true);
@@ -236,23 +304,17 @@ class WalletActivationService
                 array_merge([(int)($purchase['package_id'] ?? 0), $userId], $tenantParams)
             );
 
-            // Ensure wallet exists
-            try {
-                $walletService = new WalletService();
-                $walletService->ensureWallet($userId);
-            } catch (\Throwable $e) {
-                error_log("Wallet ensure failed: " . $e->getMessage());
+            // Pay L1 (+L2 chain) referral commission on package price, once.
+            if ((int)($purchase['referral_commission_paid'] ?? 0) === 0) {
+                $this->payReferralCommission($userId, (float)($purchase['price'] ?? 0), $purchaseId, $purchase);
             }
-
-            // Pay L1 (+L2 chain) referral commission on package price
-            $this->payReferralCommission($userId, (float)($purchase['price'] ?? 0), $purchaseId, $purchase);
 
             $this->db->commit();
 
             return [
                 'success' => true,
                 'message' => 'Wallet activated successfully',
-                'package' => $purchase['name'] ?? 'Package',
+                'package' => $purchase['package_name'] ?? 'Package',
                 'features' => $features,
             ];
 

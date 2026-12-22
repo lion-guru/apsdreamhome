@@ -113,8 +113,8 @@ class WalletActivationController extends BaseController
                 exit;
             }
 
-            // Activate purchase
-            $result = $this->walletActivationService->activatePurchase($purchaseId, (int)$_SESSION['user_id']);
+            // Activate purchase (order must match the signed order)
+            $result = $this->walletActivationService->activatePurchase($purchaseId, (int)$_SESSION['user_id'], $razorpayOrderId, $razorpayPaymentId);
 
             header('Content-Type: application/json');
             echo json_encode($result);

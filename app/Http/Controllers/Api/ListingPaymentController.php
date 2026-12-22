@@ -167,6 +167,17 @@ class ListingPaymentController extends BaseApiController {
             [$orderId, $userId, $tid]
         )->fetch();
 
+        if ($boostOrder && $boostOrder['status'] !== 'pending') {
+            // Replay of an already verified order: do NOT extend the boost.
+            if ($boostOrder['status'] === 'active') {
+                echo json_encode(['success' => true, 'message' => 'Payment already processed', 'already_processed' => true]);
+            } else {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Order is not pending']);
+            }
+            return;
+        }
+
         if (!$boostOrder) {
             $paymentOrder = $this->db->query(
                 "SELECT * FROM payment_orders WHERE order_id = ? AND user_id = ? AND tenant_id = ?",
@@ -195,14 +206,22 @@ class ListingPaymentController extends BaseApiController {
             return;
         }
 
+        // Atomic one-shot transition: only a pending order can be activated.
+        // No UNIQUE index exists, so rowCount is the guard against replays
+        // (a second verify request must not extend starts_at/expires_at).
+        $updated = $this->db->query(
+            "UPDATE property_boost_orders SET status = 'active', payment_method = 'razorpay', starts_at = NOW(), expires_at = DATE_ADD(NOW(), INTERVAL ? DAY) WHERE id = ? AND tenant_id = ? AND status = 'pending'",
+            [(int)($boostOrder['duration_days'] ?? 30), $boostOrder['id'], $tid]
+        )->rowCount();
+
+        if ($updated !== 1) {
+            echo json_encode(['success' => true, 'message' => 'Payment already processed', 'already_processed' => true]);
+            return;
+        }
+
         $this->db->query(
             "UPDATE payment_orders SET status = 'paid', payment_id = ?, signature = ?, paid_at = NOW() WHERE order_id = ? AND tenant_id = ?",
             [$razorpayPaymentId, $razorpaySignature, $orderId, $tid]
-        );
-
-        $this->db->query(
-            "UPDATE property_boost_orders SET status = 'active', payment_method = 'razorpay', starts_at = NOW(), expires_at = DATE_ADD(NOW(), INTERVAL ? DAY) WHERE id = ? AND tenant_id = ?",
-            [(int)($boostOrder['duration_days'] ?? 30), $boostOrder['id'], $tid]
         );
 
         $this->activateListing($boostOrder['property_id'], [

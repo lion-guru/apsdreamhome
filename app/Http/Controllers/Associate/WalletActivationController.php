@@ -104,7 +104,7 @@ class WalletActivationController extends BaseController
             // Activate purchase for the canonical wallet_points system.
             // (S478 removed activatePurchaseUserWallet - it wrote to the dropped
             // user_wallets table and the 500 was invisible to Razorpay's caller.)
-            $result = $this->walletActivationService->activatePurchase($purchaseId, (int)$_SESSION['user_id']);
+            $result = $this->walletActivationService->activatePurchase($purchaseId, (int)$_SESSION['user_id'], $razorpayOrderId, $razorpayPaymentId);
 
             header('Content-Type: application/json');
             echo json_encode($result);
