@@ -68,6 +68,7 @@ You asked for these 15 documents. Most already exist under `docs/` under differe
 | `PERFORMANCE.md` | [`PERFORMANCE.md`](PERFORMANCE.md) | Exists - performance & load testing record: baseline metrics captured 2026-06-05 on a dev box (testing/load harness) - numbers are point-in-time, re-measure before acting |
 | `LAND_DOCUMENT_INTAKE_SYSTEM.md` | [`LAND_DOCUMENT_INTAKE_SYSTEM.md`](LAND_DOCUMENT_INTAKE_SYSTEM.md) | Exists - land document intake design capture (2026-12-09): honest existing-pieces status (probed 2026-12-09) and the proposed pipeline; design only - re-verify against current code before acting |
 | `ROUTER_REPLACEMENT_PLAN.md` | [`ROUTER_REPLACEMENT_PLAN.md`](ROUTER_REPLACEMENT_PLAN.md) | Exists - router replacement assessment (final verdict): keep the custom router, add OpenAPI annotations + spec generation instead (2026 capture); re-verify before acting |
+| `COLONY_PIPELINE_WORKFLOW.md` | [`COLONY_PIPELINE_WORKFLOW.md`](COLONY_PIPELINE_WORKFLOW.md) | Exists - Colony Development Pipeline complete workflow documentation (7-stage sequence: land acquisition to sales-ready, overview + stages); re-verify against current code before acting |
 
 ## Legal / compliance (ALL NEW — drafts, not legal advice)
 
