@@ -4186,6 +4186,34 @@ never archive or delete it outside a steps 3-6 change that rewires
 QuickCallController, and this is explicitly not a zero-includer claim.
 Registration only.
 
+## Registered view family (SPLIT verdict) - `app/views/marketing/` (8 files), KEPT in place (2026-12-22)
+
+Verified 2026-12-22 by full-tree grep over `app/ routes/ scripts/ config/
+public/ tests/ testing/` plus `cron/`: the family holds exactly 8 php files
+today (`analytics.php`, `campaigns.php`, `capture_lead.php`,
+`create_campaign.php`, `dashboard.php`, `lead_details.php`, `leads.php`,
+`settings.php`) and no family registration exists here। 7 files are
+live-rendered (8 render lines - dashboard has two): `dashboard.php` at
+`app/Http/Controllers/Marketing/MarketingController.php:20` and
+`app/Http/Controllers/Marketing/MarketingAutomationController.php:42`,
+`settings.php` at `app/Http/Controllers/Marketing/MarketingController.php:80`,
+`leads.php` at `app/Http/Controllers/Marketing/MarketingAutomationController.php:76`,
+`lead_details.php` at `app/Http/Controllers/Marketing/MarketingAutomationController.php:112`,
+`capture_lead.php` at `app/Http/Controllers/Marketing/MarketingAutomationController.php:129`,
+`campaigns.php` at `app/Http/Controllers/Marketing/MarketingAutomationController.php:264`,
+`create_campaign.php` at `app/Http/Controllers/Marketing/MarketingAutomationController.php:285`।
+SPLIT verdict, stated honestly: `analytics.php` is zero-reference (the
+`.php` literal = 0 in every tree; the slash form\x27s only app hit is its own
+self-URL and its routes hits are the successor JSON URL) and is ALREADY a
+dead-view candidate at `docs/DEAD_VIEWS_REGISTER.md:151` - kept pending the
+dead-view protocol, not archived here। Sweep counts 2026-12-22: full-path
+`views/marketing/` = 0 in every tree (variable dispatch via
+`HasViewRendering`, so a quoted-literal-only grep is not proof); bare
+`marketing/` app=87 routes=90 scripts=1 config=5 (generic segment)।
+Verdict: all 8 stay in place - 7 live-rendered, 1 zero-reference candidate
+- and no zero-includer claim is made for the 7 live files। Registration
+only.
+
 ## Automation-critical accounts
 
 ## Automation-critical accounts
