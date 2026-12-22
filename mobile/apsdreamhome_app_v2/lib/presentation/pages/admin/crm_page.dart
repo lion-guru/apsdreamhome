@@ -160,6 +160,22 @@ class _CRMPageState extends ConsumerState<CRMPage>
     if (lead != null) await _loadLeads();
   }
 
+  /// One-tap assignment of unassigned leads (CRMService.autoAssign).
+  Future<void> _autoAssign() async {
+    final assigned = await _crm.autoAssign();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(assigned > 0
+            ? '$assigned lead(s) assign ho gaye'
+            : 'Koi unassigned lead nahi mila'),
+        backgroundColor:
+            assigned > 0 ? const Color(0xFF15803D) : null,
+      ),
+    );
+    if (assigned > 0) await _loadLeads();
+  }
+
   Future<void> _moveLead(int leadId, String newStage) async {
     final ok = await _crm.moveLeadToStage(leadId, newStage);
     if (!mounted) return;
@@ -659,6 +675,11 @@ class _CRMPageState extends ConsumerState<CRMPage>
                 tooltip: 'New lead',
                 onPressed: _createLead,
                 icon: const Icon(Icons.person_add_alt_1),
+              ),
+              IconButton(
+                tooltip: 'Auto-assign unassigned leads',
+                onPressed: _autoAssign,
+                icon: const Icon(Icons.auto_fix_high),
               ),
               PopupMenuButton<String>(
                 icon: Badge(
