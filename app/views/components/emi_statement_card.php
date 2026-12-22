@@ -135,6 +135,9 @@ $e = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
                 <div class="small text-muted mt-1">
                     Booking/holding amount <?= $money($can['non_refundable_booking_amount'] ?? 0) ?> is non-refundable (standard token ₹51,000). <?= $e($can['note'] ?? '') ?>
                 </div>
+                <div class="small text-muted mt-1">
+                    Slab by booking age: &le;1y <strong>25%</strong> &middot; 1-2y <strong>20%</strong> &middot; 2-3y <strong>15%</strong> &middot; 3-5y <strong>10%</strong> &middot; &gt;5y <strong>5%</strong> (on plot consideration; refund = paid &minus; deduction, minimum 0).
+                </div>
             </div>
         </div>
 

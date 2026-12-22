@@ -259,7 +259,7 @@ if (!empty($_GET['plot_id']) && !empty($plots)) {
                                 <i class="fas fa-gavel me-1"></i>Master Deed (Section 2.1 &amp; 2.9) Statutory Consent:
                             </label>
                             <p class="small text-dark mb-0 mt-1" style="font-size: 0.85rem; line-height: 1.4;">
-                                I acknowledge that the booking token of <strong>₹51,000 is 100% Non-Refundable / गैर-वापसी योग्य</strong>. I agree to pay the mandatory 25% down payment within 15 calendar days to prevent allotment forfeiture.
+                                I acknowledge that the booking token of <strong>₹51,000 is 100% Non-Refundable / गैर-वापसी योग्य</strong>. I agree to pay the mandatory 25% down payment within 15 calendar days to prevent allotment forfeiture. I also acknowledge the cancellation deduction slab on the plot value: <strong>25% within 1 year</strong>, then <strong>20% / 15% / 10% / 5%</strong> by booking age - if the deduction is more than what I paid, there is no refund.
                             </p>
                         </div>
                     </div>

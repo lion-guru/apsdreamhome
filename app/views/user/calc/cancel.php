@@ -13,6 +13,31 @@ $statusCls = ['cancelled' => 'danger', 'pending' => 'secondary'];
         as per your booking agreement and the deed slab shown below - submitting does not itself refund anything.
     </p>
 
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h6 class="fw-bold mb-3"><i class="fas fa-gavel me-1"></i>Cancellation deduction policy (deed slab)</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr><th scope="col">Booking age</th><th scope="col">Deduction on plot value</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Within 1 year</td><td class="fw-bold text-danger">25%</td></tr>
+                        <tr><td>1 - 2 years</td><td class="fw-bold">20%</td></tr>
+                        <tr><td>2 - 3 years</td><td class="fw-bold">15%</td></tr>
+                        <tr><td>3 - 5 years</td><td class="fw-bold">10%</td></tr>
+                        <tr><td>More than 5 years</td><td class="fw-bold text-success">5%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="small text-muted mt-2">
+                Refund = amount paid &minus; deduction (minimum 0). The booking token/amount is non-refundable.
+                If the deduction is higher than what you have paid, nothing is refunded. Final settlement is approved by management.
+                <a href="<?= BASE_URL ?>/legal/cancellation-policy" target="_blank">Read the full policy</a>
+            </div>
+        </div>
+    </div>
+
     <?php if (empty($bookings)): ?>
         <div class="card border-0 shadow-sm"><div class="card-body text-center text-muted py-5">You have no bookings yet.</div></div>
     <?php endif; ?>
