@@ -521,6 +521,21 @@ class AIEmployeeService
             throw new \RuntimeException('EMI installment not found');
         }
         $balance = round((float) $row['amount'] - (float) $row['paid_amount'], 2);
+        $dueTs = strtotime((string) $row['due_date']) ?: time();
+        $isOverdue = $dueTs < time();
+        $daysOverdue = $isOverdue ? (int) floor((time() - $dueTs) / 86400) : 0;
+
+        // Message style harvested from the archived EMICollectionAgent's
+        // reminder template (it is the one useful piece that is not superseded).
+        $draft = ($isOverdue ? 'OVERDUE PAYMENT' : 'UPCOMING EMI REMINDER') . "\n\n"
+            . 'Dear ' . ($row['customer_name'] ?: 'customer') . ",\n"
+            . 'Your EMI installment #' . $row['installment_no']
+            . ' of Rs ' . number_format($balance, 2)
+            . ' was due on ' . date('d M Y', $dueTs)
+            . ($isOverdue ? ' (' . $daysOverdue . ' days overdue)' : '') . ".\n"
+            . ($isOverdue ? 'Please clear it at the earliest to avoid further penalty.' : 'Please ensure timely payment.')
+            . "\n- APS Dream Home";
+
         return [
             'draft_prepared' => true,
             'sent' => false,
@@ -529,11 +544,10 @@ class AIEmployeeService
             'customer' => $row['customer_name'] ?? null,
             'phone' => $row['phone'] ?? null,
             'due_date' => $row['due_date'],
+            'overdue' => $isOverdue,
+            'days_overdue' => $daysOverdue,
             'balance' => $balance,
-            'draft' => 'Dear ' . ($row['customer_name'] ?: 'customer')
-                . ', your EMI installment #' . $row['installment_no']
-                . ' of Rs ' . number_format($balance, 2)
-                . ' was due on ' . $row['due_date'] . '. Kindly clear it at the earliest.',
+            'draft' => $draft,
         ];
     }
 
