@@ -1616,6 +1616,127 @@ class AppLocalizations {
       _t('unitsPerMonth').replaceFirst('{n}', n);
   String yearsValue(String n) => _t('yearsValue').replaceFirst('{n}', n);
 
+  // Registry appointments, registry slip, township grievances & utility desks
+  String get networkErrorPullRetry => _t('networkErrorPullRetry');
+  String get networkErrorTryAgain => _t('networkErrorTryAgain');
+
+  // Registry appointments page
+  String get regApptLoadFailed => _t('regApptLoadFailed');
+  String get regApptInvalidBookingId => _t('regApptInvalidBookingId');
+  String get regApptRequestFailed => _t('regApptRequestFailed');
+  String get regApptTitle => _t('regApptTitle');
+  String get regApptBookSlotTitle => _t('regApptBookSlotTitle');
+  String get regApptBookingIdHint => _t('regApptBookingIdHint');
+  String get regApptSroOffice => _t('regApptSroOffice');
+  String get regApptPreferredDate1Label => _t('regApptPreferredDate1Label');
+  String get regApptPreferredDate2Label => _t('regApptPreferredDate2Label');
+  String get regApptDateExampleHint => _t('regApptDateExampleHint');
+  String get regApptOptional => _t('regApptOptional');
+  String get regApptWitness1Name => _t('regApptWitness1Name');
+  String get regApptWitness1Phone => _t('regApptWitness1Phone');
+  String get regApptWitness1Aadhaar => _t('regApptWitness1Aadhaar');
+  String get regApptWitness2Name => _t('regApptWitness2Name');
+  String get regApptWitness2Phone => _t('regApptWitness2Phone');
+  String get regApptWitness2Aadhaar => _t('regApptWitness2Aadhaar');
+  String get regApptNotes => _t('regApptNotes');
+  String get regApptSubmit => _t('regApptSubmit');
+  String get regApptStampDutyNote => _t('regApptStampDutyNote');
+  String get regApptMyAppointments => _t('regApptMyAppointments');
+  String get regApptEmptyTitle => _t('regApptEmptyTitle');
+  String get regApptEmptyHint => _t('regApptEmptyHint');
+  String get regApptCreated => _t('regApptCreated');
+  String get regApptConfirmed => _t('regApptConfirmed');
+  String get regApptStampDuty => _t('regApptStampDuty');
+  String get regApptRegFee => _t('regApptRegFee');
+  String get regApptViewSlip => _t('regApptViewSlip');
+  String regApptRequested(String token) =>
+      _t('regApptRequested').replaceFirst('{token}', token);
+  String regApptColonyPlot(String colony, String plot) =>
+      _t('regApptColonyPlot')
+          .replaceFirst('{c}', colony)
+          .replaceFirst('{p}', plot);
+
+  // Registry appointment slip page
+  String get regSlipLoadFailed => _t('regSlipLoadFailed');
+  String get regSlipTitle => _t('regSlipTitle');
+  String get regSlipHeading => _t('regSlipHeading');
+  String get regSlipSubtitle => _t('regSlipSubtitle');
+  String get regSlipAppointmentToken => _t('regSlipAppointmentToken');
+  String get regSlipBookingDetails => _t('regSlipBookingDetails');
+  String get regSlipPlotNumber => _t('regSlipPlotNumber');
+  String get regSlipCustomerName => _t('regSlipCustomerName');
+  String get regSlipCustomerPhone => _t('regSlipCustomerPhone');
+  String get regSlipAppointmentDetails => _t('regSlipAppointmentDetails');
+  String get regSlipPreferredDate1 => _t('regSlipPreferredDate1');
+  String get regSlipPreferredDate2 => _t('regSlipPreferredDate2');
+  String get regSlipConfirmedDate => _t('regSlipConfirmedDate');
+  String get regSlipAssignedExecutive => _t('regSlipAssignedExecutive');
+  String get regSlipExecutivePhone => _t('regSlipExecutivePhone');
+  String get regSlipDeedNumber => _t('regSlipDeedNumber');
+  String get regSlipFees => _t('regSlipFees');
+  String get regSlipRegistrationFee => _t('regSlipRegistrationFee');
+  String get regSlipTotalPayable => _t('regSlipTotalPayable');
+  String get regSlipPrint => _t('regSlipPrint');
+  String get regSlipShareWhatsapp => _t('regSlipShareWhatsapp');
+  String regSlipPdfError(String e) =>
+      _t('regSlipPdfError').replaceFirst('{e}', e);
+
+  // Township grievances page
+  String get townGrievCatWater => _t('townGrievCatWater');
+  String get townGrievCatLighting => _t('townGrievCatLighting');
+  String get townGrievCatDrainage => _t('townGrievCatDrainage');
+  String get townGrievCatSecurity => _t('townGrievCatSecurity');
+  String get townGrievCatRoads => _t('townGrievCatRoads');
+  String get townGrievCatParks => _t('townGrievCatParks');
+  String get townGrievCatOther => _t('townGrievCatOther');
+  String get townGrievLodgeTitle => _t('townGrievLodgeTitle');
+  String get townGriev48hNote => _t('townGriev48hNote');
+  String get townGrievPriorityLow => _t('townGrievPriorityLow');
+  String get townGrievPriorityMedium => _t('townGrievPriorityMedium');
+  String get townGrievPriorityHigh => _t('townGrievPriorityHigh');
+  String get townGrievPriorityEmergency => _t('townGrievPriorityEmergency');
+  String get townGrievComplaintTitle => _t('townGrievComplaintTitle');
+  String get townGrievTitleHint => _t('townGrievTitleHint');
+  String get townGrievDescription => _t('townGrievDescription');
+  String get townGrievDescriptionHint => _t('townGrievDescriptionHint');
+  String get townGrievSubmit => _t('townGrievSubmit');
+  String get townGrievFillBoth => _t('townGrievFillBoth');
+  String get townGrievHelpdeskTitle => _t('townGrievHelpdeskTitle');
+  String get townGrievLodgeComplaint => _t('townGrievLodgeComplaint');
+  String get townGrievEmptyTitle => _t('townGrievEmptyTitle');
+  String get townGrievEmptyHint => _t('townGrievEmptyHint');
+  String get townGrievLodgeFirst => _t('townGrievLodgeFirst');
+  String get townGrievFallbackTitle => _t('townGrievFallbackTitle');
+  String get townGrievTarget48h => _t('townGrievTarget48h');
+  String townGrievSubmitted(String token) =>
+      _t('townGrievSubmitted').replaceFirst('{t}', token);
+  String townGrievSubmitFailed(String e) =>
+      _t('townGrievSubmitFailed').replaceFirst('{e}', e);
+
+  // Township operations page
+  String get townOpsLoadFailed => _t('townOpsLoadFailed');
+  String get townOpsStaffOnly => _t('townOpsStaffOnly');
+  String get townOpsTitle => _t('townOpsTitle');
+  String get townOpsNoDesks => _t('townOpsNoDesks');
+  String get townOpsDesksTitle => _t('townOpsDesksTitle');
+  String get townOpsNoDataYet => _t('townOpsNoDataYet');
+  String get townOpsDeskFallback => _t('townOpsDeskFallback');
+  String townOpsSummary(String live, String total, String records) =>
+      _t('townOpsSummary')
+          .replaceFirst('{live}', live)
+          .replaceFirst('{total}', total)
+          .replaceFirst('{records}', records);
+
+  // Township utility detail page
+  String get townUtilLoadFailed => _t('townUtilLoadFailed');
+  String get townUtilStaffOnly => _t('townUtilStaffOnly');
+  String get townUtilDeskFallback => _t('townUtilDeskFallback');
+  String get townUtilRecords => _t('townUtilRecords');
+  String get townUtilColoniesCovered => _t('townUtilColoniesCovered');
+  String get townUtilLatestLog => _t('townUtilLatestLog');
+  String get townUtilEmptyTitle => _t('townUtilEmptyTitle');
+  String get townUtilEmptyHint => _t('townUtilEmptyHint');
+
   /// Translates a home-screen tool label by its English source text.
   /// Unknown labels fall back to the English text - never a raw key.
   String toolLabel(String english) =>
@@ -3157,6 +3278,119 @@ class AppLocalizations {
       'solarNoApplicationsYet': 'No solar subsidy applications yet',
       'solarNoApplicationsHint':
           'Calculate your savings above, then apply from the web portal or ask your executive to raise a request.',
+      // Registry appointments, registry slip, township grievances & utility
+      // desks
+      'networkErrorPullRetry': 'Network error. Please pull down to retry.',
+      'networkErrorTryAgain': 'Network error. Please try again.',
+      // Registry appointments page
+      'regApptLoadFailed': 'Could not load appointments.',
+      'regApptInvalidBookingId': 'Please enter a valid Booking ID.',
+      'regApptRequestFailed': 'Appointment request failed.',
+      'regApptTitle': 'Registry Appointment',
+      'regApptBookSlotTitle': 'Book SRO Registry Slot',
+      'regApptBookingIdHint': 'Enter your plot booking ID',
+      'regApptSroOffice': 'SRO Office',
+      'regApptPreferredDate1Label': 'Preferred Date 1 (YYYY-MM-DD)',
+      'regApptPreferredDate2Label': 'Preferred Date 2 (YYYY-MM-DD)',
+      'regApptDateExampleHint': 'e.g. 2026-10-25',
+      'regApptOptional': 'optional',
+      'regApptWitness1Name': 'Witness 1 Name',
+      'regApptWitness1Phone': 'Witness 1 Phone',
+      'regApptWitness1Aadhaar': 'Witness 1 Aadhaar',
+      'regApptWitness2Name': 'Witness 2 Name',
+      'regApptWitness2Phone': 'Witness 2 Phone',
+      'regApptWitness2Aadhaar': 'Witness 2 Aadhaar',
+      'regApptNotes': 'Notes',
+      'regApptSubmit': 'Request Registry Appointment',
+      'regApptStampDutyNote':
+          'Stamp duty & registration fee are calculated automatically from your booking value. You will receive an appointment token once the request is accepted.',
+      'regApptMyAppointments': 'My Appointments',
+      'regApptEmptyTitle': 'No registry appointments yet',
+      'regApptEmptyHint':
+          'Book your first SRO registry slot above. You will need your plot Booking ID.',
+      'regApptCreated': 'Created',
+      'regApptConfirmed': 'Confirmed',
+      'regApptStampDuty': 'Stamp Duty',
+      'regApptRegFee': 'Reg Fee',
+      'regApptViewSlip': 'View Slip',
+      'regApptRequested': 'Appointment requested: {token}',
+      'regApptColonyPlot': '{c} • Plot {p}',
+      // Registry appointment slip page
+      'regSlipLoadFailed': 'Could not load slip.',
+      'regSlipTitle': 'Registry Slip',
+      'regSlipHeading': 'Registry Appointment Slip',
+      'regSlipSubtitle': 'APS Dream Home • Sub-Registrar Office',
+      'regSlipAppointmentToken': 'Appointment Token',
+      'regSlipBookingDetails': 'Booking Details',
+      'regSlipPlotNumber': 'Plot Number',
+      'regSlipCustomerName': 'Customer Name',
+      'regSlipCustomerPhone': 'Customer Phone',
+      'regSlipAppointmentDetails': 'Appointment Details',
+      'regSlipPreferredDate1': 'Preferred Date 1',
+      'regSlipPreferredDate2': 'Preferred Date 2',
+      'regSlipConfirmedDate': 'Confirmed Date',
+      'regSlipAssignedExecutive': 'Assigned Executive',
+      'regSlipExecutivePhone': 'Executive Phone',
+      'regSlipDeedNumber': 'Deed Registration Number',
+      'regSlipFees': 'Fees',
+      'regSlipRegistrationFee': 'Registration Fee',
+      'regSlipTotalPayable': 'Total Payable',
+      'regSlipPrint': 'Print Slip',
+      'regSlipShareWhatsapp': 'Share via WhatsApp',
+      'regSlipPdfError': 'Could not generate slip PDF: {e}',
+      // Township grievances page
+      'townGrievCatWater': 'Water Supply & STP',
+      'townGrievCatLighting': 'Street Lighting & Power',
+      'townGrievCatDrainage': 'Drainage & Waste Collection',
+      'townGrievCatSecurity': 'Security & Boom Barrier',
+      'townGrievCatRoads': 'Roads & Civil Maintenance',
+      'townGrievCatParks': 'Parks & Greenery',
+      'townGrievCatOther': 'Other Township Matter',
+      'townGrievLodgeTitle': 'Lodge Township Grievance',
+      'townGriev48hNote':
+          '48-hour target — APS Field Engineers respond within 48 hours',
+      'townGrievPriorityLow': 'LOW',
+      'townGrievPriorityMedium': 'MEDIUM',
+      'townGrievPriorityHigh': 'HIGH',
+      'townGrievPriorityEmergency': 'EMERGENCY',
+      'townGrievComplaintTitle': 'Complaint Title',
+      'townGrievTitleHint': 'e.g. Street lamp not working near Plot 42',
+      'townGrievDescription': 'Detailed Description',
+      'townGrievDescriptionHint':
+          'Please provide exact location, landmark, and problem details...',
+      'townGrievSubmit': 'Submit Grievance',
+      'townGrievFillBoth': 'Please fill in both title and description',
+      'townGrievHelpdeskTitle': 'Township Resident Helpdesk',
+      'townGrievLodgeComplaint': 'Lodge Complaint',
+      'townGrievEmptyTitle': 'No Complaints Lodged',
+      'townGrievEmptyHint':
+          'Everything in your township is running smoothly! If you ever face any issues with water, electricity, security, or roads, tap below to lodge a complaint.',
+      'townGrievLodgeFirst': 'Lodge First Grievance',
+      'townGrievFallbackTitle': 'Grievance',
+      'townGrievTarget48h': 'Target: 48h',
+      'townGrievSubmitted': 'Grievance submitted successfully! Token: {t}',
+      'townGrievSubmitFailed': 'Submission failed: {e}',
+      // Township operations page
+      'townOpsLoadFailed': 'Could not load township operations.',
+      'townOpsStaffOnly':
+          'Ye township operations staff desk hai — ye sirf staff/admin accounts se khulta hai. Customer ke liye apni site visits "My Site Visits" mein milengi.',
+      'townOpsTitle': 'Township Operations',
+      'townOpsNoDesks': 'No utility desks are configured yet.',
+      'townOpsDesksTitle': 'Utility Desks',
+      'townOpsSummary': '{live} of {total} desks reporting · {records} records',
+      'townOpsNoDataYet': 'No data yet',
+      'townOpsDeskFallback': 'Utility',
+      // Township utility detail page
+      'townUtilLoadFailed': 'Could not load this desk.',
+      'townUtilStaffOnly':
+          'Ye utility desk staff-only hai — sirf staff/admin accounts se khulta hai.',
+      'townUtilDeskFallback': 'Utility Desk',
+      'townUtilRecords': 'Records',
+      'townUtilColoniesCovered': 'Colonies covered',
+      'townUtilLatestLog': 'Latest log',
+      'townUtilEmptyTitle': 'No readings logged yet',
+      'townUtilEmptyHint':
+          'Logs are entered from the web admin desk. They will appear here automatically.',
     },
     'hi': {
       'navHome': 'होम',
@@ -4565,6 +4799,120 @@ class AppLocalizations {
       'solarNoApplicationsYet': 'अभी सोलर सब्सिडी का कोई आवेदन नहीं',
       'solarNoApplicationsHint':
           'ऊपर अपनी बचत निकालें, फिर वेब पोर्टल से आवेदन करें या अपने एग्ज़ीक्यूटिव से अनुरोध करवाएँ।',
+      // Registry appointments, registry slip, township grievances & utility
+      // desks
+      'networkErrorPullRetry': 'नेटवर्क एरर। दोबारा कोशिश के लिए नीचे खींचें।',
+      'networkErrorTryAgain': 'नेटवर्क एरर। दोबारा कोशिश करें।',
+      // Registry appointments page
+      'regApptLoadFailed': 'अपॉइंटमेंट लोड नहीं हो सके।',
+      'regApptInvalidBookingId': 'कृपया सही बुकिंग ID डालें।',
+      'regApptRequestFailed': 'अपॉइंटमेंट का अनुरोध फेल हो गया।',
+      'regApptTitle': 'रजिस्ट्री अपॉइंटमेंट',
+      'regApptBookSlotTitle': 'SRO रजिस्ट्री स्लॉट बुक करें',
+      'regApptBookingIdHint': 'अपनी प्लॉट बुकिंग ID डालें',
+      'regApptSroOffice': 'SRO ऑफ़िस',
+      'regApptPreferredDate1Label': 'पसंदीदा तारीख़ 1 (YYYY-MM-DD)',
+      'regApptPreferredDate2Label': 'पसंदीदा तारीख़ 2 (YYYY-MM-DD)',
+      'regApptDateExampleHint': 'जैसे 2026-10-25',
+      'regApptOptional': 'वैकल्पिक',
+      'regApptWitness1Name': 'गवाह 1 का नाम',
+      'regApptWitness1Phone': 'गवाह 1 का फ़ोन',
+      'regApptWitness1Aadhaar': 'गवाह 1 का आधार',
+      'regApptWitness2Name': 'गवाह 2 का नाम',
+      'regApptWitness2Phone': 'गवाह 2 का फ़ोन',
+      'regApptWitness2Aadhaar': 'गवाह 2 का आधार',
+      'regApptNotes': 'नोट्स',
+      'regApptSubmit': 'रजिस्ट्री अपॉइंटमेंट का अनुरोध करें',
+      'regApptStampDutyNote':
+          'स्टांप ड्यूटी और रजिस्ट्रेशन फ़ीस आपकी बुकिंग वैल्यू से अपने आप जुड़ जाती हैं। अनुरोध स्वीकार होते ही आपको अपॉइंटमेंट टोकन मिलेगा।',
+      'regApptMyAppointments': 'मेरे अपॉइंटमेंट',
+      'regApptEmptyTitle': 'अभी कोई रजिस्ट्री अपॉइंटमेंट नहीं',
+      'regApptEmptyHint':
+          'ऊपर अपना पहला SRO रजिस्ट्री स्लॉट बुक करें। इसके लिए आपकी प्लॉट बुकिंग ID चाहिए।',
+      'regApptCreated': 'बनाया गया',
+      'regApptConfirmed': 'कन्फर्म',
+      'regApptStampDuty': 'स्टांप ड्यूटी',
+      'regApptRegFee': 'रजिस्ट्रेशन फ़ीस',
+      'regApptViewSlip': 'स्लिप देखें',
+      'regApptRequested': 'अपॉइंटमेंट का अनुरोध हो गया: {token}',
+      'regApptColonyPlot': '{c} • प्लॉट {p}',
+      // Registry appointment slip page
+      'regSlipLoadFailed': 'स्लिप लोड नहीं हो सकी।',
+      'regSlipTitle': 'रजिस्ट्री स्लिप',
+      'regSlipHeading': 'रजिस्ट्री अपॉइंटमेंट स्लिप',
+      'regSlipSubtitle': 'APS Dream Home • Sub-Registrar ऑफ़िस',
+      'regSlipAppointmentToken': 'अपॉइंटमेंट टोकन',
+      'regSlipBookingDetails': 'बुकिंग विवरण',
+      'regSlipPlotNumber': 'प्लॉट नंबर',
+      'regSlipCustomerName': 'ग्राहक का नाम',
+      'regSlipCustomerPhone': 'ग्राहक का फ़ोन',
+      'regSlipAppointmentDetails': 'अपॉइंटमेंट विवरण',
+      'regSlipPreferredDate1': 'पसंदीदा तारीख़ 1',
+      'regSlipPreferredDate2': 'पसंदीदा तारीख़ 2',
+      'regSlipConfirmedDate': 'कन्फर्म तारीख़',
+      'regSlipAssignedExecutive': 'असाइन किया गया एग्ज़ीक्यूटिव',
+      'regSlipExecutivePhone': 'एग्ज़ीक्यूटिव का फ़ोन',
+      'regSlipDeedNumber': 'डीड रजिस्ट्रेशन नंबर',
+      'regSlipFees': 'फ़ीस',
+      'regSlipRegistrationFee': 'रजिस्ट्रेशन फ़ीस',
+      'regSlipTotalPayable': 'कुल देय',
+      'regSlipPrint': 'स्लिप प्रिंट करें',
+      'regSlipShareWhatsapp': 'WhatsApp पर शेयर करें',
+      'regSlipPdfError': 'स्लिप PDF नहीं बन सकी: {e}',
+      // Township grievances page
+      'townGrievCatWater': 'पानी सप्लाई और STP',
+      'townGrievCatLighting': 'स्ट्रीट लाइट और बिजली',
+      'townGrievCatDrainage': 'ड्रेनेज और कचरा संग्रह',
+      'townGrievCatSecurity': 'सिक्योरिटी और बूम बैरियर',
+      'townGrievCatRoads': 'सड़क और सिविल मेंटेनेंस',
+      'townGrievCatParks': 'पार्क और हरियाली',
+      'townGrievCatOther': 'टाउनशिप की अन्य बात',
+      'townGrievLodgeTitle': 'टाउनशिप शिकायत दर्ज करें',
+      'townGriev48hNote':
+          '48 घंटे का लक्ष्य — APS फ़ील्ड इंजीनियर 48 घंटे में जवाब देते हैं',
+      'townGrievPriorityLow': 'कम',
+      'townGrievPriorityMedium': 'मध्यम',
+      'townGrievPriorityHigh': 'उच्च',
+      'townGrievPriorityEmergency': 'आपातकाल',
+      'townGrievComplaintTitle': 'शिकायत का शीर्षक',
+      'townGrievTitleHint': 'जैसे प्लॉट 42 के पास स्ट्रीट लाइट काम नहीं कर रही',
+      'townGrievDescription': 'विस्तृत विवरण',
+      'townGrievDescriptionHint':
+          'कृपया सटीक जगह, लैंडमार्क और समस्या का विवरण दें...',
+      'townGrievSubmit': 'शिकायत जमा करें',
+      'townGrievFillBoth': 'कृपया शीर्षक और विवरण दोनों भरें',
+      'townGrievHelpdeskTitle': 'टाउनशिप निवासी हेल्पडेस्क',
+      'townGrievLodgeComplaint': 'शिकायत दर्ज करें',
+      'townGrievEmptyTitle': 'अभी कोई शिकायत दर्ज नहीं',
+      'townGrievEmptyHint':
+          'आपकी टाउनशिप में सब कुछ ठीक चल रहा है! पानी, बिजली, सिक्योरिटी या सड़क से जुड़ी कोई दिक्कत हो तो नीचे दबाकर शिकायत दर्ज करें।',
+      'townGrievLodgeFirst': 'पहली शिकायत दर्ज करें',
+      'townGrievFallbackTitle': 'शिकायत',
+      'townGrievTarget48h': 'लक्ष्य: 48 घंटे',
+      'townGrievSubmitted': 'शिकायत सफलतापूर्वक जमा हो गई! टोकन: {t}',
+      'townGrievSubmitFailed': 'शिकायत जमा नहीं हो सकी: {e}',
+      // Township operations page
+      'townOpsLoadFailed': 'टाउनशिप ऑपरेशन्स लोड नहीं हो सके।',
+      'townOpsStaffOnly':
+          'यह टाउनशिप ऑपरेशन्स स्टाफ डेस्क है — यह सिर्फ़ स्टाफ/एडमिन अकाउंट से खुलता है। ग्राहकों के लिए उनकी साइट विज़िटें "My Site Visits" में मिलेंगी।',
+      'townOpsTitle': 'टाउनशिप ऑपरेशन्स',
+      'townOpsNoDesks': 'अभी कोई यूटिलिटी डेस्क सेट नहीं है।',
+      'townOpsDesksTitle': 'यूटिलिटी डेस्क',
+      'townOpsSummary':
+          '{total} में से {live} डेस्क रिपोर्ट कर रहे हैं · {records} रिकॉर्ड',
+      'townOpsNoDataYet': 'अभी कोई डेटा नहीं',
+      'townOpsDeskFallback': 'यूटिलिटी',
+      // Township utility detail page
+      'townUtilLoadFailed': 'यह डेस्क लोड नहीं हो सका।',
+      'townUtilStaffOnly':
+          'यह यूटिलिटी डेस्क सिर्फ़ स्टाफ के लिए है — सिर्फ़ स्टाफ/एडमिन अकाउंट से खुलता है।',
+      'townUtilDeskFallback': 'यूटिलिटी डेस्क',
+      'townUtilRecords': 'रिकॉर्ड',
+      'townUtilColoniesCovered': 'कवर हुई कॉलोनियाँ',
+      'townUtilLatestLog': 'ताज़ा लॉग',
+      'townUtilEmptyTitle': 'अभी कोई रीडिंग दर्ज नहीं',
+      'townUtilEmptyHint':
+          'लॉग वेब एडमिन डेस्क से भरे जाते हैं। वे यहाँ अपने आप दिखेंगे।',
     },
   };
 }

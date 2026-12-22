@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/failures.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -48,7 +49,7 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
         });
       } else {
         setState(() {
-          _error = 'Could not load township operations.';
+          _error = AppLocalizations.current.townOpsLoadFailed;
           _loading = false;
         });
       }
@@ -58,7 +59,7 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
       if (!mounted) return;
       setState(() {
         _error =
-            'Ye township operations staff desk hai — ye sirf staff/admin accounts se khulta hai. Customer ke liye apni site visits "My Site Visits" mein milengi.';
+            AppLocalizations.current.townOpsStaffOnly;
         _loading = false;
       });
     } on AuthenticationFailure catch (_) {
@@ -66,13 +67,13 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
       if (!mounted) return;
       setState(() {
         _error =
-            'Ye township operations staff desk hai — ye sirf staff/admin accounts se khulta hai. Customer ke liye apni site visits "My Site Visits" mein milengi.';
+            AppLocalizations.current.townOpsStaffOnly;
         _loading = false;
       });
     } catch (e) {
       debugPrint('township operations load failed: $e');
       setState(() {
-        _error = 'Network error. Please pull down to retry.';
+        _error = AppLocalizations.current.networkErrorPullRetry;
         _loading = false;
       });
     }
@@ -117,9 +118,9 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'Township Operations',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context).townOpsTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: AppTheme.primaryColor,
           ),
@@ -155,19 +156,20 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context);
     if (_desks.isEmpty) {
       return ListView(
-        children: const [
-          SizedBox(height: 80),
-          Icon(Icons.domain_outlined,
+        children: [
+          const SizedBox(height: 80),
+          const Icon(Icons.domain_outlined,
               size: 56, color: Colors.black26),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Text(
-              'No utility desks are configured yet.',
+              l10n.townOpsNoDesks,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54),
+              style: const TextStyle(color: Colors.black54),
             ),
           ),
         ],
@@ -202,9 +204,9 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Utility Desks',
-                      style: TextStyle(
+                    Text(
+                      l10n.townOpsDesksTitle,
+                      style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                         color: AppTheme.primaryColor,
@@ -212,7 +214,8 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$liveDesks of ${_desks.length} desks reporting · $totalRecords records',
+                      l10n.townOpsSummary('$liveDesks', '${_desks.length}',
+                          '$totalRecords'),
                       style: const TextStyle(
                           color: Colors.black54, fontSize: 12.5),
                     ),
@@ -240,9 +243,10 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
   }
 
   Widget _deskCard(Map<String, dynamic> desk) {
+    final l10n = AppLocalizations.of(context);
     final count = parseInt(desk['record_count']);
     final headline = (desk['latest_headline'] ?? '').toString();
-    final label = (desk['label'] ?? 'Utility').toString();
+    final label = (desk['label'] ?? l10n.townOpsDeskFallback).toString();
     final unit = (desk['unit'] ?? '').toString();
     final tint = _tintFor(count);
 
@@ -279,7 +283,7 @@ class _TownshipOperationsPageState extends State<TownshipOperationsPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              count > 0 ? '$count $unit' : 'No data yet',
+              count > 0 ? '$count $unit' : l10n.townOpsNoDataYet,
               style: TextStyle(
                 color: count > 0 ? tint : Colors.black38,
                 fontWeight: FontWeight.w700,

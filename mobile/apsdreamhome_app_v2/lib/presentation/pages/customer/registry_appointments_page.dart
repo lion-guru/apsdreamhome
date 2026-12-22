@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -81,23 +82,25 @@ class _RegistryAppointmentsPageState
         });
       } else {
         setState(() {
-          _error = (res['message'] ?? 'Could not load appointments.').toString();
+          _error = (res['message'] ?? AppLocalizations.current.regApptLoadFailed)
+              .toString();
           _loading = false;
         });
       }
     } catch (e) {
       debugPrint('registry appointments load failed: $e');
       setState(() {
-        _error = 'Network error. Please pull down to retry.';
+        _error = AppLocalizations.current.networkErrorPullRetry;
         _loading = false;
       });
     }
   }
 
   Future<void> _bookAppointment() async {
+    final l10n = AppLocalizations.current;
     final bookingId = int.tryParse(_bookingIdController.text.trim());
     if (bookingId == null || bookingId <= 0) {
-      _showSnack('Please enter a valid Booking ID.', error: true);
+      _showSnack(l10n.regApptInvalidBookingId, error: true);
       return;
     }
 
@@ -124,18 +127,19 @@ class _RegistryAppointmentsPageState
       );
 
       if (res['success'] == true) {
-        _showSnack('Appointment requested: ${res['appointment_token'] ?? ''}',
+        _showSnack(
+            l10n.regApptRequested((res['appointment_token'] ?? '').toString()),
             error: false);
         _bookingIdController.clear();
         _notesController.clear();
         await _load();
       } else {
-        _showSnack(
-            (res['message'] ?? 'Appointment request failed.').toString(), error: true);
+        _showSnack((res['message'] ?? l10n.regApptRequestFailed).toString(),
+            error: true);
       }
     } catch (e) {
       debugPrint('registry booking failed: $e');
-      _showSnack('Network error. Please try again.', error: true);
+      _showSnack(l10n.networkErrorTryAgain, error: true);
     } finally {
       if (mounted) setState(() => _booking = false);
     }
@@ -167,12 +171,13 @@ class _RegistryAppointmentsPageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'Registry Appointment',
-          style: TextStyle(
+        title: Text(
+          l10n.regApptTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: AppTheme.primaryColor,
           ),
@@ -204,10 +209,10 @@ class _RegistryAppointmentsPageState
                             color: AppTheme.primaryColor, size: 22),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Book SRO Registry Slot',
-                          style: TextStyle(
+                          l10n.regApptBookSlotTitle,
+                          style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
                             color: AppTheme.primaryColor,
@@ -217,32 +222,32 @@ class _RegistryAppointmentsPageState
                     ],
                   ),
                   const SizedBox(height: 14),
-                  _input('Booking ID', _bookingIdController,
-                      hint: 'Enter your plot booking ID',
+                  _input(l10n.bookingIdLabel, _bookingIdController,
+                      hint: l10n.regApptBookingIdHint,
                       keyboard: TextInputType.number),
                   const SizedBox(height: 12),
-                  _input('SRO Office', _sroController,
+                  _input(l10n.regApptSroOffice, _sroController,
                       hint: 'Tehsil Sadar Gorakhpur'),
                   const SizedBox(height: 12),
-                  _input('Preferred Date 1 (YYYY-MM-DD)', _prefDate1Controller,
-                      hint: 'e.g. 2026-10-25'),
+                  _input(l10n.regApptPreferredDate1Label, _prefDate1Controller,
+                      hint: l10n.regApptDateExampleHint),
                   const SizedBox(height: 12),
-                  _input('Preferred Date 2 (YYYY-MM-DD)', _prefDate2Controller,
-                      hint: 'optional'),
+                  _input(l10n.regApptPreferredDate2Label, _prefDate2Controller,
+                      hint: l10n.regApptOptional),
                   const SizedBox(height: 12),
-                  _input('Witness 1 Name', _witness1NameController),
+                  _input(l10n.regApptWitness1Name, _witness1NameController),
                   const SizedBox(height: 12),
-                  _input('Witness 1 Phone', _witness1PhoneController),
+                  _input(l10n.regApptWitness1Phone, _witness1PhoneController),
                   const SizedBox(height: 12),
-                  _input('Witness 1 Aadhaar', _witness1AadhaarController),
+                  _input(l10n.regApptWitness1Aadhaar, _witness1AadhaarController),
                   const SizedBox(height: 12),
-                  _input('Witness 2 Name', _witness2NameController),
+                  _input(l10n.regApptWitness2Name, _witness2NameController),
                   const SizedBox(height: 12),
-                  _input('Witness 2 Phone', _witness2PhoneController),
+                  _input(l10n.regApptWitness2Phone, _witness2PhoneController),
                   const SizedBox(height: 12),
-                  _input('Witness 2 Aadhaar', _witness2AadhaarController),
+                  _input(l10n.regApptWitness2Aadhaar, _witness2AadhaarController),
                   const SizedBox(height: 12),
-                  _input('Notes', _notesController),
+                  _input(l10n.regApptNotes, _notesController),
                   const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
@@ -265,9 +270,9 @@ class _RegistryAppointmentsPageState
                                     Colors.white),
                               ),
                             )
-                          : const Text(
-                              'Request Registry Appointment',
-                              style: TextStyle(
+                          : Text(
+                              l10n.regApptSubmit,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.textPrimaryLight,
                               ),
@@ -275,22 +280,20 @@ class _RegistryAppointmentsPageState
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Stamp duty & registration fee are calculated automatically '
-                    'from your booking value. You will receive an appointment '
-                    'token once the request is accepted.',
-                    style: TextStyle(color: Colors.black54, fontSize: 12),
+                  Text(
+                    l10n.regApptStampDutyNote,
+                    style: const TextStyle(color: Colors.black54, fontSize: 12),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
             // --- Existing appointments ---
-            const Row(
+            Row(
               children: [
                 Text(
-                  'My Appointments',
-                  style: TextStyle(
+                  l10n.regApptMyAppointments,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
                     color: AppTheme.primaryColor,
@@ -326,24 +329,24 @@ class _RegistryAppointmentsPageState
                 ],
               )
             else if (_appointments.isEmpty)
-              const GlassCard(
+              GlassCard(
                 child: Column(
                   children: [
-                    Icon(Icons.event_busy_outlined,
+                    const Icon(Icons.event_busy_outlined,
                         size: 44, color: Colors.black26),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Text(
-                      'No registry appointments yet',
-                      style: TextStyle(
+                      l10n.regApptEmptyTitle,
+                      style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           color: AppTheme.primaryColor),
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     Text(
-                      'Book your first SRO registry slot above. '
-                      'You will need your plot Booking ID.',
+                      l10n.regApptEmptyHint,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.black54, fontSize: 12.5),
+                      style: const TextStyle(
+                          color: Colors.black54, fontSize: 12.5),
                     ),
                   ],
                 ),
@@ -390,6 +393,7 @@ class _RegistryAppointmentsPageState
   }
 
   Widget _appointmentCard(Map<String, dynamic> a) {
+    final l10n = AppLocalizations.of(context);
     final token = (a['appointment_token'] ?? '').toString();
     final status = (a['status'] ?? 'requested').toString();
     final colony = (a['colony_name'] ?? '—').toString();
@@ -433,7 +437,7 @@ class _RegistryAppointmentsPageState
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '$colony • Plot $plot',
+                        l10n.regApptColonyPlot(colony, plot),
                         style: const TextStyle(
                             color: Colors.black54, fontSize: 12),
                       ),
@@ -463,10 +467,12 @@ class _RegistryAppointmentsPageState
             const SizedBox(height: 8),
             Row(
               children: [
-                _infoChip('Created', created.isEmpty ? '—' : created),
-                _infoChip('Confirmed', confirmed.isEmpty ? '—' : confirmed),
-                _infoChip('Stamp Duty', '₹${stampDuty == '0' ? '—' : stampDuty}'),
-                _infoChip('Reg Fee', '₹${regFee == '0' ? '—' : regFee}'),
+                _infoChip(l10n.regApptCreated, created.isEmpty ? '—' : created),
+                _infoChip(
+                    l10n.regApptConfirmed, confirmed.isEmpty ? '—' : confirmed),
+                _infoChip(
+                    l10n.regApptStampDuty, '₹${stampDuty == '0' ? '—' : stampDuty}'),
+                _infoChip(l10n.regApptRegFee, '₹${regFee == '0' ? '—' : regFee}'),
               ],
             ),
             const SizedBox(height: 10),
@@ -482,9 +488,9 @@ class _RegistryAppointmentsPageState
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text(
-                  'View Slip',
-                  style: TextStyle(
+                child: Text(
+                  l10n.regApptViewSlip,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppTheme.primaryColor,
                   ),

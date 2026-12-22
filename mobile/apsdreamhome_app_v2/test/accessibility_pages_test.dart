@@ -32,6 +32,7 @@ import 'package:apsdreamhome_app_v2/presentation/pages/customer/pmay_checker_pag
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/prepayment_calculator_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/user_network_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/registry_appointments_page.dart';
+import 'package:apsdreamhome_app_v2/presentation/pages/customer/owner_property_detail_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/documents_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/language_page.dart';
 import 'package:apsdreamhome_app_v2/presentation/pages/customer/support_tickets_page.dart';
@@ -551,6 +552,7 @@ void main() {
     ('PrepaymentCalculatorPage', const PrepaymentCalculatorPage()),
     ('UserNetworkPage', const UserNetworkPage()),
     ('RegistryAppointmentsPage', const RegistryAppointmentsPage()),
+    ('OwnerPropertyDetailPage', const OwnerPropertyDetailPage(listingId: 1)),
     ('KYCStatusPage', const KYCStatusPage()),
     ('BookingConfirmationPage',
         const BookingConfirmationPage(bookingId: '1')),

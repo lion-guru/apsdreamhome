@@ -4,6 +4,7 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -51,14 +52,15 @@ class _RegistryAppointmentSlipPageState
         });
       } else {
         setState(() {
-          _error = (res['message'] ?? 'Could not load slip.').toString();
+          _error = (res['message'] ?? AppLocalizations.current.regSlipLoadFailed)
+              .toString();
           _loading = false;
         });
       }
     } catch (e) {
       debugPrint('registry slip load failed: $e');
       setState(() {
-        _error = 'Network error. Please pull down to retry.';
+        _error = AppLocalizations.current.networkErrorPullRetry;
         _loading = false;
       });
     }
@@ -80,9 +82,9 @@ class _RegistryAppointmentSlipPageState
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'Registry Slip',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context).regSlipTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: AppTheme.primaryColor,
           ),
@@ -118,6 +120,7 @@ class _RegistryAppointmentSlipPageState
   }
 
   Widget _slipView() {
+    final l10n = AppLocalizations.of(context);
     final token = (_a['appointment_token'] ?? '—').toString();
     final status = (_a['status'] ?? 'requested').toString();
     final bookingNo = (_a['booking_number'] ?? '—').toString();
@@ -167,22 +170,22 @@ class _RegistryAppointmentSlipPageState
                         color: AppTheme.textPrimaryLight, size: 26),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Registry Appointment Slip',
-                          style: TextStyle(
+                          l10n.regSlipHeading,
+                          style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 17,
                             color: AppTheme.primaryColor,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'APS Dream Home • Sub-Registrar Office',
-                          style: TextStyle(
+                          l10n.regSlipSubtitle,
+                          style: const TextStyle(
                               color: Colors.black54, fontSize: 12.5),
                         ),
                       ],
@@ -194,11 +197,12 @@ class _RegistryAppointmentSlipPageState
               Row(
                 children: [
                   Expanded(
-                    child: _slipField('Appointment Token', token,
+                    child: _slipField(
+                        l10n.regSlipAppointmentToken, token,
                         isValueBold: true),
                   ),
                   Expanded(
-                    child: _slipField('Status',
+                    child: _slipField(l10n.statusLabel,
                         status.replaceAll('_', ' ').toUpperCase(),
                         valueColor: statusColor, isValueBold: true),
                   ),
@@ -213,20 +217,20 @@ class _RegistryAppointmentSlipPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Booking Details',
-                style: TextStyle(
+              Text(
+                l10n.regSlipBookingDetails,
+                style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                   color: AppTheme.primaryColor,
                 ),
               ),
               const SizedBox(height: 10),
-              _slipField('Booking Number', bookingNo),
-              _slipField('Colony', colony),
-              _slipField('Plot Number', plot),
-              _slipField('Customer Name', customer),
-              _slipField('Customer Phone', phone),
+              _slipField(l10n.bookingNumberLabel, bookingNo),
+              _slipField(l10n.colonyLabel, colony),
+              _slipField(l10n.regSlipPlotNumber, plot),
+              _slipField(l10n.regSlipCustomerName, customer),
+              _slipField(l10n.regSlipCustomerPhone, phone),
             ],
           ),
         ),
@@ -236,22 +240,22 @@ class _RegistryAppointmentSlipPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Appointment Details',
-                style: TextStyle(
+              Text(
+                l10n.regSlipAppointmentDetails,
+                style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                   color: AppTheme.primaryColor,
                 ),
               ),
               const SizedBox(height: 10),
-              _slipField('SRO Office', sro),
-              _slipField('Preferred Date 1', pref1),
-              _slipField('Preferred Date 2', pref2),
-              _slipField('Confirmed Date', confirmed),
-              _slipField('Assigned Executive', executive),
-              _slipField('Executive Phone', execPhone),
-              _slipField('Deed Registration Number', deed),
+              _slipField(l10n.regApptSroOffice, sro),
+              _slipField(l10n.regSlipPreferredDate1, pref1),
+              _slipField(l10n.regSlipPreferredDate2, pref2),
+              _slipField(l10n.regSlipConfirmedDate, confirmed),
+              _slipField(l10n.regSlipAssignedExecutive, executive),
+              _slipField(l10n.regSlipExecutivePhone, execPhone),
+              _slipField(l10n.regSlipDeedNumber, deed),
             ],
           ),
         ),
@@ -261,19 +265,19 @@ class _RegistryAppointmentSlipPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Fees',
-                style: TextStyle(
+              Text(
+                l10n.regSlipFees,
+                style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                   color: AppTheme.primaryColor,
                 ),
               ),
               const SizedBox(height: 10),
-              _slipField('Stamp Duty', stampDuty),
-              _slipField('Registration Fee', regFee),
+              _slipField(l10n.regApptStampDuty, stampDuty),
+              _slipField(l10n.regSlipRegistrationFee, regFee),
               const Divider(height: 18, color: AppTheme.goldBorder),
-              _slipField('Total Payable', total,
+              _slipField(l10n.regSlipTotalPayable, total,
                   isValueBold: true, valueColor: AppTheme.successColor),
             ],
           ),
@@ -286,34 +290,36 @@ class _RegistryAppointmentSlipPageState
               child: OutlinedButton(
                 onPressed: () async {
                   try {
-                    final doc = pw.Document(title: 'Registry Appointment Slip');
+                    final doc = pw.Document(title: l10n.regSlipHeading);
                     doc.addPage(
                       pw.Page(
                         build: (pw.Context context) => pw.Column(
                           crossAxisAlignment: pw.CrossAxisAlignment.start,
                           children: [
                             pw.Text(
-                              'Registry Appointment Slip',
+                              l10n.regSlipHeading,
                               style: const pw.TextStyle(
                                 fontSize: 20,
                                 fontWeight: pw.FontWeight.bold,
                               ),
                             ),
                             pw.SizedBox(height: 16),
-                            pw.Text('Booking Number: $bookingNo'),
-                            pw.Text('Colony: $colony'),
-                            pw.Text('Plot Number: $plot'),
-                            pw.Text('Customer Name: $customer'),
-                            pw.Text('Customer Phone: $phone'),
-                            pw.Text('SRO Office: $sro'),
-                            pw.Text('Preferred Date 1: $pref1'),
-                            pw.Text('Preferred Date 2: $pref2'),
-                            pw.Text('Confirmed Date: $confirmed'),
-                            pw.Text('Assigned Executive: $executive'),
-                            pw.Text('Deed Registration Number: $deed'),
-                            pw.Text('Stamp Duty: $stampDuty'),
-                            pw.Text('Registration Fee: $regFee'),
-                            pw.Text('Total Payable: $total'),
+                            pw.Text(
+                                '${l10n.bookingNumberLabel}: $bookingNo'),
+                            pw.Text('${l10n.colonyLabel}: $colony'),
+                            pw.Text('${l10n.regSlipPlotNumber}: $plot'),
+                            pw.Text('${l10n.regSlipCustomerName}: $customer'),
+                            pw.Text('${l10n.regSlipCustomerPhone}: $phone'),
+                            pw.Text('${l10n.regApptSroOffice}: $sro'),
+                            pw.Text('${l10n.regSlipPreferredDate1}: $pref1'),
+                            pw.Text('${l10n.regSlipPreferredDate2}: $pref2'),
+                            pw.Text('${l10n.regSlipConfirmedDate}: $confirmed'),
+                            pw.Text(
+                                '${l10n.regSlipAssignedExecutive}: $executive'),
+                            pw.Text('${l10n.regSlipDeedNumber}: $deed'),
+                            pw.Text('${l10n.regApptStampDuty}: $stampDuty'),
+                            pw.Text('${l10n.regSlipRegistrationFee}: $regFee'),
+                            pw.Text('${l10n.regSlipTotalPayable}: $total'),
                           ],
                         ),
                       ),
@@ -325,7 +331,7 @@ class _RegistryAppointmentSlipPageState
                   } catch (e) {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Could not generate slip PDF: $e')),
+                        SnackBar(content: Text(l10n.regSlipPdfError('$e'))),
                       );
                     }
                   }
@@ -336,9 +342,9 @@ class _RegistryAppointmentSlipPageState
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Print Slip',
-                  style: TextStyle(
+                child: Text(
+                  l10n.regSlipPrint,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppTheme.primaryColor,
                   ),
@@ -349,13 +355,13 @@ class _RegistryAppointmentSlipPageState
             Expanded(
               child: ElevatedButton(
                 onPressed: () {
-                  final text = 'Registry Appointment Slip\n'
-                      'Booking: $bookingNo\n'
-                      'Colony: $colony\n'
-                      'Plot: $plot\n'
-                      'Customer: $customer\n'
-                      'Confirmed Date: $confirmed\n'
-                      'Total Payable: $total';
+                  final text = '${l10n.regSlipHeading}\n'
+                      '${l10n.labelBooking}: $bookingNo\n'
+                      '${l10n.colonyLabel}: $colony\n'
+                      '${l10n.plotLabel}: $plot\n'
+                      '${l10n.customerLabel}: $customer\n'
+                      '${l10n.regSlipConfirmedDate}: $confirmed\n'
+                      '${l10n.regSlipTotalPayable}: $total';
                   SharePlus.instance.share(ShareParams(text: text));
                 },
                 style: ElevatedButton.styleFrom(
@@ -364,9 +370,9 @@ class _RegistryAppointmentSlipPageState
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'Share via WhatsApp',
-                  style: TextStyle(
+                child: Text(
+                  l10n.regSlipShareWhatsapp,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),

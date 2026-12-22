@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/failures.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
@@ -125,7 +126,8 @@ class _TownshipUtilityDetailPageState extends State<TownshipUtilityDetailPage> {
         });
       } else {
         setState(() {
-          _error = (res['message'] ?? 'Could not load this desk.').toString();
+          _error = (res['message'] ?? AppLocalizations.current.townUtilLoadFailed)
+              .toString();
           _loading = false;
         });
       }
@@ -133,20 +135,20 @@ class _TownshipUtilityDetailPageState extends State<TownshipUtilityDetailPage> {
       if (!mounted) return;
       setState(() {
         _error =
-            'Ye utility desk staff-only hai — sirf staff/admin accounts se khulta hai.';
+            AppLocalizations.current.townUtilStaffOnly;
         _loading = false;
       });
     } on AuthenticationFailure catch (_) {
       if (!mounted) return;
       setState(() {
         _error =
-            'Ye utility desk staff-only hai — sirf staff/admin accounts se khulta hai.';
+            AppLocalizations.current.townUtilStaffOnly;
         _loading = false;
       });
     } catch (e) {
       debugPrint('utility detail load failed: $e');
       setState(() {
-        _error = 'Network error. Please pull down to retry.';
+        _error = AppLocalizations.current.networkErrorPullRetry;
         _loading = false;
       });
     }
@@ -176,7 +178,11 @@ class _TownshipUtilityDetailPageState extends State<TownshipUtilityDetailPage> {
       }
       return v;
     }
-    if (value is bool) return value ? 'Yes' : 'No';
+    if (value is bool) {
+      return value
+          ? AppLocalizations.current.yesLabel
+          : AppLocalizations.current.noLabel;
+    }
     if (value is num) {
       if (value == value.roundToDouble()) return value.toInt().toString();
       return value.toStringAsFixed(2);
@@ -190,7 +196,9 @@ class _TownshipUtilityDetailPageState extends State<TownshipUtilityDetailPage> {
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         title: Text(
-          _label.isEmpty ? 'Utility Desk' : _label,
+          _label.isEmpty
+              ? AppLocalizations.of(context).townUtilDeskFallback
+              : _label,
           style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: AppTheme.primaryColor,
@@ -227,6 +235,7 @@ class _TownshipUtilityDetailPageState extends State<TownshipUtilityDetailPage> {
   }
 
   Widget _buildBody() {
+    final l10n = AppLocalizations.of(context);
     final count = parseInt(_summary['record_count']);
     final colonies = parseInt(_summary['colonies_covered']);
     final latest = (_summary['latest_date'] ?? '').toString();
@@ -237,34 +246,34 @@ class _TownshipUtilityDetailPageState extends State<TownshipUtilityDetailPage> {
         GlassCard(
           child: Column(
             children: [
-              _summaryTile('Records', '$count'),
+              _summaryTile(l10n.townUtilRecords, '$count'),
               const Divider(height: 18, color: AppTheme.goldBorder),
-              _summaryTile('Colonies covered', '$colonies'),
+              _summaryTile(l10n.townUtilColoniesCovered, '$colonies'),
               const Divider(height: 18, color: AppTheme.goldBorder),
-              _summaryTile('Latest log', latest.isEmpty ? '—' : latest),
+              _summaryTile(l10n.townUtilLatestLog, latest.isEmpty ? '—' : latest),
             ],
           ),
         ),
         const SizedBox(height: 16),
         if (_records.isEmpty)
-          const GlassCard(
+          GlassCard(
             child: Column(
               children: [
-                Icon(Icons.inbox_outlined,
+                const Icon(Icons.inbox_outlined,
                     size: 44, color: Colors.black26),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Text(
-                  'No readings logged yet',
-                  style: TextStyle(
+                  l10n.townUtilEmptyTitle,
+                  style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppTheme.primaryColor),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
-                  'Logs are entered from the web admin desk. '
-                  'They will appear here automatically.',
+                  l10n.townUtilEmptyHint,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.black54, fontSize: 12.5),
+                  style: const TextStyle(
+                      color: Colors.black54, fontSize: 12.5),
                 ),
               ],
             ),

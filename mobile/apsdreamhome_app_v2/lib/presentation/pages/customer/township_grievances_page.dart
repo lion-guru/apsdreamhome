@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -33,15 +34,51 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
   String _selectedPriority = 'medium';
   bool _isSubmitting = false;
 
-  final Map<String, String> _categories = {
-    'water_supply': 'Water Supply & STP',
-    'street_lighting': 'Street Lighting & Power',
-    'drainage_sanitation': 'Drainage & Waste Collection',
-    'security_gate': 'Security & Boom Barrier',
-    'road_civil_work': 'Roads & Civil Maintenance',
-    'park_horticulture': 'Parks & Greenery',
-    'other': 'Other Township Matter',
-  };
+  static const List<String> _categoryKeys = [
+    'water_supply',
+    'street_lighting',
+    'drainage_sanitation',
+    'security_gate',
+    'road_civil_work',
+    'park_horticulture',
+    'other',
+  ];
+
+  String _categoryLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'water_supply':
+        return l10n.townGrievCatWater;
+      case 'street_lighting':
+        return l10n.townGrievCatLighting;
+      case 'drainage_sanitation':
+        return l10n.townGrievCatDrainage;
+      case 'security_gate':
+        return l10n.townGrievCatSecurity;
+      case 'road_civil_work':
+        return l10n.townGrievCatRoads;
+      case 'park_horticulture':
+        return l10n.townGrievCatParks;
+      case 'other':
+        return l10n.townGrievCatOther;
+      default:
+        return key;
+    }
+  }
+
+  String _priorityLabel(AppLocalizations l10n, String value) {
+    switch (value) {
+      case 'low':
+        return l10n.townGrievPriorityLow;
+      case 'medium':
+        return l10n.townGrievPriorityMedium;
+      case 'high':
+        return l10n.townGrievPriorityHigh;
+      case 'emergency':
+        return l10n.townGrievPriorityEmergency;
+      default:
+        return value.toUpperCase();
+    }
+  }
 
   @override
   void dispose() {
@@ -51,6 +88,7 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
   }
 
   void _showLodgeDialog() {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -75,9 +113,9 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Lodge Township Grievance',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0B194C)),
+                    Text(
+                      l10n.townGrievLodgeTitle,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0B194C)),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close),
@@ -85,14 +123,14 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                     ),
                   ],
                 ),
-                const Text(
-                  '48-hour target — APS Field Engineers respond within 48 hours',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                Text(
+                  l10n.townGriev48hNote,
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 const SizedBox(height: 16),
 
                 // Category
-                const Text('Category', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF0B194C))),
+                Text(l10n.categoryLabel, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF0B194C))),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -104,8 +142,8 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                     child: DropdownButton<String>(
                       isExpanded: true,
                       value: _selectedCategory,
-                      items: _categories.entries.map((e) {
-                        return DropdownMenuItem(value: e.key, child: Text(e.value, style: const TextStyle(fontSize: 14)));
+                      items: _categoryKeys.map((k) {
+                        return DropdownMenuItem(value: k, child: Text(_categoryLabel(l10n, k), style: const TextStyle(fontSize: 14)));
                       }).toList(),
                       onChanged: (val) {
                         if (val != null) setModalState(() => _selectedCategory = val);
@@ -116,7 +154,7 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                 const SizedBox(height: 14),
 
                 // Priority
-                const Text('Priority', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF0B194C))),
+                Text(l10n.priorityLabel, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF0B194C))),
                 const SizedBox(height: 6),
                 Row(
                   children: ['low', 'medium', 'high', 'emergency'].map((p) {
@@ -136,7 +174,7 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              p.toUpperCase(),
+                              _priorityLabel(l10n, p),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
@@ -152,12 +190,12 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                 const SizedBox(height: 14),
 
                 // Title
-                const Text('Complaint Title', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF0B194C))),
+                Text(l10n.townGrievComplaintTitle, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF0B194C))),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _titleController,
                   decoration: InputDecoration(
-                    hintText: 'e.g. Street lamp not working near Plot 42',
+                    hintText: l10n.townGrievTitleHint,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8DFD0))),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   ),
@@ -165,13 +203,13 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                 const SizedBox(height: 14),
 
                 // Description
-                const Text('Detailed Description', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF0B194C))),
+                Text(l10n.townGrievDescription, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF0B194C))),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _descController,
                   maxLines: 3,
                   decoration: InputDecoration(
-                    hintText: 'Please provide exact location, landmark, and problem details...',
+                    hintText: l10n.townGrievDescriptionHint,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE8DFD0))),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   ),
@@ -192,7 +230,7 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                     ),
                     child: _isSubmitting
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFD4AF37)))
-                        : const Text('Submit Grievance', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                        : Text(l10n.townGrievSubmit, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                   ),
                 ),
               ],
@@ -208,7 +246,9 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
     final desc = _descController.text.trim();
     if (title.isEmpty || desc.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in both title and description')),
+        SnackBar(
+            content:
+                Text(AppLocalizations.of(context).townGrievFillBoth)),
       );
       return;
     }
@@ -229,15 +269,20 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
       _descController.clear();
       ref.invalidate(townshipGrievancesProvider);
       if (!mounted) return;
+      final message = (res['message'] as String?) ??
+          AppLocalizations.of(context)
+              .townGrievSubmitted('${res['ticket_token']}');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text((res['message'] as String?) ?? 'Grievance submitted successfully! Token: ${res['ticket_token']}'),
+          content: Text(message),
           backgroundColor: const Color(0xFF0B194C),
         ),
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Submission failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+                AppLocalizations.of(context).townGrievSubmitFailed('$e'))));
       }
     } finally {
       setModalState(() => _isSubmitting = false);
@@ -246,12 +291,13 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final grievancesAsync = ref.watch(townshipGrievancesProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7F0),
       appBar: AppBar(
-        title: const Text('Township Resident Helpdesk', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
+        title: Text(l10n.townGrievHelpdeskTitle, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0B194C))),
         backgroundColor: Colors.white,
         elevation: 0.5,
         iconTheme: const IconThemeData(color: Color(0xFF0B194C)),
@@ -259,7 +305,7 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(townshipGrievancesProvider),
-            tooltip: 'Refresh',
+            tooltip: l10n.refresh,
           ),
         ],
       ),
@@ -268,17 +314,18 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
         backgroundColor: const Color(0xFF0B194C),
         foregroundColor: const Color(0xFFD4AF37),
         icon: const Icon(Icons.add_circle_outline),
-        label: const Text('Lodge Complaint', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: Text(l10n.townGrievLodgeComplaint, style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: grievancesAsync.when(
         data: (list) => _buildList(context, list),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(l10n.errorWith('$e'))),
       ),
     );
   }
 
   Widget _buildList(BuildContext context, List<dynamic> list) {
+    final l10n = AppLocalizations.of(context);
     if (list.isEmpty) {
       return Center(
         child: Padding(
@@ -288,21 +335,21 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
             children: [
               Icon(Icons.thumb_up_alt_outlined, size: 64, color: Colors.green[400]),
               const SizedBox(height: 16),
-              const Text(
-                'No Complaints Lodged',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0B194C)),
+              Text(
+                l10n.townGrievEmptyTitle,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0B194C)),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Everything in your township is running smoothly! If you ever face any issues with water, electricity, security, or roads, tap below to lodge a complaint.',
+              Text(
+                l10n.townGrievEmptyHint,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.grey),
+                style: const TextStyle(fontSize: 13, color: Colors.grey),
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 onPressed: _showLodgeDialog,
                 icon: const Icon(Icons.add),
-                label: const Text('Lodge First Grievance'),
+                label: Text(l10n.townGrievLodgeFirst),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0B194C),
                   foregroundColor: const Color(0xFFD4AF37),
@@ -321,11 +368,11 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
       itemBuilder: (context, index) {
         final g = list[index] as Map<String, dynamic>;
         final token = g['ticket_token']?.toString() ?? '#$index';
-        final title = g['title']?.toString() ?? 'Grievance';
+        final title = g['title']?.toString() ?? l10n.townGrievFallbackTitle;
         final desc = g['description']?.toString() ?? '';
         final status = (g['status'] ?? 'open').toString().toLowerCase();
         final category = g['category']?.toString() ?? 'other';
-        final catLabel = _categories[category] ?? category;
+        final catLabel = _categoryLabel(l10n, category);
 
         Color statusColor = const Color(0xFFD97706);
         if (status == 'resolved' || status == 'closed') {
@@ -395,11 +442,11 @@ class _TownshipGrievancesPageState extends ConsumerState<TownshipGrievancesPage>
                       catLabel,
                       style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500),
                     ),
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.timer_outlined, size: 14, color: Colors.grey),
-                        SizedBox(width: 4),
-                        Text('Target: 48h', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                        const Icon(Icons.timer_outlined, size: 14, color: Colors.grey),
+                        const SizedBox(width: 4),
+                        Text(l10n.townGrievTarget48h, style: const TextStyle(fontSize: 11, color: Colors.grey)),
                       ],
                     ),
                   ],
