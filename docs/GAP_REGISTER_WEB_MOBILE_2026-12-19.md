@@ -70,3 +70,11 @@ The web is the full system (4900 routes) and already has the phased audits
 - **Customer**: wallet hub, prepayment calculator, follow-up inbox, booking detail hub + cancel booking, construction tracking, snagging, nominee sheet, insurance claims, marketplace transactions, PMAY checker, 2FA setup.
 - **Agent**: leaderboard + rank shortcuts.
 - Each item shipped with live API probes where read-only and widget tests; see the commit log for the exact endpoints.
+
+## Progress update - 2026-12-22
+- **Admin forms (create/edit)**: developers, users (service-backed create screen with role whitelist), plus the earlier colonies/plots/projects/content set.
+- **Tenant rollout pilot**: township_water_logs got tenant_id (migration applied, service scoped, native module registered) - the same pattern is ready for the other township log tables.
+- **Customer**: nominee sheet, insurance claims, marketplace transactions, PMAY checker, 2FA, wallet, prepayment, follow-ups, booking hub, construction tracking, snagging.
+- **Associate/agent**: wallet + bank accounts, my customers, career rewards, commission disputes, allowances, salary, collections, properties, call recordings, workflows, leaderboard, rank progress, follow-ups.
+- **Employee**: self-service hub with 15 desks incl. performance, expenses, documents.
+- **Release**: version bumped to 1.2.14+17 and a fresh release AAB built (101.4 MB) for the next Play upload.
