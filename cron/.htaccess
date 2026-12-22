@@ -1,0 +1,10 @@
+# SECURITY: this directory is not web-servable.
+# PHP and CLI read it from disk; nothing here should be fetched over HTTP.
+# Added 2026-12-22 after a probe showed the tree was reachable.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
