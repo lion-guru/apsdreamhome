@@ -27549,6 +27549,37 @@ CREATE TABLE `rental_payments` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `rental_tenancies`
+--
+
+DROP TABLE IF EXISTS `rental_tenancies`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `rental_tenancies` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tenant_id` int(10) unsigned NOT NULL DEFAULT 1,
+  `listing_id` bigint(20) unsigned NOT NULL,
+  `owner_id` bigint(20) unsigned DEFAULT NULL,
+  `tenant_user_id` bigint(20) unsigned DEFAULT NULL,
+  `tenant_name` varchar(150) NOT NULL,
+  `tenant_phone` varchar(20) NOT NULL,
+  `start_date` date NOT NULL,
+  `end_date` date DEFAULT NULL,
+  `monthly_rent` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `security_deposit` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `status` enum('active','notice','ended','cancelled') NOT NULL DEFAULT 'active',
+  `agreement_url` varchar(500) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_rt_listing` (`tenant_id`,`listing_id`),
+  KEY `idx_rt_status` (`tenant_id`,`status`),
+  KEY `idx_rt_tenant_user` (`tenant_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `report_definitions`
 --
 

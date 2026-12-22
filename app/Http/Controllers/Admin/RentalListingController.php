@@ -661,4 +661,236 @@ class RentalListingController extends AdminController
 
         return $rows;
     }
+
+    /**
+     * Tenancy register (read-only list): the record linking an approved
+     * rental listing to a tenant, with rent/deposit/dates and status.
+     * Record only — no money moves, no lease PDF, no online collection.
+     */
+    public function tenancies()
+    {
+        $this->requireAdmin();
+        $tid = (int) $this->tenantId();
+
+        $rows = [];
+        $approvedListings = [];
+        $stats = ['active' => 0, 'ended' => 0, 'total' => 0];
+        try {
+            $rows = $this->db->fetchAll(
+                "SELECT t.id, t.listing_id, t.owner_id, t.tenant_user_id, t.tenant_name, t.tenant_phone,
+                        t.start_date, t.end_date, t.monthly_rent, t.security_deposit, t.status,
+                        t.agreement_url, t.notes, t.created_at, t.updated_at,
+                        r.title AS listing_title, r.city AS listing_city,
+                        ow.name AS owner_name, ow.phone AS owner_phone,
+                        tu.name AS tenant_user_name
+                 FROM rental_tenancies t
+                 LEFT JOIN rental_listings r ON r.id = t.listing_id
+                 LEFT JOIN users ow ON ow.id = t.owner_id
+                 LEFT JOIN users tu ON tu.id = t.tenant_user_id
+                 WHERE t.tenant_id = ?
+                 ORDER BY CASE WHEN t.status IN ('active', 'notice') THEN 0 ELSE 1 END,
+                          t.created_at DESC
+                 LIMIT 200",
+                [$tid]
+            ) ?: [];
+
+            $approvedListings = $this->db->fetchAll(
+                "SELECT id, title, city, expected_rent FROM rental_listings
+                 WHERE status = 'approved' AND tenant_id = ?
+                 ORDER BY title",
+                [$tid]
+            ) ?: [];
+
+            foreach ($rows as $row) {
+                $stats['total']++;
+                if (($row['status'] ?? '') === 'active') {
+                    $stats['active']++;
+                } elseif (($row['status'] ?? '') === 'ended') {
+                    $stats['ended']++;
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::tenancies: ' . $e->getMessage());
+        }
+
+        return $this->render('admin/rental_listings/tenancies', [
+            'page_title' => 'Rental Tenancies',
+            'rows' => $rows,
+            'approved_listings' => $approvedListings,
+            'stats' => $stats,
+        ]);
+    }
+
+    /**
+     * Register one tenancy for an approved listing. POST + CSRF.
+     * One active/notice tenancy per listing is enforced here.
+     */
+    public function storeTenancy()
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $tid = (int) $this->tenantId();
+        $back = '/admin/rental-listings/tenancies';
+
+        $listingId = (int) filter_var(trim((string) ($_POST['listing_id'] ?? '')), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($listingId <= 0) {
+            $this->setFlash('error', 'Please choose a valid listing.');
+            $this->redirect($back);
+            return;
+        }
+        $listing = $this->db->fetchOne(
+            "SELECT id, owner_id FROM rental_listings WHERE id = ? AND tenant_id = ? LIMIT 1",
+            [$listingId, $tid]
+        );
+        if (!$listing) {
+            $this->setFlash('error', 'Listing not found.');
+            $this->redirect($back);
+            return;
+        }
+
+        $tenantName = mb_substr(trim((string) ($_POST['tenant_name'] ?? '')), 0, 150);
+        if ($tenantName === '') {
+            $this->setFlash('error', 'Tenant name is required.');
+            $this->redirect($back);
+            return;
+        }
+        $tenantPhone = mb_substr(trim((string) ($_POST['tenant_phone'] ?? '')), 0, 20);
+        if ($tenantPhone === '') {
+            $this->setFlash('error', 'Tenant phone is required.');
+            $this->redirect($back);
+            return;
+        }
+
+        $startDate = trim((string) ($_POST['start_date'] ?? ''));
+        $parsedStart = \DateTimeImmutable::createFromFormat('Y-m-d', $startDate);
+        if ($parsedStart === false || $parsedStart->format('Y-m-d') !== $startDate) {
+            $this->setFlash('error', 'Please choose a valid start date (Y-m-d).');
+            $this->redirect($back);
+            return;
+        }
+        $endDate = trim((string) ($_POST['end_date'] ?? ''));
+        if ($endDate !== '') {
+            $parsedEnd = \DateTimeImmutable::createFromFormat('Y-m-d', $endDate);
+            if ($parsedEnd === false || $parsedEnd->format('Y-m-d') !== $endDate) {
+                $this->setFlash('error', 'Please choose a valid end date (Y-m-d), or leave it blank.');
+                $this->redirect($back);
+                return;
+            }
+            if ($endDate < $startDate) {
+                $this->setFlash('error', 'End date cannot be before the start date.');
+                $this->redirect($back);
+                return;
+            }
+        } else {
+            $endDate = null;
+        }
+
+        $rentRaw = trim((string) ($_POST['monthly_rent'] ?? ''));
+        $rent = 0.0;
+        if ($rentRaw !== '') {
+            if (!is_numeric($rentRaw) || !is_finite((float) $rentRaw) || (float) $rentRaw < 0 || (float) $rentRaw > 1000000000) {
+                $this->setFlash('error', 'Monthly rent must be a number between 0 and 1,00,00,00,000.');
+                $this->redirect($back);
+                return;
+            }
+            $rent = round((float) $rentRaw, 2);
+        }
+        $depositRaw = trim((string) ($_POST['security_deposit'] ?? ''));
+        $deposit = 0.0;
+        if ($depositRaw !== '') {
+            if (!is_numeric($depositRaw) || !is_finite((float) $depositRaw) || (float) $depositRaw < 0 || (float) $depositRaw > 1000000000) {
+                $this->setFlash('error', 'Security deposit must be a number between 0 and 1,00,00,00,000.');
+                $this->redirect($back);
+                return;
+            }
+            $deposit = round((float) $depositRaw, 2);
+        }
+
+        $tenantUserRaw = trim((string) ($_POST['tenant_user_id'] ?? ''));
+        $tenantUserId = null;
+        if ($tenantUserRaw !== '') {
+            $parsedUser = filter_var($tenantUserRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($parsedUser === false) {
+                $this->setFlash('error', 'Tenant user ID must be a valid user ID, or left blank.');
+                $this->redirect($back);
+                return;
+            }
+            $user = $this->db->fetchOne("SELECT id FROM users WHERE id = ? LIMIT 1", [(int) $parsedUser]);
+            if (!$user) {
+                $this->setFlash('error', 'Tenant user ID not found.');
+                $this->redirect($back);
+                return;
+            }
+            $tenantUserId = (int) $parsedUser;
+        }
+
+        $notes = mb_substr(trim((string) ($_POST['notes'] ?? '')), 0, 2000);
+
+        try {
+            $existing = $this->db->fetchOne(
+                "SELECT id FROM rental_tenancies
+                 WHERE tenant_id = ? AND listing_id = ? AND status IN ('active', 'notice')
+                 LIMIT 1",
+                [$tid, $listingId]
+            );
+            if ($existing) {
+                $this->setFlash('error', 'This listing already has an active tenancy (#' . (int) $existing['id'] . '). End it before registering a new one.');
+                $this->redirect($back);
+                return;
+            }
+
+            $ownerId = (int) ($listing['owner_id'] ?? 0);
+            $this->db->insert('rental_tenancies', [
+                'tenant_id' => $tid,
+                'listing_id' => $listingId,
+                'owner_id' => $ownerId > 0 ? $ownerId : null,
+                'tenant_user_id' => $tenantUserId,
+                'tenant_name' => $tenantName,
+                'tenant_phone' => $tenantPhone,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'monthly_rent' => $rent,
+                'security_deposit' => $deposit,
+                'status' => 'active',
+                'notes' => $notes !== '' ? $notes : null,
+            ]);
+            $this->setFlash('success', 'Tenancy registered for "' . $tenantName . '". Record only — no lease agreement is generated.');
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::storeTenancy: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not register the tenancy. Please try again.');
+        }
+        $this->redirect($back);
+    }
+
+    /**
+     * End one tenancy (CAS on status): POST + CSRF, tenant-scoped.
+     * Sets status=ended and fills end_date only when it is still empty.
+     */
+    public function endTenancy($id)
+    {
+        $this->requireAdmin();
+        $this->validateCsrfOrFail();
+
+        $tid = (int) $this->tenantId();
+        $back = '/admin/rental-listings/tenancies';
+
+        try {
+            $stmt = $this->db->execute(
+                "UPDATE rental_tenancies
+                 SET status = 'ended', end_date = COALESCE(end_date, CURDATE())
+                 WHERE id = ? AND tenant_id = ? AND status IN ('active', 'notice')",
+                [(int) $id, $tid]
+            );
+            if ($stmt->rowCount() === 1) {
+                $this->setFlash('success', 'Tenancy #' . (int) $id . ' marked as ended.');
+            } else {
+                $this->setFlash('error', 'Tenancy not found or already ended.');
+            }
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::endTenancy: ' . $e->getMessage());
+            $this->setFlash('error', 'Could not end the tenancy. Please try again.');
+        }
+        $this->redirect($back);
+    }
 }

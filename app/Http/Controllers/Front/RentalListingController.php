@@ -228,4 +228,50 @@ class RentalListingController extends BaseController
         }
         $this->redirect('/user/rental-listing');
     }
+
+    /**
+     * My tenancies (read-only): rows where the session user is the tenant
+     * or the listing owner. Record only — no lease PDF, no money movement.
+     */
+    public function myTenancies()
+    {
+        $this->requireCustomerLogin();
+
+        $tid = (int) TenantContext::getId();
+        if ($tid <= 0) {
+            $tid = 1;
+        }
+        $db = Database::getInstance();
+        $userId = (int) $_SESSION['user_id'];
+
+        $rows = [];
+        try {
+            $rows = $db->fetchAll(
+                "SELECT t.id, t.listing_id, t.owner_id, t.tenant_user_id, t.tenant_name, t.tenant_phone,
+                        t.start_date, t.end_date, t.monthly_rent, t.security_deposit, t.status,
+                        t.agreement_url, t.notes, t.created_at,
+                        r.title AS listing_title, r.city AS listing_city,
+                        ow.name AS owner_name, ow.phone AS owner_phone,
+                        tu.name AS tenant_user_name
+                 FROM rental_tenancies t
+                 LEFT JOIN rental_listings r ON r.id = t.listing_id
+                 LEFT JOIN users ow ON ow.id = t.owner_id
+                 LEFT JOIN users tu ON tu.id = t.tenant_user_id
+                 WHERE t.tenant_id = ? AND (t.tenant_user_id = ? OR t.owner_id = ?)
+                 ORDER BY CASE WHEN t.status IN ('active', 'notice') THEN 0 ELSE 1 END,
+                          t.start_date DESC
+                 LIMIT 100",
+                [$tid, $userId, $userId]
+            ) ?: [];
+        } catch (\Throwable $e) {
+            error_log('RentalListingController::myTenancies: ' . $e->getMessage());
+            $rows = [];
+        }
+
+        $this->render('user/calc/rental_tenancies', [
+            'page_title' => 'My Rental Tenancies',
+            'tenancies' => $rows,
+            'viewer_id' => $userId,
+        ]);
+    }
 }

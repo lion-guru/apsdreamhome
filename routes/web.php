@@ -1013,6 +1013,9 @@ $router->get('/admin/rental-listings', 'Admin\\RentalListingController@index');
 $router->get('/admin/rental-listings/income', 'Admin\\RentalListingController@income');
 $router->get('/admin/rental-listings/income/export', 'Admin\\RentalListingController@incomeExport');
 $router->post('/admin/rental-listings/commission-rate', 'Admin\\RentalListingController@setCommissionRate');
+$router->get('/admin/rental-listings/tenancies', 'Admin\\RentalListingController@tenancies');
+$router->post('/admin/rental-listings/tenancies/store', 'Admin\\RentalListingController@storeTenancy');
+$router->post('/admin/rental-listings/tenancies/{id}/end', 'Admin\\RentalListingController@endTenancy');
 $router->get('/admin/rental-listings/payments/{id}/receipt', 'Admin\\RentalListingController@paymentReceipt');
 $router->post('/admin/rental-listings/{id}/update', 'Admin\\RentalListingController@update');
 $router->get('/admin/rental-listings/{id}/payments', 'Admin\\RentalListingController@payments');
@@ -1047,6 +1050,7 @@ $router->get('/user/document-upload', 'Front\\CustomerInsightsController@documen
 $router->post('/user/document-upload', 'Front\\CustomerInsightsController@uploadDocument');
 $router->get('/user/rental-listing', 'Front\\RentalListingController@myListings');
 $router->get('/user/rental-listing/payments/{id}/receipt', 'Front\\RentalListingController@paymentReceipt');
+$router->get('/user/rental-tenancies', 'Front\\RentalListingController@myTenancies');
 $router->post('/user/rental-listing/submit', 'Front\\RentalListingController@submit');
 $router->get('/associate/customer-documents', 'App\\Http\\Controllers\\Associate\\CustomerDocumentsController@index');
 $router->get('/associate/customer-documents/download/{id}', 'App\\Http\\Controllers\\Associate\\CustomerDocumentsController@download');
